@@ -174,7 +174,7 @@ public class ChunkStatus {
         STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
                 if (serverLevel.getLevelData().isGenerateMapFeatures()) {
-                    chunkGenerator.createStructures(chunkAccess, chunkGenerator, structureManager);
+                    chunkGenerator.createStructures(serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, chunkGenerator, structureManager);
                 }
 
                 if (chunkAccess instanceof ProtoChunk) {
@@ -194,22 +194,21 @@ public class ChunkStatus {
             chunkGenerator.fillFromNoise(new WorldGenRegion(serverLevel, list), chunkAccess);
         });
         SURFACE = registerSimple("surface", NOISE, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.buildSurfaceAndBedrock(chunkAccess);
+            chunkGenerator.buildSurfaceAndBedrock(new WorldGenRegion(serverLevel, list), chunkAccess);
         });
         CARVERS = registerSimple("carvers", SURFACE, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.applyCarvers(chunkAccess, GenerationStep.Carving.AIR);
+            chunkGenerator.applyCarvers(serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, GenerationStep.Carving.AIR);
         });
         LIQUID_CARVERS = registerSimple("liquid_carvers", CARVERS, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.applyCarvers(chunkAccess, GenerationStep.Carving.LIQUID);
+            chunkGenerator.applyCarvers(serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, GenerationStep.Carving.LIQUID);
         });
         FEATURES = register("features", LIQUID_CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
-            chunkAccess.setLightEngine(threadedLevelLightEngine);
+            ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
+            protoChunk.setLightEngine(threadedLevelLightEngine);
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
                 Heightmap.primeHeightmaps(chunkAccess, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
                 chunkGenerator.applyBiomeDecoration(new WorldGenRegion(serverLevel, list));
-                if (chunkAccess instanceof ProtoChunk) {
-                    ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
-                }
+                protoChunk.setStatus(chunkStatus);
             }
 
             return CompletableFuture.completedFuture(Either.left(chunkAccess));

@@ -15,7 +15,7 @@ public class Minecart extends AbstractMinecart {
     }
 
     public boolean interact(Player player, InteractionHand interactionHand) {
-        if (player.isSneaking()) {
+        if (player.isSecondaryUseActive()) {
             return false;
         } else if (this.isVehicle()) {
             return true;

@@ -130,9 +130,14 @@ public class WorldUpgrader {
                                 CompoundTag compoundTag2 = chunkStorage.upgradeChunkTag(dimensionType3, () -> {
                                     return this.overworldDataStorage;
                                 }, compoundTag);
+                                CompoundTag compoundTag3 = compoundTag2.getCompound("Level");
+                                ChunkPos chunkPos2 = new ChunkPos(compoundTag3.getInt("xPos"), compoundTag3.getInt("zPos"));
+                                if (!chunkPos2.equals(chunkPos)) {
+                                    LOGGER.warn((String)"Chunk {} has invalid position {}", (Object)chunkPos, (Object)chunkPos2);
+                                }
+
                                 boolean bl3 = i < SharedConstants.getCurrentVersion().getWorldVersion();
                                 if (this.eraseCache) {
-                                    CompoundTag compoundTag3 = compoundTag2.getCompound("Level");
                                     bl3 = bl3 || compoundTag3.contains("Heightmaps");
                                     compoundTag3.remove("Heightmaps");
                                     bl3 = bl3 || compoundTag3.contains("isLightOn");
@@ -144,15 +149,15 @@ public class WorldUpgrader {
                                     bl2 = true;
                                 }
                             }
-                        } catch (ReportedException var23) {
-                            Throwable throwable = var23.getCause();
+                        } catch (ReportedException var24) {
+                            Throwable throwable = var24.getCause();
                             if (!(throwable instanceof IOException)) {
-                                throw var23;
+                                throw var24;
                             }
 
                             LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)throwable);
-                        } catch (IOException var24) {
-                            LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)var24);
+                        } catch (IOException var25) {
+                            LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)var25);
                         }
 
                         if (bl2) {
@@ -175,15 +180,15 @@ public class WorldUpgrader {
             }
 
             this.status = new TranslatableComponent("optimizeWorld.stage.finished", new Object[0]);
-            UnmodifiableIterator var30 = immutableMap2.values().iterator();
+            UnmodifiableIterator var31 = immutableMap2.values().iterator();
 
-            while(var30.hasNext()) {
-                ChunkStorage chunkStorage2 = (ChunkStorage)var30.next();
+            while(var31.hasNext()) {
+                ChunkStorage chunkStorage2 = (ChunkStorage)var31.next();
 
                 try {
                     chunkStorage2.close();
-                } catch (IOException var22) {
-                    LOGGER.error((String)"Error upgrading chunk", (Throwable)var22);
+                } catch (IOException var23) {
+                    LOGGER.error((String)"Error upgrading chunk", (Throwable)var23);
                 }
             }
 
@@ -215,7 +220,7 @@ public class WorldUpgrader {
                     int j = Integer.parseInt(matcher.group(2)) << 5;
 
                     try {
-                        RegionFile regionFile = new RegionFile(file3);
+                        RegionFile regionFile = new RegionFile(file3, file2);
                         Throwable var14 = null;
 
                         try {

@@ -37,7 +37,7 @@ public class EndCrystal extends Entity {
         this.setPos(d, e, f);
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

@@ -21,7 +21,7 @@ public class DirectionalPlaceContext extends BlockPlaceContext {
     }
 
     public boolean canPlace() {
-        return this.level.getBlockState(this.hitResult.getBlockPos()).canBeReplaced(this);
+        return this.level.getBlockState(this.hitResult.getBlockPos()).canBeReplaced((BlockPlaceContext)this);
     }
 
     public boolean replacingClickedOnBlock() {
@@ -54,7 +54,7 @@ public class DirectionalPlaceContext extends BlockPlaceContext {
         return this.direction.getAxis() == Direction.Axis.Y ? Direction.NORTH : this.direction;
     }
 
-    public boolean isSneaking() {
+    public boolean isSecondaryUseActive() {
         return false;
     }
 

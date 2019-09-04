@@ -41,7 +41,6 @@ import net.minecraft.world.level.EmptyTickList;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.TickList;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -62,7 +61,7 @@ public class LevelChunk implements ChunkAccess {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final LevelChunkSection EMPTY_SECTION = null;
     private final LevelChunkSection[] sections;
-    private final Biome[] biomes;
+    private ChunkBiomeContainer biomes;
     private final Map<BlockPos, CompoundTag> pendingBlockEntities;
     private boolean loaded;
     private final Level level;
@@ -86,11 +85,11 @@ public class LevelChunk implements ChunkAccess {
     private final ChunkPos chunkPos;
     private volatile boolean isLightCorrect;
 
-    public LevelChunk(Level level, ChunkPos chunkPos, Biome[] biomes) {
-        this(level, chunkPos, biomes, UpgradeData.EMPTY, EmptyTickList.empty(), EmptyTickList.empty(), 0L, (LevelChunkSection[])null, (Consumer)null);
+    public LevelChunk(Level level, ChunkPos chunkPos, ChunkBiomeContainer chunkBiomeContainer) {
+        this(level, chunkPos, chunkBiomeContainer, UpgradeData.EMPTY, EmptyTickList.empty(), EmptyTickList.empty(), 0L, (LevelChunkSection[])null, (Consumer)null);
     }
 
-    public LevelChunk(Level level, ChunkPos chunkPos, Biome[] biomes, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable Consumer<LevelChunk> consumer) {
+    public LevelChunk(Level level, ChunkPos chunkPos, ChunkBiomeContainer chunkBiomeContainer, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable Consumer<LevelChunk> consumer) {
         this.sections = new LevelChunkSection[16];
         this.pendingBlockEntities = Maps.newHashMap();
         this.heightmaps = Maps.newEnumMap(Heightmap.Types.class);
@@ -116,7 +115,7 @@ public class LevelChunk implements ChunkAccess {
             this.entitySections[i] = new ClassInstanceMultiMap(Entity.class);
         }
 
-        this.biomes = biomes;
+        this.biomes = chunkBiomeContainer;
         this.blockTicks = tickList;
         this.liquidTicks = tickList2;
         this.inhabitedTime = l;
@@ -318,10 +317,6 @@ public class LevelChunk implements ChunkAccess {
     @Nullable
     public LevelLightEngine getLightEngine() {
         return this.level.getChunkSource().getLightEngine();
-    }
-
-    public int getRawBrightness(BlockPos blockPos, int i) {
-        return this.getRawBrightness(blockPos, i, this.level.getDimension().isHasSkyLight());
     }
 
     public void addEntity(Entity entity) {
@@ -586,7 +581,8 @@ public class LevelChunk implements ChunkAccess {
     }
 
     @Environment(EnvType.CLIENT)
-    public void replaceWithPacketData(FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag, int i, boolean bl) {
+    public void replaceWithPacketData(@Nullable ChunkBiomeContainer chunkBiomeContainer, FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag, int i) {
+        boolean bl = chunkBiomeContainer != null;
         Predicate<BlockPos> predicate = bl ? (blockPos) -> {
             return true;
         } : (blockPos) -> {
@@ -596,50 +592,47 @@ public class LevelChunk implements ChunkAccess {
         Level var10001 = this.level;
         var10000.forEach(var10001::removeBlockEntity);
 
-        int k;
-        for(k = 0; k < this.sections.length; ++k) {
-            LevelChunkSection levelChunkSection = this.sections[k];
-            if ((i & 1 << k) == 0) {
+        for(int j = 0; j < this.sections.length; ++j) {
+            LevelChunkSection levelChunkSection = this.sections[j];
+            if ((i & 1 << j) == 0) {
                 if (bl && levelChunkSection != EMPTY_SECTION) {
-                    this.sections[k] = EMPTY_SECTION;
+                    this.sections[j] = EMPTY_SECTION;
                 }
             } else {
                 if (levelChunkSection == EMPTY_SECTION) {
-                    levelChunkSection = new LevelChunkSection(k << 4);
-                    this.sections[k] = levelChunkSection;
+                    levelChunkSection = new LevelChunkSection(j << 4);
+                    this.sections[j] = levelChunkSection;
                 }
 
                 levelChunkSection.read(friendlyByteBuf);
             }
         }
 
-        if (bl) {
-            for(k = 0; k < this.biomes.length; ++k) {
-                this.biomes[k] = (Biome)Registry.BIOME.byId(friendlyByteBuf.readInt());
-            }
+        if (chunkBiomeContainer != null) {
+            this.biomes = chunkBiomeContainer;
         }
 
-        Heightmap.Types[] var11 = Heightmap.Types.values();
-        int var13 = var11.length;
+        Heightmap.Types[] var12 = Heightmap.Types.values();
+        int var14 = var12.length;
 
-        for(int var8 = 0; var8 < var13; ++var8) {
-            Heightmap.Types types = var11[var8];
+        for(int var9 = 0; var9 < var14; ++var9) {
+            Heightmap.Types types = var12[var9];
             String string = types.getSerializationKey();
             if (compoundTag.contains(string, 12)) {
                 this.setHeightmap(types, compoundTag.getLongArray(string));
             }
         }
 
-        Iterator var12 = this.blockEntities.values().iterator();
+        Iterator var13 = this.blockEntities.values().iterator();
 
-        while(var12.hasNext()) {
-            BlockEntity blockEntity = (BlockEntity)var12.next();
+        while(var13.hasNext()) {
+            BlockEntity blockEntity = (BlockEntity)var13.next();
             blockEntity.clearCache();
         }
 
     }
 
-    public Biome[] getBiomes() {
+    public ChunkBiomeContainer getBiomes() {
         return this.biomes;
     }
 
@@ -854,9 +847,6 @@ public class LevelChunk implements ChunkAccess {
 
     public void setFullStatus(Supplier<ChunkHolder.FullChunkStatus> supplier) {
         this.fullStatus = supplier;
-    }
-
-    public void setLightEngine(LevelLightEngine levelLightEngine) {
     }
 
     public boolean isLightCorrect() {

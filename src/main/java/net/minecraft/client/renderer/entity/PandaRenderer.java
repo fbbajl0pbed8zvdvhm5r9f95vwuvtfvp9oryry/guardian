@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -50,8 +50,8 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
                 x = (float)(90 * i) / 7.0F;
                 y = (float)(90 * j) / 7.0F;
                 ab = this.getAngle(x, y, j, h, 8.0F);
-                GlStateManager.translatef(0.0F, (l + 0.2F) * (ab / 90.0F), 0.0F);
-                GlStateManager.rotatef(-ab, 1.0F, 0.0F, 0.0F);
+                RenderSystem.translatef(0.0F, (l + 0.2F) * (ab / 90.0F), 0.0F);
+                RenderSystem.rotatef(-ab, 1.0F, 0.0F, 0.0F);
             } else {
                 float z;
                 if (i < 16) {
@@ -59,39 +59,39 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
                     y = 90.0F + 90.0F * x;
                     z = 90.0F + 90.0F * ((float)j - 8.0F) / 7.0F;
                     ab = this.getAngle(y, z, j, h, 16.0F);
-                    GlStateManager.translatef(0.0F, l + 0.2F + (l - 0.2F) * (ab - 90.0F) / 90.0F, 0.0F);
-                    GlStateManager.rotatef(-ab, 1.0F, 0.0F, 0.0F);
+                    RenderSystem.translatef(0.0F, l + 0.2F + (l - 0.2F) * (ab - 90.0F) / 90.0F, 0.0F);
+                    RenderSystem.rotatef(-ab, 1.0F, 0.0F, 0.0F);
                 } else if ((float)i < 24.0F) {
                     x = ((float)i - 16.0F) / 7.0F;
                     y = 180.0F + 90.0F * x;
                     z = 180.0F + 90.0F * ((float)j - 16.0F) / 7.0F;
                     ab = this.getAngle(y, z, j, h, 24.0F);
-                    GlStateManager.translatef(0.0F, l + l * (270.0F - ab) / 90.0F, 0.0F);
-                    GlStateManager.rotatef(-ab, 1.0F, 0.0F, 0.0F);
+                    RenderSystem.translatef(0.0F, l + l * (270.0F - ab) / 90.0F, 0.0F);
+                    RenderSystem.rotatef(-ab, 1.0F, 0.0F, 0.0F);
                 } else if (i < 32) {
                     x = ((float)i - 24.0F) / 7.0F;
                     y = 270.0F + 90.0F * x;
                     z = 270.0F + 90.0F * ((float)j - 24.0F) / 7.0F;
                     ab = this.getAngle(y, z, j, h, 32.0F);
-                    GlStateManager.translatef(0.0F, l * ((360.0F - ab) / 90.0F), 0.0F);
-                    GlStateManager.rotatef(-ab, 1.0F, 0.0F, 0.0F);
+                    RenderSystem.translatef(0.0F, l * ((360.0F - ab) / 90.0F), 0.0F);
+                    RenderSystem.rotatef(-ab, 1.0F, 0.0F, 0.0F);
                 }
             }
         } else {
-            GlStateManager.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
+            RenderSystem.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
         }
 
         float bb = panda.getSitAmount(h);
         float db;
         if (bb > 0.0F) {
-            GlStateManager.translatef(0.0F, 0.8F * bb, 0.0F);
-            GlStateManager.rotatef(Mth.lerp(bb, panda.xRot, panda.xRot + 90.0F), 1.0F, 0.0F, 0.0F);
-            GlStateManager.translatef(0.0F, -1.0F * bb, 0.0F);
+            RenderSystem.translatef(0.0F, 0.8F * bb, 0.0F);
+            RenderSystem.rotatef(Mth.lerp(bb, panda.xRot, panda.xRot + 90.0F), 1.0F, 0.0F, 0.0F);
+            RenderSystem.translatef(0.0F, -1.0F * bb, 0.0F);
             if (panda.isScared()) {
                 db = (float)(Math.cos((double)panda.tickCount * 1.25) * Math.PI * 0.05000000074505806);
-                GlStateManager.rotatef(db, 0.0F, 1.0F, 0.0F);
+                RenderSystem.rotatef(db, 0.0F, 1.0F, 0.0F);
                 if (panda.isBaby()) {
-                    GlStateManager.translatef(0.0F, 0.8F, 0.55F);
+                    RenderSystem.translatef(0.0F, 0.8F, 0.55F);
                 }
             }
         }
@@ -99,8 +99,8 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         db = panda.getLieOnBackAmount(h);
         if (db > 0.0F) {
             eb = panda.isBaby() ? 0.5F : 1.3F;
-            GlStateManager.translatef(0.0F, eb * db, 0.0F);
-            GlStateManager.rotatef(Mth.lerp(db, panda.xRot, panda.xRot + 180.0F), 1.0F, 0.0F, 0.0F);
+            RenderSystem.translatef(0.0F, eb * db, 0.0F);
+            RenderSystem.rotatef(Mth.lerp(db, panda.xRot, panda.xRot + 180.0F), 1.0F, 0.0F, 0.0F);
         }
 
     }

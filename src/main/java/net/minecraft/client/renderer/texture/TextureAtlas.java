@@ -7,7 +7,6 @@ import com.mojang.blaze3d.platform.PngInfo;
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.Closeable;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -144,7 +143,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTextureObje
     }
 
     private Collection<TextureAtlasSprite> getBasicSpriteInfos(ResourceManager resourceManager, Set<ResourceLocation> set) {
-        List<CompletableFuture<?>> list = new ArrayList();
+        List<CompletableFuture<?>> list = Lists.newArrayList();
         ConcurrentLinkedQueue<TextureAtlasSprite> concurrentLinkedQueue = new ConcurrentLinkedQueue();
         Iterator var5 = set.iterator();
 
@@ -199,7 +198,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTextureObje
 
     private List<TextureAtlasSprite> getLoadedSprites(ResourceManager resourceManager, Stitcher stitcher) {
         ConcurrentLinkedQueue<TextureAtlasSprite> concurrentLinkedQueue = new ConcurrentLinkedQueue();
-        List<CompletableFuture<?>> list = new ArrayList();
+        List<CompletableFuture<?>> list = Lists.newArrayList();
         Iterator var5 = stitcher.gatherSprites().iterator();
 
         while(var5.hasNext()) {
@@ -217,7 +216,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTextureObje
         }
 
         CompletableFuture.allOf((CompletableFuture[])list.toArray(new CompletableFuture[0])).join();
-        return new ArrayList(concurrentLinkedQueue);
+        return Lists.newArrayList((Iterable)concurrentLinkedQueue);
     }
 
     private boolean load(ResourceManager resourceManager, TextureAtlasSprite textureAtlasSprite) {

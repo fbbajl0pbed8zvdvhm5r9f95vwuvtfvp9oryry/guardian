@@ -7,8 +7,6 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
-import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -214,15 +212,15 @@ public class ChunkRenderDispatcher {
         boolean var3;
         try {
             ChunkCompileTask chunkCompileTask = renderChunk.createTransparencySortTask();
-            if (chunkCompileTask != null) {
-                chunkCompileTask.addCancelListener(() -> {
-                    this.chunksToBatch.remove(chunkCompileTask);
-                });
-                var3 = this.chunksToBatch.offer(chunkCompileTask);
+            if (chunkCompileTask == null) {
+                var3 = true;
                 return var3;
             }
 
-            var3 = true;
+            chunkCompileTask.addCancelListener(() -> {
+                this.chunksToBatch.remove(chunkCompileTask);
+            });
+            var3 = this.chunksToBatch.offer(chunkCompileTask);
         } finally {
             renderChunk.getTaskLock().unlock();
         }
@@ -232,12 +230,7 @@ public class ChunkRenderDispatcher {
 
     public ListenableFuture<Void> uploadChunkLayer(BlockLayer blockLayer, BufferBuilder bufferBuilder, RenderChunk renderChunk, CompiledChunk compiledChunk, double d) {
         if (Minecraft.getInstance().isSameThread()) {
-            if (GLX.useVbo()) {
-                this.uploadChunkLayer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
-            } else {
-                this.compileChunkLayerIntoGlList(bufferBuilder, ((ListedRenderChunk)renderChunk).getGlListId(blockLayer, compiledChunk));
-            }
-
+            this.uploadChunkLayer(bufferBuilder, renderChunk.getBuffer(blockLayer.ordinal()));
             bufferBuilder.offset(0.0, 0.0, 0.0);
             return Futures.immediateFuture((Object)null);
         } else {
@@ -249,12 +242,6 @@ public class ChunkRenderDispatcher {
                 return listenableFutureTask;
             }
         }
-    }
-
-    private void compileChunkLayerIntoGlList(BufferBuilder bufferBuilder, int i) {
-        GlStateManager.newList(i, 4864);
-        this.uploader.end(bufferBuilder);
-        GlStateManager.endList();
     }
 
     private void uploadChunkLayer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {

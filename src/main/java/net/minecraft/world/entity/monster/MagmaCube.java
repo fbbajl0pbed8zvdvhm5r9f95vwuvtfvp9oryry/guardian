@@ -98,8 +98,8 @@ public class MagmaCube extends Slime {
         return this.isEffectiveAi();
     }
 
-    protected int getAttackDamage() {
-        return super.getAttackDamage() + 2;
+    protected float getAttackDamage() {
+        return super.getAttackDamage() + 2.0F;
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {

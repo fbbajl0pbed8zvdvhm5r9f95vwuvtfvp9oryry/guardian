@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
@@ -127,7 +128,7 @@ public class ServerChunkCache extends ChunkSource {
                 return chunkAccessx;
             }, (chunkLoadingFailure) -> {
                 if (bl) {
-                    throw new IllegalStateException("Chunk not there when requested: " + chunkLoadingFailure);
+                    throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Chunk not there when requested: " + chunkLoadingFailure));
                 } else {
                     return null;
                 }
@@ -211,7 +212,7 @@ public class ServerChunkCache extends ChunkSource {
                 chunkHolder = this.getVisibleChunkIfPresent(l);
                 profilerFiller.pop();
                 if (this.chunkAbsent(chunkHolder, k)) {
-                    throw new IllegalStateException("No chunk holder after ticket has been added");
+                    throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("No chunk holder after ticket has been added"));
                 }
             }
         }

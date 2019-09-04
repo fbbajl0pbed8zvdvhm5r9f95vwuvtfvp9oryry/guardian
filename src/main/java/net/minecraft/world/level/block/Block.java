@@ -44,7 +44,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.BlockAndBiomeGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Explosion;
@@ -56,6 +55,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Material;
@@ -314,6 +314,11 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
+    public boolean canBeReplaced(BlockState blockState, Fluid fluid) {
+        return this.material.isReplaceable() || !this.material.isSolid();
+    }
+
+    @Deprecated
     public float getDestroySpeed(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return this.destroySpeed;
     }
@@ -332,14 +337,9 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean canOcclude(BlockState blockState) {
-        return this.hasCollision && this.getRenderLayer() == BlockLayer.SOLID;
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
-    public int getLightColor(BlockState blockState, BlockAndBiomeGetter blockAndBiomeGetter, BlockPos blockPos) {
-        return blockAndBiomeGetter.getLightColor(blockPos, blockState.getLightEmission());
+    public boolean emissiveRendering(BlockState blockState) {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -371,14 +371,19 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    @Environment(EnvType.CLIENT)
-    public boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
-        return false;
+    public boolean canOcclude(BlockState blockState) {
+        return this.hasCollision && this.getRenderLayer() == BlockLayer.SOLID;
     }
 
     @Deprecated
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return Shapes.block();
+    }
+
+    @Deprecated
+    @Environment(EnvType.CLIENT)
+    public boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
+        return false;
     }
 
     @Deprecated
@@ -443,19 +448,19 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public void randomTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        this.tick(blockState, level, blockPos, random);
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        this.tick(blockState, serverLevel, blockPos, random);
     }
 
     @Deprecated
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-    }
-
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
     }
 
     @Environment(EnvType.CLIENT)
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    }
+
+    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
     }
 
     @Deprecated
@@ -527,8 +532,8 @@ public class Block implements ItemLike {
         return blockState.getDrops(builder);
     }
 
-    public static List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity, Entity entity, ItemStack itemStack) {
-        LootContext.Builder builder = (new LootContext.Builder(serverLevel)).withRandom(serverLevel.random).withParameter(LootContextParams.BLOCK_POS, blockPos).withParameter(LootContextParams.TOOL, itemStack).withParameter(LootContextParams.THIS_ENTITY, entity).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
+    public static List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack itemStack) {
+        LootContext.Builder builder = (new LootContext.Builder(serverLevel)).withRandom(serverLevel.random).withParameter(LootContextParams.BLOCK_POS, blockPos).withParameter(LootContextParams.TOOL, itemStack).withOptionalParameter(LootContextParams.THIS_ENTITY, entity).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
         return blockState.getDrops(builder);
     }
 
@@ -659,17 +664,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
-    }
-
     public String getDescriptionId() {
         if (this.descriptionId == null) {
             this.descriptionId = Util.makeDescriptionId("block", Registry.BLOCK.getKey(this));
         }
 
         return this.descriptionId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Component getName() {
+        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
     }
 
     @Deprecated
@@ -682,27 +687,27 @@ public class Block implements ItemLike {
         return this.material.getPushReaction();
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
-        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+        entity.causeFallDamage(f, 1.0F);
     }
 
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        nonNullList.add(new ItemStack(this));
+    public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
+        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
+    }
+
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        nonNullList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -714,13 +719,13 @@ public class Block implements ItemLike {
         return this.friction;
     }
 
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos);
-    }
-
-    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
     }
 
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
@@ -794,12 +799,12 @@ public class Block implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    @Environment(EnvType.CLIENT)
-    public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
-    }
-
     public static boolean equalsStone(Block block) {
         return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
     }
 
     public static boolean equalsDirt(Block block) {

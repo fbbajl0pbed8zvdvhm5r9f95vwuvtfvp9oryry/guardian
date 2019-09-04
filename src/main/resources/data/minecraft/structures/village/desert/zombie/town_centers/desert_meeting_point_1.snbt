@@ -185,7 +185,7 @@
         {pos: [12, 1, 5], state: "minecraft:water{level:0}"},
         {pos: [13, 1, 5], state: "minecraft:water{level:0}"},
         {pos: [12, 2, 4], state: "minecraft:cut_sandstone"},
-        {pos: [10, 2, 4], state: "minecraft:bell{attachment:floor,facing:east}", nbt: {id: "minecraft:bell"}},
+        {pos: [10, 2, 4], state: "minecraft:bell{attachment:floor,powered:false,facing:east}", nbt: {id: "minecraft:bell"}},
         {pos: [11, 2, 2], state: "minecraft:potted_cactus"},
         {pos: [12, 3, 4], state: "minecraft:cut_sandstone"},
         {pos: [9, 3, 4], state: "minecraft:air"},
@@ -204,7 +204,7 @@
         "minecraft:jigsaw{facing:up}",
         "minecraft:jigsaw{facing:south}",
         "minecraft:water{level:0}",
-        "minecraft:bell{attachment:floor,facing:east}",
+        "minecraft:bell{attachment:floor,powered:false,facing:east}",
         "minecraft:potted_cactus",
         "minecraft:terracotta",
         "minecraft:torch"

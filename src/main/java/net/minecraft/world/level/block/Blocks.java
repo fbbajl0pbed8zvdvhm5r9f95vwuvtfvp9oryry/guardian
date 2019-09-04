@@ -696,6 +696,8 @@ public class Blocks {
     public static final Block STRUCTURE_BLOCK;
     public static final Block JIGSAW_BLOCK;
     public static final Block COMPOSTER;
+    public static final Block BEE_NEST;
+    public static final Block BEE_HIVE;
 
     private static Block register(String string, Block block) {
         return (Block)Registry.register(Registry.BLOCK, (String)string, block);
@@ -1378,6 +1380,8 @@ public class Blocks {
         STRUCTURE_BLOCK = register("structure_block", new StructureBlock(Block.Properties.of(Material.METAL, MaterialColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).noDrops()));
         JIGSAW_BLOCK = register("jigsaw", new JigsawBlock(Block.Properties.of(Material.METAL, MaterialColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).noDrops()));
         COMPOSTER = register("composter", new ComposterBlock(Block.Properties.of(Material.WOOD).strength(0.6F).sound(SoundType.WOOD)));
+        BEE_NEST = register("bee_nest", new BeehiveBlock(Block.Properties.of(Material.WOOD).strength(0.3F).sound(SoundType.WOOD)));
+        BEE_HIVE = register("bee_hive", new BeehiveBlock(Block.Properties.of(Material.WOOD).strength(0.6F).sound(SoundType.WOOD)));
         Iterator var0 = Registry.BLOCK.iterator();
 
         while(var0.hasNext()) {

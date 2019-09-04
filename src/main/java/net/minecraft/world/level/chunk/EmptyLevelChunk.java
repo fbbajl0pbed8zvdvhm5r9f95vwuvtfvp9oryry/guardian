@@ -21,12 +21,10 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 
 public class EmptyLevelChunk extends LevelChunk {
-    private static final Biome[] BIOMES = (Biome[])Util.make(new Biome[256], (biomes) -> {
-        Arrays.fill(biomes, Biomes.PLAINS);
-    });
+    private static final Biome[] BIOMES;
 
     public EmptyLevelChunk(Level level, ChunkPos chunkPos) {
-        super(level, chunkPos, BIOMES);
+        super(level, chunkPos, new ChunkBiomeContainer(BIOMES));
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
@@ -93,6 +91,12 @@ public class EmptyLevelChunk extends LevelChunk {
 
     public ChunkHolder.FullChunkStatus getFullStatus() {
         return ChunkHolder.FullChunkStatus.BORDER;
+    }
+
+    static {
+        BIOMES = (Biome[])Util.make(new Biome[ChunkBiomeContainer.BIOMES_SIZE], (biomes) -> {
+            Arrays.fill(biomes, Biomes.PLAINS);
+        });
     }
 }
 

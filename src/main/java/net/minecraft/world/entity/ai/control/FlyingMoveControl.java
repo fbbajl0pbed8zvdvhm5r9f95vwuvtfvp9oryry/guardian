@@ -5,8 +5,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.SharedMonsterAttributes;
 
 public class FlyingMoveControl extends MoveControl {
-    public FlyingMoveControl(Mob mob) {
+    private final int maxTurn;
+    private final boolean hoversInPlace;
+
+    public FlyingMoveControl(Mob mob, int i, boolean bl) {
         super(mob);
+        this.maxTurn = i;
+        this.hoversInPlace = bl;
     }
 
     public void tick() {
@@ -24,7 +29,7 @@ public class FlyingMoveControl extends MoveControl {
             }
 
             float h = (float)(Mth.atan2(f, d) * 57.2957763671875) - 90.0F;
-            this.mob.yRot = this.rotlerp(this.mob.yRot, h, 10.0F);
+            this.mob.yRot = this.rotlerp(this.mob.yRot, h, 90.0F);
             float j;
             if (this.mob.onGround) {
                 j = (float)(this.speedModifier * this.mob.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue());
@@ -35,10 +40,13 @@ public class FlyingMoveControl extends MoveControl {
             this.mob.setSpeed(j);
             double k = (double)Mth.sqrt(d * d + f * f);
             float l = (float)(-(Mth.atan2(e, k) * 57.2957763671875));
-            this.mob.xRot = this.rotlerp(this.mob.xRot, l, 10.0F);
+            this.mob.xRot = this.rotlerp(this.mob.xRot, l, (float)this.maxTurn);
             this.mob.setYya(e > 0.0 ? j : -j);
         } else {
-            this.mob.setNoGravity(false);
+            if (!this.hoversInPlace) {
+                this.mob.setNoGravity(false);
+            }
+
             this.mob.setYya(0.0F);
             this.mob.setZza(0.0F);
         }

@@ -73,21 +73,27 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        blockState = (BlockState)blockState.cycle(POWERED);
-        boolean bl = (Boolean)blockState.getValue(POWERED);
+        BlockState blockState2;
         if (level.isClientSide) {
-            if (bl) {
-                makeParticle(blockState, level, blockPos, 1.0F);
+            blockState2 = (BlockState)blockState.cycle(POWERED);
+            if ((Boolean)blockState2.getValue(POWERED)) {
+                makeParticle(blockState2, level, blockPos, 1.0F);
             }
 
             return true;
         } else {
-            level.setBlock(blockPos, blockState, 3);
-            float f = bl ? 0.6F : 0.5F;
+            blockState2 = this.pull(blockState, level, blockPos);
+            float f = (Boolean)blockState2.getValue(POWERED) ? 0.6F : 0.5F;
             level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, f);
-            this.updateNeighbours(blockState, level, blockPos);
             return true;
         }
+    }
+
+    public BlockState pull(BlockState blockState, Level level, BlockPos blockPos) {
+        blockState = (BlockState)blockState.cycle(POWERED);
+        level.setBlock(blockPos, blockState, 3);
+        this.updateNeighbours(blockState, level, blockPos);
+        return blockState;
     }
 
     private static void makeParticle(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, float f) {

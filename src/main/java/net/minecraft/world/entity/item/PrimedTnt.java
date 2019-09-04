@@ -45,7 +45,7 @@ public class PrimedTnt extends Entity {
         this.entityData.define(DATA_FUSE_ID, 80);
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

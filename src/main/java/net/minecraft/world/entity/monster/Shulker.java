@@ -92,7 +92,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.targetSelector.addGoal(3, new ShulkerDefenseAttackGoal(this));
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

@@ -23,6 +23,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.item.DirectionalPlaceContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -86,7 +87,7 @@ public class FallingBlockEntity extends Entity {
         return (BlockPos)this.entityData.get(DATA_START_POS);
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 
@@ -149,7 +150,7 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_PISTON) {
                         this.remove();
                         if (!this.cancelDrop) {
-                            boolean bl3 = blockState.canBeReplaced(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP));
+                            boolean bl3 = blockState.canBeReplaced((BlockPlaceContext)(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)));
                             boolean bl4 = this.blockState.canSurvive(this.level, blockPos2);
                             if (bl3 && bl4) {
                                 if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED) && this.level.getFluidState(blockPos2).getType() == Fluids.WATER) {

@@ -29,7 +29,7 @@ public class ScaffoldingBlockItem extends BlockItem {
             return ScaffoldingBlock.getDistance(level, blockPos) == 7 ? null : blockPlaceContext;
         } else {
             Direction direction2;
-            if (blockPlaceContext.isSneaking()) {
+            if (blockPlaceContext.isSecondaryUseActive()) {
                 direction2 = blockPlaceContext.isInside() ? blockPlaceContext.getClickedFace().getOpposite() : blockPlaceContext.getClickedFace();
             } else {
                 direction2 = blockPlaceContext.getClickedFace() == Direction.UP ? blockPlaceContext.getHorizontalDirection() : Direction.UP;

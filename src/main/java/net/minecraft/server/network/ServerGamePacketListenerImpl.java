@@ -279,7 +279,7 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
 
     public void handlePlayerInput(ServerboundPlayerInputPacket serverboundPlayerInputPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundPlayerInputPacket, this, (ServerLevel)this.player.getLevel());
-        this.player.setPlayerInput(serverboundPlayerInputPacket.getXxa(), serverboundPlayerInputPacket.getZza(), serverboundPlayerInputPacket.isJumping(), serverboundPlayerInputPacket.isSneaking());
+        this.player.setPlayerInput(serverboundPlayerInputPacket.getXxa(), serverboundPlayerInputPacket.getZza(), serverboundPlayerInputPacket.isJumping(), serverboundPlayerInputPacket.isShiftKeyDown());
     }
 
     private static boolean containsInvalidValues(ServerboundMovePlayerPacket serverboundMovePlayerPacket) {
@@ -995,11 +995,11 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
         this.player.resetLastActionTime();
         PlayerRideableJumping playerRideableJumping;
         switch (serverboundPlayerCommandPacket.getAction()) {
-            case START_SNEAKING:
-                this.player.setSneaking(true);
+            case PRESS_SHIFT_KEY:
+                this.player.setShiftKeyDown(true);
                 break;
-            case STOP_SNEAKING:
-                this.player.setSneaking(false);
+            case RELEASE_SHIFT_KEY:
+                this.player.setShiftKeyDown(false);
                 break;
             case START_SPRINTING:
                 this.player.setSprinting(true);
@@ -1009,7 +1009,7 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
                 break;
             case STOP_SLEEPING:
                 if (this.player.isSleeping()) {
-                    this.player.stopSleepInBed(false, true, true);
+                    this.player.stopSleepInBed(false, true);
                     this.awaitingPositionFromClient = new Vec3(this.player.x, this.player.y, this.player.z);
                 }
                 break;

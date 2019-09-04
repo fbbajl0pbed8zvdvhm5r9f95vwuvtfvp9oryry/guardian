@@ -1,12 +1,11 @@
 package com.mojang.realmsclient.gui;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.util.RealmsTextureManager;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -131,20 +130,20 @@ public class RealmsWorldSlotButton extends RealmsButton {
 
         if (bl) {
             float f = 0.85F + 0.15F * RealmsMth.cos((float)this.animTick * 0.2F);
-            GlStateManager.color4f(f, f, f, 1.0F);
+            RenderSystem.color4f(f, f, f, 1.0F);
         } else {
-            GlStateManager.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
         RealmsScreen.blit(i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
         Realms.bind("realms:textures/gui/realms/slot_frame.png");
         boolean bl5 = bl4 && action != RealmsWorldSlotButton.Action.NOTHING;
         if (bl5) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         } else if (bl) {
-            GlStateManager.color4f(0.8F, 0.8F, 0.8F, 1.0F);
+            RenderSystem.color4f(0.8F, 0.8F, 0.8F, 1.0F);
         } else {
-            GlStateManager.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
         RealmsScreen.blit(i, j, 0.0F, 0.0F, 80, 80, 80, 80);
@@ -166,7 +165,7 @@ public class RealmsWorldSlotButton extends RealmsButton {
         public final Action action;
         final String actionPrompt;
 
-        State(boolean bl, String string, long l, @Nullable String string2, boolean bl2, boolean bl3, @Nonnull Action action, @Nullable String string3) {
+        State(boolean bl, String string, long l, @Nullable String string2, boolean bl2, boolean bl3, Action action, @Nullable String string3) {
             this.isCurrentlyActiveSlot = bl;
             this.slotName = string;
             this.imageId = l;
@@ -187,7 +186,7 @@ public class RealmsWorldSlotButton extends RealmsButton {
 
     @Environment(EnvType.CLIENT)
     public interface Listener {
-        void onSlotClick(int var1, @Nonnull Action var2, boolean var3, boolean var4);
+        void onSlotClick(int var1, Action var2, boolean var3, boolean var4);
     }
 }
 

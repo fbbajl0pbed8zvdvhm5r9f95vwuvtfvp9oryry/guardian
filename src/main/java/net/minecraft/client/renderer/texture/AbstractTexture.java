@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -26,8 +26,8 @@ public abstract class AbstractTexture implements TextureObject {
             l = 9728;
         }
 
-        GlStateManager.texParameter(3553, 10241, k);
-        GlStateManager.texParameter(3553, 10240, l);
+        RenderSystem.texParameter(3553, 10241, k);
+        RenderSystem.texParameter(3553, 10240, l);
     }
 
     public void pushFilter(boolean bl, boolean bl2) {

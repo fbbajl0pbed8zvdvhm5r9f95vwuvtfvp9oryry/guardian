@@ -493,7 +493,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.setDeltaMovement(Vec3.ZERO);
             }
 
-            vec3 = this.applySneaking(vec3, moverType);
+            vec3 = this.maybeBackOffFromEdge(vec3, moverType);
             Vec3 vec32 = this.collide(vec3);
             if (vec32.lengthSqr() > 1.0E-7) {
                 this.setBoundingBox(this.getBoundingBox().move(vec32));
@@ -536,16 +536,16 @@ public abstract class Entity implements Nameable, CommandSource {
                 block2.updateEntityAfterFallOn(this.level, this);
             }
 
-            if (this.makeStepSound() && (!this.onGround || !this.isSneaking() || !(this instanceof Player)) && !this.isPassenger()) {
+            if (this.onGround && !this.isSteppingCarefully()) {
+                block2.stepOn(this.level, blockPos, this);
+            }
+
+            if (this.isMovementNoisy() && !this.isPassenger()) {
                 double d = vec32.x;
                 double e = vec32.y;
                 double f = vec32.z;
                 if (block2 != Blocks.LADDER && block2 != Blocks.SCAFFOLDING) {
                     e = 0.0;
-                }
-
-                if (this.onGround) {
-                    block2.stepOn(this.level, blockPos, this);
                 }
 
                 this.walkDist = (float)((double)this.walkDist + (double)Mth.sqrt(getHorizontalDistanceSqr(vec32)) * 0.6);
@@ -603,61 +603,8 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    protected Vec3 applySneaking(Vec3 vec3, MoverType moverType) {
-        if (this instanceof Player && (moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isSneaking()) {
-            double d = vec3.x;
-            double e = vec3.z;
-            double f = 0.05;
-
-            while(true) {
-                while(d != 0.0 && this.level.noCollision(this, this.getBoundingBox().move(d, (double)(-this.maxUpStep), 0.0))) {
-                    if (d < 0.05 && d >= -0.05) {
-                        d = 0.0;
-                    } else if (d > 0.0) {
-                        d -= 0.05;
-                    } else {
-                        d += 0.05;
-                    }
-                }
-
-                while(true) {
-                    while(e != 0.0 && this.level.noCollision(this, this.getBoundingBox().move(0.0, (double)(-this.maxUpStep), e))) {
-                        if (e < 0.05 && e >= -0.05) {
-                            e = 0.0;
-                        } else if (e > 0.0) {
-                            e -= 0.05;
-                        } else {
-                            e += 0.05;
-                        }
-                    }
-
-                    while(true) {
-                        while(d != 0.0 && e != 0.0 && this.level.noCollision(this, this.getBoundingBox().move(d, (double)(-this.maxUpStep), e))) {
-                            if (d < 0.05 && d >= -0.05) {
-                                d = 0.0;
-                            } else if (d > 0.0) {
-                                d -= 0.05;
-                            } else {
-                                d += 0.05;
-                            }
-
-                            if (e < 0.05 && e >= -0.05) {
-                                e = 0.0;
-                            } else if (e > 0.0) {
-                                e -= 0.05;
-                            } else {
-                                e += 0.05;
-                            }
-                        }
-
-                        vec3 = new Vec3(d, vec3.y, e);
-                        return vec3;
-                    }
-                }
-            }
-        } else {
-            return vec3;
-        }
+    protected Vec3 maybeBackOffFromEdge(Vec3 vec3, MoverType moverType) {
+        return vec3;
     }
 
     protected Vec3 limitPistonMovement(Vec3 vec3) {
@@ -963,7 +910,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.entityData.set(DATA_NO_GRAVITY, bl);
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return true;
     }
 
@@ -1183,7 +1130,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setDeltaMovement(this.getDeltaMovement().add(vec32));
     }
 
-    protected static Vec3 getInputVector(Vec3 vec3, float f, float g) {
+    private static Vec3 getInputVector(Vec3 vec3, float f, float g) {
         double d = vec3.lengthSqr();
         if (d < 1.0E-7) {
             return Vec3.ZERO;
@@ -1208,7 +1155,7 @@ public abstract class Entity implements Nameable, CommandSource {
     @Environment(EnvType.CLIENT)
     public int getLightColor() {
         BlockPos blockPos = new BlockPos(this.x, this.y + (double)this.getEyeHeight(), this.z);
-        return this.level.hasChunkAt(blockPos) ? this.level.getLightColor(blockPos, 0) : 0;
+        return this.level.hasChunkAt(blockPos) ? this.level.getLightColor(blockPos) : 0;
     }
 
     public void setLevel(Level level) {
@@ -1380,7 +1327,6 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public HitResult pick(double d, float f, boolean bl) {
         Vec3 vec3 = this.getEyePosition(f);
         Vec3 vec32 = this.getViewVector(f);
@@ -1403,17 +1349,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     }
 
-    public boolean saveAsPassenger(CompoundTag compoundTag) {
-        String string = this.getEncodeId();
-        if (!this.removed && string != null) {
-            compoundTag.putString("id", string);
-            this.saveWithoutId(compoundTag);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRender(double d, double e, double f) {
         double g = this.x - d;
@@ -1432,6 +1367,17 @@ public abstract class Entity implements Nameable, CommandSource {
 
         e *= 64.0 * viewScale;
         return d < e * e;
+    }
+
+    public boolean saveAsPassenger(CompoundTag compoundTag) {
+        String string = this.getEncodeId();
+        if (!this.removed && string != null) {
+            compoundTag.putString("id", string);
+            this.saveWithoutId(compoundTag);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean save(CompoundTag compoundTag) {
@@ -1688,6 +1634,8 @@ public abstract class Entity implements Nameable, CommandSource {
                         }
                     }
                 }
+
+                return false;
             } catch (Throwable var17) {
                 var2 = var17;
                 throw var17;
@@ -1705,8 +1653,6 @@ public abstract class Entity implements Nameable, CommandSource {
                 }
 
             }
-
-            return false;
         }
     }
 
@@ -1733,12 +1679,12 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    public double getRidingHeight() {
-        return 0.0;
-    }
-
     @Environment(EnvType.CLIENT)
     public void onPassengerTurned(Entity entity) {
+    }
+
+    public double getRidingHeight() {
+        return 0.0;
     }
 
     public double getRideHeight() {
@@ -1747,11 +1693,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean startRiding(Entity entity) {
         return this.startRiding(entity, false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean showVehicleHealth() {
-        return this instanceof LivingEntity;
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
@@ -1772,6 +1713,11 @@ public abstract class Entity implements Nameable, CommandSource {
             this.vehicle.addPassenger(this);
             return true;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean showVehicleHealth() {
+        return this instanceof LivingEntity;
     }
 
     protected boolean canRide(Entity entity) {
@@ -1824,6 +1770,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPos(d, e, f);
@@ -1835,10 +1785,6 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setYHeadRot(f);
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     public Vec3 getLookAngle() {
         return this.calculateViewVector(this.xRot, this.yRot);
     }
@@ -1847,13 +1793,19 @@ public abstract class Entity implements Nameable, CommandSource {
         return new Vec2(this.xRot, this.yRot);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3 getForward() {
+        return Vec3.directionFromRotation(this.getRotationVector());
+    }
+
     public void handleInsidePortal(BlockPos blockPos) {
         if (this.changingDimensionDelay > 0) {
             this.changingDimensionDelay = this.getDimensionChangingDelay();
         } else {
             if (!this.level.isClientSide && !blockPos.equals(this.portalEntranceBlock)) {
                 this.portalEntranceBlock = new BlockPos(blockPos);
-                BlockPattern.BlockPatternMatch blockPatternMatch = ((NetherPortalBlock)Blocks.NETHER_PORTAL).getPortalShape(this.level, this.portalEntranceBlock);
+                NetherPortalBlock var10000 = (NetherPortalBlock)Blocks.NETHER_PORTAL;
+                BlockPattern.BlockPatternMatch blockPatternMatch = NetherPortalBlock.getPortalShape(this.level, this.portalEntranceBlock);
                 double d = blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? (double)blockPatternMatch.getFrontTopLeft().getZ() : (double)blockPatternMatch.getFrontTopLeft().getX();
                 double e = Math.abs(Mth.pct((blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? this.z : this.x) - (double)(blockPatternMatch.getForwards().getClockWise().getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0), d, d - (double)blockPatternMatch.getWidth()));
                 double f = Mth.pct(this.y - 1.0, (double)blockPatternMatch.getFrontTopLeft().getY(), (double)(blockPatternMatch.getFrontTopLeft().getY() - blockPatternMatch.getHeight()));
@@ -1863,11 +1815,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
             this.isInsidePortal = true;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getForward() {
-        return Vec3.directionFromRotation(this.getRotationVector());
     }
 
     protected void handleNetherPortal() {
@@ -1901,6 +1848,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return 300;
     }
 
+    public Iterable<ItemStack> getHandSlots() {
+        return EMPTY_LIST;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpMotion(double d, double e, double f) {
         this.setDeltaMovement(d, e, f);
@@ -1912,10 +1863,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateHurt() {
-    }
-
-    public Iterable<ItemStack> getHandSlots() {
-        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmorSlots() {
@@ -1946,17 +1893,32 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
-    public boolean isSneaking() {
-        return this.getSharedFlag(1);
-    }
-
-    public void setSneaking(boolean bl) {
+    public void setShiftKeyDown(boolean bl) {
         this.setSharedFlag(1, bl);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isVisuallySneaking() {
-        return this.getPose() == Pose.SNEAKING;
+    public boolean isShiftKeyDown() {
+        return this.getSharedFlag(1);
+    }
+
+    public boolean isSteppingCarefully() {
+        return this.isShiftKeyDown();
+    }
+
+    public boolean isSuppressingBounce() {
+        return this.isShiftKeyDown();
+    }
+
+    public boolean isDiscrete() {
+        return this.isShiftKeyDown();
+    }
+
+    public boolean isDescending() {
+        return this.isShiftKeyDown();
+    }
+
+    public boolean isCrouching() {
+        return this.getPose() == Pose.CROUCHING;
     }
 
     public boolean isSprinting() {

@@ -322,27 +322,29 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             }
 
             merchantOffer = (MerchantOffer)var1.next();
-        } while(!merchantOffer.isOutOfStock());
+        } while(!merchantOffer.needsRestock());
 
         return true;
     }
 
     private boolean allowedToRestock() {
-        return this.numberOfRestocksToday < 2 && this.level.getGameTime() > this.lastRestockGameTime + 2400L;
+        return this.numberOfRestocksToday == 0 || this.numberOfRestocksToday < 2 && this.level.getGameTime() > this.lastRestockGameTime + 2400L;
     }
 
     public boolean shouldRestock() {
         long l = this.lastRestockGameTime + 12000L;
-        boolean bl = this.level.getGameTime() > l;
-        long m = this.level.getDayTime();
+        long m = this.level.getGameTime();
+        boolean bl = m > l;
+        long n = this.level.getDayTime();
         if (this.lastRestockCheckDayTime > 0L) {
-            long n = this.lastRestockCheckDayTime / 24000L;
-            long o = m / 24000L;
-            bl |= o > n;
+            long o = this.lastRestockCheckDayTime / 24000L;
+            long p = n / 24000L;
+            bl |= p > o;
         }
 
-        this.lastRestockCheckDayTime = m;
+        this.lastRestockCheckDayTime = n;
         if (bl) {
+            this.lastRestockGameTime = m;
             this.resetNumberOfRestocks();
         }
 
@@ -467,7 +469,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public void playWorkSound() {
-        SoundEvent soundEvent = this.getVillagerData().getProfession().getJobPoiType().getUseSound();
+        SoundEvent soundEvent = this.getVillagerData().getProfession().getWorkSound();
         if (soundEvent != null) {
             this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
         }
@@ -930,6 +932,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         this.brain.setMemory(MemoryModuleType.LAST_SLEPT, (Object)SerializableLong.of(this.level.getGameTime()));
     }
 
+    public void stopSleeping() {
+        super.stopSleeping();
+        this.brain.setMemory(MemoryModuleType.LAST_WOKEN, (Object)SerializableLong.of(this.level.getGameTime()));
+    }
+
     private boolean golemSpawnConditionsMet(long l) {
         Optional<SerializableLong> optional = this.brain.getMemory(MemoryModuleType.LAST_SLEPT);
         Optional<SerializableLong> optional2 = this.brain.getMemory(MemoryModuleType.LAST_WORKED_AT_POI);
@@ -944,7 +951,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         DATA_VILLAGER_DATA = SynchedEntityData.defineId(Villager.class, EntityDataSerializers.VILLAGER_DATA);
         FOOD_POINTS = ImmutableMap.of(Items.BREAD, 4, Items.POTATO, 1, Items.CARROT, 1, Items.BEETROOT, 1);
         WANTED_ITEMS = ImmutableSet.of(Items.BREAD, Items.POTATO, Items.CARROT, Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT, Items.BEETROOT_SEEDS);
-        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.MEETING_POINT, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.VISIBLE_VILLAGER_BABIES, MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.WALK_TARGET, MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.BREED_TARGET, MemoryModuleType.PATH, MemoryModuleType.INTERACTABLE_DOORS, MemoryModuleType.OPENED_DOORS, MemoryModuleType.NEAREST_BED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.SECONDARY_JOB_SITE, MemoryModuleType.HIDING_PLACE, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.LAST_SLEPT, MemoryModuleType.LAST_WORKED_AT_POI, MemoryModuleType.GOLEM_LAST_SEEN_TIME);
+        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.MEETING_POINT, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.VISIBLE_VILLAGER_BABIES, MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.WALK_TARGET, MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.BREED_TARGET, MemoryModuleType.PATH, MemoryModuleType.INTERACTABLE_DOORS, MemoryModuleType.OPENED_DOORS, MemoryModuleType.NEAREST_BED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.SECONDARY_JOB_SITE, MemoryModuleType.HIDING_PLACE, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.LAST_SLEPT, MemoryModuleType.LAST_WOKEN, MemoryModuleType.LAST_WORKED_AT_POI, MemoryModuleType.GOLEM_LAST_SEEN_TIME);
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.INTERACTABLE_DOORS, SensorType.NEAREST_BED, SensorType.HURT_BY, SensorType.VILLAGER_HOSTILES, SensorType.VILLAGER_BABIES, SensorType.SECONDARY_POIS, SensorType.GOLEM_LAST_SEEN);
         POI_MEMORIES = ImmutableMap.of(MemoryModuleType.HOME, (villager, poiType) -> {
             return poiType == PoiType.HOME;

@@ -27,6 +27,7 @@ public class LoomMenu extends AbstractContainerMenu {
     private final Slot dyeSlot;
     private final Slot patternSlot;
     private final Slot resultSlot;
+    private long lastSoundTime;
     private final Container inputContainer;
     private final Container outputContainer;
 
@@ -81,7 +82,12 @@ public class LoomMenu extends AbstractContainerMenu {
                 }
 
                 containerLevelAccess.execute((level, blockPos) -> {
-                    level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    long l = level.getGameTime();
+                    if (LoomMenu.this.lastSoundTime != l) {
+                        level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        LoomMenu.this.lastSoundTime = l;
+                    }
+
                 });
                 return super.onTake(player, itemStack);
             }

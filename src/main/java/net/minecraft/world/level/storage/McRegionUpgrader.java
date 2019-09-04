@@ -25,11 +25,9 @@ import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.biome.FixedBiomeSourceSettings;
 import net.minecraft.world.level.biome.OverworldBiomeSource;
 import net.minecraft.world.level.biome.OverworldBiomeSourceSettings;
-import net.minecraft.world.level.chunk.ChunkGeneratorType;
 import net.minecraft.world.level.chunk.storage.OldChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.OverworldGeneratorSettings;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -61,14 +59,14 @@ public class McRegionUpgrader {
         BiomeSourceType<OverworldBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSource biomeSource2;
         if (levelData != null && levelData.getGeneratorType() == LevelType.FLAT) {
-            biomeSource2 = biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings()).setBiome(Biomes.PLAINS));
+            biomeSource2 = biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData)).setBiome(Biomes.PLAINS));
         } else {
-            biomeSource2 = biomeSourceType2.create(((OverworldBiomeSourceSettings)biomeSourceType2.createSettings()).setLevelData(levelData).setGeneratorSettings((OverworldGeneratorSettings)ChunkGeneratorType.SURFACE.createSettings()));
+            biomeSource2 = biomeSourceType2.create(biomeSourceType2.createSettings(levelData));
         }
 
         convertRegions(new File(file, "region"), list, biomeSource2, 0, i, progressListener);
-        convertRegions(new File(file2, "region"), list2, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings()).setBiome(Biomes.NETHER)), list.size(), i, progressListener);
-        convertRegions(new File(file3, "region"), list3, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings()).setBiome(Biomes.THE_END)), list.size() + list2.size(), i, progressListener);
+        convertRegions(new File(file2, "region"), list2, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData)).setBiome(Biomes.NETHER)), list.size(), i, progressListener);
+        convertRegions(new File(file3, "region"), list3, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData)).setBiome(Biomes.THE_END)), list.size() + list2.size(), i, progressListener);
         levelData.setVersion(19133);
         if (levelData.getGeneratorType() == LevelType.NORMAL_1_1) {
             levelData.setGenerator(LevelType.NORMAL);
@@ -115,11 +113,11 @@ public class McRegionUpgrader {
         String string = file2.getName();
 
         try {
-            RegionFile regionFile = new RegionFile(file2);
+            RegionFile regionFile = new RegionFile(file2, file);
             Throwable var8 = null;
 
             try {
-                RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"));
+                RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"), file);
                 Throwable var10 = null;
 
                 try {

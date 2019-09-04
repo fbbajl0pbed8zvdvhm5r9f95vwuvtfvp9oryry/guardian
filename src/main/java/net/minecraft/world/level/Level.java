@@ -33,9 +33,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -45,13 +46,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockMaterialPredicate;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.Dimension;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Material;
@@ -63,7 +64,7 @@ import net.minecraft.world.scores.Scoreboard;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoCloseable {
+public abstract class Level implements LevelAccessor, AutoCloseable {
     protected static final Logger LOGGER = LogManager.getLogger();
     private static final Direction[] DIRECTIONS = Direction.values();
     public final List<BlockEntity> blockEntityList = Lists.newArrayList();
@@ -88,6 +89,7 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
     public final boolean isClientSide;
     protected boolean updatingBlockEntities;
     private final WorldBorder worldBorder;
+    private final BiomeManager biomeManager;
 
     protected Level(LevelData levelData, DimensionType dimensionType, BiFunction<Level, Dimension, ChunkSource> biFunction, ProfilerFiller profilerFiller, boolean bl) {
         this.profiler = profilerFiller;
@@ -97,17 +99,7 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         this.isClientSide = bl;
         this.worldBorder = this.dimension.createWorldBorder();
         this.thread = Thread.currentThread();
-    }
-
-    public Biome getBiome(BlockPos blockPos) {
-        ChunkSource chunkSource = this.getChunkSource();
-        LevelChunk levelChunk = chunkSource.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, false);
-        if (levelChunk != null) {
-            return levelChunk.getBiome(blockPos);
-        } else {
-            ChunkGenerator<?> chunkGenerator = this.getChunkSource().getGenerator();
-            return chunkGenerator == null ? Biomes.PLAINS : chunkGenerator.getBiomeSource().getBiome(blockPos);
-        }
+        this.biomeManager = new BiomeManager(this, bl ? levelData.getSeed() : LevelData.obfuscateSeed(levelData.getSeed()), dimensionType.getBiomeZoomer());
     }
 
     public boolean isClientSide() {
@@ -219,7 +211,7 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return this.setBlock(blockPos, fluidState.createLegacyBlock(), 3 | (bl ? 64 : 0));
     }
 
-    public boolean destroyBlock(BlockPos blockPos, boolean bl) {
+    public boolean destroyBlock(BlockPos blockPos, boolean bl, @Nullable Entity entity) {
         BlockState blockState = this.getBlockState(blockPos);
         if (blockState.isAir()) {
             return false;
@@ -228,7 +220,7 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
             this.levelEvent(2001, blockPos, Block.getId(blockState));
             if (bl) {
                 BlockEntity blockEntity = blockState.getBlock().isEntityBlock() ? this.getBlockEntity(blockPos) : null;
-                Block.dropResources(blockState, this, blockPos, blockEntity);
+                Block.dropResources(blockState, this, blockPos, blockEntity, entity, ItemStack.EMPTY);
             }
 
             return this.setBlock(blockPos, fluidState.createLegacyBlock(), 3);
@@ -309,22 +301,6 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         }
     }
 
-    public int getRawBrightness(BlockPos blockPos, int i) {
-        if (blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000) {
-            if (blockPos.getY() < 0) {
-                return 0;
-            } else {
-                if (blockPos.getY() >= 256) {
-                    blockPos = new BlockPos(blockPos.getX(), 255, blockPos.getZ());
-                }
-
-                return this.getChunkAt(blockPos).getRawBrightness(blockPos, i);
-            }
-        } else {
-            return 15;
-        }
-    }
-
     public int getHeight(Heightmap.Types types, int i, int j) {
         int m;
         if (i >= -30000000 && j >= -30000000 && i < 30000000 && j < 30000000) {
@@ -340,8 +316,8 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return m;
     }
 
-    public int getBrightness(LightLayer lightLayer, BlockPos blockPos) {
-        return this.getChunkSource().getLightEngine().getLayerListener(lightLayer).getLightValue(blockPos);
+    public LevelLightEngine getLightEngine() {
+        return this.getChunkSource().getLightEngine();
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
@@ -380,19 +356,14 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    public float getSunAngle(float f) {
-        float g = this.getTimeOfDay(f);
-        return g * 6.2831855F;
+    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -455,6 +426,32 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return new Vec3((double)k, (double)l, (double)m);
     }
 
+    public float getSunAngle(float f) {
+        float g = this.getTimeOfDay(f);
+        return g * 6.2831855F;
+    }
+
+    public boolean addBlockEntity(BlockEntity blockEntity) {
+        if (this.updatingBlockEntities) {
+            LOGGER.error("Adding block entity while ticking: {} @ {}", () -> {
+                return Registry.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
+            }, blockEntity::getBlockPos);
+        }
+
+        boolean bl = this.blockEntityList.add(blockEntity);
+        if (bl && blockEntity instanceof TickableBlockEntity) {
+            this.tickableBlockEntities.add(blockEntity);
+        }
+
+        if (this.isClientSide) {
+            BlockPos blockPos = blockEntity.getBlockPos();
+            BlockState blockState = this.getBlockState(blockPos);
+            this.sendBlockUpdated(blockPos, blockState, blockState, 2);
+        }
+
+        return bl;
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3 getCloudColor(float f) {
         float g = this.getTimeOfDay(f);
@@ -501,27 +498,6 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         float h = 1.0F - (Mth.cos(g * 6.2831855F) * 2.0F + 0.25F);
         h = Mth.clamp(h, 0.0F, 1.0F);
         return h * h * 0.5F;
-    }
-
-    public boolean addBlockEntity(BlockEntity blockEntity) {
-        if (this.updatingBlockEntities) {
-            LOGGER.error("Adding block entity while ticking: {} @ {}", () -> {
-                return Registry.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
-            }, blockEntity::getBlockPos);
-        }
-
-        boolean bl = this.blockEntityList.add(blockEntity);
-        if (bl && blockEntity instanceof TickableBlockEntity) {
-            this.tickableBlockEntities.add(blockEntity);
-        }
-
-        if (this.isClientSide) {
-            BlockPos blockPos = blockEntity.getBlockPos();
-            BlockState blockState = this.getBlockState(blockPos);
-            this.sendBlockUpdated(blockPos, blockState, blockState, 2);
-        }
-
-        return bl;
     }
 
     public void addAllPendingBlockEntities(Collection<BlockEntity> collection) {
@@ -642,6 +618,8 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
                     }
                 }
             }
+
+            return false;
         } catch (Throwable var24) {
             var9 = var24;
             throw var24;
@@ -659,8 +637,6 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
             }
 
         }
-
-        return false;
     }
 
     public boolean containsFireBlock(AABB aABB) {
@@ -686,8 +662,6 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
                         }
                     }
                 }
-
-                return false;
             } catch (Throwable var24) {
                 var9 = var24;
                 throw var24;
@@ -705,9 +679,22 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
                 }
 
             }
-        } else {
-            return false;
         }
+
+        return false;
+    }
+
+    public boolean containsMaterial(AABB aABB, Material material) {
+        int i = Mth.floor(aABB.minX);
+        int j = Mth.ceil(aABB.maxX);
+        int k = Mth.floor(aABB.minY);
+        int l = Mth.ceil(aABB.maxY);
+        int m = Mth.floor(aABB.minZ);
+        int n = Mth.ceil(aABB.maxZ);
+        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
+        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch((blockPos) -> {
+            return blockMaterialPredicate.test(this.getBlockState(blockPos));
+        });
     }
 
     @Nullable
@@ -735,6 +722,8 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
                         }
                     }
                 }
+
+                return null;
             } catch (Throwable var25) {
                 var10 = var25;
                 throw var25;
@@ -752,22 +741,9 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
                 }
 
             }
+        } else {
+            return null;
         }
-
-        return null;
-    }
-
-    public boolean containsMaterial(AABB aABB, Material material) {
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.ceil(aABB.maxY);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
-        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch((blockPos) -> {
-            return blockMaterialPredicate.test(this.getBlockState(blockPos));
-        });
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {
@@ -800,6 +776,11 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public String gatherChunkSourceStats() {
+        return this.chunkSource.gatherStats();
+    }
+
     @Nullable
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         if (isOutsideBuildHeight(blockPos)) {
@@ -822,11 +803,6 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
 
             return blockEntity;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String gatherChunkSourceStats() {
-        return this.chunkSource.gatherStats();
     }
 
     @Nullable
@@ -921,8 +897,9 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         this.chunkSource.close();
     }
 
-    public ChunkStatus statusForCollisions() {
-        return ChunkStatus.FULL;
+    @Nullable
+    public BlockGetter getChunkForCollisions(int i, int j) {
+        return this.getChunk(i, j, ChunkStatus.FULL, false);
     }
 
     public List<Entity> getEntities(@Nullable Entity entity, AABB aABB, @Nullable Predicate<? super Entity> predicate) {
@@ -1101,12 +1078,12 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void setGameTime(long l) {
         this.levelData.setGameTime(l);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     public long getSeed() {
@@ -1173,20 +1150,14 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
-    public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainLevel(float f) {
-        this.oRainLevel = f;
-        this.rainLevel = f;
+    public float getRainLevel(float f) {
+        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
     }
 
     public boolean isThundering() {
@@ -1195,6 +1166,12 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainLevel(float f) {
+        this.oRainLevel = f;
+        this.rainLevel = f;
     }
 
     public boolean isRaining() {
@@ -1232,6 +1209,11 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return this.dimension.isHasCeiling() ? 128 : 256;
     }
 
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.levelData.getGeneratorType() == LevelType.FLAT ? 0.0 : 63.0;
+    }
+
     public CrashReportCategory fillReportDetails(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.setDetail("All players", () -> {
@@ -1252,18 +1234,13 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return crashReportCategory;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.levelData.getGeneratorType() == LevelType.FLAT ? 0.0 : 63.0;
-    }
-
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
-
-    public abstract Scoreboard getScoreboard();
 
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
@@ -1302,13 +1279,13 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return this.skyDarken;
     }
 
-    public void setSkyFlashTime(int i) {
-        this.skyFlashTime = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getSkyFlashTime() {
         return this.skyFlashTime;
+    }
+
+    public void setSkyFlashTime(int i) {
+        this.skyFlashTime = i;
     }
 
     public WorldBorder getWorldBorder() {
@@ -1317,11 +1294,6 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
 
     public void sendPacketToServer(Packet<?> packet) {
         throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
-    }
-
-    @Nullable
-    public BlockPos findNearestMapFeature(String string, BlockPos blockPos, int i, boolean bl) {
-        return null;
     }
 
     public Dimension getDimension() {
@@ -1354,8 +1326,8 @@ public abstract class Level implements BlockAndBiomeGetter, LevelAccessor, AutoC
         return this.profiler;
     }
 
-    public BlockPos getHeightmapPos(Heightmap.Types types, BlockPos blockPos) {
-        return new BlockPos(blockPos.getX(), this.getHeight(types, blockPos.getX(), blockPos.getZ()), blockPos.getZ());
+    public BiomeManager getBiomeManager() {
+        return this.biomeManager;
     }
 }
 

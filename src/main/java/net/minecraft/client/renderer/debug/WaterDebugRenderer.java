@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.debug;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,11 +28,11 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         double f = camera.getPosition().z;
         BlockPos blockPos = this.minecraft.player.getCommandSenderBlockPosition();
         LevelReader levelReader = this.minecraft.player.level;
-        GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        GlStateManager.color4f(0.0F, 1.0F, 0.0F, 0.75F);
-        GlStateManager.disableTexture();
-        GlStateManager.lineWidth(6.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        RenderSystem.color4f(0.0F, 1.0F, 0.0F, 0.75F);
+        RenderSystem.disableTexture();
+        RenderSystem.lineWidth(6.0F);
         Iterator var12 = BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10)).iterator();
 
         BlockPos blockPos3;
@@ -55,8 +56,8 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        GlStateManager.enableTexture();
-        GlStateManager.disableBlend();
+        RenderSystem.enableTexture();
+        RenderSystem.disableBlend();
     }
 }
 

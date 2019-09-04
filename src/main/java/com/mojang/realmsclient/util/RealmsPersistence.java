@@ -39,7 +39,6 @@ public class RealmsPersistence {
         public boolean hasUnreadNews;
 
         private RealmsPersistenceData() {
-            this.hasUnreadNews = false;
         }
     }
 }

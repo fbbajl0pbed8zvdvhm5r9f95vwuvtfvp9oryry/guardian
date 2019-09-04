@@ -1,6 +1,6 @@
 package net.minecraft.client.model.dragon;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModel;
@@ -34,8 +34,8 @@ public class DragonHeadModel extends SkullModel {
         this.jaw.xRot = (float)(Math.sin((double)(f * 3.1415927F * 0.2F)) + 1.0) * 0.2F;
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
-        GlStateManager.translatef(0.0F, -0.374375F, 0.0F);
-        GlStateManager.scalef(0.75F, 0.75F, 0.75F);
+        RenderSystem.translatef(0.0F, -0.374375F, 0.0F);
+        RenderSystem.scalef(0.75F, 0.75F, 0.75F);
         this.head.render(k);
     }
 }

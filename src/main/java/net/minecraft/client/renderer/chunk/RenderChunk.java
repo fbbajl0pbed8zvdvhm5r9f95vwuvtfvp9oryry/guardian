@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -69,10 +68,9 @@ public class RenderChunk {
         });
         this.level = level;
         this.renderer = levelRenderer;
-        if (GLX.useVbo()) {
-            for(int i = 0; i < BlockLayer.values().length; ++i) {
-                this.buffers[i] = new VertexBuffer(DefaultVertexFormat.BLOCK);
-            }
+
+        for(int i = 0; i < BlockLayer.values().length; ++i) {
+            this.buffers[i] = new VertexBuffer(DefaultVertexFormat.BLOCK);
         }
 
     }
@@ -286,19 +284,19 @@ public class RenderChunk {
 
         ChunkCompileTask var1;
         try {
-            if (this.pendingTask == null || this.pendingTask.getStatus() != ChunkCompileTask.Status.PENDING) {
-                if (this.pendingTask != null && this.pendingTask.getStatus() != ChunkCompileTask.Status.DONE) {
-                    this.pendingTask.cancel();
-                    this.pendingTask = null;
-                }
-
-                this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.getDistToPlayerSqr(), (RenderChunkRegion)null);
-                this.pendingTask.setCompiledChunk(this.compiled);
-                var1 = this.pendingTask;
+            if (this.pendingTask != null && this.pendingTask.getStatus() == ChunkCompileTask.Status.PENDING) {
+                var1 = null;
                 return var1;
             }
 
-            var1 = null;
+            if (this.pendingTask != null && this.pendingTask.getStatus() != ChunkCompileTask.Status.DONE) {
+                this.pendingTask.cancel();
+                this.pendingTask = null;
+            }
+
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.getDistToPlayerSqr(), (RenderChunkRegion)null);
+            this.pendingTask.setCompiledChunk(this.compiled);
+            var1 = this.pendingTask;
         } finally {
             this.taskLock.unlock();
         }

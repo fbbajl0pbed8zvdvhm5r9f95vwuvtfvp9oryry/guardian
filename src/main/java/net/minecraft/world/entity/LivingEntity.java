@@ -69,6 +69,7 @@ import net.minecraft.world.entity.monster.SharedMonsterAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Item;
@@ -108,6 +109,7 @@ public abstract class LivingEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_EFFECT_COLOR_ID;
     private static final EntityDataAccessor<Boolean> DATA_EFFECT_AMBIENCE_ID;
     private static final EntityDataAccessor<Integer> DATA_ARROW_COUNT_ID;
+    private static final EntityDataAccessor<Integer> DATA_STINGER_COUNT_ID;
     private static final EntityDataAccessor<Optional<BlockPos>> SLEEPING_POS_ID;
     protected static final EntityDimensions SLEEPING_DIMENSIONS;
     private BaseAttributeMap attributes;
@@ -119,6 +121,7 @@ public abstract class LivingEntity extends Entity {
     public InteractionHand swingingArm;
     public int swingTime;
     public int removeArrowTime;
+    public int removeStingerTime;
     public int hurtTime;
     public int hurtDuration;
     public float hurtDir;
@@ -222,6 +225,7 @@ public abstract class LivingEntity extends Entity {
         this.entityData.define(DATA_EFFECT_COLOR_ID, 0);
         this.entityData.define(DATA_EFFECT_AMBIENCE_ID, false);
         this.entityData.define(DATA_ARROW_COUNT_ID, 0);
+        this.entityData.define(DATA_STINGER_COUNT_ID, 0);
         this.entityData.define(DATA_HEALTH_ID, 1.0F);
         this.entityData.define(SLEEPING_POS_ID, Optional.empty());
     }
@@ -498,38 +502,13 @@ public abstract class LivingEntity extends Entity {
         compoundTag.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
         compoundTag.putShort("DeathTime", (short)this.deathTime);
         compoundTag.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
-        EquipmentSlot[] var2 = EquipmentSlot.values();
-        int var3 = var2.length;
-
-        int var4;
-        EquipmentSlot equipmentSlot2;
-        ItemStack itemStack2;
-        for(var4 = 0; var4 < var3; ++var4) {
-            equipmentSlot2 = var2[var4];
-            itemStack2 = this.getItemBySlot(equipmentSlot2);
-            if (!itemStack2.isEmpty()) {
-                this.getAttributes().removeAttributeModifiers(itemStack2.getAttributeModifiers(equipmentSlot2));
-            }
-        }
-
         compoundTag.put("Attributes", SharedMonsterAttributes.saveAttributes(this.getAttributes()));
-        var2 = EquipmentSlot.values();
-        var3 = var2.length;
-
-        for(var4 = 0; var4 < var3; ++var4) {
-            equipmentSlot2 = var2[var4];
-            itemStack2 = this.getItemBySlot(equipmentSlot2);
-            if (!itemStack2.isEmpty()) {
-                this.getAttributes().addAttributeModifiers(itemStack2.getAttributeModifiers(equipmentSlot2));
-            }
-        }
-
         if (!this.activeEffects.isEmpty()) {
             ListTag listTag = new ListTag();
-            Iterator var8 = this.activeEffects.values().iterator();
+            Iterator var3 = this.activeEffects.values().iterator();
 
-            while(var8.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var8.next();
+            while(var3.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var3.next();
                 listTag.add(mobEffectInstance.save(new CompoundTag()));
             }
 
@@ -664,7 +643,7 @@ public abstract class LivingEntity extends Entity {
 
     public double getVisibilityPercent(@Nullable Entity entity) {
         double d = 1.0;
-        if (this.isSneaking()) {
+        if (this.isDiscrete()) {
             d *= 0.8;
         }
 
@@ -1203,11 +1182,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected SoundEvent getDrinkingSound(ItemStack itemStack) {
-        return SoundEvents.GENERIC_DRINK;
+        return itemStack.getDrinkingSound();
     }
 
     public SoundEvent getEatingSound(ItemStack itemStack) {
-        return SoundEvents.GENERIC_EAT;
+        return itemStack.getEatingSound();
     }
 
     public boolean onLadder() {
@@ -1370,6 +1349,14 @@ public abstract class LivingEntity extends Entity {
 
     public final void setArrowCount(int i) {
         this.entityData.set(DATA_ARROW_COUNT_ID, i);
+    }
+
+    public final int getStingerCount() {
+        return (Integer)this.entityData.get(DATA_STINGER_COUNT_ID);
+    }
+
+    public final void setStingerCount(int i) {
+        this.entityData.set(DATA_STINGER_COUNT_ID, i);
     }
 
     private int getCurrentSwingDuration() {
@@ -1929,7 +1916,7 @@ public abstract class LivingEntity extends Entity {
             double d = Mth.clamp(vec3.x, -0.15000000596046448, 0.15000000596046448);
             double e = Mth.clamp(vec3.z, -0.15000000596046448, 0.15000000596046448);
             double g = Math.max(vec3.y, -0.15000000596046448);
-            if (g < 0.0 && this.getFeetBlockState().getBlock() != Blocks.SCAFFOLDING && this.isSneaking() && this instanceof Player) {
+            if (g < 0.0 && this.getFeetBlockState().getBlock() != Blocks.SCAFFOLDING && this.isSuppressingSlidingDownLadder() && this instanceof Player) {
                 g = 0.0;
             }
 
@@ -1973,11 +1960,23 @@ public abstract class LivingEntity extends Entity {
                 }
             }
 
-            EquipmentSlot[] var2 = EquipmentSlot.values();
-            int var3 = var2.length;
+            int j = this.getStingerCount();
+            if (j > 0) {
+                if (this.removeStingerTime <= 0) {
+                    this.removeStingerTime = 20 * (30 - j);
+                }
 
-            for(int var4 = 0; var4 < var3; ++var4) {
-                EquipmentSlot equipmentSlot = var2[var4];
+                --this.removeStingerTime;
+                if (this.removeStingerTime <= 0) {
+                    this.setStingerCount(j - 1);
+                }
+            }
+
+            EquipmentSlot[] var3 = EquipmentSlot.values();
+            int var4 = var3.length;
+
+            for(int var5 = 0; var5 < var4; ++var5) {
+                EquipmentSlot equipmentSlot = var3[var5];
                 ItemStack itemStack3;
                 switch (equipmentSlot.getType()) {
                     case HAND:
@@ -2034,16 +2033,16 @@ public abstract class LivingEntity extends Entity {
         float g = this.yBodyRot;
         float h = 0.0F;
         this.oRun = this.run;
-        float j = 0.0F;
+        float k = 0.0F;
         if (f > 0.0025000002F) {
-            j = 1.0F;
+            k = 1.0F;
             h = (float)Math.sqrt((double)f) * 3.0F;
-            float k = (float)Mth.atan2(e, d) * 57.295776F - 90.0F;
-            float l = Mth.abs(Mth.wrapDegrees(this.yRot) - k);
-            if (95.0F < l && l < 265.0F) {
-                g = k - 180.0F;
+            float l = (float)Mth.atan2(e, d) * 57.295776F - 90.0F;
+            float m = Mth.abs(Mth.wrapDegrees(this.yRot) - l);
+            if (95.0F < m && m < 265.0F) {
+                g = l - 180.0F;
             } else {
-                g = k;
+                g = l;
             }
         }
 
@@ -2052,10 +2051,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (!this.onGround) {
-            j = 0.0F;
+            k = 0.0F;
         }
 
-        this.run += (j - this.run) * 0.3F;
+        this.run += (k - this.run) * 0.3F;
         this.level.getProfiler().push("headTurn");
         h = this.tickHeadTurn(g, h);
         this.level.getProfiler().pop();
@@ -2442,8 +2441,8 @@ public abstract class LivingEntity extends Entity {
         if (this.isUsingItem()) {
             if (ItemStack.isSameIgnoreDurability(this.getItemInHand(this.getUsedItemHand()), this.useItem)) {
                 this.useItem.onUseTick(this.level, this, this.getUseItemRemainingTicks());
-                if (this.getUseItemRemainingTicks() <= 25 && this.getUseItemRemainingTicks() % 4 == 0) {
-                    this.spawnItemUseParticles(this.useItem, 5);
+                if (this.shouldTriggerItemUseEffects()) {
+                    this.triggerItemUseEffects(this.useItem, 5);
                 }
 
                 if (--this.useItemRemaining == 0 && !this.level.isClientSide && !this.useItem.useOnRelease()) {
@@ -2454,6 +2453,14 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
+    }
+
+    private boolean shouldTriggerItemUseEffects() {
+        int i = this.getUseItemRemainingTicks();
+        FoodProperties foodProperties = this.useItem.getItem().getFoodProperties();
+        boolean bl = foodProperties != null && foodProperties.isFastFood();
+        bl |= i <= this.useItem.getUseDuration() - 7;
+        return bl && i % 4 == 0;
     }
 
     private void updateSwimAmount() {
@@ -2517,7 +2524,7 @@ public abstract class LivingEntity extends Entity {
         this.yBodyRotO = this.yBodyRot;
     }
 
-    protected void spawnItemUseParticles(ItemStack itemStack, int i) {
+    protected void triggerItemUseEffects(ItemStack itemStack, int i) {
         if (!itemStack.isEmpty() && this.isUsingItem()) {
             if (itemStack.getUseAnimation() == UseAnim.DRINK) {
                 this.playSound(this.getDrinkingSound(itemStack), 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
@@ -2547,12 +2554,16 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void completeUsingItem() {
-        if (!this.useItem.isEmpty() && this.isUsingItem()) {
-            this.spawnItemUseParticles(this.useItem, 16);
-            this.setItemInHand(this.getUsedItemHand(), this.useItem.finishUsingItem(this.level, this));
-            this.stopUsingItem();
-        }
+        if (!this.useItem.equals(this.getItemInHand(this.getUsedItemHand()))) {
+            this.releaseUsingItem();
+        } else {
+            if (!this.useItem.isEmpty() && this.isUsingItem()) {
+                this.triggerItemUseEffects(this.useItem, 16);
+                this.setItemInHand(this.getUsedItemHand(), this.useItem.finishUsingItem(this.level, this));
+                this.stopUsingItem();
+            }
 
+        }
     }
 
     public ItemStack getUseItem() {
@@ -2598,6 +2609,10 @@ public abstract class LivingEntity extends Entity {
         } else {
             return false;
         }
+    }
+
+    public boolean isSuppressingSlidingDownLadder() {
+        return this.isShiftKeyDown();
     }
 
     public boolean isFallFlying() {
@@ -2775,7 +2790,9 @@ public abstract class LivingEntity extends Entity {
         if (itemStack.isEdible()) {
             level.playSound((Player)null, this.x, this.y, this.z, this.getEatingSound(itemStack), SoundSource.NEUTRAL, 1.0F, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
             this.addEatEffect(itemStack, level, this);
-            itemStack.shrink(1);
+            if (this instanceof Player && !((Player)this).abilities.instabuild) {
+                itemStack.shrink(1);
+            }
         }
 
         return itemStack;
@@ -2831,6 +2848,7 @@ public abstract class LivingEntity extends Entity {
         DATA_EFFECT_COLOR_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
         DATA_EFFECT_AMBIENCE_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.BOOLEAN);
         DATA_ARROW_COUNT_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
+        DATA_STINGER_COUNT_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.INT);
         SLEEPING_POS_ID = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
         SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.2F, 0.2F);
     }

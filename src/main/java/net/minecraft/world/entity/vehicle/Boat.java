@@ -92,7 +92,7 @@ public class Boat extends Entity {
         this.zo = f;
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 
@@ -738,7 +738,7 @@ public class Boat extends Entity {
     }
 
     public boolean interact(Player player, InteractionHand interactionHand) {
-        if (player.isSneaking()) {
+        if (player.isSecondaryUseActive()) {
             return false;
         } else {
             if (!this.level.isClientSide && this.outOfControlTicks < 60.0F) {

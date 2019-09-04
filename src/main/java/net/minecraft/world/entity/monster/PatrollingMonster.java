@@ -125,6 +125,10 @@ public abstract class PatrollingMonster extends Monster {
         return this.patrolling;
     }
 
+    protected void setPatrolling(boolean bl) {
+        this.patrolling = bl;
+    }
+
     public static class LongDistancePatrolGoal<T extends PatrollingMonster> extends Goal {
         private final T mob;
         private final double speedModifier;
@@ -151,7 +155,10 @@ public abstract class PatrollingMonster extends Monster {
             boolean bl = this.mob.isPatrolLeader();
             PathNavigation pathNavigation = this.mob.getNavigation();
             if (pathNavigation.isDone()) {
-                if (bl && this.mob.getPatrolTarget().closerThan(this.mob.position(), 10.0)) {
+                List<PatrollingMonster> list = this.findPatrolCompanions();
+                if (this.mob.isPatrolling() && list.isEmpty()) {
+                    this.mob.setPatrolling(false);
+                } else if (bl && this.mob.getPatrolTarget().closerThan(this.mob.position(), 10.0)) {
                     this.mob.findPatrolTarget();
                 } else {
                     Vec3 vec3 = new Vec3(this.mob.getPatrolTarget());
@@ -164,9 +171,6 @@ public abstract class PatrollingMonster extends Monster {
                     if (!pathNavigation.moveTo((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), bl ? this.leaderSpeedModifier : this.speedModifier)) {
                         this.moveRandomly();
                     } else if (bl) {
-                        List<PatrollingMonster> list = this.mob.level.getEntitiesOfClass(PatrollingMonster.class, this.mob.getBoundingBox().inflate(16.0), (patrollingMonsterx) -> {
-                            return !patrollingMonsterx.isPatrolLeader() && patrollingMonsterx.canJoinPatrol();
-                        });
                         Iterator var9 = list.iterator();
 
                         while(var9.hasNext()) {
@@ -177,6 +181,12 @@ public abstract class PatrollingMonster extends Monster {
                 }
             }
 
+        }
+
+        private List<PatrollingMonster> findPatrolCompanions() {
+            return this.mob.level.getEntitiesOfClass(PatrollingMonster.class, this.mob.getBoundingBox().inflate(16.0), (patrollingMonster) -> {
+                return patrollingMonster.canJoinPatrol() && !patrollingMonster.is(this.mob);
+            });
         }
 
         private void moveRandomly() {

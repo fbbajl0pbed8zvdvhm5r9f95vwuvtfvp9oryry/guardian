@@ -112,9 +112,9 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
         }
 
         if (this.seed != l || this.pillarNoise == null || this.pillarRoofNoise == null) {
-            Random random = new WorldgenRandom(l);
-            this.pillarNoise = new PerlinSimplexNoise(random, 4);
-            this.pillarRoofNoise = new PerlinSimplexNoise(random, 1);
+            WorldgenRandom worldgenRandom = new WorldgenRandom(l);
+            this.pillarNoise = new PerlinSimplexNoise(worldgenRandom, 3, 0);
+            this.pillarRoofNoise = new PerlinSimplexNoise(worldgenRandom, 0, 0);
         }
 
         this.seed = l;
@@ -123,69 +123,69 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
     protected void generateBands(long l) {
         this.clayBands = new BlockState[64];
         Arrays.fill(this.clayBands, TERRACOTTA);
-        Random random = new WorldgenRandom(l);
-        this.clayBandsOffsetNoise = new PerlinSimplexNoise(random, 1);
+        WorldgenRandom worldgenRandom = new WorldgenRandom(l);
+        this.clayBandsOffsetNoise = new PerlinSimplexNoise(worldgenRandom, 0, 0);
 
         int j;
         for(j = 0; j < 64; ++j) {
-            j += random.nextInt(5) + 1;
+            j += worldgenRandom.nextInt(5) + 1;
             if (j < 64) {
                 this.clayBands[j] = ORANGE_TERRACOTTA;
             }
         }
 
-        j = random.nextInt(4) + 2;
+        j = worldgenRandom.nextInt(4) + 2;
 
         int p;
         int u;
         int z;
         int ab;
         for(p = 0; p < j; ++p) {
-            u = random.nextInt(3) + 1;
-            z = random.nextInt(64);
+            u = worldgenRandom.nextInt(3) + 1;
+            z = worldgenRandom.nextInt(64);
 
             for(ab = 0; z + ab < 64 && ab < u; ++ab) {
                 this.clayBands[z + ab] = YELLOW_TERRACOTTA;
             }
         }
 
-        p = random.nextInt(4) + 2;
+        p = worldgenRandom.nextInt(4) + 2;
 
         int x;
         for(u = 0; u < p; ++u) {
-            z = random.nextInt(3) + 2;
-            ab = random.nextInt(64);
+            z = worldgenRandom.nextInt(3) + 2;
+            ab = worldgenRandom.nextInt(64);
 
             for(x = 0; ab + x < 64 && x < z; ++x) {
                 this.clayBands[ab + x] = BROWN_TERRACOTTA;
             }
         }
 
-        u = random.nextInt(4) + 2;
+        u = worldgenRandom.nextInt(4) + 2;
 
         for(z = 0; z < u; ++z) {
-            ab = random.nextInt(3) + 1;
-            x = random.nextInt(64);
+            ab = worldgenRandom.nextInt(3) + 1;
+            x = worldgenRandom.nextInt(64);
 
             for(int y = 0; x + y < 64 && y < ab; ++y) {
                 this.clayBands[x + y] = RED_TERRACOTTA;
             }
         }
 
-        z = random.nextInt(3) + 3;
+        z = worldgenRandom.nextInt(3) + 3;
         ab = 0;
 
         for(x = 0; x < z; ++x) {
             int cb = true;
-            ab += random.nextInt(16) + 4;
+            ab += worldgenRandom.nextInt(16) + 4;
 
             for(int db = 0; ab + db < 64 && db < 1; ++db) {
                 this.clayBands[ab + db] = WHITE_TERRACOTTA;
-                if (ab + db > 1 && random.nextBoolean()) {
+                if (ab + db > 1 && worldgenRandom.nextBoolean()) {
                     this.clayBands[ab + db - 1] = LIGHT_GRAY_TERRACOTTA;
                 }
 
-                if (ab + db < 63 && random.nextBoolean()) {
+                if (ab + db < 63 && worldgenRandom.nextBoolean()) {
                     this.clayBands[ab + db + 1] = LIGHT_GRAY_TERRACOTTA;
                 }
             }
@@ -194,7 +194,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
     }
 
     protected BlockState getBand(int i, int j, int k) {
-        int l = (int)Math.round(this.clayBandsOffsetNoise.getValue((double)i / 512.0, (double)k / 512.0) * 2.0);
+        int l = (int)Math.round(this.clayBandsOffsetNoise.getValue((double)i / 512.0, (double)k / 512.0, false) * 2.0);
         return this.clayBands[(j + l + 64) % 64];
     }
 

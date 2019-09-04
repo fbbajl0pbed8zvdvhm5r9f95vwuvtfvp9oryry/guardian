@@ -40,7 +40,7 @@ public class ExperienceOrb extends Entity {
         this.health = 5;
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

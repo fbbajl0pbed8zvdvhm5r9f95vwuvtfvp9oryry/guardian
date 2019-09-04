@@ -65,8 +65,7 @@ public class FeaturePoolElement extends StructurePoolElement {
         return new BoundingBox(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + blockPos2.getX(), blockPos.getY() + blockPos2.getY(), blockPos.getZ() + blockPos2.getZ());
     }
 
-    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, BlockPos blockPos, Rotation rotation, BoundingBox boundingBox, Random random) {
-        ChunkGenerator<?> chunkGenerator = levelAccessor.getChunkSource().getGenerator();
+    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, Rotation rotation, BoundingBox boundingBox, Random random) {
         return this.feature.place(levelAccessor, chunkGenerator, random, blockPos);
     }
 

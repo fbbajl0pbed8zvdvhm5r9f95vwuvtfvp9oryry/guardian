@@ -130,26 +130,26 @@ public class Fox extends Animal {
         this.goalSelector.addGoal(0, new FoxFloatGoal());
         this.goalSelector.addGoal(1, new FaceplantGoal());
         this.goalSelector.addGoal(2, new FoxPanicGoal(2.2));
-        this.goalSelector.addGoal(3, new AvoidEntityGoal(this, Player.class, 16.0F, 1.6, 1.4, (livingEntity) -> {
+        this.goalSelector.addGoal(3, new FoxBreedGoal(1.0));
+        this.goalSelector.addGoal(4, new AvoidEntityGoal(this, Player.class, 16.0F, 1.6, 1.4, (livingEntity) -> {
             return AVOID_PLAYERS.test(livingEntity) && !this.trusts(livingEntity.getUUID()) && !this.isDefending();
         }));
-        this.goalSelector.addGoal(3, new AvoidEntityGoal(this, Wolf.class, 8.0F, 1.6, 1.4, (livingEntity) -> {
+        this.goalSelector.addGoal(4, new AvoidEntityGoal(this, Wolf.class, 8.0F, 1.6, 1.4, (livingEntity) -> {
             return !((Wolf)livingEntity).isTame() && !this.isDefending();
         }));
-        this.goalSelector.addGoal(4, new StalkPreyGoal());
-        this.goalSelector.addGoal(5, new FoxPounceGoal());
-        this.goalSelector.addGoal(5, new FoxBreedGoal(1.0));
-        this.goalSelector.addGoal(5, new SeekShelterGoal(1.25));
-        this.goalSelector.addGoal(6, new FoxMeleeAttackGoal(1.2000000476837158, true));
-        this.goalSelector.addGoal(6, new SleepGoal());
-        this.goalSelector.addGoal(7, new FoxFollowParentGoal(this, 1.25));
-        this.goalSelector.addGoal(8, new FoxStrollThroughVillageGoal(32, 200));
-        this.goalSelector.addGoal(9, new FoxEatBerriesGoal(1.2000000476837158, 12, 2));
-        this.goalSelector.addGoal(9, new LeapAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 1.0));
-        this.goalSelector.addGoal(10, new FoxSearchForItemsGoal());
-        this.goalSelector.addGoal(11, new FoxLookAtPlayerGoal(this, Player.class, 24.0F));
-        this.goalSelector.addGoal(12, new PerchAndSearchGoal());
+        this.goalSelector.addGoal(5, new StalkPreyGoal());
+        this.goalSelector.addGoal(6, new FoxPounceGoal());
+        this.goalSelector.addGoal(6, new SeekShelterGoal(1.25));
+        this.goalSelector.addGoal(7, new FoxMeleeAttackGoal(1.2000000476837158, true));
+        this.goalSelector.addGoal(7, new SleepGoal());
+        this.goalSelector.addGoal(8, new FoxFollowParentGoal(this, 1.25));
+        this.goalSelector.addGoal(9, new FoxStrollThroughVillageGoal(32, 200));
+        this.goalSelector.addGoal(10, new FoxEatBerriesGoal(1.2000000476837158, 12, 2));
+        this.goalSelector.addGoal(10, new LeapAtTargetGoal(this, 0.4F));
+        this.goalSelector.addGoal(11, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(11, new FoxSearchForItemsGoal());
+        this.goalSelector.addGoal(12, new FoxLookAtPlayerGoal(this, Player.class, 24.0F));
+        this.goalSelector.addGoal(13, new PerchAndSearchGoal());
         this.targetSelector.addGoal(3, new DefendTrustedTargetGoal(LivingEntity.class, false, false, (livingEntity) -> {
             return TRUSTED_TARGET_SELECTOR.test(livingEntity) && !this.trusts(livingEntity.getUUID());
         }));
@@ -684,7 +684,7 @@ public class Fox extends Animal {
             return entity instanceof Chicken || entity instanceof Rabbit;
         };
         AVOID_PLAYERS = (entity) -> {
-            return !entity.isSneaking() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
+            return !entity.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
         };
     }
 
@@ -1103,7 +1103,7 @@ public class Fox extends Animal {
                 } else if (Fox.this.trusts(livingEntity.getUUID())) {
                     return false;
                 } else {
-                    return !livingEntity.isSleeping() && !livingEntity.isSneaking();
+                    return !livingEntity.isSleeping() && !livingEntity.isDiscrete();
                 }
             } else {
                 return true;

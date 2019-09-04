@@ -7,10 +7,10 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.BlockLayer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -150,99 +150,97 @@ public class VineBlock extends Block {
         }
     }
 
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        if (!level.isClientSide) {
-            BlockState blockState2 = this.getUpdatedState(blockState, level, blockPos);
-            if (blockState2 != blockState) {
-                if (this.hasFaces(blockState2)) {
-                    level.setBlock(blockPos, blockState2, 2);
-                } else {
-                    dropResources(blockState, level, blockPos);
-                    level.removeBlock(blockPos, false);
-                }
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        BlockState blockState2 = this.getUpdatedState(blockState, serverLevel, blockPos);
+        if (blockState2 != blockState) {
+            if (this.hasFaces(blockState2)) {
+                serverLevel.setBlock(blockPos, blockState2, 2);
+            } else {
+                dropResources(blockState, serverLevel, blockPos);
+                serverLevel.removeBlock(blockPos, false);
+            }
 
-            } else if (level.random.nextInt(4) == 0) {
-                Direction direction = Direction.getRandomFace(random);
-                BlockPos blockPos2 = blockPos.above();
-                BlockPos blockPos3;
-                BlockState blockState5;
-                Direction direction5;
-                if (direction.getAxis().isHorizontal() && !(Boolean)blockState.getValue(getPropertyForFace(direction))) {
-                    if (this.canSpread(level, blockPos)) {
-                        blockPos3 = blockPos.relative(direction);
-                        blockState5 = level.getBlockState(blockPos3);
-                        if (blockState5.isAir()) {
-                            direction5 = direction.getClockWise();
-                            Direction direction3 = direction.getCounterClockWise();
-                            boolean bl = (Boolean)blockState.getValue(getPropertyForFace(direction5));
-                            boolean bl2 = (Boolean)blockState.getValue(getPropertyForFace(direction3));
-                            BlockPos blockPos4 = blockPos3.relative(direction5);
-                            BlockPos blockPos5 = blockPos3.relative(direction3);
-                            if (bl && isAcceptableNeighbour(level, blockPos4, direction5)) {
-                                level.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction5), true), 2);
-                            } else if (bl2 && isAcceptableNeighbour(level, blockPos5, direction3)) {
-                                level.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction3), true), 2);
-                            } else {
-                                Direction direction4 = direction.getOpposite();
-                                if (bl && level.isEmptyBlock(blockPos4) && isAcceptableNeighbour(level, blockPos.relative(direction5), direction4)) {
-                                    level.setBlock(blockPos4, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                                } else if (bl2 && level.isEmptyBlock(blockPos5) && isAcceptableNeighbour(level, blockPos.relative(direction3), direction4)) {
-                                    level.setBlock(blockPos5, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                                } else if ((double)level.random.nextFloat() < 0.05 && isAcceptableNeighbour(level, blockPos3.above(), Direction.UP)) {
-                                    level.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(UP, true), 2);
-                                }
+        } else if (serverLevel.random.nextInt(4) == 0) {
+            Direction direction = Direction.getRandomFace(random);
+            BlockPos blockPos2 = blockPos.above();
+            BlockPos blockPos3;
+            BlockState blockState5;
+            Direction direction5;
+            if (direction.getAxis().isHorizontal() && !(Boolean)blockState.getValue(getPropertyForFace(direction))) {
+                if (this.canSpread(serverLevel, blockPos)) {
+                    blockPos3 = blockPos.relative(direction);
+                    blockState5 = serverLevel.getBlockState(blockPos3);
+                    if (blockState5.isAir()) {
+                        direction5 = direction.getClockWise();
+                        Direction direction3 = direction.getCounterClockWise();
+                        boolean bl = (Boolean)blockState.getValue(getPropertyForFace(direction5));
+                        boolean bl2 = (Boolean)blockState.getValue(getPropertyForFace(direction3));
+                        BlockPos blockPos4 = blockPos3.relative(direction5);
+                        BlockPos blockPos5 = blockPos3.relative(direction3);
+                        if (bl && isAcceptableNeighbour(serverLevel, blockPos4, direction5)) {
+                            serverLevel.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction5), true), 2);
+                        } else if (bl2 && isAcceptableNeighbour(serverLevel, blockPos5, direction3)) {
+                            serverLevel.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction3), true), 2);
+                        } else {
+                            Direction direction4 = direction.getOpposite();
+                            if (bl && serverLevel.isEmptyBlock(blockPos4) && isAcceptableNeighbour(serverLevel, blockPos.relative(direction5), direction4)) {
+                                serverLevel.setBlock(blockPos4, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
+                            } else if (bl2 && serverLevel.isEmptyBlock(blockPos5) && isAcceptableNeighbour(serverLevel, blockPos.relative(direction3), direction4)) {
+                                serverLevel.setBlock(blockPos5, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
+                            } else if ((double)serverLevel.random.nextFloat() < 0.05 && isAcceptableNeighbour(serverLevel, blockPos3.above(), Direction.UP)) {
+                                serverLevel.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(UP, true), 2);
                             }
-                        } else if (isAcceptableNeighbour(level, blockPos3, direction)) {
-                            level.setBlock(blockPos, (BlockState)blockState.setValue(getPropertyForFace(direction), true), 2);
                         }
-
+                    } else if (isAcceptableNeighbour(serverLevel, blockPos3, direction)) {
+                        serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(getPropertyForFace(direction), true), 2);
                     }
-                } else {
-                    if (direction == Direction.UP && blockPos.getY() < 255) {
-                        if (this.canSupportAtFace(level, blockPos, direction)) {
-                            level.setBlock(blockPos, (BlockState)blockState.setValue(UP, true), 2);
+
+                }
+            } else {
+                if (direction == Direction.UP && blockPos.getY() < 255) {
+                    if (this.canSupportAtFace(serverLevel, blockPos, direction)) {
+                        serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(UP, true), 2);
+                        return;
+                    }
+
+                    if (serverLevel.isEmptyBlock(blockPos2)) {
+                        if (!this.canSpread(serverLevel, blockPos)) {
                             return;
                         }
 
-                        if (level.isEmptyBlock(blockPos2)) {
-                            if (!this.canSpread(level, blockPos)) {
-                                return;
-                            }
+                        BlockState blockState4 = blockState;
+                        Iterator var18 = Direction.Plane.HORIZONTAL.iterator();
 
-                            BlockState blockState4 = blockState;
-                            Iterator var18 = Direction.Plane.HORIZONTAL.iterator();
-
-                            while(true) {
-                                do {
-                                    if (!var18.hasNext()) {
-                                        if (this.hasHorizontalConnection(blockState4)) {
-                                            level.setBlock(blockPos2, blockState4, 2);
-                                        }
-
-                                        return;
+                        while(true) {
+                            do {
+                                if (!var18.hasNext()) {
+                                    if (this.hasHorizontalConnection(blockState4)) {
+                                        serverLevel.setBlock(blockPos2, blockState4, 2);
                                     }
 
-                                    direction5 = (Direction)var18.next();
-                                } while(!random.nextBoolean() && isAcceptableNeighbour(level, blockPos2.relative(direction5), Direction.UP));
+                                    return;
+                                }
 
-                                blockState4 = (BlockState)blockState4.setValue(getPropertyForFace(direction5), false);
-                            }
+                                direction5 = (Direction)var18.next();
+                            } while(!random.nextBoolean() && isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), Direction.UP));
+
+                            blockState4 = (BlockState)blockState4.setValue(getPropertyForFace(direction5), false);
                         }
                     }
-
-                    if (blockPos.getY() > 0) {
-                        blockPos3 = blockPos.below();
-                        blockState5 = level.getBlockState(blockPos3);
-                        if (blockState5.isAir() || blockState5.getBlock() == this) {
-                            BlockState blockState6 = blockState5.isAir() ? this.defaultBlockState() : blockState5;
-                            BlockState blockState7 = this.copyRandomFaces(blockState, blockState6, random);
-                            if (blockState6 != blockState7 && this.hasHorizontalConnection(blockState7)) {
-                                level.setBlock(blockPos3, blockState7, 2);
-                            }
-                        }
-                    }
-
                 }
+
+                if (blockPos.getY() > 0) {
+                    blockPos3 = blockPos.below();
+                    blockState5 = serverLevel.getBlockState(blockPos3);
+                    if (blockState5.isAir() || blockState5.getBlock() == this) {
+                        BlockState blockState6 = blockState5.isAir() ? this.defaultBlockState() : blockState5;
+                        BlockState blockState7 = this.copyRandomFaces(blockState, blockState6, random);
+                        if (blockState6 != blockState7 && this.hasHorizontalConnection(blockState7)) {
+                            serverLevel.setBlock(blockPos3, blockState7, 2);
+                        }
+                    }
+                }
+
             }
         }
     }

@@ -70,6 +70,7 @@ public class BlockStateProperties {
     public static final IntegerProperty LEVEL_CAULDRON;
     public static final IntegerProperty LEVEL_COMPOSTER;
     public static final IntegerProperty LEVEL_FLOWING;
+    public static final IntegerProperty LEVEL_HONEY;
     public static final IntegerProperty LEVEL;
     public static final IntegerProperty MOISTURE;
     public static final IntegerProperty NOTE;
@@ -131,6 +132,7 @@ public class BlockStateProperties {
         LEVEL_CAULDRON = IntegerProperty.create("level", 0, 3);
         LEVEL_COMPOSTER = IntegerProperty.create("level", 0, 8);
         LEVEL_FLOWING = IntegerProperty.create("level", 1, 8);
+        LEVEL_HONEY = IntegerProperty.create("honey_level", 0, 5);
         LEVEL = IntegerProperty.create("level", 0, 15);
         MOISTURE = IntegerProperty.create("moisture", 0, 7);
         NOTE = IntegerProperty.create("note", 0, 24);

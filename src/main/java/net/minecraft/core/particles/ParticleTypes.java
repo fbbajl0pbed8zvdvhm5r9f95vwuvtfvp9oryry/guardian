@@ -61,6 +61,10 @@ public class ParticleTypes {
     public static final SimpleParticleType DOLPHIN;
     public static final SimpleParticleType CAMPFIRE_COSY_SMOKE;
     public static final SimpleParticleType CAMPFIRE_SIGNAL_SMOKE;
+    public static final SimpleParticleType DRIPPING_HONEY;
+    public static final SimpleParticleType FALLING_HONEY;
+    public static final SimpleParticleType LANDING_HONEY;
+    public static final SimpleParticleType FALLING_NECTAR;
 
     private static SimpleParticleType register(String string, boolean bl) {
         return (SimpleParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new SimpleParticleType(bl));
@@ -126,6 +130,10 @@ public class ParticleTypes {
         DOLPHIN = register("dolphin", false);
         CAMPFIRE_COSY_SMOKE = register("campfire_cosy_smoke", true);
         CAMPFIRE_SIGNAL_SMOKE = register("campfire_signal_smoke", true);
+        DRIPPING_HONEY = register("dripping_honey", false);
+        FALLING_HONEY = register("falling_honey", false);
+        LANDING_HONEY = register("landing_honey", false);
+        FALLING_NECTAR = register("falling_nectar", false);
     }
 }
 

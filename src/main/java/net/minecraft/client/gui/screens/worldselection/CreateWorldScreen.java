@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.JsonOps;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
@@ -28,9 +29,10 @@ public class CreateWorldScreen extends Screen {
     private EditBox nameEdit;
     private EditBox seedEdit;
     private String resultFolder;
-    private String gameModeName = "survival";
-    private String oldGameModeName;
-    private boolean features = true;
+    private SelectedGameMode gameMode;
+    @Nullable
+    private SelectedGameMode oldGameMode;
+    private boolean features;
     private boolean commands;
     private boolean commandsChanged;
     private boolean bonusItems;
@@ -50,10 +52,13 @@ public class CreateWorldScreen extends Screen {
     private String initSeed;
     private String initName;
     private int levelTypeIndex;
-    public CompoundTag levelTypeOptions = new CompoundTag();
+    public CompoundTag levelTypeOptions;
 
     public CreateWorldScreen(Screen screen) {
         super(new TranslatableComponent("selectWorld.create", new Object[0]));
+        this.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
+        this.features = true;
+        this.levelTypeOptions = new CompoundTag();
         this.lastScreen = screen;
         this.initSeed = "";
         this.initName = I18n.get("selectWorld.newWorld");
@@ -75,38 +80,15 @@ public class CreateWorldScreen extends Screen {
         });
         this.children.add(this.nameEdit);
         this.modeButton = (Button)this.addButton(new Button(this.width / 2 - 75, 115, 150, 20, I18n.get("selectWorld.gameMode"), (button) -> {
-            if ("survival".equals(this.gameModeName)) {
-                if (!this.commandsChanged) {
-                    this.commands = false;
-                }
-
-                this.hardCore = false;
-                this.gameModeName = "hardcore";
-                this.hardCore = true;
-                this.commandsButton.active = false;
-                this.bonusItemsButton.active = false;
-                this.updateSelectionStrings();
-            } else if ("hardcore".equals(this.gameModeName)) {
-                if (!this.commandsChanged) {
-                    this.commands = true;
-                }
-
-                this.hardCore = false;
-                this.gameModeName = "creative";
-                this.updateSelectionStrings();
-                this.hardCore = false;
-                this.commandsButton.active = true;
-                this.bonusItemsButton.active = true;
-            } else {
-                if (!this.commandsChanged) {
-                    this.commands = false;
-                }
-
-                this.gameModeName = "survival";
-                this.updateSelectionStrings();
-                this.commandsButton.active = true;
-                this.bonusItemsButton.active = true;
-                this.hardCore = false;
+            switch (this.gameMode) {
+                case SURVIVAL:
+                    this.setGameMode(CreateWorldScreen.SelectedGameMode.HARDCORE);
+                    break;
+                case HARDCORE:
+                    this.setGameMode(CreateWorldScreen.SelectedGameMode.CREATIVE);
+                    break;
+                case CREATIVE:
+                    this.setGameMode(CreateWorldScreen.SelectedGameMode.SURVIVAL);
             }
 
             this.updateSelectionStrings();
@@ -168,11 +150,13 @@ public class CreateWorldScreen extends Screen {
         this.createButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, I18n.get("selectWorld.create"), (button) -> {
             this.onCreate();
         }));
+        this.createButton.active = !this.initName.isEmpty();
         this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, I18n.get("gui.cancel"), (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
         this.setDisplayOptions(this.displayOptions);
         this.setInitialFocus(this.nameEdit);
+        this.setGameMode(this.gameMode);
         this.updateResultFolder();
         this.updateSelectionStrings();
     }
@@ -198,9 +182,9 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void updateSelectionStrings() {
-        this.modeButton.setMessage(I18n.get("selectWorld.gameMode") + ": " + I18n.get("selectWorld.gameMode." + this.gameModeName));
-        this.gameModeHelp1 = I18n.get("selectWorld.gameMode." + this.gameModeName + ".line1");
-        this.gameModeHelp2 = I18n.get("selectWorld.gameMode." + this.gameModeName + ".line2");
+        this.modeButton.setMessage(I18n.get("selectWorld.gameMode") + ": " + I18n.get("selectWorld.gameMode." + this.gameMode.name));
+        this.gameModeHelp1 = I18n.get("selectWorld.gameMode." + this.gameMode.name + ".line1");
+        this.gameModeHelp2 = I18n.get("selectWorld.gameMode." + this.gameMode.name + ".line2");
         this.featuresButton.setMessage(I18n.get("selectWorld.mapFeatures") + ' ' + I18n.get(this.features ? "options.on" : "options.off"));
         this.bonusItemsButton.setMessage(I18n.get("selectWorld.bonusItems") + ' ' + I18n.get(this.bonusItems && !this.hardCore ? "options.on" : "options.off"));
         this.typeButton.setMessage(I18n.get("selectWorld.mapType") + ' ' + I18n.get(LevelType.LEVEL_TYPES[this.levelTypeIndex].getDescriptionId()));
@@ -228,7 +212,7 @@ public class CreateWorldScreen extends Screen {
                 }
             }
 
-            LevelSettings levelSettings = new LevelSettings(l, GameType.byName(this.gameModeName), this.features, this.hardCore, LevelType.LEVEL_TYPES[this.levelTypeIndex]);
+            LevelSettings levelSettings = new LevelSettings(l, this.gameMode.gameType, this.features, this.hardCore, LevelType.LEVEL_TYPES[this.levelTypeIndex]);
             levelSettings.setLevelTypeOptions((JsonElement)Dynamic.convert(NbtOps.INSTANCE, JsonOps.INSTANCE, this.levelTypeOptions));
             if (this.bonusItems && !this.hardCore) {
                 levelSettings.enableStartingBonusItems();
@@ -255,37 +239,52 @@ public class CreateWorldScreen extends Screen {
         this.setDisplayOptions(!this.displayOptions);
     }
 
+    private void setGameMode(SelectedGameMode selectedGameMode) {
+        if (!this.commandsChanged) {
+            this.commands = selectedGameMode == CreateWorldScreen.SelectedGameMode.CREATIVE;
+        }
+
+        if (selectedGameMode == CreateWorldScreen.SelectedGameMode.HARDCORE) {
+            this.hardCore = true;
+            this.commandsButton.active = false;
+            this.bonusItemsButton.active = false;
+        } else {
+            this.hardCore = false;
+            this.commandsButton.active = true;
+            this.bonusItemsButton.active = true;
+        }
+
+        this.gameMode = selectedGameMode;
+        this.updateSelectionStrings();
+    }
+
     private void setDisplayOptions(boolean bl) {
         this.displayOptions = bl;
+        this.modeButton.visible = !this.displayOptions;
+        this.typeButton.visible = this.displayOptions;
         if (LevelType.LEVEL_TYPES[this.levelTypeIndex] == LevelType.DEBUG_ALL_BLOCK_STATES) {
-            this.modeButton.visible = !this.displayOptions;
             this.modeButton.active = false;
-            if (this.oldGameModeName == null) {
-                this.oldGameModeName = this.gameModeName;
+            if (this.oldGameMode == null) {
+                this.oldGameMode = this.gameMode;
             }
 
-            this.gameModeName = "spectator";
+            this.setGameMode(CreateWorldScreen.SelectedGameMode.DEBUG);
             this.featuresButton.visible = false;
             this.bonusItemsButton.visible = false;
-            this.typeButton.visible = this.displayOptions;
             this.commandsButton.visible = false;
             this.customizeTypeButton.visible = false;
         } else {
-            this.modeButton.visible = !this.displayOptions;
             this.modeButton.active = true;
-            if (this.oldGameModeName != null) {
-                this.gameModeName = this.oldGameModeName;
-                this.oldGameModeName = null;
+            if (this.oldGameMode != null) {
+                this.setGameMode(this.oldGameMode);
             }
 
             this.featuresButton.visible = this.displayOptions && LevelType.LEVEL_TYPES[this.levelTypeIndex] != LevelType.CUSTOMIZED;
             this.bonusItemsButton.visible = this.displayOptions;
-            this.typeButton.visible = this.displayOptions;
             this.commandsButton.visible = this.displayOptions;
             this.customizeTypeButton.visible = this.displayOptions && LevelType.LEVEL_TYPES[this.levelTypeIndex].hasCustomOptions();
         }
 
-        this.updateSelectionStrings();
         this.seedEdit.setVisible(this.displayOptions);
         this.nameEdit.setVisible(!this.displayOptions);
         if (this.displayOptions) {
@@ -338,20 +337,36 @@ public class CreateWorldScreen extends Screen {
 
     public void copyFromWorld(LevelData levelData) {
         this.initName = levelData.getLevelName();
-        this.initSeed = levelData.getSeed() + "";
+        this.initSeed = Long.toString(levelData.getSeed());
         LevelType levelType = levelData.getGeneratorType() == LevelType.CUSTOMIZED ? LevelType.NORMAL : levelData.getGeneratorType();
         this.levelTypeIndex = levelType.getId();
         this.levelTypeOptions = levelData.getGeneratorOptions();
         this.features = levelData.isGenerateMapFeatures();
         this.commands = levelData.getAllowCommands();
         if (levelData.isHardcore()) {
-            this.gameModeName = "hardcore";
+            this.gameMode = CreateWorldScreen.SelectedGameMode.HARDCORE;
         } else if (levelData.getGameType().isSurvival()) {
-            this.gameModeName = "survival";
+            this.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
         } else if (levelData.getGameType().isCreative()) {
-            this.gameModeName = "creative";
+            this.gameMode = CreateWorldScreen.SelectedGameMode.CREATIVE;
         }
 
+    }
+
+    @Environment(EnvType.CLIENT)
+    static enum SelectedGameMode {
+        SURVIVAL("survival", GameType.SURVIVAL),
+        HARDCORE("hardcore", GameType.SURVIVAL),
+        CREATIVE("creative", GameType.CREATIVE),
+        DEBUG("spectator", GameType.SPECTATOR);
+
+        private final String name;
+        private final GameType gameType;
+
+        private SelectedGameMode(String string, GameType gameType) {
+            this.name = string;
+            this.gameType = gameType;
+        }
     }
 }
 

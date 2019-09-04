@@ -9,27 +9,27 @@ import net.minecraft.world.item.Items;
 
 public class EntityCollisionContext implements CollisionContext {
     protected static final CollisionContext EMPTY;
-    private final boolean sneaking;
+    private final boolean descending;
     private final double entityBottom;
     private final Item heldItem;
 
     protected EntityCollisionContext(boolean bl, double d, Item item) {
-        this.sneaking = bl;
+        this.descending = bl;
         this.entityBottom = d;
         this.heldItem = item;
     }
 
     @Deprecated
     protected EntityCollisionContext(Entity entity) {
-        this(entity.isSneaking(), entity.getBoundingBox().minY, entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem().getItem() : Items.AIR);
+        this(entity.isDescending(), entity.getBoundingBox().minY, entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem().getItem() : Items.AIR);
     }
 
     public boolean isHoldingItem(Item item) {
         return this.heldItem == item;
     }
 
-    public boolean isSneaking() {
-        return this.sneaking;
+    public boolean isDescending() {
+        return this.descending;
     }
 
     public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {

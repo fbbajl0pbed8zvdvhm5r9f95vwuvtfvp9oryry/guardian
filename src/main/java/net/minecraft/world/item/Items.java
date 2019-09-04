@@ -712,6 +712,7 @@ public class Items {
     public static final Item ENDER_EYE;
     public static final Item GLISTERING_MELON_SLICE;
     public static final Item BAT_SPAWN_EGG;
+    public static final Item BEE_SPAWN_EGG;
     public static final Item BLAZE_SPAWN_EGG;
     public static final Item CAT_SPAWN_EGG;
     public static final Item CAVE_SPIDER_SPAWN_EGG;
@@ -891,6 +892,10 @@ public class Items {
     public static final Item LANTERN;
     public static final Item SWEET_BERRIES;
     public static final Item CAMPFIRE;
+    public static final Item HONEYCOMB;
+    public static final Item BEE_NEST;
+    public static final Item BEE_HIVE;
+    public static final Item HONEY_BOTTLE;
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -1619,6 +1624,7 @@ public class Items {
         ENDER_EYE = registerItem((String)"ender_eye", new EnderEyeItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GLISTERING_MELON_SLICE = registerItem("glistering_melon_slice", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
         BAT_SPAWN_EGG = registerItem((String)"bat_spawn_egg", new SpawnEggItem(EntityType.BAT, 4996656, 986895, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        BEE_SPAWN_EGG = registerItem((String)"bee_spawn_egg", new SpawnEggItem(EntityType.BEE, 16770398, 2500144, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BLAZE_SPAWN_EGG = registerItem((String)"blaze_spawn_egg", new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         CAT_SPAWN_EGG = registerItem((String)"cat_spawn_egg", new SpawnEggItem(EntityType.CAT, 15714446, 9794134, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         CAVE_SPIDER_SPAWN_EGG = registerItem((String)"cave_spider_spawn_egg", new SpawnEggItem(EntityType.CAVE_SPIDER, 803406, 11013646, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1798,6 +1804,10 @@ public class Items {
         LANTERN = registerBlock(Blocks.LANTERN, CreativeModeTab.TAB_DECORATIONS);
         SWEET_BERRIES = registerItem((String)"sweet_berries", new ItemNameBlockItem(Blocks.SWEET_BERRY_BUSH, (new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.SWEET_BERRIES)));
         CAMPFIRE = registerBlock(Blocks.CAMPFIRE, CreativeModeTab.TAB_DECORATIONS);
+        HONEYCOMB = registerItem("honeycomb", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        BEE_NEST = registerBlock(Blocks.BEE_NEST, CreativeModeTab.TAB_DECORATIONS);
+        BEE_HIVE = registerBlock(Blocks.BEE_HIVE, CreativeModeTab.TAB_DECORATIONS);
+        HONEY_BOTTLE = registerItem((String)"honey_bottle", new HoneyBottleItem((new Item.Properties()).craftRemainder(GLASS_BOTTLE).food(Foods.HONEY_BOTTLE).tab(CreativeModeTab.TAB_FOOD).stacksTo(1)));
     }
 }
 

@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,7 +120,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setAllReferences(Map<String, LongSet> map) {
     }
 
-    public Biome[] getBiomes() {
+    public ChunkBiomeContainer getBiomes() {
         return this.wrapped.getBiomes();
     }
 
@@ -155,7 +154,7 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getBlockEntityNbtForSaving(blockPos);
     }
 
-    public void setBiomes(Biome[] biomes) {
+    public void setBiomes(ChunkBiomeContainer chunkBiomeContainer) {
     }
 
     public Stream<BlockPos> getLights() {

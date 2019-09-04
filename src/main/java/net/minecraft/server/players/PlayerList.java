@@ -131,7 +131,10 @@ public abstract class PlayerList {
         LevelData levelData = serverLevel.getLevelData();
         this.updatePlayerGameMode(serverPlayer, (ServerPlayer)null, serverLevel);
         ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, serverPlayer);
-        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), serverPlayer.gameMode.getGameModeForPlayer(), levelData.isHardcore(), serverLevel.dimension.getType(), this.getMaxPlayers(), levelData.getGeneratorType(), this.viewDistance, serverLevel.getGameRules().getBoolean(GameRules.RULE_REDUCEDDEBUGINFO)));
+        GameRules gameRules = serverLevel.getGameRules();
+        boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
+        boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
+        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), serverPlayer.gameMode.getGameModeForPlayer(), LevelData.obfuscateSeed(levelData.getSeed()), levelData.isHardcore(), serverLevel.dimension.getType(), this.getMaxPlayers(), levelData.getGeneratorType(), this.viewDistance, bl2, !bl));
         serverGamePacketListenerImpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.abilities));
@@ -167,10 +170,10 @@ public abstract class PlayerList {
             serverPlayer.sendTexturePack(this.server.getResourcePack(), this.server.getResourcePackHash());
         }
 
-        Iterator var18 = serverPlayer.getActiveEffects().iterator();
+        Iterator var21 = serverPlayer.getActiveEffects().iterator();
 
-        while(var18.hasNext()) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var18.next();
+        while(var21.hasNext()) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var21.next();
             serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffectInstance));
         }
 
@@ -181,15 +184,15 @@ public abstract class PlayerList {
             });
             if (entity != null) {
                 UUID uUID = compoundTag2.getUUID("Attach");
-                Iterator var16;
+                Iterator var19;
                 Entity entity3;
                 if (entity.getUUID().equals(uUID)) {
                     serverPlayer.startRiding(entity, true);
                 } else {
-                    var16 = entity.getIndirectPassengers().iterator();
+                    var19 = entity.getIndirectPassengers().iterator();
 
-                    while(var16.hasNext()) {
-                        entity3 = (Entity)var16.next();
+                    while(var19.hasNext()) {
+                        entity3 = (Entity)var19.next();
                         if (entity3.getUUID().equals(uUID)) {
                             serverPlayer.startRiding(entity3, true);
                             break;
@@ -200,10 +203,10 @@ public abstract class PlayerList {
                 if (!serverPlayer.isPassenger()) {
                     LOGGER.warn("Couldn't reattach entity to player");
                     serverLevel.despawn(entity);
-                    var16 = entity.getIndirectPassengers().iterator();
+                    var19 = entity.getIndirectPassengers().iterator();
 
-                    while(var16.hasNext()) {
-                        entity3 = (Entity)var16.next();
+                    while(var19.hasNext()) {
+                        entity3 = (Entity)var19.next();
                         serverLevel.despawn(entity3);
                     }
                 }
@@ -438,7 +441,7 @@ public abstract class PlayerList {
         }
 
         LevelData levelData = serverPlayer2.level.getLevelData();
-        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.dimension, levelData.getGeneratorType(), serverPlayer2.gameMode.getGameModeForPlayer()));
+        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.dimension, LevelData.obfuscateSeed(levelData.getSeed()), levelData.getGeneratorType(), serverPlayer2.gameMode.getGameModeForPlayer()));
         BlockPos blockPos2 = serverLevel.getSharedSpawnPos();
         serverPlayer2.connection.teleport(serverPlayer2.x, serverPlayer2.y, serverPlayer2.z, serverPlayer2.yRot, serverPlayer2.xRot);
         serverPlayer2.connection.send(new ClientboundSetSpawnPositionPacket(blockPos2));

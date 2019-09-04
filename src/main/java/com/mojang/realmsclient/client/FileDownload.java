@@ -87,187 +87,137 @@ public class FileDownload {
         return var5;
     }
 
-    public void download(final WorldDownload worldDownload, final String string, final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, final RealmsAnvilLevelStorageSource realmsAnvilLevelStorageSource) {
+    public void download(WorldDownload worldDownload, String string, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, RealmsAnvilLevelStorageSource realmsAnvilLevelStorageSource) {
         if (this.currentThread == null) {
-            this.currentThread = new Thread() {
-                public void run() {
-                    CloseableHttpClient closeableHttpClient = null;
-                    boolean var86 = false;
+            this.currentThread = new Thread(() -> {
+                CloseableHttpClient closeableHttpClient = null;
+                boolean var90 = false;
 
+                label1409: {
                     CloseableHttpResponse httpResponse4;
                     FileOutputStream outputStream4;
                     DownloadCountingOutputStream downloadCountingOutputStream4;
                     ResourcePackProgressListener resourcePackProgressListener3;
-                    label1405: {
-                        label1406: {
-                            try {
-                                var86 = true;
-                                FileDownload.this.tempFile = File.createTempFile("backup", ".tar.gz");
-                                FileDownload.this.request = new HttpGet(worldDownload.downloadLink);
-                                closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(FileDownload.this.requestConfig).build();
-                                httpResponse4 = closeableHttpClient.execute(FileDownload.this.request);
-                                downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
-                                if (httpResponse4.getStatusLine().getStatusCode() == 200) {
-                                    outputStream4 = new FileOutputStream(FileDownload.this.tempFile);
-                                    ProgressListener progressListener = FileDownload.this.new ProgressListener(string.trim(), FileDownload.this.tempFile, realmsAnvilLevelStorageSource, downloadStatus, worldDownload);
-                                    downloadCountingOutputStream4 = FileDownload.this.new DownloadCountingOutputStream(outputStream4);
-                                    downloadCountingOutputStream4.setListener(progressListener);
-                                    IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                                    var86 = false;
-                                    break label1405;
+                    label1403: {
+                        try {
+                            var90 = true;
+                            this.tempFile = File.createTempFile("backup", ".tar.gz");
+                            this.request = new HttpGet(worldDownload.downloadLink);
+                            closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
+                            httpResponse4 = closeableHttpClient.execute(this.request);
+                            downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
+                            if (httpResponse4.getStatusLine().getStatusCode() != 200) {
+                                this.error = true;
+                                this.request.abort();
+                                var90 = false;
+                                break label1409;
+                            }
+
+                            outputStream4 = new FileOutputStream(this.tempFile);
+                            ProgressListener progressListener = new ProgressListener(string.trim(), this.tempFile, realmsAnvilLevelStorageSource, downloadStatus, worldDownload);
+                            downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
+                            downloadCountingOutputStream4.setListener(progressListener);
+                            IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
+                            var90 = false;
+                            break label1403;
+                        } catch (Exception var103) {
+                            LOGGER.error("Caught exception while downloading: " + var103.getMessage());
+                            this.error = true;
+                            var90 = false;
+                        } finally {
+                            if (var90) {
+                                this.request.releaseConnection();
+                                if (this.tempFile != null) {
+                                    this.tempFile.delete();
                                 }
 
-                                FileDownload.this.error = true;
-                                FileDownload.this.request.abort();
-                                var86 = false;
-                            } catch (Exception var99) {
-                                FileDownload.LOGGER.error("Caught exception while downloading: " + var99.getMessage());
-                                FileDownload.this.error = true;
-                                var86 = false;
-                                break label1406;
-                            } finally {
-                                if (var86) {
-                                    FileDownload.this.request.releaseConnection();
-                                    if (FileDownload.this.tempFile != null) {
-                                        FileDownload.this.tempFile.delete();
-                                    }
-
-                                    if (!FileDownload.this.error) {
-                                        if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
-                                            try {
-                                                FileDownload.this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                                FileDownload.this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                                HttpResponse httpResponse5 = closeableHttpClient.execute(FileDownload.this.request);
-                                                downloadStatus.totalBytes = Long.parseLong(httpResponse5.getFirstHeader("Content-Length").getValue());
-                                                if (httpResponse5.getStatusLine().getStatusCode() != 200) {
-                                                    FileDownload.this.error = true;
-                                                    FileDownload.this.request.abort();
-                                                    return;
-                                                }
-
-                                                OutputStream outputStream5 = new FileOutputStream(FileDownload.this.tempFile);
-                                                ResourcePackProgressListener resourcePackProgressListener4 = FileDownload.this.new ResourcePackProgressListener(FileDownload.this.tempFile, downloadStatus, worldDownload);
-                                                DownloadCountingOutputStream downloadCountingOutputStream5 = FileDownload.this.new DownloadCountingOutputStream(outputStream5);
-                                                downloadCountingOutputStream5.setListener(resourcePackProgressListener4);
-                                                IOUtils.copy((InputStream)httpResponse5.getEntity().getContent(), (OutputStream)downloadCountingOutputStream5);
-                                            } catch (Exception var91) {
-                                                FileDownload.LOGGER.error("Caught exception while downloading: " + var91.getMessage());
-                                                FileDownload.this.error = true;
-                                            } finally {
-                                                FileDownload.this.request.releaseConnection();
-                                                if (FileDownload.this.tempFile != null) {
-                                                    FileDownload.this.tempFile.delete();
-                                                }
-
-                                            }
-                                        } else {
-                                            FileDownload.this.finished = true;
-                                        }
-                                    }
-
-                                    if (closeableHttpClient != null) {
+                                if (!this.error) {
+                                    if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
                                         try {
-                                            closeableHttpClient.close();
-                                        } catch (IOException var87) {
-                                            FileDownload.LOGGER.error("Failed to close Realms download client");
+                                            this.tempFile = File.createTempFile("resources", ".tar.gz");
+                                            this.request = new HttpGet(worldDownload.resourcePackUrl);
+                                            HttpResponse httpResponse5 = closeableHttpClient.execute(this.request);
+                                            downloadStatus.totalBytes = Long.parseLong(httpResponse5.getFirstHeader("Content-Length").getValue());
+                                            if (httpResponse5.getStatusLine().getStatusCode() != 200) {
+                                                this.error = true;
+                                                this.request.abort();
+                                                return;
+                                            }
+
+                                            OutputStream outputStream5 = new FileOutputStream(this.tempFile);
+                                            ResourcePackProgressListener resourcePackProgressListener4 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                                            DownloadCountingOutputStream downloadCountingOutputStream5 = new DownloadCountingOutputStream(outputStream5);
+                                            downloadCountingOutputStream5.setListener(resourcePackProgressListener4);
+                                            IOUtils.copy((InputStream)httpResponse5.getEntity().getContent(), (OutputStream)downloadCountingOutputStream5);
+                                        } catch (Exception var95) {
+                                            LOGGER.error("Caught exception while downloading: " + var95.getMessage());
+                                            this.error = true;
+                                        } finally {
+                                            this.request.releaseConnection();
+                                            if (this.tempFile != null) {
+                                                this.tempFile.delete();
+                                            }
+
                                         }
+                                    } else {
+                                        this.finished = true;
                                     }
-
                                 }
-                            }
 
-                            FileDownload.this.request.releaseConnection();
-                            if (FileDownload.this.tempFile != null) {
-                                FileDownload.this.tempFile.delete();
-                            }
-
-                            if (!FileDownload.this.error) {
-                                if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
+                                if (closeableHttpClient != null) {
                                     try {
-                                        FileDownload.this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                        FileDownload.this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                        HttpResponse httpResponse2 = closeableHttpClient.execute(FileDownload.this.request);
-                                        downloadStatus.totalBytes = Long.parseLong(httpResponse2.getFirstHeader("Content-Length").getValue());
-                                        if (httpResponse2.getStatusLine().getStatusCode() != 200) {
-                                            FileDownload.this.error = true;
-                                            FileDownload.this.request.abort();
-                                            return;
-                                        }
-
-                                        OutputStream outputStream = new FileOutputStream(FileDownload.this.tempFile);
-                                        ResourcePackProgressListener resourcePackProgressListener = FileDownload.this.new ResourcePackProgressListener(FileDownload.this.tempFile, downloadStatus, worldDownload);
-                                        DownloadCountingOutputStream downloadCountingOutputStream = FileDownload.this.new DownloadCountingOutputStream(outputStream);
-                                        downloadCountingOutputStream.setListener(resourcePackProgressListener);
-                                        IOUtils.copy((InputStream)httpResponse2.getEntity().getContent(), (OutputStream)downloadCountingOutputStream);
-                                    } catch (Exception var93) {
-                                        FileDownload.LOGGER.error("Caught exception while downloading: " + var93.getMessage());
-                                        FileDownload.this.error = true;
-                                    } finally {
-                                        FileDownload.this.request.releaseConnection();
-                                        if (FileDownload.this.tempFile != null) {
-                                            FileDownload.this.tempFile.delete();
-                                        }
-
+                                        closeableHttpClient.close();
+                                    } catch (IOException var91) {
+                                        LOGGER.error("Failed to close Realms download client");
                                     }
-                                } else {
-                                    FileDownload.this.finished = true;
                                 }
-                            }
 
-                            if (closeableHttpClient != null) {
-                                try {
-                                    closeableHttpClient.close();
-                                } catch (IOException var88) {
-                                    FileDownload.LOGGER.error("Failed to close Realms download client");
-                                }
                             }
-
-                            return;
                         }
 
-                        FileDownload.this.request.releaseConnection();
-                        if (FileDownload.this.tempFile != null) {
-                            FileDownload.this.tempFile.delete();
+                        this.request.releaseConnection();
+                        if (this.tempFile != null) {
+                            this.tempFile.delete();
                         }
 
-                        if (!FileDownload.this.error) {
+                        if (!this.error) {
                             if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
                                 try {
-                                    FileDownload.this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                    FileDownload.this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                    httpResponse4 = closeableHttpClient.execute(FileDownload.this.request);
+                                    this.tempFile = File.createTempFile("resources", ".tar.gz");
+                                    this.request = new HttpGet(worldDownload.resourcePackUrl);
+                                    httpResponse4 = closeableHttpClient.execute(this.request);
                                     downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
                                     if (httpResponse4.getStatusLine().getStatusCode() != 200) {
-                                        FileDownload.this.error = true;
-                                        FileDownload.this.request.abort();
+                                        this.error = true;
+                                        this.request.abort();
                                         return;
                                     }
 
-                                    outputStream4 = new FileOutputStream(FileDownload.this.tempFile);
-                                    resourcePackProgressListener3 = FileDownload.this.new ResourcePackProgressListener(FileDownload.this.tempFile, downloadStatus, worldDownload);
-                                    downloadCountingOutputStream4 = FileDownload.this.new DownloadCountingOutputStream(outputStream4);
+                                    outputStream4 = new FileOutputStream(this.tempFile);
+                                    resourcePackProgressListener3 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                                    downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
                                     downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
                                     IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                                } catch (Exception var95) {
-                                    FileDownload.LOGGER.error("Caught exception while downloading: " + var95.getMessage());
-                                    FileDownload.this.error = true;
+                                } catch (Exception var99) {
+                                    LOGGER.error("Caught exception while downloading: " + var99.getMessage());
+                                    this.error = true;
                                 } finally {
-                                    FileDownload.this.request.releaseConnection();
-                                    if (FileDownload.this.tempFile != null) {
-                                        FileDownload.this.tempFile.delete();
+                                    this.request.releaseConnection();
+                                    if (this.tempFile != null) {
+                                        this.tempFile.delete();
                                     }
 
                                 }
                             } else {
-                                FileDownload.this.finished = true;
+                                this.finished = true;
                             }
                         }
 
                         if (closeableHttpClient != null) {
                             try {
                                 closeableHttpClient.close();
-                            } catch (IOException var89) {
-                                FileDownload.LOGGER.error("Failed to close Realms download client");
+                            } catch (IOException var93) {
+                                LOGGER.error("Failed to close Realms download client");
                             }
 
                             return;
@@ -276,54 +226,102 @@ public class FileDownload {
                         return;
                     }
 
-                    FileDownload.this.request.releaseConnection();
-                    if (FileDownload.this.tempFile != null) {
-                        FileDownload.this.tempFile.delete();
+                    this.request.releaseConnection();
+                    if (this.tempFile != null) {
+                        this.tempFile.delete();
                     }
 
-                    if (!FileDownload.this.error) {
+                    if (!this.error) {
                         if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
                             try {
-                                FileDownload.this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                FileDownload.this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                httpResponse4 = closeableHttpClient.execute(FileDownload.this.request);
+                                this.tempFile = File.createTempFile("resources", ".tar.gz");
+                                this.request = new HttpGet(worldDownload.resourcePackUrl);
+                                httpResponse4 = closeableHttpClient.execute(this.request);
                                 downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
                                 if (httpResponse4.getStatusLine().getStatusCode() != 200) {
-                                    FileDownload.this.error = true;
-                                    FileDownload.this.request.abort();
+                                    this.error = true;
+                                    this.request.abort();
                                     return;
                                 }
 
-                                outputStream4 = new FileOutputStream(FileDownload.this.tempFile);
-                                resourcePackProgressListener3 = FileDownload.this.new ResourcePackProgressListener(FileDownload.this.tempFile, downloadStatus, worldDownload);
-                                downloadCountingOutputStream4 = FileDownload.this.new DownloadCountingOutputStream(outputStream4);
+                                outputStream4 = new FileOutputStream(this.tempFile);
+                                resourcePackProgressListener3 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                                downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
                                 downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
                                 IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                            } catch (Exception var97) {
-                                FileDownload.LOGGER.error("Caught exception while downloading: " + var97.getMessage());
-                                FileDownload.this.error = true;
+                            } catch (Exception var101) {
+                                LOGGER.error("Caught exception while downloading: " + var101.getMessage());
+                                this.error = true;
                             } finally {
-                                FileDownload.this.request.releaseConnection();
-                                if (FileDownload.this.tempFile != null) {
-                                    FileDownload.this.tempFile.delete();
+                                this.request.releaseConnection();
+                                if (this.tempFile != null) {
+                                    this.tempFile.delete();
                                 }
 
                             }
                         } else {
-                            FileDownload.this.finished = true;
+                            this.finished = true;
                         }
                     }
 
                     if (closeableHttpClient != null) {
                         try {
                             closeableHttpClient.close();
-                        } catch (IOException var90) {
-                            FileDownload.LOGGER.error("Failed to close Realms download client");
+                        } catch (IOException var94) {
+                            LOGGER.error("Failed to close Realms download client");
                         }
+                    }
 
+                    return;
+                }
+
+                this.request.releaseConnection();
+                if (this.tempFile != null) {
+                    this.tempFile.delete();
+                }
+
+                if (!this.error) {
+                    if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
+                        try {
+                            this.tempFile = File.createTempFile("resources", ".tar.gz");
+                            this.request = new HttpGet(worldDownload.resourcePackUrl);
+                            HttpResponse httpResponse2 = closeableHttpClient.execute(this.request);
+                            downloadStatus.totalBytes = Long.parseLong(httpResponse2.getFirstHeader("Content-Length").getValue());
+                            if (httpResponse2.getStatusLine().getStatusCode() != 200) {
+                                this.error = true;
+                                this.request.abort();
+                                return;
+                            }
+
+                            OutputStream outputStream = new FileOutputStream(this.tempFile);
+                            ResourcePackProgressListener resourcePackProgressListener = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                            DownloadCountingOutputStream downloadCountingOutputStream = new DownloadCountingOutputStream(outputStream);
+                            downloadCountingOutputStream.setListener(resourcePackProgressListener);
+                            IOUtils.copy((InputStream)httpResponse2.getEntity().getContent(), (OutputStream)downloadCountingOutputStream);
+                        } catch (Exception var97) {
+                            LOGGER.error("Caught exception while downloading: " + var97.getMessage());
+                            this.error = true;
+                        } finally {
+                            this.request.releaseConnection();
+                            if (this.tempFile != null) {
+                                this.tempFile.delete();
+                            }
+
+                        }
+                    } else {
+                        this.finished = true;
                     }
                 }
-            };
+
+                if (closeableHttpClient != null) {
+                    try {
+                        closeableHttpClient.close();
+                    } catch (IOException var92) {
+                        LOGGER.error("Failed to close Realms download client");
+                    }
+                }
+
+            });
             this.currentThread.setUncaughtExceptionHandler(new RealmsDefaultUncaughtExceptionHandler(LOGGER));
             this.currentThread.start();
         }

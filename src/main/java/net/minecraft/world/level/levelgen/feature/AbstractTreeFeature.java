@@ -12,12 +12,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -118,10 +125,10 @@ public abstract class AbstractTreeFeature<T extends FeatureConfiguration> extend
 
     }
 
-    public final boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, T featureConfiguration) {
+    public final boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, T featureConfiguration, boolean bl) {
         Set<BlockPos> set = Sets.newHashSet();
         BoundingBox boundingBox = BoundingBox.getUnknownBox();
-        boolean bl = this.doPlace(set, levelAccessor, random, blockPos, boundingBox);
+        boolean bl2 = this.doPlace(set, levelAccessor, random, blockPos, boundingBox);
         if (boundingBox.x0 > boundingBox.x1) {
             return false;
         } else {
@@ -134,23 +141,23 @@ public abstract class AbstractTreeFeature<T extends FeatureConfiguration> extend
 
             DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(boundingBox.getXSpan(), boundingBox.getYSpan(), boundingBox.getZSpan());
             BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-            Throwable var13 = null;
+            Throwable var14 = null;
 
             try {
-                if (bl && !set.isEmpty()) {
-                    Iterator var14 = Lists.newArrayList((Iterable)set).iterator();
+                if (bl2 && !set.isEmpty()) {
+                    Iterator var15 = Lists.newArrayList((Iterable)set).iterator();
 
-                    while(var14.hasNext()) {
-                        BlockPos blockPos2 = (BlockPos)var14.next();
+                    while(var15.hasNext()) {
+                        BlockPos blockPos2 = (BlockPos)var15.next();
                         if (boundingBox.isInside(blockPos2)) {
                             discreteVoxelShape.setFull(blockPos2.getX() - boundingBox.x0, blockPos2.getY() - boundingBox.y0, blockPos2.getZ() - boundingBox.z0, true, true);
                         }
 
-                        Direction[] var16 = Direction.values();
-                        int var17 = var16.length;
+                        Direction[] var17 = Direction.values();
+                        int var18 = var17.length;
 
-                        for(int var18 = 0; var18 < var17; ++var18) {
-                            Direction direction = var16[var18];
+                        for(int var19 = 0; var19 < var18; ++var19) {
+                            Direction direction = var17[var19];
                             pooledMutableBlockPos.set((Vec3i)blockPos2).move(direction);
                             if (!set.contains(pooledMutableBlockPos)) {
                                 BlockState blockState = levelAccessor.getBlockState(pooledMutableBlockPos);
@@ -169,19 +176,19 @@ public abstract class AbstractTreeFeature<T extends FeatureConfiguration> extend
                 for(int k = 1; k < 6; ++k) {
                     Set<BlockPos> set2 = (Set)list.get(k - 1);
                     Set<BlockPos> set3 = (Set)list.get(k);
-                    Iterator var39 = set2.iterator();
+                    Iterator var41 = set2.iterator();
 
-                    while(var39.hasNext()) {
-                        BlockPos blockPos3 = (BlockPos)var39.next();
+                    while(var41.hasNext()) {
+                        BlockPos blockPos3 = (BlockPos)var41.next();
                         if (boundingBox.isInside(blockPos3)) {
                             discreteVoxelShape.setFull(blockPos3.getX() - boundingBox.x0, blockPos3.getY() - boundingBox.y0, blockPos3.getZ() - boundingBox.z0, true, true);
                         }
 
-                        Direction[] var41 = Direction.values();
-                        int var42 = var41.length;
+                        Direction[] var43 = Direction.values();
+                        int var44 = var43.length;
 
-                        for(int var21 = 0; var21 < var42; ++var21) {
-                            Direction direction2 = var41[var21];
+                        for(int var22 = 0; var22 < var44; ++var22) {
+                            Direction direction2 = var43[var22];
                             pooledMutableBlockPos.set((Vec3i)blockPos3).move(direction2);
                             if (!set2.contains(pooledMutableBlockPos) && !set3.contains(pooledMutableBlockPos)) {
                                 BlockState blockState2 = levelAccessor.getBlockState(pooledMutableBlockPos);
@@ -201,16 +208,16 @@ public abstract class AbstractTreeFeature<T extends FeatureConfiguration> extend
                         }
                     }
                 }
-            } catch (Throwable var33) {
-                var13 = var33;
-                throw var33;
+            } catch (Throwable var34) {
+                var14 = var34;
+                throw var34;
             } finally {
                 if (pooledMutableBlockPos != null) {
-                    if (var13 != null) {
+                    if (var14 != null) {
                         try {
                             pooledMutableBlockPos.close();
-                        } catch (Throwable var32) {
-                            var13.addSuppressed(var32);
+                        } catch (Throwable var33) {
+                            var14.addSuppressed(var33);
                         }
                     } else {
                         pooledMutableBlockPos.close();
@@ -219,9 +226,56 @@ public abstract class AbstractTreeFeature<T extends FeatureConfiguration> extend
 
             }
 
+            if (bl) {
+                Biome biome = levelAccessor.getBiome(blockPos);
+                if (biome == Biomes.FLOWER_FOREST || biome == Biomes.SUNFLOWER_PLAINS || biome == Biomes.PLAINS) {
+                    this.spawnBeehive(levelAccessor, random, blockPos, boundingBox, list, biome);
+                }
+            }
+
             StructureTemplate.updateShapeAtEdge(levelAccessor, 3, discreteVoxelShape, boundingBox.x0, boundingBox.y0, boundingBox.z0);
-            return bl;
+            return bl2;
         }
+    }
+
+    public final boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, T featureConfiguration) {
+        return this.place(levelAccessor, chunkGenerator, random, blockPos, featureConfiguration, true);
+    }
+
+    private void spawnBeehive(LevelAccessor levelAccessor, Random random, BlockPos blockPos, BoundingBox boundingBox, List<Set<BlockPos>> list, Biome biome) {
+        float f = biome == Biomes.FLOWER_FOREST ? 0.01F : 0.05F;
+        if (random.nextFloat() < f) {
+            Direction direction = BeehiveBlock.SPAWN_DIRECTIONS[random.nextInt(BeehiveBlock.SPAWN_DIRECTIONS.length)];
+            int i = boundingBox.y1;
+            BlockPos blockPos2;
+            if (!list.isEmpty()) {
+                Iterator var10 = ((Set)list.get(0)).iterator();
+
+                while(var10.hasNext()) {
+                    blockPos2 = (BlockPos)var10.next();
+                    if (blockPos2.getY() < i) {
+                        i = blockPos2.getY();
+                    }
+                }
+            }
+
+            BlockState blockState = (BlockState)Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH);
+            blockPos2 = blockPos.offset(direction.getStepX(), i - 1 - blockPos.getY(), direction.getStepZ());
+            if (levelAccessor.isEmptyBlock(blockPos2) && levelAccessor.isEmptyBlock(blockPos2.relative(Direction.SOUTH))) {
+                this.setBlock(levelAccessor, blockPos2, blockState);
+                BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos2);
+                if (blockEntity instanceof BeehiveBlockEntity) {
+                    BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)blockEntity;
+                    int j = 2 + random.nextInt(2);
+
+                    for(int k = 0; k < j; ++k) {
+                        Bee bee = new Bee(EntityType.BEE, levelAccessor.getLevel());
+                        beehiveBlockEntity.addOccupantWithPresetTicks(bee, false, random.nextInt(599));
+                    }
+                }
+            }
+        }
+
     }
 
     protected abstract boolean doPlace(Set<BlockPos> var1, LevelSimulatedRW var2, Random var3, BlockPos var4, BoundingBox var5);

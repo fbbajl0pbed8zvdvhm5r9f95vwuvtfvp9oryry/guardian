@@ -37,7 +37,7 @@ public class RingBell extends Behavior<LivingEntity> {
 
                 while(var9.hasNext()) {
                     Direction direction = (Direction)var9.next();
-                    if (bellBlock.onHit(serverLevel, blockState, serverLevel.getBlockEntity(blockPos), new BlockHitResult(new Vec3(0.5, 0.5, 0.5), direction, blockPos, false), (Player)null, false)) {
+                    if (bellBlock.onHit(serverLevel, blockState, new BlockHitResult(new Vec3(0.5, 0.5, 0.5), direction, blockPos, false), (Player)null, false)) {
                         break;
                     }
                 }

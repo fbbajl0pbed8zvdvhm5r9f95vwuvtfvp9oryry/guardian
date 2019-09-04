@@ -53,6 +53,7 @@ public class SoundEngine {
     private final Map<SoundInstance, Integer> queuedSounds;
     private final Map<SoundInstance, Integer> soundDeleteTime;
     private final List<SoundEventListener> listeners;
+    private final List<TickableSoundInstance> queuedTickableSounds;
     private final List<Sound> preloadQueue;
 
     public SoundEngine(SoundManager soundManager, Options options, ResourceManager resourceManager) {
@@ -65,6 +66,7 @@ public class SoundEngine {
         this.queuedSounds = Maps.newHashMap();
         this.soundDeleteTime = Maps.newHashMap();
         this.listeners = Lists.newArrayList();
+        this.queuedTickableSounds = Lists.newArrayList();
         this.preloadQueue = Lists.newArrayList();
         this.soundManager = soundManager;
         this.options = options;
@@ -162,6 +164,7 @@ public class SoundEngine {
             this.tickingSounds.clear();
             this.instanceBySource.clear();
             this.soundDeleteTime.clear();
+            this.queuedTickableSounds.clear();
         }
 
     }
@@ -184,6 +187,8 @@ public class SoundEngine {
 
     private void tickNonPaused() {
         ++this.tickCount;
+        this.queuedTickableSounds.forEach(this::play);
+        this.queuedTickableSounds.clear();
         Iterator iterator = this.tickingSounds.iterator();
 
         while(iterator.hasNext()) {
@@ -350,6 +355,10 @@ public class SoundEngine {
                 }
             }
         }
+    }
+
+    public void queueTickingSound(TickableSoundInstance tickableSoundInstance) {
+        this.queuedTickableSounds.add(tickableSoundInstance);
     }
 
     public void requestPreload(Sound sound) {

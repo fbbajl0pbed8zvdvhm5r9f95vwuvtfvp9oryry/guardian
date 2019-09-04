@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -114,9 +113,9 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     protected ReloadInstance createReload(Executor executor, Executor executor2, List<PreparableReloadListener> list, CompletableFuture<Unit> completableFuture) {
         Object reloadInstance2;
         if (LOGGER.isDebugEnabled()) {
-            reloadInstance2 = new ProfiledReloadInstance(this, new ArrayList(list), executor, executor2, completableFuture);
+            reloadInstance2 = new ProfiledReloadInstance(this, Lists.newArrayList((Iterable)list), executor, executor2, completableFuture);
         } else {
-            reloadInstance2 = SimpleReloadInstance.of(this, new ArrayList(list), executor, executor2, completableFuture);
+            reloadInstance2 = SimpleReloadInstance.of(this, Lists.newArrayList((Iterable)list), executor, executor2, completableFuture);
         }
 
         this.recentlyRegistered.clear();

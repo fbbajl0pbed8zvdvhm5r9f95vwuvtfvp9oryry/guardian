@@ -1,7 +1,7 @@
 package net.minecraft.server.packs.resources;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -37,7 +37,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         this.startedTaskCounter.incrementAndGet();
         AtomicInteger var10001 = this.doneTaskCounter;
         completableFuture.thenRun(var10001::incrementAndGet);
-        List<CompletableFuture<S>> list2 = new ArrayList();
+        List<CompletableFuture<S>> list2 = Lists.newArrayList();
         final CompletableFuture<?> completableFuture2 = completableFuture;
         this.preparingListeners = Sets.newHashSet((Iterable)list);
 

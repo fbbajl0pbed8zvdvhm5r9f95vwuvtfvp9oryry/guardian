@@ -59,7 +59,7 @@ public class ItemEntity extends Entity {
         this.setItem(itemStack);
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

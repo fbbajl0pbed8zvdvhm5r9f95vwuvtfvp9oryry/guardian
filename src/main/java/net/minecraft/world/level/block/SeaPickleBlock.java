@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.BlockPlaceContext;
@@ -109,8 +110,8 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
         return true;
     }
 
-    public void performBonemeal(Level level, Random random, BlockPos blockPos, BlockState blockState) {
-        if (!this.isDead(blockState) && level.getBlockState(blockPos.below()).is(BlockTags.CORAL_BLOCKS)) {
+    public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
+        if (!this.isDead(blockState) && serverLevel.getBlockState(blockPos.below()).is(BlockTags.CORAL_BLOCKS)) {
             int i = true;
             int j = 1;
             int k = true;
@@ -124,10 +125,10 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
 
                     for(int r = q - 2; r < q; ++r) {
                         BlockPos blockPos2 = new BlockPos(m + o, r, blockPos.getZ() - n + p);
-                        if (blockPos2 != blockPos && random.nextInt(6) == 0 && level.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
-                            BlockState blockState2 = level.getBlockState(blockPos2.below());
+                        if (blockPos2 != blockPos && random.nextInt(6) == 0 && serverLevel.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
+                            BlockState blockState2 = serverLevel.getBlockState(blockPos2.below());
                             if (blockState2.is(BlockTags.CORAL_BLOCKS)) {
-                                level.setBlock(blockPos2, (BlockState)Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);
+                                serverLevel.setBlock(blockPos2, (BlockState)Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);
                             }
                         }
                     }
@@ -144,7 +145,7 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
                 ++l;
             }
 
-            level.setBlock(blockPos, (BlockState)blockState.setValue(PICKLES, 4), 2);
+            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(PICKLES, 4), 2);
         }
 
     }

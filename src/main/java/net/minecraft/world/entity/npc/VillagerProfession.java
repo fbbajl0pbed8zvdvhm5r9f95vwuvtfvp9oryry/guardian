@@ -1,8 +1,11 @@
 package net.minecraft.world.entity.npc;
 
 import com.google.common.collect.ImmutableSet;
+import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -29,12 +32,15 @@ public class VillagerProfession {
     private final PoiType jobPoiType;
     private final ImmutableSet<Item> requestedItems;
     private final ImmutableSet<Block> secondaryPoi;
+    @Nullable
+    private final SoundEvent workSound;
 
-    private VillagerProfession(String string, PoiType poiType, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2) {
+    private VillagerProfession(String string, PoiType poiType, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2, @Nullable SoundEvent soundEvent) {
         this.name = string;
         this.jobPoiType = poiType;
         this.requestedItems = immutableSet;
         this.secondaryPoi = immutableSet2;
+        this.workSound = soundEvent;
     }
 
     public PoiType getJobPoiType() {
@@ -49,34 +55,39 @@ public class VillagerProfession {
         return this.secondaryPoi;
     }
 
+    @Nullable
+    public SoundEvent getWorkSound() {
+        return this.workSound;
+    }
+
     public String toString() {
         return this.name;
     }
 
-    static VillagerProfession register(String string, PoiType poiType) {
-        return register(string, poiType, ImmutableSet.of(), ImmutableSet.of());
+    static VillagerProfession register(String string, PoiType poiType, @Nullable SoundEvent soundEvent) {
+        return register(string, poiType, ImmutableSet.of(), ImmutableSet.of(), soundEvent);
     }
 
-    static VillagerProfession register(String string, PoiType poiType, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2) {
-        return (VillagerProfession)Registry.register(Registry.VILLAGER_PROFESSION, (ResourceLocation)(new ResourceLocation(string)), new VillagerProfession(string, poiType, immutableSet, immutableSet2));
+    static VillagerProfession register(String string, PoiType poiType, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2, @Nullable SoundEvent soundEvent) {
+        return (VillagerProfession)Registry.register(Registry.VILLAGER_PROFESSION, (ResourceLocation)(new ResourceLocation(string)), new VillagerProfession(string, poiType, immutableSet, immutableSet2, soundEvent));
     }
 
     static {
-        NONE = register("none", PoiType.UNEMPLOYED);
-        ARMORER = register("armorer", PoiType.ARMORER);
-        BUTCHER = register("butcher", PoiType.BUTCHER);
-        CARTOGRAPHER = register("cartographer", PoiType.CARTOGRAPHER);
-        CLERIC = register("cleric", PoiType.CLERIC);
-        FARMER = register("farmer", PoiType.FARMER, ImmutableSet.of(Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS), ImmutableSet.of(Blocks.FARMLAND));
-        FISHERMAN = register("fisherman", PoiType.FISHERMAN);
-        FLETCHER = register("fletcher", PoiType.FLETCHER);
-        LEATHERWORKER = register("leatherworker", PoiType.LEATHERWORKER);
-        LIBRARIAN = register("librarian", PoiType.LIBRARIAN);
-        MASON = register("mason", PoiType.MASON);
-        NITWIT = register("nitwit", PoiType.NITWIT);
-        SHEPHERD = register("shepherd", PoiType.SHEPHERD);
-        TOOLSMITH = register("toolsmith", PoiType.TOOLSMITH);
-        WEAPONSMITH = register("weaponsmith", PoiType.WEAPONSMITH);
+        NONE = register("none", PoiType.UNEMPLOYED, (SoundEvent)null);
+        ARMORER = register("armorer", PoiType.ARMORER, SoundEvents.VILLAGER_WORK_ARMORER);
+        BUTCHER = register("butcher", PoiType.BUTCHER, SoundEvents.VILLAGER_WORK_BUTCHER);
+        CARTOGRAPHER = register("cartographer", PoiType.CARTOGRAPHER, SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
+        CLERIC = register("cleric", PoiType.CLERIC, SoundEvents.VILLAGER_WORK_CLERIC);
+        FARMER = register("farmer", PoiType.FARMER, ImmutableSet.of(Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS), ImmutableSet.of(Blocks.FARMLAND), SoundEvents.VILLAGER_WORK_FARMER);
+        FISHERMAN = register("fisherman", PoiType.FISHERMAN, SoundEvents.VILLAGER_WORK_FISHERMAN);
+        FLETCHER = register("fletcher", PoiType.FLETCHER, SoundEvents.VILLAGER_WORK_FLETCHER);
+        LEATHERWORKER = register("leatherworker", PoiType.LEATHERWORKER, SoundEvents.VILLAGER_WORK_LEATHERWORKER);
+        LIBRARIAN = register("librarian", PoiType.LIBRARIAN, SoundEvents.VILLAGER_WORK_LIBRARIAN);
+        MASON = register("mason", PoiType.MASON, SoundEvents.VILLAGER_WORK_MASON);
+        NITWIT = register("nitwit", PoiType.NITWIT, (SoundEvent)null);
+        SHEPHERD = register("shepherd", PoiType.SHEPHERD, SoundEvents.VILLAGER_WORK_SHEPHERD);
+        TOOLSMITH = register("toolsmith", PoiType.TOOLSMITH, SoundEvents.VILLAGER_WORK_TOOLSMITH);
+        WEAPONSMITH = register("weaponsmith", PoiType.WEAPONSMITH, SoundEvents.VILLAGER_WORK_WEAPONSMITH);
     }
 }
 

@@ -13,6 +13,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,7 +53,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         return 4;
     }
 
-    protected boolean carveSphere(ChunkAccess chunkAccess, long l, int i, int j, int k, double d, double e, double f, double g, double h, BitSet bitSet) {
+    protected boolean carveSphere(ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, int i, int j, int k, double d, double e, double f, double g, double h, BitSet bitSet) {
         Random random = new Random(l + (long)j + (long)k);
         double m = (double)(j * 16 + 8);
         double n = (double)(k * 16 + 8);
@@ -84,7 +85,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
                             for(int ab = r; ab > q; --ab) {
                                 double bb = ((double)ab - 0.5 - e) / h;
                                 if (!this.skip(w, bb, z, ab)) {
-                                    bl |= this.carveBlock(chunkAccess, bitSet, random, mutableBlockPos, mutableBlockPos2, mutableBlockPos3, i, j, k, v, y, u, ab, x, atomicBoolean);
+                                    bl |= this.carveBlock(chunkAccess, function, bitSet, random, mutableBlockPos, mutableBlockPos2, mutableBlockPos3, i, j, k, v, y, u, ab, x, atomicBoolean);
                                 }
                             }
                         }
@@ -98,7 +99,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         }
     }
 
-    protected boolean carveBlock(ChunkAccess chunkAccess, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, BlockPos.MutableBlockPos mutableBlockPos3, int i, int j, int k, int l, int m, int n, int o, int p, AtomicBoolean atomicBoolean) {
+    protected boolean carveBlock(ChunkAccess chunkAccess, Function<BlockPos, Biome> function, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, BlockPos.MutableBlockPos mutableBlockPos3, int i, int j, int k, int l, int m, int n, int o, int p, AtomicBoolean atomicBoolean) {
         int q = n | p << 4 | o << 8;
         if (bitSet.get(q)) {
             return false;
@@ -121,7 +122,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
                     if (atomicBoolean.get()) {
                         mutableBlockPos3.set((Vec3i)mutableBlockPos).move(Direction.DOWN);
                         if (chunkAccess.getBlockState(mutableBlockPos3).getBlock() == Blocks.DIRT) {
-                            chunkAccess.setBlockState(mutableBlockPos3, chunkAccess.getBiome(mutableBlockPos).getSurfaceBuilderConfig().getTopMaterial(), false);
+                            chunkAccess.setBlockState(mutableBlockPos3, ((Biome)function.apply(mutableBlockPos)).getSurfaceBuilderConfig().getTopMaterial(), false);
                         }
                     }
                 }
@@ -131,7 +132,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         }
     }
 
-    public abstract boolean carve(ChunkAccess var1, Random var2, int var3, int var4, int var5, int var6, int var7, BitSet var8, C var9);
+    public abstract boolean carve(ChunkAccess var1, Function<BlockPos, Biome> var2, Random var3, int var4, int var5, int var6, int var7, int var8, BitSet var9, C var10);
 
     public abstract boolean isStartChunk(Random var1, int var2, int var3, C var4);
 

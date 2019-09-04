@@ -199,7 +199,7 @@ public class MultiPlayerGameMode {
                     this.destroyProgress += blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, blockPos);
                     if (this.destroyTicks % 4.0F == 0.0F) {
                         SoundType soundType = blockState2.getSoundType();
-                        this.minecraft.getSoundManager().play(new SimpleSoundInstance(soundType.getHitSound(), SoundSource.NEUTRAL, (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F, blockPos));
+                        this.minecraft.getSoundManager().play(new SimpleSoundInstance(soundType.getHitSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F, blockPos));
                     }
 
                     ++this.destroyTicks;
@@ -268,7 +268,7 @@ public class MultiPlayerGameMode {
                 return InteractionResult.SUCCESS;
             } else {
                 boolean bl = !localPlayer.getMainHandItem().isEmpty() || !localPlayer.getOffhandItem().isEmpty();
-                boolean bl2 = localPlayer.isSneaking() && bl;
+                boolean bl2 = localPlayer.isSecondaryUseActive() && bl;
                 if (!bl2 && multiPlayerLevel.getBlockState(blockPos).use(multiPlayerLevel, localPlayer, interactionHand, blockHitResult)) {
                     this.connection.send((Packet)(new ServerboundUseItemOnPacket(interactionHand, blockHitResult)));
                     return InteractionResult.SUCCESS;

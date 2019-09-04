@@ -10,11 +10,11 @@ import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.DisplayData;
-import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlDebug;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -358,18 +358,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public void run() {
-        this.running = true;
-
-        CrashReport crashReport2;
-        try {
-            this.init();
-        } catch (Throwable var9) {
-            crashReport2 = CrashReport.forThrowable(var9, "Initializing game");
-            crashReport2.addCategory("Initialization");
-            this.crash(this.fillReport(crashReport2));
-            return;
-        }
-
         try {
             boolean bl = false;
 
@@ -381,45 +369,43 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 try {
                     this.runTick(!bl);
-                } catch (OutOfMemoryError var10) {
+                } catch (OutOfMemoryError var3) {
                     if (bl) {
-                        throw var10;
+                        throw var3;
                     }
 
                     this.emergencySave();
                     this.setScreen(new OutOfMemoryScreen());
                     System.gc();
-                    LOGGER.fatal((String)"Out of memory", (Throwable)var10);
+                    LOGGER.fatal((String)"Out of memory", (Throwable)var3);
                     bl = true;
                 }
             }
-        } catch (ReportedException var11) {
-            this.fillReport(var11.getReport());
+        } catch (ReportedException var4) {
+            this.fillReport(var4.getReport());
             this.emergencySave();
-            LOGGER.fatal((String)"Reported exception thrown!", (Throwable)var11);
-            this.crash(var11.getReport());
-        } catch (Throwable var12) {
-            crashReport2 = this.fillReport(new CrashReport("Unexpected error", var12));
-            LOGGER.fatal("Unreported exception thrown!", var12);
+            LOGGER.fatal((String)"Reported exception thrown!", (Throwable)var4);
+            this.crash(var4.getReport());
+        } catch (Throwable var5) {
+            CrashReport crashReport = this.fillReport(new CrashReport("Unexpected error", var5));
+            LOGGER.fatal("Unreported exception thrown!", var5);
             this.emergencySave();
-            this.crash(crashReport2);
-        } finally {
-            this.destroy();
+            this.crash(crashReport);
         }
 
     }
 
-    private void init() {
+    public void init() {
         this.options = new Options(this, this.gameDirectory);
         this.hotbarManager = new HotbarManager(this.gameDirectory, this.fixerUpper);
         this.startTimerHackThread();
-        LOGGER.info((String)"LWJGL Version: {}", (Object)GLX.getLWJGLVersion());
+        LOGGER.info((String)"Backend library: {}", (Object)RenderSystem.getBackendDescription());
         DisplayData displayData = this.displayData;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
             displayData = new DisplayData(this.options.overrideWidth, this.options.overrideHeight, displayData.fullscreenWidth, displayData.fullscreenHeight, displayData.isFullscreen);
         }
 
-        LongSupplier longSupplier = GLX.initGlfw();
+        LongSupplier longSupplier = RenderSystem.initBackendSystem();
         if (longSupplier != null) {
             Util.timeSource = longSupplier;
         }
@@ -441,8 +427,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.mouseHandler.setup(this.window.getWindow());
         this.keyboardHandler = new KeyboardHandler(this);
         this.keyboardHandler.setup(this.window.getWindow());
-        GLX.init();
-        GlDebug.enableDebugCallback(this.options.glDebugVerbosity, false);
+        RenderSystem.initRenderer(this.options.glDebugVerbosity, false);
         this.mainRenderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true, ON_OSX);
         this.mainRenderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES, this.gameThread);
@@ -478,19 +463,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         this.resourceManager.registerReloadListener(new GrassColorReloadListener());
         this.resourceManager.registerReloadListener(new FoliageColorReloadListener());
-        this.window.setGlErrorSection("Startup");
-        GlStateManager.enableTexture();
-        GlStateManager.shadeModel(7425);
-        GlStateManager.clearDepth(1.0);
-        GlStateManager.enableDepthTest();
-        GlStateManager.depthFunc(515);
-        GlStateManager.enableAlphaTest();
-        GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
-        GlStateManager.matrixMode(5889);
-        GlStateManager.loadIdentity();
-        GlStateManager.matrixMode(5888);
-        this.window.setGlErrorSection("Post startup");
+        this.window.setErrorSection("Startup");
+        RenderSystem.enableTexture();
+        RenderSystem.shadeModel(7425);
+        RenderSystem.clearDepth(1.0);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(515);
+        RenderSystem.enableAlphaTest();
+        RenderSystem.alphaFunc(516, 0.1F);
+        RenderSystem.cullFace(GlStateManager.CullFace.BACK);
+        RenderSystem.matrixMode(5889);
+        RenderSystem.loadIdentity();
+        RenderSystem.matrixMode(5888);
+        this.window.setErrorSection("Post startup");
         this.textureAtlas = new TextureAtlas("textures");
         this.textureAtlas.setMaxMipLevel(this.options.mipmapLevels);
         this.textureManager.register((ResourceLocation)TextureAtlas.LOCATION_BLOCKS, (TickableTextureObject)this.textureAtlas);
@@ -512,7 +497,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.levelRenderer);
         this.createSearchTrees();
         this.resourceManager.registerReloadListener(this.searchRegistry);
-        GlStateManager.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
+        RenderSystem.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
         this.particleEngine = new ParticleEngine(this.level, this.textureManager);
         this.resourceManager.registerReloadListener(this.particleEngine);
         this.paintingTextures = new PaintingTextureManager(this.textureManager);
@@ -521,7 +506,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.mobEffectTextures);
         this.gui = new Gui(this);
         this.debugRenderer = new DebugRenderer(this);
-        GLX.setGlfwErrorCallback(this::onFullscreenError);
+        RenderSystem.setErrorCallback(this::onFullscreenError);
         if (this.options.fullscreen && !this.window.isFullscreen()) {
             this.window.toggleFullScreen();
             this.options.fullscreen = this.window.isFullscreen();
@@ -529,7 +514,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         this.window.updateVsync(this.options.enableVsync);
         this.window.updateRawMouseInput(this.options.rawMouseInput);
-        this.window.setDefaultGlErrorCallback();
+        this.window.setDefaultErrorCallback();
         if (this.connectToIp != null) {
             this.setScreen(new ConnectScreen(new TitleScreen(), this, this.connectToIp, this.connectToPort));
         } else {
@@ -764,7 +749,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (screen == null && this.level == null) {
             screen = new TitleScreen();
         } else if (screen == null && this.player.getHealth() <= 0.0F) {
-            screen = new DeathScreen((Component)null, this.level.getLevelData().isHardcore());
+            if (this.player.shouldShowDeathScreen()) {
+                screen = new DeathScreen((Component)null, this.level.getLevelData().isHardcore());
+            } else {
+                this.player.respawn();
+            }
         }
 
         if (screen instanceof TitleScreen || screen instanceof JoinMultiplayerScreen) {
@@ -840,10 +829,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void runTick(boolean bl) {
-        this.window.setGlErrorSection("Pre render");
+        this.window.setErrorSection("Pre render");
         long l = Util.getNanos();
         this.profiler.startTick();
-        if (GLX.shouldClose(this.window)) {
+        if (this.window.shouldClose()) {
             this.stop();
         }
 
@@ -876,18 +865,18 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.mouseHandler.turnPlayer();
-        this.window.setGlErrorSection("Render");
-        GLX.pollEvents();
+        this.window.setErrorSection("Render");
+        RenderSystem.pollEvents();
         long n = Util.getNanos() - m;
         this.profiler.popPush("sound");
         this.soundManager.updateSource(this.gameRenderer.getMainCamera());
         this.profiler.pop();
         this.profiler.push("render");
-        GlStateManager.pushMatrix();
-        GlStateManager.clear(16640, ON_OSX);
+        RenderSystem.pushMatrix();
+        RenderSystem.clear(16640, ON_OSX);
         this.mainRenderTarget.bindWrite(true);
         this.profiler.push("display");
-        GlStateManager.enableTexture();
+        RenderSystem.enableTexture();
         this.profiler.pop();
         if (!this.noRender) {
             this.profiler.popPush("gameRenderer");
@@ -906,14 +895,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.mainRenderTarget.unbindWrite();
-        GlStateManager.popMatrix();
-        GlStateManager.pushMatrix();
+        RenderSystem.popMatrix();
+        RenderSystem.pushMatrix();
         this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
-        GlStateManager.popMatrix();
+        RenderSystem.popMatrix();
         this.profiler.startTick();
         this.updateDisplay(true);
         Thread.yield();
-        this.window.setGlErrorSection("Post render");
+        this.window.setErrorSection("Post render");
         ++this.frames;
         boolean bl2 = this.hasSingleplayerServer() && (this.screen != null && this.screen.isPauseScreen() || this.overlay != null && this.overlay.isPauseScreen()) && !this.singleplayerServer.isPublished();
         if (this.pause != bl2) {
@@ -932,7 +921,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         while(Util.getMillis() >= this.lastTime + 1000L) {
             fps = this.frames;
-            this.fpsString = String.format("%d fps (%d chunk update%s) T: %s%s%s%s%s", fps, RenderChunk.updateCounter, RenderChunk.updateCounter == 1 ? "" : "s", (double)this.options.framerateLimit == Option.FRAMERATE_LIMIT.getMaxValue() ? "inf" : this.options.framerateLimit, this.options.enableVsync ? " vsync" : "", this.options.fancyGraphics ? "" : " fast", this.options.renderClouds == CloudStatus.OFF ? "" : (this.options.renderClouds == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"), GLX.useVbo() ? " vbo" : "");
+            this.fpsString = String.format("%d fps (%d chunk update%s) T: %s%s%s%s", fps, RenderChunk.updateCounter, RenderChunk.updateCounter == 1 ? "" : "s", (double)this.options.framerateLimit == Option.FRAMERATE_LIMIT.getMaxValue() ? "inf" : this.options.framerateLimit, this.options.enableVsync ? " vsync" : "", this.options.fancyGraphics ? "" : " fast", this.options.renderClouds == CloudStatus.OFF ? "" : (this.options.renderClouds == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"));
             RenderChunk.updateCounter = 0;
             this.lastTime += 1000L;
             this.frames = 0;
@@ -1038,29 +1027,29 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             ProfileResults profileResults = this.profiler.continuous().getResults();
             List<ResultField> list = profileResults.getTimes(this.debugPath);
             ResultField resultField = (ResultField)list.remove(0);
-            GlStateManager.clear(256, ON_OSX);
-            GlStateManager.matrixMode(5889);
-            GlStateManager.enableColorMaterial();
-            GlStateManager.loadIdentity();
-            GlStateManager.ortho(0.0, (double)this.window.getWidth(), (double)this.window.getHeight(), 0.0, 1000.0, 3000.0);
-            GlStateManager.matrixMode(5888);
-            GlStateManager.loadIdentity();
-            GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
-            GlStateManager.lineWidth(1.0F);
-            GlStateManager.disableTexture();
+            RenderSystem.clear(256, ON_OSX);
+            RenderSystem.matrixMode(5889);
+            RenderSystem.enableColorMaterial();
+            RenderSystem.loadIdentity();
+            RenderSystem.ortho(0.0, (double)this.window.getWidth(), (double)this.window.getHeight(), 0.0, 1000.0, 3000.0);
+            RenderSystem.matrixMode(5888);
+            RenderSystem.loadIdentity();
+            RenderSystem.translatef(0.0F, 0.0F, -2000.0F);
+            RenderSystem.lineWidth(1.0F);
+            RenderSystem.disableTexture();
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuilder();
             int i = true;
             int j = this.window.getWidth() - 160 - 10;
             int k = this.window.getHeight() - 320;
-            GlStateManager.enableBlend();
+            RenderSystem.enableBlend();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
             bufferBuilder.vertex((double)((float)j - 176.0F), (double)((float)k - 96.0F - 16.0F), 0.0).color(200, 0, 0, 0).endVertex();
             bufferBuilder.vertex((double)((float)j - 176.0F), (double)(k + 320), 0.0).color(200, 0, 0, 0).endVertex();
             bufferBuilder.vertex((double)((float)j + 176.0F), (double)(k + 320), 0.0).color(200, 0, 0, 0).endVertex();
             bufferBuilder.vertex((double)((float)j + 176.0F), (double)((float)k - 96.0F - 16.0F), 0.0).color(200, 0, 0, 0).endVertex();
             tesselator.end();
-            GlStateManager.disableBlend();
+            RenderSystem.disableBlend();
             double d = 0.0;
 
             int m;
@@ -1102,7 +1091,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-            GlStateManager.enableTexture();
+            RenderSystem.enableTexture();
             String string = "";
             if (!"unspecified".equals(resultField.name)) {
                 string = string + "[0] ";
@@ -1141,6 +1130,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void stop() {
         this.running = false;
+    }
+
+    public boolean isRunning() {
+        return this.running;
     }
 
     public void pauseGame(boolean bl) {
@@ -1321,7 +1314,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         if (this.overlay == null && (this.screen == null || this.screen.passEvents)) {
             this.profiler.popPush("GLFW events");
-            GLX.pollEvents();
+            RenderSystem.pollEvents();
             this.handleKeybinds();
             if (this.missTime > 0) {
                 --this.missTime;
@@ -1807,9 +1800,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         crashReportCategory.setDetail("Launched Version", () -> {
             return this.launchedVersion;
         });
-        crashReportCategory.setDetail("LWJGL", GLX::getLWJGLVersion);
-        crashReportCategory.setDetail("OpenGL", GLX::getOpenGLVersionString);
-        crashReportCategory.setDetail("GL Caps", GLX::getCapsString);
+        crashReportCategory.setDetail("Backend library", RenderSystem::getBackendDescription);
+        crashReportCategory.setDetail("Backend API", RenderSystem::getApiDescription);
+        crashReportCategory.setDetail("GL Caps", RenderSystem::getCapsString);
         crashReportCategory.setDetail("Using VBOs", () -> {
             return "Yes";
         });
@@ -1843,7 +1836,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         crashReportCategory.setDetail("Current Language", () -> {
             return this.languageManager.getSelected().toString();
         });
-        crashReportCategory.setDetail("CPU", GLX::getCpuInfo);
+        crashReportCategory.setDetail("CPU", GlUtil::getCpuInfo);
         if (this.level != null) {
             this.level.fillReportDetails(crashReport);
         }
@@ -1864,8 +1857,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public void populateSnooper(Snooper snooper) {
         snooper.setDynamicData("fps", fps);
         snooper.setDynamicData("vsync_enabled", this.options.enableVsync);
-        int i = GLX.getRefreshRate(this.window);
-        snooper.setDynamicData("display_frequency", i);
+        snooper.setDynamicData("display_frequency", this.window.getRefreshRate());
         snooper.setDynamicData("display_type", this.window.isFullscreen() ? "fullscreen" : "windowed");
         snooper.setDynamicData("run_time", (Util.getMillis() - snooper.getStartupTime()) / 60L * 1000L);
         snooper.setDynamicData("current_action", this.getCurrentSnooperAction());
@@ -1874,17 +1866,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         snooper.setDynamicData("endianness", string);
         snooper.setDynamicData("subtitles", this.options.showSubtitles);
         snooper.setDynamicData("touch", this.options.touchscreen ? "touch" : "mouse");
-        int j = 0;
-        Iterator var5 = this.resourcePackRepository.getSelected().iterator();
+        int i = 0;
+        Iterator var4 = this.resourcePackRepository.getSelected().iterator();
 
-        while(var5.hasNext()) {
-            UnopenedResourcePack unopenedResourcePack = (UnopenedResourcePack)var5.next();
+        while(var4.hasNext()) {
+            UnopenedResourcePack unopenedResourcePack = (UnopenedResourcePack)var4.next();
             if (!unopenedResourcePack.isRequired() && !unopenedResourcePack.isFixedPosition()) {
-                snooper.setDynamicData("resource_pack[" + j++ + "]", unopenedResourcePack.getId());
+                snooper.setDynamicData("resource_pack[" + i++ + "]", unopenedResourcePack.getId());
             }
         }
 
-        snooper.setDynamicData("resource_packs", j);
+        snooper.setDynamicData("resource_packs", i);
         if (this.singleplayerServer != null && this.singleplayerServer.getSnooper() != null) {
             snooper.setDynamicData("snooper_partner", this.singleplayerServer.getSnooper().getToken());
         }
@@ -1904,15 +1896,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public static int maxSupportedTextureSize() {
         if (MAX_SUPPORTED_TEXTURE_SIZE == -1) {
             for(int i = 16384; i > 0; i >>= 1) {
-                GlStateManager.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (IntBuffer)null);
-                int j = GlStateManager.getTexLevelParameter(32868, 0, 4096);
+                RenderSystem.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (IntBuffer)null);
+                int j = RenderSystem.getTexLevelParameter(32868, 0, 4096);
                 if (j != 0) {
                     MAX_SUPPORTED_TEXTURE_SIZE = i;
                     return i;
                 }
             }
 
-            MAX_SUPPORTED_TEXTURE_SIZE = Mth.clamp(GlStateManager.getInteger(3379), 1024, 16384);
+            MAX_SUPPORTED_TEXTURE_SIZE = Mth.clamp(RenderSystem.getInteger(3379), 1024, 16384);
             LOGGER.info((String)"Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", (Object)MAX_SUPPORTED_TEXTURE_SIZE);
         }
 
@@ -2158,6 +2150,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     @Nullable
     public Overlay getOverlay() {
         return this.overlay;
+    }
+
+    public boolean renderOnThread() {
+        return false;
     }
 
     static {

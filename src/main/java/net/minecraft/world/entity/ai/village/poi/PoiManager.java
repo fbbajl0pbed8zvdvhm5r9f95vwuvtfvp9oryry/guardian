@@ -44,12 +44,16 @@ public class PoiManager extends SectionStorage<PoiSection> {
         return this.getInRange(predicate, blockPos, i, occupancy).count();
     }
 
+    public Stream<PoiRecord> getInSquare(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
+        return ChunkPos.rangeClosed(new ChunkPos(blockPos), Math.floorDiv(i, 16)).flatMap((chunkPos) -> {
+            return this.getInChunk(predicate, chunkPos, occupancy);
+        });
+    }
+
     public Stream<PoiRecord> getInRange(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
         int j = i * i;
-        return ChunkPos.rangeClosed(new ChunkPos(blockPos), Math.floorDiv(i, 16)).flatMap((chunkPos) -> {
-            return this.getInChunk(predicate, chunkPos, occupancy).filter((poiRecord) -> {
-                return poiRecord.getPos().distSqr(blockPos) <= (double)j;
-            });
+        return this.getInSquare(predicate, blockPos, i, occupancy).filter((poiRecord) -> {
+            return poiRecord.getPos().distSqr(blockPos) <= (double)j;
         });
     }
 

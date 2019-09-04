@@ -78,7 +78,7 @@ public class Squid extends WaterAnimal {
         return 0.4F;
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

@@ -20,7 +20,7 @@ public class Stats {
     public static final ResourceLocation PLAY_ONE_MINUTE;
     public static final ResourceLocation TIME_SINCE_DEATH;
     public static final ResourceLocation TIME_SINCE_REST;
-    public static final ResourceLocation SNEAK_TIME;
+    public static final ResourceLocation CROUCH_TIME;
     public static final ResourceLocation WALK_ONE_CM;
     public static final ResourceLocation CROUCH_ONE_CM;
     public static final ResourceLocation SPRINT_ONE_CM;
@@ -111,7 +111,7 @@ public class Stats {
         PLAY_ONE_MINUTE = makeCustomStat("play_one_minute", StatFormatter.TIME);
         TIME_SINCE_DEATH = makeCustomStat("time_since_death", StatFormatter.TIME);
         TIME_SINCE_REST = makeCustomStat("time_since_rest", StatFormatter.TIME);
-        SNEAK_TIME = makeCustomStat("sneak_time", StatFormatter.TIME);
+        CROUCH_TIME = makeCustomStat("sneak_time", StatFormatter.TIME);
         WALK_ONE_CM = makeCustomStat("walk_one_cm", StatFormatter.DISTANCE);
         CROUCH_ONE_CM = makeCustomStat("crouch_one_cm", StatFormatter.DISTANCE);
         SPRINT_ONE_CM = makeCustomStat("sprint_one_cm", StatFormatter.DISTANCE);

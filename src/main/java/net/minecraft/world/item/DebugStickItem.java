@@ -68,11 +68,11 @@ public class DebugStickItem extends Item {
                         property = (Property)collection.iterator().next();
                     }
 
-                    BlockState blockState2 = cycleState(blockState, property, player.isSneaking());
+                    BlockState blockState2 = cycleState(blockState, property, player.isSecondaryUseActive());
                     levelAccessor.setBlock(blockPos, blockState2, 18);
                     message(player, new TranslatableComponent(this.getDescriptionId() + ".update", new Object[]{property.getName(), getNameHelper(blockState2, property)}));
                 } else {
-                    property = (Property)getRelative(collection, property, player.isSneaking());
+                    property = (Property)getRelative(collection, property, player.isSecondaryUseActive());
                     String string3 = property.getName();
                     compoundTag.putString(string, string3);
                     message(player, new TranslatableComponent(this.getDescriptionId() + ".select", new Object[]{string3, getNameHelper(blockState, property)}));

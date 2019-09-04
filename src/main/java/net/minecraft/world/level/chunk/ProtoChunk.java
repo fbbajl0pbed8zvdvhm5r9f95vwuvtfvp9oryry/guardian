@@ -21,7 +21,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -40,7 +39,8 @@ public class ProtoChunk implements ChunkAccess {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkPos chunkPos;
     private volatile boolean isDirty;
-    private Biome[] biomes;
+    @Nullable
+    private ChunkBiomeContainer biomes;
     @Nullable
     private volatile LevelLightEngine lightEngine;
     private final Map<Heightmap.Types, Heightmap> heightmaps;
@@ -235,11 +235,12 @@ public class ProtoChunk implements ChunkAccess {
         return this.entities;
     }
 
-    public void setBiomes(Biome[] biomes) {
-        this.biomes = biomes;
+    public void setBiomes(ChunkBiomeContainer chunkBiomeContainer) {
+        this.biomes = chunkBiomeContainer;
     }
 
-    public Biome[] getBiomes() {
+    @Nullable
+    public ChunkBiomeContainer getBiomes() {
         return this.biomes;
     }
 

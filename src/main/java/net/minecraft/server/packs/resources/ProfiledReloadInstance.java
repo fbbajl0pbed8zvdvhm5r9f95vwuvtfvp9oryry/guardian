@@ -24,10 +24,10 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
             AtomicLong atomicLong2 = new AtomicLong();
             ActiveProfiler activeProfiler = new ActiveProfiler(Util.getNanos(), () -> {
                 return 0;
-            });
+            }, false);
             ActiveProfiler activeProfiler2 = new ActiveProfiler(Util.getNanos(), () -> {
                 return 0;
-            });
+            }, false);
             CompletableFuture<Void> completableFuture = preparableReloadListener.reload(preparationBarrier, resourceManagerx, activeProfiler, activeProfiler2, (runnable) -> {
                 executor2x.execute(() -> {
                     long l = Util.getNanos();
@@ -42,7 +42,7 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
                 });
             });
             return completableFuture.thenApplyAsync((void_) -> {
-                return new State(preparableReloadListener.getClass().getSimpleName(), activeProfiler.getResults(), activeProfiler2.getResults(), atomicLong, atomicLong2);
+                return new State(preparableReloadListener.getName(), activeProfiler.getResults(), activeProfiler2.getResults(), atomicLong, atomicLong2);
             }, executor2);
         }, completableFuture);
         this.total.start();
@@ -64,17 +64,6 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
             int l = j + k;
             String string = state.name;
             LOGGER.info(string + " took approximately " + l + " ms (" + j + " ms preparing, " + k + " ms applying)");
-            String string2 = profileResults.getProfilerResults();
-            if (string2.length() > 0) {
-                LOGGER.debug(string + " preparations:\n" + string2);
-            }
-
-            String string3 = profileResults2.getProfilerResults();
-            if (string3.length() > 0) {
-                LOGGER.debug(string + " reload:\n" + string3);
-            }
-
-            LOGGER.info("----------");
         }
 
         LOGGER.info("Total blocking time: " + i + " ms");

@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
@@ -27,8 +28,8 @@ public class SoulsandBlock extends Block {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.4, 1.0, 0.4));
     }
 
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        BubbleColumnBlock.growColumn(level, blockPos.above(), false);
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        BubbleColumnBlock.growColumn(serverLevel, blockPos.above(), false);
     }
 
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {

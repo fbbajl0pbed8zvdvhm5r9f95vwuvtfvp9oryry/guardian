@@ -19,6 +19,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
@@ -217,7 +218,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_PENTHOUSE, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             this.generateBox(levelAccessor, boundingBox, 2, -1, 2, 11, -1, 11, BASE_LIGHT, BASE_LIGHT, false);
             this.generateBox(levelAccessor, boundingBox, 0, -1, 0, 1, -1, 11, BASE_GRAY, BASE_GRAY, false);
             this.generateBox(levelAccessor, boundingBox, 12, -1, 0, 13, -1, 11, BASE_GRAY, BASE_GRAY, false);
@@ -275,7 +276,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_WING_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.mainDesign == 0) {
                 int j;
                 for(j = 0; j < 4; ++j) {
@@ -379,7 +380,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_CORE_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             this.generateBoxOnFillOnly(levelAccessor, boundingBox, 1, 8, 0, 14, 8, 14, BASE_GRAY);
             int i = true;
             BlockState blockState2 = BASE_LIGHT;
@@ -458,7 +459,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             RoomDefinition roomDefinition = this.roomDefinition.connections[Direction.NORTH.get3DDataValue()];
             RoomDefinition roomDefinition2 = this.roomDefinition;
             RoomDefinition roomDefinition3 = roomDefinition.connections[Direction.UP.get3DDataValue()];
@@ -572,7 +573,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_XY_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             RoomDefinition roomDefinition = this.roomDefinition.connections[Direction.EAST.get3DDataValue()];
             RoomDefinition roomDefinition2 = this.roomDefinition;
             RoomDefinition roomDefinition3 = roomDefinition2.connections[Direction.UP.get3DDataValue()];
@@ -686,7 +687,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Z_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             RoomDefinition roomDefinition = this.roomDefinition.connections[Direction.NORTH.get3DDataValue()];
             RoomDefinition roomDefinition2 = this.roomDefinition;
             if (this.roomDefinition.index / 25 > 0) {
@@ -775,7 +776,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_X_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             RoomDefinition roomDefinition = this.roomDefinition.connections[Direction.EAST.get3DDataValue()];
             RoomDefinition roomDefinition2 = this.roomDefinition;
             if (this.roomDefinition.index / 25 > 0) {
@@ -845,7 +846,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Y_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.roomDefinition.index / 25 > 0) {
                 this.generateDefaultFloor(levelAccessor, boundingBox, 0, 0, this.roomDefinition.hasOpening[Direction.DOWN.get3DDataValue()]);
             }
@@ -926,7 +927,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.roomDefinition.index / 25 > 0) {
                 this.generateDefaultFloor(levelAccessor, boundingBox, 0, 0, this.roomDefinition.hasOpening[Direction.DOWN.get3DDataValue()]);
             }
@@ -981,7 +982,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.roomDefinition.index / 25 > 0) {
                 this.generateDefaultFloor(levelAccessor, boundingBox, 0, 0, this.roomDefinition.hasOpening[Direction.DOWN.get3DDataValue()]);
             }
@@ -1144,7 +1145,7 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_ENTRY_ROOM, compoundTag);
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             this.generateBox(levelAccessor, boundingBox, 0, 3, 0, 2, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
             this.generateBox(levelAccessor, boundingBox, 5, 3, 0, 7, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
             this.generateBox(levelAccessor, boundingBox, 0, 2, 0, 1, 2, 7, BASE_LIGHT, BASE_LIGHT, false);
@@ -1385,7 +1386,7 @@ public class OceanMonumentPieces {
             return list;
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             int i = Math.max(levelAccessor.getSeaLevel(), 64) - this.boundingBox.y0;
             this.generateWaterBox(levelAccessor, boundingBox, 0, 0, 0, 58, i, 58);
             this.generateWing(false, 0, levelAccessor, random, boundingBox);
@@ -1438,12 +1439,12 @@ public class OceanMonumentPieces {
                 this.generateWaterBox(levelAccessor, boundingBox, 0 - j, 0 + j * 2, 58 + j, 57 + j, 23, 58 + j);
             }
 
-            Iterator var12 = this.childPieces.iterator();
+            Iterator var13 = this.childPieces.iterator();
 
-            while(var12.hasNext()) {
-                OceanMonumentPiece oceanMonumentPiece = (OceanMonumentPiece)var12.next();
+            while(var13.hasNext()) {
+                OceanMonumentPiece oceanMonumentPiece = (OceanMonumentPiece)var13.next();
                 if (oceanMonumentPiece.getBoundingBox().intersects(boundingBox)) {
-                    oceanMonumentPiece.postProcess(levelAccessor, random, boundingBox, chunkPos);
+                    oceanMonumentPiece.postProcess(levelAccessor, chunkGenerator, random, boundingBox, chunkPos);
                 }
             }
 

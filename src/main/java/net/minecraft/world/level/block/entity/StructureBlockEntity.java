@@ -166,6 +166,10 @@ public class StructureBlockEntity extends BlockEntity {
         return this.structureName == null ? "" : this.structureName.toString();
     }
 
+    public String getStructurePath() {
+        return this.structureName == null ? "" : this.structureName.getPath();
+    }
+
     public boolean hasStructureName() {
         return this.structureName != null;
     }
@@ -182,7 +186,6 @@ public class StructureBlockEntity extends BlockEntity {
         this.author = livingEntity.getName().getString();
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos getStructurePos() {
         return this.structurePos;
     }
@@ -191,13 +194,12 @@ public class StructureBlockEntity extends BlockEntity {
         this.structurePos = blockPos;
     }
 
-    public void setStructureSize(BlockPos blockPos) {
-        this.structureSize = blockPos;
-    }
-
-    @Environment(EnvType.CLIENT)
     public BlockPos getStructureSize() {
         return this.structureSize;
+    }
+
+    public void setStructureSize(BlockPos blockPos) {
+        this.structureSize = blockPos;
     }
 
     @Environment(EnvType.CLIENT)
@@ -417,48 +419,48 @@ public class StructureBlockEntity extends BlockEntity {
 
     public boolean loadStructure(boolean bl) {
         if (this.mode == StructureMode.LOAD && !this.level.isClientSide && this.structureName != null) {
-            BlockPos blockPos = this.getBlockPos();
-            BlockPos blockPos2 = blockPos.offset(this.structurePos);
             ServerLevel serverLevel = (ServerLevel)this.level;
             StructureManager structureManager = serverLevel.getStructureManager();
 
             StructureTemplate structureTemplate2;
             try {
                 structureTemplate2 = structureManager.get(this.structureName);
-            } catch (ResourceLocationException var10) {
+            } catch (ResourceLocationException var6) {
                 return false;
             }
 
-            if (structureTemplate2 == null) {
-                return false;
-            } else {
-                if (!StringUtil.isNullOrEmpty(structureTemplate2.getAuthor())) {
-                    this.author = structureTemplate2.getAuthor();
-                }
-
-                BlockPos blockPos3 = structureTemplate2.getSize();
-                boolean bl2 = this.structureSize.equals(blockPos3);
-                if (!bl2) {
-                    this.structureSize = blockPos3;
-                    this.setChanged();
-                    BlockState blockState = this.level.getBlockState(blockPos);
-                    this.level.sendBlockUpdated(blockPos, blockState, blockState, 3);
-                }
-
-                if (bl && !bl2) {
-                    return false;
-                } else {
-                    StructurePlaceSettings structurePlaceSettings = (new StructurePlaceSettings()).setMirror(this.mirror).setRotation(this.rotation).setIgnoreEntities(this.ignoreEntities).setChunkPos((ChunkPos)null);
-                    if (this.integrity < 1.0F) {
-                        structurePlaceSettings.clearProcessors().addProcessor(new BlockRotProcessor(Mth.clamp(this.integrity, 0.0F, 1.0F))).setRandom(createRandom(this.seed));
-                    }
-
-                    structureTemplate2.placeInWorldChunk(this.level, blockPos2, structurePlaceSettings);
-                    return true;
-                }
-            }
+            return structureTemplate2 == null ? false : this.loadStructure(bl, structureTemplate2);
         } else {
             return false;
+        }
+    }
+
+    public boolean loadStructure(boolean bl, StructureTemplate structureTemplate) {
+        BlockPos blockPos = this.getBlockPos();
+        if (!StringUtil.isNullOrEmpty(structureTemplate.getAuthor())) {
+            this.author = structureTemplate.getAuthor();
+        }
+
+        BlockPos blockPos2 = structureTemplate.getSize();
+        boolean bl2 = this.structureSize.equals(blockPos2);
+        if (!bl2) {
+            this.structureSize = blockPos2;
+            this.setChanged();
+            BlockState blockState = this.level.getBlockState(blockPos);
+            this.level.sendBlockUpdated(blockPos, blockState, blockState, 3);
+        }
+
+        if (bl && !bl2) {
+            return false;
+        } else {
+            StructurePlaceSettings structurePlaceSettings = (new StructurePlaceSettings()).setMirror(this.mirror).setRotation(this.rotation).setIgnoreEntities(this.ignoreEntities).setChunkPos((ChunkPos)null);
+            if (this.integrity < 1.0F) {
+                structurePlaceSettings.clearProcessors().addProcessor(new BlockRotProcessor(Mth.clamp(this.integrity, 0.0F, 1.0F))).setRandom(createRandom(this.seed));
+            }
+
+            BlockPos blockPos3 = blockPos.offset(this.structurePos);
+            structureTemplate.placeInWorldChunk(this.level, blockPos3, structurePlaceSettings);
+            return true;
         }
     }
 
@@ -493,22 +495,22 @@ public class StructureBlockEntity extends BlockEntity {
         this.powered = bl;
     }
 
-    public void setShowAir(boolean bl) {
-        this.showAir = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean getShowAir() {
         return this.showAir;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean getShowBoundingBox() {
-        return this.showBoundingBox;
+    public void setShowAir(boolean bl) {
+        this.showAir = bl;
     }
 
     public void setShowBoundingBox(boolean bl) {
         this.showBoundingBox = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getShowBoundingBox() {
+        return this.showBoundingBox;
     }
 
     public static enum UpdateType {

@@ -11,7 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeSourceType;
-import net.minecraft.world.level.biome.TheEndBiomeSourceSettings;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorType;
@@ -35,7 +34,7 @@ public class TheEndDimension extends Dimension {
         theEndGeneratorSettings.setDefaultBlock(Blocks.END_STONE.defaultBlockState());
         theEndGeneratorSettings.setDefaultFluid(Blocks.AIR.defaultBlockState());
         theEndGeneratorSettings.setSpawnPosition(this.getDimensionSpecificSpawn());
-        return ChunkGeneratorType.FLOATING_ISLANDS.create(this.level, BiomeSourceType.THE_END.create(((TheEndBiomeSourceSettings)BiomeSourceType.THE_END.createSettings()).setSeed(this.level.getSeed())), theEndGeneratorSettings);
+        return ChunkGeneratorType.FLOATING_ISLANDS.create(this.level, BiomeSourceType.THE_END.create(BiomeSourceType.THE_END.createSettings(this.level.getLevelData())), theEndGeneratorSettings);
     }
 
     public float getTimeOfDay(long l, float f) {

@@ -51,6 +51,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<BellBlockEntity> BELL;
     public static final BlockEntityType<JigsawBlockEntity> JIGSAW;
     public static final BlockEntityType<CampfireBlockEntity> CAMPFIRE;
+    public static final BlockEntityType<BeehiveBlockEntity> BEEHIVE;
     private final Supplier<? extends T> factory;
     private final Set<Block> validBlocks;
     private final Type<?> dataType;
@@ -65,12 +66,11 @@ public class BlockEntityType<T extends BlockEntity> {
 
         try {
             type = DataFixers.getDataFixer().getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getWorldVersion())).getChoiceType(References.BLOCK_ENTITY, string);
-        } catch (IllegalStateException var4) {
+        } catch (IllegalArgumentException var4) {
+            LOGGER.error((String)"No data fixer registered for block entity {}", (Object)string);
             if (SharedConstants.IS_RUNNING_IN_IDE) {
                 throw var4;
             }
-
-            LOGGER.warn((String)"No data fixer registered for block entity {}", (Object)string);
         }
 
         if (builder.validBlocks.isEmpty()) {
@@ -128,6 +128,7 @@ public class BlockEntityType<T extends BlockEntity> {
         BELL = register("bell", BlockEntityType.Builder.of(BellBlockEntity::new, Blocks.BELL));
         JIGSAW = register("jigsaw", BlockEntityType.Builder.of(JigsawBlockEntity::new, Blocks.JIGSAW_BLOCK));
         CAMPFIRE = register("campfire", BlockEntityType.Builder.of(CampfireBlockEntity::new, Blocks.CAMPFIRE));
+        BEEHIVE = register("beehive", BlockEntityType.Builder.of(BeehiveBlockEntity::new, Blocks.BEE_NEST, Blocks.BEE_HIVE));
     }
 
     public static final class Builder<T extends BlockEntity> {

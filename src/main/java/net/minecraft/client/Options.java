@@ -120,7 +120,7 @@ public class Options {
     public final KeyMapping keyDown;
     public final KeyMapping keyRight;
     public final KeyMapping keyJump;
-    public final KeyMapping keySneak;
+    public final KeyMapping keyShift;
     public final KeyMapping keySprint;
     public final KeyMapping keyInventory;
     public final KeyMapping keySwapHands;
@@ -200,7 +200,7 @@ public class Options {
         this.keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
         this.keyRight = new KeyMapping("key.right", 68, "key.categories.movement");
         this.keyJump = new KeyMapping("key.jump", 32, "key.categories.movement");
-        this.keySneak = new KeyMapping("key.sneak", 340, "key.categories.movement");
+        this.keyShift = new KeyMapping("key.sneak", 340, "key.categories.movement");
         this.keySprint = new KeyMapping("key.sprint", 341, "key.categories.movement");
         this.keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
         this.keySwapHands = new KeyMapping("key.swapHands", 70, "key.categories.inventory");
@@ -220,7 +220,7 @@ public class Options {
         this.keyHotbarSlots = new KeyMapping[]{new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"), new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"), new KeyMapping("key.hotbar.3", 51, "key.categories.inventory"), new KeyMapping("key.hotbar.4", 52, "key.categories.inventory"), new KeyMapping("key.hotbar.5", 53, "key.categories.inventory"), new KeyMapping("key.hotbar.6", 54, "key.categories.inventory"), new KeyMapping("key.hotbar.7", 55, "key.categories.inventory"), new KeyMapping("key.hotbar.8", 56, "key.categories.inventory"), new KeyMapping("key.hotbar.9", 57, "key.categories.inventory")};
         this.keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, "key.categories.creative");
         this.keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
-        this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keySneak, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapHands, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
+        this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keyShift, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapHands, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
         this.difficulty = Difficulty.NORMAL;
         this.lastMpIp = "";
         this.fov = 70.0;

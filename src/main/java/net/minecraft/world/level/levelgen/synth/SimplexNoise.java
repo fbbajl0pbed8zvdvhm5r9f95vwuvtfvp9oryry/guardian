@@ -86,6 +86,95 @@ public class SimplexNoise {
         return 70.0 * (ab + bb + cb);
     }
 
+    public double getValue(double d, double e, double f) {
+        double g = 0.3333333333333333;
+        double h = (d + e + f) * 0.3333333333333333;
+        int i = Mth.floor(d + h);
+        int j = Mth.floor(e + h);
+        int k = Mth.floor(f + h);
+        double l = 0.16666666666666666;
+        double m = (double)(i + j + k) * 0.16666666666666666;
+        double n = (double)i - m;
+        double o = (double)j - m;
+        double p = (double)k - m;
+        double q = d - n;
+        double r = e - o;
+        double s = f - p;
+        byte z;
+        byte ab;
+        byte bb;
+        byte cb;
+        byte db;
+        byte cc;
+        if (q >= r) {
+            if (r >= s) {
+                z = 1;
+                ab = 0;
+                bb = 0;
+                cb = 1;
+                db = 1;
+                cc = 0;
+            } else if (q >= s) {
+                z = 1;
+                ab = 0;
+                bb = 0;
+                cb = 1;
+                db = 0;
+                cc = 1;
+            } else {
+                z = 0;
+                ab = 0;
+                bb = 1;
+                cb = 1;
+                db = 0;
+                cc = 1;
+            }
+        } else if (r < s) {
+            z = 0;
+            ab = 0;
+            bb = 1;
+            cb = 0;
+            db = 1;
+            cc = 1;
+        } else if (q < s) {
+            z = 0;
+            ab = 1;
+            bb = 0;
+            cb = 0;
+            db = 1;
+            cc = 1;
+        } else {
+            z = 0;
+            ab = 1;
+            bb = 0;
+            cb = 1;
+            db = 1;
+            cc = 0;
+        }
+
+        double dc = q - (double)z + 0.16666666666666666;
+        double ec = r - (double)ab + 0.16666666666666666;
+        double fc = s - (double)bb + 0.16666666666666666;
+        double gc = q - (double)cb + 0.3333333333333333;
+        double hc = r - (double)db + 0.3333333333333333;
+        double ic = s - (double)cc + 0.3333333333333333;
+        double jc = q - 1.0 + 0.5;
+        double kc = r - 1.0 + 0.5;
+        double lc = s - 1.0 + 0.5;
+        int mc = i & 255;
+        int nc = j & 255;
+        int oc = k & 255;
+        int pc = this.p(mc + this.p(nc + this.p(oc))) % 12;
+        int qc = this.p(mc + z + this.p(nc + ab + this.p(oc + bb))) % 12;
+        int rc = this.p(mc + cb + this.p(nc + db + this.p(oc + cc))) % 12;
+        int sc = this.p(mc + 1 + this.p(nc + 1 + this.p(oc + 1))) % 12;
+        double tc = this.getCornerNoise3D(pc, q, r, s, 0.6);
+        double uc = this.getCornerNoise3D(qc, dc, ec, fc, 0.6);
+        double vc = this.getCornerNoise3D(rc, gc, hc, ic, 0.6);
+        double wc = this.getCornerNoise3D(sc, jc, kc, lc, 0.6);
+        return 32.0 * (tc + uc + vc + wc);
+    }
+
     static {
         F2 = 0.5 * (SQRT_3 - 1.0);
         G2 = (3.0 - SQRT_3) / 6.0;

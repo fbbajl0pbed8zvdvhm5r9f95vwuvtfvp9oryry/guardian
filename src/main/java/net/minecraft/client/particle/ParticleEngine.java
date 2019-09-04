@@ -6,7 +6,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.Tesselator;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -136,6 +136,10 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.UNDERWATER, (SpriteParticleRegistration)(SuspendedParticle.Provider::new));
         this.register(ParticleTypes.SPLASH, (SpriteParticleRegistration)(SplashParticle.Provider::new));
         this.register(ParticleTypes.WITCH, (SpriteParticleRegistration)(SpellParticle.WitchProvider::new));
+        this.register(ParticleTypes.DRIPPING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyHangProvider::new));
+        this.register(ParticleTypes.FALLING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyFallProvider::new));
+        this.register(ParticleTypes.LANDING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyLandProvider::new));
+        this.register(ParticleTypes.FALLING_NECTAR, (SpriteParticleRegistration)(DripParticle.NectarFallProvider::new));
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {
@@ -367,9 +371,9 @@ public class ParticleEngine implements PreparableReloadListener {
             Iterable iterable;
             do {
                 if (!var8.hasNext()) {
-                    GlStateManager.depthMask(true);
-                    GlStateManager.disableBlend();
-                    GlStateManager.alphaFunc(516, 0.1F);
+                    RenderSystem.depthMask(true);
+                    RenderSystem.disableBlend();
+                    RenderSystem.alphaFunc(516, 0.1F);
                     return;
                 }
 
@@ -377,7 +381,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 iterable = (Iterable)this.particles.get(particleRenderType);
             } while(iterable == null);
 
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuilder();
             particleRenderType.begin(bufferBuilder, this.textureManager);

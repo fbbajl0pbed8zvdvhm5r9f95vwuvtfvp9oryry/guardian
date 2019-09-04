@@ -1,6 +1,6 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.WorldTemplate;
@@ -50,15 +50,8 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback<WorldTempla
         this.subtitleColor = 16711680;
         this.BUTTON_CANCEL_ID = 0;
         this.BUTTON_FRAME_START = 100;
-        this.templates = null;
-        this.adventuremaps = null;
-        this.experiences = null;
-        this.inspirations = null;
         this.slot = -1;
         this.typeToReset = RealmsResetWorldScreen.ResetType.NONE;
-        this.worldInfoToReset = null;
-        this.worldTemplateToReset = null;
-        this.resetTitle = null;
         this.confirmationId = -1;
         this.lastScreen = realmsScreen;
         this.serverData = realmsServer;
@@ -191,17 +184,17 @@ public class RealmsResetWorldScreen extends RealmsScreenWithCallback<WorldTempla
         }
 
         if (bl) {
-            GlStateManager.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
         } else {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         RealmsScreen.blit(i + 2, j + 14, 0.0F, 0.0F, 56, 56, 56, 56);
         bind("realms:textures/gui/realms/slot_frame.png");
         if (bl) {
-            GlStateManager.color4f(0.56F, 0.56F, 0.56F, 1.0F);
+            RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
         } else {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         RealmsScreen.blit(i, j + 12, 0.0F, 0.0F, 60, 60, 60, 60);

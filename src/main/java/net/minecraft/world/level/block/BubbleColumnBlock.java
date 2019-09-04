@@ -56,8 +56,8 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         growColumn(level, blockPos.above(), getDrag(level, blockPos.below()));
     }
 
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        growColumn(level, blockPos.above(), getDrag(level, blockPos));
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        growColumn(serverLevel, blockPos.above(), getDrag(serverLevel, blockPos));
     }
 
     public FluidState getFluidState(BlockState blockState) {

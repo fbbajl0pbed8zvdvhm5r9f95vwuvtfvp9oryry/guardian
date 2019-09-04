@@ -1,6 +1,6 @@
 package com.mojang.realmsclient.util;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -25,35 +25,35 @@ public class TextRenderingUtils {
 
     private static List<Line> insertLinks(List<String> list, List<LineSegment> list2) {
         int i = 0;
-        ArrayList<Line> arrayList = new ArrayList();
+        List<Line> list3 = Lists.newArrayList();
         Iterator var4 = list.iterator();
 
         while(var4.hasNext()) {
             String string = (String)var4.next();
-            List<LineSegment> list3 = new ArrayList();
-            List<String> list4 = split(string, "%link");
-            Iterator var8 = list4.iterator();
+            List<LineSegment> list4 = Lists.newArrayList();
+            List<String> list5 = split(string, "%link");
+            Iterator var8 = list5.iterator();
 
             while(var8.hasNext()) {
                 String string2 = (String)var8.next();
                 if (string2.equals("%link")) {
-                    list3.add(list2.get(i++));
+                    list4.add(list2.get(i++));
                 } else {
-                    list3.add(TextRenderingUtils.LineSegment.text(string2));
+                    list4.add(TextRenderingUtils.LineSegment.text(string2));
                 }
             }
 
-            arrayList.add(new Line(list3));
+            list3.add(new Line(list4));
         }
 
-        return arrayList;
+        return list3;
     }
 
     public static List<String> split(String string, String string2) {
         if (string2.isEmpty()) {
             throw new IllegalArgumentException("Delimiter cannot be the empty string");
         } else {
-            List<String> list = new ArrayList();
+            List<String> list = Lists.newArrayList();
 
             int i;
             int j;

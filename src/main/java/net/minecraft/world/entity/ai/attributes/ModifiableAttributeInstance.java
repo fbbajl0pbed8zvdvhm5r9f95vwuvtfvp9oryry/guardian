@@ -51,11 +51,11 @@ public class ModifiableAttributeInstance implements AttributeInstance {
         }
     }
 
-    public Collection<AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
-        return (Collection)this.modifiers.get(operation);
+    public Set<AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
+        return (Set)this.modifiers.get(operation);
     }
 
-    public Collection<AttributeModifier> getModifiers() {
+    public Set<AttributeModifier> getModifiers() {
         Set<AttributeModifier> set = Sets.newHashSet();
         AttributeModifier.Operation[] var2 = AttributeModifier.Operation.values();
         int var3 = var2.length;

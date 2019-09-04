@@ -18,6 +18,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.StructureMode;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
@@ -86,17 +87,17 @@ public class SinglePoolElement extends StructurePoolElement {
         return structureTemplate.getBoundingBox((new StructurePlaceSettings()).setRotation(rotation), blockPos);
     }
 
-    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, BlockPos blockPos, Rotation rotation, BoundingBox boundingBox, Random random) {
+    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, Rotation rotation, BoundingBox boundingBox, Random random) {
         StructureTemplate structureTemplate = structureManager.getOrCreate(this.location);
         StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, boundingBox);
         if (!structureTemplate.placeInWorld(levelAccessor, blockPos, structurePlaceSettings, 18)) {
             return false;
         } else {
             List<StructureTemplate.StructureBlockInfo> list = StructureTemplate.processBlockInfos(levelAccessor, blockPos, structurePlaceSettings, this.getDataMarkers(structureManager, blockPos, rotation, false));
-            Iterator var10 = list.iterator();
+            Iterator var11 = list.iterator();
 
-            while(var10.hasNext()) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var10.next();
+            while(var11.hasNext()) {
+                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var11.next();
                 this.handleDataMarker(levelAccessor, structureBlockInfo, blockPos, rotation, random, boundingBox);
             }
 

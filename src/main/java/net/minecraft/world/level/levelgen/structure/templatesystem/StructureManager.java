@@ -116,7 +116,7 @@ public class StructureManager implements ResourceManagerReloadListener {
 
                 StructureTemplate var5;
                 try {
-                    var5 = this.readStructure(inputStream);
+                    var5 = this.readStructure((InputStream)inputStream);
                 } catch (Throwable var16) {
                     var4 = var16;
                     throw var16;
@@ -147,6 +147,10 @@ public class StructureManager implements ResourceManagerReloadListener {
 
     private StructureTemplate readStructure(InputStream inputStream) throws IOException {
         CompoundTag compoundTag = NbtIo.readCompressed(inputStream);
+        return this.readStructure(compoundTag);
+    }
+
+    public StructureTemplate readStructure(CompoundTag compoundTag) {
         if (!compoundTag.contains("DataVersion", 99)) {
             compoundTag.putInt("DataVersion", 500);
         }
@@ -207,7 +211,7 @@ public class StructureManager implements ResourceManagerReloadListener {
         }
     }
 
-    private Path createPathToStructure(ResourceLocation resourceLocation, String string) {
+    public Path createPathToStructure(ResourceLocation resourceLocation, String string) {
         try {
             Path path = this.generatedDir.resolve(resourceLocation.getNamespace());
             Path path2 = path.resolve("structures");

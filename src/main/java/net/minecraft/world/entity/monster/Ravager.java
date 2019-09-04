@@ -163,7 +163,7 @@ public class Ravager extends Raider {
                         block = blockState.getBlock();
                     } while(!(block instanceof LeavesBlock));
 
-                    bl = this.level.destroyBlock(blockPos, true) || bl;
+                    bl = this.level.destroyBlock(blockPos, true, this) || bl;
                 }
             }
 

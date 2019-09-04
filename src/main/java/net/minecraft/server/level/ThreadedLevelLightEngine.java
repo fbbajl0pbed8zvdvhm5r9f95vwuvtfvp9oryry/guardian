@@ -43,11 +43,11 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     public int runUpdates(int i, boolean bl, boolean bl2) {
-        throw new UnsupportedOperationException("Ran authomatically on a different thread!");
+        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Ran authomatically on a different thread!"));
     }
 
     public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
-        throw new UnsupportedOperationException("Ran authomatically on a different thread!");
+        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Ran authomatically on a different thread!"));
     }
 
     public void checkBlock(BlockPos blockPos) {

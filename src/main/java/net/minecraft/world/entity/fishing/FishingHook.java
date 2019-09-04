@@ -426,7 +426,7 @@ public class FishingHook extends Entity {
         }
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

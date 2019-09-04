@@ -21,10 +21,11 @@ public class TimerQueue<T> {
     private final Map<String, Event<T>> events;
 
     private static <T> Comparator<Event<T>> createComparator() {
-        return (event, event2) -> {
-            int i = Long.compare(event.triggerTime, event2.triggerTime);
-            return i != 0 ? i : event.sequentialId.compareTo(event2.sequentialId);
-        };
+        return Comparator.comparingLong((event) -> {
+            return event.triggerTime;
+        }).thenComparing((event) -> {
+            return event.sequentialId;
+        });
     }
 
     public TimerQueue(TimerCallbacks<T> timerCallbacks) {

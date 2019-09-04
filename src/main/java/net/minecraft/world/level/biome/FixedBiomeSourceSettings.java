@@ -1,9 +1,11 @@
 package net.minecraft.world.level.biome;
 
+import net.minecraft.world.level.storage.LevelData;
+
 public class FixedBiomeSourceSettings implements BiomeSourceSettings {
     private Biome biome;
 
-    public FixedBiomeSourceSettings() {
+    public FixedBiomeSourceSettings(LevelData levelData) {
         this.biome = Biomes.PLAINS;
     }
 

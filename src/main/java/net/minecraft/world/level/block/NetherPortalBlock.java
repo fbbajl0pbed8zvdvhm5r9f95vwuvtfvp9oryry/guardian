@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -51,14 +52,14 @@ public class NetherPortalBlock extends Block {
         }
     }
 
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        if (level.dimension.isNaturalDimension() && level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && random.nextInt(2000) < level.getDifficulty().getId()) {
-            while(level.getBlockState(blockPos).getBlock() == this) {
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        if (serverLevel.dimension.isNaturalDimension() && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && random.nextInt(2000) < serverLevel.getDifficulty().getId()) {
+            while(serverLevel.getBlockState(blockPos).getBlock() == this) {
                 blockPos = blockPos.below();
             }
 
-            if (level.getBlockState(blockPos).isValidSpawn(level, blockPos, EntityType.ZOMBIE_PIGMAN)) {
-                Entity entity = EntityType.ZOMBIE_PIGMAN.spawn(level, (CompoundTag)null, (Component)null, (Player)null, blockPos.above(), MobSpawnType.STRUCTURE, false, false);
+            if (serverLevel.getBlockState(blockPos).isValidSpawn(serverLevel, blockPos, EntityType.ZOMBIE_PIGMAN)) {
+                Entity entity = EntityType.ZOMBIE_PIGMAN.spawn(serverLevel, (CompoundTag)null, (Component)null, (Player)null, blockPos.above(), MobSpawnType.STRUCTURE, false, false);
                 if (entity != null) {
                     entity.changingDimensionDelay = entity.getDimensionChangingDelay();
                 }
@@ -159,7 +160,7 @@ public class NetherPortalBlock extends Block {
         builder.add(AXIS);
     }
 
-    public BlockPattern.BlockPatternMatch getPortalShape(LevelAccessor levelAccessor, BlockPos blockPos) {
+    public static BlockPattern.BlockPatternMatch getPortalShape(LevelAccessor levelAccessor, BlockPos blockPos) {
         Direction.Axis axis = Direction.Axis.Z;
         PortalShape portalShape = new PortalShape(levelAccessor, blockPos, Direction.Axis.X);
         LoadingCache<BlockPos, BlockInWorld> loadingCache = BlockPattern.createLevelCache(levelAccessor, true);
@@ -174,12 +175,12 @@ public class NetherPortalBlock extends Block {
             int[] is = new int[Direction.AxisDirection.values().length];
             Direction direction = portalShape.rightDir.getCounterClockWise();
             BlockPos blockPos2 = portalShape.bottomLeft.above(portalShape.getHeight() - 1);
-            Direction.AxisDirection[] var9 = Direction.AxisDirection.values();
-            int var10 = var9.length;
+            Direction.AxisDirection[] var8 = Direction.AxisDirection.values();
+            int var9 = var8.length;
 
-            int var11;
-            for(var11 = 0; var11 < var10; ++var11) {
-                Direction.AxisDirection axisDirection = var9[var11];
+            int var10;
+            for(var10 = 0; var10 < var9; ++var10) {
+                Direction.AxisDirection axisDirection = var8[var10];
                 BlockPattern.BlockPatternMatch blockPatternMatch = new BlockPattern.BlockPatternMatch(direction.getAxisDirection() == axisDirection ? blockPos2 : blockPos2.relative(portalShape.rightDir, portalShape.getWidth() - 1), Direction.get(axisDirection, axis), Direction.UP, loadingCache, portalShape.getWidth(), portalShape.getHeight(), 1);
 
                 for(int i = 0; i < portalShape.getWidth(); ++i) {
@@ -193,11 +194,11 @@ public class NetherPortalBlock extends Block {
             }
 
             Direction.AxisDirection axisDirection2 = Direction.AxisDirection.POSITIVE;
-            Direction.AxisDirection[] var18 = Direction.AxisDirection.values();
-            var11 = var18.length;
+            Direction.AxisDirection[] var17 = Direction.AxisDirection.values();
+            var10 = var17.length;
 
-            for(int var19 = 0; var19 < var11; ++var19) {
-                Direction.AxisDirection axisDirection3 = var18[var19];
+            for(int var18 = 0; var18 < var10; ++var18) {
+                Direction.AxisDirection axisDirection3 = var17[var18];
                 if (is[axisDirection3.ordinal()] < is[axisDirection2.ordinal()]) {
                     axisDirection2 = axisDirection3;
                 }

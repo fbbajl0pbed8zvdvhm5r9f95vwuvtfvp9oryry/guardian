@@ -3,8 +3,8 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -388,7 +388,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     protected void renderLabels(int i, int j) {
         CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
         if (creativeModeTab.showTitle()) {
-            GlStateManager.disableBlend();
+            RenderSystem.disableBlend();
             this.font.draw(I18n.get(creativeModeTab.getName()), 8.0F, 6.0F, 4210752);
         }
 
@@ -600,8 +600,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             this.renderTooltip(I18n.get("inventory.binSlot"), i, j);
         }
 
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.disableLighting();
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableLighting();
         this.renderTooltip(i, j);
     }
 
@@ -661,7 +661,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     protected void renderBg(float f, int i, int j) {
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         Lighting.turnOnGui();
         CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
         CreativeModeTab[] var5 = CreativeModeTab.TABS;
@@ -679,7 +679,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.minecraft.getTextureManager().bind(new ResourceLocation("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getBackgroundSuffix()));
         this.blit(this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
         this.searchBox.render(i, j, f);
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.leftPos + 175;
         l = this.topPos + 18;
         m = l + 112;
@@ -764,18 +764,18 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             m += this.imageHeight - 4;
         }
 
-        GlStateManager.disableLighting();
+        RenderSystem.disableLighting();
         this.blit(l, m, j, k, 28, 32);
         this.blitOffset = 100;
         this.itemRenderer.blitOffset = 100.0F;
         l += 6;
         m += 8 + (bl2 ? 1 : -1);
-        GlStateManager.enableLighting();
-        GlStateManager.enableRescaleNormal();
+        RenderSystem.enableLighting();
+        RenderSystem.enableRescaleNormal();
         ItemStack itemStack = creativeModeTab.getIconItem();
         this.itemRenderer.renderAndDecorateItem(itemStack, l, m);
         this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, l, m);
-        GlStateManager.disableLighting();
+        RenderSystem.disableLighting();
         this.itemRenderer.blitOffset = 0.0F;
         this.blitOffset = 0;
     }

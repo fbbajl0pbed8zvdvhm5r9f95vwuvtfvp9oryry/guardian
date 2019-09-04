@@ -35,7 +35,7 @@ public abstract class RegionFileStorage implements AutoCloseable {
             }
 
             File file = new File(this.folder, "r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
-            RegionFile regionFile2 = new RegionFile(file);
+            RegionFile regionFile2 = new RegionFile(file, this.folder);
             this.regionCache.putAndMoveToFirst(l, regionFile2);
             return regionFile2;
         }
@@ -49,12 +49,12 @@ public abstract class RegionFileStorage implements AutoCloseable {
 
         CompoundTag var5;
         try {
-            if (dataInputStream != null) {
-                var5 = NbtIo.read(dataInputStream);
+            if (dataInputStream == null) {
+                var5 = null;
                 return var5;
             }
 
-            var5 = null;
+            var5 = NbtIo.read(dataInputStream);
         } catch (Throwable var15) {
             var4 = var15;
             throw var15;

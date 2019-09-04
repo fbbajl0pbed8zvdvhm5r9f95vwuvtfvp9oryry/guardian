@@ -14,7 +14,10 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -150,6 +153,10 @@ public class Commands {
         TriggerCommand.register(this.dispatcher);
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            TestCommand.register(this.dispatcher);
+        }
+
         if (bl) {
             BanIpCommands.register(this.dispatcher);
             BanListCommands.register(this.dispatcher);
@@ -182,8 +189,10 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
-        byte var18;
+        byte var19;
         try {
+            TextComponent var10000;
+            byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
                 return var4;
@@ -211,29 +220,38 @@ public class Commands {
                     component.append((new TranslatableComponent("command.context.here", new Object[0])).withStyle(new ChatFormatting[]{ChatFormatting.RED, ChatFormatting.ITALIC}));
                     commandSourceStack.sendFailure(component);
                 }
+
+                var18 = 0;
+                return var18;
             } catch (Exception var15) {
-                Component component3 = new TextComponent(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
-                if (LOGGER.isDebugEnabled()) {
-                    StackTraceElement[] stackTraceElements = var15.getStackTrace();
-
-                    for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
-                        component3.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
-                    }
-                }
-
-                commandSourceStack.sendFailure((new TranslatableComponent("command.failed", new Object[0])).withStyle((style) -> {
-                    style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component3));
-                }));
-                byte var19 = 0;
-                return var19;
+                var10000 = new TextComponent;
             }
 
-            var18 = 0;
+            var10000.<init>(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
+            Component component3 = var10000;
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.error((String)"Command exception: {}", (Object)string, (Object)var15);
+                StackTraceElement[] stackTraceElements = var15.getStackTrace();
+
+                for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
+                    component3.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                }
+            }
+
+            commandSourceStack.sendFailure((new TranslatableComponent("command.failed", new Object[0])).withStyle((style) -> {
+                style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component3));
+            }));
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
+                LOGGER.error((String)("'" + string + "' threw an exception"), (Throwable)var15);
+            }
+
+            var19 = 0;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
 
-        return var18;
+        return var19;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {

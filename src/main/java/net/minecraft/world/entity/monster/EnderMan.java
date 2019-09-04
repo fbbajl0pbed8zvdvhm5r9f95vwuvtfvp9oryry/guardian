@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.IndirectEntityDamageSource;
@@ -56,8 +57,9 @@ public class EnderMan extends Monster {
     private static final AttributeModifier SPEED_MODIFIER_ATTACKING;
     private static final EntityDataAccessor<Optional<BlockState>> DATA_CARRY_STATE;
     private static final EntityDataAccessor<Boolean> DATA_CREEPY;
+    private static final EntityDataAccessor<Boolean> DATA_STARED_AT;
     private static final Predicate<LivingEntity> ENDERMITE_SELECTOR;
-    private int lastCreepySound;
+    private int lastStareSound = Integer.MIN_VALUE;
     private int targetChangeTime;
 
     public EnderMan(EntityType<? extends EnderMan> entityType, Level level) {
@@ -94,6 +96,7 @@ public class EnderMan extends Monster {
         if (livingEntity == null) {
             this.targetChangeTime = 0;
             this.entityData.set(DATA_CREEPY, false);
+            this.entityData.set(DATA_STARED_AT, false);
             attributeInstance.removeModifier(SPEED_MODIFIER_ATTACKING);
         } else {
             this.targetChangeTime = this.tickCount;
@@ -109,11 +112,12 @@ public class EnderMan extends Monster {
         super.defineSynchedData();
         this.entityData.define(DATA_CARRY_STATE, Optional.empty());
         this.entityData.define(DATA_CREEPY, false);
+        this.entityData.define(DATA_STARED_AT, false);
     }
 
-    public void playCreepySound() {
-        if (this.tickCount >= this.lastCreepySound + 400) {
-            this.lastCreepySound = this.tickCount;
+    public void playStareSound() {
+        if (this.tickCount >= this.lastStareSound + 400) {
+            this.lastStareSound = this.tickCount;
             if (!this.isSilent()) {
                 this.level.playLocalSound(this.x, this.y + (double)this.getEyeHeight(), this.z, SoundEvents.ENDERMAN_STARE, this.getSoundSource(), 2.5F, 1.0F, false);
             }
@@ -122,8 +126,8 @@ public class EnderMan extends Monster {
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_CREEPY.equals(entityDataAccessor) && this.isCreepy() && this.level.isClientSide) {
-            this.playCreepySound();
+        if (DATA_CREEPY.equals(entityDataAccessor) && this.hasBeenStaredAt() && this.level.isClientSide) {
+            this.playStareSound();
         }
 
         super.onSyncedDataUpdated(entityDataAccessor);
@@ -197,10 +201,14 @@ public class EnderMan extends Monster {
     }
 
     protected boolean teleport() {
-        double d = this.x + (this.random.nextDouble() - 0.5) * 64.0;
-        double e = this.y + (double)(this.random.nextInt(64) - 32);
-        double f = this.z + (this.random.nextDouble() - 0.5) * 64.0;
-        return this.teleport(d, e, f);
+        if (!this.level.isClientSide() && this.isAlive()) {
+            double d = this.x + (this.random.nextDouble() - 0.5) * 64.0;
+            double e = this.y + (double)(this.random.nextInt(64) - 32);
+            double f = this.z + (this.random.nextDouble() - 0.5) * 64.0;
+            return this.teleport(d, e, f);
+        } else {
+            return false;
+        }
     }
 
     private boolean teleportTowards(Entity entity) {
@@ -220,16 +228,19 @@ public class EnderMan extends Monster {
             mutableBlockPos.move(Direction.DOWN);
         }
 
-        if (!this.level.getBlockState(mutableBlockPos).getMaterial().blocksMotion()) {
-            return false;
-        } else {
-            boolean bl = this.randomTeleport(d, e, f, true);
-            if (bl) {
+        BlockState blockState = this.level.getBlockState(mutableBlockPos);
+        boolean bl = blockState.getMaterial().blocksMotion();
+        boolean bl2 = blockState.getFluidState().is(FluidTags.WATER);
+        if (bl && !bl2) {
+            boolean bl3 = this.randomTeleport(d, e, f, true);
+            if (bl3) {
                 this.level.playSound((Player)null, this.xo, this.yo, this.zo, SoundEvents.ENDERMAN_TELEPORT, this.getSoundSource(), 1.0F, 1.0F);
                 this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
             }
 
-            return bl;
+            return bl3;
+        } else {
+            return false;
         }
     }
 
@@ -268,7 +279,7 @@ public class EnderMan extends Monster {
             return false;
         } else if (!(damageSource instanceof IndirectEntityDamageSource) && damageSource != DamageSource.FIREWORKS) {
             boolean bl = super.hurt(damageSource, f);
-            if (damageSource.isBypassArmor() && this.random.nextInt(10) != 0) {
+            if (!this.level.isClientSide() && damageSource.isBypassArmor() && this.random.nextInt(10) != 0) {
                 this.teleport();
             }
 
@@ -288,10 +299,19 @@ public class EnderMan extends Monster {
         return (Boolean)this.entityData.get(DATA_CREEPY);
     }
 
+    public boolean hasBeenStaredAt() {
+        return (Boolean)this.entityData.get(DATA_STARED_AT);
+    }
+
+    public void setBeingStaredAt() {
+        this.entityData.set(DATA_STARED_AT, true);
+    }
+
     static {
         SPEED_MODIFIER_ATTACKING = (new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.15000000596046448, AttributeModifier.Operation.ADDITION)).setSerialize(false);
         DATA_CARRY_STATE = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BLOCK_STATE);
         DATA_CREEPY = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
+        DATA_STARED_AT = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
         ENDERMITE_SELECTOR = (livingEntity) -> {
             return livingEntity instanceof Endermite && ((Endermite)livingEntity).isPlayerSpawned();
         };
@@ -422,6 +442,7 @@ public class EnderMan extends Monster {
         public void start() {
             this.aggroTime = 5;
             this.teleportTime = 0;
+            this.enderman.setBeingStaredAt();
         }
 
         public void stop() {

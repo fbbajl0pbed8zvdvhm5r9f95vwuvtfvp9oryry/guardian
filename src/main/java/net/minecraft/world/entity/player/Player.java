@@ -60,6 +60,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -214,7 +215,7 @@ public abstract class Player extends LivingEntity {
             }
 
             if (!this.level.isClientSide && this.level.isDay()) {
-                this.stopSleepInBed(false, true, true);
+                this.stopSleepInBed(false, true);
             }
         } else if (this.sleepCounter > 0) {
             ++this.sleepCounter;
@@ -242,8 +243,8 @@ public abstract class Player extends LivingEntity {
                 this.awardStat(Stats.TIME_SINCE_DEATH);
             }
 
-            if (this.isSneaking()) {
-                this.awardStat(Stats.SNEAK_TIME);
+            if (this.isDiscrete()) {
+                this.awardStat(Stats.CROUCH_TIME);
             }
 
             if (!this.isSleeping()) {
@@ -271,6 +272,18 @@ public abstract class Player extends LivingEntity {
         this.turtleHelmetTick();
         this.cooldowns.tick();
         this.updatePlayerPose();
+    }
+
+    public boolean isSecondaryUseActive() {
+        return this.isShiftKeyDown();
+    }
+
+    protected boolean wantsToStopRiding() {
+        return this.isShiftKeyDown();
+    }
+
+    protected boolean isStayingOnGroundSurface() {
+        return this.isShiftKeyDown();
     }
 
     protected boolean updateIsUnderwater() {
@@ -344,16 +357,16 @@ public abstract class Player extends LivingEntity {
                 pose6 = Pose.SWIMMING;
             } else if (this.isAutoSpinAttack()) {
                 pose6 = Pose.SPIN_ATTACK;
-            } else if (this.isSneaking() && !this.abilities.flying) {
-                pose6 = Pose.SNEAKING;
+            } else if (this.isShiftKeyDown() && !this.abilities.flying) {
+                pose6 = Pose.CROUCHING;
             } else {
                 pose6 = Pose.STANDING;
             }
 
             Pose pose9;
             if (!this.isSpectator() && !this.isPassenger() && !this.canEnterPose(pose6)) {
-                if (this.canEnterPose(Pose.SNEAKING)) {
-                    pose9 = Pose.SNEAKING;
+                if (this.canEnterPose(Pose.CROUCHING)) {
+                    pose9 = Pose.CROUCHING;
                 } else {
                     pose9 = Pose.SWIMMING;
                 }
@@ -432,9 +445,9 @@ public abstract class Player extends LivingEntity {
     }
 
     public void rideTick() {
-        if (!this.level.isClientSide && this.isSneaking() && this.isPassenger()) {
+        if (!this.level.isClientSide && this.wantsToStopRiding() && this.isPassenger()) {
             this.stopRiding();
-            this.setSneaking(false);
+            this.setShiftKeyDown(false);
         } else {
             double d = this.x;
             double e = this.y;
@@ -773,6 +786,20 @@ public abstract class Player extends LivingEntity {
 
     }
 
+    public boolean isInvulnerableTo(DamageSource damageSource) {
+        if (super.isInvulnerableTo(damageSource)) {
+            return true;
+        } else if (damageSource == DamageSource.DROWN) {
+            return !this.level.getGameRules().getBoolean(GameRules.RULE_DROWNING_DAMAGE);
+        } else if (damageSource == DamageSource.FALL) {
+            return !this.level.getGameRules().getBoolean(GameRules.RULE_FALL_DAMAGE);
+        } else if (damageSource != DamageSource.ON_FIRE && damageSource != DamageSource.IN_FIRE) {
+            return false;
+        } else {
+            return !this.level.getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE);
+        }
+    }
+
     public boolean hurt(DamageSource damageSource, float f) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
@@ -946,6 +973,63 @@ public abstract class Player extends LivingEntity {
 
     protected boolean isImmobile() {
         return super.isImmobile() || this.isSleeping();
+    }
+
+    protected Vec3 maybeBackOffFromEdge(Vec3 vec3, MoverType moverType) {
+        if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isStayingOnGroundSurface()) {
+            double d = vec3.x;
+            double e = vec3.z;
+            double f = 0.05;
+
+            while(true) {
+                while(d != 0.0 && this.level.noCollision(this, this.getBoundingBox().move(d, (double)(-this.maxUpStep), 0.0))) {
+                    if (d < 0.05 && d >= -0.05) {
+                        d = 0.0;
+                    } else if (d > 0.0) {
+                        d -= 0.05;
+                    } else {
+                        d += 0.05;
+                    }
+                }
+
+                while(true) {
+                    while(e != 0.0 && this.level.noCollision(this, this.getBoundingBox().move(0.0, (double)(-this.maxUpStep), e))) {
+                        if (e < 0.05 && e >= -0.05) {
+                            e = 0.0;
+                        } else if (e > 0.0) {
+                            e -= 0.05;
+                        } else {
+                            e += 0.05;
+                        }
+                    }
+
+                    while(true) {
+                        while(d != 0.0 && e != 0.0 && this.level.noCollision(this, this.getBoundingBox().move(d, (double)(-this.maxUpStep), e))) {
+                            if (d < 0.05 && d >= -0.05) {
+                                d = 0.0;
+                            } else if (d > 0.0) {
+                                d -= 0.05;
+                            } else {
+                                d += 0.05;
+                            }
+
+                            if (e < 0.05 && e >= -0.05) {
+                                e = 0.0;
+                            } else if (e > 0.0) {
+                                e -= 0.05;
+                            } else {
+                                e += 0.05;
+                            }
+                        }
+
+                        vec3 = new Vec3(d, vec3.y, e);
+                        return vec3;
+                    }
+                }
+            }
+        } else {
+            return vec3;
+        }
     }
 
     public void attack(Entity entity) {
@@ -1180,6 +1264,7 @@ public abstract class Player extends LivingEntity {
             }
 
             if (this.level.isDay()) {
+                this.setRespawnPosition(blockPos, false);
                 return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
             }
 
@@ -1214,6 +1299,7 @@ public abstract class Player extends LivingEntity {
 
     public void startSleeping(BlockPos blockPos) {
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
+        this.setRespawnPosition(blockPos, false);
         super.startSleeping(blockPos);
     }
 
@@ -1231,24 +1317,17 @@ public abstract class Player extends LivingEntity {
         return !this.freeAt(blockPos2) || !this.freeAt(blockPos2.relative(direction.getOpposite()));
     }
 
-    public void stopSleepInBed(boolean bl, boolean bl2, boolean bl3) {
-        Optional<BlockPos> optional = this.getSleepingPos();
+    public void stopSleepInBed(boolean bl, boolean bl2) {
         super.stopSleeping();
         if (this.level instanceof ServerLevel && bl2) {
             ((ServerLevel)this.level).updateSleepingPlayerList();
         }
 
         this.sleepCounter = bl ? 0 : 100;
-        if (bl3) {
-            optional.ifPresent((blockPos) -> {
-                this.setRespawnPosition(blockPos, false);
-            });
-        }
-
     }
 
     public void stopSleeping() {
-        this.stopSleepInBed(true, true, false);
+        this.stopSleepInBed(true, true);
     }
 
     public static Optional<Vec3> checkBedValidRespawnPosition(LevelReader levelReader, BlockPos blockPos, boolean bl) {
@@ -1415,7 +1494,7 @@ public abstract class Player extends LivingEntity {
                     if (this.isSprinting()) {
                         this.awardStat(Stats.SPRINT_ONE_CM, l);
                         this.causeFoodExhaustion(0.1F * (float)l * 0.01F);
-                    } else if (this.isSneaking()) {
+                    } else if (this.isCrouching()) {
                         this.awardStat(Stats.CROUCH_ONE_CM, l);
                         this.causeFoodExhaustion(0.0F * (float)l * 0.01F);
                     } else {
@@ -1597,8 +1676,8 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
-    protected boolean makeStepSound() {
-        return !this.abilities.flying;
+    protected boolean isMovementNoisy() {
+        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     @Environment(EnvType.CLIENT)
@@ -1753,7 +1832,7 @@ public abstract class Player extends LivingEntity {
             case FALL_FLYING:
             case SPIN_ATTACK:
                 return 0.4F;
-            case SNEAKING:
+            case CROUCHING:
                 return 1.27F;
             default:
                 return 1.62F;
@@ -1941,7 +2020,7 @@ public abstract class Player extends LivingEntity {
     }
 
     static {
-        POSES = ImmutableMap.builder().put(Pose.STANDING, STANDING_DIMENSIONS).put(Pose.SLEEPING, SLEEPING_DIMENSIONS).put(Pose.FALL_FLYING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SWIMMING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SNEAKING, EntityDimensions.scalable(0.6F, 1.5F)).put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
+        POSES = ImmutableMap.builder().put(Pose.STANDING, STANDING_DIMENSIONS).put(Pose.SLEEPING, SLEEPING_DIMENSIONS).put(Pose.FALL_FLYING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SWIMMING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.CROUCHING, EntityDimensions.scalable(0.6F, 1.5F)).put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
         DATA_PLAYER_ABSORPTION_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT);
         DATA_SCORE_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.INT);
         DATA_PLAYER_MODE_CUSTOMISATION = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);

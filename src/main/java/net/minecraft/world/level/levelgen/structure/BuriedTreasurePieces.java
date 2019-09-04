@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -27,7 +28,7 @@ public class BuriedTreasurePieces {
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             int i = levelAccessor.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.boundingBox.x0, this.boundingBox.z0);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.boundingBox.x0, i, this.boundingBox.z0);
 
@@ -36,11 +37,11 @@ public class BuriedTreasurePieces {
                 BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos.below());
                 if (blockState2 == Blocks.SANDSTONE.defaultBlockState() || blockState2 == Blocks.STONE.defaultBlockState() || blockState2 == Blocks.ANDESITE.defaultBlockState() || blockState2 == Blocks.GRANITE.defaultBlockState() || blockState2 == Blocks.DIORITE.defaultBlockState()) {
                     BlockState blockState3 = !blockState.isAir() && !this.isLiquid(blockState) ? blockState : Blocks.SAND.defaultBlockState();
-                    Direction[] var10 = Direction.values();
-                    int var11 = var10.length;
+                    Direction[] var11 = Direction.values();
+                    int var12 = var11.length;
 
-                    for(int var12 = 0; var12 < var11; ++var12) {
-                        Direction direction = var10[var12];
+                    for(int var13 = 0; var13 < var12; ++var13) {
+                        Direction direction = var11[var13];
                         BlockPos blockPos = mutableBlockPos.relative(direction);
                         BlockState blockState4 = levelAccessor.getBlockState(blockPos);
                         if (blockState4.isAir() || this.isLiquid(blockState4)) {

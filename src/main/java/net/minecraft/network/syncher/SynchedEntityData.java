@@ -169,19 +169,6 @@ public class SynchedEntityData {
         return list;
     }
 
-    public void packAll(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.lock.readLock().lock();
-        Iterator var2 = this.itemsById.values().iterator();
-
-        while(var2.hasNext()) {
-            DataItem<?> dataItem = (DataItem)var2.next();
-            writeDataItem(friendlyByteBuf, dataItem);
-        }
-
-        this.lock.readLock().unlock();
-        friendlyByteBuf.writeByte(255);
-    }
-
     @Nullable
     public List<DataItem<?>> getAll() {
         List<DataItem<?>> list = null;

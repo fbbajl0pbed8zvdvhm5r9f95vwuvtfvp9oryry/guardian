@@ -88,7 +88,7 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
-    protected boolean makeStepSound() {
+    protected boolean isMovementNoisy() {
         return false;
     }
 

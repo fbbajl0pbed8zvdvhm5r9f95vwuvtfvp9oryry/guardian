@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.PushReaction;
@@ -33,6 +34,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BellBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING;
     private static final EnumProperty<BellAttachType> ATTACHMENT;
+    public static final BooleanProperty POWERED;
     private static final VoxelShape NORTH_SOUTH_FLOOR_SHAPE;
     private static final VoxelShape EAST_WEST_FLOOR_SHAPE;
     private static final VoxelShape BELL_TOP_SHAPE;
@@ -48,37 +50,46 @@ public class BellBlock extends BaseEntityBlock {
 
     public BellBlock(Block.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(ATTACHMENT, BellAttachType.FLOOR));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(ATTACHMENT, BellAttachType.FLOOR)).setValue(POWERED, false));
+    }
+
+    public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+        boolean bl2 = level.hasNeighborSignal(blockPos);
+        if (bl2 != (Boolean)blockState.getValue(POWERED)) {
+            if (bl2) {
+                this.attemptToRing(level, blockPos, Direction.NORTH);
+            }
+
+            level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, bl2), 3);
+        }
+
     }
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
         if (entity instanceof AbstractArrow) {
             Entity entity2 = ((AbstractArrow)entity).getOwner();
             Player player = entity2 instanceof Player ? (Player)entity2 : null;
-            this.onHit(level, blockState, level.getBlockEntity(blockHitResult.getBlockPos()), blockHitResult, player, true);
+            this.onHit(level, blockState, blockHitResult, player, true);
         }
 
     }
 
     public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        return this.onHit(level, blockState, level.getBlockEntity(blockPos), blockHitResult, player, true);
+        return this.onHit(level, blockState, blockHitResult, player, true);
     }
 
-    public boolean onHit(Level level, BlockState blockState, @Nullable BlockEntity blockEntity, BlockHitResult blockHitResult, @Nullable Player player, boolean bl) {
+    public boolean onHit(Level level, BlockState blockState, BlockHitResult blockHitResult, @Nullable Player player, boolean bl) {
         Direction direction = blockHitResult.getDirection();
         BlockPos blockPos = blockHitResult.getBlockPos();
         boolean bl2 = !bl || this.isProperHit(blockState, direction, blockHitResult.getLocation().y - (double)blockPos.getY());
-        if (!level.isClientSide && blockEntity instanceof BellBlockEntity && bl2) {
-            ((BellBlockEntity)blockEntity).onHit(direction);
-            this.ring(level, blockPos);
-            if (player != null) {
+        if (bl2) {
+            boolean bl3 = this.attemptToRing(level, blockPos, direction);
+            if (bl3 && player != null) {
                 player.awardStat(Stats.BELL_RING);
             }
-
-            return true;
-        } else {
-            return true;
         }
+
+        return true;
     }
 
     private boolean isProperHit(BlockState blockState, Direction direction, double d) {
@@ -101,8 +112,15 @@ public class BellBlock extends BaseEntityBlock {
         }
     }
 
-    private void ring(Level level, BlockPos blockPos) {
-        level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+    private boolean attemptToRing(Level level, BlockPos blockPos, Direction direction) {
+        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+        if (!level.isClientSide && blockEntity instanceof BellBlockEntity) {
+            ((BellBlockEntity)blockEntity).onHit(direction);
+            level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     private VoxelShape getVoxelShape(BlockState blockState) {
@@ -204,7 +222,7 @@ public class BellBlock extends BaseEntityBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ATTACHMENT);
+        builder.add(FACING, ATTACHMENT, POWERED);
     }
 
     @Nullable
@@ -219,6 +237,7 @@ public class BellBlock extends BaseEntityBlock {
     static {
         FACING = HorizontalDirectionalBlock.FACING;
         ATTACHMENT = BlockStateProperties.BELL_ATTACHMENT;
+        POWERED = BlockStateProperties.POWERED;
         NORTH_SOUTH_FLOOR_SHAPE = Block.box(0.0, 0.0, 4.0, 16.0, 16.0, 12.0);
         EAST_WEST_FLOOR_SHAPE = Block.box(4.0, 0.0, 0.0, 12.0, 16.0, 16.0);
         BELL_TOP_SHAPE = Block.box(5.0, 6.0, 5.0, 11.0, 13.0, 11.0);

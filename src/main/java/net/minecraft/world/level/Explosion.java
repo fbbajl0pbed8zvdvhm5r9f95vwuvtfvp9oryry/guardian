@@ -43,6 +43,7 @@ public class Explosion {
     private final double x;
     private final double y;
     private final double z;
+    @Nullable
     private final Entity source;
     private final float radius;
     private DamageSource damageSource;
@@ -243,7 +244,7 @@ public class Explosion {
                 if (!blockState.isAir()) {
                     if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
                         BlockEntity blockEntity = block.isEntityBlock() ? this.level.getBlockEntity(blockPos) : null;
-                        LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.level)).withRandom(this.level.random).withParameter(LootContextParams.BLOCK_POS, blockPos).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
+                        LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.level)).withRandom(this.level.random).withParameter(LootContextParams.BLOCK_POS, blockPos).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity).withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
                         if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }

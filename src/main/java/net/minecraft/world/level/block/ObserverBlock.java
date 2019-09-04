@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -32,15 +33,15 @@ public class ObserverBlock extends DirectionalBlock {
         return blockState.rotate(mirror.getRotation((Direction)blockState.getValue(FACING)));
     }
 
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if ((Boolean)blockState.getValue(POWERED)) {
-            level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, false), 2);
+            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, false), 2);
         } else {
-            level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, true), 2);
-            level.getBlockTicks().scheduleTick(blockPos, this, 2);
+            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, true), 2);
+            serverLevel.getBlockTicks().scheduleTick(blockPos, this, 2);
         }
 
-        this.updateNeighborsInFront(level, blockPos, blockState);
+        this.updateNeighborsInFront(serverLevel, blockPos, blockState);
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {

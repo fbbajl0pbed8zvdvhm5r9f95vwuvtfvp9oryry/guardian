@@ -301,7 +301,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
                                 BlockPos blockPos = new BlockPos(s, t, u);
                                 BlockState blockState = this.level.getBlockState(blockPos);
                                 if (canDestroy(blockState)) {
-                                    bl = this.level.destroyBlock(blockPos, true) || bl;
+                                    bl = this.level.destroyBlock(blockPos, true, this) || bl;
                                 }
                             }
                         }

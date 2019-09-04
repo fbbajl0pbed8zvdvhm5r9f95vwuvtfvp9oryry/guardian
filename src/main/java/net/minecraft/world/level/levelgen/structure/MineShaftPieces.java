@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.MineshaftFeature;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -126,7 +127,7 @@ public class MineShaftPieces {
 
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.edgesLiquid(levelAccessor, boundingBox)) {
                 return false;
             } else {
@@ -242,7 +243,7 @@ public class MineShaftPieces {
 
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.edgesLiquid(levelAccessor, boundingBox)) {
                 return false;
             } else {
@@ -437,7 +438,7 @@ public class MineShaftPieces {
             }
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.edgesLiquid(levelAccessor, boundingBox)) {
                 return false;
             } else {
@@ -627,16 +628,16 @@ public class MineShaftPieces {
 
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (this.edgesLiquid(levelAccessor, boundingBox)) {
                 return false;
             } else {
                 this.generateBox(levelAccessor, boundingBox, this.boundingBox.x0, this.boundingBox.y0, this.boundingBox.z0, this.boundingBox.x1, this.boundingBox.y0, this.boundingBox.z1, Blocks.DIRT.defaultBlockState(), CAVE_AIR, true);
                 this.generateBox(levelAccessor, boundingBox, this.boundingBox.x0, this.boundingBox.y0 + 1, this.boundingBox.z0, this.boundingBox.x1, Math.min(this.boundingBox.y0 + 3, this.boundingBox.y1), this.boundingBox.z1, CAVE_AIR, CAVE_AIR, false);
-                Iterator var5 = this.childEntranceBoxes.iterator();
+                Iterator var6 = this.childEntranceBoxes.iterator();
 
-                while(var5.hasNext()) {
-                    BoundingBox boundingBox2 = (BoundingBox)var5.next();
+                while(var6.hasNext()) {
+                    BoundingBox boundingBox2 = (BoundingBox)var6.next();
                     this.generateBox(levelAccessor, boundingBox, boundingBox2.x0, boundingBox2.y1 - 2, boundingBox2.z0, boundingBox2.x1, boundingBox2.y1, boundingBox2.z1, CAVE_AIR, CAVE_AIR, false);
                 }
 

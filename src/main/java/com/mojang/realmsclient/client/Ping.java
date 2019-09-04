@@ -1,11 +1,10 @@
 package com.mojang.realmsclient.client;
 
+import com.google.common.collect.Lists;
 import com.mojang.realmsclient.dto.RegionPingResult;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketAddress;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -23,7 +22,7 @@ public class Ping {
             ping(region.endpoint);
         }
 
-        List<RegionPingResult> list = new ArrayList();
+        List<RegionPingResult> list = Lists.newArrayList();
         Region[] var7 = regions;
         var3 = regions.length;
 
@@ -32,11 +31,7 @@ public class Ping {
             list.add(new RegionPingResult(region2.name, ping(region2.endpoint)));
         }
 
-        Collections.sort(list, new Comparator<RegionPingResult>() {
-            public int compare(RegionPingResult regionPingResult, RegionPingResult regionPingResult2) {
-                return regionPingResult.ping() - regionPingResult2.ping();
-            }
-        });
+        list.sort(Comparator.comparingInt(RegionPingResult::ping));
         return list;
     }
 
