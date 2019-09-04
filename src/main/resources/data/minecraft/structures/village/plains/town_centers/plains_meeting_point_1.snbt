@@ -125,7 +125,7 @@
         {pos: [4, 2, 6], state: "minecraft:cobblestone"},
         {pos: [5, 2, 6], state: "minecraft:cobblestone"},
         {pos: [6, 2, 6], state: "minecraft:cobblestone"},
-        {pos: [3, 2, 7], state: "minecraft:bell{attachment:floor,facing:north}", nbt: {id: "minecraft:bell"}},
+        {pos: [3, 2, 7], state: "minecraft:bell{attachment:floor,powered:false,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [3, 3, 3], state: "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
         {pos: [6, 3, 3], state: "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
         {pos: [3, 3, 6], state: "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
@@ -166,7 +166,7 @@
         "minecraft:jigsaw{facing:west}",
         "minecraft:jigsaw{facing:east}",
         "minecraft:jigsaw{facing:south}",
-        "minecraft:bell{attachment:floor,facing:north}",
+        "minecraft:bell{attachment:floor,powered:false,facing:north}",
         "minecraft:oak_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
         "minecraft:torch"
     ]

@@ -75,7 +75,7 @@ public class Bootstrap {
             throw new IllegalArgumentException("Not bootstrapped");
         }
 
-        if (!SharedConstants.IS_RUNNING_IN_IDE) {
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
             getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: " + string));
         }
     }

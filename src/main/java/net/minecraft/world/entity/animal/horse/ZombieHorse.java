@@ -72,7 +72,7 @@ public class ZombieHorse extends AbstractHorse {
             return super.mobInteract(player, interactionHand);
         }
 
-        if (player.isSneaking()) {
+        if (player.isSecondaryUseActive()) {
             this.openInventory(player);
             return true;
         }

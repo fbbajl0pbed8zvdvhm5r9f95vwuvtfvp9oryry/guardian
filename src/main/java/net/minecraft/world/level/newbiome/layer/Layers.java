@@ -1,6 +1,5 @@
 package net.minecraft.world.level.newbiome.layer;
 
-import com.google.common.collect.ImmutableList;
 import java.util.function.LongFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.LevelType;
@@ -38,7 +37,7 @@ public class Layers {
         return areaFactory2;
     }
 
-    public static <T extends Area, C extends BigContext<T>> ImmutableList<AreaFactory<T>> getDefaultLayers(
+    public static <T extends Area, C extends BigContext<T>> AreaFactory<T> getDefaultLayer(
         LevelType levelType, OverworldGeneratorSettings overworldGeneratorSettings, LongFunction<C> longFunction
     ) {
         AreaFactory<T> areaFactory = IslandLayer.INSTANCE.run(longFunction.apply(1L));
@@ -62,22 +61,13 @@ public class Layers {
         areaFactory = AddMushroomIslandLayer.INSTANCE.run(longFunction.apply(5L), areaFactory);
         areaFactory = AddDeepOceanLayer.INSTANCE.run(longFunction.apply(4L), areaFactory);
         areaFactory = zoom(1000L, ZoomLayer.NORMAL, areaFactory, 0, longFunction);
-        int i = 4;
-        int j = i;
-        if (overworldGeneratorSettings != null) {
-            i = overworldGeneratorSettings.getBiomeSize();
-            j = overworldGeneratorSettings.getRiverSize();
-        }
-
-        if (levelType == LevelType.LARGE_BIOMES) {
-            i = 6;
-        }
-
+        int i = levelType == LevelType.LARGE_BIOMES ? 6 : overworldGeneratorSettings.getBiomeSize();
+        int j = overworldGeneratorSettings.getRiverSize();
         AreaFactory<T> areaFactory3 = areaFactory;
         areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 0, longFunction);
         areaFactory3 = RiverInitLayer.INSTANCE.run(longFunction.apply(100L), areaFactory3);
         AreaFactory<T> areaFactory4 = areaFactory;
-        areaFactory4 = new BiomeInitLayer(levelType, overworldGeneratorSettings).run(longFunction.apply(200L), areaFactory4);
+        areaFactory4 = new BiomeInitLayer(levelType, overworldGeneratorSettings.getFixedBiome()).run(longFunction.apply(200L), areaFactory4);
         areaFactory4 = RareBiomeLargeLayer.INSTANCE.run(longFunction.apply(1001L), areaFactory4);
         areaFactory4 = zoom(1000L, ZoomLayer.NORMAL, areaFactory4, 2, longFunction);
         areaFactory4 = BiomeEdgeLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
@@ -103,19 +93,13 @@ public class Layers {
 
         areaFactory4 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
         areaFactory4 = RiverMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory3);
-        areaFactory4 = OceanMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory2);
-        AreaFactory<T> areaFactory6 = areaFactory4;
-        AreaFactory<T> areaFactory7 = VoronoiZoom.INSTANCE.run(longFunction.apply(10L), areaFactory4);
-        return ImmutableList.of(areaFactory4, areaFactory7, areaFactory6);
+        return OceanMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory2);
     }
 
-    public static Layer[] getDefaultLayers(long l, LevelType levelType, OverworldGeneratorSettings overworldGeneratorSettings) {
+    public static Layer getDefaultLayer(long l, LevelType levelType, OverworldGeneratorSettings overworldGeneratorSettings) {
         int i = 25;
-        ImmutableList<AreaFactory<LazyArea>> immutableList = getDefaultLayers(levelType, overworldGeneratorSettings, m -> new LazyAreaContext(25, l, m));
-        Layer layer = new Layer(immutableList.get(0));
-        Layer layer2 = new Layer(immutableList.get(1));
-        Layer layer3 = new Layer(immutableList.get(2));
-        return new Layer[]{layer, layer2, layer3};
+        AreaFactory<LazyArea> areaFactory = getDefaultLayer(levelType, overworldGeneratorSettings, m -> new LazyAreaContext(25, l, m));
+        return new Layer(areaFactory);
     }
 
     public static boolean isSame(int i, int j) {

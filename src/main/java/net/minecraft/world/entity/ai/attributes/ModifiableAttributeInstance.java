@@ -50,12 +50,12 @@ public class ModifiableAttributeInstance implements AttributeInstance {
     }
 
     @Override
-    public Collection<AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
+    public Set<AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
         return this.modifiers.get(operation);
     }
 
     @Override
-    public Collection<AttributeModifier> getModifiers() {
+    public Set<AttributeModifier> getModifiers() {
         Set<AttributeModifier> set = Sets.newHashSet();
 
         for (AttributeModifier.Operation operation : AttributeModifier.Operation.values()) {

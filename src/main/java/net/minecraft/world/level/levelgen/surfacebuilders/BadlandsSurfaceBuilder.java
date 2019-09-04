@@ -138,9 +138,9 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
         }
 
         if (this.seed != l || this.pillarNoise == null || this.pillarRoofNoise == null) {
-            Random random = new WorldgenRandom(l);
-            this.pillarNoise = new PerlinSimplexNoise(random, 4);
-            this.pillarRoofNoise = new PerlinSimplexNoise(random, 1);
+            WorldgenRandom worldgenRandom = new WorldgenRandom(l);
+            this.pillarNoise = new PerlinSimplexNoise(worldgenRandom, 3, 0);
+            this.pillarRoofNoise = new PerlinSimplexNoise(worldgenRandom, 0, 0);
         }
 
         this.seed = l;
@@ -149,63 +149,63 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
     protected void generateBands(long l) {
         this.clayBands = new BlockState[64];
         Arrays.fill(this.clayBands, TERRACOTTA);
-        Random random = new WorldgenRandom(l);
-        this.clayBandsOffsetNoise = new PerlinSimplexNoise(random, 1);
+        WorldgenRandom worldgenRandom = new WorldgenRandom(l);
+        this.clayBandsOffsetNoise = new PerlinSimplexNoise(worldgenRandom, 0, 0);
 
         for (int i = 0; i < 64; i++) {
-            i += random.nextInt(5) + 1;
+            i += worldgenRandom.nextInt(5) + 1;
             if (i < 64) {
                 this.clayBands[i] = ORANGE_TERRACOTTA;
             }
         }
 
-        int j = random.nextInt(4) + 2;
+        int j = worldgenRandom.nextInt(4) + 2;
 
         for (int k = 0; k < j; k++) {
-            int m = random.nextInt(3) + 1;
-            int n = random.nextInt(64);
+            int m = worldgenRandom.nextInt(3) + 1;
+            int n = worldgenRandom.nextInt(64);
 
             for (int o = 0; n + o < 64 && o < m; o++) {
                 this.clayBands[n + o] = YELLOW_TERRACOTTA;
             }
         }
 
-        int p = random.nextInt(4) + 2;
+        int p = worldgenRandom.nextInt(4) + 2;
 
         for (int q = 0; q < p; q++) {
-            int r = random.nextInt(3) + 2;
-            int s = random.nextInt(64);
+            int r = worldgenRandom.nextInt(3) + 2;
+            int s = worldgenRandom.nextInt(64);
 
             for (int t = 0; s + t < 64 && t < r; t++) {
                 this.clayBands[s + t] = BROWN_TERRACOTTA;
             }
         }
 
-        int u = random.nextInt(4) + 2;
+        int u = worldgenRandom.nextInt(4) + 2;
 
         for (int v = 0; v < u; v++) {
-            int w = random.nextInt(3) + 1;
-            int x = random.nextInt(64);
+            int w = worldgenRandom.nextInt(3) + 1;
+            int x = worldgenRandom.nextInt(64);
 
             for (int y = 0; x + y < 64 && y < w; y++) {
                 this.clayBands[x + y] = RED_TERRACOTTA;
             }
         }
 
-        int z = random.nextInt(3) + 3;
+        int z = worldgenRandom.nextInt(3) + 3;
         int ab = 0;
 
         for (int bb = 0; bb < z; bb++) {
             int cb = 1;
-            ab += random.nextInt(16) + 4;
+            ab += worldgenRandom.nextInt(16) + 4;
 
             for (int db = 0; ab + db < 64 && db < 1; db++) {
                 this.clayBands[ab + db] = WHITE_TERRACOTTA;
-                if (ab + db > 1 && random.nextBoolean()) {
+                if (ab + db > 1 && worldgenRandom.nextBoolean()) {
                     this.clayBands[ab + db - 1] = LIGHT_GRAY_TERRACOTTA;
                 }
 
-                if (ab + db < 63 && random.nextBoolean()) {
+                if (ab + db < 63 && worldgenRandom.nextBoolean()) {
                     this.clayBands[ab + db + 1] = LIGHT_GRAY_TERRACOTTA;
                 }
             }
@@ -213,7 +213,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseCon
     }
 
     protected BlockState getBand(int i, int j, int k) {
-        int l = (int)Math.round(this.clayBandsOffsetNoise.getValue(i / 512.0, k / 512.0) * 2.0);
+        int l = (int)Math.round(this.clayBandsOffsetNoise.getValue(i / 512.0, k / 512.0, false) * 2.0);
         return this.clayBands[(j + l + 64) % 64];
     }
 }

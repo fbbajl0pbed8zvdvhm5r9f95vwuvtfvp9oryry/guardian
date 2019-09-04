@@ -793,7 +793,7 @@
         {pos: [19, 1, 17], state: "minecraft:air"},
         {pos: [20, 1, 17], state: "minecraft:air"},
         {pos: [21, 1, 17], state: "minecraft:air"},
-        {pos: [9, 2, 3], state: "minecraft:bell{attachment:floor,facing:north}", nbt: {id: "minecraft:bell"}},
+        {pos: [9, 2, 3], state: "minecraft:bell{attachment:floor,powered:false,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 2, 0], state: "minecraft:air"},
         {pos: [1, 2, 0], state: "minecraft:air"},
         {pos: [2, 2, 0], state: "minecraft:air"},
@@ -1205,6 +1205,6 @@
         "minecraft:spruce_trapdoor{half:bottom,waterlogged:false,powered:false,facing:west,open:true}",
         "minecraft:spruce_trapdoor{half:bottom,waterlogged:false,powered:false,facing:east,open:true}",
         "minecraft:spruce_trapdoor{half:bottom,waterlogged:false,powered:false,facing:south,open:true}",
-        "minecraft:bell{attachment:floor,facing:north}"
+        "minecraft:bell{attachment:floor,powered:false,facing:north}"
     ]
 }

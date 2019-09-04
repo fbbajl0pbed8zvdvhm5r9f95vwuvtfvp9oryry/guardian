@@ -1,10 +1,10 @@
 package com.mojang.realmsclient.util;
 
+import com.google.common.collect.Maps;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
-import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.util.UUIDTypeAdapter;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -17,7 +17,6 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import javax.imageio.ImageIO;
@@ -33,9 +32,9 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
-    private static final Map<String, RealmsTextureManager.RealmsTexture> textures = new HashMap<>();
-    private static final Map<String, Boolean> skinFetchStatus = new HashMap<>();
-    private static final Map<String, String> fetchedSkins = new HashMap<>();
+    private static final Map<String, RealmsTextureManager.RealmsTexture> textures = Maps.newHashMap();
+    private static final Map<String, Boolean> skinFetchStatus = Maps.newHashMap();
+    private static final Map<String, String> fetchedSkins = Maps.newHashMap();
     private static final Logger LOGGER = LogManager.getLogger();
 
     public static void bindWorldTemplate(String string, String string2) {
@@ -43,15 +42,19 @@ public class RealmsTextureManager {
             RealmsScreen.bind("textures/gui/presets/isles.png");
         } else {
             int i = getTextureId(string, string2);
-            GlStateManager.bindTexture(i);
+            RenderSystem.bindTexture(i);
         }
     }
 
     public static void withBoundFace(String string, Runnable runnable) {
-        GLX.withTextureRestore(() -> {
+        RenderSystem.pushTextureAttributes();
+
+        try {
             bindFace(string);
             runnable.run();
-        });
+        } finally {
+            RenderSystem.popAttributes();
+        }
     }
 
     private static void bindDefaultFace(UUID uUID) {
@@ -61,13 +64,13 @@ public class RealmsTextureManager {
     private static void bindFace(final String string) {
         UUID uUID = UUIDTypeAdapter.fromString(string);
         if (textures.containsKey(string)) {
-            GlStateManager.bindTexture(textures.get(string).textureId);
+            RenderSystem.bindTexture(textures.get(string).textureId);
         } else if (skinFetchStatus.containsKey(string)) {
             if (!skinFetchStatus.get(string)) {
                 bindDefaultFace(uUID);
             } else if (fetchedSkins.containsKey(string)) {
                 int i = getTextureId(string, fetchedSkins.get(string));
-                GlStateManager.bindTexture(i);
+                RenderSystem.bindTexture(i);
             } else {
                 bindDefaultFace(uUID);
             }
@@ -137,10 +140,10 @@ public class RealmsTextureManager {
                 return realmsTexture.textureId;
             }
 
-            GlStateManager.deleteTexture(realmsTexture.textureId);
+            RenderSystem.deleteTexture(realmsTexture.textureId);
             i = realmsTexture.textureId;
         } else {
-            i = GlStateManager.genTexture();
+            i = RenderSystem.genTexture();
         }
 
         IntBuffer intBuffer = null;
@@ -168,8 +171,8 @@ public class RealmsTextureManager {
             iOException.printStackTrace();
         }
 
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
-        GlStateManager.bindTexture(i);
+        RenderSystem.activeTexture(33984);
+        RenderSystem.bindTexture(i);
         TextureUtil.initTexture(intBuffer, k, l);
         textures.put(string, new RealmsTextureManager.RealmsTexture(string2, i));
         return i;

@@ -57,6 +57,9 @@ import net.minecraft.client.renderer.debug.NeighborsUpdateRenderer;
 import net.minecraft.client.renderer.debug.VillageDebugRenderer;
 import net.minecraft.client.renderer.debug.WorldGenAttemptRenderer;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.BeeAggressiveSoundInstance;
+import net.minecraft.client.resources.sounds.BeeFlyingSoundInstance;
+import net.minecraft.client.resources.sounds.BeeSoundInstance;
 import net.minecraft.client.resources.sounds.GuardianAttackSoundInstance;
 import net.minecraft.client.resources.sounds.MinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -176,7 +179,6 @@ import net.minecraft.network.protocol.game.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.resources.ResourceLocation;
@@ -204,6 +206,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.BaseAttributeMap;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
@@ -266,6 +269,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
@@ -341,7 +345,13 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.serverChunkRadius = clientboundLoginPacket.getChunkRadius();
         this.level = new MultiPlayerLevel(
             this,
-            new LevelSettings(0L, clientboundLoginPacket.getGameType(), false, clientboundLoginPacket.isHardcore(), clientboundLoginPacket.getLevelType()),
+            new LevelSettings(
+                clientboundLoginPacket.getSeed(),
+                clientboundLoginPacket.getGameType(),
+                false,
+                clientboundLoginPacket.isHardcore(),
+                clientboundLoginPacket.getLevelType()
+            ),
             clientboundLoginPacket.getDimension(),
             this.serverChunkRadius,
             this.minecraft.getProfiler(),
@@ -367,6 +377,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.setScreen(new ReceivingLevelScreen());
         this.minecraft.player.setId(i);
         this.minecraft.player.setReducedDebugInfo(clientboundLoginPacket.isReducedDebugInfo());
+        this.minecraft.player.setShowDeathScreen(clientboundLoginPacket.shouldShowDeathScreen());
         this.minecraft.gameMode.setLocalMode(clientboundLoginPacket.getGameType());
         this.minecraft.options.broadcastOptions();
         this.connection
@@ -584,10 +595,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
         remotePlayer.setPacketCoordinates(d, e, f);
         remotePlayer.absMoveTo(d, e, f, g, h);
         this.level.addPlayer(i, remotePlayer);
-        List<SynchedEntityData.DataItem<?>> list = clientboundAddPlayerPacket.getUnpackedData();
-        if (list != null) {
-            remotePlayer.getEntityData().assignValues(list);
-        }
     }
 
     @Override
@@ -737,10 +744,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 this.level,
                 i,
                 j,
+                clientboundLevelChunkPacket.getBiomes(),
                 clientboundLevelChunkPacket.getReadBuffer(),
                 clientboundLevelChunkPacket.getHeightmaps(),
-                clientboundLevelChunkPacket.getAvailableSections(),
-                clientboundLevelChunkPacket.isFullChunk()
+                clientboundLevelChunkPacket.getAvailableSections()
             );
         if (levelChunk != null && clientboundLevelChunkPacket.isFullChunk()) {
             this.level.reAddEntitiesToChunk(levelChunk);
@@ -872,7 +879,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 entity.animateHurt();
             } else if (clientboundAnimatePacket.getAction() == 2) {
                 Player player = (Player)entity;
-                player.stopSleepInBed(false, false, false);
+                player.stopSleepInBed(false, false);
             } else if (clientboundAnimatePacket.getAction() == 4) {
                 this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.CRIT);
             } else if (clientboundAnimatePacket.getAction() == 5) {
@@ -909,9 +916,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 clientboundAddMobPacket.getXd() / 8000.0F, clientboundAddMobPacket.getYd() / 8000.0F, clientboundAddMobPacket.getZd() / 8000.0F
             );
             this.level.putNonPlayerEntity(clientboundAddMobPacket.getId(), livingEntity);
-            List<SynchedEntityData.DataItem<?>> list = clientboundAddMobPacket.getUnpackedData();
-            if (list != null) {
-                livingEntity.getEntityData().assignValues(list);
+            if (livingEntity instanceof Bee) {
+                boolean bl = ((Bee)livingEntity).isAngry();
+                BeeSoundInstance beeSoundInstance;
+                if (bl) {
+                    beeSoundInstance = new BeeAggressiveSoundInstance((Bee)livingEntity);
+                } else {
+                    beeSoundInstance = new BeeFlyingSoundInstance((Bee)livingEntity);
+                }
+
+                this.minecraft.getSoundManager().play(beeSoundInstance);
             }
         } else {
             LOGGER.warn("Skipping Entity with id {}", clientboundAddMobPacket.getType());
@@ -947,7 +961,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                     if (entity2 == this.minecraft.player && !bl) {
-                        this.minecraft.gui.setOverlayMessage(I18n.get("mount.onboard", this.minecraft.options.keySneak.getTranslatedKeyMessage()), false);
+                        this.minecraft.gui.setOverlayMessage(I18n.get("mount.onboard", this.minecraft.options.keyShift.getTranslatedKeyMessage()), false);
                     }
                 }
             }
@@ -1026,7 +1040,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             this.level = new MultiPlayerLevel(
                 this,
                 new LevelSettings(
-                    0L,
+                    clientboundRespawnPacket.getSeed(),
                     clientboundRespawnPacket.getPlayerGameType(),
                     false,
                     this.minecraft.level.getLevelData().isHardcore(),
@@ -1052,6 +1066,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.player = localPlayer2;
         this.minecraft.cameraEntity = localPlayer2;
         localPlayer2.getEntityData().assignValues(localPlayer.getEntityData().getAll());
+        localPlayer2.getAttributes().assignValues(localPlayer.getAttributes());
         localPlayer2.resetPos();
         localPlayer2.setServerBrand(string);
         this.level.addPlayer(i, localPlayer2);
@@ -1059,6 +1074,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         localPlayer2.input = new KeyboardInput(this.minecraft.options);
         this.minecraft.gameMode.adjustPlayer(localPlayer2);
         localPlayer2.setReducedDebugInfo(localPlayer.isReducedDebugInfo());
+        localPlayer2.setShowDeathScreen(localPlayer.shouldShowDeathScreen());
         if (this.minecraft.screen instanceof DeathScreen) {
             this.minecraft.setScreen(null);
         }
@@ -1207,7 +1223,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 || i == 11 && blockEntity instanceof BedBlockEntity
                 || i == 5 && blockEntity instanceof ConduitBlockEntity
                 || i == 12 && blockEntity instanceof JigsawBlockEntity
-                || i == 13 && blockEntity instanceof CampfireBlockEntity) {
+                || i == 13 && blockEntity instanceof CampfireBlockEntity
+                || i == 14 && blockEntity instanceof BeehiveBlockEntity) {
                 blockEntity.load(clientboundBlockEntityDataPacket.getTag());
             }
 
@@ -1334,6 +1351,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
         } else if (i == 10) {
             this.level.addParticle(ParticleTypes.ELDER_GUARDIAN, player.x, player.y, player.z, 0.0, 0.0, 0.0);
             this.level.playSound(player, player.x, player.y, player.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 1.0F);
+        } else if (i == 11) {
+            this.minecraft.player.setShowDeathScreen(f == 0.0F);
         }
     }
 
@@ -1532,7 +1551,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
         if (clientboundPlayerCombatPacket.event == ClientboundPlayerCombatPacket.Event.ENTITY_DIED) {
             Entity entity = this.level.getEntity(clientboundPlayerCombatPacket.playerId);
             if (entity == this.minecraft.player) {
-                this.minecraft.setScreen(new DeathScreen(clientboundPlayerCombatPacket.message, this.level.getLevelData().isHardcore()));
+                if (this.minecraft.player.shouldShowDeathScreen()) {
+                    this.minecraft.setScreen(new DeathScreen(clientboundPlayerCombatPacket.message, this.level.getLevelData().isHardcore()));
+                } else {
+                    this.minecraft.player.respawn();
+                }
             }
         }
     }
@@ -2022,6 +2045,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 }
 
                 this.minecraft.debugRenderer.villageDebugRenderer.addOrUpdateBrainDump(brainDump);
+            } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
+                this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
+            } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(resourceLocation)) {
+                BlockPos blockPos8 = friendlyByteBuf.readBlockPos();
+                int mb = friendlyByteBuf.readInt();
+                String string10 = friendlyByteBuf.readUtf();
+                int nb = friendlyByteBuf.readInt();
+                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos8, mb, string10, nb);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", resourceLocation);
             }

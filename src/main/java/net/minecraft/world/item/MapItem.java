@@ -15,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -215,87 +216,90 @@ public class MapItem extends ComplexItem {
         return biomes[j * i + k * i * 128 * i].getDepth() >= 0.0F;
     }
 
-    public static void renderBiomePreviewMap(Level level, ItemStack itemStack) {
-        MapItemSavedData mapItemSavedData = getOrCreateSavedData(itemStack, level);
+    public static void renderBiomePreviewMap(ServerLevel serverLevel, ItemStack itemStack) {
+        MapItemSavedData mapItemSavedData = getOrCreateSavedData(itemStack, serverLevel);
         if (mapItemSavedData != null) {
-            if (level.dimension.getType() == mapItemSavedData.dimension) {
+            if (serverLevel.dimension.getType() == mapItemSavedData.dimension) {
                 int i = 1 << mapItemSavedData.scale;
                 int j = mapItemSavedData.x;
                 int k = mapItemSavedData.z;
-                Biome[] biomes = level.getChunkSource()
-                    .getGenerator()
-                    .getBiomeSource()
-                    .getBiomeBlock((j / i - 64) * i, (k / i - 64) * i, 128 * i, 128 * i, false);
+                Biome[] biomes = new Biome[128 * i * 128 * i];
 
-                for (int l = 0; l < 128; l++) {
-                    for (int m = 0; m < 128; m++) {
-                        if (l > 0 && m > 0 && l < 127 && m < 127) {
-                            Biome biome = biomes[l * i + m * i * 128 * i];
-                            int n = 8;
-                            if (isLand(biomes, i, l - 1, m - 1)) {
-                                n--;
+                for (int l = 0; l < 128 * i; l++) {
+                    for (int m = 0; m < 128 * i; m++) {
+                        biomes[l * 128 * i + m] = serverLevel.getBiome(new BlockPos((j / i - 64) * i + m, 0, (k / i - 64) * i + l));
+                    }
+                }
+
+                for (int n = 0; n < 128; n++) {
+                    for (int o = 0; o < 128; o++) {
+                        if (n > 0 && o > 0 && n < 127 && o < 127) {
+                            Biome biome = biomes[n * i + o * i * 128 * i];
+                            int p = 8;
+                            if (isLand(biomes, i, n - 1, o - 1)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l - 1, m + 1)) {
-                                n--;
+                            if (isLand(biomes, i, n - 1, o + 1)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l - 1, m)) {
-                                n--;
+                            if (isLand(biomes, i, n - 1, o)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l + 1, m - 1)) {
-                                n--;
+                            if (isLand(biomes, i, n + 1, o - 1)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l + 1, m + 1)) {
-                                n--;
+                            if (isLand(biomes, i, n + 1, o + 1)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l + 1, m)) {
-                                n--;
+                            if (isLand(biomes, i, n + 1, o)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l, m - 1)) {
-                                n--;
+                            if (isLand(biomes, i, n, o - 1)) {
+                                p--;
                             }
 
-                            if (isLand(biomes, i, l, m + 1)) {
-                                n--;
+                            if (isLand(biomes, i, n, o + 1)) {
+                                p--;
                             }
 
-                            int o = 3;
+                            int q = 3;
                             MaterialColor materialColor = MaterialColor.NONE;
                             if (biome.getDepth() < 0.0F) {
                                 materialColor = MaterialColor.COLOR_ORANGE;
-                                if (n > 7 && m % 2 == 0) {
-                                    o = (l + (int)(Mth.sin(m + 0.0F) * 7.0F)) / 8 % 5;
-                                    if (o == 3) {
-                                        o = 1;
-                                    } else if (o == 4) {
-                                        o = 0;
+                                if (p > 7 && o % 2 == 0) {
+                                    q = (n + (int)(Mth.sin(o + 0.0F) * 7.0F)) / 8 % 5;
+                                    if (q == 3) {
+                                        q = 1;
+                                    } else if (q == 4) {
+                                        q = 0;
                                     }
-                                } else if (n > 7) {
+                                } else if (p > 7) {
                                     materialColor = MaterialColor.NONE;
-                                } else if (n > 5) {
-                                    o = 1;
-                                } else if (n > 3) {
-                                    o = 0;
-                                } else if (n > 1) {
-                                    o = 0;
+                                } else if (p > 5) {
+                                    q = 1;
+                                } else if (p > 3) {
+                                    q = 0;
+                                } else if (p > 1) {
+                                    q = 0;
                                 }
-                            } else if (n > 0) {
+                            } else if (p > 0) {
                                 materialColor = MaterialColor.COLOR_BROWN;
-                                if (n > 3) {
-                                    o = 1;
+                                if (p > 3) {
+                                    q = 1;
                                 } else {
-                                    o = 3;
+                                    q = 3;
                                 }
                             }
 
                             if (materialColor != MaterialColor.NONE) {
-                                mapItemSavedData.colors[l + m * 128] = (byte)(materialColor.id * 4 + o);
-                                mapItemSavedData.setDirty(l, m);
+                                mapItemSavedData.colors[n + o * 128] = (byte)(materialColor.id * 4 + q);
+                                mapItemSavedData.setDirty(n, o);
                             }
                         }
                     }

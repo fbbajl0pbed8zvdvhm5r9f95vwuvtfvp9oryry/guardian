@@ -5,6 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -94,11 +95,15 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
             return true;
         }
 
-        level.setBlock(blockPos, blockState.setValue(POWERED, true), 3);
+        this.press(blockState, level, blockPos);
         this.playSound(player, level, blockPos, true);
+        return true;
+    }
+
+    public void press(BlockState blockState, Level level, BlockPos blockPos) {
+        level.setBlock(blockPos, blockState.setValue(POWERED, true), 3);
         this.updateNeighbours(blockState, level, blockPos);
         level.getBlockTicks().scheduleTick(blockPos, this, this.getTickDelay(level));
-        return true;
     }
 
     protected void playSound(@Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos, boolean bl) {
@@ -134,14 +139,14 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     @Override
-    public void tick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        if (!level.isClientSide && blockState.getValue(POWERED)) {
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        if (blockState.getValue(POWERED)) {
             if (this.sensitive) {
-                this.checkPressed(blockState, level, blockPos);
+                this.checkPressed(blockState, serverLevel, blockPos);
             } else {
-                level.setBlock(blockPos, blockState.setValue(POWERED, false), 3);
-                this.updateNeighbours(blockState, level, blockPos);
-                this.playSound(null, level, blockPos, false);
+                serverLevel.setBlock(blockPos, blockState.setValue(POWERED, false), 3);
+                this.updateNeighbours(blockState, serverLevel, blockPos);
+                this.playSound(null, serverLevel, blockPos, false);
             }
         }
     }

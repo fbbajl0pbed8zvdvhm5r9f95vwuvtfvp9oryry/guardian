@@ -81,8 +81,9 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
-            if (i < this.horseContainer.getContainerSize()) {
-                if (!this.moveItemStackTo(itemStack2, this.horseContainer.getContainerSize(), this.slots.size(), true)) {
+            int j = this.horseContainer.getContainerSize();
+            if (i < j) {
+                if (!this.moveItemStackTo(itemStack2, j, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else if (this.getSlot(1).mayPlace(itemStack2) && !this.getSlot(1).hasItem()) {
@@ -93,7 +94,23 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(itemStack2, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (this.horseContainer.getContainerSize() <= 2 || !this.moveItemStackTo(itemStack2, 2, this.horseContainer.getContainerSize(), false)) {
+            } else if (j <= 2 || !this.moveItemStackTo(itemStack2, 2, j, false)) {
+                int k = j;
+                int l = k + 27;
+                int m = l;
+                int n = m + 9;
+                if (i >= m && i < n) {
+                    if (!this.moveItemStackTo(itemStack2, k, l, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (i >= k && i < l) {
+                    if (!this.moveItemStackTo(itemStack2, m, n, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (!this.moveItemStackTo(itemStack2, m, l, false)) {
+                    return ItemStack.EMPTY;
+                }
+
                 return ItemStack.EMPTY;
             }
 

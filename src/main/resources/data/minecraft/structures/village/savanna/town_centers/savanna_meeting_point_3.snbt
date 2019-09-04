@@ -102,7 +102,7 @@
         {pos: [5, 2, 6], state: "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
         {pos: [3, 2, 8], state: "minecraft:torch"},
         {pos: [5, 2, 8], state: "minecraft:torch"},
-        {pos: [4, 3, 5], state: "minecraft:bell{attachment:ceiling,facing:east}", nbt: {id: "minecraft:bell"}},
+        {pos: [4, 3, 5], state: "minecraft:bell{attachment:ceiling,powered:false,facing:east}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 3, 0], state: "minecraft:air"},
         {pos: [3, 3, 4], state: "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
         {pos: [5, 3, 4], state: "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
@@ -133,7 +133,7 @@
         "minecraft:air",
         "minecraft:torch",
         "minecraft:acacia_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
-        "minecraft:bell{attachment:ceiling,facing:east}",
+        "minecraft:bell{attachment:ceiling,powered:false,facing:east}",
         "minecraft:acacia_slab{waterlogged:false,type:double}",
         "minecraft:acacia_slab{waterlogged:false,type:bottom}"
     ]

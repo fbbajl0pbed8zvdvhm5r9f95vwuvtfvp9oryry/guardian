@@ -650,7 +650,7 @@
         {pos: [13, 2, 14], state: "minecraft:air"},
         {pos: [14, 2, 14], state: "minecraft:air"},
         {pos: [0, 3, 3], state: "minecraft:terracotta"},
-        {pos: [6, 3, 2], state: "minecraft:bell{attachment:floor,facing:north}", nbt: {id: "minecraft:bell"}},
+        {pos: [6, 3, 2], state: "minecraft:bell{attachment:floor,powered:false,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 3, 0], state: "minecraft:air"},
         {pos: [1, 3, 0], state: "minecraft:air"},
         {pos: [2, 3, 0], state: "minecraft:air"},
@@ -1351,7 +1351,7 @@
         "minecraft:potted_cactus",
         "minecraft:sandstone_slab{waterlogged:false,type:bottom}",
         "minecraft:terracotta",
-        "minecraft:bell{attachment:floor,facing:north}",
+        "minecraft:bell{attachment:floor,powered:false,facing:north}",
         "minecraft:smooth_sandstone_slab{waterlogged:false,type:bottom}",
         "minecraft:torch"
     ]

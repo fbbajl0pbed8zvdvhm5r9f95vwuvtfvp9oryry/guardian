@@ -26,6 +26,7 @@ public class LoomMenu extends AbstractContainerMenu {
     private final Slot dyeSlot;
     private final Slot patternSlot;
     private final Slot resultSlot;
+    private long lastSoundTime;
     private final Container inputContainer = new SimpleContainer(3) {
         @Override
         public void setChanged() {
@@ -67,28 +68,30 @@ public class LoomMenu extends AbstractContainerMenu {
                 return itemStack.getItem() instanceof BannerPatternItem;
             }
         });
-        this.resultSlot = this.addSlot(
-            new Slot(this.outputContainer, 0, 143, 58) {
-                @Override
-                public boolean mayPlace(ItemStack itemStack) {
-                    return false;
-                }
-
-                @Override
-                public ItemStack onTake(Player player, ItemStack itemStack) {
-                    LoomMenu.this.bannerSlot.remove(1);
-                    LoomMenu.this.dyeSlot.remove(1);
-                    if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
-                        LoomMenu.this.selectedBannerPatternIndex.set(0);
-                    }
-
-                    containerLevelAccess.execute(
-                        (level, blockPos) -> level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F)
-                    );
-                    return super.onTake(player, itemStack);
-                }
+        this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 58) {
+            @Override
+            public boolean mayPlace(ItemStack itemStack) {
+                return false;
             }
-        );
+
+            @Override
+            public ItemStack onTake(Player player, ItemStack itemStack) {
+                LoomMenu.this.bannerSlot.remove(1);
+                LoomMenu.this.dyeSlot.remove(1);
+                if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
+                    LoomMenu.this.selectedBannerPatternIndex.set(0);
+                }
+
+                containerLevelAccess.execute((level, blockPos) -> {
+                    long l = level.getGameTime();
+                    if (LoomMenu.this.lastSoundTime != l) {
+                        level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        LoomMenu.this.lastSoundTime = l;
+                    }
+                });
+                return super.onTake(player, itemStack);
+            }
+        });
 
         for (int j = 0; j < 3; j++) {
             for (int k = 0; k < 9; k++) {

@@ -197,7 +197,7 @@
         {pos: [5, 2, 3], state: "minecraft:packed_ice"},
         {pos: [4, 2, 4], state: "minecraft:packed_ice"},
         {pos: [5, 2, 4], state: "minecraft:packed_ice"},
-        {pos: [9, 2, 5], state: "minecraft:bell{attachment:floor,facing:north}", nbt: {id: "minecraft:bell"}},
+        {pos: [9, 2, 5], state: "minecraft:bell{attachment:floor,powered:false,facing:north}", nbt: {id: "minecraft:bell"}},
         {pos: [0, 2, 0], state: "minecraft:air"},
         {pos: [1, 2, 0], state: "minecraft:air"},
         {pos: [2, 2, 0], state: "minecraft:air"},
@@ -787,6 +787,6 @@
         "minecraft:jigsaw{facing:south}",
         "minecraft:snow{layers:1}",
         "minecraft:air",
-        "minecraft:bell{attachment:floor,facing:north}"
+        "minecraft:bell{attachment:floor,powered:false,facing:north}"
     ]
 }

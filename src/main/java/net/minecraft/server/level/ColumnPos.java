@@ -16,14 +16,6 @@ public class ColumnPos {
         this.z = blockPos.getZ();
     }
 
-    public long toLong() {
-        return asLong(this.x, this.z);
-    }
-
-    public static long asLong(int i, int j) {
-        return i & 4294967295L | (j & 4294967295L) << 32;
-    }
-
     @Override
     public String toString() {
         return "[" + this.x + ", " + this.z + "]";
