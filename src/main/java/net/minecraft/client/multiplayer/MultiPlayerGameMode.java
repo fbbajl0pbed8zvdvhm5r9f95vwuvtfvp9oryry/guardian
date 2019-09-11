@@ -301,16 +301,16 @@ public class MultiPlayerGameMode {
         }
     }
 
-    public InteractionResult useItem(Player player, Level level, InteractionHand interactionHand) {
+    public InteractionResultHolder<ItemStack> useItem(Player player, Level level, InteractionHand interactionHand) {
         if (this.localPlayerMode == GameType.SPECTATOR) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(null);
         }
 
         this.ensureHasSentCarriedItem();
         this.connection.send(new ServerboundUseItemPacket(interactionHand));
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (player.getCooldowns().isOnCooldown(itemStack.getItem())) {
-            return InteractionResult.PASS;
+            return InteractionResultHolder.pass(itemStack);
         }
 
         int i = itemStack.getCount();
@@ -320,7 +320,7 @@ public class MultiPlayerGameMode {
             player.setItemInHand(interactionHand, itemStack2);
         }
 
-        return interactionResultHolder.getResult();
+        return interactionResultHolder;
     }
 
     public LocalPlayer createPlayer(MultiPlayerLevel multiPlayerLevel, StatsCounter statsCounter, ClientRecipeBook clientRecipeBook) {

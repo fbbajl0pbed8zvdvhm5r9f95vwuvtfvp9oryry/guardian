@@ -1668,7 +1668,7 @@ public abstract class LivingEntity extends Entity {
             double m = entity.getBoundingBox().minY + entity.getBbHeight();
             double n = entity.z;
             Direction direction = entity.getMotionDirection();
-            if (direction != null) {
+            if (direction != null && direction.getAxis() != Direction.Axis.Y) {
                 Direction direction2 = direction.getClockWise();
                 int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
                 double o = Math.floor(this.x) + 0.5;
