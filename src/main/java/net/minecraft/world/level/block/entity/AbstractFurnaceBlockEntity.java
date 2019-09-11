@@ -133,7 +133,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Items.WOODEN_AXE, 200);
         add(map, (ItemLike)Items.WOODEN_PICKAXE, 200);
         add(map, (Tag)ItemTags.WOODEN_DOORS, 200);
-        add(map, (Tag)ItemTags.BOATS, 200);
+        add(map, (Tag)ItemTags.BOATS, 1200);
         add(map, (Tag)ItemTags.WOOL, 100);
         add(map, (Tag)ItemTags.WOODEN_BUTTONS, 100);
         add(map, (ItemLike)Items.STICK, 100);

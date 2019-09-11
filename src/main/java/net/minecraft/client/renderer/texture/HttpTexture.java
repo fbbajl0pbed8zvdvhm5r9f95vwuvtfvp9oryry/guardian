@@ -105,41 +105,41 @@ public class HttpTexture extends SimpleTexture {
                     httpURLConnection.setDoInput(true);
                     httpURLConnection.setDoOutput(false);
                     httpURLConnection.connect();
-                    if (httpURLConnection.getResponseCode() / 100 == 2) {
-                        Object inputStream2;
-                        if (HttpTexture.this.file != null) {
-                            FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), HttpTexture.this.file);
-                            inputStream2 = new FileInputStream(HttpTexture.this.file);
-                        } else {
-                            inputStream2 = httpURLConnection.getInputStream();
-                        }
-
-                        Minecraft.getInstance().execute(() -> {
-                            NativeImage nativeImage = null;
-
-                            try {
-                                nativeImage = NativeImage.read(inputStream2);
-                                if (HttpTexture.this.processor != null) {
-                                    nativeImage = HttpTexture.this.processor.process(nativeImage);
-                                }
-
-                                HttpTexture.this.loadCallback(nativeImage);
-                            } catch (IOException var7) {
-                                HttpTexture.LOGGER.warn((String)"Error while loading the skin texture", (Throwable)var7);
-                            } finally {
-                                if (nativeImage != null) {
-                                    nativeImage.close();
-                                }
-
-                                IOUtils.closeQuietly(inputStream2);
-                            }
-
-                        });
+                    if (httpURLConnection.getResponseCode() / 100 != 2) {
                         return;
                     }
+
+                    Object inputStream2;
+                    if (HttpTexture.this.file != null) {
+                        FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), HttpTexture.this.file);
+                        inputStream2 = new FileInputStream(HttpTexture.this.file);
+                    } else {
+                        inputStream2 = httpURLConnection.getInputStream();
+                    }
+
+                    Minecraft.getInstance().execute(() -> {
+                        NativeImage nativeImage = null;
+
+                        try {
+                            nativeImage = NativeImage.read(inputStream2);
+                            if (HttpTexture.this.processor != null) {
+                                nativeImage = HttpTexture.this.processor.process(nativeImage);
+                            }
+
+                            HttpTexture.this.loadCallback(nativeImage);
+                        } catch (IOException var7) {
+                            HttpTexture.LOGGER.warn((String)"Error while loading the skin texture", (Throwable)var7);
+                        } finally {
+                            if (nativeImage != null) {
+                                nativeImage.close();
+                            }
+
+                            IOUtils.closeQuietly(inputStream2);
+                        }
+
+                    });
                 } catch (Exception var6) {
                     HttpTexture.LOGGER.error((String)"Couldn't download http texture", (Throwable)var6);
-                    return;
                 } finally {
                     if (httpURLConnection != null) {
                         httpURLConnection.disconnect();

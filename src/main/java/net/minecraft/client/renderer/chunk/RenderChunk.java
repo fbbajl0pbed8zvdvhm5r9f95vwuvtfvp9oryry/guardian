@@ -284,19 +284,19 @@ public class RenderChunk {
 
         ChunkCompileTask var1;
         try {
-            if (this.pendingTask != null && this.pendingTask.getStatus() == ChunkCompileTask.Status.PENDING) {
-                var1 = null;
+            if (this.pendingTask == null || this.pendingTask.getStatus() != ChunkCompileTask.Status.PENDING) {
+                if (this.pendingTask != null && this.pendingTask.getStatus() != ChunkCompileTask.Status.DONE) {
+                    this.pendingTask.cancel();
+                    this.pendingTask = null;
+                }
+
+                this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.getDistToPlayerSqr(), (RenderChunkRegion)null);
+                this.pendingTask.setCompiledChunk(this.compiled);
+                var1 = this.pendingTask;
                 return var1;
             }
 
-            if (this.pendingTask != null && this.pendingTask.getStatus() != ChunkCompileTask.Status.DONE) {
-                this.pendingTask.cancel();
-                this.pendingTask = null;
-            }
-
-            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.getDistToPlayerSqr(), (RenderChunkRegion)null);
-            this.pendingTask.setCompiledChunk(this.compiled);
-            var1 = this.pendingTask;
+            var1 = null;
         } finally {
             this.taskLock.unlock();
         }

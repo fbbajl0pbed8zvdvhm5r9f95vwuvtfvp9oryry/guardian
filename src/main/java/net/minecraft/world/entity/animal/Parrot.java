@@ -81,7 +81,12 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         this.setVariant(this.random.nextInt(5));
-        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgableMob.AgableMobGroupData();
+            ((AgableMob.AgableMobGroupData)spawnGroupData).setShouldSpawnBaby(false);
+        }
+
+        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     protected void registerGoals() {

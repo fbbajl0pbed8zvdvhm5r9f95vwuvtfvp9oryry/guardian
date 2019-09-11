@@ -216,7 +216,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        SpawnGroupData spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         this.setRandomStrength();
         int j;
         if (spawnGroupData instanceof LlamaGroupData) {
@@ -227,7 +226,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         }
 
         this.setVariant(j);
-        return (SpawnGroupData)spawnGroupData;
+        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     protected SoundEvent getAngrySound() {
@@ -459,7 +458,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         }
     }
 
-    static class LlamaGroupData implements SpawnGroupData {
+    static class LlamaGroupData extends AgableMob.AgableMobGroupData {
         public final int variant;
 
         private LlamaGroupData(int i) {

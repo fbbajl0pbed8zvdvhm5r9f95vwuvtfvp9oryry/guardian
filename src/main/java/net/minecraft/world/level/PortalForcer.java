@@ -56,7 +56,9 @@ public class PortalForcer {
 
     @Nullable
     public BlockPattern.PortalInfo findPortal(BlockPos blockPos, Vec3 vec3, Direction direction, double d, double e, boolean bl) {
-        List<PoiRecord> list = (List)this.level.getPoiManager().getInSquare((poiType) -> {
+        PoiManager poiManager = this.level.getPoiManager();
+        poiManager.ensureLoadedAndValid(this.level, blockPos, 128);
+        List<PoiRecord> list = (List)poiManager.getInSquare((poiType) -> {
             return poiType == PoiType.NETHER_PORTAL;
         }, blockPos, 128, PoiManager.Occupancy.ANY).collect(Collectors.toList());
         Optional<PoiRecord> optional = list.stream().min(Comparator.comparingDouble((poiRecord) -> {

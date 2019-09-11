@@ -509,19 +509,15 @@ public class Panda extends Animal {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        SpawnGroupData spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         this.setMainGene(Panda.Gene.getRandom(this.random));
         this.setHiddenGene(Panda.Gene.getRandom(this.random));
         this.setAttributes();
-        if (spawnGroupData instanceof PandaGroupData) {
-            if (this.random.nextInt(5) == 0) {
-                this.setAge(-24000);
-            }
-        } else {
-            spawnGroupData = new PandaGroupData();
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgableMob.AgableMobGroupData();
+            ((AgableMob.AgableMobGroupData)spawnGroupData).setBabySpawnChance(0.2F);
         }
 
-        return (SpawnGroupData)spawnGroupData;
+        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     public void setGeneFromParents(Panda panda, @Nullable Panda panda2) {
@@ -979,11 +975,6 @@ public class Panda extends Animal {
 
         public boolean canUse() {
             return this.panda.canPerformAction() && super.canUse();
-        }
-    }
-
-    static class PandaGroupData implements SpawnGroupData {
-        private PandaGroupData() {
         }
     }
 

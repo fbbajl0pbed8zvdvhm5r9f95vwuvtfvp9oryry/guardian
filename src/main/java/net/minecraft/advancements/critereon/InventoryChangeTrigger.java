@@ -142,7 +142,7 @@ public class InventoryChangeTrigger implements CriterionTrigger<TriggerInstance>
             ItemPredicate[] itemPredicates = new ItemPredicate[itemLikes.length];
 
             for(int i = 0; i < itemLikes.length; ++i) {
-                itemPredicates[i] = new ItemPredicate((Tag)null, itemLikes[i].asItem(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, new EnchantmentPredicate[0], (Potion)null, NbtPredicate.ANY);
+                itemPredicates[i] = new ItemPredicate((Tag)null, itemLikes[i].asItem(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion)null, NbtPredicate.ANY);
             }
 
             return hasItem(itemPredicates);

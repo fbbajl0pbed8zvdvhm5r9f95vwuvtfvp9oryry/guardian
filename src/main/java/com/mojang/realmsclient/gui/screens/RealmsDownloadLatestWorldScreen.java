@@ -244,12 +244,17 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void downloadSave() {
         (new Thread(() -> {
             try {
-                if (!downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
-                    return;
-                }
+                try {
+                    if (!downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
+                        return;
+                    }
 
-                this.status = getLocalizedString("mco.download.preparing");
-                if (!this.cancelled) {
+                    this.status = getLocalizedString("mco.download.preparing");
+                    if (this.cancelled) {
+                        this.downloadCancelled();
+                        return;
+                    }
+
                     this.status = getLocalizedString("mco.download.downloading", new Object[]{this.worldName});
                     FileDownload fileDownload = new FileDownload();
                     fileDownload.contentLength(this.worldDownload.downloadLink);
@@ -284,26 +289,22 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     this.status = getLocalizedString("mco.download.done");
                     this.cancelButton.setMessage(getLocalizedString("gui.done"));
                     return;
+                } catch (InterruptedException var9) {
+                    LOGGER.error("Could not acquire upload lock");
+                } catch (Exception var10) {
+                    this.errorMessage = getLocalizedString("mco.download.failed");
+                    var10.printStackTrace();
                 }
 
-                this.downloadCancelled();
-            } catch (InterruptedException var9) {
-                LOGGER.error("Could not acquire upload lock");
-                return;
-            } catch (Exception var10) {
-                this.errorMessage = getLocalizedString("mco.download.failed");
-                var10.printStackTrace();
-                return;
             } finally {
                 if (!downloadLock.isHeldByCurrentThread()) {
                     return;
+                } else {
+                    downloadLock.unlock();
+                    this.showDots = false;
+                    this.finished = true;
                 }
-
-                downloadLock.unlock();
-                this.showDots = false;
-                this.finished = true;
             }
-
         })).start();
     }
 

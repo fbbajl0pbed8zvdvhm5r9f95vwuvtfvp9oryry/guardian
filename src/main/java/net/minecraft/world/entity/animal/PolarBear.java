@@ -182,13 +182,12 @@ public class PolarBear extends Animal {
     }
 
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        if (spawnGroupData instanceof PolarBearGroupData) {
-            this.setAge(-24000);
-        } else {
-            spawnGroupData = new PolarBearGroupData();
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgableMob.AgableMobGroupData();
+            ((AgableMob.AgableMobGroupData)spawnGroupData).setBabySpawnChance(1.0F);
         }
 
-        return (SpawnGroupData)spawnGroupData;
+        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     static {
@@ -292,11 +291,6 @@ public class PolarBear extends Animal {
                 super.alertOther(mob, livingEntity);
             }
 
-        }
-    }
-
-    static class PolarBearGroupData implements SpawnGroupData {
-        private PolarBearGroupData() {
         }
     }
 }

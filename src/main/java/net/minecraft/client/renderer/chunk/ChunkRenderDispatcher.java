@@ -212,15 +212,15 @@ public class ChunkRenderDispatcher {
         boolean var3;
         try {
             ChunkCompileTask chunkCompileTask = renderChunk.createTransparencySortTask();
-            if (chunkCompileTask == null) {
-                var3 = true;
+            if (chunkCompileTask != null) {
+                chunkCompileTask.addCancelListener(() -> {
+                    this.chunksToBatch.remove(chunkCompileTask);
+                });
+                var3 = this.chunksToBatch.offer(chunkCompileTask);
                 return var3;
             }
 
-            chunkCompileTask.addCancelListener(() -> {
-                this.chunksToBatch.remove(chunkCompileTask);
-            });
-            var3 = this.chunksToBatch.offer(chunkCompileTask);
+            var3 = true;
         } finally {
             renderChunk.getTaskLock().unlock();
         }

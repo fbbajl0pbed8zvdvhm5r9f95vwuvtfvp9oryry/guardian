@@ -266,14 +266,11 @@ public class Fox extends Animal {
         boolean bl = false;
         if (spawnGroupData instanceof FoxGroupData) {
             type = ((FoxGroupData)spawnGroupData).type;
-            if (((FoxGroupData)spawnGroupData).numParents >= 2) {
+            if (((FoxGroupData)spawnGroupData).getGroupSize() >= 2) {
                 bl = true;
-            } else {
-                ++((FoxGroupData)spawnGroupData).numParents;
             }
         } else {
             spawnGroupData = new FoxGroupData(type);
-            ++((FoxGroupData)spawnGroupData).numParents;
         }
 
         this.setFoxType(type);
@@ -903,11 +900,11 @@ public class Fox extends Animal {
         }
     }
 
-    public static class FoxGroupData implements SpawnGroupData {
+    public static class FoxGroupData extends AgableMob.AgableMobGroupData {
         public final Type type;
-        public int numParents;
 
         public FoxGroupData(Type type) {
+            this.setShouldSpawnBaby(false);
             this.type = type;
         }
     }

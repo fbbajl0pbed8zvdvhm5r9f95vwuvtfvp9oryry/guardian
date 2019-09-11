@@ -57,7 +57,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Sheep extends Animal {
-    private static final EntityDataAccessor<Byte> DATA_WOOL_ID;
+    public static final EntityDataAccessor<Byte> DATA_WOOL_ID;
     private static final Map<DyeColor, ItemLike> ITEM_BY_DYE;
     private static final Map<DyeColor, float[]> COLORARRAY_BY_COLOR;
     private int eatAnimationTick;
@@ -305,9 +305,8 @@ public class Sheep extends Animal {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         this.setColor(getRandomSheepColor(levelAccessor.getRandom()));
-        return spawnGroupData;
+        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
     private DyeColor getOffspringColor(Animal animal, Animal animal2) {

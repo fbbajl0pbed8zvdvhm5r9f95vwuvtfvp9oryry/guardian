@@ -72,18 +72,13 @@ public class ChunkRenderWorker implements Runnable {
         final ChunkBufferBuilderPack chunkBufferBuilderPack = this.takeBuffers();
         chunkCompileTask.getStatusLock().lock();
 
-        label331: {
-            try {
-                if (checkState(chunkCompileTask, ChunkCompileTask.Status.COMPILING)) {
-                    break label331;
-                }
-
+        try {
+            if (!checkState(chunkCompileTask, ChunkCompileTask.Status.COMPILING)) {
                 this.releaseBuffers(chunkBufferBuilderPack);
-            } finally {
-                chunkCompileTask.getStatusLock().unlock();
+                return;
             }
-
-            return;
+        } finally {
+            chunkCompileTask.getStatusLock().unlock();
         }
 
         chunkCompileTask.setBuilders(chunkBufferBuilderPack);
@@ -140,14 +135,17 @@ public class ChunkRenderWorker implements Runnable {
                 ChunkRenderWorker.this.releaseBuffers(chunkBufferBuilderPack);
                 chunkCompileTask.getStatusLock().lock();
 
-                try {
-                    if (!ChunkRenderWorker.checkState(chunkCompileTask, ChunkCompileTask.Status.UPLOADING)) {
-                        return;
+                label38: {
+                    try {
+                        if (ChunkRenderWorker.checkState(chunkCompileTask, ChunkCompileTask.Status.UPLOADING)) {
+                            chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
+                            break label38;
+                        }
+                    } finally {
+                        chunkCompileTask.getStatusLock().unlock();
                     }
 
-                    chunkCompileTask.setStatus(ChunkCompileTask.Status.DONE);
-                } finally {
-                    chunkCompileTask.getStatusLock().unlock();
+                    return;
                 }
 
                 chunkCompileTask.getChunk().setCompiledChunk(compiledChunk);

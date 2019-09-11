@@ -125,6 +125,7 @@ public class Horse extends AbstractHorse {
     protected void updateEquipment() {
         super.updateEquipment();
         this.setArmorEquipment(this.inventory.getItem(1));
+        this.setDropChance(EquipmentSlot.CHEST, 0.0F);
     }
 
     private void setArmorEquipment(ItemStack itemStack) {
@@ -299,7 +300,6 @@ public class Horse extends AbstractHorse {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        SpawnGroupData spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         int j;
         if (spawnGroupData instanceof HorseGroupData) {
             j = ((HorseGroupData)spawnGroupData).variant;
@@ -309,7 +309,7 @@ public class Horse extends AbstractHorse {
         }
 
         this.setVariant(j | this.random.nextInt(5) << 8);
-        return (SpawnGroupData)spawnGroupData;
+        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     static {
@@ -320,7 +320,7 @@ public class Horse extends AbstractHorse {
         MARKING_HASHES = new String[]{"", "wo_", "wmo", "wdo", "bdo"};
     }
 
-    public static class HorseGroupData implements SpawnGroupData {
+    public static class HorseGroupData extends AgableMob.AgableMobGroupData {
         public final int variant;
 
         public HorseGroupData(int i) {
