@@ -54,12 +54,12 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
         return direction.getAxis().isHorizontal()
-            && blockState2.isSideSolidFullSquare(extendedBlockView, blockPos2, direction)
+            && blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, direction)
             && !blockState2.emitsRedstonePower();
     }
 
@@ -76,7 +76,7 @@ public class TripwireHookBlock extends Block {
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         BlockState blockState = this.getDefaultState().with(POWERED, false).with(ATTACHED, false);
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         Direction[] directions = itemPlacementContext.getPlacementDirections();
 
@@ -84,7 +84,7 @@ public class TripwireHookBlock extends Block {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.with(FACING, direction2);
-                if (blockState.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState.canPlaceAt(blockRenderView, blockPos)) {
                     return blockState;
                 }
             }

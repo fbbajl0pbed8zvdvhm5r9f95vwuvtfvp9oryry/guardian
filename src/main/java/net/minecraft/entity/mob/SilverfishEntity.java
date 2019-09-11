@@ -116,8 +116,8 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos, class_4538 extendedBlockView) {
-        return InfestedBlock.isInfestable(extendedBlockView.getBlockState(blockPos.down())) ? 10.0F : super.getPathfindingFavor(blockPos, extendedBlockView);
+    public float getPathfindingFavor(BlockPos blockPos, class_4538 blockRenderView) {
+        return InfestedBlock.isInfestable(blockRenderView.getBlockState(blockPos.down())) ? 10.0F : super.getPathfindingFavor(blockPos, blockRenderView);
     }
 
     public static boolean method_20684(EntityType<SilverfishEntity> entityType, IWorld iWorld, SpawnType spawnType, BlockPos blockPos, Random random) {

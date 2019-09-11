@@ -57,7 +57,7 @@ public class KelpBlock extends Block implements FluidFillable {
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         if (!blockState.canPlaceAt(serverWorld, blockPos)) {
-            serverWorld.method_22352(blockPos, true);
+            serverWorld.breakBlock(blockPos, true);
         } else {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState2 = serverWorld.getBlockState(blockPos2);
@@ -68,13 +68,13 @@ public class KelpBlock extends Block implements FluidFillable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
         return block == Blocks.MAGMA_BLOCK
             ? false
-            : block == this || block == Blocks.KELP_PLANT || blockState2.isSideSolidFullSquare(extendedBlockView, blockPos2, Direction.UP);
+            : block == this || block == Blocks.KELP_PLANT || blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, Direction.UP);
     }
 
     @Override

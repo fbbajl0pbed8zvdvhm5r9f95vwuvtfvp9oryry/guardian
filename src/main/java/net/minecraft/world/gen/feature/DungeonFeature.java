@@ -61,7 +61,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         return false;
                     }
 
-                    if ((s == k || s == l || u == p || u == q) && t == 0 && iWorld.method_22347(blockPos2) && iWorld.method_22347(blockPos2.up())) {
+                    if ((s == k || s == l || u == p || u == q) && t == 0 && iWorld.isAir(blockPos2) && iWorld.isAir(blockPos2.up())) {
                         r++;
                     }
                 }
@@ -96,7 +96,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     int bb = blockPos.getY();
                     int cb = blockPos.getZ() + random.nextInt(o * 2 + 1) - o;
                     BlockPos blockPos4 = new BlockPos(ab, bb, cb);
-                    if (iWorld.method_22347(blockPos4)) {
+                    if (iWorld.isAir(blockPos4)) {
                         int db = 0;
 
                         for (Direction direction : Direction.Type.HORIZONTAL) {

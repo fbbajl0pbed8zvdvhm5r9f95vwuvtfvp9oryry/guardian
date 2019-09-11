@@ -56,24 +56,24 @@ public class ChorusPlantBlock extends ConnectedPlantBlock {
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         if (!blockState.canPlaceAt(serverWorld, blockPos)) {
-            serverWorld.method_22352(blockPos, true);
+            serverWorld.breakBlock(blockPos, true);
         }
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos.down());
-        boolean bl = !extendedBlockView.getBlockState(blockPos.up()).isAir() && !blockState2.isAir();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos.down());
+        boolean bl = !blockRenderView.getBlockState(blockPos.up()).isAir() && !blockState2.isAir();
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            Block block = extendedBlockView.getBlockState(blockPos2).getBlock();
+            Block block = blockRenderView.getBlockState(blockPos2).getBlock();
             if (block == this) {
                 if (bl) {
                     return false;
                 }
 
-                Block block2 = extendedBlockView.getBlockState(blockPos2.down()).getBlock();
+                Block block2 = blockRenderView.getBlockState(blockPos2.down()).getBlock();
                 if (block2 == this || block2 == Blocks.END_STONE) {
                     return true;
                 }

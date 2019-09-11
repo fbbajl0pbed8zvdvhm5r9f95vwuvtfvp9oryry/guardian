@@ -38,7 +38,7 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 0;
     }
 

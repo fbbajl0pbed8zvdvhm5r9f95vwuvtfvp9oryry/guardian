@@ -56,8 +56,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        Block block = extendedBlockView.getBlockState(blockPos.offset(blockState.get(FACING))).getBlock();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        Block block = blockRenderView.getBlockState(blockPos.offset(blockState.get(FACING))).getBlock();
         return block.matches(BlockTags.JUNGLE_LOGS);
     }
 
@@ -81,13 +81,13 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         BlockState blockState = this.getDefaultState();
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
 
         for (Direction direction : itemPlacementContext.getPlacementDirections()) {
             if (direction.getAxis().isHorizontal()) {
                 blockState = blockState.with(FACING, direction);
-                if (blockState.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState.canPlaceAt(blockRenderView, blockPos)) {
                     return blockState;
                 }
             }

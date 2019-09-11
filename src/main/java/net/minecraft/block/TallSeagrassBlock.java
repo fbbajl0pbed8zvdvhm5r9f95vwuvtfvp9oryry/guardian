@@ -58,13 +58,13 @@ public class TallSeagrassBlock extends ReplaceableTallPlantBlock implements Flui
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         if (blockState.get(HALF) == DoubleBlockHalf.UPPER) {
-            BlockState blockState2 = extendedBlockView.getBlockState(blockPos.down());
+            BlockState blockState2 = blockRenderView.getBlockState(blockPos.down());
             return blockState2.getBlock() == this && blockState2.get(HALF) == DoubleBlockHalf.LOWER;
         } else {
-            FluidState fluidState = extendedBlockView.getFluidState(blockPos);
-            return super.canPlaceAt(blockState, extendedBlockView, blockPos) && fluidState.matches(FluidTags.WATER) && fluidState.getLevel() == 8;
+            FluidState fluidState = blockRenderView.getFluidState(blockPos);
+            return super.canPlaceAt(blockState, blockRenderView, blockPos) && fluidState.matches(FluidTags.WATER) && fluidState.getLevel() == 8;
         }
     }
 

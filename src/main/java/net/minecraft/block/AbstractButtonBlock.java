@@ -51,7 +51,7 @@ public abstract class AbstractButtonBlock extends WallMountedBlock {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return this.wooden ? 30 : 20;
     }
 
@@ -158,7 +158,9 @@ public abstract class AbstractButtonBlock extends WallMountedBlock {
     }
 
     private void tryPowerWithProjectiles(BlockState blockState, World world, BlockPos blockPos) {
-        List<? extends Entity> list = world.getEntities(ProjectileEntity.class, blockState.getOutlineShape(world, blockPos).getBoundingBox().offset(blockPos));
+        List<? extends Entity> list = world.getNonSpectatingEntities(
+            ProjectileEntity.class, blockState.getOutlineShape(world, blockPos).getBoundingBox().offset(blockPos)
+        );
         boolean bl = !list.isEmpty();
         boolean bl2 = blockState.get(POWERED);
         if (bl != bl2) {

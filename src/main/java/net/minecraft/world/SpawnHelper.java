@@ -182,30 +182,28 @@ public final class SpawnHelper {
         }
     }
 
-    public static boolean canSpawn(SpawnRestriction.Location location, class_4538 extendedBlockView, BlockPos blockPos, @Nullable EntityType<?> entityType) {
+    public static boolean canSpawn(SpawnRestriction.Location location, class_4538 blockRenderView, BlockPos blockPos, @Nullable EntityType<?> entityType) {
         if (location == SpawnRestriction.Location.NO_RESTRICTIONS) {
             return true;
         }
 
-        if (entityType != null && extendedBlockView.getWorldBorder().contains(blockPos)) {
-            BlockState blockState = extendedBlockView.getBlockState(blockPos);
-            FluidState fluidState = extendedBlockView.getFluidState(blockPos);
+        if (entityType != null && blockRenderView.getWorldBorder().contains(blockPos)) {
+            BlockState blockState = blockRenderView.getBlockState(blockPos);
+            FluidState fluidState = blockRenderView.getFluidState(blockPos);
             BlockPos blockPos2 = blockPos.up();
             BlockPos blockPos3 = blockPos.down();
             switch (location) {
                 case IN_WATER:
                     return fluidState.matches(FluidTags.WATER)
-                        && extendedBlockView.getFluidState(blockPos3).matches(FluidTags.WATER)
-                        && !extendedBlockView.getBlockState(blockPos2).isSimpleFullBlock(extendedBlockView, blockPos2);
+                        && blockRenderView.getFluidState(blockPos3).matches(FluidTags.WATER)
+                        && !blockRenderView.getBlockState(blockPos2).isSimpleFullBlock(blockRenderView, blockPos2);
                 case ON_GROUND:
                 default:
-                    BlockState blockState2 = extendedBlockView.getBlockState(blockPos3);
-                    return !blockState2.allowsSpawning(extendedBlockView, blockPos3, entityType)
+                    BlockState blockState2 = blockRenderView.getBlockState(blockPos3);
+                    return !blockState2.allowsSpawning(blockRenderView, blockPos3, entityType)
                         ? false
-                        : isClearForSpawn(extendedBlockView, blockPos, blockState, fluidState)
-                            && isClearForSpawn(
-                                extendedBlockView, blockPos2, extendedBlockView.getBlockState(blockPos2), extendedBlockView.getFluidState(blockPos2)
-                            );
+                        : isClearForSpawn(blockRenderView, blockPos, blockState, fluidState)
+                            && isClearForSpawn(blockRenderView, blockPos2, blockRenderView.getBlockState(blockPos2), blockRenderView.getFluidState(blockPos2));
             }
         } else {
             return false;
@@ -278,10 +276,10 @@ public final class SpawnHelper {
         }
     }
 
-    private static BlockPos getEntitySpawnPos(class_4538 extendedBlockView, @Nullable EntityType<?> entityType, int i, int j) {
-        BlockPos blockPos = new BlockPos(i, extendedBlockView.getLightLevel(SpawnRestriction.getHeightMapType(entityType), i, j), j);
+    private static BlockPos getEntitySpawnPos(class_4538 blockRenderView, @Nullable EntityType<?> entityType, int i, int j) {
+        BlockPos blockPos = new BlockPos(i, blockRenderView.getTopY(SpawnRestriction.getHeightMapType(entityType), i, j), j);
         BlockPos blockPos2 = blockPos.down();
-        return extendedBlockView.getBlockState(blockPos2).canPlaceAtSide(extendedBlockView, blockPos2, BlockPlacementEnvironment.LAND) ? blockPos2 : blockPos;
+        return blockRenderView.getBlockState(blockPos2).canPlaceAtSide(blockRenderView, blockPos2, BlockPlacementEnvironment.LAND) ? blockPos2 : blockPos;
     }
 }
 

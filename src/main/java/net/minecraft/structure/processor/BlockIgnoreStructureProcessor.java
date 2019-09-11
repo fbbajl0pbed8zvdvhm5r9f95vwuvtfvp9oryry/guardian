@@ -33,7 +33,7 @@ public class BlockIgnoreStructureProcessor extends StructureProcessor {
     @Nullable
     @Override
     public Structure.StructureBlockInfo process(
-        class_4538 extendedBlockView,
+        class_4538 blockRenderView,
         BlockPos blockPos,
         Structure.StructureBlockInfo structureBlockInfo,
         Structure.StructureBlockInfo structureBlockInfo2,

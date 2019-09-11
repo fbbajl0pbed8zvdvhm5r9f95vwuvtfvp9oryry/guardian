@@ -118,7 +118,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
             for (int j = -1; j <= 1; j++) {
                 for (int k = -1; k <= 1; k++) {
                     BlockPos blockPos = this.pos.add(i, j, k);
-                    if (!this.world.method_22351(blockPos)) {
+                    if (!this.world.isWater(blockPos)) {
                         return false;
                     }
                 }
@@ -156,7 +156,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         int l = this.pos.getY();
         int m = this.pos.getZ();
         Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, this.world.getHeight(), 0.0);
-        List<PlayerEntity> list = this.world.getEntities(PlayerEntity.class, box);
+        List<PlayerEntity> list = this.world.getNonSpectatingEntities(PlayerEntity.class, box);
         if (!list.isEmpty()) {
             for (PlayerEntity playerEntity : list) {
                 if (this.pos.isWithinDistance(new BlockPos(playerEntity), j) && playerEntity.isInsideWaterOrRain()) {

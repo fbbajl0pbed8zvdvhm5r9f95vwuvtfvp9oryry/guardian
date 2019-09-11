@@ -72,7 +72,7 @@ public class CropBlock extends PlantBlock implements Fertilizable {
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         super.onScheduledTick(blockState, serverWorld, blockPos, random);
-        if (serverWorld.method_22335(blockPos, 0) >= 9) {
+        if (serverWorld.getBaseLightLevel(blockPos, 0) >= 9) {
             int i = this.getAge(blockState);
             if (i < this.getMaxAge()) {
                 float f = getAvailableMoisture(this, serverWorld, blockPos);
@@ -142,9 +142,9 @@ public class CropBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return (extendedBlockView.method_22335(blockPos, 0) >= 8 || extendedBlockView.isSkyVisible(blockPos))
-            && super.canPlaceAt(blockState, extendedBlockView, blockPos);
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return (blockRenderView.getBaseLightLevel(blockPos, 0) >= 8 || blockRenderView.isSkyVisible(blockPos))
+            && super.canPlaceAt(blockState, blockRenderView, blockPos);
     }
 
     @Override

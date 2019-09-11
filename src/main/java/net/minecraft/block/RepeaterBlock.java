@@ -58,8 +58,8 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     }
 
     @Override
-    public boolean isLocked(class_4538 extendedBlockView, BlockPos blockPos, BlockState blockState) {
-        return this.getMaxInputLevelSides(extendedBlockView, blockPos, blockState) > 0;
+    public boolean isLocked(class_4538 blockRenderView, BlockPos blockPos, BlockState blockState) {
+        return this.getMaxInputLevelSides(blockRenderView, blockPos, blockState) > 0;
     }
 
     @Override

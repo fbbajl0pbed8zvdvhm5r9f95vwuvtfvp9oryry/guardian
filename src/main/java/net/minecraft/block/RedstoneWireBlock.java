@@ -194,10 +194,10 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
-        return blockState2.isSideSolidFullSquare(extendedBlockView, blockPos2, Direction.UP) || blockState2.getBlock() == Blocks.HOPPER;
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
+        return blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, Direction.UP) || blockState2.getBlock() == Blocks.HOPPER;
     }
 
     private BlockState update(World world, BlockPos blockPos, BlockState blockState) {
@@ -331,7 +331,7 @@ public class RedstoneWireBlock extends Block {
                 this.update(world, blockPos, blockState);
             } else {
                 dropStacks(blockState, world, blockPos);
-                world.clearBlockState(blockPos, false);
+                world.removeBlock(blockPos, false);
             }
         }
     }
@@ -359,7 +359,7 @@ public class RedstoneWireBlock extends Block {
         EnumSet<Direction> enumSet = EnumSet.noneOf(Direction.class);
 
         for (Direction direction2 : Direction.Type.HORIZONTAL) {
-            if (this.method_10478(blockView, blockPos, direction2)) {
+            if (this.couldConnectTo(blockView, blockPos, direction2)) {
                 enumSet.add(direction2);
             }
         }
@@ -373,7 +373,7 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private boolean method_10478(BlockView blockView, BlockPos blockPos, Direction direction) {
+    private boolean couldConnectTo(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState = blockView.getBlockState(blockPos2);
         boolean bl = blockState.isSimpleFullBlock(blockView, blockPos2);

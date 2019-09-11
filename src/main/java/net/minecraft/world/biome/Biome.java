@@ -198,27 +198,27 @@ public abstract class Biome {
         return g;
     }
 
-    public boolean canSetSnow(class_4538 extendedBlockView, BlockPos blockPos) {
-        return this.canSetSnow(extendedBlockView, blockPos, true);
+    public boolean canSetSnow(class_4538 blockRenderView, BlockPos blockPos) {
+        return this.canSetSnow(blockRenderView, blockPos, true);
     }
 
-    public boolean canSetSnow(class_4538 extendedBlockView, BlockPos blockPos, boolean bl) {
+    public boolean canSetSnow(class_4538 blockRenderView, BlockPos blockPos, boolean bl) {
         if (this.getTemperature(blockPos) >= 0.15F) {
             return false;
         }
 
-        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && extendedBlockView.getLightLevel(LightType.BLOCK, blockPos) < 10) {
-            BlockState blockState = extendedBlockView.getBlockState(blockPos);
-            FluidState fluidState = extendedBlockView.getFluidState(blockPos);
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && blockRenderView.getLightLevel(LightType.BLOCK, blockPos) < 10) {
+            BlockState blockState = blockRenderView.getBlockState(blockPos);
+            FluidState fluidState = blockRenderView.getFluidState(blockPos);
             if (fluidState.getFluid() == Fluids.WATER && blockState.getBlock() instanceof FluidBlock) {
                 if (!bl) {
                     return true;
                 }
 
-                boolean bl2 = extendedBlockView.method_22351(blockPos.west())
-                    && extendedBlockView.method_22351(blockPos.east())
-                    && extendedBlockView.method_22351(blockPos.north())
-                    && extendedBlockView.method_22351(blockPos.south());
+                boolean bl2 = blockRenderView.isWater(blockPos.west())
+                    && blockRenderView.isWater(blockPos.east())
+                    && blockRenderView.isWater(blockPos.north())
+                    && blockRenderView.isWater(blockPos.south());
                 if (!bl2) {
                     return true;
                 }
@@ -228,14 +228,14 @@ public abstract class Biome {
         return false;
     }
 
-    public boolean canSetIce(class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canSetIce(class_4538 blockRenderView, BlockPos blockPos) {
         if (this.getTemperature(blockPos) >= 0.15F) {
             return false;
         }
 
-        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && extendedBlockView.getLightLevel(LightType.BLOCK, blockPos) < 10) {
-            BlockState blockState = extendedBlockView.getBlockState(blockPos);
-            if (blockState.isAir() && Blocks.SNOW.getDefaultState().canPlaceAt(extendedBlockView, blockPos)) {
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && blockRenderView.getLightLevel(LightType.BLOCK, blockPos) < 10) {
+            BlockState blockState = blockRenderView.getBlockState(blockPos);
+            if (blockState.isAir() && Blocks.SNOW.getDefaultState().canPlaceAt(blockRenderView, blockPos)) {
                 return true;
             }
         }

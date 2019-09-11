@@ -40,14 +40,14 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
 
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
-        if (random.nextInt(3) == 0 && serverWorld.method_22347(blockPos.up()) && serverWorld.method_22335(blockPos.up(), 0) >= 9) {
+        if (random.nextInt(3) == 0 && serverWorld.isAir(blockPos.up()) && serverWorld.getBaseLightLevel(blockPos.up(), 0) >= 9) {
             this.grow(serverWorld, blockPos);
         }
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return extendedBlockView.getBlockState(blockPos.down()).matches(BlockTags.BAMBOO_PLANTABLE_ON);
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return blockRenderView.getBlockState(blockPos.down()).matches(BlockTags.BAMBOO_PLANTABLE_ON);
     }
 
     @Override

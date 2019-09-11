@@ -11,8 +11,8 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnType;
-import net.minecraft.entity.ai.PathfindingUtil;
 import net.minecraft.entity.ai.RangedAttackMob;
+import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
@@ -58,7 +58,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         super(entityType, world);
         this.stepHeight = 1.0F;
         this.moveControl = new DrownedEntity.DrownedMoveControl(this);
-        this.setPathNodeTypeWeight(PathNodeType.WATER, 0.0F);
+        this.setPathfindingPenalty(PathNodeType.WATER, 0.0F);
         this.waterNavigation = new SwimNavigation(this, world);
         this.landNavigation = new MobNavigation(this, world);
     }
@@ -169,8 +169,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean canSpawn(class_4538 extendedBlockView) {
-        return extendedBlockView.intersectsEntities(this);
+    public boolean canSpawn(class_4538 blockRenderView) {
+        return blockRenderView.intersectsEntities(this);
     }
 
     public boolean method_7012(@Nullable LivingEntity livingEntity) {
@@ -218,7 +218,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     protected boolean method_7016() {
         Path path = this.getNavigation().getCurrentPath();
         if (path != null) {
-            BlockPos blockPos = path.method_48();
+            BlockPos blockPos = path.getTarget();
             if (blockPos != null) {
                 double d = this.squaredDistanceTo(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 if (d < 4.0) {
@@ -330,10 +330,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         }
 
         @Override
-        protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
+        protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
             BlockPos blockPos2 = blockPos.up();
-            return extendedBlockView.method_22347(blockPos2) && extendedBlockView.method_22347(blockPos2.up())
-                ? extendedBlockView.getBlockState(blockPos).hasSolidTopSurface(extendedBlockView, blockPos, this.drowned)
+            return blockRenderView.isAir(blockPos2) && blockRenderView.isAir(blockPos2.up())
+                ? blockRenderView.getBlockState(blockPos).hasSolidTopSurface(blockRenderView, blockPos, this.drowned)
                 : false;
         }
 
@@ -465,7 +465,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         @Override
         public void tick() {
             if (this.drowned.y < this.minY - 1 && (this.drowned.getNavigation().isIdle() || this.drowned.method_7016())) {
-                Vec3d vec3d = PathfindingUtil.method_6373(this.drowned, 4, 8, new Vec3d(this.drowned.x, this.minY - 1, this.drowned.z));
+                Vec3d vec3d = TargetFinder.findTargetTowards(this.drowned, 4, 8, new Vec3d(this.drowned.x, this.minY - 1, this.drowned.z));
                 if (vec3d == null) {
                     this.field_7248 = true;
                     return;

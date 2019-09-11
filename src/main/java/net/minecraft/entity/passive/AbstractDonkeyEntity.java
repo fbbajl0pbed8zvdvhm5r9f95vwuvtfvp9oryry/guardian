@@ -143,7 +143,7 @@ public abstract class AbstractDonkeyEntity extends HorseBaseEntity {
         }
 
         if (!this.isBaby()) {
-            if (this.isTame() && playerEntity.method_21823()) {
+            if (this.isTame() && playerEntity.shouldCancelInteraction()) {
                 this.openInventory(playerEntity);
                 return true;
             }

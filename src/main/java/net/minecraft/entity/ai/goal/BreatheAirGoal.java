@@ -71,10 +71,10 @@ public class BreatheAirGoal extends Goal {
         this.mob.move(MovementType.SELF, this.mob.getVelocity());
     }
 
-    private boolean isAirPos(class_4538 extendedBlockView, BlockPos blockPos) {
-        BlockState blockState = extendedBlockView.getBlockState(blockPos);
-        return (extendedBlockView.getFluidState(blockPos).isEmpty() || blockState.getBlock() == Blocks.BUBBLE_COLUMN)
-            && blockState.canPlaceAtSide(extendedBlockView, blockPos, BlockPlacementEnvironment.LAND);
+    private boolean isAirPos(class_4538 blockRenderView, BlockPos blockPos) {
+        BlockState blockState = blockRenderView.getBlockState(blockPos);
+        return (blockRenderView.getFluidState(blockPos).isEmpty() || blockState.getBlock() == Blocks.BUBBLE_COLUMN)
+            && blockState.canPlaceAtSide(blockRenderView, blockPos, BlockPlacementEnvironment.LAND);
     }
 }
 

@@ -69,7 +69,7 @@ public class EnderEyeItem extends Item {
         if (hitResult.getType() == HitResult.Type.BLOCK && world.getBlockState(((BlockHitResult)hitResult).getBlockPos()).getBlock() == Blocks.END_PORTAL_FRAME
             )
          {
-            return new TypedActionResult<>(ActionResult.PASS, itemStack);
+            return TypedActionResult.method_22430(itemStack);
         }
 
         playerEntity.setCurrentHand(hand);
@@ -103,11 +103,11 @@ public class EnderEyeItem extends Item {
                 }
 
                 playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
-                return new TypedActionResult<>(ActionResult.SUCCESS, itemStack);
+                return TypedActionResult.method_22427(itemStack);
             }
         }
 
-        return new TypedActionResult<>(ActionResult.SUCCESS, itemStack);
+        return TypedActionResult.method_22427(itemStack);
     }
 }
 

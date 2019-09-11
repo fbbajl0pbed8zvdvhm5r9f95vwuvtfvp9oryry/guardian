@@ -57,10 +57,10 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
         List<? extends Entity> list;
         switch (this.type) {
             case EVERYTHING:
-                list = world.getEntities((Entity)null, box);
+                list = world.getEntities(null, box);
                 break;
             case MOBS:
-                list = world.getEntities(LivingEntity.class, box);
+                list = world.getNonSpectatingEntities(LivingEntity.class, box);
                 break;
             default:
                 return 0;

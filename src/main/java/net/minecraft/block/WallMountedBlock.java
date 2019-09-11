@@ -18,13 +18,13 @@ public class WallMountedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return canPlaceAt(extendedBlockView, blockPos, getDirection(blockState).getOpposite());
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return canPlaceAt(blockRenderView, blockPos, getDirection(blockState).getOpposite());
     }
 
-    public static boolean canPlaceAt(class_4538 extendedBlockView, BlockPos blockPos, Direction direction) {
+    public static boolean canPlaceAt(class_4538 blockRenderView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        return extendedBlockView.getBlockState(blockPos2).isSideSolidFullSquare(extendedBlockView, blockPos2, direction.getOpposite());
+        return blockRenderView.getBlockState(blockPos2).isSideSolidFullSquare(blockRenderView, blockPos2, direction.getOpposite());
     }
 
     @Nullable

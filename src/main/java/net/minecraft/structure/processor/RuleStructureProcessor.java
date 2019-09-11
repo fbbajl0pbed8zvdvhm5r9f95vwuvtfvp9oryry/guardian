@@ -28,14 +28,14 @@ public class RuleStructureProcessor extends StructureProcessor {
     @Nullable
     @Override
     public Structure.StructureBlockInfo process(
-        class_4538 extendedBlockView,
+        class_4538 blockRenderView,
         BlockPos blockPos,
         Structure.StructureBlockInfo structureBlockInfo,
         Structure.StructureBlockInfo structureBlockInfo2,
         StructurePlacementData structurePlacementData
     ) {
         Random random = new Random(MathHelper.hashCode(structureBlockInfo2.pos));
-        BlockState blockState = extendedBlockView.getBlockState(structureBlockInfo2.pos);
+        BlockState blockState = blockRenderView.getBlockState(structureBlockInfo2.pos);
 
         for (StructureProcessorRule structureProcessorRule : this.rules) {
             if (structureProcessorRule.test(structureBlockInfo2.state, blockState, random)) {

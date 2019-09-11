@@ -156,15 +156,15 @@ public abstract class BaseFluid extends Fluid {
         }
     }
 
-    protected FluidState getUpdatedState(class_4538 extendedBlockView, BlockPos blockPos, BlockState blockState) {
+    protected FluidState getUpdatedState(class_4538 blockRenderView, BlockPos blockPos, BlockState blockState) {
         int i = 0;
         int j = 0;
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
+            BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
             FluidState fluidState = blockState2.getFluidState();
-            if (fluidState.getFluid().matchesType(this) && this.receivesFlow(direction, extendedBlockView, blockPos, blockState, blockPos2, blockState2)) {
+            if (fluidState.getFluid().matchesType(this) && this.receivesFlow(direction, blockRenderView, blockPos, blockState, blockPos2, blockState2)) {
                 if (fluidState.isStill()) {
                     j++;
                 }
@@ -174,7 +174,7 @@ public abstract class BaseFluid extends Fluid {
         }
 
         if (this.isInfinite() && j >= 2) {
-            BlockState blockState3 = extendedBlockView.getBlockState(blockPos.down());
+            BlockState blockState3 = blockRenderView.getBlockState(blockPos.down());
             FluidState fluidState2 = blockState3.getFluidState();
             if (blockState3.getMaterial().isSolid() || this.method_15752(fluidState2)) {
                 return this.getStill(false);
@@ -182,15 +182,15 @@ public abstract class BaseFluid extends Fluid {
         }
 
         BlockPos blockPos3 = blockPos.up();
-        BlockState blockState4 = extendedBlockView.getBlockState(blockPos3);
+        BlockState blockState4 = blockRenderView.getBlockState(blockPos3);
         FluidState fluidState3 = blockState4.getFluidState();
         if (!fluidState3.isEmpty()
             && fluidState3.getFluid().matchesType(this)
-            && this.receivesFlow(Direction.UP, extendedBlockView, blockPos, blockState, blockPos3, blockState4)) {
+            && this.receivesFlow(Direction.UP, blockRenderView, blockPos, blockState, blockPos3, blockState4)) {
             return this.getFlowing(8, true);
         }
 
-        int k = i - this.getLevelDecreasePerBlock(extendedBlockView);
+        int k = i - this.getLevelDecreasePerBlock(blockRenderView);
         return k <= 0 ? Fluids.EMPTY.getDefaultState() : this.getFlowing(k, false);
     }
 
@@ -215,7 +215,7 @@ public abstract class BaseFluid extends Fluid {
 
         VoxelShape voxelShape = blockState.getCollisionShape(blockView, blockPos);
         VoxelShape voxelShape2 = blockState2.getCollisionShape(blockView, blockPos2);
-        boolean bl = !VoxelShapes.method_1080(voxelShape, voxelShape2, direction);
+        boolean bl = !VoxelShapes.adjacentSidesCoverSquare(voxelShape, voxelShape2, direction);
         if (object2ByteLinkedOpenHashMap2 != null) {
             if (object2ByteLinkedOpenHashMap2.size() == 200) {
                 object2ByteLinkedOpenHashMap2.removeLastByte();
@@ -262,7 +262,7 @@ public abstract class BaseFluid extends Fluid {
     }
 
     protected int method_15742(
-        class_4538 extendedBlockView,
+        class_4538 blockRenderView,
         BlockPos blockPos,
         int i,
         Direction direction,
@@ -278,24 +278,24 @@ public abstract class BaseFluid extends Fluid {
                 BlockPos blockPos3 = blockPos.offset(direction2);
                 short s = method_15747(blockPos2, blockPos3);
                 Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
-                    BlockState blockStatex = extendedBlockView.getBlockState(blockPos3);
+                    BlockState blockStatex = blockRenderView.getBlockState(blockPos3);
                     return Pair.of(blockStatex, blockStatex.getFluidState());
                 });
                 BlockState blockState2 = pair.getFirst();
                 FluidState fluidState = pair.getSecond();
-                if (this.method_15746(extendedBlockView, this.getFlowing(), blockPos, blockState, direction2, blockPos3, blockState2, fluidState)) {
+                if (this.method_15746(blockRenderView, this.getFlowing(), blockPos, blockState, direction2, blockPos3, blockState2, fluidState)) {
                     boolean bl = short2BooleanMap.computeIfAbsent(s, ix -> {
                         BlockPos blockPos2x = blockPos3.down();
-                        BlockState blockState2x = extendedBlockView.getBlockState(blockPos2x);
-                        return this.method_15736(extendedBlockView, this.getFlowing(), blockPos3, blockState2, blockPos2x, blockState2x);
+                        BlockState blockState2x = blockRenderView.getBlockState(blockPos2x);
+                        return this.method_15736(blockRenderView, this.getFlowing(), blockPos3, blockState2, blockPos2x, blockState2x);
                     });
                     if (bl) {
                         return i;
                     }
 
-                    if (i < this.method_15733(extendedBlockView)) {
+                    if (i < this.method_15733(blockRenderView)) {
                         int k = this.method_15742(
-                            extendedBlockView, blockPos3, i + 1, direction2.getOpposite(), blockState2, blockPos2, short2ObjectMap, short2BooleanMap
+                            blockRenderView, blockPos3, i + 1, direction2.getOpposite(), blockState2, blockPos2, short2ObjectMap, short2BooleanMap
                         );
                         if (k < j) {
                             j = k;
@@ -335,14 +335,14 @@ public abstract class BaseFluid extends Fluid {
         return fluidState.getFluid().matchesType(this) && fluidState.isStill();
     }
 
-    protected abstract int method_15733(class_4538 extendedBlockView);
+    protected abstract int method_15733(class_4538 blockRenderView);
 
-    private int method_15740(class_4538 extendedBlockView, BlockPos blockPos) {
+    private int method_15740(class_4538 blockRenderView, BlockPos blockPos) {
         int i = 0;
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            FluidState fluidState = extendedBlockView.getFluidState(blockPos2);
+            FluidState fluidState = blockRenderView.getFluidState(blockPos2);
             if (this.method_15752(fluidState)) {
                 i++;
             }
@@ -351,7 +351,7 @@ public abstract class BaseFluid extends Fluid {
         return i;
     }
 
-    protected Map<Direction, FluidState> method_15726(class_4538 extendedBlockView, BlockPos blockPos, BlockState blockState) {
+    protected Map<Direction, FluidState> method_15726(class_4538 blockRenderView, BlockPos blockPos, BlockState blockState) {
         int i = 1000;
         Map<Direction, FluidState> map = Maps.newEnumMap(Direction.class);
         Short2ObjectMap<Pair<BlockState, FluidState>> short2ObjectMap = new Short2ObjectOpenHashMap<>();
@@ -361,23 +361,23 @@ public abstract class BaseFluid extends Fluid {
             BlockPos blockPos2 = blockPos.offset(direction);
             short s = method_15747(blockPos, blockPos2);
             Pair<BlockState, FluidState> pair = short2ObjectMap.computeIfAbsent(s, ix -> {
-                BlockState blockStatex = extendedBlockView.getBlockState(blockPos2);
+                BlockState blockStatex = blockRenderView.getBlockState(blockPos2);
                 return Pair.of(blockStatex, blockStatex.getFluidState());
             });
             BlockState blockState2 = pair.getFirst();
             FluidState fluidState = pair.getSecond();
-            FluidState fluidState2 = this.getUpdatedState(extendedBlockView, blockPos2, blockState2);
-            if (this.method_15746(extendedBlockView, fluidState2.getFluid(), blockPos, blockState, direction, blockPos2, blockState2, fluidState)) {
+            FluidState fluidState2 = this.getUpdatedState(blockRenderView, blockPos2, blockState2);
+            if (this.method_15746(blockRenderView, fluidState2.getFluid(), blockPos, blockState, direction, blockPos2, blockState2, fluidState)) {
                 BlockPos blockPos3 = blockPos2.down();
                 boolean bl = short2BooleanMap.computeIfAbsent(s, ix -> {
-                    BlockState blockState2x = extendedBlockView.getBlockState(blockPos3);
-                    return this.method_15736(extendedBlockView, this.getFlowing(), blockPos2, blockState2, blockPos3, blockState2x);
+                    BlockState blockState2x = blockRenderView.getBlockState(blockPos3);
+                    return this.method_15736(blockRenderView, this.getFlowing(), blockPos2, blockState2, blockPos3, blockState2x);
                 });
                 int j;
                 if (bl) {
                     j = 0;
                 } else {
-                    j = this.method_15742(extendedBlockView, blockPos2, 1, direction.getOpposite(), blockState2, blockPos, short2ObjectMap, short2BooleanMap);
+                    j = this.method_15742(blockRenderView, blockPos2, 1, direction.getOpposite(), blockState2, blockPos, short2ObjectMap, short2BooleanMap);
                 }
 
                 if (j < i) {
@@ -427,7 +427,7 @@ public abstract class BaseFluid extends Fluid {
             && this.method_15754(blockView, blockPos2, blockState2, fluid);
     }
 
-    protected abstract int getLevelDecreasePerBlock(class_4538 extendedBlockView);
+    protected abstract int getLevelDecreasePerBlock(class_4538 blockRenderView);
 
     protected int getNextTickDelay(World world, BlockPos blockPos, FluidState fluidState, FluidState fluidState2) {
         return this.getTickRate(world);

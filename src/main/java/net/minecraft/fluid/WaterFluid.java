@@ -95,7 +95,7 @@ public abstract class WaterFluid extends BaseFluid {
     }
 
     @Override
-    public int method_15733(class_4538 extendedBlockView) {
+    public int method_15733(class_4538 blockRenderView) {
         return 4;
     }
 
@@ -110,12 +110,12 @@ public abstract class WaterFluid extends BaseFluid {
     }
 
     @Override
-    public int getLevelDecreasePerBlock(class_4538 extendedBlockView) {
+    public int getLevelDecreasePerBlock(class_4538 blockRenderView) {
         return 1;
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 5;
     }
 

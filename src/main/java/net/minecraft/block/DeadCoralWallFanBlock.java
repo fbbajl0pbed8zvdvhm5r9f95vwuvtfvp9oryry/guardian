@@ -70,25 +70,25 @@ public class DeadCoralWallFanBlock extends DeadCoralFanBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
-        return blockState2.isSideSolidFullSquare(extendedBlockView, blockPos2, direction);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
+        return blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, direction);
     }
 
     @Nullable
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         BlockState blockState = super.getPlacementState(itemPlacementContext);
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         Direction[] directions = itemPlacementContext.getPlacementDirections();
 
         for (Direction direction : directions) {
             if (direction.getAxis().isHorizontal()) {
                 blockState = blockState.with(FACING, direction.getOpposite());
-                if (blockState.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState.canPlaceAt(blockRenderView, blockPos)) {
                     return blockState;
                 }
             }

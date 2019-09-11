@@ -58,12 +58,12 @@ public class TallPlantBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         if (blockState.get(HALF) != DoubleBlockHalf.UPPER) {
-            return super.canPlaceAt(blockState, extendedBlockView, blockPos);
+            return super.canPlaceAt(blockState, blockRenderView, blockPos);
         }
 
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos.down());
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos.down());
         return blockState2.getBlock() == this && blockState2.get(HALF) == DoubleBlockHalf.LOWER;
     }
 

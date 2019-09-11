@@ -306,7 +306,7 @@ public class BakedQuadFactory {
                 float r = Float.intBitsToFloat(js[q]);
                 float s = Float.intBitsToFloat(js[q + 1]);
                 float t = Float.intBitsToFloat(js[q + 2]);
-                if (MathHelper.equalsApproximate(m, r) && MathHelper.equalsApproximate(n, s) && MathHelper.equalsApproximate(o, t)) {
+                if (MathHelper.approximatelyEquals(m, r) && MathHelper.approximatelyEquals(n, s) && MathHelper.approximatelyEquals(o, t)) {
                     is[l + 4] = js[q + 4];
                     is[l + 4 + 1] = js[q + 4 + 1];
                 }

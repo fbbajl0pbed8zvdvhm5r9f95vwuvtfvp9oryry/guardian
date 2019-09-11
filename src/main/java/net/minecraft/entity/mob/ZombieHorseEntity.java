@@ -73,7 +73,7 @@ public class ZombieHorseEntity extends HorseBaseEntity {
             return super.interactMob(playerEntity, hand);
         }
 
-        if (playerEntity.method_21823()) {
+        if (playerEntity.shouldCancelInteraction()) {
             this.openInventory(playerEntity);
             return true;
         }

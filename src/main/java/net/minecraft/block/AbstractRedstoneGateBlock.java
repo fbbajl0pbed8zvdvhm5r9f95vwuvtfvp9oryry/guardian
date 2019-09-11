@@ -31,8 +31,8 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return isSolidMediumSquare(extendedBlockView, blockPos.down());
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return topCoversMediumSquare(blockRenderView, blockPos.down());
     }
 
     @Override
@@ -72,7 +72,7 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
         } else {
             BlockEntity blockEntity = this.hasBlockEntity() ? world.getBlockEntity(blockPos) : null;
             dropStacks(blockState, world, blockPos, blockEntity);
-            world.clearBlockState(blockPos, false);
+            world.removeBlock(blockPos, false);
 
             for (Direction direction : Direction.values()) {
                 world.updateNeighborsAlways(blockPos.offset(direction), this);
@@ -97,7 +97,7 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
         }
     }
 
-    public boolean isLocked(class_4538 extendedBlockView, BlockPos blockPos, BlockState blockState) {
+    public boolean isLocked(class_4538 blockRenderView, BlockPos blockPos, BlockState blockState) {
         return false;
     }
 
@@ -117,24 +117,24 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
         return Math.max(i, blockState2.getBlock() == Blocks.REDSTONE_WIRE ? blockState2.get(RedstoneWireBlock.POWER) : 0);
     }
 
-    protected int getMaxInputLevelSides(class_4538 extendedBlockView, BlockPos blockPos, BlockState blockState) {
+    protected int getMaxInputLevelSides(class_4538 blockRenderView, BlockPos blockPos, BlockState blockState) {
         Direction direction = blockState.get(FACING);
         Direction direction2 = direction.rotateYClockwise();
         Direction direction3 = direction.rotateYCounterclockwise();
         return Math.max(
-            this.getInputLevel(extendedBlockView, blockPos.offset(direction2), direction2),
-            this.getInputLevel(extendedBlockView, blockPos.offset(direction3), direction3)
+            this.getInputLevel(blockRenderView, blockPos.offset(direction2), direction2),
+            this.getInputLevel(blockRenderView, blockPos.offset(direction3), direction3)
         );
     }
 
-    protected int getInputLevel(class_4538 extendedBlockView, BlockPos blockPos, Direction direction) {
-        BlockState blockState = extendedBlockView.getBlockState(blockPos);
+    protected int getInputLevel(class_4538 blockRenderView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = blockRenderView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (this.isValidInput(blockState)) {
             if (block == Blocks.REDSTONE_BLOCK) {
                 return 15;
             } else {
-                return block == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : extendedBlockView.method_22344(blockPos, direction);
+                return block == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : blockRenderView.getStrongRedstonePower(blockPos, direction);
             }
         } else {
             return 0;

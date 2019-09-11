@@ -158,32 +158,32 @@ public class ShulkerBulletEntity extends Entity {
             BlockPos blockPos3 = new BlockPos(this);
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
-                if (blockPos3.getX() < blockPos.getX() && this.world.method_22347(blockPos3.east())) {
+                if (blockPos3.getX() < blockPos.getX() && this.world.isAir(blockPos3.east())) {
                     list.add(Direction.EAST);
-                } else if (blockPos3.getX() > blockPos.getX() && this.world.method_22347(blockPos3.west())) {
+                } else if (blockPos3.getX() > blockPos.getX() && this.world.isAir(blockPos3.west())) {
                     list.add(Direction.WEST);
                 }
             }
 
             if (axis != Direction.Axis.Y) {
-                if (blockPos3.getY() < blockPos.getY() && this.world.method_22347(blockPos3.up())) {
+                if (blockPos3.getY() < blockPos.getY() && this.world.isAir(blockPos3.up())) {
                     list.add(Direction.UP);
-                } else if (blockPos3.getY() > blockPos.getY() && this.world.method_22347(blockPos3.down())) {
+                } else if (blockPos3.getY() > blockPos.getY() && this.world.isAir(blockPos3.down())) {
                     list.add(Direction.DOWN);
                 }
             }
 
             if (axis != Direction.Axis.Z) {
-                if (blockPos3.getZ() < blockPos.getZ() && this.world.method_22347(blockPos3.south())) {
+                if (blockPos3.getZ() < blockPos.getZ() && this.world.isAir(blockPos3.south())) {
                     list.add(Direction.SOUTH);
-                } else if (blockPos3.getZ() > blockPos.getZ() && this.world.method_22347(blockPos3.north())) {
+                } else if (blockPos3.getZ() > blockPos.getZ() && this.world.isAir(blockPos3.north())) {
                     list.add(Direction.NORTH);
                 }
             }
 
             direction = Direction.random(this.random);
             if (list.isEmpty()) {
-                for (int i = 5; !this.world.method_22347(blockPos3.offset(direction)) && i > 0; i--) {
+                for (int i = 5; !this.world.isAir(blockPos3.offset(direction)) && i > 0; i--) {
                     direction = Direction.random(this.random);
                 }
             } else {
@@ -223,7 +223,7 @@ public class ShulkerBulletEntity extends Entity {
             if (!this.world.isClient) {
                 if (this.target == null && this.targetUuid != null) {
                     for (LivingEntity livingEntity : this.world
-                        .getEntities(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
+                        .getNonSpectatingEntities(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
                         if (livingEntity.getUuid().equals(this.targetUuid)) {
                             this.target = livingEntity;
                             break;
@@ -235,7 +235,7 @@ public class ShulkerBulletEntity extends Entity {
 
                 if (this.owner == null && this.ownerUuid != null) {
                     for (LivingEntity livingEntity2 : this.world
-                        .getEntities(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
+                        .getNonSpectatingEntities(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
                         if (livingEntity2.getUuid().equals(this.ownerUuid)) {
                             this.owner = livingEntity2;
                             break;
@@ -279,7 +279,7 @@ public class ShulkerBulletEntity extends Entity {
                 if (this.direction != null) {
                     BlockPos blockPos = new BlockPos(this);
                     Direction.Axis axis = this.direction.getAxis();
-                    if (this.world.doesBlockHaveSolidTopSurface(blockPos.offset(this.direction), this)) {
+                    if (this.world.isTopSolid(blockPos.offset(this.direction), this)) {
                         this.method_7486(axis);
                     } else {
                         BlockPos blockPos2 = new BlockPos(this.target);

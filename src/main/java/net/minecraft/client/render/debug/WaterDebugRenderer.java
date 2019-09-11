@@ -27,7 +27,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         double e = camera.getPos().y;
         double f = camera.getPos().z;
         BlockPos blockPos = this.client.player.getBlockPos();
-        class_4538 extendedBlockView = this.client.player.world;
+        class_4538 blockRenderView = this.client.player.world;
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(
             GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE_MINUS_SRC_ALPHA, GlStateManager.class_4535.ONE, GlStateManager.class_4534.ZERO
@@ -37,9 +37,9 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         RenderSystem.lineWidth(6.0F);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState = extendedBlockView.getFluidState(blockPos2);
+            FluidState fluidState = blockRenderView.getFluidState(blockPos2);
             if (fluidState.matches(FluidTags.WATER)) {
-                double g = blockPos2.getY() + fluidState.getHeight(extendedBlockView, blockPos2);
+                double g = blockPos2.getY() + fluidState.getHeight(blockRenderView, blockPos2);
                 DebugRenderer.method_19695(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F)
                         .offset(-d, -e, -f),
@@ -52,12 +52,12 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         }
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState2 = extendedBlockView.getFluidState(blockPos3);
+            FluidState fluidState2 = blockRenderView.getFluidState(blockPos3);
             if (fluidState2.matches(FluidTags.WATER)) {
-                DebugRenderer.method_3714(
+                DebugRenderer.drawFloatingText(
                     String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,
-                    blockPos3.getY() + fluidState2.getHeight(extendedBlockView, blockPos3),
+                    blockPos3.getY() + fluidState2.getHeight(blockRenderView, blockPos3),
                     blockPos3.getZ() + 0.5,
                     -16777216
                 );

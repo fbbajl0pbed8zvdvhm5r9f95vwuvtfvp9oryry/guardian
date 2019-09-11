@@ -93,7 +93,7 @@ public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
         for (Entry<BlockPos, Integer> entry3 : map.entrySet()) {
             BlockPos blockPos2 = entry3.getKey();
             Integer integer2 = entry3.getValue();
-            DebugRenderer.method_3711(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
+            DebugRenderer.drawBlockFloatingText(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
         }
 
         RenderSystem.depthMask(true);

@@ -30,10 +30,10 @@ public class CactusBlock extends Block {
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         if (!blockState.canPlaceAt(serverWorld, blockPos)) {
-            serverWorld.method_22352(blockPos, true);
+            serverWorld.breakBlock(blockPos, true);
         } else {
             BlockPos blockPos2 = blockPos.up();
-            if (serverWorld.method_22347(blockPos2)) {
+            if (serverWorld.isAir(blockPos2)) {
                 int i = 1;
 
                 while (serverWorld.getBlockState(blockPos.down(i)).getBlock() == this) {
@@ -82,18 +82,18 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         for (Direction direction : Direction.Type.HORIZONTAL) {
-            BlockState blockState2 = extendedBlockView.getBlockState(blockPos.offset(direction));
+            BlockState blockState2 = blockRenderView.getBlockState(blockPos.offset(direction));
             Material material = blockState2.getMaterial();
-            if (material.isSolid() || extendedBlockView.getFluidState(blockPos.offset(direction)).matches(FluidTags.LAVA)) {
+            if (material.isSolid() || blockRenderView.getFluidState(blockPos.offset(direction)).matches(FluidTags.LAVA)) {
                 return false;
             }
         }
 
-        Block block = extendedBlockView.getBlockState(blockPos.down()).getBlock();
+        Block block = blockRenderView.getBlockState(blockPos.down()).getBlock();
         return (block == Blocks.CACTUS || block == Blocks.SAND || block == Blocks.RED_SAND)
-            && !extendedBlockView.getBlockState(blockPos.up()).getMaterial().isLiquid();
+            && !blockRenderView.getBlockState(blockPos.up()).getMaterial().isLiquid();
     }
 
     @Override

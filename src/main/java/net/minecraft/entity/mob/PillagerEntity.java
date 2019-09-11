@@ -151,9 +151,9 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Range
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos, class_4538 extendedBlockView) {
-        Block block = extendedBlockView.getBlockState(blockPos.down()).getBlock();
-        return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? 0.5F - extendedBlockView.method_22349(blockPos) : 10.0F;
+    public float getPathfindingFavor(BlockPos blockPos, class_4538 blockRenderView) {
+        Block block = blockRenderView.getBlockState(blockPos.down()).getBlock();
+        return block != Blocks.GRASS_BLOCK && block != Blocks.SAND ? 0.5F - blockRenderView.getBrightness(blockPos) : 10.0F;
     }
 
     @Override

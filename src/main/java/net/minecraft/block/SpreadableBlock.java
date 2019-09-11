@@ -13,22 +13,22 @@ public abstract class SpreadableBlock extends SnowyBlock {
         super(settings);
     }
 
-    private static boolean canSurvive(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    private static boolean canSurvive(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
         if (blockState2.getBlock() == Blocks.SNOW && blockState2.get(SnowBlock.LAYERS) == 1) {
             return true;
         }
 
-        int i = ChunkLightProvider.method_20049(
-            extendedBlockView, blockState, blockPos, blockState2, blockPos2, Direction.UP, blockState2.getLightSubtracted(extendedBlockView, blockPos2)
+        int i = ChunkLightProvider.getRealisticOpacity(
+            blockRenderView, blockState, blockPos, blockState2, blockPos2, Direction.UP, blockState2.getOpacity(blockRenderView, blockPos2)
         );
-        return i < extendedBlockView.getMaxLightLevel();
+        return i < blockRenderView.getMaxLightLevel();
     }
 
-    private static boolean canSpread(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    private static boolean canSpread(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return canSurvive(blockState, extendedBlockView, blockPos) && !extendedBlockView.getFluidState(blockPos2).matches(FluidTags.WATER);
+        return canSurvive(blockState, blockRenderView, blockPos) && !blockRenderView.getFluidState(blockPos2).matches(FluidTags.WATER);
     }
 
     @Override
@@ -36,7 +36,7 @@ public abstract class SpreadableBlock extends SnowyBlock {
         if (!canSurvive(blockState, serverWorld, blockPos)) {
             serverWorld.setBlockState(blockPos, Blocks.DIRT.getDefaultState());
         } else {
-            if (serverWorld.method_22339(blockPos.up()) >= 9) {
+            if (serverWorld.getLightLevel(blockPos.up()) >= 9) {
                 BlockState blockState2 = this.getDefaultState();
 
                 for (int i = 0; i < 4; i++) {

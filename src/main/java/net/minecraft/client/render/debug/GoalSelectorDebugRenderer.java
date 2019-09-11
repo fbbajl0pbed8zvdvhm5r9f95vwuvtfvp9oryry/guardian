@@ -47,7 +47,7 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.Renderer {
                     double e = lvt4.field_18782.getY() + 2.0 + i * 0.25;
                     double f = lvt4.field_18782.getZ() + 0.5;
                     int j = lvt4.field_18785 ? -16711936 : -3355444;
-                    DebugRenderer.method_3714(lvt4.field_18784, d, e, f, j);
+                    DebugRenderer.drawFloatingText(lvt4.field_18784, d, e, f, j);
                 }
             }
         });

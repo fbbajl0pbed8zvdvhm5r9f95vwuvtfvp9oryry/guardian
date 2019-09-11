@@ -22,20 +22,20 @@ public class WallStandingBlockItem extends BlockItem {
     protected BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         BlockState blockState = this.wallBlock.getPlacementState(itemPlacementContext);
         BlockState blockState2 = null;
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
 
         for (Direction direction : itemPlacementContext.getPlacementDirections()) {
             if (direction != Direction.UP) {
                 BlockState blockState3 = direction == Direction.DOWN ? this.getBlock().getPlacementState(itemPlacementContext) : blockState;
-                if (blockState3 != null && blockState3.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState3 != null && blockState3.canPlaceAt(blockRenderView, blockPos)) {
                     blockState2 = blockState3;
                     break;
                 }
             }
         }
 
-        return blockState2 != null && extendedBlockView.canPlace(blockState2, blockPos, EntityContext.absent()) ? blockState2 : null;
+        return blockState2 != null && blockRenderView.canPlace(blockState2, blockPos, EntityContext.absent()) ? blockState2 : null;
     }
 
     @Override

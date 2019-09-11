@@ -63,24 +63,24 @@ public class WallBlock extends HorizontalConnectedBlock {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         FluidState fluidState = itemPlacementContext.getWorld().getFluidState(itemPlacementContext.getBlockPos());
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.east();
         BlockPos blockPos4 = blockPos.south();
         BlockPos blockPos5 = blockPos.west();
-        BlockState blockState = extendedBlockView.getBlockState(blockPos2);
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos3);
-        BlockState blockState3 = extendedBlockView.getBlockState(blockPos4);
-        BlockState blockState4 = extendedBlockView.getBlockState(blockPos5);
-        boolean bl = this.shouldConnectTo(blockState, blockState.isSideSolidFullSquare(extendedBlockView, blockPos2, Direction.SOUTH), Direction.SOUTH);
-        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.isSideSolidFullSquare(extendedBlockView, blockPos3, Direction.WEST), Direction.WEST);
-        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.isSideSolidFullSquare(extendedBlockView, blockPos4, Direction.NORTH), Direction.NORTH);
-        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.isSideSolidFullSquare(extendedBlockView, blockPos5, Direction.EAST), Direction.EAST);
+        BlockState blockState = blockRenderView.getBlockState(blockPos2);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos3);
+        BlockState blockState3 = blockRenderView.getBlockState(blockPos4);
+        BlockState blockState4 = blockRenderView.getBlockState(blockPos5);
+        boolean bl = this.shouldConnectTo(blockState, blockState.isSideSolidFullSquare(blockRenderView, blockPos2, Direction.SOUTH), Direction.SOUTH);
+        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.isSideSolidFullSquare(blockRenderView, blockPos3, Direction.WEST), Direction.WEST);
+        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.isSideSolidFullSquare(blockRenderView, blockPos4, Direction.NORTH), Direction.NORTH);
+        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.isSideSolidFullSquare(blockRenderView, blockPos5, Direction.EAST), Direction.EAST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return this.getDefaultState()
-            .with(UP, bl5 || !extendedBlockView.method_22347(blockPos.up()))
+            .with(UP, bl5 || !blockRenderView.isAir(blockPos.up()))
             .with(NORTH, bl)
             .with(EAST, bl2)
             .with(SOUTH, bl3)
@@ -114,7 +114,7 @@ public class WallBlock extends HorizontalConnectedBlock {
             ? this.shouldConnectTo(blockState2, blockState2.isSideSolidFullSquare(iWorld, blockPos2, direction2), direction2)
             : blockState.get(WEST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
-        return blockState.with(UP, bl5 || !iWorld.method_22347(blockPos.up())).with(NORTH, bl).with(EAST, bl2).with(SOUTH, bl3).with(WEST, bl4);
+        return blockState.with(UP, bl5 || !iWorld.isAir(blockPos.up())).with(NORTH, bl).with(EAST, bl2).with(SOUTH, bl3).with(WEST, bl4);
     }
 
     @Override

@@ -101,7 +101,7 @@ public class PistonHeadBlock extends FacingBlock {
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
             Block block = world.getBlockState(blockPos2).getBlock();
             if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
-                world.clearBlockState(blockPos2, false);
+                world.removeBlock(blockPos2, false);
             }
         }
 
@@ -117,7 +117,7 @@ public class PistonHeadBlock extends FacingBlock {
             BlockState blockState3 = world.getBlockState(blockPos);
             if ((blockState3.getBlock() == Blocks.PISTON || blockState3.getBlock() == Blocks.STICKY_PISTON) && blockState3.get(PistonBlock.EXTENDED)) {
                 dropStacks(blockState3, world, blockPos);
-                world.clearBlockState(blockPos, false);
+                world.removeBlock(blockPos, false);
             }
         }
     }
@@ -132,8 +132,8 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        Block block = extendedBlockView.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getBlock();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        Block block = blockRenderView.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getBlock();
         return block == Blocks.PISTON || block == Blocks.STICKY_PISTON || block == Blocks.MOVING_PISTON;
     }
 

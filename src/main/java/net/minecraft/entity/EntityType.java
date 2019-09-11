@@ -560,13 +560,13 @@ public class EntityType<T extends Entity> {
         return entity;
     }
 
-    protected static double getOriginY(class_4538 extendedBlockView, BlockPos blockPos, boolean bl, Box box) {
+    protected static double getOriginY(class_4538 blockRenderView, BlockPos blockPos, boolean bl, Box box) {
         Box box2 = new Box(blockPos);
         if (bl) {
             box2 = box2.stretch(0.0, -1.0, 0.0);
         }
 
-        Stream<VoxelShape> stream = extendedBlockView.getCollisionShapes(null, box2, Collections.emptySet());
+        Stream<VoxelShape> stream = blockRenderView.getCollisions(null, box2, Collections.emptySet());
         return 1.0 + VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box, stream, bl ? -2.0 : -1.0);
     }
 

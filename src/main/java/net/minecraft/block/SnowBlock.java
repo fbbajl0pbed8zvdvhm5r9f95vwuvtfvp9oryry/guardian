@@ -66,11 +66,11 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos.down());
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
         return block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER
-            ? Block.isFaceFullSquare(blockState2.getCollisionShape(extendedBlockView, blockPos.down()), Direction.UP)
+            ? Block.isFaceFullSquare(blockState2.getCollisionShape(blockRenderView, blockPos.down()), Direction.UP)
                 || block == this && blockState2.get(LAYERS) == 8
             : false;
     }
@@ -88,7 +88,7 @@ public class SnowBlock extends Block {
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         if (serverWorld.getLightLevel(LightType.BLOCK, blockPos) > 11) {
             dropStacks(blockState, serverWorld, blockPos);
-            serverWorld.clearBlockState(blockPos, false);
+            serverWorld.removeBlock(blockPos, false);
         }
     }
 

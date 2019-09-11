@@ -24,7 +24,7 @@ public class IcePatchFeature extends Feature<IcePatchFeatureConfig> {
         BlockPos blockPos,
         IcePatchFeatureConfig icePatchFeatureConfig
     ) {
-        while (iWorld.method_22347(blockPos) && blockPos.getY() > 2) {
+        while (iWorld.isAir(blockPos) && blockPos.getY() > 2) {
             blockPos = blockPos.down();
         }
 

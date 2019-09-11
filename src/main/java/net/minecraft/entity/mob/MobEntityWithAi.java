@@ -20,7 +20,7 @@ public abstract class MobEntityWithAi extends MobEntity {
         return this.getPathfindingFavor(blockPos, this.world);
     }
 
-    public float getPathfindingFavor(BlockPos blockPos, class_4538 extendedBlockView) {
+    public float getPathfindingFavor(BlockPos blockPos, class_4538 blockRenderView) {
         return 0.0F;
     }
 
@@ -38,7 +38,7 @@ public abstract class MobEntityWithAi extends MobEntity {
         super.updateLeash();
         Entity entity = this.getHoldingEntity();
         if (entity != null && entity.world == this.world) {
-            this.setWalkTarget(new BlockPos(entity), 5);
+            this.setPositionTarget(new BlockPos(entity), 5);
             float f = this.distanceTo(entity);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
                 if (f > 10.0F) {

@@ -90,8 +90,8 @@ public class FluidBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
-        return this.fluid.getTickRate(extendedBlockView);
+    public int getTickRate(class_4538 blockRenderView) {
+        return this.fluid.getTickRate(blockRenderView);
     }
 
     @Override

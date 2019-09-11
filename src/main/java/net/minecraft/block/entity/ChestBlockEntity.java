@@ -136,7 +136,9 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Ch
         int l = 0;
         float f = 5.0F;
 
-        for (PlayerEntity playerEntity : world.getEntities(PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F))) {
+        for (PlayerEntity playerEntity : world.getNonSpectatingEntities(
+            PlayerEntity.class, new Box(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F)
+        )) {
             if (playerEntity.container instanceof GenericContainer) {
                 Inventory inventory = ((GenericContainer)playerEntity.container).getInventory();
                 if (inventory == lockableContainerBlockEntity

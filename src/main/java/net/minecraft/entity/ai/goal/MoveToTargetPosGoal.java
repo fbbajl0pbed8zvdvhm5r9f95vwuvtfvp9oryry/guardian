@@ -110,6 +110,6 @@ public abstract class MoveToTargetPosGoal extends Goal {
         return false;
     }
 
-    protected abstract boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos);
+    protected abstract boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos);
 }
 

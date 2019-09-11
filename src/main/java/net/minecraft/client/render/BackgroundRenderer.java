@@ -175,9 +175,9 @@ public class BackgroundRenderer {
         }
     }
 
-    private void updateColorInWater(Camera camera, class_4538 extendedBlockView) {
+    private void updateColorInWater(Camera camera, class_4538 blockRenderView) {
         long l = SystemUtil.getMeasuringTimeMs();
-        int i = extendedBlockView.getBiome(new BlockPos(camera.getPos())).getWaterFogColor();
+        int i = blockRenderView.getBiome(new BlockPos(camera.getPos())).getWaterFogColor();
         if (this.lastWaterFogColorUpdateTime < 0L) {
             this.waterFogColor = i;
             this.nextWaterFogColor = i;

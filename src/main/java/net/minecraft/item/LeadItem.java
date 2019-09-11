@@ -40,7 +40,7 @@ public class LeadItem extends Item {
         int j = blockPos.getY();
         int k = blockPos.getZ();
 
-        for (MobEntity mobEntity : world.getEntities(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
+        for (MobEntity mobEntity : world.getNonSpectatingEntities(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
             if (mobEntity.getHoldingEntity() == playerEntity) {
                 if (leadKnotEntity == null) {
                     leadKnotEntity = LeadKnotEntity.getOrCreate(world, blockPos);

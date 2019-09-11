@@ -50,8 +50,8 @@ public class WallSignBlock extends AbstractSignBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return extendedBlockView.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getMaterial().isSolid();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return blockRenderView.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getMaterial().isSolid();
     }
 
     @Nullable
@@ -59,7 +59,7 @@ public class WallSignBlock extends AbstractSignBlock {
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         BlockState blockState = this.getDefaultState();
         FluidState fluidState = itemPlacementContext.getWorld().getFluidState(itemPlacementContext.getBlockPos());
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         Direction[] directions = itemPlacementContext.getPlacementDirections();
 
@@ -67,7 +67,7 @@ public class WallSignBlock extends AbstractSignBlock {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.with(FACING, direction2);
-                if (blockState.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState.canPlaceAt(blockRenderView, blockPos)) {
                     return blockState.with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
                 }
             }

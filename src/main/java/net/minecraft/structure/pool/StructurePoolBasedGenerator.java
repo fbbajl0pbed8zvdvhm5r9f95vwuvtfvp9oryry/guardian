@@ -16,10 +16,10 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.BooleanBiFunction;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.Heightmap;
@@ -56,7 +56,7 @@ public class StructurePoolBasedGenerator {
             BlockPos blockPos,
             int i,
             BlockRotation blockRotation,
-            MutableIntBoundingBox mutableIntBoundingBox
+            BlockBox blockBox
         );
     }
 
@@ -110,11 +110,11 @@ public class StructurePoolBasedGenerator {
                 blockRotation,
                 structurePoolElement.getBoundingBox(structureManager, blockPos, blockRotation)
             );
-            MutableIntBoundingBox mutableIntBoundingBox = poolStructurePiece.getBoundingBox();
-            int j = (mutableIntBoundingBox.maxX + mutableIntBoundingBox.minX) / 2;
-            int k = (mutableIntBoundingBox.maxZ + mutableIntBoundingBox.minZ) / 2;
+            BlockBox blockBox = poolStructurePiece.getBoundingBox();
+            int j = (blockBox.maxX + blockBox.minX) / 2;
+            int k = (blockBox.maxZ + blockBox.minZ) / 2;
             int l = chunkGenerator.method_20402(j, k, Heightmap.Type.WORLD_SURFACE_WG);
-            poolStructurePiece.translate(0, l - (mutableIntBoundingBox.minY + poolStructurePiece.getGroundLevelDelta()), 0);
+            poolStructurePiece.translate(0, l - (blockBox.minY + poolStructurePiece.getGroundLevelDelta()), 0);
             list.add(poolStructurePiece);
             if (i > 0) {
                 int m = 80;
@@ -124,9 +124,7 @@ public class StructurePoolBasedGenerator {
                         new StructurePoolBasedGenerator.class_4181(
                             poolStructurePiece,
                             new AtomicReference<>(
-                                VoxelShapes.combineAndSimplify(
-                                    VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(mutableIntBoundingBox)), BooleanBiFunction.ONLY_FIRST
-                                )
+                                VoxelShapes.combineAndSimplify(VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST)
                             ),
                             l + 80,
                             0
@@ -147,8 +145,8 @@ public class StructurePoolBasedGenerator {
             StructurePool.Projection projection = structurePoolElement.getProjection();
             boolean bl = projection == StructurePool.Projection.RIGID;
             AtomicReference<VoxelShape> atomicReference2 = new AtomicReference<>();
-            MutableIntBoundingBox mutableIntBoundingBox = poolStructurePiece.getBoundingBox();
-            int k = mutableIntBoundingBox.minY;
+            BlockBox blockBox = poolStructurePiece.getBoundingBox();
+            int k = blockBox.minY;
 
             label121:
             for (Structure.StructureBlockInfo structureBlockInfo : structurePoolElement.getStructureBlockInfos(
@@ -162,14 +160,14 @@ public class StructurePoolBasedGenerator {
                 StructurePool structurePool = StructurePoolBasedGenerator.REGISTRY.get(new Identifier(structureBlockInfo.tag.getString("target_pool")));
                 StructurePool structurePool2 = StructurePoolBasedGenerator.REGISTRY.get(structurePool.getTerminatorsId());
                 if (structurePool != StructurePool.INVALID && (structurePool.getElementCount() != 0 || structurePool == StructurePool.EMPTY)) {
-                    boolean bl2 = mutableIntBoundingBox.contains(blockPos3);
+                    boolean bl2 = blockBox.contains(blockPos3);
                     AtomicReference<VoxelShape> atomicReference3;
                     int n;
                     if (bl2) {
                         atomicReference3 = atomicReference2;
                         n = k;
                         if (atomicReference2.get() == null) {
-                            atomicReference2.set(VoxelShapes.cuboid(Box.from(mutableIntBoundingBox)));
+                            atomicReference2.set(VoxelShapes.cuboid(Box.from(blockBox)));
                         }
                     } else {
                         atomicReference3 = atomicReference;
@@ -192,15 +190,13 @@ public class StructurePoolBasedGenerator {
                             List<Structure.StructureBlockInfo> list2 = structurePoolElement2.getStructureBlockInfos(
                                 this.field_18703, BlockPos.ORIGIN, blockRotation2, this.field_18705
                             );
-                            MutableIntBoundingBox mutableIntBoundingBox2 = structurePoolElement2.getBoundingBox(
-                                this.field_18703, BlockPos.ORIGIN, blockRotation2
-                            );
+                            BlockBox blockBox2 = structurePoolElement2.getBoundingBox(this.field_18703, BlockPos.ORIGIN, blockRotation2);
                             int p;
-                            if (mutableIntBoundingBox2.getBlockCountY() > 16) {
+                            if (blockBox2.getBlockCountY() > 16) {
                                 p = 0;
                             } else {
                                 p = list2.stream().mapToInt(structureBlockInfox -> {
-                                    if (!mutableIntBoundingBox2.contains(structureBlockInfox.pos.offset(structureBlockInfox.state.get(JigsawBlock.FACING)))) {
+                                    if (!blockBox2.contains(structureBlockInfox.pos.offset(structureBlockInfox.state.get(JigsawBlock.FACING)))) {
                                         return 0;
                                     }
 
@@ -217,10 +213,8 @@ public class StructurePoolBasedGenerator {
                                     BlockPos blockPos5 = new BlockPos(
                                         blockPos3.getX() - blockPos4.getX(), blockPos3.getY() - blockPos4.getY(), blockPos3.getZ() - blockPos4.getZ()
                                     );
-                                    MutableIntBoundingBox mutableIntBoundingBox3 = structurePoolElement2.getBoundingBox(
-                                        this.field_18703, blockPos5, blockRotation2
-                                    );
-                                    int r = mutableIntBoundingBox3.minY;
+                                    BlockBox blockBox3 = structurePoolElement2.getBoundingBox(this.field_18703, blockPos5, blockRotation2);
+                                    int r = blockBox3.minY;
                                     StructurePool.Projection projection2 = structurePoolElement2.getProjection();
                                     boolean bl3 = projection2 == StructurePool.Projection.RIGID;
                                     int s = blockPos4.getY();
@@ -237,22 +231,18 @@ public class StructurePoolBasedGenerator {
                                     }
 
                                     int w = u - r;
-                                    MutableIntBoundingBox mutableIntBoundingBox4 = mutableIntBoundingBox3.method_19311(0, w, 0);
+                                    BlockBox blockBox4 = blockBox3.translated(0, w, 0);
                                     BlockPos blockPos6 = blockPos5.add(0, w, 0);
                                     if (p > 0) {
-                                        int x = Math.max(p + 1, mutableIntBoundingBox4.maxY - mutableIntBoundingBox4.minY);
-                                        mutableIntBoundingBox4.maxY = mutableIntBoundingBox4.minY + x;
+                                        int x = Math.max(p + 1, blockBox4.maxY - blockBox4.minY);
+                                        blockBox4.maxY = blockBox4.minY + x;
                                     }
 
                                     if (!VoxelShapes.matchesAnywhere(
-                                        atomicReference3.get(),
-                                        VoxelShapes.cuboid(Box.from(mutableIntBoundingBox4).contract(0.25)),
-                                        BooleanBiFunction.ONLY_SECOND
+                                        atomicReference3.get(), VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)), BooleanBiFunction.ONLY_SECOND
                                     )) {
                                         atomicReference3.set(
-                                            VoxelShapes.combine(
-                                                atomicReference3.get(), VoxelShapes.cuboid(Box.from(mutableIntBoundingBox4)), BooleanBiFunction.ONLY_FIRST
-                                            )
+                                            VoxelShapes.combine(atomicReference3.get(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST)
                                         );
                                         int y = poolStructurePiece.getGroundLevelDelta();
                                         int z;
@@ -263,7 +253,7 @@ public class StructurePoolBasedGenerator {
                                         }
 
                                         PoolStructurePiece poolStructurePiece2 = this.field_18701
-                                            .create(this.field_18703, structurePoolElement2, blockPos6, z, blockRotation2, mutableIntBoundingBox4);
+                                            .create(this.field_18703, structurePoolElement2, blockPos6, z, blockRotation2, blockBox4);
                                         int bb;
                                         if (bl) {
                                             bb = k + l;

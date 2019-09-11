@@ -6,9 +6,9 @@ import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.ModifiableWorld;
 
@@ -21,9 +21,7 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
     }
 
     @Override
-    public boolean generate(
-        Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
-    ) {
+    public boolean generate(Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, BlockBox blockBox) {
         int i = random.nextInt(3) + random.nextInt(3) + 5;
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
@@ -73,7 +71,7 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
 
                     BlockPos blockPos2 = new BlockPos(p, t, q);
                     if (isAirOrLeaves(modifiableTestableWorld, blockPos2)) {
-                        this.addLog(set, modifiableTestableWorld, blockPos2, mutableIntBoundingBox);
+                        this.addLog(set, modifiableTestableWorld, blockPos2, blockBox);
                         r = t;
                     }
                 }
@@ -83,7 +81,7 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
                 for (int u = -3; u <= 3; u++) {
                     for (int v = -3; v <= 3; v++) {
                         if (Math.abs(u) != 3 || Math.abs(v) != 3) {
-                            this.addLeaves(set, modifiableTestableWorld, blockPos3.add(u, 0, v), mutableIntBoundingBox);
+                            this.addLeaves(set, modifiableTestableWorld, blockPos3.add(u, 0, v), blockBox);
                         }
                     }
                 }
@@ -92,14 +90,14 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
 
                 for (int w = -1; w <= 1; w++) {
                     for (int x = -1; x <= 1; x++) {
-                        this.addLeaves(set, modifiableTestableWorld, blockPos3.add(w, 0, x), mutableIntBoundingBox);
+                        this.addLeaves(set, modifiableTestableWorld, blockPos3.add(w, 0, x), blockBox);
                     }
                 }
 
-                this.addLeaves(set, modifiableTestableWorld, blockPos3.east(2), mutableIntBoundingBox);
-                this.addLeaves(set, modifiableTestableWorld, blockPos3.west(2), mutableIntBoundingBox);
-                this.addLeaves(set, modifiableTestableWorld, blockPos3.south(2), mutableIntBoundingBox);
-                this.addLeaves(set, modifiableTestableWorld, blockPos3.north(2), mutableIntBoundingBox);
+                this.addLeaves(set, modifiableTestableWorld, blockPos3.east(2), blockBox);
+                this.addLeaves(set, modifiableTestableWorld, blockPos3.west(2), blockBox);
+                this.addLeaves(set, modifiableTestableWorld, blockPos3.south(2), blockBox);
+                this.addLeaves(set, modifiableTestableWorld, blockPos3.north(2), blockBox);
                 p = blockPos.getX();
                 q = blockPos.getZ();
                 Direction direction2 = Direction.Type.HORIZONTAL.random(random);
@@ -115,7 +113,7 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
                             q += direction2.getOffsetZ();
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
                             if (isAirOrLeaves(modifiableTestableWorld, blockPos4)) {
-                                this.addLog(set, modifiableTestableWorld, blockPos4, mutableIntBoundingBox);
+                                this.addLog(set, modifiableTestableWorld, blockPos4, blockBox);
                                 r = bb;
                             }
                         }
@@ -129,7 +127,7 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
                         for (int cb = -2; cb <= 2; cb++) {
                             for (int db = -2; db <= 2; db++) {
                                 if (Math.abs(cb) != 2 || Math.abs(db) != 2) {
-                                    this.addLeaves(set, modifiableTestableWorld, blockPos5.add(cb, 0, db), mutableIntBoundingBox);
+                                    this.addLeaves(set, modifiableTestableWorld, blockPos5.add(cb, 0, db), blockBox);
                                 }
                             }
                         }
@@ -138,7 +136,7 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
 
                         for (int eb = -1; eb <= 1; eb++) {
                             for (int fb = -1; fb <= 1; fb++) {
-                                this.addLeaves(set, modifiableTestableWorld, blockPos5.add(eb, 0, fb), mutableIntBoundingBox);
+                                this.addLeaves(set, modifiableTestableWorld, blockPos5.add(eb, 0, fb), blockBox);
                             }
                         }
                     }
@@ -153,13 +151,13 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
         }
     }
 
-    private void addLog(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox) {
-        this.setBlockState(set, modifiableWorld, blockPos, LOG, mutableIntBoundingBox);
+    private void addLog(Set<BlockPos> set, ModifiableWorld modifiableWorld, BlockPos blockPos, BlockBox blockBox) {
+        this.setBlockState(set, modifiableWorld, blockPos, LOG, blockBox);
     }
 
-    private void addLeaves(Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox) {
+    private void addLeaves(Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, BlockBox blockBox) {
         if (isAirOrLeaves(modifiableTestableWorld, blockPos)) {
-            this.setBlockState(set, modifiableTestableWorld, blockPos, LEAVES, mutableIntBoundingBox);
+            this.setBlockState(set, modifiableTestableWorld, blockPos, LEAVES, blockBox);
         }
     }
 }

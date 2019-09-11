@@ -49,14 +49,14 @@ public class CatSitOnBlockGoal extends MoveToTargetPosGoal {
     }
 
     @Override
-    protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
-        if (!extendedBlockView.method_22347(blockPos.up())) {
+    protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
+        if (!blockRenderView.isAir(blockPos.up())) {
             return false;
         } else {
-            BlockState blockState = extendedBlockView.getBlockState(blockPos);
+            BlockState blockState = blockRenderView.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (block == Blocks.CHEST) {
-                return ChestBlockEntity.getPlayersLookingInChestCount(extendedBlockView, blockPos) < 1;
+                return ChestBlockEntity.getPlayersLookingInChestCount(blockRenderView, blockPos) < 1;
             } else {
                 return block == Blocks.FURNACE && blockState.get(FurnaceBlock.LIT)
                     ? true

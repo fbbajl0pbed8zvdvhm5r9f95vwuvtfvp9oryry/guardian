@@ -49,8 +49,8 @@ public class GrassPathBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos.up());
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos.up());
         return !blockState2.getMaterial().isSolid() || blockState2.getBlock() instanceof FenceGateBlock;
     }
 

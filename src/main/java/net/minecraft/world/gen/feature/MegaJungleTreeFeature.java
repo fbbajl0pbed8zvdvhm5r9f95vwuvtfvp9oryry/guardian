@@ -8,9 +8,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.ModifiableTestableWorld;
 
 public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig> {
@@ -21,15 +21,13 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
     }
 
     @Override
-    public boolean generate(
-        Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, MutableIntBoundingBox mutableIntBoundingBox
-    ) {
+    public boolean generate(Set<BlockPos> set, ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, BlockBox blockBox) {
         int i = this.getHeight(random);
         if (!this.checkTreeFitsAndReplaceGround(modifiableTestableWorld, blockPos, i)) {
             return false;
         }
 
-        this.makeLeaves(modifiableTestableWorld, blockPos.up(i), 2, mutableIntBoundingBox, set);
+        this.makeLeaves(modifiableTestableWorld, blockPos.up(i), 2, blockBox, set);
 
         for (int j = blockPos.getY() + i - 2 - random.nextInt(4); j > blockPos.getY() + i / 2; j -= 2 + random.nextInt(4)) {
             float f = random.nextFloat() * (float) (Math.PI * 2);
@@ -39,7 +37,7 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
             for (int m = 0; m < 5; m++) {
                 k = blockPos.getX() + (int)(1.5F + MathHelper.cos(f) * m);
                 l = blockPos.getZ() + (int)(1.5F + MathHelper.sin(f) * m);
-                this.setBlockState(set, modifiableTestableWorld, new BlockPos(k, j - 3 + m / 2, l), this.log, mutableIntBoundingBox);
+                this.setBlockState(set, modifiableTestableWorld, new BlockPos(k, j - 3 + m / 2, l), this.log, blockBox);
             }
 
             int n = 1 + random.nextInt(2);
@@ -47,14 +45,14 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
 
             for (int p = o - n; p <= o; p++) {
                 int q = p - o;
-                this.makeRoundLeafLayer(modifiableTestableWorld, new BlockPos(k, p, l), 1 - q, mutableIntBoundingBox, set);
+                this.makeRoundLeafLayer(modifiableTestableWorld, new BlockPos(k, p, l), 1 - q, blockBox, set);
             }
         }
 
         for (int r = 0; r < i; r++) {
             BlockPos blockPos2 = blockPos.up(r);
             if (canTreeReplace(modifiableTestableWorld, blockPos2)) {
-                this.setBlockState(set, modifiableTestableWorld, blockPos2, this.log, mutableIntBoundingBox);
+                this.setBlockState(set, modifiableTestableWorld, blockPos2, this.log, blockBox);
                 if (r > 0) {
                     this.tryMakingVine(modifiableTestableWorld, random, blockPos2.west(), VineBlock.EAST);
                     this.tryMakingVine(modifiableTestableWorld, random, blockPos2.north(), VineBlock.SOUTH);
@@ -64,7 +62,7 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
             if (r < i - 1) {
                 BlockPos blockPos3 = blockPos2.east();
                 if (canTreeReplace(modifiableTestableWorld, blockPos3)) {
-                    this.setBlockState(set, modifiableTestableWorld, blockPos3, this.log, mutableIntBoundingBox);
+                    this.setBlockState(set, modifiableTestableWorld, blockPos3, this.log, blockBox);
                     if (r > 0) {
                         this.tryMakingVine(modifiableTestableWorld, random, blockPos3.east(), VineBlock.WEST);
                         this.tryMakingVine(modifiableTestableWorld, random, blockPos3.north(), VineBlock.SOUTH);
@@ -73,7 +71,7 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
 
                 BlockPos blockPos4 = blockPos2.south().east();
                 if (canTreeReplace(modifiableTestableWorld, blockPos4)) {
-                    this.setBlockState(set, modifiableTestableWorld, blockPos4, this.log, mutableIntBoundingBox);
+                    this.setBlockState(set, modifiableTestableWorld, blockPos4, this.log, blockBox);
                     if (r > 0) {
                         this.tryMakingVine(modifiableTestableWorld, random, blockPos4.east(), VineBlock.WEST);
                         this.tryMakingVine(modifiableTestableWorld, random, blockPos4.south(), VineBlock.NORTH);
@@ -82,7 +80,7 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
 
                 BlockPos blockPos5 = blockPos2.south();
                 if (canTreeReplace(modifiableTestableWorld, blockPos5)) {
-                    this.setBlockState(set, modifiableTestableWorld, blockPos5, this.log, mutableIntBoundingBox);
+                    this.setBlockState(set, modifiableTestableWorld, blockPos5, this.log, blockBox);
                     if (r > 0) {
                         this.tryMakingVine(modifiableTestableWorld, random, blockPos5.west(), VineBlock.EAST);
                         this.tryMakingVine(modifiableTestableWorld, random, blockPos5.south(), VineBlock.NORTH);
@@ -100,13 +98,11 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<DefaultFeatureConfig>
         }
     }
 
-    private void makeLeaves(
-        ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, int i, MutableIntBoundingBox mutableIntBoundingBox, Set<BlockPos> set
-    ) {
+    private void makeLeaves(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, int i, BlockBox blockBox, Set<BlockPos> set) {
         int j = 2;
 
         for (int k = -2; k <= 0; k++) {
-            this.makeSquaredLeafLayer(modifiableTestableWorld, blockPos.up(k), i + 1 - k, mutableIntBoundingBox, set);
+            this.makeSquaredLeafLayer(modifiableTestableWorld, blockPos.up(k), i + 1 - k, blockBox, set);
         }
     }
 }

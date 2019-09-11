@@ -60,9 +60,9 @@ public class LanternBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         Direction direction = attachedDirection(blockState).getOpposite();
-        return Block.isSolidSmallSquare(extendedBlockView, blockPos.offset(direction), direction.getOpposite());
+        return Block.sideCoversSmallSquare(blockRenderView, blockPos.offset(direction), direction.getOpposite());
     }
 
     protected static Direction attachedDirection(BlockState blockState) {

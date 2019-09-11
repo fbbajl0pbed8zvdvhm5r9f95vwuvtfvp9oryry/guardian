@@ -45,9 +45,9 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         }
     }
 
-    public boolean canDispense(class_4538 extendedBlockView, BlockPos blockPos) {
-        return this.getSnowGolemDispenserPattern().searchAround(extendedBlockView, blockPos) != null
-            || this.getIronGolemDispenserPattern().searchAround(extendedBlockView, blockPos) != null;
+    public boolean canDispense(class_4538 blockRenderView, BlockPos blockPos) {
+        return this.getSnowGolemDispenserPattern().searchAround(blockRenderView, blockPos) != null
+            || this.getIronGolemDispenserPattern().searchAround(blockRenderView, blockPos) != null;
     }
 
     private void trySpawnEntity(World world, BlockPos blockPos) {
@@ -64,7 +64,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             snowGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(snowGolemEntity);
 
-            for (ServerPlayerEntity serverPlayerEntity : world.getEntities(ServerPlayerEntity.class, snowGolemEntity.getBoundingBox().expand(5.0))) {
+            for (ServerPlayerEntity serverPlayerEntity : world.getNonSpectatingEntities(ServerPlayerEntity.class, snowGolemEntity.getBoundingBox().expand(5.0))) {
                 Criterions.SUMMONED_ENTITY.handle(serverPlayerEntity, snowGolemEntity);
             }
 
@@ -89,7 +89,9 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
                 world.spawnEntity(ironGolemEntity);
 
-                for (ServerPlayerEntity serverPlayerEntity2 : world.getEntities(ServerPlayerEntity.class, ironGolemEntity.getBoundingBox().expand(5.0))) {
+                for (ServerPlayerEntity serverPlayerEntity2 : world.getNonSpectatingEntities(
+                    ServerPlayerEntity.class, ironGolemEntity.getBoundingBox().expand(5.0)
+                )) {
                     Criterions.SUMMONED_ENTITY.handle(serverPlayerEntity2, ironGolemEntity);
                 }
 

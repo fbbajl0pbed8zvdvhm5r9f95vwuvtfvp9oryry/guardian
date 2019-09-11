@@ -56,7 +56,7 @@ public class DragonEggBlock extends FallingBlock {
                     }
                 } else {
                     world.setBlockState(blockPos2, blockState, 2);
-                    world.clearBlockState(blockPos, false);
+                    world.removeBlock(blockPos, false);
                 }
 
                 return;
@@ -65,7 +65,7 @@ public class DragonEggBlock extends FallingBlock {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 5;
     }
 

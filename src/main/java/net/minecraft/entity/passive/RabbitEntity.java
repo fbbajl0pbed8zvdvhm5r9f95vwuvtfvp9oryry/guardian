@@ -345,22 +345,15 @@ public class RabbitEntity extends AnimalEntity {
     public EntityData initialize(
         IWorld iWorld, LocalDifficulty localDifficulty, SpawnType spawnType, @Nullable EntityData entityData, @Nullable CompoundTag compoundTag
     ) {
-        entityData = super.initialize(iWorld, localDifficulty, spawnType, entityData, compoundTag);
         int i = this.chooseType(iWorld);
-        boolean bl = false;
         if (entityData instanceof RabbitEntity.RabbitEntityData) {
             i = ((RabbitEntity.RabbitEntityData)entityData).type;
-            bl = true;
         } else {
             entityData = new RabbitEntity.RabbitEntityData(i);
         }
 
         this.setRabbitType(i);
-        if (bl) {
-            this.setBreedingAge(-24000);
-        }
-
-        return entityData;
+        return super.initialize(iWorld, localDifficulty, spawnType, entityData, compoundTag);
     }
 
     private int chooseType(IWorld iWorld) {
@@ -377,7 +370,7 @@ public class RabbitEntity extends AnimalEntity {
 
     public static boolean method_20669(EntityType<RabbitEntity> entityType, IWorld iWorld, SpawnType spawnType, BlockPos blockPos, Random random) {
         Block block = iWorld.getBlockState(blockPos.down()).getBlock();
-        return (block == Blocks.GRASS_BLOCK || block == Blocks.SNOW || block == Blocks.SAND) && iWorld.method_22335(blockPos, 0) > 8;
+        return (block == Blocks.GRASS_BLOCK || block == Blocks.SNOW || block == Blocks.SAND) && iWorld.getBaseLightLevel(blockPos, 0) > 8;
     }
 
     private boolean wantsCarrots() {
@@ -456,11 +449,11 @@ public class RabbitEntity extends AnimalEntity {
         }
 
         @Override
-        protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
-            Block block = extendedBlockView.getBlockState(blockPos).getBlock();
+        protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
+            Block block = blockRenderView.getBlockState(blockPos).getBlock();
             if (block == Blocks.FARMLAND && this.wantsCarrots && !this.field_6861) {
                 blockPos = blockPos.up();
-                BlockState blockState = extendedBlockView.getBlockState(blockPos);
+                BlockState blockState = blockRenderView.getBlockState(blockPos);
                 block = blockState.getBlock();
                 if (block instanceof CarrotsBlock && ((CarrotsBlock)block).isMature(blockState)) {
                     this.field_6861 = true;
@@ -512,11 +505,12 @@ public class RabbitEntity extends AnimalEntity {
         }
     }
 
-    public static class RabbitEntityData implements EntityData {
+    public static class RabbitEntityData extends PassiveEntity$1 {
         public final int type;
 
         public RabbitEntityData(int i) {
             this.type = i;
+            this.method_22433(1.0F);
         }
     }
 

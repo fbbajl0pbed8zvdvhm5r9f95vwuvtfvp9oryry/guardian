@@ -173,7 +173,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.field_6215 = 180.0F;
     }
 
-    public boolean method_21701(World world, BlockPos blockPos, GameMode gameMode) {
+    public boolean canMine(World world, BlockPos blockPos, GameMode gameMode) {
         if (!gameMode.shouldLimitWorldModification()) {
             return false;
         }
@@ -287,11 +287,11 @@ public abstract class PlayerEntity extends LivingEntity {
         this.updateSize();
     }
 
-    public boolean method_21823() {
+    public boolean shouldCancelInteraction() {
         return this.isSneaking();
     }
 
-    protected boolean method_21824() {
+    protected boolean shouldDismount() {
         return this.isSneaking();
     }
 
@@ -472,7 +472,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void tickRiding() {
-        if (!this.world.isClient && this.method_21824() && this.hasVehicle()) {
+        if (!this.world.isClient && this.shouldDismount() && this.hasVehicle()) {
             this.stopRiding();
             this.setSneaking(false);
         } else {
@@ -655,16 +655,16 @@ public abstract class PlayerEntity extends LivingEntity {
         return SoundEvents.ENTITY_PLAYER_DEATH;
     }
 
-    @Nullable
-    public ItemEntity dropSelectedItem(boolean bl) {
+    public boolean dropSelectedItem(boolean bl) {
         return this.dropItem(
-            this.inventory
-                .takeInvStack(
-                    this.inventory.selectedSlot, bl && !this.inventory.getMainHandStack().isEmpty() ? this.inventory.getMainHandStack().getCount() : 1
-                ),
-            false,
-            true
-        );
+                this.inventory
+                    .takeInvStack(
+                        this.inventory.selectedSlot, bl && !this.inventory.getMainHandStack().isEmpty() ? this.inventory.getMainHandStack().getCount() : 1
+                    ),
+                false,
+                true
+            )
+            != null;
     }
 
     @Nullable
@@ -831,7 +831,7 @@ public abstract class PlayerEntity extends LivingEntity {
         } else if (damageSource == DamageSource.FALL) {
             return !this.world.getGameRules().getBoolean(GameRules.FALL_DAMAGE);
         } else {
-            return damageSource != DamageSource.ON_FIRE && damageSource != DamageSource.IN_FIRE
+            return damageSource != DamageSource.ON_FIRE && damageSource != DamageSource.IN_FIRE && damageSource != DamageSource.LAVA
                 ? false
                 : !this.world.getGameRules().getBoolean(GameRules.FIRE_DAMAGE);
         }
@@ -843,7 +843,7 @@ public abstract class PlayerEntity extends LivingEntity {
             return false;
         }
 
-        if (this.abilities.invulnerable && !damageSource.doesDamageToCreative()) {
+        if (this.abilities.invulnerable && !damageSource.isOutOfWorld()) {
             return false;
         }
 
@@ -1018,7 +1018,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected Vec3d clipSneakingMovement(Vec3d vec3d, MovementType movementType) {
+    protected Vec3d adjustMovementForSneaking(Vec3d vec3d, MovementType movementType) {
         if ((movementType == MovementType.SELF || movementType == MovementType.PLAYER) && this.onGround && this.method_21825()) {
             double d = vec3d.x;
             double e = vec3d.z;
@@ -1155,7 +1155,8 @@ public abstract class PlayerEntity extends LivingEntity {
                         if (bl4) {
                             float m = 1.0F + EnchantmentHelper.getSweepingMultiplier(this) * f;
 
-                            for (LivingEntity livingEntity : this.world.getEntities(LivingEntity.class, entity.getBoundingBox().expand(1.0, 0.25, 1.0))) {
+                            for (LivingEntity livingEntity : this.world
+                                .getNonSpectatingEntities(LivingEntity.class, entity.getBoundingBox().expand(1.0, 0.25, 1.0))) {
                                 if (livingEntity != this
                                     && livingEntity != entity
                                     && !this.isTeammate(livingEntity)
@@ -1386,18 +1387,18 @@ public abstract class PlayerEntity extends LivingEntity {
         this.wakeUp(true, true);
     }
 
-    public static Optional<Vec3d> method_7288(class_4538 extendedBlockView, BlockPos blockPos, boolean bl) {
-        Block block = extendedBlockView.getBlockState(blockPos).getBlock();
+    public static Optional<Vec3d> method_7288(class_4538 blockRenderView, BlockPos blockPos, boolean bl) {
+        Block block = blockRenderView.getBlockState(blockPos).getBlock();
         if (!(block instanceof BedBlock)) {
             if (!bl) {
                 return Optional.empty();
             }
 
             boolean bl2 = block.canMobSpawnInside();
-            boolean bl3 = extendedBlockView.getBlockState(blockPos.up()).getBlock().canMobSpawnInside();
+            boolean bl3 = blockRenderView.getBlockState(blockPos.up()).getBlock().canMobSpawnInside();
             return bl2 && bl3 ? Optional.of(new Vec3d(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5)) : Optional.empty();
         } else {
-            return BedBlock.findWakeUpPosition(EntityType.PLAYER, extendedBlockView, blockPos, 0);
+            return BedBlock.findWakeUpPosition(EntityType.PLAYER, blockRenderView, blockPos, 0);
         }
     }
 

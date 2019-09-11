@@ -64,8 +64,8 @@ public class BlockPattern {
     }
 
     @Nullable
-    public BlockPattern.Result searchAround(class_4538 extendedBlockView, BlockPos blockPos) {
-        LoadingCache<BlockPos, CachedBlockPosition> loadingCache = makeCache(extendedBlockView, false);
+    public BlockPattern.Result searchAround(class_4538 blockRenderView, BlockPos blockPos) {
+        LoadingCache<BlockPos, CachedBlockPosition> loadingCache = makeCache(blockRenderView, false);
         int i = Math.max(Math.max(this.width, this.height), this.depth);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos, blockPos.add(i - 1, i - 1, i - 1))) {
@@ -84,8 +84,8 @@ public class BlockPattern {
         return null;
     }
 
-    public static LoadingCache<BlockPos, CachedBlockPosition> makeCache(class_4538 extendedBlockView, boolean bl) {
-        return CacheBuilder.newBuilder().build(new BlockPattern.BlockStateCacheLoader(extendedBlockView, bl));
+    public static LoadingCache<BlockPos, CachedBlockPosition> makeCache(class_4538 blockRenderView, boolean bl) {
+        return CacheBuilder.newBuilder().build(new BlockPattern.BlockStateCacheLoader(blockRenderView, bl));
     }
 
     protected static BlockPos translate(BlockPos blockPos, Direction direction, Direction direction2, int i, int j, int k) {
@@ -107,8 +107,8 @@ public class BlockPattern {
         private final class_4538 world;
         private final boolean forceLoad;
 
-        public BlockStateCacheLoader(class_4538 extendedBlockView, boolean bl) {
-            this.world = extendedBlockView;
+        public BlockStateCacheLoader(class_4538 blockRenderView, boolean bl) {
+            this.world = blockRenderView;
             this.forceLoad = bl;
         }
 
@@ -167,7 +167,7 @@ public class BlockPattern {
             return MoreObjects.toStringHelper(this).add("up", this.up).add("forwards", this.forwards).add("frontTopLeft", this.frontTopLeft).toString();
         }
 
-        public BlockPattern.TeleportTarget method_18478(Direction direction, BlockPos blockPos, double d, Vec3d vec3d, double e) {
+        public BlockPattern.TeleportTarget getTeleportTarget(Direction direction, BlockPos blockPos, double d, Vec3d vec3d, double e) {
             Direction direction2 = this.getForwards();
             Direction direction3 = direction2.rotateYClockwise();
             double f = this.getFrontTopLeft().getY() + 1 - d * this.getHeight();

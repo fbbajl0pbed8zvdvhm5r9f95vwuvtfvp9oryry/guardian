@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import java.util.EnumSet;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.entity.ai.PathfindingUtil;
+import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.mob.MobEntityWithAi;
 import net.minecraft.server.world.ServerWorld;
@@ -44,7 +44,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        Vec3d vec3d = PathfindingUtil.findTargetStraight(
+        Vec3d vec3d = TargetFinder.findGroundTarget(
             this.mob, 15, 7, blockPosx -> -serverWorld.getOccupiedPointOfInterestDistance(ChunkSectionPos.from(blockPosx))
         );
         this.targetPosition = vec3d == null ? null : new BlockPos(vec3d);

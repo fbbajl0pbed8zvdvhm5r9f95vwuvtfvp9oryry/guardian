@@ -76,7 +76,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         double d = camera.getPos().x;
         double e = camera.getPos().y;
         double g = camera.getPos().z;
-        BlockPos blockPos = path.method_48();
+        BlockPos blockPos = path.getTarget();
         if (method_20554(camera, blockPos) <= 40.0F) {
             DebugRenderer.method_19695(
                 new Box(
@@ -96,7 +96,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
             for (int i = 0; i < path.getLength(); i++) {
                 PathNode pathNode = path.getNode(i);
-                if (method_20554(camera, pathNode.method_21652()) <= 40.0F) {
+                if (method_20554(camera, pathNode.getPos()) <= 40.0F) {
                     float h = i == path.getCurrentNodeIndex() ? 1.0F : 0.0F;
                     float j = i == path.getCurrentNodeIndex() ? 0.0F : 1.0F;
                     DebugRenderer.method_19695(
@@ -120,19 +120,19 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
         if (bl) {
             for (PathNode pathNode2 : path.method_37()) {
-                if (method_20554(camera, pathNode2.method_21652()) <= 40.0F) {
-                    DebugRenderer.method_3714(String.format("%s", pathNode2.type), pathNode2.x + 0.5, pathNode2.y + 0.75, pathNode2.z + 0.5, -65536);
-                    DebugRenderer.method_3714(
-                        String.format(Locale.ROOT, "%.2f", pathNode2.field_43), pathNode2.x + 0.5, pathNode2.y + 0.25, pathNode2.z + 0.5, -65536
+                if (method_20554(camera, pathNode2.getPos()) <= 40.0F) {
+                    DebugRenderer.drawFloatingText(String.format("%s", pathNode2.type), pathNode2.x + 0.5, pathNode2.y + 0.75, pathNode2.z + 0.5, -65536);
+                    DebugRenderer.drawFloatingText(
+                        String.format(Locale.ROOT, "%.2f", pathNode2.penalty), pathNode2.x + 0.5, pathNode2.y + 0.25, pathNode2.z + 0.5, -65536
                     );
                 }
             }
 
             for (PathNode pathNode3 : path.method_43()) {
-                if (method_20554(camera, pathNode3.method_21652()) <= 40.0F) {
-                    DebugRenderer.method_3714(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -16776961);
-                    DebugRenderer.method_3714(
-                        String.format(Locale.ROOT, "%.2f", pathNode3.field_43), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, -16776961
+                if (method_20554(camera, pathNode3.getPos()) <= 40.0F) {
+                    DebugRenderer.drawFloatingText(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -16776961);
+                    DebugRenderer.drawFloatingText(
+                        String.format(Locale.ROOT, "%.2f", pathNode3.penalty), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, -16776961
                     );
                 }
             }
@@ -141,10 +141,10 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         if (bl2) {
             for (int k = 0; k < path.getLength(); k++) {
                 PathNode pathNode4 = path.getNode(k);
-                if (method_20554(camera, pathNode4.method_21652()) <= 40.0F) {
-                    DebugRenderer.method_3714(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1);
-                    DebugRenderer.method_3714(
-                        String.format(Locale.ROOT, "%.2f", pathNode4.field_43), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, -1
+                if (method_20554(camera, pathNode4.getPos()) <= 40.0F) {
+                    DebugRenderer.drawFloatingText(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1);
+                    DebugRenderer.drawFloatingText(
+                        String.format(Locale.ROOT, "%.2f", pathNode4.penalty), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, -1
                     );
                 }
             }
@@ -161,7 +161,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
         for (int i = 0; i < path.getLength(); i++) {
             PathNode pathNode = path.getNode(i);
-            if (!(method_20554(camera, pathNode.method_21652()) > 40.0F)) {
+            if (!(method_20554(camera, pathNode.getPos()) > 40.0F)) {
                 float g = (float)i / path.getLength() * 0.33F;
                 int j = i == 0 ? 0 : MathHelper.hsvToRgb(g, 0.9F, 0.9F);
                 int k = j >> 16 & 0xFF;

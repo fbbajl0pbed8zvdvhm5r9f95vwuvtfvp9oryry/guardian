@@ -46,7 +46,7 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 2;
     }
 

@@ -72,7 +72,7 @@ public class EndermanEntity extends HostileEntity {
     public EndermanEntity(EntityType<? extends EndermanEntity> entityType, World world) {
         super(entityType, world);
         this.stepHeight = 1.0F;
-        this.setPathNodeTypeWeight(PathNodeType.WATER, -1.0F);
+        this.setPathfindingPenalty(PathNodeType.WATER, -1.0F);
     }
 
     @Override
@@ -404,7 +404,7 @@ public class EndermanEntity extends HostileEntity {
             boolean bl = blockHitResult.getType() != HitResult.Type.MISS && blockHitResult.getBlockPos().equals(blockPos);
             if (block.matches(BlockTags.ENDERMAN_HOLDABLE) && bl) {
                 this.enderman.setCarriedBlock(blockState);
-                world.clearBlockState(blockPos, false);
+                world.removeBlock(blockPos, false);
             }
         }
     }
@@ -444,12 +444,12 @@ public class EndermanEntity extends HostileEntity {
         }
 
         private boolean method_7033(
-            class_4538 extendedBlockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockPos blockPos2
+            class_4538 blockRenderView, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockPos blockPos2
         ) {
             return blockState2.isAir()
                 && !blockState3.isAir()
-                && blockState3.method_21743(extendedBlockView, blockPos2)
-                && blockState.canPlaceAt(extendedBlockView, blockPos);
+                && blockState3.method_21743(blockRenderView, blockPos2)
+                && blockState.canPlaceAt(blockRenderView, blockPos);
         }
     }
 

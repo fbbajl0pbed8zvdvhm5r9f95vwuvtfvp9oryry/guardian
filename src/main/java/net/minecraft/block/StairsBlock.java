@@ -141,8 +141,8 @@ public class StairsBlock extends Block implements Waterloggable {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
-        return this.baseBlock.getTickRate(extendedBlockView);
+    public int getTickRate(class_4538 blockRenderView) {
+        return this.baseBlock.getTickRate(blockRenderView);
     }
 
     @Override

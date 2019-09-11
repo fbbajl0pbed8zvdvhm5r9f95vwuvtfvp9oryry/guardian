@@ -43,7 +43,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     public ZombiePigmanEntity(EntityType<? extends ZombiePigmanEntity> entityType, World world) {
         super(entityType, world);
-        this.setPathNodeTypeWeight(PathNodeType.LAVA, 8.0F);
+        this.setPathfindingPenalty(PathNodeType.LAVA, 8.0F);
     }
 
     @Override
@@ -121,8 +121,8 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean canSpawn(class_4538 extendedBlockView) {
-        return extendedBlockView.intersectsEntities(this) && !extendedBlockView.method_22345(this.getBoundingBox());
+    public boolean canSpawn(class_4538 blockRenderView) {
+        return blockRenderView.intersectsEntities(this) && !blockRenderView.containsFluid(this.getBoundingBox());
     }
 
     @Override

@@ -32,8 +32,8 @@ public class SugarCaneBlock extends Block {
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         if (!blockState.canPlaceAt(serverWorld, blockPos)) {
-            serverWorld.method_22352(blockPos, true);
-        } else if (serverWorld.method_22347(blockPos.up())) {
+            serverWorld.breakBlock(blockPos, true);
+        } else if (serverWorld.isAir(blockPos.up())) {
             int i = 1;
 
             while (serverWorld.getBlockState(blockPos.down(i)).getBlock() == this) {
@@ -64,8 +64,8 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        Block block = extendedBlockView.getBlockState(blockPos.down()).getBlock();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        Block block = blockRenderView.getBlockState(blockPos.down()).getBlock();
         if (block == this) {
             return true;
         }
@@ -79,8 +79,8 @@ public class SugarCaneBlock extends Block {
             BlockPos blockPos2 = blockPos.down();
 
             for (Direction direction : Direction.Type.HORIZONTAL) {
-                BlockState blockState2 = extendedBlockView.getBlockState(blockPos2.offset(direction));
-                FluidState fluidState = extendedBlockView.getFluidState(blockPos2.offset(direction));
+                BlockState blockState2 = blockRenderView.getBlockState(blockPos2.offset(direction));
+                FluidState fluidState = blockRenderView.getFluidState(blockPos2.offset(direction));
                 if (fluidState.matches(FluidTags.WATER) || blockState2.getBlock() == Blocks.FROSTED_ICE) {
                     return true;
                 }

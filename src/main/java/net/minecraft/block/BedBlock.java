@@ -88,10 +88,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
 
         if (!world.dimension.canPlayersSleep() || world.getBiome(blockPos) == Biomes.NETHER) {
-            world.clearBlockState(blockPos, false);
+            world.removeBlock(blockPos, false);
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
             if (world.getBlockState(blockPos2).getBlock() == this) {
-                world.clearBlockState(blockPos2, false);
+                world.removeBlock(blockPos2, false);
             }
 
             world.createExplosion(
@@ -224,8 +224,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    public static Optional<Vec3d> findWakeUpPosition(EntityType<?> entityType, class_4538 extendedBlockView, BlockPos blockPos, int i) {
-        Direction direction = extendedBlockView.getBlockState(blockPos).get(FACING);
+    public static Optional<Vec3d> findWakeUpPosition(EntityType<?> entityType, class_4538 blockRenderView, BlockPos blockPos, int i) {
+        Direction direction = blockRenderView.getBlockState(blockPos).get(FACING);
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -239,7 +239,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             for (int r = n; r <= p; r++) {
                 for (int s = o; s <= q; s++) {
                     BlockPos blockPos2 = new BlockPos(r, k, s);
-                    Optional<Vec3d> optional = canWakeUpAt(entityType, extendedBlockView, blockPos2);
+                    Optional<Vec3d> optional = canWakeUpAt(entityType, blockRenderView, blockPos2);
                     if (optional.isPresent()) {
                         if (i <= 0) {
                             return optional;
@@ -260,8 +260,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return true;
     }
 
-    protected static Optional<Vec3d> canWakeUpAt(EntityType<?> entityType, class_4538 extendedBlockView, BlockPos blockPos) {
-        VoxelShape voxelShape = extendedBlockView.getBlockState(blockPos).getCollisionShape(extendedBlockView, blockPos);
+    protected static Optional<Vec3d> canWakeUpAt(EntityType<?> entityType, class_4538 blockRenderView, BlockPos blockPos) {
+        VoxelShape voxelShape = blockRenderView.getBlockState(blockPos).getCollisionShape(blockRenderView, blockPos);
         if (voxelShape.getMaximum(Direction.Axis.Y) > 0.4375) {
             return Optional.empty();
         }
@@ -271,12 +271,12 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         while (
             mutable.getY() >= 0
                 && blockPos.getY() - mutable.getY() <= 2
-                && extendedBlockView.getBlockState(mutable).getCollisionShape(extendedBlockView, mutable).isEmpty()
+                && blockRenderView.getBlockState(mutable).getCollisionShape(blockRenderView, mutable).isEmpty()
         ) {
             mutable.setOffset(Direction.DOWN);
         }
 
-        VoxelShape voxelShape2 = extendedBlockView.getBlockState(mutable).getCollisionShape(extendedBlockView, mutable);
+        VoxelShape voxelShape2 = blockRenderView.getBlockState(mutable).getCollisionShape(blockRenderView, mutable);
         if (voxelShape2.isEmpty()) {
             return Optional.empty();
         }
@@ -288,7 +288,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
         float f = entityType.getWidth() / 2.0F;
         Vec3d vec3d = new Vec3d(mutable.getX() + 0.5, d, mutable.getZ() + 0.5);
-        return extendedBlockView.doesNotCollide(new Box(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + entityType.getHeight(), vec3d.z + f))
+        return blockRenderView.doesNotCollide(new Box(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + entityType.getHeight(), vec3d.z + f))
             ? Optional.of(vec3d)
             : Optional.empty();
     }

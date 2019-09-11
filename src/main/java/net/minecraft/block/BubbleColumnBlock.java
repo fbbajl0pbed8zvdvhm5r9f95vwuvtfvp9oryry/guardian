@@ -103,7 +103,7 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 5;
     }
 
@@ -164,8 +164,8 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        Block block = extendedBlockView.getBlockState(blockPos.down()).getBlock();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        Block block = blockRenderView.getBlockState(blockPos.down()).getBlock();
         return block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA_BLOCK || block == Blocks.SOUL_SAND;
     }
 

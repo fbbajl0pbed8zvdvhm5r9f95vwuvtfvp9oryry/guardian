@@ -22,8 +22,8 @@ public abstract class WaterCreatureEntity extends MobEntityWithAi {
     }
 
     @Override
-    public boolean canSpawn(class_4538 extendedBlockView) {
-        return extendedBlockView.intersectsEntities(this);
+    public boolean canSpawn(class_4538 blockRenderView) {
+        return blockRenderView.intersectsEntities(this);
     }
 
     @Override

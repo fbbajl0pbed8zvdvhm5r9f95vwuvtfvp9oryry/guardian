@@ -134,10 +134,10 @@ public abstract class Entity implements Nameable, CommandOutput {
     public boolean removed;
     public float prevHorizontalSpeed;
     public float horizontalSpeed;
-    public float distanceWalked;
+    public float distanceTraveled;
     public float fallDistance;
-    private float nextStepDistance = 1.0F;
-    private float aerialStepDelta = 1.0F;
+    private float nextStepSoundDistance = 1.0F;
+    private float nextFlySoundDistance = 1.0F;
     public double prevRenderX;
     public double prevRenderY;
     public double prevRenderZ;
@@ -424,11 +424,11 @@ public abstract class Entity implements Nameable, CommandOutput {
         }
     }
 
-    public void method_20803(int i) {
+    public void setFireTime(int i) {
         this.fireTime = i;
     }
 
-    public int method_20802() {
+    public int getFireTime() {
         return this.fireTime;
     }
 
@@ -445,7 +445,7 @@ public abstract class Entity implements Nameable, CommandOutput {
     }
 
     private boolean doesNotCollide(Box box) {
-        return this.world.doesNotCollide(this, box) && !this.world.method_22345(box);
+        return this.world.doesNotCollide(this, box) && !this.world.containsFluid(box);
     }
 
     public void move(MovementType movementType, Vec3d vec3d) {
@@ -454,7 +454,7 @@ public abstract class Entity implements Nameable, CommandOutput {
             this.moveToBoundingBoxCenter();
         } else {
             if (movementType == MovementType.PISTON) {
-                vec3d = this.applyPistonMovement(vec3d);
+                vec3d = this.adjustMovementForPiston(vec3d);
                 if (vec3d.equals(Vec3d.ZERO)) {
                     return;
                 }
@@ -467,8 +467,8 @@ public abstract class Entity implements Nameable, CommandOutput {
                 this.setVelocity(Vec3d.ZERO);
             }
 
-            vec3d = this.clipSneakingMovement(vec3d, movementType);
-            Vec3d vec3d2 = this.handleCollisions(vec3d);
+            vec3d = this.adjustMovementForSneaking(vec3d, movementType);
+            Vec3d vec3d2 = this.adjustMovementForCollisions(vec3d);
             if (vec3d2.lengthSquared() > 1.0E-7) {
                 this.setBoundingBox(this.getBoundingBox().offset(vec3d2));
                 this.moveToBoundingBoxCenter();
@@ -476,7 +476,7 @@ public abstract class Entity implements Nameable, CommandOutput {
 
             this.world.getProfiler().pop();
             this.world.getProfiler().push("rest");
-            this.horizontalCollision = !MathHelper.method_20390(vec3d.x, vec3d2.x) || !MathHelper.method_20390(vec3d.z, vec3d2.z);
+            this.horizontalCollision = !MathHelper.approximatelyEquals(vec3d.x, vec3d2.x) || !MathHelper.approximatelyEquals(vec3d.z, vec3d2.z);
             this.verticalCollision = vec3d.y != vec3d2.y;
             this.onGround = this.verticalCollision && vec3d.y < 0.0;
             this.collided = this.horizontalCollision || this.verticalCollision;
@@ -523,9 +523,9 @@ public abstract class Entity implements Nameable, CommandOutput {
                 }
 
                 this.horizontalSpeed = (float)(this.horizontalSpeed + MathHelper.sqrt(squaredHorizontalLength(vec3d2)) * 0.6);
-                this.distanceWalked = (float)(this.distanceWalked + MathHelper.sqrt(d * d + e * e + f * f) * 0.6);
-                if (this.distanceWalked > this.nextStepDistance && !blockState.isAir()) {
-                    this.nextStepDistance = this.calculateStepDelta();
+                this.distanceTraveled = (float)(this.distanceTraveled + MathHelper.sqrt(d * d + e * e + f * f) * 0.6);
+                if (this.distanceTraveled > this.nextStepSoundDistance && !blockState.isAir()) {
+                    this.nextStepSoundDistance = this.calculateNextStepSoundDistance();
                     if (this.isInsideWater()) {
                         Entity entity = this.hasPassengers() && this.getPrimaryPassenger() != null ? this.getPrimaryPassenger() : this;
                         float g = entity == this ? 0.35F : 0.4F;
@@ -539,8 +539,8 @@ public abstract class Entity implements Nameable, CommandOutput {
                     } else {
                         this.playStepSound(blockPos, blockState);
                     }
-                } else if (this.distanceWalked > this.aerialStepDelta && this.method_5776() && blockState.isAir()) {
-                    this.aerialStepDelta = this.calculateAerialStepDelta(this.distanceWalked);
+                } else if (this.distanceTraveled > this.nextFlySoundDistance && this.hasWings() && blockState.isAir()) {
+                    this.nextFlySoundDistance = this.playFlySound(this.distanceTraveled);
                 }
             }
 
@@ -577,11 +577,11 @@ public abstract class Entity implements Nameable, CommandOutput {
         }
     }
 
-    protected Vec3d clipSneakingMovement(Vec3d vec3d, MovementType movementType) {
+    protected Vec3d adjustMovementForSneaking(Vec3d vec3d, MovementType movementType) {
         return vec3d;
     }
 
-    protected Vec3d applyPistonMovement(Vec3d vec3d) {
+    protected Vec3d adjustMovementForPiston(Vec3d vec3d) {
         if (vec3d.lengthSquared() <= 1.0E-7) {
             return vec3d;
         }
@@ -614,27 +614,29 @@ public abstract class Entity implements Nameable, CommandOutput {
         return d;
     }
 
-    private Vec3d handleCollisions(Vec3d vec3d) {
+    private Vec3d adjustMovementForCollisions(Vec3d vec3d) {
         Box box = this.getBoundingBox();
         EntityContext entityContext = EntityContext.of(this);
         VoxelShape voxelShape = this.world.getWorldBorder().asVoxelShape();
         Stream<VoxelShape> stream = VoxelShapes.matchesAnywhere(voxelShape, VoxelShapes.cuboid(box.contract(1.0E-7)), BooleanBiFunction.AND)
             ? Stream.empty()
             : Stream.of(voxelShape);
-        Stream<VoxelShape> stream2 = this.world.method_20743(this, box.stretch(vec3d), ImmutableSet.of());
+        Stream<VoxelShape> stream2 = this.world.getEntityCollisions(this, box.stretch(vec3d), ImmutableSet.of());
         ReusableStream<VoxelShape> reusableStream = new ReusableStream<>(Stream.concat(stream2, stream));
-        Vec3d vec3d2 = vec3d.lengthSquared() == 0.0 ? vec3d : calculateMotionVector(this, vec3d, box, this.world, entityContext, reusableStream);
+        Vec3d vec3d2 = vec3d.lengthSquared() == 0.0 ? vec3d : adjustMovementForCollisions(this, vec3d, box, this.world, entityContext, reusableStream);
         boolean bl = vec3d.x != vec3d2.x;
         boolean bl2 = vec3d.y != vec3d2.y;
         boolean bl3 = vec3d.z != vec3d2.z;
         boolean bl4 = this.onGround || bl2 && vec3d.y < 0.0;
         if (this.stepHeight > 0.0F && bl4 && (bl || bl3)) {
-            Vec3d vec3d3 = calculateMotionVector(this, new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, entityContext, reusableStream);
-            Vec3d vec3d4 = calculateMotionVector(
+            Vec3d vec3d3 = adjustMovementForCollisions(this, new Vec3d(vec3d.x, this.stepHeight, vec3d.z), box, this.world, entityContext, reusableStream);
+            Vec3d vec3d4 = adjustMovementForCollisions(
                 this, new Vec3d(0.0, this.stepHeight, 0.0), box.stretch(vec3d.x, 0.0, vec3d.z), this.world, entityContext, reusableStream
             );
             if (vec3d4.y < this.stepHeight) {
-                Vec3d vec3d5 = calculateMotionVector(this, new Vec3d(vec3d.x, 0.0, vec3d.z), box.offset(vec3d4), this.world, entityContext, reusableStream)
+                Vec3d vec3d5 = adjustMovementForCollisions(
+                        this, new Vec3d(vec3d.x, 0.0, vec3d.z), box.offset(vec3d4), this.world, entityContext, reusableStream
+                    )
                     .add(vec3d4);
                 if (squaredHorizontalLength(vec3d5) > squaredHorizontalLength(vec3d3)) {
                     vec3d3 = vec3d5;
@@ -643,7 +645,7 @@ public abstract class Entity implements Nameable, CommandOutput {
 
             if (squaredHorizontalLength(vec3d3) > squaredHorizontalLength(vec3d2)) {
                 return vec3d3.add(
-                    calculateMotionVector(this, new Vec3d(0.0, -vec3d3.y + vec3d.y, 0.0), box.offset(vec3d3), this.world, entityContext, reusableStream)
+                    adjustMovementForCollisions(this, new Vec3d(0.0, -vec3d3.y + vec3d.y, 0.0), box.offset(vec3d3), this.world, entityContext, reusableStream)
                 );
             }
         }
@@ -655,7 +657,7 @@ public abstract class Entity implements Nameable, CommandOutput {
         return vec3d.x * vec3d.x + vec3d.z * vec3d.z;
     }
 
-    public static Vec3d calculateMotionVector(
+    public static Vec3d adjustMovementForCollisions(
         @Nullable Entity entity, Vec3d vec3d, Box box, World world, EntityContext entityContext, ReusableStream<VoxelShape> reusableStream
     ) {
         boolean bl = vec3d.x == 0.0;
@@ -663,15 +665,15 @@ public abstract class Entity implements Nameable, CommandOutput {
         boolean bl3 = vec3d.z == 0.0;
         if ((!bl || !bl2) && (!bl || !bl3) && (!bl2 || !bl3)) {
             ReusableStream<VoxelShape> reusableStream2 = new ReusableStream<>(
-                Stream.concat(reusableStream.stream(), world.method_20812(entity, box.stretch(vec3d)))
+                Stream.concat(reusableStream.stream(), world.getBlockCollisions(entity, box.stretch(vec3d)))
             );
-            return method_20737(vec3d, box, reusableStream2);
+            return adjustMovementForCollisions(vec3d, box, reusableStream2);
         } else {
-            return calculateTangentialMotionVector(vec3d, box, world, entityContext, reusableStream);
+            return adjustSingleAxisMovementForCollisions(vec3d, box, world, entityContext, reusableStream);
         }
     }
 
-    public static Vec3d method_20737(Vec3d vec3d, Box box, ReusableStream<VoxelShape> reusableStream) {
+    public static Vec3d adjustMovementForCollisions(Vec3d vec3d, Box box, ReusableStream<VoxelShape> reusableStream) {
         double d = vec3d.x;
         double e = vec3d.y;
         double f = vec3d.z;
@@ -704,14 +706,14 @@ public abstract class Entity implements Nameable, CommandOutput {
         return new Vec3d(d, e, f);
     }
 
-    public static Vec3d calculateTangentialMotionVector(
-        Vec3d vec3d, Box box, class_4538 extendedBlockView, EntityContext entityContext, ReusableStream<VoxelShape> reusableStream
+    public static Vec3d adjustSingleAxisMovementForCollisions(
+        Vec3d vec3d, Box box, class_4538 blockRenderView, EntityContext entityContext, ReusableStream<VoxelShape> reusableStream
     ) {
         double d = vec3d.x;
         double e = vec3d.y;
         double f = vec3d.z;
         if (e != 0.0) {
-            e = VoxelShapes.calculateSoftOffset(Direction.Axis.Y, box, extendedBlockView, e, entityContext, reusableStream.stream());
+            e = VoxelShapes.method_17945(Direction.Axis.Y, box, blockRenderView, e, entityContext, reusableStream.stream());
             if (e != 0.0) {
                 box = box.offset(0.0, e, 0.0);
             }
@@ -719,28 +721,28 @@ public abstract class Entity implements Nameable, CommandOutput {
 
         boolean bl = Math.abs(d) < Math.abs(f);
         if (bl && f != 0.0) {
-            f = VoxelShapes.calculateSoftOffset(Direction.Axis.Z, box, extendedBlockView, f, entityContext, reusableStream.stream());
+            f = VoxelShapes.method_17945(Direction.Axis.Z, box, blockRenderView, f, entityContext, reusableStream.stream());
             if (f != 0.0) {
                 box = box.offset(0.0, 0.0, f);
             }
         }
 
         if (d != 0.0) {
-            d = VoxelShapes.calculateSoftOffset(Direction.Axis.X, box, extendedBlockView, d, entityContext, reusableStream.stream());
+            d = VoxelShapes.method_17945(Direction.Axis.X, box, blockRenderView, d, entityContext, reusableStream.stream());
             if (!bl && d != 0.0) {
                 box = box.offset(d, 0.0, 0.0);
             }
         }
 
         if (!bl && f != 0.0) {
-            f = VoxelShapes.calculateSoftOffset(Direction.Axis.Z, box, extendedBlockView, f, entityContext, reusableStream.stream());
+            f = VoxelShapes.method_17945(Direction.Axis.Z, box, blockRenderView, f, entityContext, reusableStream.stream());
         }
 
         return new Vec3d(d, e, f);
     }
 
-    protected float calculateStepDelta() {
-        return (int)this.distanceWalked + 1;
+    protected float calculateNextStepSoundDistance() {
+        return (int)this.distanceTraveled + 1;
     }
 
     public void moveToBoundingBoxCenter() {
@@ -770,7 +772,7 @@ public abstract class Entity implements Nameable, CommandOutput {
             BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.get(box.maxX - 0.001, box.maxY - 0.001, box.maxZ - 0.001);
             BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.get();
         ) {
-            if (this.world.method_22343(pooledMutable, pooledMutable2)) {
+            if (this.world.isRegionLoaded(pooledMutable, pooledMutable2)) {
                 for (int i = pooledMutable.getX(); i <= pooledMutable2.getX(); i++) {
                     for (int j = pooledMutable.getY(); j <= pooledMutable2.getY(); j++) {
                         for (int k = pooledMutable.getZ(); k <= pooledMutable2.getZ(); k++) {
@@ -808,11 +810,11 @@ public abstract class Entity implements Nameable, CommandOutput {
         this.playSound(this.getSwimSound(), f, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
     }
 
-    protected float calculateAerialStepDelta(float f) {
+    protected float playFlySound(float f) {
         return 0.0F;
     }
 
-    protected boolean method_5776() {
+    protected boolean hasWings() {
         return false;
     }
 
@@ -1046,9 +1048,9 @@ public abstract class Entity implements Nameable, CommandOutput {
 
     public float getBrightnessAtEyes() {
         BlockPos.Mutable mutable = new BlockPos.Mutable(this.x, 0.0, this.z);
-        if (this.world.method_22340(mutable)) {
+        if (this.world.isChunkLoaded(mutable)) {
             mutable.setY(MathHelper.floor(this.y + this.getStandingEyeHeight()));
-            return this.world.method_22349(mutable);
+            return this.world.getBrightness(mutable);
         } else {
             return 0.0F;
         }
@@ -1057,7 +1059,7 @@ public abstract class Entity implements Nameable, CommandOutput {
     @Environment(EnvType.CLIENT)
     public int getLightmapCoordinates() {
         BlockPos blockPos = new BlockPos(this.x, this.y + this.getStandingEyeHeight(), this.z);
-        return this.world.method_22340(blockPos) ? this.world.method_22337(blockPos) : 0;
+        return this.world.isChunkLoaded(blockPos) ? this.world.getLightmapIndex(blockPos) : 0;
     }
 
     public void setWorld(World world) {
@@ -1265,7 +1267,7 @@ public abstract class Entity implements Nameable, CommandOutput {
 
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderAtDistance(double d) {
-        double e = this.getBoundingBox().averageDimension();
+        double e = this.getBoundingBox().getAverageSideLength();
         if (Double.isNaN(e)) {
             e = 1.0;
         }
@@ -1393,7 +1395,7 @@ public abstract class Entity implements Nameable, CommandOutput {
 
             this.invulnerable = compoundTag.getBoolean("Invulnerable");
             this.portalCooldown = compoundTag.getInt("PortalCooldown");
-            if (compoundTag.hasUuid("UUID")) {
+            if (compoundTag.containsUuid("UUID")) {
                 this.uuid = compoundTag.getUuid("UUID");
                 this.uuidString = this.uuid.toString();
             }
@@ -2578,7 +2580,7 @@ public abstract class Entity implements Nameable, CommandOutput {
         int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
         int n = MathHelper.ceil(box.maxZ);
-        if (!this.world.method_22341(i, k, m, j, l, n)) {
+        if (!this.world.isRegionLoaded(i, k, m, j, l, n)) {
             return false;
         }
 

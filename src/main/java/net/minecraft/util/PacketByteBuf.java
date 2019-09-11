@@ -361,7 +361,7 @@ public class PacketByteBuf extends ByteBuf {
         this.writeFloat((float)(vec3d.x - blockPos.getX()));
         this.writeFloat((float)(vec3d.y - blockPos.getY()));
         this.writeFloat((float)(vec3d.z - blockPos.getZ()));
-        this.writeBoolean(blockHitResult.method_17781());
+        this.writeBoolean(blockHitResult.isInsideBlock());
     }
 
     @Override

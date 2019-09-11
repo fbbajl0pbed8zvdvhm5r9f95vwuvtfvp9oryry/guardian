@@ -57,7 +57,7 @@ public class RaidCenterDebugRenderer implements DebugRenderer.Renderer {
         double d = blockPos.getX() + 0.5;
         double e = blockPos.getY() + 1.3;
         double f = blockPos.getZ() + 0.5;
-        DebugRenderer.method_3712(string, d, e, f, i, 0.04F, true, 0.0F, true);
+        DebugRenderer.drawFloatingText(string, d, e, f, i, 0.04F, true, 0.0F, true);
     }
 
     private Camera getCamera() {

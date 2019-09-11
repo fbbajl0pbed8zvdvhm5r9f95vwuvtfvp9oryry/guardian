@@ -167,7 +167,7 @@ public class DefaultResourcePack implements ResourcePack {
 
     @Nullable
     protected InputStream findInputStream(ResourceType resourceType, Identifier identifier) {
-        String string = method_20729(resourceType, identifier);
+        String string = getPath(resourceType, identifier);
         if (RESOURCE_PATH != null) {
             Path path = RESOURCE_PATH.resolve(resourceType.getName() + "/" + identifier.getNamespace() + "/" + identifier.getPath());
             if (Files.exists(path)) {
@@ -180,17 +180,17 @@ public class DefaultResourcePack implements ResourcePack {
 
         try {
             URL uRL = DefaultResourcePack.class.getResource(string);
-            return method_20728(string, uRL) ? uRL.openStream() : null;
+            return isValidUrl(string, uRL) ? uRL.openStream() : null;
         } catch (IOException iOException) {
             return DefaultResourcePack.class.getResourceAsStream(string);
         }
     }
 
-    private static String method_20729(ResourceType resourceType, Identifier identifier) {
+    private static String getPath(ResourceType resourceType, Identifier identifier) {
         return "/" + resourceType.getName() + "/" + identifier.getNamespace() + "/" + identifier.getPath();
     }
 
-    private static boolean method_20728(String string, @Nullable URL uRL) throws IOException {
+    private static boolean isValidUrl(String string, @Nullable URL uRL) throws IOException {
         return uRL != null && (uRL.getProtocol().equals("jar") || DirectoryResourcePack.isValidPath(new File(uRL.getFile()), string));
     }
 
@@ -201,7 +201,7 @@ public class DefaultResourcePack implements ResourcePack {
 
     @Override
     public boolean contains(ResourceType resourceType, Identifier identifier) {
-        String string = method_20729(resourceType, identifier);
+        String string = getPath(resourceType, identifier);
         if (RESOURCE_PATH != null) {
             Path path = RESOURCE_PATH.resolve(resourceType.getName() + "/" + identifier.getNamespace() + "/" + identifier.getPath());
             if (Files.exists(path)) {
@@ -211,7 +211,7 @@ public class DefaultResourcePack implements ResourcePack {
 
         try {
             URL uRL = DefaultResourcePack.class.getResource(string);
-            return method_20728(string, uRL);
+            return isValidUrl(string, uRL);
         } catch (IOException var5) {
             return false;
         }

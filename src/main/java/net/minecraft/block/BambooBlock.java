@@ -96,9 +96,9 @@ public class BambooBlock extends Block implements Fertilizable {
     @Override
     public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         if (!blockState.canPlaceAt(serverWorld, blockPos)) {
-            serverWorld.method_22352(blockPos, true);
+            serverWorld.breakBlock(blockPos, true);
         } else if (blockState.get(STAGE) == 0) {
-            if (random.nextInt(3) == 0 && serverWorld.method_22347(blockPos.up()) && serverWorld.method_22335(blockPos.up(), 0) >= 9) {
+            if (random.nextInt(3) == 0 && serverWorld.isAir(blockPos.up()) && serverWorld.getBaseLightLevel(blockPos.up(), 0) >= 9) {
                 int i = this.countBambooBelow(serverWorld, blockPos) + 1;
                 if (i < 16) {
                     this.updateLeaves(blockState, serverWorld, blockPos, random, i);
@@ -108,8 +108,8 @@ public class BambooBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return extendedBlockView.getBlockState(blockPos.down()).matches(BlockTags.BAMBOO_PLANTABLE_ON);
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return blockRenderView.getBlockState(blockPos.down()).matches(BlockTags.BAMBOO_PLANTABLE_ON);
     }
 
     @Override
@@ -149,7 +149,7 @@ public class BambooBlock extends Block implements Fertilizable {
         for (int m = 0; m < l; m++) {
             BlockPos blockPos2 = blockPos.up(i);
             BlockState blockState2 = serverWorld.getBlockState(blockPos2);
-            if (k >= 16 || blockState2.get(STAGE) == 1 || !serverWorld.method_22347(blockPos2.up())) {
+            if (k >= 16 || blockState2.get(STAGE) == 1 || !serverWorld.isAir(blockPos2.up())) {
                 return;
             }
 

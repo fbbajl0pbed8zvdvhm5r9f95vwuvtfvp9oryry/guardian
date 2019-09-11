@@ -146,7 +146,7 @@ public class BarrelBlockEntity extends LootableContainerBlockEntity {
         } else {
             BlockState blockState = this.getCachedState();
             if (blockState.getBlock() != Blocks.BARREL) {
-                this.invalidate();
+                this.markRemoved();
                 return;
             }
 

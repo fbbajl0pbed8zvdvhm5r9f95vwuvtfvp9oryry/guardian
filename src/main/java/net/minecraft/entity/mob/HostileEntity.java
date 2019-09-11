@@ -84,8 +84,8 @@ public abstract class HostileEntity extends MobEntityWithAi implements Monster {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos, class_4538 extendedBlockView) {
-        return 0.5F - extendedBlockView.method_22349(blockPos);
+    public float getPathfindingFavor(BlockPos blockPos, class_4538 blockRenderView) {
+        return 0.5F - blockRenderView.getBrightness(blockPos);
     }
 
     public static boolean method_20679(IWorld iWorld, BlockPos blockPos, Random random) {
@@ -93,7 +93,7 @@ public abstract class HostileEntity extends MobEntityWithAi implements Monster {
             return false;
         }
 
-        int i = iWorld.getWorld().isThundering() ? iWorld.method_22346(blockPos, 10) : iWorld.method_22339(blockPos);
+        int i = iWorld.getWorld().isThundering() ? iWorld.getLightLevel(blockPos, 10) : iWorld.getLightLevel(blockPos);
         return i <= random.nextInt(8);
     }
 

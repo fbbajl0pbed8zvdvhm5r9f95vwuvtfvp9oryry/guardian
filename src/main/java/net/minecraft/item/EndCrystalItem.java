@@ -29,14 +29,14 @@ public class EndCrystalItem extends Item {
         }
 
         BlockPos blockPos2 = blockPos.up();
-        if (!world.method_22347(blockPos2)) {
+        if (!world.isAir(blockPos2)) {
             return ActionResult.FAIL;
         }
 
         double d = blockPos2.getX();
         double e = blockPos2.getY();
         double f = blockPos2.getZ();
-        List<Entity> list = world.getEntities((Entity)null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
+        List<Entity> list = world.getEntities(null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
         if (!list.isEmpty()) {
             return ActionResult.FAIL;
         }

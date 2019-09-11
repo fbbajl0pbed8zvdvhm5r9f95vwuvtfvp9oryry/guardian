@@ -60,7 +60,7 @@ public class CakeBlock extends Block {
         if (i < 6) {
             iWorld.setBlockState(blockPos, blockState.with(BITES, i + 1), 3);
         } else {
-            iWorld.clearBlockState(blockPos, false);
+            iWorld.removeBlock(blockPos, false);
         }
 
         return true;
@@ -76,8 +76,8 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return extendedBlockView.getBlockState(blockPos.down()).getMaterial().isSolid();
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return blockRenderView.getBlockState(blockPos.down()).getMaterial().isSolid();
     }
 
     @Override

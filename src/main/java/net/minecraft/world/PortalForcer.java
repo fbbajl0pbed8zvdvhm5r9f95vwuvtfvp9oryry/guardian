@@ -59,9 +59,9 @@ public class PortalForcer {
 
     @Nullable
     public BlockPattern.TeleportTarget getPortal(BlockPos blockPos, Vec3d vec3d, Direction direction, double d, double e, boolean bl) {
-        List<PointOfInterest> list = this.world
-            .getPointOfInterestStorage()
-            .method_22383(
+        PointOfInterestStorage pointOfInterestStorage = this.world.getPointOfInterestStorage();
+        pointOfInterestStorage.method_22439(this.world, blockPos, 128);
+        List<PointOfInterest> list = pointOfInterestStorage.method_22383(
                 pointOfInterestType -> pointOfInterestType == PointOfInterestType.NETHER_PORTAL, blockPos, 128, PointOfInterestStorage.OccupationStatus.ANY
             )
             .collect(Collectors.toList());
@@ -74,7 +74,7 @@ public class PortalForcer {
             BlockPos blockPosx = pointOfInterest.getPos();
             this.world.method_14178().addTicket(ChunkTicketType.PORTAL, new ChunkPos(blockPosx), 3, blockPosx);
             BlockPattern.Result result = PortalBlock.findPortal(this.world, blockPosx);
-            return result.method_18478(direction, blockPosx, e, vec3d, d);
+            return result.getTeleportTarget(direction, blockPosx, e, vec3d, d);
         }).orElse(null);
     }
 
@@ -99,8 +99,8 @@ public class PortalForcer {
 
                 label279:
                 for (int t = this.world.getEffectiveHeight() - 1; t >= 0; t--) {
-                    if (this.world.method_22347(mutable.set(r, t, s))) {
-                        while (t > 0 && this.world.method_22347(mutable.set(r, t - 1, s))) {
+                    if (this.world.isAir(mutable.set(r, t, s))) {
+                        while (t > 0 && this.world.isAir(mutable.set(r, t - 1, s))) {
                             t--;
                         }
 
@@ -119,7 +119,7 @@ public class PortalForcer {
                                         int bb = t + z;
                                         int cb = s + (y - 1) * w - x * v;
                                         mutable.set(ab, bb, cb);
-                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.method_22347(mutable)) {
+                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.isAir(mutable)) {
                                             continue label279;
                                         }
                                     }
@@ -150,8 +150,8 @@ public class PortalForcer {
 
                     label216:
                     for (int hb = this.world.getEffectiveHeight() - 1; hb >= 0; hb--) {
-                        if (this.world.method_22347(mutable.set(db, hb, fb))) {
-                            while (hb > 0 && this.world.method_22347(mutable.set(db, hb - 1, fb))) {
+                        if (this.world.isAir(mutable.set(db, hb, fb))) {
+                            while (hb > 0 && this.world.isAir(mutable.set(db, hb - 1, fb))) {
                                 hb--;
                             }
 
@@ -165,8 +165,7 @@ public class PortalForcer {
                                         int ob = hb + mb;
                                         int pb = fb + (lb - 1) * kb;
                                         mutable.set(nb, ob, pb);
-                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid()
-                                            || mb >= 0 && !this.world.method_22347(mutable)) {
+                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || mb >= 0 && !this.world.isAir(mutable)) {
                                             continue label216;
                                         }
                                     }

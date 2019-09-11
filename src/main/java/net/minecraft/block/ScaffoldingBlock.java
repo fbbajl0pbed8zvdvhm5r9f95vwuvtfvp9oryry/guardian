@@ -106,7 +106,7 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
                     new FallingBlockEntity(serverWorld, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, blockState2.with(WATERLOGGED, false))
                 );
             } else {
-                serverWorld.method_22352(blockPos, true);
+                serverWorld.breakBlock(blockPos, true);
             }
         } else if (blockState != blockState2) {
             serverWorld.setBlockState(blockPos, blockState2, 3);
@@ -114,8 +114,8 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return calculateDistance(extendedBlockView, blockPos) < 7;
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return calculateDistance(blockRenderView, blockPos) < 7;
     }
 
     @Override

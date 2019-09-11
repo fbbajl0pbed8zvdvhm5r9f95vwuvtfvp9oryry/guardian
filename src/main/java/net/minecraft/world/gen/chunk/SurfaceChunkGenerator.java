@@ -13,10 +13,10 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.SystemUtil;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.util.math.noise.NoiseSampler;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
@@ -376,10 +376,10 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
 
                                 while (objectListIterator.hasNext()) {
                                     PoolStructurePiece poolStructurePiece2 = objectListIterator.next();
-                                    MutableIntBoundingBox mutableIntBoundingBox = poolStructurePiece2.getBoundingBox();
-                                    int tb = Math.max(0, Math.max(mutableIntBoundingBox.minX - ib, ib - mutableIntBoundingBox.maxX));
-                                    int ub = z - (mutableIntBoundingBox.minY + poolStructurePiece2.getGroundLevelDelta());
-                                    int vb = Math.max(0, Math.max(mutableIntBoundingBox.minZ - ob, ob - mutableIntBoundingBox.maxZ));
+                                    BlockBox blockBox = poolStructurePiece2.getBoundingBox();
+                                    int tb = Math.max(0, Math.max(blockBox.minX - ib, ib - blockBox.maxX));
+                                    int ub = z - (blockBox.minY + poolStructurePiece2.getGroundLevelDelta());
+                                    int vb = Math.max(0, Math.max(blockBox.minZ - ob, ob - blockBox.maxZ));
                                     sb += method_16572(tb, ub, vb) * 0.8;
                                 }
 

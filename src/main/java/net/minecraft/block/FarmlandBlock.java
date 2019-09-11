@@ -41,9 +41,11 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos.up());
-        return !blockState2.getMaterial().isSolid() || blockState2.getBlock() instanceof FenceGateBlock;
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos.up());
+        return !blockState2.getMaterial().isSolid()
+            || blockState2.getBlock() instanceof FenceGateBlock
+            || blockState2.getBlock() instanceof PistonExtensionBlock;
     }
 
     @Override
@@ -103,9 +105,9 @@ public class FarmlandBlock extends Block {
         return block instanceof CropBlock || block instanceof StemBlock || block instanceof AttachedStemBlock;
     }
 
-    private static boolean isWaterNearby(class_4538 extendedBlockView, BlockPos blockPos) {
+    private static boolean isWaterNearby(class_4538 blockRenderView, BlockPos blockPos) {
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
-            if (extendedBlockView.getFluidState(blockPos2).matches(FluidTags.WATER)) {
+            if (blockRenderView.getFluidState(blockPos2).matches(FluidTags.WATER)) {
                 return true;
             }
         }

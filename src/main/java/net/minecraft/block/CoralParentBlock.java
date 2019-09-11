@@ -76,9 +76,9 @@ public class CoralParentBlock extends Block implements Waterloggable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return extendedBlockView.getBlockState(blockPos2).isSideSolidFullSquare(extendedBlockView, blockPos2, Direction.UP);
+        return blockRenderView.getBlockState(blockPos2).isSideSolidFullSquare(blockRenderView, blockPos2, Direction.UP);
     }
 
     @Override

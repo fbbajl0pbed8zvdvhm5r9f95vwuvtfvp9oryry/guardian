@@ -240,16 +240,16 @@ public final class VoxelShapes {
         return d;
     }
 
-    public static double calculateSoftOffset(
-        Direction.Axis axis, Box box, class_4538 extendedBlockView, double d, EntityContext entityContext, Stream<VoxelShape> stream
+    public static double method_17945(
+        Direction.Axis axis, Box box, class_4538 blockRenderView, double d, EntityContext entityContext, Stream<VoxelShape> stream
     ) {
-        return method_17944(box, extendedBlockView, d, entityContext, AxisCycleDirection.between(axis, Direction.Axis.Z), stream);
+        return method_17944(box, blockRenderView, d, entityContext, AxisCycleDirection.between(axis, Direction.Axis.Z), stream);
     }
 
     private static double method_17944(
-        Box box, class_4538 extendedBlockView, double d, EntityContext entityContext, AxisCycleDirection axisCycleDirection, Stream<VoxelShape> stream
+        Box box, class_4538 blockRenderView, double d, EntityContext entityContext, AxisCycleDirection axisCycleDirection, Stream<VoxelShape> stream
     ) {
-        if (box.getXSize() < 1.0E-6 || box.getYSize() < 1.0E-6 || box.getZSize() < 1.0E-6) {
+        if (box.getXLength() < 1.0E-6 || box.getYLength() < 1.0E-6 || box.getZLength() < 1.0E-6) {
             return d;
         }
 
@@ -291,9 +291,9 @@ public final class VoxelShapes {
 
                     if (s < 3) {
                         mutable.set(axisCycleDirection2, q, r, p);
-                        BlockState blockState = extendedBlockView.getBlockState(mutable);
+                        BlockState blockState = blockRenderView.getBlockState(mutable);
                         if ((s != 1 || blockState.method_17900()) && (s != 2 || blockState.getBlock() == Blocks.MOVING_PISTON)) {
-                            d = blockState.getCollisionShape(extendedBlockView, mutable, entityContext)
+                            d = blockState.getCollisionShape(blockRenderView, mutable, entityContext)
                                 .method_1108(axis3, box.offset(-mutable.getX(), -mutable.getY(), -mutable.getZ()), d);
                             if (Math.abs(d) < 1.0E-7) {
                                 return 0.0;
@@ -356,7 +356,7 @@ public final class VoxelShapes {
         return !bl ? empty() : new SliceVoxelShape(voxelShape, axis, i);
     }
 
-    public static boolean method_1080(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
+    public static boolean adjacentSidesCoverSquare(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
         if (voxelShape != fullCube() && voxelShape2 != fullCube()) {
             Direction.Axis axis = direction.getAxis();
             Direction.AxisDirection axisDirection = direction.getDirection();
@@ -384,7 +384,7 @@ public final class VoxelShapes {
         }
     }
 
-    public static boolean method_20713(VoxelShape voxelShape, VoxelShape voxelShape2) {
+    public static boolean unionCoversFullCube(VoxelShape voxelShape, VoxelShape voxelShape2) {
         if (voxelShape == fullCube() || voxelShape2 == fullCube()) {
             return true;
         } else {

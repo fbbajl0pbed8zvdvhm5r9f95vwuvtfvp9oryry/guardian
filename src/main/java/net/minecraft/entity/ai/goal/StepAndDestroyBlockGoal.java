@@ -106,7 +106,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
             }
 
             if (this.counter > 60) {
-                world.clearBlockState(blockPos2, false);
+                world.removeBlock(blockPos2, false);
                 if (!world.isClient) {
                     for (int i = 0; i < 20; i++) {
                         double e = random.nextGaussian() * 0.02;
@@ -142,8 +142,8 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
     }
 
     @Override
-    protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
-        Chunk chunk = extendedBlockView.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
+    protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
+        Chunk chunk = blockRenderView.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
         return chunk == null
             ? false
             : chunk.getBlockState(blockPos).getBlock() == this.targetBlock

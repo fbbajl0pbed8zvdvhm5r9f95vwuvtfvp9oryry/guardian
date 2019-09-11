@@ -20,7 +20,7 @@ import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnType;
-import net.minecraft.entity.ai.PathfindingUtil;
+import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
@@ -172,7 +172,7 @@ public class TurtleEntity extends AnimalEntity {
     public static boolean method_20671(EntityType<TurtleEntity> entityType, IWorld iWorld, SpawnType spawnType, BlockPos blockPos, Random random) {
         return blockPos.getY() < iWorld.getSeaLevel() + 4
             && iWorld.getBlockState(blockPos.down()).getBlock() == Blocks.SAND
-            && iWorld.method_22335(blockPos, 0) > 8;
+            && iWorld.getBaseLightLevel(blockPos, 0) > 8;
     }
 
     @Override
@@ -255,8 +255,8 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    protected float calculateStepDelta() {
-        return this.distanceWalked + 0.15F;
+    protected float calculateNextStepSoundDistance() {
+        return this.distanceTraveled + 0.15F;
     }
 
     @Override
@@ -281,11 +281,11 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos, class_4538 extendedBlockView) {
-        if (!this.isLandBound() && extendedBlockView.getFluidState(blockPos).matches(FluidTags.WATER)) {
+    public float getPathfindingFavor(BlockPos blockPos, class_4538 blockRenderView) {
+        if (!this.isLandBound() && blockRenderView.getFluidState(blockPos).matches(FluidTags.WATER)) {
             return 10.0F;
         } else {
-            return extendedBlockView.getBlockState(blockPos.down()).getBlock() == Blocks.SAND ? 10.0F : extendedBlockView.method_22349(blockPos) - 0.5F;
+            return blockRenderView.getBlockState(blockPos.down()).getBlock() == Blocks.SAND ? 10.0F : blockRenderView.getBrightness(blockPos) - 0.5F;
         }
     }
 
@@ -435,15 +435,15 @@ public class TurtleEntity extends AnimalEntity {
             }
 
             if (this.turtle.getNavigation().isIdle()) {
-                Vec3d vec3d = PathfindingUtil.method_6377(
+                Vec3d vec3d = TargetFinder.findTargetTowards(
                     this.turtle, 16, 3, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()), (float) (Math.PI / 10)
                 );
                 if (vec3d == null) {
-                    vec3d = PathfindingUtil.method_6373(this.turtle, 8, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+                    vec3d = TargetFinder.findTargetTowards(this.turtle, 8, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
                 }
 
                 if (vec3d != null && !bl && this.turtle.world.getBlockState(new BlockPos(vec3d)).getBlock() != Blocks.WATER) {
-                    vec3d = PathfindingUtil.method_6373(this.turtle, 16, 5, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+                    vec3d = TargetFinder.findTargetTowards(this.turtle, 16, 5, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
                 }
 
                 if (vec3d == null) {
@@ -499,12 +499,12 @@ public class TurtleEntity extends AnimalEntity {
         }
 
         @Override
-        protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
-            if (!extendedBlockView.method_22347(blockPos.up())) {
+        protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
+            if (!blockRenderView.isAir(blockPos.up())) {
                 return false;
             }
 
-            Block block = extendedBlockView.getBlockState(blockPos).getBlock();
+            Block block = blockRenderView.getBlockState(blockPos).getBlock();
             return block == Blocks.SAND;
         }
     }
@@ -581,18 +581,18 @@ public class TurtleEntity extends AnimalEntity {
         public void tick() {
             if (this.turtle.getNavigation().isIdle()) {
                 BlockPos blockPos = this.turtle.getTravelPos();
-                Vec3d vec3d = PathfindingUtil.method_6377(
+                Vec3d vec3d = TargetFinder.findTargetTowards(
                     this.turtle, 16, 3, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()), (float) (Math.PI / 10)
                 );
                 if (vec3d == null) {
-                    vec3d = PathfindingUtil.method_6373(this.turtle, 8, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+                    vec3d = TargetFinder.findTargetTowards(this.turtle, 8, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
                 }
 
                 if (vec3d != null) {
                     int i = MathHelper.floor(vec3d.x);
                     int j = MathHelper.floor(vec3d.z);
                     int k = 34;
-                    if (!this.turtle.world.method_22341(i - 34, 0, j - 34, i + 34, 0, j + 34)) {
+                    if (!this.turtle.world.isRegionLoaded(i - 34, 0, j - 34, i + 34, 0, j + 34)) {
                         vec3d = null;
                     }
                 }
@@ -742,8 +742,8 @@ public class TurtleEntity extends AnimalEntity {
         }
 
         @Override
-        protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
-            Block block = extendedBlockView.getBlockState(blockPos).getBlock();
+        protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
+            Block block = blockRenderView.getBlockState(blockPos).getBlock();
             return block == Blocks.WATER;
         }
     }

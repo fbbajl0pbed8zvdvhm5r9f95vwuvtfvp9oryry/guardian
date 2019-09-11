@@ -14,16 +14,16 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class StructureDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient field_4624;
-    private final Map<DimensionType, Map<String, MutableIntBoundingBox>> field_4626 = Maps.newIdentityHashMap();
-    private final Map<DimensionType, Map<String, MutableIntBoundingBox>> field_4627 = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, BlockBox>> field_4626 = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, BlockBox>> field_4627 = Maps.newIdentityHashMap();
     private final Map<DimensionType, Map<String, Boolean>> field_4625 = Maps.newIdentityHashMap();
 
     public StructureDebugRenderer(MinecraftClient minecraftClient) {
@@ -51,16 +51,16 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         bufferBuilder.begin(3, VertexFormats.POSITION_COLOR);
         RenderSystem.lineWidth(1.0F);
         if (this.field_4626.containsKey(dimensionType)) {
-            for (MutableIntBoundingBox mutableIntBoundingBox : this.field_4626.get(dimensionType).values()) {
-                if (blockPos.isWithinDistance(mutableIntBoundingBox.method_19635(), 500.0)) {
+            for (BlockBox blockBox : this.field_4626.get(dimensionType).values()) {
+                if (blockPos.isWithinDistance(blockBox.getCenter(), 500.0)) {
                     WorldRenderer.buildBoxOutline(
                         bufferBuilder,
-                        mutableIntBoundingBox.minX - d,
-                        mutableIntBoundingBox.minY - e,
-                        mutableIntBoundingBox.minZ - f,
-                        mutableIntBoundingBox.maxX + 1 - d,
-                        mutableIntBoundingBox.maxY + 1 - e,
-                        mutableIntBoundingBox.maxZ + 1 - f,
+                        blockBox.minX - d,
+                        blockBox.minY - e,
+                        blockBox.minZ - f,
+                        blockBox.maxX + 1 - d,
+                        blockBox.maxY + 1 - e,
+                        blockBox.maxZ + 1 - f,
                         1.0F,
                         1.0F,
                         1.0F,
@@ -71,20 +71,20 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         }
 
         if (this.field_4627.containsKey(dimensionType)) {
-            for (Entry<String, MutableIntBoundingBox> entry : this.field_4627.get(dimensionType).entrySet()) {
+            for (Entry<String, BlockBox> entry : this.field_4627.get(dimensionType).entrySet()) {
                 String string = entry.getKey();
-                MutableIntBoundingBox mutableIntBoundingBox2 = entry.getValue();
+                BlockBox blockBox2 = entry.getValue();
                 Boolean boolean_ = this.field_4625.get(dimensionType).get(string);
-                if (blockPos.isWithinDistance(mutableIntBoundingBox2.method_19635(), 500.0)) {
+                if (blockPos.isWithinDistance(blockBox2.getCenter(), 500.0)) {
                     if (boolean_) {
                         WorldRenderer.buildBoxOutline(
                             bufferBuilder,
-                            mutableIntBoundingBox2.minX - d,
-                            mutableIntBoundingBox2.minY - e,
-                            mutableIntBoundingBox2.minZ - f,
-                            mutableIntBoundingBox2.maxX + 1 - d,
-                            mutableIntBoundingBox2.maxY + 1 - e,
-                            mutableIntBoundingBox2.maxZ + 1 - f,
+                            blockBox2.minX - d,
+                            blockBox2.minY - e,
+                            blockBox2.minZ - f,
+                            blockBox2.maxX + 1 - d,
+                            blockBox2.maxY + 1 - e,
+                            blockBox2.maxZ + 1 - f,
                             0.0F,
                             1.0F,
                             0.0F,
@@ -93,12 +93,12 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                     } else {
                         WorldRenderer.buildBoxOutline(
                             bufferBuilder,
-                            mutableIntBoundingBox2.minX - d,
-                            mutableIntBoundingBox2.minY - e,
-                            mutableIntBoundingBox2.minZ - f,
-                            mutableIntBoundingBox2.maxX + 1 - d,
-                            mutableIntBoundingBox2.maxY + 1 - e,
-                            mutableIntBoundingBox2.maxZ + 1 - f,
+                            blockBox2.minX - d,
+                            blockBox2.minY - e,
+                            blockBox2.minZ - f,
+                            blockBox2.maxX + 1 - d,
+                            blockBox2.maxY + 1 - e,
+                            blockBox2.maxZ + 1 - f,
                             0.0F,
                             0.0F,
                             1.0F,
@@ -115,7 +115,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         RenderSystem.popMatrix();
     }
 
-    public void method_3871(MutableIntBoundingBox mutableIntBoundingBox, List<MutableIntBoundingBox> list, List<Boolean> list2, DimensionType dimensionType) {
+    public void method_3871(BlockBox blockBox, List<BlockBox> list, List<Boolean> list2, DimensionType dimensionType) {
         if (!this.field_4626.containsKey(dimensionType)) {
             this.field_4626.put(dimensionType, Maps.newHashMap());
         }
@@ -125,13 +125,13 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
             this.field_4625.put(dimensionType, Maps.newHashMap());
         }
 
-        this.field_4626.get(dimensionType).put(mutableIntBoundingBox.toString(), mutableIntBoundingBox);
+        this.field_4626.get(dimensionType).put(blockBox.toString(), blockBox);
 
         for (int i = 0; i < list.size(); i++) {
-            MutableIntBoundingBox mutableIntBoundingBox2 = list.get(i);
+            BlockBox blockBox2 = list.get(i);
             Boolean boolean_ = list2.get(i);
-            this.field_4627.get(dimensionType).put(mutableIntBoundingBox2.toString(), mutableIntBoundingBox2);
-            this.field_4625.get(dimensionType).put(mutableIntBoundingBox2.toString(), boolean_);
+            this.field_4627.get(dimensionType).put(blockBox2.toString(), blockBox2);
+            this.field_4625.get(dimensionType).put(blockBox2.toString(), boolean_);
         }
     }
 

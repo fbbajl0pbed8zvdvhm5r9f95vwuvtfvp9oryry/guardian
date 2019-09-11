@@ -29,7 +29,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 20;
     }
 
@@ -48,9 +48,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return isSolidMediumSquare(extendedBlockView, blockPos2) || isSolidSmallSquare(extendedBlockView, blockPos2, Direction.UP);
+        return topCoversMediumSquare(blockRenderView, blockPos2) || sideCoversSmallSquare(blockRenderView, blockPos2, Direction.UP);
     }
 
     @Override

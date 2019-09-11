@@ -140,7 +140,7 @@ public class Block implements ItemConvertible {
             )
             .offset(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
-        for (Entity entity : world.getEntities((Entity)null, voxelShape.getBoundingBox())) {
+        for (Entity entity : world.getEntities(null, voxelShape.getBoundingBox())) {
             double d = VoxelShapes.calculateMaxOffset(Direction.Axis.Y, entity.getBoundingBox().offset(0.0, 1.0, 0.0), Stream.of(voxelShape), -1.0);
             entity.requestTeleport(entity.x, entity.y + 1.0 + d, entity.z);
         }
@@ -209,7 +209,7 @@ public class Block implements ItemConvertible {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
                 if (!iWorld.isClient()) {
-                    iWorld.method_22352(blockPos, (i & 32) == 0);
+                    iWorld.breakBlock(blockPos, (i & 32) == 0);
                 }
             } else {
                 iWorld.setBlockState(blockPos, blockState2, i & -33);
@@ -395,7 +395,7 @@ public class Block implements ItemConvertible {
         return VoxelShapes.empty();
     }
 
-    public static boolean isSolidMediumSquare(BlockView blockView, BlockPos blockPos) {
+    public static boolean topCoversMediumSquare(BlockView blockView, BlockPos blockPos) {
         BlockState blockState = blockView.getBlockState(blockPos);
         return !blockState.matches(BlockTags.LEAVES)
             && !VoxelShapes.matchesAnywhere(
@@ -403,11 +403,11 @@ public class Block implements ItemConvertible {
             );
     }
 
-    public static boolean isSolidSmallSquare(class_4538 extendedBlockView, BlockPos blockPos, Direction direction) {
-        BlockState blockState = extendedBlockView.getBlockState(blockPos);
+    public static boolean sideCoversSmallSquare(class_4538 blockRenderView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = blockRenderView.getBlockState(blockPos);
         return !blockState.matches(BlockTags.LEAVES)
             && !VoxelShapes.matchesAnywhere(
-                blockState.getCollisionShape(extendedBlockView, blockPos).getFace(direction), SOLID_SMALL_SQUARE_SHAPE, BooleanBiFunction.ONLY_SECOND
+                blockState.getCollisionShape(blockRenderView, blockPos).getFace(direction), SOLID_SMALL_SQUARE_SHAPE, BooleanBiFunction.ONLY_SECOND
             );
     }
 
@@ -434,7 +434,7 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public int getLightSubtracted(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         if (blockState.isFullOpaque(blockView, blockPos)) {
             return blockView.getMaxLightLevel();
         } else {
@@ -468,7 +468,7 @@ public class Block implements ItemConvertible {
         DebugRendererInfoManager.sendNeighborUpdate(world, blockPos);
     }
 
-    public int getTickRate(class_4538 extendedBlockView) {
+    public int getTickRate(class_4538 blockRenderView) {
         return 10;
     }
 
@@ -613,7 +613,7 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         return true;
     }
 

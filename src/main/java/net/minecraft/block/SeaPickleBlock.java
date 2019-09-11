@@ -62,9 +62,9 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterlog
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return this.canPlantOnTop(extendedBlockView.getBlockState(blockPos2), extendedBlockView, blockPos2);
+        return this.canPlantOnTop(blockRenderView.getBlockState(blockPos2), blockRenderView, blockPos2);
     }
 
     @Override

@@ -7,13 +7,13 @@ import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.dto.WorldTemplate;
 import com.mojang.realmsclient.exception.RealmsServiceException;
+import com.mojang.realmsclient.gui.RealmsConstants;
 import com.mojang.realmsclient.gui.RealmsWorldSlotButton;
 import com.mojang.realmsclient.util.RealmsTasks;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4359;
 import net.minecraft.realms.Realms;
 import net.minecraft.realms.RealmsButton;
 import net.minecraft.realms.RealmsScreen;
@@ -58,7 +58,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
         this.setKeyboardHandlerSendRepeatsToGui(true);
         this.buttonsAdd(
             this.playersButton = new RealmsButton(
-                2, this.centerButton(0, 3), class_4359.method_21072(0), 100, 20, getLocalizedString("mco.configure.world.buttons.players")
+                2, this.centerButton(0, 3), RealmsConstants.row(0), 100, 20, getLocalizedString("mco.configure.world.buttons.players")
             ) {
                 @Override
                 public void onPress() {
@@ -68,7 +68,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
         );
         this.buttonsAdd(
             this.settingsButton = new RealmsButton(
-                3, this.centerButton(1, 3), class_4359.method_21072(0), 100, 20, getLocalizedString("mco.configure.world.buttons.settings")
+                3, this.centerButton(1, 3), RealmsConstants.row(0), 100, 20, getLocalizedString("mco.configure.world.buttons.settings")
             ) {
                 @Override
                 public void onPress() {
@@ -78,7 +78,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
         );
         this.buttonsAdd(
             this.subscriptionButton = new RealmsButton(
-                4, this.centerButton(2, 3), class_4359.method_21072(0), 100, 20, getLocalizedString("mco.configure.world.buttons.subscription")
+                4, this.centerButton(2, 3), RealmsConstants.row(0), 100, 20, getLocalizedString("mco.configure.world.buttons.subscription")
             ) {
                 @Override
                 public void onPress() {
@@ -97,7 +97,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
 
         this.buttonsAdd(
             this.switchMinigameButton = new RealmsButton(
-                8, this.leftButton(0), class_4359.method_21072(13) - 5, 100, 20, getLocalizedString("mco.configure.world.buttons.switchminigame")
+                8, this.leftButton(0), RealmsConstants.row(13) - 5, 100, 20, getLocalizedString("mco.configure.world.buttons.switchminigame")
             ) {
                 @Override
                 public void onPress() {
@@ -111,7 +111,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
         );
         this.buttonsAdd(
             this.optionsButton = new RealmsButton(
-                5, this.leftButton(0), class_4359.method_21072(13) - 5, 90, 20, getLocalizedString("mco.configure.world.buttons.options")
+                5, this.leftButton(0), RealmsConstants.row(13) - 5, 90, 20, getLocalizedString("mco.configure.world.buttons.options")
             ) {
                 @Override
                 public void onPress() {
@@ -127,9 +127,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
             }
         );
         this.buttonsAdd(
-            this.backupButton = new RealmsButton(
-                6, this.leftButton(1), class_4359.method_21072(13) - 5, 90, 20, getLocalizedString("mco.configure.world.backup")
-            ) {
+            this.backupButton = new RealmsButton(6, this.leftButton(1), RealmsConstants.row(13) - 5, 90, 20, getLocalizedString("mco.configure.world.backup")) {
                 @Override
                 public void onPress() {
                     Realms.setScreen(
@@ -144,7 +142,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
         );
         this.buttonsAdd(
             this.resetWorldButton = new RealmsButton(
-                7, this.leftButton(2), class_4359.method_21072(13) - 5, 90, 20, getLocalizedString("mco.configure.world.buttons.resetworld")
+                7, this.leftButton(2), RealmsConstants.row(13) - 5, 90, 20, getLocalizedString("mco.configure.world.buttons.resetworld")
             ) {
                 @Override
                 public void onPress() {
@@ -158,7 +156,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
                 }
             }
         );
-        this.buttonsAdd(new RealmsButton(0, this.right_x - 80 + 8, class_4359.method_21072(13) - 5, 70, 20, getLocalizedString("gui.back")) {
+        this.buttonsAdd(new RealmsButton(0, this.right_x - 80 + 8, RealmsConstants.row(13) - 5, 70, 20, getLocalizedString("gui.back")) {
             @Override
             public void onPress() {
                 RealmsConfigureWorldScreen.this.backButtonClicked();
@@ -183,7 +181,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
 
     private void addSlotButton(int i) {
         int j = this.frame(i);
-        int k = class_4359.method_21072(5) + 5;
+        int k = RealmsConstants.row(5) + 5;
         int l = 100 + i;
         RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(
             j, k, 80, 80, () -> this.field_20493, string -> this.toolTip = string, l, i, this
@@ -213,7 +211,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
     public void render(int i, int j, float f) {
         this.toolTip = null;
         this.renderBackground();
-        this.drawCenteredString(getLocalizedString("mco.configure.worlds.title"), this.width() / 2, class_4359.method_21072(4), 16777215);
+        this.drawCenteredString(getLocalizedString("mco.configure.worlds.title"), this.width() / 2, RealmsConstants.row(4), 16777215);
         super.render(i, j, f);
         if (this.field_20493 == null) {
             this.drawCenteredString(getLocalizedString("mco.configure.world.title"), this.width() / 2, 17, 16777215);
@@ -230,7 +228,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback<WorldTe
                 this.drawString(
                     getLocalizedString("mco.configure.current.minigame") + ": " + this.field_20493.getMinigameName(),
                     this.left_x + 80 + 20 + 10,
-                    class_4359.method_21072(13),
+                    RealmsConstants.row(13),
                     16777215
                 );
             }

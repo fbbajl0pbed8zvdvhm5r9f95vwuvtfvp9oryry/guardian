@@ -53,7 +53,7 @@ public abstract class EntityRenderer<T extends Entity> {
         }
 
         Box box = entity.getVisibilityBoundingBox().expand(0.5);
-        if (box.isValid() || box.averageDimension() == 0.0) {
+        if (box.isValid() || box.getAverageSideLength() == 0.0) {
             box = new Box(entity.x - 2.0, entity.y - 2.0, entity.z - 2.0, entity.x + 2.0, entity.y + 2.0, entity.z + 2.0);
         }
 
@@ -157,7 +157,7 @@ public abstract class EntityRenderer<T extends Entity> {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE_MINUS_SRC_ALPHA);
         this.renderManager.textureManager.bindTexture(SHADOW_TEX);
-        class_4538 extendedBlockView = this.getWorld();
+        class_4538 blockRenderView = this.getWorld();
         RenderSystem.depthMask(false);
         float i = this.field_4673;
         if (entity instanceof MobEntity) {
@@ -185,9 +185,9 @@ public abstract class EntityRenderer<T extends Entity> {
 
         for (BlockPos blockPos : BlockPos.iterate(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
             BlockPos blockPos2 = blockPos.down();
-            BlockState blockState = extendedBlockView.getBlockState(blockPos2);
-            if (blockState.getRenderType() != BlockRenderType.INVISIBLE && extendedBlockView.method_22339(blockPos) > 3) {
-                this.projectShadow(blockState, extendedBlockView, blockPos2, d, e, f, blockPos, g, i, s, t, u);
+            BlockState blockState = blockRenderView.getBlockState(blockPos2);
+            if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockRenderView.getLightLevel(blockPos) > 3) {
+                this.projectShadow(blockState, blockRenderView, blockPos2, d, e, f, blockPos, g, i, s, t, u);
             }
         }
 
@@ -203,7 +203,7 @@ public abstract class EntityRenderer<T extends Entity> {
 
     private void projectShadow(
         BlockState blockState,
-        class_4538 extendedBlockView,
+        class_4538 blockRenderView,
         BlockPos blockPos,
         double d,
         double e,
@@ -215,12 +215,12 @@ public abstract class EntityRenderer<T extends Entity> {
         double j,
         double k
     ) {
-        if (blockState.method_21743(extendedBlockView, blockPos)) {
+        if (blockState.method_21743(blockRenderView, blockPos)) {
             VoxelShape voxelShape = blockState.getOutlineShape(this.getWorld(), blockPos2.down());
             if (!voxelShape.isEmpty()) {
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-                double l = (g - (e - (blockPos2.getY() + j)) / 2.0) * 0.5 * this.getWorld().method_22349(blockPos2);
+                double l = (g - (e - (blockPos2.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos2);
                 if (!(l < 0.0)) {
                     if (l > 1.0) {
                         l = 1.0;

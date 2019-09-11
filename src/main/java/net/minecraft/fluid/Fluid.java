@@ -71,7 +71,7 @@ public abstract class Fluid {
 
     protected abstract Vec3d getVelocity(BlockView blockView, BlockPos blockPos, FluidState fluidState);
 
-    public abstract int getTickRate(class_4538 extendedBlockView);
+    public abstract int getTickRate(class_4538 blockRenderView);
 
     protected boolean hasRandomTicks() {
         return false;

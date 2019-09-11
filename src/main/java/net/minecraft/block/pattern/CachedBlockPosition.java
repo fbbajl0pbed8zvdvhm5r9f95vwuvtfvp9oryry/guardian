@@ -15,14 +15,14 @@ public class CachedBlockPosition {
     private BlockEntity blockEntity;
     private boolean cachedEntity;
 
-    public CachedBlockPosition(class_4538 extendedBlockView, BlockPos blockPos, boolean bl) {
-        this.world = extendedBlockView;
+    public CachedBlockPosition(class_4538 blockRenderView, BlockPos blockPos, boolean bl) {
+        this.world = blockRenderView;
         this.pos = blockPos.toImmutable();
         this.forceLoad = bl;
     }
 
     public BlockState getBlockState() {
-        if (this.state == null && (this.forceLoad || this.world.method_22340(this.pos))) {
+        if (this.state == null && (this.forceLoad || this.world.isChunkLoaded(this.pos))) {
             this.state = this.world.getBlockState(this.pos);
         }
 

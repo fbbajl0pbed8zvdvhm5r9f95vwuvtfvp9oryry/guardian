@@ -52,9 +52,9 @@ public class LadderBlock extends Block implements Waterloggable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
-        return this.canPlaceOn(extendedBlockView, blockPos.offset(direction.getOpposite()), direction);
+        return this.canPlaceOn(blockRenderView, blockPos.offset(direction.getOpposite()), direction);
     }
 
     @Override
@@ -84,14 +84,14 @@ public class LadderBlock extends Block implements Waterloggable {
         }
 
         BlockState blockState2 = this.getDefaultState();
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         FluidState fluidState = itemPlacementContext.getWorld().getFluidState(itemPlacementContext.getBlockPos());
 
         for (Direction direction : itemPlacementContext.getPlacementDirections()) {
             if (direction.getAxis().isHorizontal()) {
                 blockState2 = blockState2.with(FACING, direction.getOpposite());
-                if (blockState2.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState2.canPlaceAt(blockRenderView, blockPos)) {
                     return blockState2.with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
                 }
             }

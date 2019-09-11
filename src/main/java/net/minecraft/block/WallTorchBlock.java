@@ -57,18 +57,18 @@ public class WallTorchBlock extends TorchBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
-        return blockState2.isSideSolidFullSquare(extendedBlockView, blockPos2, direction);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
+        return blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, direction);
     }
 
     @Nullable
     @Override
     public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
         BlockState blockState = this.getDefaultState();
-        class_4538 extendedBlockView = itemPlacementContext.getWorld();
+        class_4538 blockRenderView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         Direction[] directions = itemPlacementContext.getPlacementDirections();
 
@@ -76,7 +76,7 @@ public class WallTorchBlock extends TorchBlock {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.with(FACING, direction2);
-                if (blockState.canPlaceAt(extendedBlockView, blockPos)) {
+                if (blockState.canPlaceAt(blockRenderView, blockPos)) {
                     return blockState;
                 }
             }

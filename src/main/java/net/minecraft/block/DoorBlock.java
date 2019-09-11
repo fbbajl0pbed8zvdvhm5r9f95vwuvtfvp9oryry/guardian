@@ -233,11 +233,11 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = extendedBlockView.getBlockState(blockPos2);
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
         return blockState.get(HALF) == DoubleBlockHalf.LOWER
-            ? blockState2.isSideSolidFullSquare(extendedBlockView, blockPos2, Direction.UP)
+            ? blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, Direction.UP)
             : blockState2.getBlock() == this;
     }
 

@@ -51,8 +51,8 @@ public class GoToOwnerAndPurrGoal extends MoveToTargetPosGoal {
     }
 
     @Override
-    protected boolean isTargetPos(class_4538 extendedBlockView, BlockPos blockPos) {
-        return extendedBlockView.method_22347(blockPos.up()) && extendedBlockView.getBlockState(blockPos).getBlock().matches(BlockTags.BEDS);
+    protected boolean isTargetPos(class_4538 blockRenderView, BlockPos blockPos) {
+        return blockRenderView.isAir(blockPos.up()) && blockRenderView.getBlockState(blockPos).getBlock().matches(BlockTags.BEDS);
     }
 }
 

@@ -55,7 +55,7 @@ public abstract class LavaFluid extends BaseFluid {
 
                 for (int j = 0; j < i; j++) {
                     blockPos2 = blockPos2.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
-                    if (!world.isHeightValidAndBlockLoaded(blockPos2)) {
+                    if (!world.canSetBlock(blockPos2)) {
                         return;
                     }
 
@@ -72,11 +72,11 @@ public abstract class LavaFluid extends BaseFluid {
             } else {
                 for (int k = 0; k < 3; k++) {
                     BlockPos blockPos3 = blockPos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-                    if (!world.isHeightValidAndBlockLoaded(blockPos3)) {
+                    if (!world.canSetBlock(blockPos3)) {
                         return;
                     }
 
-                    if (world.method_22347(blockPos3.up()) && this.method_15817(world, blockPos3)) {
+                    if (world.isAir(blockPos3.up()) && this.method_15817(world, blockPos3)) {
                         world.setBlockState(blockPos3.up(), Blocks.FIRE.getDefaultState());
                     }
                 }
@@ -114,9 +114,9 @@ public abstract class LavaFluid extends BaseFluid {
         }
     }
 
-    private boolean method_15819(class_4538 extendedBlockView, BlockPos blockPos) {
+    private boolean method_15819(class_4538 blockRenderView, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            if (this.method_15817(extendedBlockView, blockPos.offset(direction))) {
+            if (this.method_15817(blockRenderView, blockPos.offset(direction))) {
                 return true;
             }
         }
@@ -124,10 +124,10 @@ public abstract class LavaFluid extends BaseFluid {
         return false;
     }
 
-    private boolean method_15817(class_4538 extendedBlockView, BlockPos blockPos) {
-        return blockPos.getY() >= 0 && blockPos.getY() < 256 && !extendedBlockView.method_22340(blockPos)
+    private boolean method_15817(class_4538 blockRenderView, BlockPos blockPos) {
+        return blockPos.getY() >= 0 && blockPos.getY() < 256 && !blockRenderView.isChunkLoaded(blockPos)
             ? false
-            : extendedBlockView.getBlockState(blockPos).getMaterial().isBurnable();
+            : blockRenderView.getBlockState(blockPos).getMaterial().isBurnable();
     }
 
     @Nullable
@@ -143,8 +143,8 @@ public abstract class LavaFluid extends BaseFluid {
     }
 
     @Override
-    public int method_15733(class_4538 extendedBlockView) {
-        return extendedBlockView.getDimension().doesWaterVaporize() ? 4 : 2;
+    public int method_15733(class_4538 blockRenderView) {
+        return blockRenderView.getDimension().doesWaterVaporize() ? 4 : 2;
     }
 
     @Override
@@ -158,8 +158,8 @@ public abstract class LavaFluid extends BaseFluid {
     }
 
     @Override
-    public int getLevelDecreasePerBlock(class_4538 extendedBlockView) {
-        return extendedBlockView.getDimension().doesWaterVaporize() ? 1 : 2;
+    public int getLevelDecreasePerBlock(class_4538 blockRenderView) {
+        return blockRenderView.getDimension().doesWaterVaporize() ? 1 : 2;
     }
 
     @Override
@@ -168,8 +168,8 @@ public abstract class LavaFluid extends BaseFluid {
     }
 
     @Override
-    public int getTickRate(class_4538 extendedBlockView) {
-        return extendedBlockView.getDimension().isNether() ? 10 : 30;
+    public int getTickRate(class_4538 blockRenderView) {
+        return blockRenderView.getDimension().isNether() ? 10 : 30;
     }
 
     @Override

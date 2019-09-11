@@ -254,14 +254,14 @@ public class OcelotEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean canSpawn(class_4538 extendedBlockView) {
-        if (extendedBlockView.intersectsEntities(this) && !extendedBlockView.method_22345(this.getBoundingBox())) {
+    public boolean canSpawn(class_4538 blockRenderView) {
+        if (blockRenderView.intersectsEntities(this) && !blockRenderView.containsFluid(this.getBoundingBox())) {
             BlockPos blockPos = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
-            if (blockPos.getY() < extendedBlockView.getSeaLevel()) {
+            if (blockPos.getY() < blockRenderView.getSeaLevel()) {
                 return false;
             }
 
-            BlockState blockState = extendedBlockView.getBlockState(blockPos.down());
+            BlockState blockState = blockRenderView.getBlockState(blockPos.down());
             Block block = blockState.getBlock();
             if (block == Blocks.GRASS_BLOCK || blockState.matches(BlockTags.LEAVES)) {
                 return true;
@@ -271,26 +271,17 @@ public class OcelotEntity extends AnimalEntity {
         return false;
     }
 
-    protected void spawnKittens() {
-        for (int i = 0; i < 2; i++) {
-            OcelotEntity ocelotEntity = EntityType.OCELOT.create(this.world);
-            ocelotEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            ocelotEntity.setBreedingAge(-24000);
-            this.world.spawnEntity(ocelotEntity);
-        }
-    }
-
     @Nullable
     @Override
     public EntityData initialize(
         IWorld iWorld, LocalDifficulty localDifficulty, SpawnType spawnType, @Nullable EntityData entityData, @Nullable CompoundTag compoundTag
     ) {
-        entityData = super.initialize(iWorld, localDifficulty, spawnType, entityData, compoundTag);
-        if (iWorld.getRandom().nextInt(7) == 0) {
-            this.spawnKittens();
+        if (entityData == null) {
+            entityData = new PassiveEntity$1();
+            ((PassiveEntity$1)entityData).method_22433(0.14285715F);
         }
 
-        return entityData;
+        return super.initialize(iWorld, localDifficulty, spawnType, entityData, compoundTag);
     }
 
     static class FleeGoal<T extends LivingEntity> extends FleeEntityGoal<T> {

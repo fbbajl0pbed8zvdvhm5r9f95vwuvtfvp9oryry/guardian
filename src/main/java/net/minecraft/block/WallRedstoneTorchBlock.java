@@ -40,8 +40,8 @@ public class WallRedstoneTorchBlock extends RedstoneTorchBlock {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 extendedBlockView, BlockPos blockPos) {
-        return Blocks.WALL_TORCH.canPlaceAt(blockState, extendedBlockView, blockPos);
+    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
+        return Blocks.WALL_TORCH.canPlaceAt(blockState, blockRenderView, blockPos);
     }
 
     @Override

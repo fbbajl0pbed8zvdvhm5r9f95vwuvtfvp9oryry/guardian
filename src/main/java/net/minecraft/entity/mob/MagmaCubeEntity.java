@@ -39,8 +39,8 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    public boolean canSpawn(class_4538 extendedBlockView) {
-        return extendedBlockView.intersectsEntities(this) && !extendedBlockView.method_22345(this.getBoundingBox());
+    public boolean canSpawn(class_4538 blockRenderView) {
+        return blockRenderView.intersectsEntities(this) && !blockRenderView.containsFluid(this.getBoundingBox());
     }
 
     @Override

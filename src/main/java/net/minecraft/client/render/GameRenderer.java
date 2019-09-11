@@ -762,7 +762,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             RenderSystem.enableAlphaTest();
         }
 
-        this.client.debugRenderer.renderDebuggers(l);
+        this.client.debugRenderer.render(l);
         this.client.getProfiler().swap("destroyProgress");
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(
@@ -854,7 +854,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
 
         if (f != 0.0F) {
             this.random.setSeed(this.ticks * 312987231L);
-            class_4538 extendedBlockView = this.client.world;
+            class_4538 blockRenderView = this.client.world;
             BlockPos blockPos = new BlockPos(this.camera.getPos());
             int i = 10;
             double d = 0.0;
@@ -869,11 +869,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             }
 
             for (int l = 0; l < k; l++) {
-                BlockPos blockPos2 = extendedBlockView.getTopPosition(
+                BlockPos blockPos2 = blockRenderView.getTopPosition(
                     Heightmap.Type.MOTION_BLOCKING,
                     blockPos.add(this.random.nextInt(10) - this.random.nextInt(10), 0, this.random.nextInt(10) - this.random.nextInt(10))
                 );
-                Biome biome = extendedBlockView.getBiome(blockPos2);
+                Biome biome = blockRenderView.getBiome(blockPos2);
                 BlockPos blockPos3 = blockPos2.down();
                 if (blockPos2.getY() <= blockPos.getY() + 10
                     && blockPos2.getY() >= blockPos.getY() - 10
@@ -881,11 +881,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
-                    BlockState blockState = extendedBlockView.getBlockState(blockPos3);
-                    FluidState fluidState = extendedBlockView.getFluidState(blockPos2);
-                    VoxelShape voxelShape = blockState.getCollisionShape(extendedBlockView, blockPos3);
+                    BlockState blockState = blockRenderView.getBlockState(blockPos3);
+                    FluidState fluidState = blockRenderView.getFluidState(blockPos2);
+                    VoxelShape voxelShape = blockState.getCollisionShape(blockRenderView, blockPos3);
                     double n = voxelShape.method_1102(Direction.Axis.Y, h, m);
-                    double o = fluidState.getHeight(extendedBlockView, blockPos2);
+                    double o = fluidState.getHeight(blockRenderView, blockPos2);
                     double p;
                     double q;
                     if (n >= o) {
@@ -921,7 +921,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             if (j > 0 && this.random.nextInt(3) < this.field_3995++) {
                 this.field_3995 = 0;
                 if (e > blockPos.getY() + 1
-                    && extendedBlockView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
+                    && blockRenderView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     this.client.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
                 } else {
                     this.client.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);
@@ -1012,7 +1012,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                                 float cb = MathHelper.sqrt(ab * ab + bb * bb) / m;
                                 float db = ((1.0F - cb * cb) * 0.5F + 0.5F) * g;
                                 mutable.set(q, x, p);
-                                int eb = world.method_22337(mutable);
+                                int eb = world.getLightmapIndex(mutable);
                                 int fb = eb >> 16 & 65535;
                                 int gb = eb & 65535;
                                 bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5).texture(0.0, v * 0.25 + z).color(1.0F, 1.0F, 1.0F, db).texture(fb, gb).next();
@@ -1038,7 +1038,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                                 float mb = MathHelper.sqrt(kb * kb + lb * lb) / m;
                                 float nb = ((1.0F - mb * mb) * 0.3F + 0.5F) * g;
                                 mutable.set(q, x, p);
-                                int ob = (world.method_22337(mutable) * 3 + 15728880) / 4;
+                                int ob = (world.getLightmapIndex(mutable) * 3 + 15728880) / 4;
                                 int pb = ob >> 16 & 65535;
                                 int qb = ob & 65535;
                                 bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)

@@ -5,8 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MutableIntBoundingBox;
 import net.minecraft.world.gen.ChunkRandom;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.VillageFeatureConfig;
@@ -44,9 +44,9 @@ public class VillageGenerator {
             BlockPos blockPos,
             int i,
             BlockRotation blockRotation,
-            MutableIntBoundingBox mutableIntBoundingBox
+            BlockBox blockBox
         ) {
-            super(StructurePieceType.NVI, structureManager, structurePoolElement, blockPos, i, blockRotation, mutableIntBoundingBox);
+            super(StructurePieceType.NVI, structureManager, structurePoolElement, blockPos, i, blockRotation, blockBox);
         }
 
         public Piece(StructureManager structureManager, CompoundTag compoundTag) {
