@@ -238,7 +238,7 @@ public abstract class Raider extends PatrollingMonster {
             EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
             ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
             double d = this.getEquipmentDropChance(equipmentSlot);
-            if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
+            if (!itemStack2.isEmpty() && Math.max(this.random.nextFloat() - 0.1F, 0.0F) < d) {
                 this.spawnAtLocation(itemStack2);
             }
 
