@@ -227,10 +227,6 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Rang
         return vector3f2;
     }
 
-    public SimpleContainer getInventory() {
-        return this.inventory;
-    }
-
     protected void pickUpItem(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         if (itemStack.getItem() instanceof BannerItem) {
@@ -286,16 +282,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Rang
 
     }
 
-    public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() && this.getInventory().isEmpty();
-    }
-
     public SoundEvent getCelebrateSound() {
         return SoundEvents.PILLAGER_CELEBRATE;
-    }
-
-    public boolean removeWhenFarAway(double d) {
-        return super.removeWhenFarAway(d) && this.getInventory().isEmpty();
     }
 
     static {

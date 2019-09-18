@@ -38,6 +38,7 @@ public class Horse extends AbstractHorse {
     private static final String[] VARIANT_HASHES;
     private static final String[] MARKING_TEXTURES;
     private static final String[] MARKING_HASHES;
+    @Nullable
     private String layerTextureHashName;
     private final String[] layerTextureLayers = new String[2];
 

@@ -530,7 +530,7 @@ public class Items {
     public static final Item REPEATER;
     public static final Item COMPARATOR;
     public static final Item STRUCTURE_BLOCK;
-    public static final Item JIGSAW_BLOCK;
+    public static final Item JIGSAW;
     public static final Item COMPOSTER;
     public static final Item TURTLE_HELMET;
     public static final Item SCUTE;
@@ -1442,7 +1442,7 @@ public class Items {
         REPEATER = registerBlock(Blocks.REPEATER, CreativeModeTab.TAB_REDSTONE);
         COMPARATOR = registerBlock(Blocks.COMPARATOR, CreativeModeTab.TAB_REDSTONE);
         STRUCTURE_BLOCK = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.STRUCTURE_BLOCK, (new Item.Properties()).rarity(Rarity.EPIC))));
-        JIGSAW_BLOCK = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.JIGSAW_BLOCK, (new Item.Properties()).rarity(Rarity.EPIC))));
+        JIGSAW = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.JIGSAW, (new Item.Properties()).rarity(Rarity.EPIC))));
         COMPOSTER = registerBlock(Blocks.COMPOSTER, CreativeModeTab.TAB_MISC);
         TURTLE_HELMET = registerItem((String)"turtle_helmet", new ArmorItem(ArmorMaterials.TURTLE, EquipmentSlot.HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
         SCUTE = registerItem("scute", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));

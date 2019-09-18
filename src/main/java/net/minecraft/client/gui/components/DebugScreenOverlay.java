@@ -92,7 +92,7 @@ public class DebugScreenOverlay extends GuiComponent {
         this.drawSystemInformation();
         RenderSystem.popMatrix();
         if (this.minecraft.options.renderFpsChart) {
-            int i = this.minecraft.window.getGuiScaledWidth();
+            int i = this.minecraft.getWindow().getGuiScaledWidth();
             this.drawChart(this.minecraft.getFrameTimer(), 0, i / 2, true);
             IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
             if (integratedServer != null) {
@@ -134,7 +134,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 this.font.getClass();
                 int j = 9;
                 int k = this.font.width(string);
-                int l = this.minecraft.window.getGuiScaledWidth() - 2 - k;
+                int l = this.minecraft.getWindow().getGuiScaledWidth() - 2 - k;
                 int m = 2 + j * i;
                 fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
                 this.font.draw(string, (float)l, (float)m, 14737632);
@@ -342,7 +342,7 @@ public class DebugScreenOverlay extends GuiComponent {
         long m = Runtime.getRuntime().totalMemory();
         long n = Runtime.getRuntime().freeMemory();
         long o = m - n;
-        List<String> list = Lists.newArrayList((Object[])(String.format("Java: %s %dbit", System.getProperty("java.version"), this.minecraft.is64Bit() ? 64 : 32), String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)), String.format("Allocated: % 2d%% %03dMB", m * 100L / l, bytesToMegabytes(m)), "", String.format("CPU: %s", GlUtil.getCpuInfo()), "", String.format("Display: %dx%d (%s)", Minecraft.getInstance().window.getWidth(), Minecraft.getInstance().window.getHeight(), GlUtil.getVendor()), GlUtil.getRenderer(), GlUtil.getOpenGLVersion()));
+        List<String> list = Lists.newArrayList((Object[])(String.format("Java: %s %dbit", System.getProperty("java.version"), this.minecraft.is64Bit() ? 64 : 32), String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)), String.format("Allocated: % 2d%% %03dMB", m * 100L / l, bytesToMegabytes(m)), "", String.format("CPU: %s", GlUtil.getCpuInfo()), "", String.format("Display: %dx%d (%s)", Minecraft.getInstance().getWindow().getWidth(), Minecraft.getInstance().getWindow().getHeight(), GlUtil.getVendor()), GlUtil.getRenderer(), GlUtil.getOpenGLVersion()));
         if (this.minecraft.showOnlyReducedInfo()) {
             return list;
         } else {
@@ -439,7 +439,7 @@ public class DebugScreenOverlay extends GuiComponent {
             q += (long)w;
         }
 
-        v = this.minecraft.window.getGuiScaledHeight();
+        v = this.minecraft.getWindow().getGuiScaledHeight();
         fill(i, v - 60, i + p, v, -1873784752);
 
         while(m != l) {

@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -52,10 +51,6 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
 
     public VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return Shapes.block();
-    }
-
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {

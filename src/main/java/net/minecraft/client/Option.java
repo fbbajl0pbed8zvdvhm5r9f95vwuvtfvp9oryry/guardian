@@ -91,7 +91,7 @@ public abstract class Option {
         return (double)options.framerateLimit;
     }, (options, double_) -> {
         options.framerateLimit = (int)double_;
-        Minecraft.getInstance().window.setFramerateLimit(options.framerateLimit);
+        Minecraft.getInstance().getWindow().setFramerateLimit(options.framerateLimit);
     }, (options, progressOption) -> {
         double d = progressOption.get(options);
         String string = progressOption.getCaption();
@@ -131,7 +131,7 @@ public abstract class Option {
         return options.rawMouseInput;
     }, (options, boolean_) -> {
         options.rawMouseInput = boolean_;
-        Window window = Minecraft.getInstance().window;
+        Window window = Minecraft.getInstance().getWindow();
         if (window != null) {
             window.updateRawMouseInput(boolean_);
         }
@@ -190,7 +190,7 @@ public abstract class Option {
         return options.fancyGraphics ? cycleOption.getCaption() + I18n.get("options.graphics.fancy") : cycleOption.getCaption() + I18n.get("options.graphics.fast");
     });
     public static final CycleOption GUI_SCALE = new CycleOption("options.guiScale", (options, integer) -> {
-        options.guiScale = Integer.remainderUnsigned(options.guiScale + integer, Minecraft.getInstance().window.calculateScale(0, Minecraft.getInstance().isEnforceUnicode()) + 1);
+        options.guiScale = Integer.remainderUnsigned(options.guiScale + integer, Minecraft.getInstance().getWindow().calculateScale(0, Minecraft.getInstance().isEnforceUnicode()) + 1);
     }, (options, cycleOption) -> {
         return cycleOption.getCaption() + (options.guiScale == 0 ? I18n.get("options.guiScale.auto") : options.guiScale);
     });
@@ -259,8 +259,8 @@ public abstract class Option {
         return options.enableVsync;
     }, (options, boolean_) -> {
         options.enableVsync = boolean_;
-        if (Minecraft.getInstance().window != null) {
-            Minecraft.getInstance().window.updateVsync(options.enableVsync);
+        if (Minecraft.getInstance().getWindow() != null) {
+            Minecraft.getInstance().getWindow().updateVsync(options.enableVsync);
         }
 
     });
@@ -317,9 +317,9 @@ public abstract class Option {
     }, (options, boolean_) -> {
         options.fullscreen = boolean_;
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.window != null && minecraft.window.isFullscreen() != options.fullscreen) {
-            minecraft.window.toggleFullScreen();
-            options.fullscreen = minecraft.window.isFullscreen();
+        if (minecraft.getWindow() != null && minecraft.getWindow().isFullscreen() != options.fullscreen) {
+            minecraft.getWindow().toggleFullScreen();
+            options.fullscreen = minecraft.getWindow().isFullscreen();
         }
 
     });

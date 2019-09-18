@@ -218,16 +218,36 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         return blockEntity instanceof ShulkerBoxBlockEntity ? Shapes.create(((ShulkerBoxBlockEntity)blockEntity).getBoundingBox(blockState)) : Shapes.block();
     }
 
-    public boolean canOcclude(BlockState blockState) {
-        return false;
-    }
-
     public boolean hasAnalogOutputSignal(BlockState blockState) {
         return true;
     }
 
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
         return AbstractContainerMenu.getRedstoneSignalFromContainer((Container)level.getBlockEntity(blockPos));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+        ItemStack itemStack = super.getCloneItemStack(blockGetter, blockPos, blockState);
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockGetter.getBlockEntity(blockPos);
+        CompoundTag compoundTag = shulkerBoxBlockEntity.saveToTag(new CompoundTag());
+        if (!compoundTag.isEmpty()) {
+            itemStack.addTagElement("BlockEntityTag", compoundTag);
+        }
+
+        return itemStack;
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColorFromItem(Item item) {
+        return getColorFromBlock(Block.byItem(item));
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColorFromBlock(Block block) {
+        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     public static Block getBlockByColor(@Nullable DyeColor dyeColor) {
@@ -270,30 +290,6 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
                     return Blocks.BLACK_SHULKER_BOX;
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        ItemStack itemStack = super.getCloneItemStack(blockGetter, blockPos, blockState);
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockGetter.getBlockEntity(blockPos);
-        CompoundTag compoundTag = shulkerBoxBlockEntity.saveToTag(new CompoundTag());
-        if (!compoundTag.isEmpty()) {
-            itemStack.addTagElement("BlockEntityTag", compoundTag);
-        }
-
-        return itemStack;
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColorFromItem(Item item) {
-        return getColorFromBlock(Block.byItem(item));
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColorFromBlock(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     @Nullable

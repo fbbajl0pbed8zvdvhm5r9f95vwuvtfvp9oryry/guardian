@@ -10,6 +10,10 @@ import net.minecraft.world.level.storage.loot.LootContextUser;
 
 @FunctionalInterface
 public interface LootItemCondition extends LootContextUser, Predicate<LootContext> {
+    LootItemCondition FALSE = (lootContext) -> {
+        return false;
+    };
+
     public abstract static class Serializer<T extends LootItemCondition> {
         private final ResourceLocation name;
         private final Class<T> clazz;

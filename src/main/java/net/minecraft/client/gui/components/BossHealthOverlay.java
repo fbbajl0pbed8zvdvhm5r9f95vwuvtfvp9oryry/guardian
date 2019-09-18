@@ -25,7 +25,7 @@ public class BossHealthOverlay extends GuiComponent {
 
     public void render() {
         if (!this.events.isEmpty()) {
-            int i = this.minecraft.window.getGuiScaledWidth();
+            int i = this.minecraft.getWindow().getGuiScaledWidth();
             int j = 12;
             Iterator var3 = this.events.values().iterator();
 
@@ -42,7 +42,7 @@ public class BossHealthOverlay extends GuiComponent {
                 this.minecraft.font.drawShadow(string, (float)n, (float)o, 16777215);
                 this.minecraft.font.getClass();
                 j += 10 + 9;
-                if (j >= this.minecraft.window.getGuiScaledHeight() / 3) {
+                if (j >= this.minecraft.getWindow().getGuiScaledHeight() / 3) {
                     break;
                 }
             }

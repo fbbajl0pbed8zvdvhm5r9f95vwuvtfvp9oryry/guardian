@@ -43,13 +43,13 @@ public class FishingLoot implements Consumer<BiConsumer<ResourceLocation, LootTa
     }
 
     static {
-        IN_JUNGLE = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.JUNGLE));
-        IN_JUNGLE_HILLS = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.JUNGLE_HILLS));
-        IN_JUNGLE_EDGE = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.JUNGLE_EDGE));
-        IN_BAMBOO_JUNGLE = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.BAMBOO_JUNGLE));
-        IN_MODIFIED_JUNGLE = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.MODIFIED_JUNGLE));
-        IN_MODIFIED_JUNGLE_EDGE = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.MODIFIED_JUNGLE_EDGE));
-        IN_BAMBOO_JUNGLE_HILLS = LocationCheck.checkLocation((new LocationPredicate.Builder()).setBiome(Biomes.BAMBOO_JUNGLE_HILLS));
+        IN_JUNGLE = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.JUNGLE));
+        IN_JUNGLE_HILLS = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.JUNGLE_HILLS));
+        IN_JUNGLE_EDGE = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.JUNGLE_EDGE));
+        IN_BAMBOO_JUNGLE = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.BAMBOO_JUNGLE));
+        IN_MODIFIED_JUNGLE = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.MODIFIED_JUNGLE));
+        IN_MODIFIED_JUNGLE_EDGE = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.MODIFIED_JUNGLE_EDGE));
+        IN_BAMBOO_JUNGLE_HILLS = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.BAMBOO_JUNGLE_HILLS));
     }
 }
 

@@ -14,7 +14,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -33,13 +32,27 @@ public abstract class LavaFluid extends FlowingFluid {
         return Fluids.LAVA;
     }
 
-    @Environment(EnvType.CLIENT)
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.SOLID;
-    }
-
     public Item getBucket() {
         return Items.LAVA_BUCKET;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void animateTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
+        BlockPos blockPos2 = blockPos.above();
+        if (level.getBlockState(blockPos2).isAir() && !level.getBlockState(blockPos2).isSolidRender(level, blockPos2)) {
+            if (random.nextInt(100) == 0) {
+                double d = (double)((float)blockPos.getX() + random.nextFloat());
+                double e = (double)(blockPos.getY() + 1);
+                double f = (double)((float)blockPos.getZ() + random.nextFloat());
+                level.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
+                level.playLocalSound(d, e, f, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
+            }
+
+            if (random.nextInt(200) == 0) {
+                level.playLocalSound((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), SoundEvents.LAVA_AMBIENT, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
+            }
+        }
+
     }
 
     public void randomTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
@@ -80,25 +93,6 @@ public abstract class LavaFluid extends FlowingFluid {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void animateTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
-        BlockPos blockPos2 = blockPos.above();
-        if (level.getBlockState(blockPos2).isAir() && !level.getBlockState(blockPos2).isSolidRender(level, blockPos2)) {
-            if (random.nextInt(100) == 0) {
-                double d = (double)((float)blockPos.getX() + random.nextFloat());
-                double e = (double)(blockPos.getY() + 1);
-                double f = (double)((float)blockPos.getZ() + random.nextFloat());
-                level.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
-                level.playLocalSound(d, e, f, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
-            }
-
-            if (random.nextInt(200) == 0) {
-                level.playLocalSound((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), SoundEvents.LAVA_AMBIENT, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
-            }
-        }
-
-    }
-
     private boolean hasFlammableNeighbours(LevelReader levelReader, BlockPos blockPos) {
         Direction[] var3 = Direction.values();
         int var4 = var3.length;
@@ -117,14 +111,14 @@ public abstract class LavaFluid extends FlowingFluid {
         return blockPos.getY() >= 0 && blockPos.getY() < 256 && !levelReader.hasChunkAt(blockPos) ? false : levelReader.getBlockState(blockPos).getMaterial().isFlammable();
     }
 
+    protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+        this.fizz(levelAccessor, blockPos);
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_LAVA;
-    }
-
-    protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        this.fizz(levelAccessor, blockPos);
     }
 
     public int getSlopeFindDistance(LevelReader levelReader) {

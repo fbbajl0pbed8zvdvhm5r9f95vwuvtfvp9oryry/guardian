@@ -202,7 +202,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         }
 
         public void upload(int i, int j) {
-            this.source.upload(0, i, j, this.sourceX, this.sourceY, this.width, this.height, false);
+            this.source.upload(0, i, j, this.sourceX, this.sourceY, this.width, this.height, false, false);
         }
 
         public boolean isColored() {

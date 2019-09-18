@@ -3,9 +3,16 @@ package com.mojang.math;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class Vector3f {
+    public static Vector3f XN = new Vector3f(-1.0F, 0.0F, 0.0F);
+    public static Vector3f XP = new Vector3f(1.0F, 0.0F, 0.0F);
+    public static Vector3f YN = new Vector3f(0.0F, -1.0F, 0.0F);
+    public static Vector3f YP = new Vector3f(0.0F, 1.0F, 0.0F);
+    public static Vector3f ZN = new Vector3f(0.0F, 0.0F, -1.0F);
+    public static Vector3f ZP = new Vector3f(0.0F, 0.0F, 1.0F);
     private final float[] values;
 
     @Environment(EnvType.CLIENT)
@@ -17,13 +24,12 @@ public final class Vector3f {
         this.values = new float[3];
     }
 
-    public Vector3f(Vec3 vec3) {
-        this.values = new float[]{(float)vec3.x, (float)vec3.y, (float)vec3.z};
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vector3f(float f, float g, float h) {
         this.values = new float[]{f, g, h};
+    }
+
+    public Vector3f(Vec3 vec3) {
+        this.values = new float[]{(float)vec3.x, (float)vec3.y, (float)vec3.z};
     }
 
     public boolean equals(Object object) {
@@ -53,12 +59,6 @@ public final class Vector3f {
         return this.values[2];
     }
 
-    public void set(float f, float g, float h) {
-        this.values[0] = f;
-        this.values[1] = g;
-        this.values[2] = h;
-    }
-
     @Environment(EnvType.CLIENT)
     public void mul(float f) {
         for(int i = 0; i < 3; ++i) {
@@ -82,6 +82,21 @@ public final class Vector3f {
         this.values[0] = clamp(this.values[0], f, g);
         this.values[1] = clamp(this.values[1], f, g);
         this.values[2] = clamp(this.values[2], f, g);
+    }
+
+    public void set(float f, float g, float h) {
+        this.values[0] = f;
+        this.values[1] = g;
+        this.values[2] = h;
+    }
+
+    public void transform(Quaternion quaternion) {
+        Quaternion quaternion2 = new Quaternion(quaternion);
+        quaternion2.mul(new Quaternion(this.x(), this.y(), this.z(), 0.0F));
+        Quaternion quaternion3 = new Quaternion(quaternion);
+        quaternion3.conj();
+        quaternion2.mul(quaternion3);
+        this.set(quaternion2.i(), quaternion2.j(), quaternion2.k());
     }
 
     @Environment(EnvType.CLIENT)
@@ -118,14 +133,15 @@ public final class Vector3f {
     public void normalize() {
         float f = 0.0F;
 
-        int j;
-        for(j = 0; j < 3; ++j) {
-            f += this.values[j] * this.values[j];
+        for(int i = 0; i < 3; ++i) {
+            f += this.values[i] * this.values[i];
         }
 
-        for(j = 0; j < 3; ++j) {
+        float g = (float)Mth.fastInvSqrt((double)f);
+
+        for(int j = 0; j < 3; ++j) {
             float[] var10000 = this.values;
-            var10000[j] /= f;
+            var10000[j] *= g;
         }
 
     }
@@ -141,15 +157,6 @@ public final class Vector3f {
         this.values[0] = g * k - h * j;
         this.values[1] = h * i - f * k;
         this.values[2] = f * j - g * i;
-    }
-
-    public void transform(Quaternion quaternion) {
-        Quaternion quaternion2 = new Quaternion(quaternion);
-        quaternion2.mul(new Quaternion(this.x(), this.y(), this.z(), 0.0F));
-        Quaternion quaternion3 = new Quaternion(quaternion);
-        quaternion3.conj();
-        quaternion2.mul(quaternion3);
-        this.set(quaternion2.i(), quaternion2.j(), quaternion2.k());
     }
 }
 

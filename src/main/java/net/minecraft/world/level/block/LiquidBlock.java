@@ -68,7 +68,7 @@ public class LiquidBlock extends Block implements BucketPickup {
 
     @Environment(EnvType.CLIENT)
     public boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
-        return blockState2.getFluidState().getType().isSame(this.fluid) ? true : super.canOcclude(blockState);
+        return blockState2.getFluidState().getType().isSame(this.fluid);
     }
 
     public RenderShape getRenderShape(BlockState blockState) {

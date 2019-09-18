@@ -20,10 +20,6 @@ public class BarrierBlock extends Block {
         return RenderShape.INVISIBLE;
     }
 
-    public boolean canOcclude(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return 1.0F;

@@ -1,7 +1,10 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.platform.TextureObject;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -10,6 +13,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class PreloadedTexture extends SimpleTexture {
+    @Nullable
     private CompletableFuture<SimpleTexture.TextureImage> future;
 
     public PreloadedTexture(ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
@@ -41,7 +45,15 @@ public class PreloadedTexture extends SimpleTexture {
         }, Util.backgroundExecutor());
         this.future.thenRunAsync(() -> {
             textureManager.register((ResourceLocation)this.location, (TextureObject)this);
-        }, executor);
+        }, executor(executor));
+    }
+
+    private static Executor executor(Executor executor) {
+        return (runnable) -> {
+            executor.execute(() -> {
+                RenderSystem.recordRenderCall(runnable::run);
+            });
+        };
     }
 }
 

@@ -9,7 +9,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -66,10 +65,6 @@ public class CactusBlock extends Block {
         return OUTLINE_SHAPE;
     }
 
-    public boolean canOcclude(BlockState blockState) {
-        return true;
-    }
-
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (!blockState.canSurvive(levelAccessor, blockPos)) {
             levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
@@ -99,10 +94,6 @@ public class CactusBlock extends Block {
 
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
         entity.hurt(DamageSource.CACTUS, 1.0F);
-    }
-
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

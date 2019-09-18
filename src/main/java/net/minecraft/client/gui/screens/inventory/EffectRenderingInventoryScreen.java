@@ -86,7 +86,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         for(Iterator var6 = iterable.iterator(); var6.hasNext(); k += j) {
             MobEffectInstance mobEffectInstance = (MobEffectInstance)var6.next();
             MobEffect mobEffect = mobEffectInstance.getEffect();
-            blit(i + 6, k + 7, this.blitOffset, 18, 18, mobEffectTextureManager.get(mobEffect));
+            blit(i + 6, k + 7, this.getBlitOffset(), 18, 18, mobEffectTextureManager.get(mobEffect));
         }
 
     }

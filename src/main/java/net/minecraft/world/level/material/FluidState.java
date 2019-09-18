@@ -20,7 +20,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -100,11 +99,6 @@ public interface FluidState extends StateHolder<FluidState> {
     @Environment(EnvType.CLIENT)
     default ParticleOptions getDripParticle() {
         return this.getType().getDripParticle();
-    }
-
-    @Environment(EnvType.CLIENT)
-    default BlockLayer getRenderLayer() {
-        return this.getType().getRenderLayer();
     }
 
     default float getExplosionResistance() {

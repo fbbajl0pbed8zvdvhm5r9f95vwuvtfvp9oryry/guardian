@@ -284,7 +284,7 @@ public class DataCommands {
     }
 
     static {
-        ALL_PROVIDERS = ImmutableList.of(EntityDataAccessor.PROVIDER, BlockDataAccessor.PROVIDER);
+        ALL_PROVIDERS = ImmutableList.of(EntityDataAccessor.PROVIDER, BlockDataAccessor.PROVIDER, StorageDataAccessor.PROVIDER);
         TARGET_PROVIDERS = (List)ALL_PROVIDERS.stream().map((function) -> {
             return (DataProvider)function.apply("target");
         }).collect(ImmutableList.toImmutableList());

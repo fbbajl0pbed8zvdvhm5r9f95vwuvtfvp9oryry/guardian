@@ -68,7 +68,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                 }
             }
 
-            List<StructureTemplate.StructureBlockInfo> list2 = this.template.filterBlocks(this.templatePosition, this.placeSettings, Blocks.JIGSAW_BLOCK);
+            List<StructureTemplate.StructureBlockInfo> list2 = this.template.filterBlocks(this.templatePosition, this.placeSettings, Blocks.JIGSAW);
             Iterator var16 = list2.iterator();
 
             while(var16.hasNext()) {

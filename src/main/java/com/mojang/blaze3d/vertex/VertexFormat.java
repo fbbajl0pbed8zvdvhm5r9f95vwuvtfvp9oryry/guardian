@@ -1,6 +1,8 @@
 package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -161,6 +163,36 @@ public class VertexFormat {
         i = 31 * i + this.offsets.hashCode();
         i = 31 * i + this.vertexSize;
         return i;
+    }
+
+    public void setupBufferState(long l) {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> {
+                this.setupBufferState(l);
+            });
+        } else {
+            int i = this.getVertexSize();
+            List<VertexFormatElement> list = this.getElements();
+
+            for(int j = 0; j < list.size(); ++j) {
+                ((VertexFormatElement)list.get(j)).setupBufferState(l + (long)this.getOffset(j), i);
+            }
+
+        }
+    }
+
+    public void clearBufferState() {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(this::clearBufferState);
+        } else {
+            Iterator var1 = this.getElements().iterator();
+
+            while(var1.hasNext()) {
+                VertexFormatElement vertexFormatElement = (VertexFormatElement)var1.next();
+                vertexFormatElement.clearBufferState();
+            }
+
+        }
     }
 }
 

@@ -12,7 +12,6 @@ public class DefaultVertexFormat {
     public static final VertexFormatElement ELEMENT_NORMAL;
     public static final VertexFormatElement ELEMENT_PADDING;
     public static final VertexFormat BLOCK;
-    public static final VertexFormat BLOCK_NORMALS;
     public static final VertexFormat ENTITY;
     public static final VertexFormat PARTICLE;
     public static final VertexFormat POSITION;
@@ -31,8 +30,7 @@ public class DefaultVertexFormat {
         ELEMENT_UV1 = new VertexFormatElement(1, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2);
         ELEMENT_NORMAL = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.NORMAL, 3);
         ELEMENT_PADDING = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.PADDING, 1);
-        BLOCK = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV1);
-        BLOCK_NORMALS = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
+        BLOCK = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV1).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
         ENTITY = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
         PARTICLE = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV1);
         POSITION = (new VertexFormat()).addElement(ELEMENT_POSITION);

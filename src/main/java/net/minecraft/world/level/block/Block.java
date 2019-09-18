@@ -45,7 +45,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
@@ -95,6 +94,7 @@ public class Block implements ItemLike {
     private BlockState defaultBlockState;
     protected final boolean hasCollision;
     private final boolean dynamicShape;
+    private final boolean canOcclude;
     @Nullable
     private ResourceLocation drops;
     @Nullable
@@ -265,6 +265,7 @@ public class Block implements ItemLike {
         this.friction = properties.friction;
         this.dynamicShape = properties.dynamicShape;
         this.drops = properties.drops;
+        this.canOcclude = properties.canOcclude;
         this.stateDefinition = builder.create(BlockState::new);
         this.registerDefaultState((BlockState)this.stateDefinition.any());
     }
@@ -371,8 +372,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean canOcclude(BlockState blockState) {
-        return this.hasCollision && this.getRenderLayer() == BlockLayer.SOLID;
+    public final boolean canOcclude(BlockState blockState) {
+        return this.canOcclude;
     }
 
     @Deprecated
@@ -606,10 +607,6 @@ public class Block implements ItemLike {
     public void wasExploded(Level level, BlockPos blockPos, Explosion explosion) {
     }
 
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.SOLID;
-    }
-
     @Deprecated
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         return true;
@@ -664,17 +661,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public Component getName() {
+        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
+    }
+
     public String getDescriptionId() {
         if (this.descriptionId == null) {
             this.descriptionId = Util.makeDescriptionId("block", Registry.BLOCK.getKey(this));
         }
 
         return this.descriptionId;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
     }
 
     @Deprecated
@@ -687,27 +684,27 @@ public class Block implements ItemLike {
         return this.material.getPushReaction();
     }
 
+    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+        entity.causeFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F);
-    }
-
     public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+    }
+
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        nonNullList.add(new ItemStack(this));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
-    }
-
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        nonNullList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -719,13 +716,13 @@ public class Block implements ItemLike {
         return this.friction;
     }
 
-    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos);
+    }
+
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
     }
 
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
@@ -799,12 +796,12 @@ public class Block implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    public static boolean equalsStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-    }
-
     @Environment(EnvType.CLIENT)
     public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
+    }
+
+    public static boolean equalsStone(Block block) {
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     }
 
     public static boolean equalsDirt(Block block) {
@@ -847,11 +844,13 @@ public class Block implements ItemLike {
         private boolean isTicking;
         private float friction;
         private ResourceLocation drops;
+        private boolean canOcclude;
         private boolean dynamicShape;
 
         private Properties(Material material, MaterialColor materialColor) {
             this.soundType = SoundType.STONE;
             this.friction = 0.6F;
+            this.canOcclude = true;
             this.material = material;
             this.materialColor = materialColor;
         }
@@ -880,11 +879,18 @@ public class Block implements ItemLike {
             properties.soundType = block.soundType;
             properties.friction = block.getFriction();
             properties.dynamicShape = block.dynamicShape;
+            properties.canOcclude = block.canOcclude;
             return properties;
         }
 
         public Properties noCollission() {
             this.hasCollision = false;
+            this.canOcclude = false;
+            return this;
+        }
+
+        public Properties noOcclusion() {
+            this.canOcclude = false;
             return this;
         }
 

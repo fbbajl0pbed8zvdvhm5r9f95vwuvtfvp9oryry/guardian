@@ -147,6 +147,14 @@ public class GsonHelper {
         }
     }
 
+    public static long getAsLong(JsonObject jsonObject, String string) {
+        if (jsonObject.has(string)) {
+            return convertToLong(jsonObject.get(string), string);
+        } else {
+            throw new JsonSyntaxException("Missing " + string + ", expected to find a Long");
+        }
+    }
+
     public static long getAsLong(JsonObject jsonObject, String string, long l) {
         return jsonObject.has(string) ? convertToLong(jsonObject.get(string), string) : l;
     }
@@ -219,6 +227,7 @@ public class GsonHelper {
         }
     }
 
+    @Nullable
     public static JsonArray getAsJsonArray(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
         return jsonObject.has(string) ? convertToJsonArray(jsonObject.get(string), string) : jsonArray;
     }
@@ -292,14 +301,14 @@ public class GsonHelper {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public static <T> T fromJson(Gson gson, String string, Type type, boolean bl) {
-        return fromJson(gson, (Reader)(new StringReader(string)), (Type)type, bl);
+    public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
+        return fromJson(gson, (Reader)(new StringReader(string)), (Class)class_, bl);
     }
 
     @Nullable
-    public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
-        return fromJson(gson, (Reader)(new StringReader(string)), (Class)class_, bl);
+    @Environment(EnvType.CLIENT)
+    public static <T> T fromJson(Gson gson, String string, Type type, boolean bl) {
+        return fromJson(gson, (Reader)(new StringReader(string)), (Type)type, bl);
     }
 
     @Nullable
@@ -308,14 +317,14 @@ public class GsonHelper {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public static <T> T fromJson(Gson gson, String string, Type type) {
-        return fromJson(gson, string, type, false);
+    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
+        return fromJson(gson, reader, class_, false);
     }
 
     @Nullable
-    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
-        return fromJson(gson, reader, class_, false);
+    @Environment(EnvType.CLIENT)
+    public static <T> T fromJson(Gson gson, String string, Type type) {
+        return fromJson(gson, string, type, false);
     }
 
     @Nullable

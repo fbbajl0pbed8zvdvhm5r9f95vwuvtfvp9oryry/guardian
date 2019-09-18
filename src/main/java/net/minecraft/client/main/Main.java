@@ -25,7 +25,9 @@ import net.minecraft.CrashReport;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.User;
+import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Player;
@@ -125,26 +127,29 @@ public class Main {
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         Runtime.getRuntime().addShutdownHook(thread);
         new RenderPipeline();
-        final Minecraft minecraft = new Minecraft(gameConfig);
-        Thread.currentThread().setName("Render thread");
-        RenderSystem.initRenderThread();
 
+        final Minecraft minecraft2;
         try {
-            minecraft.init();
+            Thread.currentThread().setName("Render thread");
+            RenderSystem.initRenderThread();
+            RenderSystem.beginInitialization();
+            minecraft2 = new Minecraft(gameConfig);
+            RenderSystem.finishInitialization();
         } catch (Throwable var65) {
             CrashReport crashReport = CrashReport.forThrowable(var65, "Initializing game");
             crashReport.addCategory("Initialization");
-            minecraft.crash(minecraft.fillReport(crashReport));
+            Minecraft.fillReport((LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport);
+            Minecraft.crash(crashReport);
             return;
         }
 
         Thread thread3;
-        if (minecraft.renderOnThread()) {
-            thread3 = new Thread("Client thread") {
+        if (minecraft2.renderOnThread()) {
+            thread3 = new Thread("Game thread") {
                 public void run() {
                     try {
-                        RenderSystem.initClientThread();
-                        minecraft.run();
+                        RenderSystem.initGameThread(true);
+                        minecraft2.run();
                     } catch (Throwable var2) {
                         Main.LOGGER.error("Exception in client thread", var2);
                     }
@@ -154,7 +159,7 @@ public class Main {
             thread3.start();
 
             while(true) {
-                if (minecraft.isRunning()) {
+                if (minecraft2.isRunning()) {
                     continue;
                 }
             }
@@ -162,21 +167,22 @@ public class Main {
             thread3 = null;
 
             try {
-                minecraft.run();
+                RenderSystem.initGameThread(false);
+                minecraft2.run();
             } catch (Throwable var64) {
                 LOGGER.error("Unhandled game exception", var64);
             }
         }
 
         try {
-            minecraft.stop();
+            minecraft2.stop();
             if (thread3 != null) {
                 thread3.join();
             }
         } catch (InterruptedException var62) {
             LOGGER.error((String)"Exception during client thread shutdown", (Throwable)var62);
         } finally {
-            minecraft.destroy();
+            minecraft2.destroy();
         }
 
     }
@@ -185,6 +191,7 @@ public class Main {
         return integer != null ? OptionalInt.of(integer) : OptionalInt.empty();
     }
 
+    @Nullable
     private static <T> T parseArgument(OptionSet optionSet, OptionSpec<T> optionSpec) {
         try {
             return optionSet.valueOf(optionSpec);
@@ -201,7 +208,7 @@ public class Main {
         }
     }
 
-    private static boolean stringHasValue(String string) {
+    private static boolean stringHasValue(@Nullable String string) {
         return string != null && !string.isEmpty();
     }
 

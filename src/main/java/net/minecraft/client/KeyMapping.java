@@ -56,7 +56,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
         while(var0.hasNext()) {
             KeyMapping keyMapping = (KeyMapping)var0.next();
             if (keyMapping.key.getType() == InputConstants.Type.KEYSYM && keyMapping.key.getValue() != InputConstants.UNKNOWN.getValue()) {
-                keyMapping.isDown = InputConstants.isKeyDown(Minecraft.getInstance().window.getWindow(), keyMapping.key.getValue());
+                keyMapping.isDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), keyMapping.key.getValue());
             }
         }
 

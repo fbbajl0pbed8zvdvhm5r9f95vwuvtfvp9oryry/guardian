@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.platform.AbstractTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -39,104 +40,87 @@ public class LayeredColorMaskTexture extends AbstractTexture {
 
                 try {
                     NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth(), nativeImage.getHeight(), false);
-                    Throwable var7 = null;
+                    nativeImage2.copyFrom(nativeImage);
 
-                    try {
-                        nativeImage2.copyFrom(nativeImage);
+                    for(int i = 0; i < 17 && i < this.layerMaskPaths.size() && i < this.layerColors.size(); ++i) {
+                        String string = (String)this.layerMaskPaths.get(i);
+                        if (string != null) {
+                            Resource resource2 = resourceManager.getResource(new ResourceLocation(string));
+                            Throwable var10 = null;
 
-                        for(int i = 0; i < 17 && i < this.layerMaskPaths.size() && i < this.layerColors.size(); ++i) {
-                            String string = (String)this.layerMaskPaths.get(i);
-                            if (string != null) {
-                                Resource resource2 = resourceManager.getResource(new ResourceLocation(string));
-                                Throwable var11 = null;
+                            try {
+                                NativeImage nativeImage3 = NativeImage.read(resource2.getInputStream());
+                                Throwable var12 = null;
 
                                 try {
-                                    NativeImage nativeImage3 = NativeImage.read(resource2.getInputStream());
-                                    Throwable var13 = null;
-
-                                    try {
-                                        int j = ((DyeColor)this.layerColors.get(i)).getTextureDiffuseColorBGR();
-                                        if (nativeImage3.getWidth() == nativeImage2.getWidth() && nativeImage3.getHeight() == nativeImage2.getHeight()) {
-                                            for(int k = 0; k < nativeImage3.getHeight(); ++k) {
-                                                for(int l = 0; l < nativeImage3.getWidth(); ++l) {
-                                                    int m = nativeImage3.getPixelRGBA(l, k);
-                                                    if ((m & -16777216) != 0) {
-                                                        int n = (m & 255) << 24 & -16777216;
-                                                        int o = nativeImage.getPixelRGBA(l, k);
-                                                        int p = Mth.colorMultiply(o, j) & 16777215;
-                                                        nativeImage2.blendPixel(l, k, n | p);
-                                                    }
+                                    int j = ((DyeColor)this.layerColors.get(i)).getTextureDiffuseColorBGR();
+                                    if (nativeImage3.getWidth() == nativeImage2.getWidth() && nativeImage3.getHeight() == nativeImage2.getHeight()) {
+                                        for(int k = 0; k < nativeImage3.getHeight(); ++k) {
+                                            for(int l = 0; l < nativeImage3.getWidth(); ++l) {
+                                                int m = nativeImage3.getPixelRGBA(l, k);
+                                                if ((m & -16777216) != 0) {
+                                                    int n = (m & 255) << 24 & -16777216;
+                                                    int o = nativeImage.getPixelRGBA(l, k);
+                                                    int p = Mth.colorMultiply(o, j) & 16777215;
+                                                    nativeImage2.blendPixel(l, k, n | p);
                                                 }
                                             }
                                         }
-                                    } catch (Throwable var140) {
-                                        var13 = var140;
-                                        throw var140;
-                                    } finally {
-                                        if (nativeImage3 != null) {
-                                            if (var13 != null) {
-                                                try {
-                                                    nativeImage3.close();
-                                                } catch (Throwable var139) {
-                                                    var13.addSuppressed(var139);
-                                                }
-                                            } else {
-                                                nativeImage3.close();
-                                            }
-                                        }
-
                                     }
-                                } catch (Throwable var142) {
-                                    var11 = var142;
-                                    throw var142;
+                                } catch (Throwable var101) {
+                                    var12 = var101;
+                                    throw var101;
                                 } finally {
-                                    if (resource2 != null) {
-                                        if (var11 != null) {
+                                    if (nativeImage3 != null) {
+                                        if (var12 != null) {
                                             try {
-                                                resource2.close();
-                                            } catch (Throwable var138) {
-                                                var11.addSuppressed(var138);
+                                                nativeImage3.close();
+                                            } catch (Throwable var100) {
+                                                var12.addSuppressed(var100);
                                             }
                                         } else {
-                                            resource2.close();
+                                            nativeImage3.close();
                                         }
                                     }
 
                                 }
-                            }
-                        }
-
-                        TextureUtil.prepareImage(this.getId(), nativeImage2.getWidth(), nativeImage2.getHeight());
-                        RenderSystem.pixelTransfer(3357, Float.MAX_VALUE);
-                        nativeImage2.upload(0, 0, 0, false);
-                        RenderSystem.pixelTransfer(3357, 0.0F);
-                    } catch (Throwable var144) {
-                        var7 = var144;
-                        throw var144;
-                    } finally {
-                        if (nativeImage2 != null) {
-                            if (var7 != null) {
-                                try {
-                                    nativeImage2.close();
-                                } catch (Throwable var137) {
-                                    var7.addSuppressed(var137);
+                            } catch (Throwable var103) {
+                                var10 = var103;
+                                throw var103;
+                            } finally {
+                                if (resource2 != null) {
+                                    if (var10 != null) {
+                                        try {
+                                            resource2.close();
+                                        } catch (Throwable var99) {
+                                            var10.addSuppressed(var99);
+                                        }
+                                    } else {
+                                        resource2.close();
+                                    }
                                 }
-                            } else {
-                                nativeImage2.close();
+
                             }
                         }
-
                     }
-                } catch (Throwable var146) {
-                    var5 = var146;
-                    throw var146;
+
+                    if (!RenderSystem.isOnRenderThreadOrInit()) {
+                        RenderSystem.recordRenderCall(() -> {
+                            this.doLoad(nativeImage2);
+                        });
+                    } else {
+                        this.doLoad(nativeImage2);
+                    }
+                } catch (Throwable var105) {
+                    var5 = var105;
+                    throw var105;
                 } finally {
                     if (nativeImage != null) {
                         if (var5 != null) {
                             try {
                                 nativeImage.close();
-                            } catch (Throwable var136) {
-                                var5.addSuppressed(var136);
+                            } catch (Throwable var98) {
+                                var5.addSuppressed(var98);
                             }
                         } else {
                             nativeImage.close();
@@ -144,16 +128,16 @@ public class LayeredColorMaskTexture extends AbstractTexture {
                     }
 
                 }
-            } catch (Throwable var148) {
-                var3 = var148;
-                throw var148;
+            } catch (Throwable var107) {
+                var3 = var107;
+                throw var107;
             } finally {
                 if (resource != null) {
                     if (var3 != null) {
                         try {
                             resource.close();
-                        } catch (Throwable var135) {
-                            var3.addSuppressed(var135);
+                        } catch (Throwable var97) {
+                            var3.addSuppressed(var97);
                         }
                     } else {
                         resource.close();
@@ -161,10 +145,17 @@ public class LayeredColorMaskTexture extends AbstractTexture {
                 }
 
             }
-        } catch (IOException var150) {
-            LOGGER.error((String)"Couldn't load layered color mask image", (Throwable)var150);
+        } catch (IOException var109) {
+            LOGGER.error((String)"Couldn't load layered color mask image", (Throwable)var109);
         }
 
+    }
+
+    private void doLoad(NativeImage nativeImage) {
+        TextureUtil.prepareImage(this.getId(), nativeImage.getWidth(), nativeImage.getHeight());
+        RenderSystem.pixelTransfer(3357, Float.MAX_VALUE);
+        nativeImage.upload(0, 0, 0, true);
+        RenderSystem.pixelTransfer(3357, 0.0F);
     }
 }
 

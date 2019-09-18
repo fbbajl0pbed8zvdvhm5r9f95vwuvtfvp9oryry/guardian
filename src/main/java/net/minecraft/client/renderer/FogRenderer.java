@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -16,7 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.material.FluidState;
@@ -24,213 +22,190 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FogRenderer {
-    private final FloatBuffer blackBuffer = MemoryTracker.createFloatBuffer(16);
-    private final FloatBuffer colorBuffer = MemoryTracker.createFloatBuffer(16);
+    private static final FloatBuffer BLACK_BUFFER = (FloatBuffer)Util.make(MemoryTracker.createFloatBuffer(16), (floatBuffer) -> {
+        floatBuffer.put(0.0F).put(0.0F).put(0.0F).put(1.0F).flip();
+    });
+    private static final FloatBuffer COLOR_BUFFER = MemoryTracker.createFloatBuffer(16);
     private float fogRed;
     private float fogGreen;
     private float fogBlue;
-    private float oldRed = -1.0F;
-    private float oldGreen = -1.0F;
-    private float oldBlue = -1.0F;
     private int targetBiomeFog = -1;
     private int previousBiomeFog = -1;
     private long biomeChangedTime = -1L;
-    private final GameRenderer renderer;
-    private final Minecraft minecraft;
 
-    public FogRenderer(GameRenderer gameRenderer) {
-        this.renderer = gameRenderer;
-        this.minecraft = gameRenderer.getMinecraft();
-        this.blackBuffer.put(0.0F).put(0.0F).put(0.0F).put(1.0F).flip();
-    }
-
-    public void setupClearColor(Camera camera, float f) {
-        Level level = this.minecraft.level;
+    public void setupClearColor(Camera camera, float f, Level level, int i, float g) {
         FluidState fluidState = camera.getFluidInCamera();
+        float eb;
+        float fb;
+        float gb;
+        int nb;
+        float hb;
+        float ob;
+        float pb;
         if (fluidState.is(FluidTags.WATER)) {
-            this.setWaterFogColor(camera, level);
+            long l = Util.getMillis();
+            nb = level.getBiome(new BlockPos(camera.getPosition())).getWaterFogColor();
+            if (this.biomeChangedTime < 0L) {
+                this.targetBiomeFog = nb;
+                this.previousBiomeFog = nb;
+                this.biomeChangedTime = l;
+            }
+
+            int k = this.targetBiomeFog >> 16 & 255;
+            int m = this.targetBiomeFog >> 8 & 255;
+            int n = this.targetBiomeFog & 255;
+            int o = this.previousBiomeFog >> 16 & 255;
+            int p = this.previousBiomeFog >> 8 & 255;
+            int q = this.previousBiomeFog & 255;
+            hb = Mth.clamp((float)(l - this.biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
+            float r = Mth.lerp(hb, (float)o, (float)k);
+            float s = Mth.lerp(hb, (float)p, (float)m);
+            float t = Mth.lerp(hb, (float)q, (float)n);
+            eb = r / 255.0F;
+            fb = s / 255.0F;
+            gb = t / 255.0F;
+            if (this.targetBiomeFog != nb) {
+                this.targetBiomeFog = nb;
+                this.previousBiomeFog = Mth.floor(r) << 16 | Mth.floor(s) << 8 | Mth.floor(t);
+                this.biomeChangedTime = l;
+            }
         } else if (fluidState.is(FluidTags.LAVA)) {
-            this.fogRed = 0.6F;
-            this.fogGreen = 0.1F;
-            this.fogBlue = 0.0F;
+            eb = 0.6F;
+            fb = 0.1F;
+            gb = 0.0F;
             this.biomeChangedTime = -1L;
         } else {
-            this.setLandFogColor(camera, level, f);
+            float ab = 0.25F + 0.75F * (float)i / 32.0F;
+            ab = 1.0F - (float)Math.pow((double)ab, 0.25);
+            Vec3 vec3 = level.getSkyColor(camera.getBlockPosition(), f);
+            ob = (float)vec3.x;
+            pb = (float)vec3.y;
+            float db = (float)vec3.z;
+            Vec3 vec32 = level.getFogColor(f);
+            eb = (float)vec32.x;
+            fb = (float)vec32.y;
+            gb = (float)vec32.z;
+            if (i >= 4) {
+                double d = Mth.sin(level.getSunAngle(f)) > 0.0F ? -1.0 : 1.0;
+                Vec3 vec33 = new Vec3(d, 0.0, 0.0);
+                hb = (float)camera.getLookVector().dot(vec33);
+                if (hb < 0.0F) {
+                    hb = 0.0F;
+                }
+
+                if (hb > 0.0F) {
+                    float[] fs = level.dimension.getSunriseColor(level.getTimeOfDay(f), f);
+                    if (fs != null) {
+                        hb *= fs[3];
+                        eb = eb * (1.0F - hb) + fs[0] * hb;
+                        fb = fb * (1.0F - hb) + fs[1] * hb;
+                        gb = gb * (1.0F - hb) + fs[2] * hb;
+                    }
+                }
+            }
+
+            eb += (ob - eb) * ab;
+            fb += (pb - fb) * ab;
+            gb += (db - gb) * ab;
+            float ib = level.getRainLevel(f);
+            float lb;
+            float mb;
+            if (ib > 0.0F) {
+                lb = 1.0F - ib * 0.5F;
+                mb = 1.0F - ib * 0.4F;
+                eb *= lb;
+                fb *= lb;
+                gb *= mb;
+            }
+
+            lb = level.getThunderLevel(f);
+            if (lb > 0.0F) {
+                mb = 1.0F - lb * 0.5F;
+                eb *= mb;
+                fb *= mb;
+                gb *= mb;
+            }
+
             this.biomeChangedTime = -1L;
         }
 
-        double d = camera.getPosition().y * level.dimension.getClearColorScale();
+        double e = camera.getPosition().y * level.dimension.getClearColorScale();
         if (camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).hasEffect(MobEffects.BLINDNESS)) {
-            int i = ((LivingEntity)camera.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
-            if (i < 20) {
-                d *= (double)(1.0F - (float)i / 20.0F);
+            nb = ((LivingEntity)camera.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
+            if (nb < 20) {
+                e *= (double)(1.0F - (float)nb / 20.0F);
             } else {
-                d = 0.0;
+                e = 0.0;
             }
         }
 
-        if (d < 1.0) {
-            if (d < 0.0) {
-                d = 0.0;
+        if (e < 1.0) {
+            if (e < 0.0) {
+                e = 0.0;
             }
 
-            d *= d;
-            this.fogRed = (float)((double)this.fogRed * d);
-            this.fogGreen = (float)((double)this.fogGreen * d);
-            this.fogBlue = (float)((double)this.fogBlue * d);
+            e *= e;
+            eb = (float)((double)eb * e);
+            fb = (float)((double)fb * e);
+            gb = (float)((double)gb * e);
         }
 
-        float h;
-        if (this.renderer.getDarkenWorldAmount(f) > 0.0F) {
-            h = this.renderer.getDarkenWorldAmount(f);
-            this.fogRed = this.fogRed * (1.0F - h) + this.fogRed * 0.7F * h;
-            this.fogGreen = this.fogGreen * (1.0F - h) + this.fogGreen * 0.6F * h;
-            this.fogBlue = this.fogBlue * (1.0F - h) + this.fogBlue * 0.6F * h;
+        if (g > 0.0F) {
+            eb = eb * (1.0F - g) + eb * 0.7F * g;
+            fb = fb * (1.0F - g) + fb * 0.6F * g;
+            gb = gb * (1.0F - g) + gb * 0.6F * g;
         }
 
-        float j;
         if (fluidState.is(FluidTags.WATER)) {
-            h = 0.0F;
+            ob = 0.0F;
             if (camera.getEntity() instanceof LocalPlayer) {
                 LocalPlayer localPlayer = (LocalPlayer)camera.getEntity();
-                h = localPlayer.getWaterVision();
+                ob = localPlayer.getWaterVision();
             }
 
-            j = 1.0F / this.fogRed;
-            if (j > 1.0F / this.fogGreen) {
-                j = 1.0F / this.fogGreen;
-            }
-
-            if (j > 1.0F / this.fogBlue) {
-                j = 1.0F / this.fogBlue;
-            }
-
-            this.fogRed = this.fogRed * (1.0F - h) + this.fogRed * j * h;
-            this.fogGreen = this.fogGreen * (1.0F - h) + this.fogGreen * j * h;
-            this.fogBlue = this.fogBlue * (1.0F - h) + this.fogBlue * j * h;
+            pb = Math.min(1.0F / eb, Math.min(1.0F / fb, 1.0F / gb));
+            eb = eb * (1.0F - ob) + eb * pb * ob;
+            fb = fb * (1.0F - ob) + fb * pb * ob;
+            gb = gb * (1.0F - ob) + gb * pb * ob;
         } else if (camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).hasEffect(MobEffects.NIGHT_VISION)) {
-            h = this.renderer.getNightVisionScale((LivingEntity)camera.getEntity(), f);
-            j = 1.0F / this.fogRed;
-            if (j > 1.0F / this.fogGreen) {
-                j = 1.0F / this.fogGreen;
-            }
-
-            if (j > 1.0F / this.fogBlue) {
-                j = 1.0F / this.fogBlue;
-            }
-
-            this.fogRed = this.fogRed * (1.0F - h) + this.fogRed * j * h;
-            this.fogGreen = this.fogGreen * (1.0F - h) + this.fogGreen * j * h;
-            this.fogBlue = this.fogBlue * (1.0F - h) + this.fogBlue * j * h;
+            ob = GameRenderer.getNightVisionScale((LivingEntity)camera.getEntity(), f);
+            pb = Math.min(1.0F / eb, Math.min(1.0F / fb, 1.0F / gb));
+            eb = eb * (1.0F - ob) + eb * pb * ob;
+            fb = fb * (1.0F - ob) + fb * pb * ob;
+            gb = gb * (1.0F - ob) + gb * pb * ob;
         }
 
-        RenderSystem.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
-    }
-
-    private void setLandFogColor(Camera camera, Level level, float f) {
-        float g = 0.25F + 0.75F * (float)this.minecraft.options.renderDistance / 32.0F;
-        g = 1.0F - (float)Math.pow((double)g, 0.25);
-        Vec3 vec3 = level.getSkyColor(camera.getBlockPosition(), f);
-        float h = (float)vec3.x;
-        float i = (float)vec3.y;
-        float j = (float)vec3.z;
-        Vec3 vec32 = level.getFogColor(f);
-        this.fogRed = (float)vec32.x;
-        this.fogGreen = (float)vec32.y;
-        this.fogBlue = (float)vec32.z;
-        if (this.minecraft.options.renderDistance >= 4) {
-            double d = Mth.sin(level.getSunAngle(f)) > 0.0F ? -1.0 : 1.0;
-            Vec3 vec33 = new Vec3(d, 0.0, 0.0);
-            float k = (float)camera.getLookVector().dot(vec33);
-            if (k < 0.0F) {
-                k = 0.0F;
-            }
-
-            if (k > 0.0F) {
-                float[] fs = level.dimension.getSunriseColor(level.getTimeOfDay(f), f);
-                if (fs != null) {
-                    k *= fs[3];
-                    this.fogRed = this.fogRed * (1.0F - k) + fs[0] * k;
-                    this.fogGreen = this.fogGreen * (1.0F - k) + fs[1] * k;
-                    this.fogBlue = this.fogBlue * (1.0F - k) + fs[2] * k;
-                }
-            }
-        }
-
-        this.fogRed += (h - this.fogRed) * g;
-        this.fogGreen += (i - this.fogGreen) * g;
-        this.fogBlue += (j - this.fogBlue) * g;
-        float l = level.getRainLevel(f);
-        float o;
-        float p;
-        if (l > 0.0F) {
-            o = 1.0F - l * 0.5F;
-            p = 1.0F - l * 0.4F;
-            this.fogRed *= o;
-            this.fogGreen *= o;
-            this.fogBlue *= p;
-        }
-
-        o = level.getThunderLevel(f);
-        if (o > 0.0F) {
-            p = 1.0F - o * 0.5F;
-            this.fogRed *= p;
-            this.fogGreen *= p;
-            this.fogBlue *= p;
+        RenderSystem.clearColor(eb, fb, gb, 0.0F);
+        if (this.fogRed != eb || this.fogGreen != fb || this.fogBlue != gb) {
+            COLOR_BUFFER.clear();
+            COLOR_BUFFER.put(eb).put(fb).put(gb).put(1.0F);
+            COLOR_BUFFER.flip();
+            this.fogRed = eb;
+            this.fogGreen = fb;
+            this.fogBlue = gb;
         }
 
     }
 
-    private void setWaterFogColor(Camera camera, LevelReader levelReader) {
-        long l = Util.getMillis();
-        int i = levelReader.getBiome(new BlockPos(camera.getPosition())).getWaterFogColor();
-        if (this.biomeChangedTime < 0L) {
-            this.targetBiomeFog = i;
-            this.previousBiomeFog = i;
-            this.biomeChangedTime = l;
-        }
-
-        int j = this.targetBiomeFog >> 16 & 255;
-        int k = this.targetBiomeFog >> 8 & 255;
-        int m = this.targetBiomeFog & 255;
-        int n = this.previousBiomeFog >> 16 & 255;
-        int o = this.previousBiomeFog >> 8 & 255;
-        int p = this.previousBiomeFog & 255;
-        float f = Mth.clamp((float)(l - this.biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
-        float g = Mth.lerp(f, (float)n, (float)j);
-        float h = Mth.lerp(f, (float)o, (float)k);
-        float q = Mth.lerp(f, (float)p, (float)m);
-        this.fogRed = g / 255.0F;
-        this.fogGreen = h / 255.0F;
-        this.fogBlue = q / 255.0F;
-        if (this.targetBiomeFog != i) {
-            this.targetBiomeFog = i;
-            this.previousBiomeFog = Mth.floor(g) << 16 | Mth.floor(h) << 8 | Mth.floor(q);
-            this.biomeChangedTime = l;
-        }
-
-    }
-
-    public void setupFog(Camera camera, int i) {
-        this.resetFogColor(false);
+    public static void setupFog(Camera camera, int i, float f, boolean bl) {
+        resetFogColor(false);
         RenderSystem.normal3f(0.0F, -1.0F, 0.0F);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         FluidState fluidState = camera.getFluidInCamera();
-        float h;
         if (camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).hasEffect(MobEffects.BLINDNESS)) {
-            h = 5.0F;
+            float g = 5.0F;
             int j = ((LivingEntity)camera.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
             if (j < 20) {
-                h = Mth.lerp(1.0F - (float)j / 20.0F, 5.0F, this.renderer.getRenderDistance());
+                g = Mth.lerp(1.0F - (float)j / 20.0F, 5.0F, f);
             }
 
             RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
                 RenderSystem.fogStart(0.0F);
-                RenderSystem.fogEnd(h * 0.8F);
+                RenderSystem.fogEnd(g * 0.8F);
             } else {
-                RenderSystem.fogStart(h * 0.25F);
-                RenderSystem.fogEnd(h);
+                RenderSystem.fogStart(g * 0.25F);
+                RenderSystem.fogEnd(g);
             }
 
             RenderSystem.setupNvFogDistance();
@@ -239,13 +214,13 @@ public class FogRenderer {
             if (camera.getEntity() instanceof LivingEntity) {
                 if (camera.getEntity() instanceof LocalPlayer) {
                     LocalPlayer localPlayer = (LocalPlayer)camera.getEntity();
-                    float g = 0.05F - localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
+                    float h = 0.05F - localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
                     Biome biome = localPlayer.level.getBiome(new BlockPos(localPlayer));
                     if (biome == Biomes.SWAMP || biome == Biomes.SWAMP_HILLS) {
-                        g += 0.005F;
+                        h += 0.005F;
                     }
 
-                    RenderSystem.fogDensity(g);
+                    RenderSystem.fogDensity(h);
                 } else {
                     RenderSystem.fogDensity(0.05F);
                 }
@@ -256,20 +231,19 @@ public class FogRenderer {
             RenderSystem.fogMode(GlStateManager.FogMode.EXP);
             RenderSystem.fogDensity(2.0F);
         } else {
-            h = this.renderer.getRenderDistance();
             RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
                 RenderSystem.fogStart(0.0F);
-                RenderSystem.fogEnd(h);
+                RenderSystem.fogEnd(f);
             } else {
-                RenderSystem.fogStart(h * 0.75F);
-                RenderSystem.fogEnd(h);
+                RenderSystem.fogStart(f * 0.75F);
+                RenderSystem.fogEnd(f);
             }
 
             RenderSystem.setupNvFogDistance();
-            if (this.minecraft.level.dimension.isFoggyAt(Mth.floor(camera.getPosition().x), Mth.floor(camera.getPosition().z)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
-                RenderSystem.fogStart(h * 0.05F);
-                RenderSystem.fogEnd(Math.min(h, 192.0F) * 0.5F);
+            if (bl) {
+                RenderSystem.fogStart(f * 0.05F);
+                RenderSystem.fogEnd(Math.min(f, 192.0F) * 0.5F);
             }
         }
 
@@ -278,26 +252,8 @@ public class FogRenderer {
         RenderSystem.colorMaterial(1028, 4608);
     }
 
-    public void resetFogColor(boolean bl) {
-        if (bl) {
-            RenderSystem.fog(2918, this.blackBuffer);
-        } else {
-            RenderSystem.fog(2918, this.updateColorBuffer());
-        }
-
-    }
-
-    private FloatBuffer updateColorBuffer() {
-        if (this.oldRed != this.fogRed || this.oldGreen != this.fogGreen || this.oldBlue != this.fogBlue) {
-            this.colorBuffer.clear();
-            this.colorBuffer.put(this.fogRed).put(this.fogGreen).put(this.fogBlue).put(1.0F);
-            this.colorBuffer.flip();
-            this.oldRed = this.fogRed;
-            this.oldGreen = this.fogGreen;
-            this.oldBlue = this.fogBlue;
-        }
-
-        return this.colorBuffer;
+    public static void resetFogColor(boolean bl) {
+        RenderSystem.fog(2918, bl ? BLACK_BUFFER : COLOR_BUFFER);
     }
 }
 

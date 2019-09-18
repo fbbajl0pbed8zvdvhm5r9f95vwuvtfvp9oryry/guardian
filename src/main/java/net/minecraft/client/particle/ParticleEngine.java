@@ -373,7 +373,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 if (!var8.hasNext()) {
                     RenderSystem.depthMask(true);
                     RenderSystem.disableBlend();
-                    RenderSystem.alphaFunc(516, 0.1F);
+                    RenderSystem.defaultAlphaFunc();
                     return;
                 }
 

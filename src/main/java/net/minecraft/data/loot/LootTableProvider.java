@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
@@ -22,8 +23,8 @@ import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.LootTableProblemCollector;
 import net.minecraft.world.level.storage.loot.LootTables;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import org.apache.logging.log4j.LogManager;
@@ -50,19 +51,24 @@ public class LootTableProvider implements DataProvider {
                 }
             });
         });
-        LootTableProblemCollector lootTableProblemCollector = new LootTableProblemCollector();
+        LootContextParamSet var10002 = LootContextParamSets.ALL_PARAMS;
+        Function var10003 = (resourceLocationx) -> {
+            return null;
+        };
+        map.getClass();
+        ValidationContext validationContext = new ValidationContext(var10002, var10003, map::get);
         Set<ResourceLocation> set = Sets.difference(BuiltInLootTables.all(), map.keySet());
         Iterator var6 = set.iterator();
 
         while(var6.hasNext()) {
             ResourceLocation resourceLocation = (ResourceLocation)var6.next();
-            lootTableProblemCollector.reportProblem("Missing built-in table: " + resourceLocation);
+            validationContext.reportProblem("Missing built-in table: " + resourceLocation);
         }
 
         map.forEach((resourceLocationx, lootTable) -> {
-            LootTables.validate(lootTableProblemCollector, resourceLocationx, lootTable, map::get);
+            LootTables.validate(validationContext, resourceLocationx, lootTable);
         });
-        Multimap<String, String> multimap = lootTableProblemCollector.getProblems();
+        Multimap<String, String> multimap = validationContext.getProblems();
         if (!multimap.isEmpty()) {
             multimap.forEach((string, string2) -> {
                 LOGGER.warn("Found validation problem in " + string + ": " + string2);

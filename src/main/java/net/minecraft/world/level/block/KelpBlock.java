@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,10 +41,6 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
 
     public BlockState getStateForPlacement(LevelAccessor levelAccessor) {
         return (BlockState)this.defaultBlockState().setValue(AGE, levelAccessor.getRandom().nextInt(25));
-    }
-
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     public FluidState getFluidState(BlockState blockState) {

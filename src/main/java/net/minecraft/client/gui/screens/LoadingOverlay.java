@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureObject;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.client.renderer.texture.TextureObject;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -41,8 +41,8 @@ public class LoadingOverlay extends Overlay {
     }
 
     public void render(int i, int j, float f) {
-        int k = this.minecraft.window.getGuiScaledWidth();
-        int l = this.minecraft.window.getGuiScaledHeight();
+        int k = this.minecraft.getWindow().getGuiScaledWidth();
+        int l = this.minecraft.getWindow().getGuiScaledHeight();
         long m = Util.getMillis();
         if (this.fadeIn && (this.reload.isApplying() || this.minecraft.screen != null) && this.fadeInStart == -1L) {
             this.fadeInStart = m;
@@ -73,8 +73,8 @@ public class LoadingOverlay extends Overlay {
             r = 1.0F;
         }
 
-        p = (this.minecraft.window.getGuiScaledWidth() - 256) / 2;
-        int t = (this.minecraft.window.getGuiScaledHeight() - 256) / 2;
+        p = (this.minecraft.getWindow().getGuiScaledWidth() - 256) / 2;
+        int t = (this.minecraft.getWindow().getGuiScaledHeight() - 256) / 2;
         this.minecraft.getTextureManager().bind(MOJANG_LOGO_LOCATION);
         RenderSystem.enableBlend();
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, r);
@@ -94,7 +94,7 @@ public class LoadingOverlay extends Overlay {
             this.fadeOutStart = Util.getMillis();
             this.onFinish.run();
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.init(this.minecraft, this.minecraft.window.getGuiScaledWidth(), this.minecraft.window.getGuiScaledHeight());
+                this.minecraft.screen.init(this.minecraft, this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight());
             }
         }
 

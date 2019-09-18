@@ -45,10 +45,6 @@ public class CauldronBlock extends Block {
         return SHAPE;
     }
 
-    public boolean canOcclude(BlockState blockState) {
-        return false;
-    }
-
     public VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return INSIDE;
     }

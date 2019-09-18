@@ -6,24 +6,27 @@ import com.google.gson.JsonSerializationContext;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class LocationCheck implements LootItemCondition {
     private final LocationPredicate predicate;
+    private final BlockPos offset;
 
-    private LocationCheck(LocationPredicate locationPredicate) {
+    public LocationCheck(LocationPredicate locationPredicate, BlockPos blockPos) {
         this.predicate = locationPredicate;
+        this.offset = blockPos;
     }
 
     public boolean test(LootContext lootContext) {
         BlockPos blockPos = (BlockPos)lootContext.getParamOrNull(LootContextParams.BLOCK_POS);
-        return blockPos != null && this.predicate.matches(lootContext.getLevel(), (float)blockPos.getX(), (float)blockPos.getY(), (float)blockPos.getZ());
+        return blockPos != null && this.predicate.matches(lootContext.getLevel(), (float)(blockPos.getX() + this.offset.getX()), (float)(blockPos.getY() + this.offset.getY()), (float)(blockPos.getZ() + this.offset.getZ()));
     }
 
     public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder builder) {
         return () -> {
-            return new LocationCheck(builder.build());
+            return new LocationCheck(builder.build(), BlockPos.ZERO);
         };
     }
 
@@ -34,11 +37,26 @@ public class LocationCheck implements LootItemCondition {
 
         public void serialize(JsonObject jsonObject, LocationCheck locationCheck, JsonSerializationContext jsonSerializationContext) {
             jsonObject.add("predicate", locationCheck.predicate.serializeToJson());
+            if (locationCheck.offset.getX() != 0) {
+                jsonObject.addProperty("offsetX", (Number)locationCheck.offset.getX());
+            }
+
+            if (locationCheck.offset.getY() != 0) {
+                jsonObject.addProperty("offsetY", (Number)locationCheck.offset.getY());
+            }
+
+            if (locationCheck.offset.getZ() != 0) {
+                jsonObject.addProperty("offsetZ", (Number)locationCheck.offset.getZ());
+            }
+
         }
 
         public LocationCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("predicate"));
-            return new LocationCheck(locationPredicate);
+            int i = GsonHelper.getAsInt(jsonObject, "offsetX", 0);
+            int j = GsonHelper.getAsInt(jsonObject, "offsetY", 0);
+            int k = GsonHelper.getAsInt(jsonObject, "offsetZ", 0);
+            return new LocationCheck(locationPredicate, new BlockPos(i, j, k));
         }
     }
 }

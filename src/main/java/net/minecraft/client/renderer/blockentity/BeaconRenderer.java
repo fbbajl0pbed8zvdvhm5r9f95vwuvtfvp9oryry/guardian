@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
@@ -16,12 +17,12 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
     private static final ResourceLocation BEAM_LOCATION = new ResourceLocation("textures/entity/beacon_beam.png");
 
-    public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i) {
+    public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i, RenderType renderType) {
         this.renderBeaconBeam(d, e, f, (double)g, beaconBlockEntity.getBeamSections(), beaconBlockEntity.getLevel().getGameTime());
     }
 
     private void renderBeaconBeam(double d, double e, double f, double g, List<BeaconBlockEntity.BeaconBeamSection> list, long l) {
-        RenderSystem.alphaFunc(516, 0.1F);
+        RenderSystem.defaultAlphaFunc();
         this.bindTexture(BEAM_LOCATION);
         RenderSystem.disableFog();
         int i = 0;
@@ -44,7 +45,6 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         RenderSystem.texParameter(3553, 10242, 10497);
         RenderSystem.texParameter(3553, 10243, 10497);
         RenderSystem.disableLighting();
-        RenderSystem.disableCull();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
@@ -71,26 +71,11 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         double qb = -1.0 + q;
         double rb = (double)j * h * (0.5 / k) + qb;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, (double)n, k).uv(1.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)i, k).uv(1.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(k, (double)i, 0.0).uv(0.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(k, (double)n, 0.0).uv(0.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)n, bb).uv(1.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)i, bb).uv(1.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(kb, (double)i, 0.0).uv(0.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(kb, (double)n, 0.0).uv(0.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(k, (double)n, 0.0).uv(1.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(k, (double)i, 0.0).uv(1.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)i, bb).uv(0.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)n, bb).uv(0.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(kb, (double)n, 0.0).uv(1.0, rb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(kb, (double)i, 0.0).uv(1.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)i, k).uv(0.0, qb).color(r, s, t, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, (double)n, k).uv(0.0, rb).color(r, s, t, 1.0F).endVertex();
+        renderPart(bufferBuilder, r, s, t, 1.0F, i, n, 0.0, k, k, 0.0, kb, 0.0, 0.0, bb, 0.0, 1.0, rb, qb);
         tesselator.end();
         RenderSystem.popMatrix();
         RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        RenderSystem.defaultBlendFunc();
         RenderSystem.depthMask(false);
         gb = -m;
         double hb = -m;
@@ -101,27 +86,26 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         qb = -1.0 + q;
         rb = (double)j * h + qb;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(gb, (double)n, hb).uv(1.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(gb, (double)i, hb).uv(1.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)i, jb).uv(0.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)n, jb).uv(0.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)n, m).uv(1.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)i, m).uv(1.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(kb, (double)i, m).uv(0.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(kb, (double)n, m).uv(0.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)n, jb).uv(1.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)i, jb).uv(1.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)i, m).uv(0.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(m, (double)n, m).uv(0.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(kb, (double)n, m).uv(1.0, rb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(kb, (double)i, m).uv(1.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(gb, (double)i, hb).uv(0.0, qb).color(r, s, t, 0.125F).endVertex();
-        bufferBuilder.vertex(gb, (double)n, hb).uv(0.0, rb).color(r, s, t, 0.125F).endVertex();
+        renderPart(bufferBuilder, r, s, t, 0.125F, i, n, gb, hb, m, jb, kb, m, m, m, 0.0, 1.0, rb, qb);
         tesselator.end();
         RenderSystem.popMatrix();
         RenderSystem.enableLighting();
         RenderSystem.enableTexture();
         RenderSystem.depthMask(true);
+    }
+
+    private static void renderPart(BufferBuilder bufferBuilder, float f, float g, float h, float i, int j, int k, double d, double e, double l, double m, double n, double o, double p, double q, double r, double s, double t, double u) {
+        renderQuad(bufferBuilder, f, g, h, i, j, k, d, e, l, m, r, s, t, u);
+        renderQuad(bufferBuilder, f, g, h, i, j, k, p, q, n, o, r, s, t, u);
+        renderQuad(bufferBuilder, f, g, h, i, j, k, l, m, p, q, r, s, t, u);
+        renderQuad(bufferBuilder, f, g, h, i, j, k, n, o, d, e, r, s, t, u);
+    }
+
+    private static void renderQuad(BufferBuilder bufferBuilder, float f, float g, float h, float i, int j, int k, double d, double e, double l, double m, double n, double o, double p, double q) {
+        bufferBuilder.vertex(d, (double)k, e).uv(o, p).color(f, g, h, i).endVertex();
+        bufferBuilder.vertex(d, (double)j, e).uv(o, q).color(f, g, h, i).endVertex();
+        bufferBuilder.vertex(l, (double)j, m).uv(n, q).color(f, g, h, i).endVertex();
+        bufferBuilder.vertex(l, (double)k, m).uv(n, p).color(f, g, h, i).endVertex();
     }
 
     public boolean shouldRenderOffScreen(BeaconBlockEntity beaconBlockEntity) {

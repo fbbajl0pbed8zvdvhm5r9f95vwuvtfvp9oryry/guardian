@@ -26,10 +26,12 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     private List<BannerPattern> patterns;
     private List<DyeColor> colors;
     private String textureHashName;
+    private boolean onlyRenderPattern;
 
     public BannerBlockEntity() {
         super(BlockEntityType.BANNER);
         this.baseColor = DyeColor.WHITE;
+        this.onlyRenderPattern = false;
     }
 
     public BannerBlockEntity(DyeColor dyeColor) {
@@ -199,6 +201,16 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
 
         return itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setOnlyRenderPattern(boolean bl) {
+        this.onlyRenderPattern = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean onlyRenderPattern() {
+        return this.onlyRenderPattern;
     }
 }
 

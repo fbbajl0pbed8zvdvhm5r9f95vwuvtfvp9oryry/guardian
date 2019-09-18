@@ -11,7 +11,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,28 +45,25 @@ public abstract class Fluid {
         return this.defaultFluidState;
     }
 
-    @Environment(EnvType.CLIENT)
-    protected abstract BlockLayer getRenderLayer();
-
     public abstract Item getBucket();
-
-    protected void tick(Level level, BlockPos blockPos, FluidState fluidState) {
-    }
 
     @Environment(EnvType.CLIENT)
     protected void animateTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
     }
 
-    protected void randomTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
+    protected void tick(Level level, BlockPos blockPos, FluidState fluidState) {
     }
 
-    protected abstract boolean canBeReplacedWith(FluidState var1, BlockGetter var2, BlockPos var3, Fluid var4, Direction var5);
+    protected void randomTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
+    }
 
     @Nullable
     @Environment(EnvType.CLIENT)
     protected ParticleOptions getDripParticle() {
         return null;
     }
+
+    protected abstract boolean canBeReplacedWith(FluidState var1, BlockGetter var2, BlockPos var3, Fluid var4, Direction var5);
 
     protected abstract Vec3 getFlow(BlockGetter var1, BlockPos var2, FluidState var3);
 

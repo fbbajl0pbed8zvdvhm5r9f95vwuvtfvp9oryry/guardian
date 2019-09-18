@@ -1,7 +1,6 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -17,6 +16,8 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import org.apache.logging.log4j.LogManager;
@@ -26,9 +27,11 @@ public class LootTables extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(RandomValueBounds.class, new RandomValueBounds.Serializer()).registerTypeAdapter(BinomialDistributionGenerator.class, new BinomialDistributionGenerator.Serializer()).registerTypeAdapter(ConstantIntValue.class, new ConstantIntValue.Serializer()).registerTypeAdapter(IntLimiter.class, new IntLimiter.Serializer()).registerTypeAdapter(LootPool.class, new LootPool.Serializer()).registerTypeAdapter(LootTable.class, new LootTable.Serializer()).registerTypeHierarchyAdapter(LootPoolEntryContainer.class, new LootPoolEntries.Serializer()).registerTypeHierarchyAdapter(LootItemFunction.class, new LootItemFunctions.Serializer()).registerTypeHierarchyAdapter(LootItemCondition.class, new LootItemConditions.Serializer()).registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer()).create();
     private Map<ResourceLocation, LootTable> tables = ImmutableMap.of();
+    private final PredicateManager predicateManager;
 
-    public LootTables() {
+    public LootTables(PredicateManager predicateManager) {
         super(GSON, "loot_tables");
+        this.predicateManager = predicateManager;
     }
 
     public LootTable get(ResourceLocation resourceLocation) {
@@ -53,19 +56,21 @@ public class LootTables extends SimpleJsonResourceReloadListener {
         });
         builder.put(BuiltInLootTables.EMPTY, LootTable.EMPTY);
         ImmutableMap<ResourceLocation, LootTable> immutableMap = builder.build();
-        LootTableProblemCollector lootTableProblemCollector = new LootTableProblemCollector();
+        LootContextParamSet var10002 = LootContextParamSets.ALL_PARAMS;
+        Function var10003 = this.predicateManager::get;
+        immutableMap.getClass();
+        ValidationContext validationContext = new ValidationContext(var10002, var10003, immutableMap::get);
         immutableMap.forEach((resourceLocation, lootTable) -> {
-            validate(lootTableProblemCollector, resourceLocation, lootTable, immutableMap::get);
+            validate(validationContext, resourceLocation, lootTable);
         });
-        lootTableProblemCollector.getProblems().forEach((string, string2) -> {
+        validationContext.getProblems().forEach((string, string2) -> {
             LOGGER.warn("Found validation problem in " + string + ": " + string2);
         });
         this.tables = immutableMap;
     }
 
-    public static void validate(LootTableProblemCollector lootTableProblemCollector, ResourceLocation resourceLocation, LootTable lootTable, Function<ResourceLocation, LootTable> function) {
-        Set<ResourceLocation> set = ImmutableSet.of(resourceLocation);
-        lootTable.validate(lootTableProblemCollector.forChild("{" + resourceLocation.toString() + "}"), function, set, lootTable.getParamSet());
+    public static void validate(ValidationContext validationContext, ResourceLocation resourceLocation, LootTable lootTable) {
+        lootTable.validate(validationContext.setParams(lootTable.getParamSet()).enterTable("{" + resourceLocation + "}", resourceLocation));
     }
 
     public static JsonElement serialize(LootTable lootTable) {

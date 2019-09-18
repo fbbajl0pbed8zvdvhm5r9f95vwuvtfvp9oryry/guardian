@@ -2,6 +2,7 @@ package net.minecraft.world.entity.raid;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -463,27 +464,28 @@ public class Raid {
     private void playSound(BlockPos blockPos) {
         float f = 13.0F;
         int i = true;
-        Iterator var4 = this.level.players().iterator();
+        Collection<ServerPlayer> collection = this.raidEvent.getPlayers();
+        Iterator var5 = this.level.players().iterator();
 
         while(true) {
-            Player player;
+            ServerPlayer serverPlayer;
             float g;
             double d;
             double e;
             do {
-                if (!var4.hasNext()) {
+                if (!var5.hasNext()) {
                     return;
                 }
 
-                player = (Player)var4.next();
-                Vec3 vec3 = new Vec3(player.x, player.y, player.z);
+                serverPlayer = (ServerPlayer)var5.next();
+                Vec3 vec3 = new Vec3(serverPlayer.x, serverPlayer.y, serverPlayer.z);
                 Vec3 vec32 = new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
                 g = Mth.sqrt((vec32.x - vec3.x) * (vec32.x - vec3.x) + (vec32.z - vec3.z) * (vec32.z - vec3.z));
                 d = vec3.x + (double)(13.0F / g) * (vec32.x - vec3.x);
                 e = vec3.z + (double)(13.0F / g) * (vec32.z - vec3.z);
-            } while(!(g <= 64.0F) && !this.level.isVillage(new BlockPos(player)));
+            } while(!(g <= 64.0F) && !collection.contains(serverPlayer));
 
-            ((ServerPlayer)player).connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, d, player.y, e, 64.0F, 1.0F));
+            serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, d, serverPlayer.y, e, 64.0F, 1.0F));
         }
     }
 

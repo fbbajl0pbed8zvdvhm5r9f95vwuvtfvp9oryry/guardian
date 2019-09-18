@@ -13,10 +13,8 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
@@ -97,14 +95,14 @@ public class LootTable {
         return this.paramSet;
     }
 
-    public void validate(LootTableProblemCollector lootTableProblemCollector, Function<ResourceLocation, LootTable> function, Set<ResourceLocation> set, LootContextParamSet lootContextParamSet) {
+    public void validate(ValidationContext validationContext) {
         int j;
         for(j = 0; j < this.pools.length; ++j) {
-            this.pools[j].validate(lootTableProblemCollector.forChild(".pools[" + j + "]"), function, set, lootContextParamSet);
+            this.pools[j].validate(validationContext.forChild(".pools[" + j + "]"));
         }
 
         for(j = 0; j < this.functions.length; ++j) {
-            this.functions[j].validate(lootTableProblemCollector.forChild(".functions[" + j + "]"), function, set, lootContextParamSet);
+            this.functions[j].validate(validationContext.forChild(".functions[" + j + "]"));
         }
 
     }

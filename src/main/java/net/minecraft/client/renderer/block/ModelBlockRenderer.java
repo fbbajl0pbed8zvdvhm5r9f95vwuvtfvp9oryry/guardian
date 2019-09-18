@@ -153,9 +153,9 @@ public class ModelBlockRenderer {
         int p;
         float r;
         for(p = 0; p < 4; ++p) {
-            r = Float.intBitsToFloat(is[p * 7]);
-            float n = Float.intBitsToFloat(is[p * 7 + 1]);
-            float o = Float.intBitsToFloat(is[p * 7 + 2]);
+            r = Float.intBitsToFloat(is[p * 8]);
+            float n = Float.intBitsToFloat(is[p * 8 + 1]);
+            float o = Float.intBitsToFloat(is[p * 8 + 2]);
             f = Math.min(f, r);
             g = Math.min(g, n);
             h = Math.min(h, o);
@@ -283,7 +283,7 @@ public class ModelBlockRenderer {
 
         for(int k = list.size(); j < k; ++j) {
             BakedQuad bakedQuad = (BakedQuad)list.get(j);
-            bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
+            bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
             bufferBuilder.putBulkData(bakedQuad.getVertices());
             if (bakedQuad.isTinted()) {
                 bufferBuilder.fixupQuadColor(g * f, h * f, i * f);

@@ -75,7 +75,7 @@ public class LightTexture implements AutoCloseable {
                 float i = this.minecraft.player.getWaterVision();
                 float l;
                 if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    l = this.renderer.getNightVisionScale(this.minecraft.player, f);
+                    l = GameRenderer.getNightVisionScale(this.minecraft.player, f);
                 } else if (i > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
                     l = i;
                 } else {

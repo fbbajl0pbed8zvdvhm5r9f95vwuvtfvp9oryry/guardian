@@ -2,156 +2,212 @@ package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.DefaultUncaughtExceptionHandler;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.HttpTextureProcessor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class HttpTexture extends SimpleTexture {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     @Nullable
     private final File file;
     private final String urlString;
+    private final boolean processLegacySkin;
     @Nullable
-    private final HttpTextureProcessor processor;
+    private final Runnable onDownloaded;
     @Nullable
-    private Thread thread;
-    private volatile boolean uploaded;
+    private CompletableFuture<?> future;
+    private boolean uploaded;
 
-    public HttpTexture(@Nullable File file, String string, ResourceLocation resourceLocation, @Nullable HttpTextureProcessor httpTextureProcessor) {
+    public HttpTexture(@Nullable File file, String string, ResourceLocation resourceLocation, boolean bl, @Nullable Runnable runnable) {
         super(resourceLocation);
         this.file = file;
         this.urlString = string;
-        this.processor = httpTextureProcessor;
+        this.processLegacySkin = bl;
+        this.onDownloaded = runnable;
     }
 
-    private void uploadImage(NativeImage nativeImage) {
-        TextureUtil.prepareImage(this.getId(), nativeImage.getWidth(), nativeImage.getHeight());
-        nativeImage.upload(0, 0, 0, false);
-    }
-
-    public void loadCallback(NativeImage nativeImage) {
-        if (this.processor != null) {
-            this.processor.onTextureDownloaded();
+    private void loadCallback(NativeImage nativeImage) {
+        if (this.onDownloaded != null) {
+            this.onDownloaded.run();
         }
 
-        synchronized(this) {
-            this.uploadImage(nativeImage);
+        Minecraft.getInstance().execute(() -> {
             this.uploaded = true;
-        }
+            if (!RenderSystem.isOnRenderThread()) {
+                RenderSystem.recordRenderCall(() -> {
+                    this.upload(nativeImage);
+                });
+            } else {
+                this.upload(nativeImage);
+            }
+
+        });
+    }
+
+    private void upload(NativeImage nativeImage) {
+        TextureUtil.prepareImage(this.getId(), nativeImage.getWidth(), nativeImage.getHeight());
+        nativeImage.upload(0, 0, 0, true);
     }
 
     public void load(ResourceManager resourceManager) throws IOException {
-        if (!this.uploaded) {
-            synchronized(this) {
-                super.load(resourceManager);
+        Minecraft.getInstance().execute(() -> {
+            if (!this.uploaded) {
+                try {
+                    super.load(resourceManager);
+                } catch (IOException var3) {
+                    LOGGER.warn((String)"Failed to load texture: {}", (Object)this.location, (Object)var3);
+                }
+
                 this.uploaded = true;
+            }
+
+        });
+        if (this.future == null) {
+            NativeImage nativeImage2;
+            if (this.file != null && this.file.isFile()) {
+                LOGGER.debug((String)"Loading http texture from local cache ({})", (Object)this.file);
+                FileInputStream fileInputStream = new FileInputStream(this.file);
+                nativeImage2 = this.load((InputStream)fileInputStream);
+            } else {
+                nativeImage2 = null;
+            }
+
+            if (nativeImage2 != null) {
+                this.loadCallback(nativeImage2);
+            } else {
+                this.future = CompletableFuture.runAsync(() -> {
+                    HttpURLConnection httpURLConnection = null;
+                    LOGGER.debug((String)"Downloading http texture from {} to {}", (Object)this.urlString, (Object)this.file);
+
+                    try {
+                        httpURLConnection = (HttpURLConnection)(new URL(this.urlString)).openConnection(Minecraft.getInstance().getProxy());
+                        httpURLConnection.setDoInput(true);
+                        httpURLConnection.setDoOutput(false);
+                        httpURLConnection.connect();
+                        if (httpURLConnection.getResponseCode() / 100 == 2) {
+                            Object inputStream2;
+                            if (this.file != null) {
+                                FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), this.file);
+                                inputStream2 = new FileInputStream(this.file);
+                            } else {
+                                inputStream2 = httpURLConnection.getInputStream();
+                            }
+
+                            Minecraft.getInstance().execute(() -> {
+                                NativeImage nativeImage = this.load(inputStream2);
+                                if (nativeImage != null) {
+                                    this.loadCallback(nativeImage);
+                                }
+
+                            });
+                            return;
+                        }
+                    } catch (Exception var6) {
+                        LOGGER.error((String)"Couldn't download http texture", (Throwable)var6);
+                        return;
+                    } finally {
+                        if (httpURLConnection != null) {
+                            httpURLConnection.disconnect();
+                        }
+
+                    }
+
+                }, Util.backgroundExecutor());
+            }
+        }
+    }
+
+    @Nullable
+    private NativeImage load(InputStream inputStream) {
+        NativeImage nativeImage = null;
+
+        try {
+            nativeImage = NativeImage.read(inputStream);
+            if (this.processLegacySkin) {
+                nativeImage = processLegacySkin(nativeImage);
+            }
+        } catch (IOException var4) {
+            LOGGER.warn((String)"Error while loading the skin texture", (Throwable)var4);
+        }
+
+        return nativeImage;
+    }
+
+    private static NativeImage processLegacySkin(NativeImage nativeImage) {
+        boolean bl = nativeImage.getHeight() == 32;
+        if (bl) {
+            NativeImage nativeImage2 = new NativeImage(64, 64, true);
+            nativeImage2.copyFrom(nativeImage);
+            nativeImage.close();
+            nativeImage = nativeImage2;
+            nativeImage2.fillRect(0, 32, 64, 32, 0);
+            nativeImage2.copyRect(4, 16, 16, 32, 4, 4, true, false);
+            nativeImage2.copyRect(8, 16, 16, 32, 4, 4, true, false);
+            nativeImage2.copyRect(0, 20, 24, 32, 4, 12, true, false);
+            nativeImage2.copyRect(4, 20, 16, 32, 4, 12, true, false);
+            nativeImage2.copyRect(8, 20, 8, 32, 4, 12, true, false);
+            nativeImage2.copyRect(12, 20, 16, 32, 4, 12, true, false);
+            nativeImage2.copyRect(44, 16, -8, 32, 4, 4, true, false);
+            nativeImage2.copyRect(48, 16, -8, 32, 4, 4, true, false);
+            nativeImage2.copyRect(40, 20, 0, 32, 4, 12, true, false);
+            nativeImage2.copyRect(44, 20, -8, 32, 4, 12, true, false);
+            nativeImage2.copyRect(48, 20, -16, 32, 4, 12, true, false);
+            nativeImage2.copyRect(52, 20, -8, 32, 4, 12, true, false);
+        }
+
+        setNoAlpha(nativeImage, 0, 0, 32, 16);
+        if (bl) {
+            doNotchTransparencyHack(nativeImage, 32, 0, 64, 32);
+        }
+
+        setNoAlpha(nativeImage, 0, 16, 64, 32);
+        setNoAlpha(nativeImage, 16, 48, 48, 64);
+        return nativeImage;
+    }
+
+    private static void doNotchTransparencyHack(NativeImage nativeImage, int i, int j, int k, int l) {
+        int p;
+        int q;
+        for(p = i; p < k; ++p) {
+            for(q = j; q < l; ++q) {
+                int o = nativeImage.getPixelRGBA(p, q);
+                if ((o >> 24 & 255) < 128) {
+                    return;
+                }
             }
         }
 
-        if (this.thread == null) {
-            if (this.file != null && this.file.isFile()) {
-                LOGGER.debug((String)"Loading http texture from local cache ({})", (Object)this.file);
-                NativeImage nativeImage = null;
-
-                try {
-                    nativeImage = NativeImage.read((InputStream)(new FileInputStream(this.file)));
-                    if (this.processor != null) {
-                        nativeImage = this.processor.process(nativeImage);
-                    }
-
-                    this.loadCallback(nativeImage);
-                } catch (IOException var8) {
-                    LOGGER.error((String)"Couldn't load skin {}", (Object)this.file, (Object)var8);
-                    this.startDownloadThread();
-                } finally {
-                    if (nativeImage != null) {
-                        nativeImage.close();
-                    }
-
-                }
-            } else {
-                this.startDownloadThread();
+        for(p = i; p < k; ++p) {
+            for(q = j; q < l; ++q) {
+                nativeImage.setPixelRGBA(p, q, nativeImage.getPixelRGBA(p, q) & 16777215);
             }
         }
 
     }
 
-    protected void startDownloadThread() {
-        this.thread = new Thread("Texture Downloader #" + UNIQUE_THREAD_ID.incrementAndGet()) {
-            public void run() {
-                HttpURLConnection httpURLConnection = null;
-                HttpTexture.LOGGER.debug((String)"Downloading http texture from {} to {}", (Object)HttpTexture.this.urlString, (Object)HttpTexture.this.file);
-
-                try {
-                    httpURLConnection = (HttpURLConnection)(new URL(HttpTexture.this.urlString)).openConnection(Minecraft.getInstance().getProxy());
-                    httpURLConnection.setDoInput(true);
-                    httpURLConnection.setDoOutput(false);
-                    httpURLConnection.connect();
-                    if (httpURLConnection.getResponseCode() / 100 != 2) {
-                        return;
-                    }
-
-                    Object inputStream2;
-                    if (HttpTexture.this.file != null) {
-                        FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), HttpTexture.this.file);
-                        inputStream2 = new FileInputStream(HttpTexture.this.file);
-                    } else {
-                        inputStream2 = httpURLConnection.getInputStream();
-                    }
-
-                    Minecraft.getInstance().execute(() -> {
-                        NativeImage nativeImage = null;
-
-                        try {
-                            nativeImage = NativeImage.read(inputStream2);
-                            if (HttpTexture.this.processor != null) {
-                                nativeImage = HttpTexture.this.processor.process(nativeImage);
-                            }
-
-                            HttpTexture.this.loadCallback(nativeImage);
-                        } catch (IOException var7) {
-                            HttpTexture.LOGGER.warn((String)"Error while loading the skin texture", (Throwable)var7);
-                        } finally {
-                            if (nativeImage != null) {
-                                nativeImage.close();
-                            }
-
-                            IOUtils.closeQuietly(inputStream2);
-                        }
-
-                    });
-                } catch (Exception var6) {
-                    HttpTexture.LOGGER.error((String)"Couldn't download http texture", (Throwable)var6);
-                } finally {
-                    if (httpURLConnection != null) {
-                        httpURLConnection.disconnect();
-                    }
-
-                }
-
+    private static void setNoAlpha(NativeImage nativeImage, int i, int j, int k, int l) {
+        for(int m = i; m < k; ++m) {
+            for(int n = j; n < l; ++n) {
+                nativeImage.setPixelRGBA(m, n, nativeImage.getPixelRGBA(m, n) | -16777216);
             }
-        };
-        this.thread.setDaemon(true);
-        this.thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
-        this.thread.start();
+        }
+
     }
 }
 

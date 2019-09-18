@@ -12,12 +12,9 @@ import java.lang.reflect.Type;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +23,6 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
@@ -107,18 +103,18 @@ public class LootPool {
         }
     }
 
-    public void validate(LootTableProblemCollector lootTableProblemCollector, Function<ResourceLocation, LootTable> function, Set<ResourceLocation> set, LootContextParamSet lootContextParamSet) {
+    public void validate(ValidationContext validationContext) {
         int k;
         for(k = 0; k < this.conditions.length; ++k) {
-            this.conditions[k].validate(lootTableProblemCollector.forChild(".condition[" + k + "]"), function, set, lootContextParamSet);
+            this.conditions[k].validate(validationContext.forChild(".condition[" + k + "]"));
         }
 
         for(k = 0; k < this.functions.length; ++k) {
-            this.functions[k].validate(lootTableProblemCollector.forChild(".functions[" + k + "]"), function, set, lootContextParamSet);
+            this.functions[k].validate(validationContext.forChild(".functions[" + k + "]"));
         }
 
         for(k = 0; k < this.entries.length; ++k) {
-            this.entries[k].validate(lootTableProblemCollector.forChild(".entries[" + k + "]"), function, set, lootContextParamSet);
+            this.entries[k].validate(validationContext.forChild(".entries[" + k + "]"));
         }
 
     }

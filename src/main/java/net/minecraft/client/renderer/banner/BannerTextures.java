@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.banner;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.TextureObject;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -12,14 +13,12 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.LayeredColorMaskTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPattern;
 
 @Environment(EnvType.CLIENT)
 public class BannerTextures {
-    public static final TextureCache BANNER_CACHE = new TextureCache("banner_", new ResourceLocation("textures/entity/banner_base.png"), "textures/entity/banner/");
     public static final TextureCache SHIELD_CACHE = new TextureCache("shield_", new ResourceLocation("textures/entity/shield_base.png"), "textures/entity/shield/");
     public static final ResourceLocation NO_PATTERN_SHIELD = new ResourceLocation("textures/entity/shield_base_nopattern.png");
     public static final ResourceLocation DEFAULT_PATTERN_BANNER = new ResourceLocation("textures/entity/banner/base.png");

@@ -72,7 +72,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
             MemoryStack memoryStack = MemoryStack.stackPush();
             Throwable var3 = null;
 
-            Glyph var13;
+            IntBuffer intBuffer5;
             try {
                 IntBuffer intBuffer = memoryStack.mallocInt(1);
                 IntBuffer intBuffer2 = memoryStack.mallocInt(1);
@@ -87,16 +87,15 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                 STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(this.font, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
                 int j = intBuffer3.get(0) - intBuffer.get(0);
                 int k = intBuffer4.get(0) - intBuffer2.get(0);
-                IntBuffer intBuffer5;
-                if (j == 0 || k == 0) {
-                    intBuffer5 = null;
-                    return intBuffer5;
+                if (j != 0 && k != 0) {
+                    intBuffer5 = memoryStack.mallocInt(1);
+                    IntBuffer intBuffer6 = memoryStack.mallocInt(1);
+                    STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
+                    Glyph var13 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), (float)intBuffer5.get(0) * this.pointScale, (float)intBuffer6.get(0) * this.pointScale, i);
+                    return var13;
                 }
 
-                intBuffer5 = memoryStack.mallocInt(1);
-                IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-                STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
-                var13 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), (float)intBuffer5.get(0) * this.pointScale, (float)intBuffer6.get(0) * this.pointScale, i);
+                intBuffer5 = null;
             } catch (Throwable var24) {
                 var3 = var24;
                 throw var24;
@@ -115,7 +114,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
             }
 
-            return var13;
+            return intBuffer5;
         }
     }
 
@@ -172,29 +171,8 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
         public void upload(int i, int j) {
             NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, this.width, this.height, false);
-            Throwable var4 = null;
-
-            try {
-                nativeImage.copyFromFont(TrueTypeGlyphProvider.this.font, this.index, this.width, this.height, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.shiftX, TrueTypeGlyphProvider.this.shiftY, 0, 0);
-                nativeImage.upload(0, i, j, 0, 0, this.width, this.height, false);
-            } catch (Throwable var13) {
-                var4 = var13;
-                throw var13;
-            } finally {
-                if (nativeImage != null) {
-                    if (var4 != null) {
-                        try {
-                            nativeImage.close();
-                        } catch (Throwable var12) {
-                            var4.addSuppressed(var12);
-                        }
-                    } else {
-                        nativeImage.close();
-                    }
-                }
-
-            }
-
+            nativeImage.copyFromFont(TrueTypeGlyphProvider.this.font, this.index, this.width, this.height, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.shiftX, TrueTypeGlyphProvider.this.shiftY, 0, 0);
+            nativeImage.upload(0, i, j, 0, 0, this.width, this.height, false, true);
         }
 
         public boolean isColored() {

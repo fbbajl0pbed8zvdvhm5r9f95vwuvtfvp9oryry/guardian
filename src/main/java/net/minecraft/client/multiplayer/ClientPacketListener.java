@@ -594,14 +594,22 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(clientboundMoveEntityPacket, this, (BlockableEventLoop)this.minecraft);
         Entity entity = clientboundMoveEntityPacket.getEntity(this.level);
         if (entity != null) {
-            entity.xp += (long)clientboundMoveEntityPacket.getXa();
-            entity.yp += (long)clientboundMoveEntityPacket.getYa();
-            entity.zp += (long)clientboundMoveEntityPacket.getZa();
-            Vec3 vec3 = ClientboundMoveEntityPacket.packetToEntity(entity.xp, entity.yp, entity.zp);
             if (!entity.isControlledByLocalInstance()) {
-                float f = clientboundMoveEntityPacket.hasRotation() ? (float)(clientboundMoveEntityPacket.getyRot() * 360) / 256.0F : entity.yRot;
-                float g = clientboundMoveEntityPacket.hasRotation() ? (float)(clientboundMoveEntityPacket.getxRot() * 360) / 256.0F : entity.xRot;
-                entity.lerpTo(vec3.x, vec3.y, vec3.z, f, g, 3, false);
+                float i;
+                if (clientboundMoveEntityPacket.hasPosition()) {
+                    entity.xp += (long)clientboundMoveEntityPacket.getXa();
+                    entity.yp += (long)clientboundMoveEntityPacket.getYa();
+                    entity.zp += (long)clientboundMoveEntityPacket.getZa();
+                    Vec3 vec3 = ClientboundMoveEntityPacket.packetToEntity(entity.xp, entity.yp, entity.zp);
+                    i = clientboundMoveEntityPacket.hasRotation() ? (float)(clientboundMoveEntityPacket.getyRot() * 360) / 256.0F : entity.yRot;
+                    float g = clientboundMoveEntityPacket.hasRotation() ? (float)(clientboundMoveEntityPacket.getxRot() * 360) / 256.0F : entity.xRot;
+                    entity.lerpTo(vec3.x, vec3.y, vec3.z, i, g, 3, false);
+                } else if (clientboundMoveEntityPacket.hasRotation()) {
+                    float h = (float)clientboundMoveEntityPacket.getyRot();
+                    i = (float)clientboundMoveEntityPacket.getxRot();
+                    entity.lerpTo(entity.x, entity.y, entity.z, h, i, 3, false);
+                }
+
                 entity.onGround = clientboundMoveEntityPacket.isOnGround();
             }
 

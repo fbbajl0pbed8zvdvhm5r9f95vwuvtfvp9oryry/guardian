@@ -1,8 +1,10 @@
 package net.minecraft.client.renderer.texture;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.AbstractTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
@@ -36,96 +38,83 @@ public class LayeredTexture extends AbstractTexture {
 
             try {
                 NativeImage nativeImage = NativeImage.read(resource.getInputStream());
-                Throwable var7 = null;
 
-                try {
-                    while(true) {
-                        String string2;
-                        do {
-                            if (!iterator.hasNext()) {
-                                TextureUtil.prepareImage(this.getId(), nativeImage.getWidth(), nativeImage.getHeight());
-                                nativeImage.upload(0, 0, 0, false);
-                                return;
+                while(true) {
+                    String string2;
+                    do {
+                        if (!iterator.hasNext()) {
+                            if (!RenderSystem.isOnRenderThreadOrInit()) {
+                                RenderSystem.recordRenderCall(() -> {
+                                    this.doLoad(nativeImage);
+                                });
+                            } else {
+                                this.doLoad(nativeImage);
                             }
 
-                            string2 = (String)iterator.next();
-                        } while(string2 == null);
+                            return;
+                        }
 
-                        Resource resource2 = resourceManager.getResource(new ResourceLocation(string2));
-                        Throwable var10 = null;
+                        string2 = (String)iterator.next();
+                    } while(string2 == null);
+
+                    Resource resource2 = resourceManager.getResource(new ResourceLocation(string2));
+                    Throwable var9 = null;
+
+                    try {
+                        NativeImage nativeImage2 = NativeImage.read(resource2.getInputStream());
+                        Throwable var11 = null;
 
                         try {
-                            NativeImage nativeImage2 = NativeImage.read(resource2.getInputStream());
-                            Throwable var12 = null;
-
-                            try {
-                                for(int i = 0; i < nativeImage2.getHeight(); ++i) {
-                                    for(int j = 0; j < nativeImage2.getWidth(); ++j) {
-                                        nativeImage.blendPixel(j, i, nativeImage2.getPixelRGBA(j, i));
-                                    }
+                            for(int i = 0; i < nativeImage2.getHeight(); ++i) {
+                                for(int j = 0; j < nativeImage2.getWidth(); ++j) {
+                                    nativeImage.blendPixel(j, i, nativeImage2.getPixelRGBA(j, i));
                                 }
-                            } catch (Throwable var89) {
-                                var12 = var89;
-                                throw var89;
-                            } finally {
-                                if (nativeImage2 != null) {
-                                    if (var12 != null) {
-                                        try {
-                                            nativeImage2.close();
-                                        } catch (Throwable var88) {
-                                            var12.addSuppressed(var88);
-                                        }
-                                    } else {
-                                        nativeImage2.close();
-                                    }
-                                }
-
                             }
-                        } catch (Throwable var91) {
-                            var10 = var91;
-                            throw var91;
+                        } catch (Throwable var59) {
+                            var11 = var59;
+                            throw var59;
                         } finally {
-                            if (resource2 != null) {
-                                if (var10 != null) {
+                            if (nativeImage2 != null) {
+                                if (var11 != null) {
                                     try {
-                                        resource2.close();
-                                    } catch (Throwable var87) {
-                                        var10.addSuppressed(var87);
+                                        nativeImage2.close();
+                                    } catch (Throwable var58) {
+                                        var11.addSuppressed(var58);
                                     }
                                 } else {
-                                    resource2.close();
+                                    nativeImage2.close();
                                 }
                             }
 
                         }
-                    }
-                } catch (Throwable var93) {
-                    var7 = var93;
-                    throw var93;
-                } finally {
-                    if (nativeImage != null) {
-                        if (var7 != null) {
-                            try {
-                                nativeImage.close();
-                            } catch (Throwable var86) {
-                                var7.addSuppressed(var86);
+                    } catch (Throwable var61) {
+                        var9 = var61;
+                        throw var61;
+                    } finally {
+                        if (resource2 != null) {
+                            if (var9 != null) {
+                                try {
+                                    resource2.close();
+                                } catch (Throwable var57) {
+                                    var9.addSuppressed(var57);
+                                }
+                            } else {
+                                resource2.close();
                             }
-                        } else {
-                            nativeImage.close();
                         }
-                    }
 
+                    }
                 }
-            } catch (Throwable var95) {
-                var5 = var95;
-                throw var95;
+            } catch (Throwable var63) {
+                var5 = var63;
+                throw var63;
             } finally {
                 if (resource != null) {
                     if (var5 != null) {
                         try {
                             resource.close();
-                        } catch (Throwable var85) {
-                            var5.addSuppressed(var85);
+                        } catch (Throwable var56) {
+                            var5.addSuppressed(var56);
                         }
                     } else {
                         resource.close();
@@ -133,9 +122,14 @@ public class LayeredTexture extends AbstractTexture {
                 }
 
             }
-        } catch (IOException var97) {
-            LOGGER.error((String)"Couldn't load layered image", (Throwable)var97);
+        } catch (IOException var65) {
+            LOGGER.error((String)"Couldn't load layered image", (Throwable)var65);
         }
+    }
+
+    private void doLoad(NativeImage nativeImage) {
+        TextureUtil.prepareImage(this.getId(), nativeImage.getWidth(), nativeImage.getHeight());
+        nativeImage.upload(0, 0, 0, true);
     }
 }
 

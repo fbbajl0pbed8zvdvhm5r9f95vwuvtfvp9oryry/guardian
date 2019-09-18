@@ -68,10 +68,6 @@ public class MovingPistonBlock extends BaseEntityBlock {
 
     }
 
-    public boolean canOcclude(BlockState blockState) {
-        return false;
-    }
-
     public boolean isRedstoneConductor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return false;
     }

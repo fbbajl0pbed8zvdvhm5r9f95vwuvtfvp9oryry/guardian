@@ -1,6 +1,5 @@
-package net.minecraft.client.renderer.texture;
+package com.mojang.blaze3d.platform;
 
-import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +13,7 @@ public abstract class AbstractTexture implements TextureObject {
     protected boolean oldMipmap;
 
     public void setFilter(boolean bl, boolean bl2) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         this.blur = bl;
         this.mipmap = bl2;
         int k;
@@ -26,21 +26,42 @@ public abstract class AbstractTexture implements TextureObject {
             l = 9728;
         }
 
-        RenderSystem.texParameter(3553, 10241, k);
-        RenderSystem.texParameter(3553, 10240, l);
+        GlStateManager._texParameter(3553, 10241, k);
+        GlStateManager._texParameter(3553, 10240, l);
     }
 
     public void pushFilter(boolean bl, boolean bl2) {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> {
+                this._pushFilter(bl, bl2);
+            });
+        } else {
+            this._pushFilter(bl, bl2);
+        }
+
+    }
+
+    private void _pushFilter(boolean bl, boolean bl2) {
         this.oldBlur = this.blur;
         this.oldMipmap = this.mipmap;
         this.setFilter(bl, bl2);
     }
 
     public void popFilter() {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(this::_popFilter);
+        } else {
+            this._popFilter();
+        }
+
+    }
+
+    private void _popFilter() {
         this.setFilter(this.oldBlur, this.oldMipmap);
     }
 
     public int getId() {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         if (this.id == -1) {
             this.id = TextureUtil.generateTextureId();
         }
@@ -49,7 +70,15 @@ public abstract class AbstractTexture implements TextureObject {
     }
 
     public void releaseId() {
-        if (this.id != -1) {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> {
+                if (this.id != -1) {
+                    TextureUtil.releaseTextureId(this.id);
+                    this.id = -1;
+                }
+
+            });
+        } else if (this.id != -1) {
             TextureUtil.releaseTextureId(this.id);
             this.id = -1;
         }

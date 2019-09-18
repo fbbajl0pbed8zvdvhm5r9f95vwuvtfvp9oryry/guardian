@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class StainedGlassPaneBlock extends IronBarsBlock implements BeaconBeamBlock {
@@ -15,10 +14,6 @@ public class StainedGlassPaneBlock extends IronBarsBlock implements BeaconBeamBl
 
     public DyeColor getColor() {
         return this.color;
-    }
-
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.TRANSLUCENT;
     }
 }
 
