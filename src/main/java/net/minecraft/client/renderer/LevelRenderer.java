@@ -1098,7 +1098,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                             int n = blockDestructionProgress2.getProgress();
                             TextureAtlasSprite textureAtlasSprite = this.breakingTextures.get(n);
                             BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderer();
-                            blockRenderDispatcher.renderBreakingTexture(blockState2, blockPos2, textureAtlasSprite, this.level);
+                            blockRenderDispatcher.renderBreakingTexture(this.builder, blockState2, blockPos2, textureAtlasSprite, this.level);
                         }
                     }
                 }
