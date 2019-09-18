@@ -63,10 +63,5 @@ public class BeaconBlock extends BlockWithEntity implements ColoredBlock {
             }
         }
     }
-
-    @Override
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.CUTOUT;
-    }
 }
 

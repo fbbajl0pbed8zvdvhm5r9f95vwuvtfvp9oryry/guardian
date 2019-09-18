@@ -1,128 +1,65 @@
 package net.minecraft.advancement.criterion;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.advancement.PlayerAdvancementTracker;
+import net.minecraft.class_4558;
+import net.minecraft.class_4559;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.state.StateFactory;
-import net.minecraft.state.property.Property;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
-import net.minecraft.util.SystemUtil;
 import net.minecraft.util.registry.Registry;
 
-public class EnterBlockCriterion implements Criterion<EnterBlockCriterion.Conditions> {
+public class EnterBlockCriterion extends class_4558<EnterBlockCriterion.Conditions> {
     private static final Identifier ID = new Identifier("enter_block");
-    private final Map<PlayerAdvancementTracker, EnterBlockCriterion.Handler> handlers = Maps.newHashMap();
 
     @Override
     public Identifier getId() {
         return ID;
     }
 
-    @Override
-    public void beginTrackingCondition(
-        PlayerAdvancementTracker playerAdvancementTracker, Criterion.ConditionsContainer<EnterBlockCriterion.Conditions> conditionsContainer
-    ) {
-        EnterBlockCriterion.Handler handler = this.handlers.get(playerAdvancementTracker);
-        if (handler == null) {
-            handler = new EnterBlockCriterion.Handler(playerAdvancementTracker);
-            this.handlers.put(playerAdvancementTracker, handler);
-        }
-
-        handler.addConditon(conditionsContainer);
-    }
-
-    @Override
-    public void endTrackingCondition(
-        PlayerAdvancementTracker playerAdvancementTracker, Criterion.ConditionsContainer<EnterBlockCriterion.Conditions> conditionsContainer
-    ) {
-        EnterBlockCriterion.Handler handler = this.handlers.get(playerAdvancementTracker);
-        if (handler != null) {
-            handler.removeCondition(conditionsContainer);
-            if (handler.isEmpty()) {
-                this.handlers.remove(playerAdvancementTracker);
-            }
-        }
-    }
-
-    @Override
-    public void endTracking(PlayerAdvancementTracker playerAdvancementTracker) {
-        this.handlers.remove(playerAdvancementTracker);
-    }
-
     public EnterBlockCriterion.Conditions method_8883(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        Block block = null;
+        Block block = method_22466(jsonObject);
+        class_4559 lvt4 = class_4559.method_22519(jsonObject.get("state"));
+        if (block != null) {
+            lvt4.method_22516(block.getStateFactory(), string -> {
+                throw new JsonSyntaxException("Block " + block + " has no property " + string);
+            });
+        }
+
+        return new EnterBlockCriterion.Conditions(block, lvt4);
+    }
+
+    @Nullable
+    private static Block method_22466(JsonObject jsonObject) {
         if (jsonObject.has("block")) {
             Identifier identifier = new Identifier(JsonHelper.getString(jsonObject, "block"));
-            block = Registry.BLOCK.getOrEmpty(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + identifier + "'"));
+            return Registry.BLOCK.getOrEmpty(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + identifier + "'"));
+        } else {
+            return null;
         }
-
-        Map<Property<?>, Object> map = null;
-        if (jsonObject.has("state")) {
-            if (block == null) {
-                throw new JsonSyntaxException("Can't define block state without a specific block type");
-            }
-
-            StateFactory<Block, BlockState> stateFactory = block.getStateFactory();
-
-            for (Entry<String, JsonElement> entry : JsonHelper.getObject(jsonObject, "state").entrySet()) {
-                Property<?> property = stateFactory.getProperty(entry.getKey());
-                if (property == null) {
-                    throw new JsonSyntaxException("Unknown block state property '" + entry.getKey() + "' for block '" + Registry.BLOCK.getId(block) + "'");
-                }
-
-                String string = JsonHelper.asString(entry.getValue(), entry.getKey());
-                Optional<?> optional = property.getValue(string);
-                if (!optional.isPresent()) {
-                    throw new JsonSyntaxException(
-                        "Invalid block state value '" + string + "' for property '" + entry.getKey() + "' on block '" + Registry.BLOCK.getId(block) + "'"
-                    );
-                }
-
-                if (map == null) {
-                    map = Maps.newHashMap();
-                }
-
-                map.put(property, optional.get());
-            }
-        }
-
-        return new EnterBlockCriterion.Conditions(block, map);
     }
 
     public void handle(ServerPlayerEntity serverPlayerEntity, BlockState blockState) {
-        EnterBlockCriterion.Handler handler = this.handlers.get(serverPlayerEntity.getAdvancementManager());
-        if (handler != null) {
-            handler.handle(blockState);
-        }
+        this.method_22510(serverPlayerEntity.getAdvancementManager(), conditions -> conditions.matches(blockState));
     }
 
     public static class Conditions extends AbstractCriterionConditions {
         private final Block block;
-        private final Map<Property<?>, Object> state;
+        private final class_4559 state;
 
-        public Conditions(@Nullable Block block, @Nullable Map<Property<?>, Object> map) {
+        public Conditions(@Nullable Block block, class_4559 lvt2) {
             super(EnterBlockCriterion.ID);
             this.block = block;
-            this.state = map;
+            this.state = lvt2;
         }
 
         public static EnterBlockCriterion.Conditions block(Block block) {
-            return new EnterBlockCriterion.Conditions(block, null);
+            return new EnterBlockCriterion.Conditions(block, class_4559.field_20736);
         }
 
         @Override
@@ -130,75 +67,14 @@ public class EnterBlockCriterion implements Criterion<EnterBlockCriterion.Condit
             JsonObject jsonObject = new JsonObject();
             if (this.block != null) {
                 jsonObject.addProperty("block", Registry.BLOCK.getId(this.block).toString());
-                if (this.state != null && !this.state.isEmpty()) {
-                    JsonObject jsonObject2 = new JsonObject();
-
-                    for (Entry<Property<?>, ?> entry : this.state.entrySet()) {
-                        jsonObject2.addProperty(entry.getKey().getName(), SystemUtil.getValueAsString(entry.getKey(), entry.getValue()));
-                    }
-
-                    jsonObject.add("state", jsonObject2);
-                }
             }
 
+            jsonObject.add("state", this.state.method_22513());
             return jsonObject;
         }
 
         public boolean matches(BlockState blockState) {
-            if (this.block != null && blockState.getBlock() != this.block) {
-                return false;
-            }
-
-            if (this.state != null) {
-                for (Entry<Property<?>, Object> entry : this.state.entrySet()) {
-                    if (blockState.get(entry.getKey()) != entry.getValue()) {
-                        return false;
-                    }
-                }
-            }
-
-            return true;
-        }
-    }
-
-    static class Handler {
-        private final PlayerAdvancementTracker manager;
-        private final Set<Criterion.ConditionsContainer<EnterBlockCriterion.Conditions>> conditions = Sets.newHashSet();
-
-        public Handler(PlayerAdvancementTracker playerAdvancementTracker) {
-            this.manager = playerAdvancementTracker;
-        }
-
-        public boolean isEmpty() {
-            return this.conditions.isEmpty();
-        }
-
-        public void addConditon(Criterion.ConditionsContainer<EnterBlockCriterion.Conditions> conditionsContainer) {
-            this.conditions.add(conditionsContainer);
-        }
-
-        public void removeCondition(Criterion.ConditionsContainer<EnterBlockCriterion.Conditions> conditionsContainer) {
-            this.conditions.remove(conditionsContainer);
-        }
-
-        public void handle(BlockState blockState) {
-            List<Criterion.ConditionsContainer<EnterBlockCriterion.Conditions>> list = null;
-
-            for (Criterion.ConditionsContainer<EnterBlockCriterion.Conditions> conditionsContainer : this.conditions) {
-                if (conditionsContainer.getConditions().matches(blockState)) {
-                    if (list == null) {
-                        list = Lists.newArrayList();
-                    }
-
-                    list.add(conditionsContainer);
-                }
-            }
-
-            if (list != null) {
-                for (Criterion.ConditionsContainer<EnterBlockCriterion.Conditions> conditionsContainer2 : list) {
-                    conditionsContainer2.apply(this.manager);
-                }
-            }
+            return this.block != null && blockState.getBlock() != this.block ? false : this.state.method_22514(blockState);
         }
     }
 }

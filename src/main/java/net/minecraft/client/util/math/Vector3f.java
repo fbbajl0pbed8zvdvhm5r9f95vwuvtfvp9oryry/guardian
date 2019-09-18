@@ -3,10 +3,17 @@ package net.minecraft.client.util.math;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Quaternion;
 import net.minecraft.util.math.Vec3d;
 
 public final class Vector3f {
+    public static Vector3f field_20702 = new Vector3f(-1.0F, 0.0F, 0.0F);
+    public static Vector3f field_20703 = new Vector3f(1.0F, 0.0F, 0.0F);
+    public static Vector3f field_20704 = new Vector3f(0.0F, -1.0F, 0.0F);
+    public static Vector3f field_20705 = new Vector3f(0.0F, 1.0F, 0.0F);
+    public static Vector3f field_20706 = new Vector3f(0.0F, 0.0F, -1.0F);
+    public static Vector3f field_20707 = new Vector3f(0.0F, 0.0F, 1.0F);
     private final float[] components;
 
     @Environment(EnvType.CLIENT)
@@ -18,13 +25,12 @@ public final class Vector3f {
         this.components = new float[3];
     }
 
-    public Vector3f(Vec3d vec3d) {
-        this.components = new float[]{(float)vec3d.x, (float)vec3d.y, (float)vec3d.z};
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vector3f(float f, float g, float h) {
         this.components = new float[]{f, g, h};
+    }
+
+    public Vector3f(Vec3d vec3d) {
+        this.components = new float[]{(float)vec3d.x, (float)vec3d.y, (float)vec3d.z};
     }
 
     @Override
@@ -56,12 +62,6 @@ public final class Vector3f {
         return this.components[2];
     }
 
-    public void set(float f, float g, float h) {
-        this.components[0] = f;
-        this.components[1] = g;
-        this.components[2] = h;
-    }
-
     @Environment(EnvType.CLIENT)
     public void scale(float f) {
         for (int i = 0; i < 3; i++) {
@@ -83,6 +83,21 @@ public final class Vector3f {
         this.components[0] = clampFloat(this.components[0], f, g);
         this.components[1] = clampFloat(this.components[1], f, g);
         this.components[2] = clampFloat(this.components[2], f, g);
+    }
+
+    public void set(float f, float g, float h) {
+        this.components[0] = f;
+        this.components[1] = g;
+        this.components[2] = h;
+    }
+
+    public void method_19262(Quaternion quaternion) {
+        Quaternion quaternion2 = new Quaternion(quaternion);
+        quaternion2.copyFrom(new Quaternion(this.getX(), this.getY(), this.getZ(), 0.0F));
+        Quaternion quaternion3 = new Quaternion(quaternion);
+        quaternion3.reverse();
+        quaternion2.copyFrom(quaternion3);
+        this.set(quaternion2.getX(), quaternion2.getY(), quaternion2.getZ());
     }
 
     @Environment(EnvType.CLIENT)
@@ -118,8 +133,10 @@ public final class Vector3f {
             f += this.components[i] * this.components[i];
         }
 
+        float g = (float)MathHelper.fastInverseSqrt(f);
+
         for (int j = 0; j < 3; j++) {
-            this.components[j] = this.components[j] / f;
+            this.components[j] = this.components[j] * g;
         }
     }
 
@@ -134,15 +151,6 @@ public final class Vector3f {
         this.components[0] = g * k - h * j;
         this.components[1] = h * i - f * k;
         this.components[2] = f * j - g * i;
-    }
-
-    public void method_19262(Quaternion quaternion) {
-        Quaternion quaternion2 = new Quaternion(quaternion);
-        quaternion2.copyFrom(new Quaternion(this.getX(), this.getY(), this.getZ(), 0.0F));
-        Quaternion quaternion3 = new Quaternion(quaternion);
-        quaternion3.reverse();
-        quaternion2.copyFrom(quaternion3);
-        this.set(quaternion2.getX(), quaternion2.getY(), quaternion2.getZ());
     }
 }
 

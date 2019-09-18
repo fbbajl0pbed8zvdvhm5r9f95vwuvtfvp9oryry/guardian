@@ -100,6 +100,7 @@ public class Block implements ItemConvertible {
     private BlockState defaultState;
     protected final boolean collidable;
     private final boolean dynamicBounds;
+    private final boolean field_20720;
     @Nullable
     private Identifier dropTableId;
     @Nullable
@@ -252,6 +253,7 @@ public class Block implements ItemConvertible {
         this.slipperiness = settings.slipperiness;
         this.dynamicBounds = settings.dynamicBounds;
         this.dropTableId = settings.dropTableId;
+        this.field_20720 = settings.field_20721;
         this.stateFactory = builder.build(BlockState::new);
         this.setDefaultState(this.stateFactory.getDefaultState());
     }
@@ -365,8 +367,8 @@ public class Block implements ItemConvertible {
     }
 
     @Deprecated
-    public boolean isOpaque(BlockState blockState) {
-        return this.collidable && this.getRenderLayer() == BlockRenderLayer.SOLID;
+    public final boolean isOpaque(BlockState blockState) {
+        return this.field_20720;
     }
 
     @Deprecated
@@ -608,10 +610,6 @@ public class Block implements ItemConvertible {
     public void onDestroyedByExplosion(World world, BlockPos blockPos, Explosion explosion) {
     }
 
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.SOLID;
-    }
-
     @Deprecated
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
         return true;
@@ -668,17 +666,17 @@ public class Block implements ItemConvertible {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
+    }
+
     public String getTranslationKey() {
         if (this.translationKey == null) {
             this.translationKey = SystemUtil.createTranslationKey("block", Registry.BLOCK.getId(this));
         }
 
         return this.translationKey;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
     }
 
     @Deprecated
@@ -691,27 +689,27 @@ public class Block implements ItemConvertible {
         return this.material.getPistonBehavior();
     }
 
+    public void onLandedUpon(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.handleFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.method_21743(blockView, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void onLandedUpon(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.handleFallDamage(f, 1.0F);
-    }
-
     public void onEntityLand(BlockView blockView, Entity entity) {
         entity.setVelocity(entity.getVelocity().multiply(1.0, 0.0, 1.0));
+    }
+
+    public void addStacksForDisplay(ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
+        defaultedList.add(new ItemStack(this));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getPickStack(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
-    }
-
-    public void addStacksForDisplay(ItemGroup itemGroup, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -723,13 +721,13 @@ public class Block implements ItemConvertible {
         return this.slipperiness;
     }
 
-    public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockState blockState, BlockPos blockPos) {
         return MathHelper.hashCode(blockPos);
+    }
+
+    public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
     }
 
     public void onBreak(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -809,12 +807,12 @@ public class Block implements ItemConvertible {
         return "Block{" + Registry.BLOCK.getId(this) + "}";
     }
 
-    public static boolean isNaturalStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-    }
-
     @Environment(EnvType.CLIENT)
     public void buildTooltip(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipContext tooltipContext) {
+    }
+
+    public static boolean isNaturalStone(Block block) {
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     }
 
     public static boolean isNaturalDirt(Block block) {
@@ -871,6 +869,7 @@ public class Block implements ItemConvertible {
         private boolean randomTicks;
         private float slipperiness = 0.6F;
         private Identifier dropTableId;
+        private boolean field_20721 = true;
         private boolean dynamicBounds;
 
         private Settings(Material material, MaterialColor materialColor) {
@@ -902,11 +901,18 @@ public class Block implements ItemConvertible {
             settings.soundGroup = block.soundGroup;
             settings.slipperiness = block.getSlipperiness();
             settings.dynamicBounds = block.dynamicBounds;
+            settings.field_20721 = block.field_20720;
             return settings;
         }
 
         public Block.Settings noCollision() {
             this.collidable = false;
+            this.field_20721 = false;
+            return this;
+        }
+
+        public Block.Settings method_22488() {
+            this.field_20721 = false;
             return this;
         }
 

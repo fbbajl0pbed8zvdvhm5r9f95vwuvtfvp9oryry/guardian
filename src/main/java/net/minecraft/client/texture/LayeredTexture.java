@@ -1,6 +1,7 @@
 package net.minecraft.client.texture;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
@@ -29,17 +30,10 @@ public class LayeredTexture extends AbstractTexture {
         Iterator<String> iterator = this.locations.iterator();
         String string = iterator.next();
 
-        try (
-            Resource resource = resourceManager.getResource(new Identifier(string));
+        try (Resource resource = resourceManager.getResource(new Identifier(string))) {
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
-        ) {
-            while (true) {
-                if (!iterator.hasNext()) {
-                    TextureUtil.prepareImage(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
-                    nativeImage.upload(0, 0, 0, false);
-                    break;
-                }
 
+            while (iterator.hasNext()) {
                 String string2 = iterator.next();
                 if (string2 != null) {
                     try (
@@ -54,9 +48,20 @@ public class LayeredTexture extends AbstractTexture {
                     }
                 }
             }
+
+            if (!RenderSystem.isOnRenderThreadOrInit()) {
+                RenderSystem.recordRenderCall(() -> this.method_22805(nativeImage));
+            } else {
+                this.method_22805(nativeImage);
+            }
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load layered image", iOException);
         }
+    }
+
+    private void method_22805(NativeImage nativeImage) {
+        TextureUtil.prepareImage(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
+        nativeImage.upload(0, 0, 0, true);
     }
 }
 

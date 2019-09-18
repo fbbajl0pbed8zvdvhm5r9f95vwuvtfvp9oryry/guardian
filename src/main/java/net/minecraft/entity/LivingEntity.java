@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.Dynamic;
 import java.util.Collection;
@@ -981,7 +982,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (this instanceof ServerPlayerEntity) {
-            Criterions.ENTITY_HURT_PLAYER.handle((ServerPlayerEntity)this, damageSource, g, f, bl);
+            Criterions.ENTITY_HURT_PLAYER.method_22467((ServerPlayerEntity)this, damageSource, g, f, bl);
             if (h > 0.0F && h < 3.4028235E37F) {
                 ((ServerPlayerEntity)this).increaseStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(h * 10.0F));
             }
@@ -1667,80 +1668,96 @@ public abstract class LivingEntity extends Entity {
 
     public void onDismounted(Entity entity) {
         if (!(entity instanceof BoatEntity) && !(entity instanceof HorseBaseEntity)) {
-            double l = entity.x;
-            double m = entity.getBoundingBox().minY + entity.getHeight();
-            double n = entity.z;
+            double t = entity.x;
+            double u = entity.getBoundingBox().minY + entity.getHeight();
+            double v = entity.z;
             Direction direction = entity.getMovementDirection();
             if (direction != null && direction.getAxis() != Direction.Axis.Y) {
                 Direction direction2 = direction.rotateYClockwise();
                 int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
-                double o = Math.floor(this.x) + 0.5;
-                double p = Math.floor(this.z) + 0.5;
-                double q = this.getBoundingBox().maxX - this.getBoundingBox().minX;
-                double r = this.getBoundingBox().maxZ - this.getBoundingBox().minZ;
-                Box box = new Box(
-                    o - q / 2.0,
+                double w = Math.floor(this.x) + 0.5;
+                double x = Math.floor(this.z) + 0.5;
+                double y = this.getBoundingBox().maxX - this.getBoundingBox().minX;
+                double z = this.getBoundingBox().maxZ - this.getBoundingBox().minZ;
+                Box box3 = new Box(
+                    w - y / 2.0,
                     entity.getBoundingBox().minY,
-                    p - r / 2.0,
-                    o + q / 2.0,
+                    x - z / 2.0,
+                    w + y / 2.0,
                     Math.floor(entity.getBoundingBox().minY) + this.getHeight(),
-                    p + r / 2.0
+                    x + z / 2.0
                 );
 
                 for (int[] js : is) {
-                    double s = direction.getOffsetX() * js[0] + direction2.getOffsetX() * js[1];
-                    double t = direction.getOffsetZ() * js[0] + direction2.getOffsetZ() * js[1];
-                    double u = o + s;
-                    double v = p + t;
-                    Box box2 = box.offset(s, 0.0, t);
-                    if (this.world.doesNotCollide(this, box2)) {
-                        BlockPos blockPos = new BlockPos(u, this.y, v);
+                    double ab = direction.getOffsetX() * js[0] + direction2.getOffsetX() * js[1];
+                    double bb = direction.getOffsetZ() * js[0] + direction2.getOffsetZ() * js[1];
+                    double cb = w + ab;
+                    double db = x + bb;
+                    Box box4 = box3.offset(ab, 0.0, bb);
+                    if (this.world.doesNotCollide(this, box4)) {
+                        BlockPos blockPos = new BlockPos(cb, this.y, db);
                         if (this.world.getBlockState(blockPos).hasSolidTopSurface(this.world, blockPos, this)) {
-                            this.requestTeleport(u, this.y + 1.0, v);
+                            this.requestTeleport(cb, this.y + 1.0, db);
                             return;
                         }
 
-                        BlockPos blockPos2 = new BlockPos(u, this.y - 1.0, v);
+                        BlockPos blockPos2 = new BlockPos(cb, this.y - 1.0, db);
                         if (this.world.getBlockState(blockPos2).hasSolidTopSurface(this.world, blockPos2, this)
                             || this.world.getFluidState(blockPos2).matches(FluidTags.WATER)) {
-                            l = u;
-                            m = this.y + 1.0;
-                            n = v;
+                            t = cb;
+                            u = this.y + 1.0;
+                            v = db;
                         }
                     } else {
-                        BlockPos blockPos3 = new BlockPos(u, this.y + 1.0, v);
-                        if (this.world.doesNotCollide(this, box2.offset(0.0, 1.0, 0.0))
+                        BlockPos blockPos3 = new BlockPos(cb, this.y + 1.0, db);
+                        if (this.world.doesNotCollide(this, box4.offset(0.0, 1.0, 0.0))
                             && this.world.getBlockState(blockPos3).hasSolidTopSurface(this.world, blockPos3, this)) {
-                            l = u;
-                            m = this.y + 2.0;
-                            n = v;
+                            t = cb;
+                            u = this.y + 2.0;
+                            v = db;
                         }
                     }
                 }
             }
 
-            this.requestTeleport(l, m, n);
+            this.requestTeleport(t, u, v);
         } else {
             double d = this.getWidth() / 2.0F + entity.getWidth() / 2.0F + 0.4;
+            Box box = entity.getBoundingBox();
             float f;
+            double e;
+            int i;
             if (entity instanceof BoatEntity) {
+                e = box.maxY;
+                i = 2;
                 f = 0.0F;
             } else {
+                e = box.minY;
+                i = 3;
                 f = (float) (Math.PI / 2) * (this.getMainArm() == Arm.RIGHT ? -1 : 1);
             }
 
-            float h = -MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI + f);
-            float i = -MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI + f);
-            double e = Math.abs(h) > Math.abs(i) ? d / Math.abs(h) : d / Math.abs(i);
-            double j = this.x + h * e;
-            double k = this.z + i * e;
-            this.setPosition(j, entity.y + entity.getHeight() + 0.001, k);
-            if (!this.world.doesNotCollide(this, this.getBoundingBox().union(entity.getBoundingBox()))) {
-                this.setPosition(j, entity.y + entity.getHeight() + 1.001, k);
-                if (!this.world.doesNotCollide(this, this.getBoundingBox().union(entity.getBoundingBox()))) {
-                    this.setPosition(entity.x, entity.y + this.getHeight() + 0.001, entity.z);
+            float k = -this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI + f;
+            float l = -MathHelper.sin(k);
+            float m = -MathHelper.cos(k);
+            double n = Math.abs(l) > Math.abs(m) ? d / Math.abs(l) : d / Math.abs(m);
+            Box box2 = this.getBoundingBox().offset(-this.x, -this.y, -this.z);
+            ImmutableSet<Entity> immutableSet = ImmutableSet.of(this, entity);
+            double o = this.x + l * n;
+            double p = this.z + m * n;
+            double q = 0.001;
+
+            for (int r = 0; r < i; r++) {
+                double s = e + q;
+                if (this.world.doesNotCollide(this, box2.offset(o, s, p), immutableSet)) {
+                    this.setPosition(o, s, p);
+                    return;
                 }
+
+                q++;
             }
+
+            this.setPosition(entity.x, entity.y + this.getHeight() + 0.001, entity.z);
         }
     }
 
@@ -2168,7 +2185,11 @@ public abstract class LivingEntity extends Entity {
             this.jumpingCooldown--;
         }
 
-        if (this.bodyTrackingIncrements > 0 && !this.isLogicalSideForUpdatingMovement()) {
+        if (this.isLogicalSideForUpdatingMovement()) {
+            this.bodyTrackingIncrements = 0;
+        }
+
+        if (this.bodyTrackingIncrements > 0) {
             double d = this.x + (this.serverX - this.x) / this.bodyTrackingIncrements;
             double e = this.y + (this.serverY - this.y) / this.bodyTrackingIncrements;
             double f = this.z + (this.serverZ - this.z) / this.bodyTrackingIncrements;

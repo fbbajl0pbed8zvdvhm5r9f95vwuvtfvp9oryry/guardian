@@ -8,7 +8,6 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GlDebugInfo;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixer;
 import java.io.File;
@@ -28,7 +27,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -93,7 +91,6 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockModels;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.client.render.chunk.ChunkRenderer;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -203,125 +200,125 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> implements SnooperListener, WindowEventHandler, AutoCloseable {
+public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> implements SnooperListener, WindowEventHandler {
+    private static MinecraftClient instance;
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_SYSTEM_MAC = SystemUtil.getOperatingSystem() == SystemUtil.OperatingSystem.OSX;
     public static final Identifier DEFAULT_TEXT_RENDERER_ID = new Identifier("default");
     public static final Identifier ALT_TEXT_RENDERER_ID = new Identifier("alt");
     private static final CompletableFuture<Unit> voidFuture = CompletableFuture.completedFuture(Unit.INSTANCE);
-    public static byte[] memoryReservedForCrash = new byte[10485760];
-    private static int cachedMaxTextureSize = -1;
     private final File resourcePackDir;
     private final PropertyMap sessionPropertyMap;
-    private final WindowSettings windowSettings;
-    private ServerInfo currentServerEntry;
-    private TextureManager textureManager;
-    private static MinecraftClient instance;
+    private final TextureManager textureManager;
     private final DataFixer dataFixer;
-    public ClientPlayerInteractionManager interactionManager;
-    private WindowProvider windowProvider;
-    public Window window;
-    private boolean crashed;
-    private CrashReport crashReport;
-    private boolean connectedToRealms;
+    private final WindowProvider windowProvider;
+    private final Window window;
     private final RenderTickCounter renderTickCounter = new RenderTickCounter(20.0F, 0L);
     private final Snooper snooper = new Snooper("client", this, SystemUtil.getMeasuringTimeMs());
+    public final WorldRenderer worldRenderer;
+    private final EntityRenderDispatcher entityRenderManager;
+    private final ItemRenderer itemRenderer;
+    private final FirstPersonRenderer firstPersonRenderer;
+    public final ParticleManager particleManager;
+    private final SearchManager searchManager = new SearchManager();
+    private final Session session;
+    public final TextRenderer textRenderer;
+    public final GameRenderer gameRenderer;
+    public final DebugRenderer debugRenderer;
+    private final AtomicReference<WorldGenerationProgressTracker> worldGenProgressTracker = new AtomicReference<>();
+    public final InGameHud inGameHud;
+    public final GameOptions options;
+    private final HotbarStorage creativeHotbarStorage;
+    public final Mouse mouse;
+    public final Keyboard keyboard;
+    public final File runDirectory;
+    private final String gameVersion;
+    private final String versionType;
+    private final Proxy netProxy;
+    private final LevelStorage levelStorage;
+    public final MetricsData metricsData = new MetricsData();
+    private final boolean is64Bit;
+    private final boolean isDemo;
+    private final DisableableProfiler profiler = new DisableableProfiler(() -> this.renderTickCounter.ticksThisFrame);
+    private final ReloadableResourceManager resourceManager;
+    private final ClientResourcePackCreator resourcePackCreator;
+    private final ResourcePackContainerManager<ClientResourcePackContainer> resourcePackContainerManager;
+    private final LanguageManager languageManager;
+    private final BlockColors blockColorMap;
+    private final ItemColors itemColorMap;
+    private final GlFramebuffer framebuffer;
+    private final SpriteAtlasTexture spriteAtlas;
+    private final SoundManager soundManager;
+    private final MusicTracker musicTracker;
+    private final FontManager fontManager;
+    private final SplashTextResourceSupplier splashTextLoader;
+    private final MinecraftSessionService sessionService;
+    private final PlayerSkinProvider skinProvider;
+    private final BakedModelManager bakedModelManager;
+    private final BlockRenderManager blockRenderManager;
+    private final PaintingManager paintingManager;
+    private final StatusEffectSpriteManager statusEffectSpriteManager;
+    private final ToastManager toastManager;
+    private final MinecraftClientGame game = new MinecraftClientGame(this);
+    private final TutorialManager tutorialManager;
+    public static byte[] memoryReservedForCrash = new byte[10485760];
+    @Nullable
+    public ClientPlayerInteractionManager interactionManager;
+    @Nullable
     public ClientWorld world;
-    public WorldRenderer worldRenderer;
-    private EntityRenderDispatcher entityRenderManager;
-    private ItemRenderer itemRenderer;
-    private FirstPersonRenderer firstPersonRenderer;
+    @Nullable
     public ClientPlayerEntity player;
+    @Nullable
+    private IntegratedServer server;
+    @Nullable
+    private ServerInfo currentServerEntry;
+    @Nullable
+    private ClientConnection clientConnection;
+    private boolean isIntegratedServerRunning;
     @Nullable
     public Entity cameraEntity;
     @Nullable
     public Entity targetedEntity;
-    public ParticleManager particleManager;
-    private final SearchManager searchManager = new SearchManager();
-    private final Session session;
+    @Nullable
+    public HitResult hitResult;
+    private int itemUseCooldown;
+    protected int attackCooldown;
     private boolean paused;
     private float pausedTickDelta;
-    public TextRenderer textRenderer;
+    private long lastMetricsSampleTime = SystemUtil.getMeasuringTimeNano();
+    private long nextDebugInfoUpdateTime;
+    private int fpsCounter;
+    public boolean skipGameRender;
     @Nullable
     public Screen currentScreen;
     @Nullable
     public Overlay overlay;
-    public GameRenderer gameRenderer;
-    public DebugRenderer debugRenderer;
-    protected int attackCooldown;
-    @Nullable
-    private IntegratedServer server;
-    private final AtomicReference<WorldGenerationProgressTracker> worldGenProgressTracker = new AtomicReference<>();
-    public InGameHud inGameHud;
-    public boolean skipGameRender;
-    public HitResult hitResult;
-    public GameOptions options;
-    private HotbarStorage creativeHotbarStorage;
-    public Mouse mouse;
-    public Keyboard keyboard;
-    public final File runDirectory;
-    private final File assetDirectory;
-    private final String gameVersion;
-    private final String versionType;
-    private final Proxy netProxy;
-    private LevelStorage levelStorage;
-    private static int currentFps;
-    private int itemUseCooldown;
-    private String autoConnectServerIp;
-    private int autoConnectServerPort;
-    public final MetricsData metricsData = new MetricsData();
-    private long lastMetricsSampleTime = SystemUtil.getMeasuringTimeNano();
-    private final boolean is64Bit;
-    private final boolean isDemo;
-    @Nullable
-    private ClientConnection clientConnection;
-    private boolean isIntegratedServerRunning;
-    private final DisableableProfiler profiler = new DisableableProfiler(() -> this.renderTickCounter.ticksThisFrame);
-    private ReloadableResourceManager resourceManager;
-    private final ClientResourcePackCreator resourcePackCreator;
-    private final ResourcePackContainerManager<ClientResourcePackContainer> resourcePackContainerManager;
-    private LanguageManager languageManager;
-    private BlockColors blockColorMap;
-    private ItemColors itemColorMap;
-    private GlFramebuffer framebuffer;
-    private SpriteAtlasTexture spriteAtlas;
-    private SoundManager soundManager;
-    private MusicTracker musicTracker;
-    private FontManager fontManager;
-    private SplashTextResourceSupplier splashTextLoader;
-    private final MinecraftSessionService sessionService;
-    private PlayerSkinProvider skinProvider;
-    private final Thread thread = Thread.currentThread();
-    private BakedModelManager bakedModelManager;
-    private BlockRenderManager blockRenderManager;
-    private PaintingManager paintingManager;
-    private StatusEffectSpriteManager statusEffectSpriteManager;
-    private final ToastManager toastManager;
-    private final MinecraftClientGame game = new MinecraftClientGame(this);
+    private boolean connectedToRealms;
+    private Thread thread;
     private volatile boolean running = true;
+    @Nullable
+    private CrashReport crashReport;
+    private static int currentFps;
     public String fpsDebugString = "";
     public boolean field_1730 = true;
-    private long nextDebugInfoUpdateTime;
-    private int fpsCounter;
-    private final TutorialManager tutorialManager;
     private boolean windowFocused;
     private final Queue<Runnable> renderTaskQueue = Queues.newConcurrentLinkedQueue();
+    @Nullable
     private CompletableFuture<Void> resourceReloadFuture;
     private String openProfilerSection = "root";
 
     public MinecraftClient(RunArgs runArgs) {
         super("Client");
-        this.windowSettings = runArgs.windowSettings;
         instance = this;
         this.runDirectory = runArgs.directories.runDir;
-        this.assetDirectory = runArgs.directories.assetDir;
+        File file = runArgs.directories.assetDir;
         this.resourcePackDir = runArgs.directories.resourcePackDir;
         this.gameVersion = runArgs.game.version;
         this.versionType = runArgs.game.versionType;
         this.sessionPropertyMap = runArgs.network.profileProperties;
         this.resourcePackCreator = new ClientResourcePackCreator(new File(this.runDirectory, "server-resource-packs"), runArgs.directories.getResourceIndex());
         this.resourcePackContainerManager = new ResourcePackContainerManager<>(
-            (string, bl, supplier, resourcePack, packResourceMetadata, insertionPosition) -> {
+            (string, bl, supplier, resourcePackx, packResourceMetadata, insertionPosition) -> {
                 Supplier<ResourcePack> supplier2;
                 if (packResourceMetadata.getPackFormat() < SharedConstants.getGameVersion().getPackVersion()) {
                     supplier2 = () -> new RedirectedResourcePack((ResourcePack)supplier.get(), RedirectedResourcePack.NEW_TO_OLD_MAP);
@@ -329,12 +326,12 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
                     supplier2 = supplier;
                 }
 
-                return new ClientResourcePackContainer(string, bl, supplier2, resourcePack, packResourceMetadata, insertionPosition);
+                return new ClientResourcePackContainer(string, bl, supplier2, resourcePackx, packResourceMetadata, insertionPosition);
             }
         );
         this.resourcePackContainerManager.addCreator(this.resourcePackCreator);
         this.resourcePackContainerManager.addCreator(new FileResourcePackCreator(this.resourcePackDir));
-        this.netProxy = runArgs.network.netProxy == null ? Proxy.NO_PROXY : runArgs.network.netProxy;
+        this.netProxy = runArgs.network.netProxy;
         this.sessionService = new YggdrasilAuthenticationService(this.netProxy, UUID.randomUUID().toString()).createMinecraftSessionService();
         this.session = runArgs.network.session;
         LOGGER.info("Setting user: {}", this.session.getUsername());
@@ -342,9 +339,14 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         this.isDemo = runArgs.game.demo;
         this.is64Bit = checkIs64Bit();
         this.server = null;
+        String string;
+        int i;
         if (runArgs.autoConnect.serverIP != null) {
-            this.autoConnectServerIp = runArgs.autoConnect.serverIP;
-            this.autoConnectServerPort = runArgs.autoConnect.serverPort;
+            string = runArgs.autoConnect.serverIP;
+            i = runArgs.autoConnect.serverPort;
+        } else {
+            string = null;
+            i = 0;
         }
 
         Bootstrap.initialize();
@@ -353,66 +355,25 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         this.dataFixer = Schemas.getFixer();
         this.toastManager = new ToastManager(this);
         this.tutorialManager = new TutorialManager(this);
-    }
-
-    public void start() {
-        try {
-            boolean bl = false;
-
-            while (this.running) {
-                if (this.crashed && this.crashReport != null) {
-                    this.printCrashReport(this.crashReport);
-                    return;
-                }
-
-                try {
-                    this.render(!bl);
-                } catch (OutOfMemoryError outOfMemoryError) {
-                    if (bl) {
-                        throw outOfMemoryError;
-                    }
-
-                    this.cleanUpAfterCrash();
-                    this.openScreen(new OutOfMemoryScreen());
-                    System.gc();
-                    LOGGER.fatal("Out of memory", outOfMemoryError);
-                    bl = true;
-                }
-            }
-        } catch (CrashException crashException) {
-            this.populateCrashReport(crashException.getReport());
-            this.cleanUpAfterCrash();
-            LOGGER.fatal("Reported exception thrown!", crashException);
-            this.printCrashReport(crashException.getReport());
-        } catch (Throwable throwable) {
-            CrashReport crashReport = this.populateCrashReport(new CrashReport("Unexpected error", throwable));
-            LOGGER.fatal("Unreported exception thrown!", throwable);
-            this.cleanUpAfterCrash();
-            this.printCrashReport(crashReport);
-        }
-    }
-
-    public void init() {
+        this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
         this.creativeHotbarStorage = new HotbarStorage(this.runDirectory, this.dataFixer);
         this.startTimerHackThread();
         LOGGER.info("Backend library: {}", RenderSystem.getBackendDescription());
-        WindowSettings windowSettings = this.windowSettings;
+        WindowSettings windowSettings;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
             windowSettings = new WindowSettings(
                 this.options.overrideWidth,
                 this.options.overrideHeight,
-                windowSettings.fullscreenWidth,
-                windowSettings.fullscreenHeight,
-                windowSettings.fullscreen
+                runArgs.windowSettings.fullscreenWidth,
+                runArgs.windowSettings.fullscreenHeight,
+                runArgs.windowSettings.fullscreen
             );
+        } else {
+            windowSettings = runArgs.windowSettings;
         }
 
-        LongSupplier longSupplier = RenderSystem.initBackendSystem();
-        if (longSupplier != null) {
-            SystemUtil.nanoTimeSupplier = longSupplier;
-        }
-
+        SystemUtil.nanoTimeSupplier = RenderSystem.initBackendSystem();
         this.windowProvider = new WindowProvider(this);
         this.window = this.windowProvider
             .createWindow(windowSettings, this.options.fullscreenResolution, "Minecraft " + SharedConstants.getGameVersion().getName());
@@ -452,8 +413,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         this.languageManager.reloadResources(list);
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.registerListener(this.textureManager);
-        this.onResolutionChanged();
-        this.skinProvider = new PlayerSkinProvider(this.textureManager, new File(this.assetDirectory, "skins"), this.sessionService);
+        this.skinProvider = new PlayerSkinProvider(this.textureManager, new File(file, "skins"), this.sessionService);
         this.levelStorage = new LevelStorage(this.runDirectory.toPath().resolve("saves"), this.runDirectory.toPath().resolve("backups"), this.dataFixer);
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.registerListener(this.soundManager);
@@ -462,30 +422,22 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         this.musicTracker = new MusicTracker(this);
         this.fontManager = new FontManager(this.textureManager, this.forcesUnicodeFont());
         this.resourceManager.registerListener(this.fontManager.getResourceReloadListener());
-        this.textRenderer = this.fontManager.getTextRenderer(DEFAULT_TEXT_RENDERER_ID);
-        if (this.options.language != null) {
-            this.textRenderer.setRightToLeft(this.languageManager.isRightToLeft());
+        TextRenderer textRenderer = this.fontManager.getTextRenderer(DEFAULT_TEXT_RENDERER_ID);
+        if (textRenderer == null) {
+            throw new IllegalStateException("Default font is null");
         }
 
+        this.textRenderer = textRenderer;
+        this.textRenderer.setRightToLeft(this.languageManager.isRightToLeft());
         this.resourceManager.registerListener(new GrassColormapResourceSupplier());
         this.resourceManager.registerListener(new FoliageColormapResourceSupplier());
         this.window.setPhase("Startup");
-        RenderSystem.enableTexture();
-        RenderSystem.shadeModel(7425);
-        RenderSystem.clearDepth(1.0);
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthFunc(515);
-        RenderSystem.enableAlphaTest();
-        RenderSystem.alphaFunc(516, 0.1F);
-        RenderSystem.cullFace(GlStateManager.FaceSides.BACK);
-        RenderSystem.matrixMode(5889);
-        RenderSystem.loadIdentity();
-        RenderSystem.matrixMode(5888);
+        RenderSystem.setupDefaultState(0, 0, this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.window.setPhase("Post startup");
         this.spriteAtlas = new SpriteAtlasTexture("textures");
         this.spriteAtlas.setMipLevel(this.options.mipmapLevels);
         this.textureManager.registerTextureUpdateable(SpriteAtlasTexture.BLOCK_ATLAS_TEX, this.spriteAtlas);
-        this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
+        this.textureManager.method_22813(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
         this.spriteAtlas.setFilter(false, this.options.mipmapLevels > 0);
         this.blockColorMap = BlockColors.create();
         this.itemColorMap = ItemColors.create(this.blockColorMap);
@@ -503,7 +455,6 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         this.resourceManager.registerListener(this.worldRenderer);
         this.initializeSearchableContainers();
         this.resourceManager.registerListener(this.searchManager);
-        RenderSystem.viewport(0, 0, this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.resourceManager.registerListener(this.particleManager);
         this.paintingManager = new PaintingManager(this.textureManager);
@@ -521,8 +472,9 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         this.window.setVsync(this.options.enableVsync);
         this.window.method_21668(this.options.field_20308);
         this.window.logOnGlError();
-        if (this.autoConnectServerIp != null) {
-            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.autoConnectServerIp, this.autoConnectServerPort));
+        this.onResolutionChanged();
+        if (string != null) {
+            this.openScreen(new ConnectScreen(new TitleScreen(), this, string, i));
         } else {
             this.openScreen(new TitleScreen(true));
         }
@@ -535,6 +487,45 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
                 }
             }, false)
         );
+    }
+
+    public void start() {
+        this.thread = Thread.currentThread();
+
+        try {
+            boolean bl = false;
+
+            while (this.running) {
+                if (this.crashReport != null) {
+                    printCrashReport(this.crashReport);
+                    return;
+                }
+
+                try {
+                    this.render(!bl);
+                } catch (OutOfMemoryError outOfMemoryError) {
+                    if (bl) {
+                        throw outOfMemoryError;
+                    }
+
+                    this.cleanUpAfterCrash();
+                    this.openScreen(new OutOfMemoryScreen());
+                    System.gc();
+                    LOGGER.fatal("Out of memory", outOfMemoryError);
+                    bl = true;
+                }
+            }
+        } catch (CrashException crashException) {
+            this.populateCrashReport(crashException.getReport());
+            this.cleanUpAfterCrash();
+            LOGGER.fatal("Reported exception thrown!", crashException);
+            printCrashReport(crashException.getReport());
+        } catch (Throwable throwable) {
+            CrashReport crashReport = this.populateCrashReport(new CrashReport("Unexpected error", throwable));
+            LOGGER.fatal("Unreported exception thrown!", throwable);
+            this.cleanUpAfterCrash();
+            printCrashReport(crashReport);
+        }
     }
 
     private void initializeSearchableContainers() {
@@ -619,11 +610,10 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
     }
 
     public void setCrashReport(CrashReport crashReport) {
-        this.crashed = true;
         this.crashReport = crashReport;
     }
 
-    public void printCrashReport(CrashReport crashReport) {
+    public static void printCrashReport(CrashReport crashReport) {
         File file = new File(getInstance().runDirectory, "crash-reports");
         File file2 = new File(file, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
         Bootstrap.println(crashReport.asString());
@@ -661,10 +651,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
                 this.setOverlay(
                     new SplashScreen(this, this.resourceManager.beginMonitoredReload(SystemUtil.getServerWorkerExecutor(), this, voidFuture, list), () -> {
                         this.languageManager.reloadResources(list);
-                        if (this.worldRenderer != null) {
-                            this.worldRenderer.reload();
-                        }
-
+                        this.worldRenderer.reload();
                         completableFuture.complete(null);
                     }, true)
                 );
@@ -785,7 +772,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
             this.close();
         } finally {
             SystemUtil.nanoTimeSupplier = System::nanoTime;
-            if (!this.crashed) {
+            if (this.crashReport == null) {
                 System.exit(0);
             }
         }
@@ -905,10 +892,8 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         while (SystemUtil.getMeasuringTimeMs() >= this.nextDebugInfoUpdateTime + 1000L) {
             currentFps = this.fpsCounter;
             this.fpsDebugString = String.format(
-                "%d fps (%d chunk update%s) T: %s%s%s%s",
+                "%d fps T: %s%s%s%s",
                 currentFps,
-                ChunkRenderer.chunkUpdateCount,
-                ChunkRenderer.chunkUpdateCount == 1 ? "" : "s",
                 this.options.maxFps == Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.maxFps,
                 this.options.enableVsync ? " vsync" : "",
                 this.options.fancyGraphics ? "" : " fast",
@@ -916,7 +901,6 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
                     ? ""
                     : (this.options.cloudRenderMode == CloudRenderMode.FAST ? " fast-clouds" : " fancy-clouds")
             );
-            ChunkRenderer.chunkUpdateCount = 0;
             this.nextDebugInfoUpdateTime += 1000L;
             this.fpsCounter = 0;
             this.snooper.update();
@@ -930,6 +914,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
 
     @Override
     public void updateDisplay(boolean bl) {
+        RenderSystem.flipFrame();
         this.profiler.push("display_update");
         this.window.setFullscreen(this.options.fullscreen);
         this.profiler.pop();
@@ -949,17 +934,9 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         }
 
         GlFramebuffer glFramebuffer = this.getFramebuffer();
-        if (glFramebuffer != null) {
-            glFramebuffer.resize(this.window.getFramebufferWidth(), this.window.getFramebufferHeight(), IS_SYSTEM_MAC);
-        }
-
-        if (this.gameRenderer != null) {
-            this.gameRenderer.onResized(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
-        }
-
-        if (this.mouse != null) {
-            this.mouse.onResolutionChanged();
-        }
+        glFramebuffer.resize(this.window.getFramebufferWidth(), this.window.getFramebufferHeight(), IS_SYSTEM_MAC);
+        this.gameRenderer.onResized(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
+        this.mouse.onResolutionChanged();
     }
 
     private int getFramerateLimit() {
@@ -979,7 +956,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
 
         try {
             System.gc();
-            if (this.isIntegratedServerRunning()) {
+            if (this.isIntegratedServerRunning && this.server != null) {
                 this.server.stop(true);
             }
 
@@ -1042,32 +1019,31 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
             RenderSystem.disableBlend();
             double d = 0.0;
 
-            for (int l = 0; l < list.size(); l++) {
-                ProfilerTiming profilerTiming2 = list.get(l);
-                int m = MathHelper.floor(profilerTiming2.parentSectionUsagePercentage / 4.0) + 1;
+            for (ProfilerTiming profilerTiming2 : list) {
+                int l = MathHelper.floor(profilerTiming2.parentSectionUsagePercentage / 4.0) + 1;
                 bufferBuilder.begin(6, VertexFormats.POSITION_COLOR);
-                int n = profilerTiming2.getColor();
-                int o = n >> 16 & 0xFF;
-                int p = n >> 8 & 0xFF;
-                int q = n & 0xFF;
-                bufferBuilder.vertex(j, k, 0.0).color(o, p, q, 255).next();
+                int m = profilerTiming2.getColor();
+                int n = m >> 16 & 0xFF;
+                int o = m >> 8 & 0xFF;
+                int p = m & 0xFF;
+                bufferBuilder.vertex(j, k, 0.0).color(n, o, p, 255).next();
 
-                for (int r = m; r >= 0; r--) {
-                    float f = (float)((d + profilerTiming2.parentSectionUsagePercentage * r / m) * (float) (Math.PI * 2) / 100.0);
+                for (int q = l; q >= 0; q--) {
+                    float f = (float)((d + profilerTiming2.parentSectionUsagePercentage * q / l) * (float) (Math.PI * 2) / 100.0);
                     float g = MathHelper.sin(f) * 160.0F;
                     float h = MathHelper.cos(f) * 160.0F * 0.5F;
-                    bufferBuilder.vertex(j + g, k - h, 0.0).color(o, p, q, 255).next();
+                    bufferBuilder.vertex(j + g, k - h, 0.0).color(n, o, p, 255).next();
                 }
 
                 tessellator.draw();
                 bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
 
-                for (int s = m; s >= 0; s--) {
-                    float t = (float)((d + profilerTiming2.parentSectionUsagePercentage * s / m) * (float) (Math.PI * 2) / 100.0);
-                    float u = MathHelper.sin(t) * 160.0F;
-                    float v = MathHelper.cos(t) * 160.0F * 0.5F;
-                    bufferBuilder.vertex(j + u, k - v, 0.0).color(o >> 1, p >> 1, q >> 1, 255).next();
-                    bufferBuilder.vertex(j + u, k - v + 10.0F, 0.0).color(o >> 1, p >> 1, q >> 1, 255).next();
+                for (int r = l; r >= 0; r--) {
+                    float s = (float)((d + profilerTiming2.parentSectionUsagePercentage * r / l) * (float) (Math.PI * 2) / 100.0);
+                    float t = MathHelper.sin(s) * 160.0F;
+                    float u = MathHelper.cos(s) * 160.0F * 0.5F;
+                    bufferBuilder.vertex(j + t, k - u, 0.0).color(n >> 1, o >> 1, p >> 1, 255).next();
+                    bufferBuilder.vertex(j + t, k - u + 10.0F, 0.0).color(n >> 1, o >> 1, p >> 1, 255).next();
                 }
 
                 tessellator.draw();
@@ -1088,27 +1064,27 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
                 string = string + profilerTiming.name + ' ';
             }
 
-            int w = 16777215;
+            int v = 16777215;
             this.textRenderer.drawWithShadow(string, j - 160, k - 80 - 16, 16777215);
             string = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
             this.textRenderer.drawWithShadow(string, j + 160 - this.textRenderer.getStringWidth(string), k - 80 - 16, 16777215);
 
-            for (int x = 0; x < list.size(); x++) {
-                ProfilerTiming profilerTiming3 = list.get(x);
+            for (int w = 0; w < list.size(); w++) {
+                ProfilerTiming profilerTiming3 = list.get(w);
                 StringBuilder stringBuilder = new StringBuilder();
                 if ("unspecified".equals(profilerTiming3.name)) {
                     stringBuilder.append("[?] ");
                 } else {
-                    stringBuilder.append("[").append(x + 1).append("] ");
+                    stringBuilder.append("[").append(w + 1).append("] ");
                 }
 
                 String string2 = stringBuilder.append(profilerTiming3.name).toString();
-                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + x * 8 + 20, profilerTiming3.getColor());
+                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + w * 8 + 20, profilerTiming3.getColor());
                 string2 = decimalFormat.format(profilerTiming3.parentSectionUsagePercentage) + "%";
                 this.textRenderer
-                    .drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getStringWidth(string2), k + 80 + x * 8 + 20, profilerTiming3.getColor());
+                    .drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getStringWidth(string2), k + 80 + w * 8 + 20, profilerTiming3.getColor());
                 string2 = decimalFormat.format(profilerTiming3.totalUsagePercentage) + "%";
-                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getStringWidth(string2), k + 80 + x * 8 + 20, profilerTiming3.getColor());
+                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getStringWidth(string2), k + 80 + w * 8 + 20, profilerTiming3.getColor());
             }
         }
     }
@@ -1529,8 +1505,8 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
             } catch (InterruptedException var10) {
             }
 
-            if (this.crashed && this.crashReport != null) {
-                this.printCrashReport(this.crashReport);
+            if (this.crashReport != null) {
+                printCrashReport(this.crashReport);
                 return;
             }
         }
@@ -1586,7 +1562,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
 
             this.resourcePackCreator.clear();
             this.inGameHud.clear();
-            this.setCurrentServerEntry(null);
+            this.currentServerEntry = null;
             this.isIntegratedServerRunning = false;
             this.game.onLeaveGameSession();
         }
@@ -1606,14 +1582,8 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
     }
 
     private void setWorld(@Nullable ClientWorld clientWorld) {
-        if (this.worldRenderer != null) {
-            this.worldRenderer.setWorld(clientWorld);
-        }
-
-        if (this.particleManager != null) {
-            this.particleManager.setWorld(clientWorld);
-        }
-
+        this.worldRenderer.setWorld(clientWorld);
+        this.particleManager.setWorld(clientWorld);
         BlockEntityRenderDispatcher.INSTANCE.setWorld(clientWorld);
     }
 
@@ -1627,15 +1597,15 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
     }
 
     public static boolean isHudEnabled() {
-        return instance == null || !instance.options.hudHidden;
+        return !instance.options.hudHidden;
     }
 
     public static boolean isFancyGraphicsEnabled() {
-        return instance != null && instance.options.fancyGraphics;
+        return instance.options.fancyGraphics;
     }
 
     public static boolean isAmbientOcclusionEnabled() {
-        return instance != null && instance.options.ao != AoOption.OFF;
+        return instance.options.ao != AoOption.OFF;
     }
 
     private void doItemPick() {
@@ -1766,8 +1736,17 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
+        method_22681(this.languageManager, this.gameVersion, this.options, crashReport);
+        if (this.world != null) {
+            this.world.addDetailsToCrashReport(crashReport);
+        }
+
+        return crashReport;
+    }
+
+    public static void method_22681(@Nullable LanguageManager languageManager, String string, @Nullable GameOptions gameOptions, CrashReport crashReport) {
         CrashReportSection crashReportSection = crashReport.getSystemDetailsSection();
-        crashReportSection.add("Launched Version", () -> this.gameVersion);
+        crashReportSection.add("Launched Version", () -> string);
         crashReportSection.add("Backend library", RenderSystem::getBackendDescription);
         crashReportSection.add("Backend API", RenderSystem::getApiDescription);
         crashReportSection.add("GL Caps", RenderSystem::getCapsString);
@@ -1775,9 +1754,9 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         crashReportSection.add(
             "Is Modded",
             () -> {
-                String string = ClientBrandRetriever.getClientModName();
-                if (!"vanilla".equals(string)) {
-                    return "Definitely; Client brand changed to '" + string + "'";
+                String stringx = ClientBrandRetriever.getClientModName();
+                if (!"vanilla".equals(stringx)) {
+                    return "Definitely; Client brand changed to '" + stringx + "'";
                 } else {
                     return MinecraftClient.class.getSigners() == null
                         ? "Very likely; Jar signature invalidated"
@@ -1786,29 +1765,30 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
             }
         );
         crashReportSection.add("Type", "Client (map_client.txt)");
-        crashReportSection.add("Resource Packs", () -> {
-            StringBuilder stringBuilder = new StringBuilder();
+        if (gameOptions != null) {
+            crashReportSection.add("Resource Packs", () -> {
+                StringBuilder stringBuilder = new StringBuilder();
 
-            for (String string : this.options.resourcePacks) {
-                if (stringBuilder.length() > 0) {
-                    stringBuilder.append(", ");
+                for (String stringx : gameOptions.resourcePacks) {
+                    if (stringBuilder.length() > 0) {
+                        stringBuilder.append(", ");
+                    }
+
+                    stringBuilder.append(stringx);
+                    if (gameOptions.incompatibleResourcePacks.contains(stringx)) {
+                        stringBuilder.append(" (incompatible)");
+                    }
                 }
 
-                stringBuilder.append(string);
-                if (this.options.incompatibleResourcePacks.contains(string)) {
-                    stringBuilder.append(" (incompatible)");
-                }
-            }
-
-            return stringBuilder.toString();
-        });
-        crashReportSection.add("Current Language", () -> this.languageManager.getLanguage().toString());
-        crashReportSection.add("CPU", GlDebugInfo::getCpuInfo);
-        if (this.world != null) {
-            this.world.addDetailsToCrashReport(crashReport);
+                return stringBuilder.toString();
+            });
         }
 
-        return crashReport;
+        if (languageManager != null) {
+            crashReportSection.add("Current Language", () -> languageManager.getLanguage().toString());
+        }
+
+        crashReportSection.add("CPU", GlDebugInfo::getCpuInfo);
     }
 
     public static MinecraftClient getInstance() {
@@ -1841,7 +1821,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         }
 
         snooper.addInfo("resource_packs", i);
-        if (this.server != null && this.server.getSnooper() != null) {
+        if (this.server != null) {
             snooper.addInfo("snooper_partner", this.server.getSnooper().getToken());
         }
     }
@@ -1856,25 +1836,7 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
         }
     }
 
-    public static int getMaxTextureSize() {
-        if (cachedMaxTextureSize == -1) {
-            for (int i = 16384; i > 0; i >>= 1) {
-                RenderSystem.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, null);
-                int j = RenderSystem.getTexLevelParameter(32868, 0, 4096);
-                if (j != 0) {
-                    cachedMaxTextureSize = i;
-                    return i;
-                }
-            }
-
-            cachedMaxTextureSize = MathHelper.clamp(RenderSystem.getInteger(3379), 1024, 16384);
-            LOGGER.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", cachedMaxTextureSize);
-        }
-
-        return cachedMaxTextureSize;
-    }
-
-    public void setCurrentServerEntry(ServerInfo serverInfo) {
+    public void setCurrentServerEntry(@Nullable ServerInfo serverInfo) {
         this.currentServerEntry = serverInfo;
     }
 
@@ -2126,6 +2088,10 @@ public class MinecraftClient extends NonBlockingThreadExecutor<Runnable> impleme
 
     public boolean shouldRenderAsync() {
         return false;
+    }
+
+    public Window method_22683() {
+        return this.window;
     }
 }
 

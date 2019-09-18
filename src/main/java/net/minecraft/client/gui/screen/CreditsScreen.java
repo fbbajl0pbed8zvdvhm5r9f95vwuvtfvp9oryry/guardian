@@ -124,7 +124,7 @@ public class CreditsScreen extends Screen {
     }
 
     private void renderBackground(int i, int j, float f) {
-        this.minecraft.getTextureManager().bindTexture(DrawableHelper.BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().method_22813(DrawableHelper.BACKGROUND_LOCATION);
         int k = this.width;
         float g = -this.time * 0.5F * this.speed;
         float h = this.height - this.time * 0.5F * this.speed;
@@ -145,10 +145,10 @@ public class CreditsScreen extends Screen {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(0.0, this.height, this.blitOffset).texture(0.0, g * 0.015625F).color(m, m, m, 1.0F).next();
-        bufferBuilder.vertex(k, this.height, this.blitOffset).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).next();
-        bufferBuilder.vertex(k, 0.0, this.blitOffset).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).next();
-        bufferBuilder.vertex(0.0, 0.0, this.blitOffset).texture(0.0, h * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(0.0, this.height, this.getBlitOffset()).texture(0.0, g * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(k, this.height, this.getBlitOffset()).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(k, 0.0, this.getBlitOffset()).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).texture(0.0, h * 0.015625F).color(m, m, m, 1.0F).next();
         tessellator.draw();
     }
 
@@ -162,12 +162,12 @@ public class CreditsScreen extends Screen {
         float g = -this.time * this.speed;
         RenderSystem.pushMatrix();
         RenderSystem.translatef(0.0F, g, 0.0F);
-        this.minecraft.getTextureManager().bindTexture(MINECRAFT_TITLE_TEXTURE);
+        this.minecraft.getTextureManager().method_22813(MINECRAFT_TITLE_TEXTURE);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableAlphaTest();
         this.blit(l, m, 0, 0, 155, 44);
         this.blit(l + 155, m, 0, 45, 155, 44);
-        this.minecraft.getTextureManager().bindTexture(EDITION_TITLE_TEXTURE);
+        this.minecraft.getTextureManager().method_22813(EDITION_TITLE_TEXTURE);
         blit(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128, 16);
         RenderSystem.disableAlphaTest();
         int n = m + 100;
@@ -194,7 +194,7 @@ public class CreditsScreen extends Screen {
         }
 
         RenderSystem.popMatrix();
-        this.minecraft.getTextureManager().bindTexture(VIGNETTE_TEXTURE);
+        this.minecraft.getTextureManager().method_22813(VIGNETTE_TEXTURE);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.class_4535.ZERO, GlStateManager.class_4534.ONE_MINUS_SRC_COLOR);
         int p = this.width;
@@ -202,10 +202,10 @@ public class CreditsScreen extends Screen {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(0.0, q, this.blitOffset).texture(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
-        bufferBuilder.vertex(p, q, this.blitOffset).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
-        bufferBuilder.vertex(p, 0.0, this.blitOffset).texture(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
-        bufferBuilder.vertex(0.0, 0.0, this.blitOffset).texture(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(0.0, q, this.getBlitOffset()).texture(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(p, q, this.getBlitOffset()).texture(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(p, 0.0, this.getBlitOffset()).texture(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).texture(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).next();
         tessellator.draw();
         RenderSystem.disableBlend();
         super.render(i, j, f);

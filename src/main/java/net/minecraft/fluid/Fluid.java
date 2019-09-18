@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_4538;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.particle.ParticleEffect;
@@ -46,28 +45,25 @@ public abstract class Fluid {
         return this.defaultState;
     }
 
-    @Environment(EnvType.CLIENT)
-    protected abstract BlockRenderLayer getRenderLayer();
-
     public abstract Item getBucketItem();
-
-    protected void onScheduledTick(World world, BlockPos blockPos, FluidState fluidState) {
-    }
 
     @Environment(EnvType.CLIENT)
     protected void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
     }
 
-    protected void onRandomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    protected void onScheduledTick(World world, BlockPos blockPos, FluidState fluidState) {
     }
 
-    protected abstract boolean method_15777(FluidState fluidState, BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction);
+    protected void onRandomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    }
 
     @Nullable
     @Environment(EnvType.CLIENT)
     protected ParticleEffect getParticle() {
         return null;
     }
+
+    protected abstract boolean method_15777(FluidState fluidState, BlockView blockView, BlockPos blockPos, Fluid fluid, Direction direction);
 
     protected abstract Vec3d getVelocity(BlockView blockView, BlockPos blockPos, FluidState fluidState);
 

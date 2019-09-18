@@ -1,75 +1,46 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.datafixers.util.Pair;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class BufferRenderer {
-    public void draw(BufferBuilder bufferBuilder) {
-        if (bufferBuilder.getVertexCount() > 0) {
-            VertexFormat vertexFormat = bufferBuilder.getVertexFormat();
-            int i = vertexFormat.getVertexSize();
-            ByteBuffer byteBuffer = bufferBuilder.getByteBuffer();
-            List<VertexFormatElement> list = vertexFormat.getElements();
-
-            for (int j = 0; j < list.size(); j++) {
-                VertexFormatElement vertexFormatElement = list.get(j);
-                VertexFormatElement.Type type = vertexFormatElement.getType();
-                int k = vertexFormatElement.getFormat().getGlId();
-                int l = vertexFormatElement.getIndex();
-                ((Buffer)byteBuffer).position(vertexFormat.getElementOffset(j));
-                switch (type) {
-                    case POSITION:
-                        RenderSystem.vertexPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
-                        RenderSystem.enableClientState(32884);
-                        break;
-                    case UV:
-                        RenderSystem.glClientActiveTexture(33984 + l);
-                        RenderSystem.texCoordPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
-                        RenderSystem.enableClientState(32888);
-                        RenderSystem.glClientActiveTexture(33984);
-                        break;
-                    case COLOR:
-                        RenderSystem.colorPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
-                        RenderSystem.enableClientState(32886);
-                        break;
-                    case NORMAL:
-                        RenderSystem.normalPointer(k, i, byteBuffer);
-                        RenderSystem.enableClientState(32885);
-                }
-            }
-
-            RenderSystem.drawArrays(bufferBuilder.getDrawMode(), 0, bufferBuilder.getVertexCount());
-            int m = 0;
-
-            for (int n = list.size(); m < n; m++) {
-                VertexFormatElement vertexFormatElement2 = list.get(m);
-                VertexFormatElement.Type type2 = vertexFormatElement2.getType();
-                int o = vertexFormatElement2.getIndex();
-                switch (type2) {
-                    case POSITION:
-                        RenderSystem.disableClientState(32884);
-                        break;
-                    case UV:
-                        RenderSystem.glClientActiveTexture(33984 + o);
-                        RenderSystem.disableClientState(32888);
-                        RenderSystem.glClientActiveTexture(33984);
-                        break;
-                    case COLOR:
-                        RenderSystem.disableClientState(32886);
-                        RenderSystem.clearCurrentColor();
-                        break;
-                    case NORMAL:
-                        RenderSystem.disableClientState(32885);
-                }
-            }
+    public static void draw(BufferBuilder bufferBuilder) {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> {
+                Pair<BufferBuilder.class_4574, ByteBuffer> pairx = bufferBuilder.method_22632();
+                BufferBuilder.class_4574 lvt2x = pairx.getFirst();
+                method_22639(pairx.getSecond(), lvt2x.method_22636(), lvt2x.method_22634(), lvt2x.method_22635());
+            });
+        } else {
+            Pair<BufferBuilder.class_4574, ByteBuffer> pair = bufferBuilder.method_22632();
+            BufferBuilder.class_4574 lvt2 = pair.getFirst();
+            method_22639(pair.getSecond(), lvt2.method_22636(), lvt2.method_22634(), lvt2.method_22635());
         }
+    }
 
-        bufferBuilder.clear();
+    public static void method_22637(ByteBuffer byteBuffer, int i, VertexFormat vertexFormat, int j) {
+        if (!RenderSystem.isOnRenderThread()) {
+            RenderSystem.recordRenderCall(() -> method_22639(byteBuffer, i, vertexFormat, j));
+        } else {
+            method_22639(byteBuffer, i, vertexFormat, j);
+        }
+    }
+
+    private static void method_22639(ByteBuffer byteBuffer, int i, VertexFormat vertexFormat, int j) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        ((Buffer)byteBuffer).clear();
+        if (j > 0) {
+            vertexFormat.method_22649(MemoryUtil.memAddress(byteBuffer));
+            GlStateManager.drawArrays(i, 0, j);
+            vertexFormat.method_22651();
+        }
     }
 }
 

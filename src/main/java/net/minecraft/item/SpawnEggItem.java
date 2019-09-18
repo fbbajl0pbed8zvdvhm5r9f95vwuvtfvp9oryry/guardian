@@ -136,6 +136,7 @@ public class SpawnEggItem extends Item {
         return i == 0 ? this.primaryColor : this.secondaryColor;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public static SpawnEggItem forEntity(@Nullable EntityType<?> entityType) {
         return SPAWN_EGGS.get(entityType);

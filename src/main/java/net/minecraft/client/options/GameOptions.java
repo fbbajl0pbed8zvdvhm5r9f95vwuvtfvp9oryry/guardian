@@ -344,8 +344,8 @@ public class GameOptions {
 
                     if ("maxFps".equals(string2)) {
                         this.maxFps = Integer.parseInt(string3);
-                        if (this.client.window != null) {
-                            this.client.window.setFramerateLimit(this.maxFps);
+                        if (this.client.method_22683() != null) {
+                            this.client.method_22683().setFramerateLimit(this.maxFps);
                         }
                     }
 
@@ -596,8 +596,8 @@ public class GameOptions {
             printWriter.println("chatOpacity:" + this.chatOpacity);
             printWriter.println("textBackgroundOpacity:" + this.textBackgroundOpacity);
             printWriter.println("backgroundForChatOnly:" + this.backgroundForChatOnly);
-            if (this.client.window.getVideoMode().isPresent()) {
-                printWriter.println("fullscreenResolution:" + this.client.window.getVideoMode().get().asString());
+            if (this.client.method_22683().getVideoMode().isPresent()) {
+                printWriter.println("fullscreenResolution:" + this.client.method_22683().getVideoMode().get().asString());
             }
 
             printWriter.println("hideServerAddress:" + this.hideServerAddress);

@@ -142,6 +142,14 @@ public class JsonHelper {
         }
     }
 
+    public static long method_22449(JsonObject jsonObject, String string) {
+        if (jsonObject.has(string)) {
+            return asLong(jsonObject.get(string), string);
+        } else {
+            throw new JsonSyntaxException("Missing " + string + ", expected to find a Long");
+        }
+    }
+
     public static long getLong(JsonObject jsonObject, String string, long l) {
         return jsonObject.has(string) ? asLong(jsonObject.get(string), string) : l;
     }
@@ -214,6 +222,7 @@ public class JsonHelper {
         }
     }
 
+    @Nullable
     public static JsonArray getArray(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
         return jsonObject.has(string) ? asArray(jsonObject.get(string), string) : jsonArray;
     }
@@ -297,14 +306,14 @@ public class JsonHelper {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public static <T> T deserialize(Gson gson, String string, Type type, boolean bl) {
-        return deserialize(gson, new StringReader(string), type, bl);
+    public static <T> T deserialize(Gson gson, String string, Class<T> class_, boolean bl) {
+        return deserialize(gson, new StringReader(string), class_, bl);
     }
 
     @Nullable
-    public static <T> T deserialize(Gson gson, String string, Class<T> class_, boolean bl) {
-        return deserialize(gson, new StringReader(string), class_, bl);
+    @Environment(EnvType.CLIENT)
+    public static <T> T deserialize(Gson gson, String string, Type type, boolean bl) {
+        return deserialize(gson, new StringReader(string), type, bl);
     }
 
     @Nullable
@@ -313,14 +322,14 @@ public class JsonHelper {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public static <T> T deserialize(Gson gson, String string, Type type) {
-        return deserialize(gson, string, type, false);
+    public static <T> T deserialize(Gson gson, Reader reader, Class<T> class_) {
+        return deserialize(gson, reader, class_, false);
     }
 
     @Nullable
-    public static <T> T deserialize(Gson gson, Reader reader, Class<T> class_) {
-        return deserialize(gson, reader, class_, false);
+    @Environment(EnvType.CLIENT)
+    public static <T> T deserialize(Gson gson, String string, Type type) {
+        return deserialize(gson, string, type, false);
     }
 
     @Nullable

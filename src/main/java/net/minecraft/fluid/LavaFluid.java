@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_4538;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
@@ -35,15 +34,39 @@ public abstract class LavaFluid extends BaseFluid {
         return Fluids.LAVA;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.SOLID;
-    }
-
     @Override
     public Item getBucketItem() {
         return Items.LAVA_BUCKET;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+        BlockPos blockPos2 = blockPos.up();
+        if (world.getBlockState(blockPos2).isAir() && !world.getBlockState(blockPos2).isFullOpaque(world, blockPos2)) {
+            if (random.nextInt(100) == 0) {
+                double d = blockPos.getX() + random.nextFloat();
+                double e = blockPos.getY() + 1;
+                double f = blockPos.getZ() + random.nextFloat();
+                world.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
+                world.playSound(
+                    d, e, f, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                );
+            }
+
+            if (random.nextInt(200) == 0) {
+                world.playSound(
+                    blockPos.getX(),
+                    blockPos.getY(),
+                    blockPos.getZ(),
+                    SoundEvents.BLOCK_LAVA_AMBIENT,
+                    SoundCategory.BLOCKS,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
+                    false
+                );
+            }
+        }
     }
 
     @Override
@@ -84,36 +107,6 @@ public abstract class LavaFluid extends BaseFluid {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
-        BlockPos blockPos2 = blockPos.up();
-        if (world.getBlockState(blockPos2).isAir() && !world.getBlockState(blockPos2).isFullOpaque(world, blockPos2)) {
-            if (random.nextInt(100) == 0) {
-                double d = blockPos.getX() + random.nextFloat();
-                double e = blockPos.getY() + 1;
-                double f = blockPos.getZ() + random.nextFloat();
-                world.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
-                world.playSound(
-                    d, e, f, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
-                );
-            }
-
-            if (random.nextInt(200) == 0) {
-                world.playSound(
-                    blockPos.getX(),
-                    blockPos.getY(),
-                    blockPos.getZ(),
-                    SoundEvents.BLOCK_LAVA_AMBIENT,
-                    SoundCategory.BLOCKS,
-                    0.2F + random.nextFloat() * 0.2F,
-                    0.9F + random.nextFloat() * 0.15F,
-                    false
-                );
-            }
-        }
-    }
-
     private boolean method_15819(class_4538 blockRenderView, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
             if (this.method_15817(blockRenderView, blockPos.offset(direction))) {
@@ -130,16 +123,16 @@ public abstract class LavaFluid extends BaseFluid {
             : blockRenderView.getBlockState(blockPos).getMaterial().isBurnable();
     }
 
+    @Override
+    protected void beforeBreakingBlock(IWorld iWorld, BlockPos blockPos, BlockState blockState) {
+        this.method_15818(iWorld, blockPos);
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     @Override
     public ParticleEffect getParticle() {
         return ParticleTypes.DRIPPING_LAVA;
-    }
-
-    @Override
-    protected void beforeBreakingBlock(IWorld iWorld, BlockPos blockPos, BlockState blockState) {
-        this.method_15818(iWorld, blockPos);
     }
 
     @Override

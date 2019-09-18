@@ -1,5 +1,7 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import java.util.function.IntConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -26,7 +28,7 @@ public class VertexFormatElement {
         this.count = j;
     }
 
-    private final boolean isValidType(int i, VertexFormatElement.Type type) {
+    private boolean isValidType(int i, VertexFormatElement.Type type) {
         return i == 0 || type == VertexFormatElement.Type.UV;
     }
 
@@ -87,6 +89,14 @@ public class VertexFormatElement {
         return 31 * i + this.count;
     }
 
+    public void method_22652(long l, int i) {
+        this.type.method_22655(this.count, this.format.getGlId(), i, l, this.index);
+    }
+
+    public void method_22653() {
+        this.type.method_22654(this.index);
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Format {
         FLOAT(4, "Float", 5126),
@@ -122,22 +132,62 @@ public class VertexFormatElement {
 
     @Environment(EnvType.CLIENT)
     public enum Type {
-        POSITION("Position"),
-        NORMAL("Normal"),
-        COLOR("Vertex Color"),
-        UV("UV"),
-        MATRIX("Bone Matrix"),
-        BLEND_WEIGHT("Blend Weight"),
-        PADDING("Padding");
+        POSITION("Position", (i, j, k, l, m) -> {
+            GlStateManager.vertexPointer(i, j, k, l);
+            GlStateManager.enableClientState(32884);
+        }, i -> GlStateManager.disableClientState(32884)),
+        NORMAL("Normal", (i, j, k, l, m) -> {
+            GlStateManager.normalPointer(j, k, l);
+            GlStateManager.enableClientState(32885);
+        }, i -> GlStateManager.disableClientState(32885)),
+        COLOR("Vertex Color", (i, j, k, l, m) -> {
+            GlStateManager.colorPointer(i, j, k, l);
+            GlStateManager.enableClientState(32886);
+        }, i -> {
+            GlStateManager.disableClientState(32886);
+            GlStateManager.clearCurrentColor();
+        }),
+        UV("UV", (i, j, k, l, m) -> {
+            GlStateManager.clientActiveTexture(33984 + m);
+            GlStateManager.texCoordPointer(i, j, k, l);
+            GlStateManager.enableClientState(32888);
+            GlStateManager.clientActiveTexture(33984);
+        }, i -> {
+            GlStateManager.clientActiveTexture(33984 + i);
+            GlStateManager.disableClientState(32888);
+            GlStateManager.clientActiveTexture(33984);
+        }),
+        PADDING("Padding", (i, j, k, l, m) -> {}, i -> {}),
+        GENERIC("Generic", (i, j, k, l, m) -> {
+            GlStateManager.method_22606(m);
+            GlStateManager.method_22609(m, i, j, false, k, l);
+        }, GlStateManager::method_22607);
 
         private final String name;
+        private final VertexFormatElement.Type.class_4575 field_20783;
+        private final IntConsumer field_20784;
 
-        Type(String string) {
+        Type(String string, VertexFormatElement.Type.class_4575 lvt4, IntConsumer intConsumer) {
             this.name = string;
+            this.field_20783 = lvt4;
+            this.field_20784 = intConsumer;
+        }
+
+        private void method_22655(int i, int j, int k, long l, int m) {
+            this.field_20783.setupBufferState(i, j, k, l, m);
+        }
+
+        public void method_22654(int i) {
+            this.field_20784.accept(i);
         }
 
         public String getName() {
             return this.name;
+        }
+
+        @Environment(EnvType.CLIENT)
+        interface class_4575 {
+            void setupBufferState(int i, int j, int k, long l, int m);
         }
     }
 }

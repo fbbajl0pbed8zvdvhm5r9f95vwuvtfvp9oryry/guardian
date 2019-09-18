@@ -235,11 +235,6 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     }
 
     @Override
-    public boolean isOpaque(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean hasComparatorOutput(BlockState blockState) {
         return true;
     }
@@ -247,6 +242,31 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     @Override
     public int getComparatorOutput(BlockState blockState, World world, BlockPos blockPos) {
         return Container.calculateComparatorOutput((Inventory)world.getBlockEntity(blockPos));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickStack(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        ItemStack itemStack = super.getPickStack(blockView, blockPos, blockState);
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos);
+        CompoundTag compoundTag = shulkerBoxBlockEntity.serializeInventory(new CompoundTag());
+        if (!compoundTag.isEmpty()) {
+            itemStack.putSubTag("BlockEntityTag", compoundTag);
+        }
+
+        return itemStack;
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Item item) {
+        return getColor(Block.getBlockFromItem(item));
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Block block) {
+        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     public static Block get(@Nullable DyeColor dyeColor) {
@@ -289,31 +309,6 @@ public class ShulkerBoxBlock extends BlockWithEntity {
             case BLACK:
                 return Blocks.BLACK_SHULKER_BOX;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public ItemStack getPickStack(BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        ItemStack itemStack = super.getPickStack(blockView, blockPos, blockState);
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos);
-        CompoundTag compoundTag = shulkerBoxBlockEntity.serializeInventory(new CompoundTag());
-        if (!compoundTag.isEmpty()) {
-            itemStack.putSubTag("BlockEntityTag", compoundTag);
-        }
-
-        return itemStack;
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColor(Item item) {
-        return getColor(Block.getBlockFromItem(item));
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColor(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     @Nullable

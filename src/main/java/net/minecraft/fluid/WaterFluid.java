@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_4538;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
@@ -36,20 +35,9 @@ public abstract class WaterFluid extends BaseFluid {
         return Fluids.WATER;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.TRANSLUCENT;
-    }
-
     @Override
     public Item getBucketItem() {
         return Items.WATER_BUCKET;
-    }
-
-    @Override
-    protected boolean isInfinite() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -86,6 +74,11 @@ public abstract class WaterFluid extends BaseFluid {
     @Override
     public ParticleEffect getParticle() {
         return ParticleTypes.DRIPPING_WATER;
+    }
+
+    @Override
+    protected boolean isInfinite() {
+        return true;
     }
 
     @Override
