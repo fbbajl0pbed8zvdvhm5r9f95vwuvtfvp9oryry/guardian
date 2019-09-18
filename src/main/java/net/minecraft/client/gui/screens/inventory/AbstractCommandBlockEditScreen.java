@@ -431,13 +431,13 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         public boolean mouseScrolled(double d) {
             int i = (int)(
                 AbstractCommandBlockEditScreen.this.minecraft.mouseHandler.xpos()
-                    * AbstractCommandBlockEditScreen.this.minecraft.window.getGuiScaledWidth()
-                    / AbstractCommandBlockEditScreen.this.minecraft.window.getScreenWidth()
+                    * AbstractCommandBlockEditScreen.this.minecraft.getWindow().getGuiScaledWidth()
+                    / AbstractCommandBlockEditScreen.this.minecraft.getWindow().getScreenWidth()
             );
             int j = (int)(
                 AbstractCommandBlockEditScreen.this.minecraft.mouseHandler.ypos()
-                    * AbstractCommandBlockEditScreen.this.minecraft.window.getGuiScaledHeight()
-                    / AbstractCommandBlockEditScreen.this.minecraft.window.getScreenHeight()
+                    * AbstractCommandBlockEditScreen.this.minecraft.getWindow().getGuiScaledHeight()
+                    / AbstractCommandBlockEditScreen.this.minecraft.getWindow().getScreenHeight()
             );
             if (this.rect.contains(i, j)) {
                 this.offset = Mth.clamp((int)(this.offset - d), 0, Math.max(this.suggestions.getList().size() - 7, 0));

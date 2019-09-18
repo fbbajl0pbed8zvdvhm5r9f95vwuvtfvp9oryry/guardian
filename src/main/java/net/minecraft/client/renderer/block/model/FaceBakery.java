@@ -95,7 +95,7 @@ public class FaceBakery {
         @Nullable BlockElementRotation blockElementRotation,
         boolean bl
     ) {
-        int[] is = new int[28];
+        int[] is = new int[32];
 
         for (int i = 0; i < 4; i++) {
             this.bakeVertex(is, i, direction, blockFaceUV, fs, textureAtlasSprite, blockModelRotation, blockElementRotation, bl);
@@ -159,7 +159,7 @@ public class FaceBakery {
     }
 
     private void fillVertex(int[] is, int i, int j, Vector3f vector3f, int k, TextureAtlasSprite textureAtlasSprite, BlockFaceUV blockFaceUV) {
-        int l = i * 7;
+        int l = i * 8;
         is[l] = Float.floatToRawIntBits(vector3f.x());
         is[l + 1] = Float.floatToRawIntBits(vector3f.y());
         is[l + 2] = Float.floatToRawIntBits(vector3f.z());
@@ -224,8 +224,8 @@ public class FaceBakery {
 
     public static Direction calculateFacing(int[] is) {
         Vector3f vector3f = new Vector3f(Float.intBitsToFloat(is[0]), Float.intBitsToFloat(is[1]), Float.intBitsToFloat(is[2]));
-        Vector3f vector3f2 = new Vector3f(Float.intBitsToFloat(is[7]), Float.intBitsToFloat(is[8]), Float.intBitsToFloat(is[9]));
-        Vector3f vector3f3 = new Vector3f(Float.intBitsToFloat(is[14]), Float.intBitsToFloat(is[15]), Float.intBitsToFloat(is[16]));
+        Vector3f vector3f2 = new Vector3f(Float.intBitsToFloat(is[8]), Float.intBitsToFloat(is[9]), Float.intBitsToFloat(is[10]));
+        Vector3f vector3f3 = new Vector3f(Float.intBitsToFloat(is[16]), Float.intBitsToFloat(is[17]), Float.intBitsToFloat(is[18]));
         Vector3f vector3f4 = new Vector3f(vector3f);
         vector3f4.sub(vector3f2);
         Vector3f vector3f5 = new Vector3f(vector3f3);
@@ -261,7 +261,7 @@ public class FaceBakery {
         fs[FaceInfo.Constants.MAX_Z] = -999.0F;
 
         for (int i = 0; i < 4; i++) {
-            int j = 7 * i;
+            int j = 8 * i;
             float f = Float.intBitsToFloat(js[j]);
             float g = Float.intBitsToFloat(js[j + 1]);
             float h = Float.intBitsToFloat(js[j + 2]);
@@ -293,7 +293,7 @@ public class FaceBakery {
         FaceInfo faceInfo = FaceInfo.fromFacing(direction);
 
         for (int k = 0; k < 4; k++) {
-            int l = 7 * k;
+            int l = 8 * k;
             FaceInfo.VertexInfo vertexInfo = faceInfo.getVertexInfo(k);
             float m = fs[vertexInfo.xFace];
             float n = fs[vertexInfo.yFace];
@@ -303,7 +303,7 @@ public class FaceBakery {
             is[l + 2] = Float.floatToRawIntBits(o);
 
             for (int p = 0; p < 4; p++) {
-                int q = 7 * p;
+                int q = 8 * p;
                 float r = Float.intBitsToFloat(js[q]);
                 float s = Float.intBitsToFloat(js[q + 1]);
                 float t = Float.intBitsToFloat(js[q + 2]);

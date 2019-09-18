@@ -148,15 +148,15 @@ public class LiquidBlockRenderer {
             float vb = 1.0F * f;
             float wb = 1.0F * g;
             float xb = 1.0F * h;
-            bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).uv(t, u).uv2(tb, ub).endVertex();
-            bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).uv(v, w).uv2(tb, ub).endVertex();
-            bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).uv(x, y).uv2(tb, ub).endVertex();
-            bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).uv(z, ab).uv2(tb, ub).endVertex();
+            bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).uv(t, u).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).uv(v, w).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).uv(x, y).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).uv(z, ab).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
             if (fluidState.shouldRenderBackwardUpFace(blockAndBiomeGetter, blockPos.above())) {
-                bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).uv(t, u).uv2(tb, ub).endVertex();
-                bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).uv(z, ab).uv2(tb, ub).endVertex();
-                bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).uv(x, y).uv2(tb, ub).endVertex();
-                bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).uv(v, w).uv2(tb, ub).endVertex();
+                bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).uv(t, u).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).uv(z, ab).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).uv(x, y).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).uv(v, w).uv2(tb, ub).normal(0.0F, 1.0F, 0.0F).endVertex();
             }
         }
 
@@ -171,10 +171,10 @@ public class LiquidBlockRenderer {
             float fc = 0.5F * f;
             float gc = 0.5F * g;
             float hc = 0.5F * h;
-            bufferBuilder.vertex(d, e, r + 1.0).color(fc, gc, hc, 1.0F).uv(yb, bc).uv2(dc, ec).endVertex();
-            bufferBuilder.vertex(d, e, r).color(fc, gc, hc, 1.0F).uv(yb, ac).uv2(dc, ec).endVertex();
-            bufferBuilder.vertex(d + 1.0, e, r).color(fc, gc, hc, 1.0F).uv(zb, ac).uv2(dc, ec).endVertex();
-            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(fc, gc, hc, 1.0F).uv(zb, bc).uv2(dc, ec).endVertex();
+            bufferBuilder.vertex(d, e, r + 1.0).color(fc, gc, hc, 1.0F).uv(yb, bc).uv2(dc, ec).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(d, e, r).color(fc, gc, hc, 1.0F).uv(yb, ac).uv2(dc, ec).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(d + 1.0, e, r).color(fc, gc, hc, 1.0F).uv(zb, ac).uv2(dc, ec).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(fc, gc, hc, 1.0F).uv(zb, bc).uv2(dc, ec).normal(0.0F, 1.0F, 0.0F).endVertex();
             bl8 = true;
         }
 
@@ -248,15 +248,15 @@ public class LiquidBlockRenderer {
                 float qd = 1.0F * pd * f;
                 float rd = 1.0F * pd * g;
                 float sd = 1.0F * pd * h;
-                bufferBuilder.vertex(lc, e + jc, nc).color(qd, rd, sd, 1.0F).uv(hd, jd).uv2(nd, od).endVertex();
-                bufferBuilder.vertex(mc, e + kc, oc).color(qd, rd, sd, 1.0F).uv(id, kd).uv2(nd, od).endVertex();
-                bufferBuilder.vertex(mc, e + 0.0, oc).color(qd, rd, sd, 1.0F).uv(id, ld).uv2(nd, od).endVertex();
-                bufferBuilder.vertex(lc, e + 0.0, nc).color(qd, rd, sd, 1.0F).uv(hd, ld).uv2(nd, od).endVertex();
+                bufferBuilder.vertex(lc, e + jc, nc).color(qd, rd, sd, 1.0F).uv(hd, jd).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(mc, e + kc, oc).color(qd, rd, sd, 1.0F).uv(id, kd).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(mc, e + 0.0, oc).color(qd, rd, sd, 1.0F).uv(id, ld).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(lc, e + 0.0, nc).color(qd, rd, sd, 1.0F).uv(hd, ld).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
                 if (textureAtlasSprite3 != this.waterOverlay) {
-                    bufferBuilder.vertex(lc, e + 0.0, nc).color(qd, rd, sd, 1.0F).uv(hd, ld).uv2(nd, od).endVertex();
-                    bufferBuilder.vertex(mc, e + 0.0, oc).color(qd, rd, sd, 1.0F).uv(id, ld).uv2(nd, od).endVertex();
-                    bufferBuilder.vertex(mc, e + kc, oc).color(qd, rd, sd, 1.0F).uv(id, kd).uv2(nd, od).endVertex();
-                    bufferBuilder.vertex(lc, e + jc, nc).color(qd, rd, sd, 1.0F).uv(hd, jd).uv2(nd, od).endVertex();
+                    bufferBuilder.vertex(lc, e + 0.0, nc).color(qd, rd, sd, 1.0F).uv(hd, ld).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
+                    bufferBuilder.vertex(mc, e + 0.0, oc).color(qd, rd, sd, 1.0F).uv(id, ld).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
+                    bufferBuilder.vertex(mc, e + kc, oc).color(qd, rd, sd, 1.0F).uv(id, kd).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
+                    bufferBuilder.vertex(lc, e + jc, nc).color(qd, rd, sd, 1.0F).uv(hd, jd).uv2(nd, od).normal(0.0F, 1.0F, 0.0F).endVertex();
                 }
             }
         }

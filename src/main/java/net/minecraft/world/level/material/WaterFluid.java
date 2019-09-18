@@ -14,7 +14,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -36,20 +35,9 @@ public abstract class WaterFluid extends FlowingFluid {
         return Fluids.WATER;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.TRANSLUCENT;
-    }
-
     @Override
     public Item getBucket() {
         return Items.WATER_BUCKET;
-    }
-
-    @Override
-    protected boolean canConvertToSource() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -86,6 +74,11 @@ public abstract class WaterFluid extends FlowingFluid {
     @Override
     public ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_WATER;
+    }
+
+    @Override
+    protected boolean canConvertToSource() {
+        return true;
     }
 
     @Override

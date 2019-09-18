@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.platform.AbstractTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -33,8 +34,8 @@ public class LayeredColorMaskTexture extends AbstractTexture {
         try (
             Resource resource = resourceManager.getResource(this.baseLayerResource);
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
-            NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth(), nativeImage.getHeight(), false);
         ) {
+            NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth(), nativeImage.getHeight(), false);
             nativeImage2.copyFrom(nativeImage);
 
             for (int i = 0; i < 17 && i < this.layerMaskPaths.size() && i < this.layerColors.size(); i++) {
@@ -62,13 +63,21 @@ public class LayeredColorMaskTexture extends AbstractTexture {
                 }
             }
 
-            TextureUtil.prepareImage(this.getId(), nativeImage2.getWidth(), nativeImage2.getHeight());
-            RenderSystem.pixelTransfer(3357, Float.MAX_VALUE);
-            nativeImage2.upload(0, 0, 0, false);
-            RenderSystem.pixelTransfer(3357, 0.0F);
+            if (!RenderSystem.isOnRenderThreadOrInit()) {
+                RenderSystem.recordRenderCall(() -> this.doLoad(nativeImage2));
+            } else {
+                this.doLoad(nativeImage2);
+            }
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load layered color mask image", iOException);
         }
+    }
+
+    private void doLoad(NativeImage nativeImage) {
+        TextureUtil.prepareImage(this.getId(), nativeImage.getWidth(), nativeImage.getHeight());
+        RenderSystem.pixelTransfer(3357, Float.MAX_VALUE);
+        nativeImage.upload(0, 0, 0, true);
+        RenderSystem.pixelTransfer(3357, 0.0F);
     }
 }
 

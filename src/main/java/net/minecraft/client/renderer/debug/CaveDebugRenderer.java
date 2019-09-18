@@ -2,19 +2,11 @@ package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
@@ -35,74 +27,6 @@ public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         this.startPoses.add(blockPos);
-    }
-
-    @Override
-    public void render(long l) {
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        double d = camera.getPosition().x;
-        double e = camera.getPosition().y;
-        double f = camera.getPosition().z;
-        RenderSystem.pushMatrix();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        RenderSystem.disableTexture();
-        BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
-
-        for (Entry<BlockPos, BlockPos> entry : this.tunnelsList.entrySet()) {
-            BlockPos blockPos2 = entry.getKey();
-            BlockPos blockPos3 = entry.getValue();
-            float g = blockPos3.getX() * 128 % 256 / 256.0F;
-            float h = blockPos3.getY() * 128 % 256 / 256.0F;
-            float i = blockPos3.getZ() * 128 % 256 / 256.0F;
-            float j = this.thicknessMap.get(blockPos2);
-            if (blockPos.closerThan(blockPos2, 160.0)) {
-                LevelRenderer.addChainedFilledBoxVertices(
-                    bufferBuilder,
-                    blockPos2.getX() + 0.5F - d - j,
-                    blockPos2.getY() + 0.5F - e - j,
-                    blockPos2.getZ() + 0.5F - f - j,
-                    blockPos2.getX() + 0.5F - d + j,
-                    blockPos2.getY() + 0.5F - e + j,
-                    blockPos2.getZ() + 0.5F - f + j,
-                    g,
-                    h,
-                    i,
-                    0.5F
-                );
-            }
-        }
-
-        for (BlockPos blockPos4 : this.startPoses) {
-            if (blockPos.closerThan(blockPos4, 160.0)) {
-                LevelRenderer.addChainedFilledBoxVertices(
-                    bufferBuilder,
-                    blockPos4.getX() - d,
-                    blockPos4.getY() - e,
-                    blockPos4.getZ() - f,
-                    blockPos4.getX() + 1.0F - d,
-                    blockPos4.getY() + 1.0F - e,
-                    blockPos4.getZ() + 1.0F - f,
-                    1.0F,
-                    1.0F,
-                    1.0F,
-                    1.0F
-                );
-            }
-        }
-
-        tesselator.end();
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableTexture();
-        RenderSystem.popMatrix();
     }
 }
 

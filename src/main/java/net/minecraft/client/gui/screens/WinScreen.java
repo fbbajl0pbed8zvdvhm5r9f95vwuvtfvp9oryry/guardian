@@ -145,10 +145,10 @@ public class WinScreen extends Screen {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, this.height, this.blitOffset).uv(0.0, g * 0.015625F).color(m, m, m, 1.0F).endVertex();
-        bufferBuilder.vertex(k, this.height, this.blitOffset).uv(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).endVertex();
-        bufferBuilder.vertex(k, 0.0, this.blitOffset).uv(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.blitOffset).uv(0.0, h * 0.015625F).color(m, m, m, 1.0F).endVertex();
+        bufferBuilder.vertex(0.0, this.height, this.getBlitOffset()).uv(0.0, g * 0.015625F).color(m, m, m, 1.0F).endVertex();
+        bufferBuilder.vertex(k, this.height, this.getBlitOffset()).uv(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).endVertex();
+        bufferBuilder.vertex(k, 0.0, this.getBlitOffset()).uv(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).endVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).uv(0.0, h * 0.015625F).color(m, m, m, 1.0F).endVertex();
         tesselator.end();
     }
 
@@ -202,10 +202,10 @@ public class WinScreen extends Screen {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, q, this.blitOffset).uv(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(p, q, this.blitOffset).uv(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(p, 0.0, this.blitOffset).uv(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.blitOffset).uv(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(0.0, q, this.getBlitOffset()).uv(0.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(p, q, this.getBlitOffset()).uv(1.0, 1.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(p, 0.0, this.getBlitOffset()).uv(1.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).uv(0.0, 0.0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
         tesselator.end();
         RenderSystem.disableBlend();
         super.render(i, j, f);

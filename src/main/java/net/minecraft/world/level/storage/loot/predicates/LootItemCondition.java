@@ -10,6 +10,8 @@ import net.minecraft.world.level.storage.loot.LootContextUser;
 
 @FunctionalInterface
 public interface LootItemCondition extends LootContextUser, Predicate<LootContext> {
+    LootItemCondition FALSE = lootContext -> false;
+
     @FunctionalInterface
     interface Builder {
         LootItemCondition build();

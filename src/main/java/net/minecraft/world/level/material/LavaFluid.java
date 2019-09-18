@@ -14,7 +14,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -35,15 +34,39 @@ public abstract class LavaFluid extends FlowingFluid {
         return Fluids.LAVA;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.SOLID;
-    }
-
     @Override
     public Item getBucket() {
         return Items.LAVA_BUCKET;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
+        BlockPos blockPos2 = blockPos.above();
+        if (level.getBlockState(blockPos2).isAir() && !level.getBlockState(blockPos2).isSolidRender(level, blockPos2)) {
+            if (random.nextInt(100) == 0) {
+                double d = blockPos.getX() + random.nextFloat();
+                double e = blockPos.getY() + 1;
+                double f = blockPos.getZ() + random.nextFloat();
+                level.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
+                level.playLocalSound(
+                    d, e, f, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                );
+            }
+
+            if (random.nextInt(200) == 0) {
+                level.playLocalSound(
+                    blockPos.getX(),
+                    blockPos.getY(),
+                    blockPos.getZ(),
+                    SoundEvents.LAVA_AMBIENT,
+                    SoundSource.BLOCKS,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
+                    false
+                );
+            }
+        }
     }
 
     @Override
@@ -84,36 +107,6 @@ public abstract class LavaFluid extends FlowingFluid {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void animateTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
-        BlockPos blockPos2 = blockPos.above();
-        if (level.getBlockState(blockPos2).isAir() && !level.getBlockState(blockPos2).isSolidRender(level, blockPos2)) {
-            if (random.nextInt(100) == 0) {
-                double d = blockPos.getX() + random.nextFloat();
-                double e = blockPos.getY() + 1;
-                double f = blockPos.getZ() + random.nextFloat();
-                level.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
-                level.playLocalSound(
-                    d, e, f, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
-                );
-            }
-
-            if (random.nextInt(200) == 0) {
-                level.playLocalSound(
-                    blockPos.getX(),
-                    blockPos.getY(),
-                    blockPos.getZ(),
-                    SoundEvents.LAVA_AMBIENT,
-                    SoundSource.BLOCKS,
-                    0.2F + random.nextFloat() * 0.2F,
-                    0.9F + random.nextFloat() * 0.15F,
-                    false
-                );
-            }
-        }
-    }
-
     private boolean hasFlammableNeighbours(LevelReader levelReader, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
             if (this.isFlammable(levelReader, blockPos.relative(direction))) {
@@ -130,16 +123,16 @@ public abstract class LavaFluid extends FlowingFluid {
             : levelReader.getBlockState(blockPos).getMaterial().isFlammable();
     }
 
+    @Override
+    protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+        this.fizz(levelAccessor, blockPos);
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     @Override
     public ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_LAVA;
-    }
-
-    @Override
-    protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        this.fizz(levelAccessor, blockPos);
     }
 
     @Override

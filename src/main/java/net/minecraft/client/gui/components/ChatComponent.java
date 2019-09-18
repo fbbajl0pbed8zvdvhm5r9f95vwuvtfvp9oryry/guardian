@@ -196,7 +196,7 @@ public class ChatComponent extends GuiComponent {
 
         double f = this.getScale();
         double g = d - 2.0;
-        double h = this.minecraft.window.getGuiScaledHeight() - e - 40.0;
+        double h = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
         g = Mth.floor(g / f);
         h = Mth.floor(h / f);
         if (!(g < 0.0) && !(h < 0.0)) {
