@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import java.util.function.Consumer;
-import net.minecraft.class_4570;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tag.ItemTags;
@@ -13,6 +12,7 @@ import net.minecraft.tag.Tag;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.world.loot.LootChoice;
+import net.minecraft.world.loot.condition.LootCondition;
 import net.minecraft.world.loot.context.LootContext;
 import net.minecraft.world.loot.function.LootFunction;
 
@@ -20,8 +20,8 @@ public class TagEntry extends LeafEntry {
     private final Tag<Item> name;
     private final boolean expand;
 
-    private TagEntry(Tag<Item> tag, boolean bl, int i, int j, class_4570[] parameterConsumers, LootFunction[] lootFunctions) {
-        super(i, j, parameterConsumers, lootFunctions);
+    private TagEntry(Tag<Item> tag, boolean bl, int i, int j, LootCondition[] lootConditions, LootFunction[] lootFunctions) {
+        super(i, j, lootConditions, lootFunctions);
         this.name = tag;
         this.expand = bl;
     }
@@ -54,7 +54,7 @@ public class TagEntry extends LeafEntry {
     }
 
     public static LeafEntry.Builder<?> builder(Tag<Item> tag) {
-        return builder((i, j, parameterConsumers, lootFunctions) -> new TagEntry(tag, true, i, j, parameterConsumers, lootFunctions));
+        return builder((i, j, lootConditions, lootFunctions) -> new TagEntry(tag, true, i, j, lootConditions, lootFunctions));
     }
 
     public static class Serializer extends LeafEntry.Serializer<TagEntry> {
@@ -73,7 +73,7 @@ public class TagEntry extends LeafEntry {
             JsonDeserializationContext jsonDeserializationContext,
             int i,
             int j,
-            class_4570[] parameterConsumers,
+            LootCondition[] lootConditions,
             LootFunction[] lootFunctions
         ) {
             Identifier identifier = new Identifier(JsonHelper.getString(jsonObject, "name"));
@@ -83,7 +83,7 @@ public class TagEntry extends LeafEntry {
             }
 
             boolean bl = JsonHelper.getBoolean(jsonObject, "expand");
-            return new TagEntry(tag, bl, i, j, parameterConsumers, lootFunctions);
+            return new TagEntry(tag, bl, i, j, lootConditions, lootFunctions);
         }
     }
 }

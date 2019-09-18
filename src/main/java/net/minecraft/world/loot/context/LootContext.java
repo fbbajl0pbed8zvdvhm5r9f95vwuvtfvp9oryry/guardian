@@ -13,22 +13,22 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.class_4570;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.loot.LootSupplier;
+import net.minecraft.world.loot.LootTable;
+import net.minecraft.world.loot.condition.LootCondition;
 
 public class LootContext {
     private final Random random;
     private final float luck;
     private final ServerWorld world;
-    private final Function<Identifier, LootSupplier> manager;
-    private final Set<LootSupplier> suppliers = Sets.newLinkedHashSet();
-    private final Function<Identifier, class_4570> field_20750;
-    private final Set<class_4570> field_20751 = Sets.newLinkedHashSet();
+    private final Function<Identifier, LootTable> supplierGetter;
+    private final Set<LootTable> suppliers = Sets.newLinkedHashSet();
+    private final Function<Identifier, LootCondition> conditionGetter;
+    private final Set<LootCondition> conditions = Sets.newLinkedHashSet();
     private final Map<LootContextParameter<?>, Object> parameters;
     private final Map<Identifier, LootContext.Dropper> drops;
 
@@ -36,16 +36,16 @@ public class LootContext {
         Random random,
         float f,
         ServerWorld serverWorld,
-        Function<Identifier, LootSupplier> function,
-        Function<Identifier, class_4570> function2,
+        Function<Identifier, LootTable> function,
+        Function<Identifier, LootCondition> function2,
         Map<LootContextParameter<?>, Object> map,
         Map<Identifier, LootContext.Dropper> map2
     ) {
         this.random = random;
         this.luck = f;
         this.world = serverWorld;
-        this.manager = function;
-        this.field_20750 = function2;
+        this.supplierGetter = function;
+        this.conditionGetter = function2;
         this.parameters = ImmutableMap.copyOf(map);
         this.drops = ImmutableMap.copyOf(map2);
     }
@@ -66,28 +66,28 @@ public class LootContext {
         return (T)this.parameters.get(lootContextParameter);
     }
 
-    public boolean addDrop(LootSupplier lootSupplier) {
-        return this.suppliers.add(lootSupplier);
+    public boolean addDrop(LootTable lootTable) {
+        return this.suppliers.add(lootTable);
     }
 
-    public void removeDrop(LootSupplier lootSupplier) {
-        this.suppliers.remove(lootSupplier);
+    public void removeDrop(LootTable lootTable) {
+        this.suppliers.remove(lootTable);
     }
 
-    public boolean method_22555(class_4570 parameterConsumer) {
-        return this.field_20751.add(parameterConsumer);
+    public boolean addCondition(LootCondition lootCondition) {
+        return this.conditions.add(lootCondition);
     }
 
-    public void method_22557(class_4570 parameterConsumer) {
-        this.field_20751.remove(parameterConsumer);
+    public void removeCondition(LootCondition lootCondition) {
+        this.conditions.remove(lootCondition);
     }
 
-    public LootSupplier method_22556(Identifier identifier) {
-        return this.manager.apply(identifier);
+    public LootTable getSupplier(Identifier identifier) {
+        return this.supplierGetter.apply(identifier);
     }
 
-    public class_4570 method_22558(Identifier identifier) {
-        return this.field_20750.apply(identifier);
+    public LootCondition getCondition(Identifier identifier) {
+        return this.conditionGetter.apply(identifier);
     }
 
     public Random getRandom() {
@@ -205,7 +205,7 @@ public class LootContext {
                 this.luck,
                 this.world,
                 minecraftServer.getLootManager()::getSupplier,
-                minecraftServer.method_22828()::method_22564,
+                minecraftServer.getPredicateManager()::get,
                 this.parameters,
                 this.drops
             );
@@ -224,15 +224,15 @@ public class LootContext {
         KILLER_PLAYER("killer_player", LootContextParameters.LAST_DAMAGE_PLAYER);
 
         private final String type;
-        private final LootContextParameter<? extends Entity> identifier;
+        private final LootContextParameter<? extends Entity> parameter;
 
         EntityTarget(String string, LootContextParameter<? extends Entity> lootContextParameter) {
             this.type = string;
-            this.identifier = lootContextParameter;
+            this.parameter = lootContextParameter;
         }
 
-        public LootContextParameter<? extends Entity> getIdentifier() {
-            return this.identifier;
+        public LootContextParameter<? extends Entity> getParameter() {
+            return this.parameter;
         }
 
         public static LootContext.EntityTarget fromString(String string) {

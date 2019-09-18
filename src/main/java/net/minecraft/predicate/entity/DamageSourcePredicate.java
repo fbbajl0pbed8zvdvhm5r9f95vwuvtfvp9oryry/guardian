@@ -88,8 +88,8 @@ public class DamageSourcePredicate {
             Boolean boolean_6 = getBoolean(jsonObject, "is_fire");
             Boolean boolean_7 = getBoolean(jsonObject, "is_magic");
             Boolean boolean_8 = getBoolean(jsonObject, "is_lightning");
-            EntityPredicate entityPredicate = EntityPredicate.deserialize(jsonObject.get("direct_entity"));
-            EntityPredicate entityPredicate2 = EntityPredicate.deserialize(jsonObject.get("source_entity"));
+            EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("direct_entity"));
+            EntityPredicate entityPredicate2 = EntityPredicate.fromJson(jsonObject.get("source_entity"));
             return new DamageSourcePredicate(
                 boolean_, boolean_2, boolean_3, boolean_4, boolean_5, boolean_6, boolean_7, boolean_8, entityPredicate, entityPredicate2
             );

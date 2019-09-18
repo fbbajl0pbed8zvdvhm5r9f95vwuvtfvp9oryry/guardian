@@ -7,16 +7,16 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.Set;
-import net.minecraft.class_4570;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.state.StateFactory;
+import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.loot.condition.LootCondition;
 import net.minecraft.world.loot.context.LootContext;
 import net.minecraft.world.loot.context.LootContextParameter;
 import net.minecraft.world.loot.context.LootContextParameters;
@@ -25,8 +25,8 @@ public class CopyStateFunction extends ConditionalLootFunction {
     private final Block block;
     private final Set<Property<?>> properties;
 
-    private CopyStateFunction(class_4570[] parameterConsumers, Block block, Set<Property<?>> set) {
-        super(parameterConsumers);
+    private CopyStateFunction(LootCondition[] lootConditions, Block block, Set<Property<?>> set) {
+        super(lootConditions);
         this.block = block;
         this.properties = set;
     }
@@ -64,7 +64,7 @@ public class CopyStateFunction extends ConditionalLootFunction {
 
     private static <T extends Comparable<T>> String method_21893(BlockState blockState, Property<T> property) {
         T comparable = blockState.get(property);
-        return property.getName(comparable);
+        return property.name(comparable);
     }
 
     public static class Builder extends ConditionalLootFunction.Builder<CopyStateFunction.Builder> {
@@ -107,17 +107,17 @@ public class CopyStateFunction extends ConditionalLootFunction {
             jsonObject.add("properties", jsonArray);
         }
 
-        public CopyStateFunction method_21900(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, class_4570[] parameterConsumers) {
+        public CopyStateFunction method_21900(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootCondition[] lootConditions) {
             Identifier identifier = new Identifier(JsonHelper.getString(jsonObject, "block"));
             Block block = Registry.BLOCK.getOrEmpty(identifier).orElseThrow(() -> new IllegalArgumentException("Can't find block " + identifier));
-            StateFactory<Block, BlockState> stateFactory = block.getStateFactory();
+            StateManager<Block, BlockState> stateManager = block.getStateFactory();
             Set<Property<?>> set = Sets.newHashSet();
             JsonArray jsonArray = JsonHelper.getArray(jsonObject, "properties", null);
             if (jsonArray != null) {
-                jsonArray.forEach(jsonElement -> set.add(stateFactory.getProperty(JsonHelper.asString(jsonElement, "property"))));
+                jsonArray.forEach(jsonElement -> set.add(stateManager.getProperty(JsonHelper.asString(jsonElement, "property"))));
             }
 
-            return new CopyStateFunction(parameterConsumers, block, set);
+            return new CopyStateFunction(lootConditions, block, set);
         }
     }
 }

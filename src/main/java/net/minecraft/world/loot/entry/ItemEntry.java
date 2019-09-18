@@ -4,21 +4,21 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.function.Consumer;
-import net.minecraft.class_4570;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.loot.condition.LootCondition;
 import net.minecraft.world.loot.context.LootContext;
 import net.minecraft.world.loot.function.LootFunction;
 
 public class ItemEntry extends LeafEntry {
     private final Item item;
 
-    private ItemEntry(Item item, int i, int j, class_4570[] parameterConsumers, LootFunction[] lootFunctions) {
-        super(i, j, parameterConsumers, lootFunctions);
+    private ItemEntry(Item item, int i, int j, LootCondition[] lootConditions, LootFunction[] lootFunctions) {
+        super(i, j, lootConditions, lootFunctions);
         this.item = item;
     }
 
@@ -28,7 +28,7 @@ public class ItemEntry extends LeafEntry {
     }
 
     public static LeafEntry.Builder<?> builder(ItemConvertible itemConvertible) {
-        return builder((i, j, parameterConsumers, lootFunctions) -> new ItemEntry(itemConvertible.asItem(), i, j, parameterConsumers, lootFunctions));
+        return builder((i, j, lootConditions, lootFunctions) -> new ItemEntry(itemConvertible.asItem(), i, j, lootConditions, lootFunctions));
     }
 
     public static class Serializer extends LeafEntry.Serializer<ItemEntry> {
@@ -51,11 +51,11 @@ public class ItemEntry extends LeafEntry {
             JsonDeserializationContext jsonDeserializationContext,
             int i,
             int j,
-            class_4570[] parameterConsumers,
+            LootCondition[] lootConditions,
             LootFunction[] lootFunctions
         ) {
             Item item = JsonHelper.getItem(jsonObject, "name");
-            return new ItemEntry(item, i, j, parameterConsumers, lootFunctions);
+            return new ItemEntry(item, i, j, lootConditions, lootFunctions);
         }
     }
 }

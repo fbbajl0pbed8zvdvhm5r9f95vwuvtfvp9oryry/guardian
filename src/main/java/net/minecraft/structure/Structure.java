@@ -22,12 +22,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Clearable;
 import net.minecraft.util.IdList;
-import net.minecraft.util.TagHelper;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -568,7 +568,7 @@ public class Structure {
                 ListTag listTag2 = new ListTag();
 
                 for (BlockState blockState : iterable) {
-                    listTag2.add(TagHelper.serializeBlockState(blockState));
+                    listTag2.add(NbtHelper.fromBlockState(blockState));
                 }
 
                 compoundTag.put("palette", listTag2);
@@ -579,7 +579,7 @@ public class Structure {
                     ListTag listTag4 = new ListTag();
 
                     for (BlockState blockState2 : iterable3) {
-                        listTag4.add(TagHelper.serializeBlockState(blockState2));
+                        listTag4.add(NbtHelper.fromBlockState(blockState2));
                     }
 
                     listTag3.add(listTag4);
@@ -647,7 +647,7 @@ public class Structure {
         List<Structure.StructureBlockInfo> list = Lists.newArrayList();
 
         for (int i = 0; i < listTag.size(); i++) {
-            iterable.method_15186(TagHelper.deserializeBlockState(listTag.getCompoundTag(i)), i);
+            iterable.method_15186(NbtHelper.toBlockState(listTag.getCompoundTag(i)), i);
         }
 
         for (int j = 0; j < listTag2.size(); j++) {

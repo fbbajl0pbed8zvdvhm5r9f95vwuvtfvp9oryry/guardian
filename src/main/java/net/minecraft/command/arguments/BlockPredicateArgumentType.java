@@ -20,13 +20,13 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.RegistryTagManager;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.TagHelper;
 
 public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateArgumentType.BlockPredicate> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
@@ -115,7 +115,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
             }
 
             BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-            return blockEntity != null && TagHelper.areTagsEqual(this.nbt, blockEntity.toTag(new CompoundTag()), true);
+            return blockEntity != null && NbtHelper.matches(this.nbt, blockEntity.toTag(new CompoundTag()), true);
         }
     }
 
@@ -143,7 +143,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
                     return false;
                 }
 
-                Comparable<?> comparable = (Comparable<?>)property.getValue(entry.getValue()).orElse(null);
+                Comparable<?> comparable = (Comparable<?>)property.parse(entry.getValue()).orElse(null);
                 if (comparable == null) {
                     return false;
                 }
@@ -158,7 +158,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
             }
 
             BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-            return blockEntity != null && TagHelper.areTagsEqual(this.nbt, blockEntity.toTag(new CompoundTag()), true);
+            return blockEntity != null && NbtHelper.matches(this.nbt, blockEntity.toTag(new CompoundTag()), true);
         }
     }
 }

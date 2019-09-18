@@ -7,9 +7,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Property;
-import net.minecraft.util.TagHelper;
 import net.minecraft.util.math.BlockPos;
 
 public class BlockStateArgument implements Predicate<CachedBlockPosition> {
@@ -45,7 +45,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         }
 
         BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-        return blockEntity != null && TagHelper.areTagsEqual(this.data, blockEntity.toTag(new CompoundTag()), true);
+        return blockEntity != null && NbtHelper.matches(this.data, blockEntity.toTag(new CompoundTag()), true);
     }
 
     public boolean setBlockState(ServerWorld serverWorld, BlockPos blockPos, int i) {
