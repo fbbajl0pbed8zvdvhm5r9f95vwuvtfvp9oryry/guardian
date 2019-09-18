@@ -396,10 +396,12 @@ public class GameRenderer implements AutoCloseable, ResourceManagerReloadListene
     }
 
     public void render(float f, long l, boolean bl) {
-        if (this.minecraft.isWindowActive() || !this.minecraft.options.pauseOnLostFocus || this.minecraft.options.touchscreen && this.minecraft.mouseHandler.isRightPressed()) {
+        if (!this.minecraft.isWindowActive() && this.minecraft.options.pauseOnLostFocus && (!this.minecraft.options.touchscreen || !this.minecraft.mouseHandler.isRightPressed())) {
+            if (Util.getMillis() - this.lastActiveTime > 500L) {
+                this.minecraft.pauseGame(false);
+            }
+        } else {
             this.lastActiveTime = Util.getMillis();
-        } else if (Util.getMillis() - this.lastActiveTime > 500L) {
-            this.minecraft.pauseGame(false);
         }
 
         if (!this.minecraft.noRender) {

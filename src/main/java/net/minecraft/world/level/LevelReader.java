@@ -117,8 +117,6 @@ public interface LevelReader extends BlockAndBiomeGetter, CollisionGetter, Biome
                     }
                 }
             }
-
-            return false;
         } catch (Throwable var24) {
             var9 = var24;
             throw var24;
@@ -136,6 +134,8 @@ public interface LevelReader extends BlockAndBiomeGetter, CollisionGetter, Biome
             }
 
         }
+
+        return false;
     }
 
     default int getMaxLocalRawBrightness(BlockPos blockPos) {

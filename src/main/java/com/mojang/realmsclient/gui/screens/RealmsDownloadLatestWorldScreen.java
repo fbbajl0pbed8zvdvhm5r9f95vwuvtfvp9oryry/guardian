@@ -244,11 +244,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void downloadSave() {
         (new Thread(() -> {
             try {
-                try {
-                    if (!downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
-                        return;
-                    }
-
+                if (downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
                     this.status = getLocalizedString("mco.download.preparing");
                     if (this.cancelled) {
                         this.downloadCancelled();
@@ -289,22 +285,24 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     this.status = getLocalizedString("mco.download.done");
                     this.cancelButton.setMessage(getLocalizedString("gui.done"));
                     return;
-                } catch (InterruptedException var9) {
-                    LOGGER.error("Could not acquire upload lock");
-                } catch (Exception var10) {
-                    this.errorMessage = getLocalizedString("mco.download.failed");
-                    var10.printStackTrace();
                 }
-
+            } catch (InterruptedException var9) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
+            } catch (Exception var10) {
+                this.errorMessage = getLocalizedString("mco.download.failed");
+                var10.printStackTrace();
+                return;
             } finally {
                 if (!downloadLock.isHeldByCurrentThread()) {
                     return;
-                } else {
-                    downloadLock.unlock();
-                    this.showDots = false;
-                    this.finished = true;
                 }
+
+                downloadLock.unlock();
+                this.showDots = false;
+                this.finished = true;
             }
+
         })).start();
     }
 
