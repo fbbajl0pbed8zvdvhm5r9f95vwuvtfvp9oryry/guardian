@@ -21,7 +21,6 @@ import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.BlockLayer;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -301,11 +300,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
-    @Override
     public RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
@@ -331,11 +325,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
     }
 
-    @Override
-    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -346,6 +335,11 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
+    }
+
+    @Override
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
     }
 }
 

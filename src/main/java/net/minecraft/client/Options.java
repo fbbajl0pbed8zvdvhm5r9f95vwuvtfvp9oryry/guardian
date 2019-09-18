@@ -344,8 +344,8 @@ public class Options {
 
                     if ("maxFps".equals(string2)) {
                         this.framerateLimit = Integer.parseInt(string3);
-                        if (this.minecraft.window != null) {
-                            this.minecraft.window.setFramerateLimit(this.framerateLimit);
+                        if (this.minecraft.getWindow() != null) {
+                            this.minecraft.getWindow().setFramerateLimit(this.framerateLimit);
                         }
                     }
 
@@ -596,8 +596,8 @@ public class Options {
             printWriter.println("chatOpacity:" + this.chatOpacity);
             printWriter.println("textBackgroundOpacity:" + this.textBackgroundOpacity);
             printWriter.println("backgroundForChatOnly:" + this.backgroundForChatOnly);
-            if (this.minecraft.window.getPreferredFullscreenVideoMode().isPresent()) {
-                printWriter.println("fullscreenResolution:" + this.minecraft.window.getPreferredFullscreenVideoMode().get().write());
+            if (this.minecraft.getWindow().getPreferredFullscreenVideoMode().isPresent()) {
+                printWriter.println("fullscreenResolution:" + this.minecraft.getWindow().getPreferredFullscreenVideoMode().get().write());
             }
 
             printWriter.println("hideServerAddress:" + this.hideServerAddress);

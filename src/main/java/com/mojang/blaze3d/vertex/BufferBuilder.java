@@ -1,17 +1,25 @@
 package com.mojang.blaze3d.vertex;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import com.google.common.primitives.Floats;
 import com.mojang.blaze3d.platform.MemoryTracker;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
+import it.unimi.dsi.fastutil.ints.IntArrays;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
-import java.util.Arrays;
 import java.util.BitSet;
+import java.util.Deque;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -20,8 +28,11 @@ public class BufferBuilder {
     private static final Logger LOGGER = LogManager.getLogger();
     private ByteBuffer buffer;
     private IntBuffer intBuffer;
-    private ShortBuffer shortBuffer;
     private FloatBuffer floatBuffer;
+    private final List<BufferBuilder.DrawState> vertexCounts = Lists.newArrayList();
+    private int lastRenderedCountIndex = 0;
+    private int totalRenderedBytes = 0;
+    private int totalUploadedBytes = 0;
     private int vertices;
     private VertexFormatElement currentElement;
     private int elementIndex;
@@ -30,22 +41,25 @@ public class BufferBuilder {
     private double xo;
     private double yo;
     private double zo;
+    private final Deque<Matrix4f> poseStack = Util.make(Queues.newArrayDeque(), arrayDeque -> {
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.setIdentity();
+        arrayDeque.add(matrix4f);
+    });
     private VertexFormat format;
     private boolean building;
 
     public BufferBuilder(int i) {
         this.buffer = MemoryTracker.createByteBuffer(i * 4);
         this.intBuffer = this.buffer.asIntBuffer();
-        this.shortBuffer = this.buffer.asShortBuffer();
-        this.floatBuffer = this.buffer.asFloatBuffer();
+        this.floatBuffer = this.buffer.asFloatBuffer().asReadOnlyBuffer();
     }
 
     private void ensureCapacity(int i) {
-        if (this.vertices * this.format.getVertexSize() + i > this.buffer.capacity()) {
+        if (this.totalRenderedBytes + this.vertices * this.format.getVertexSize() + i > this.buffer.capacity()) {
             int j = this.buffer.capacity();
             int k = j + roundUp(i);
             LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", j, k);
-            int l = this.intBuffer.position();
             ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(k);
             ((Buffer)this.buffer).position(0);
             byteBuffer.put(this.buffer);
@@ -53,9 +67,6 @@ public class BufferBuilder {
             this.buffer = byteBuffer;
             this.floatBuffer = this.buffer.asFloatBuffer().asReadOnlyBuffer();
             this.intBuffer = this.buffer.asIntBuffer();
-            ((Buffer)this.intBuffer).position(l);
-            this.shortBuffer = this.buffer.asShortBuffer();
-            ((Buffer)this.shortBuffer).position(l << 1);
         }
     }
 
@@ -84,62 +95,62 @@ public class BufferBuilder {
                 (float)(g + this.yo),
                 (float)(h + this.zo),
                 this.format.getIntegerSize(),
-                j * this.format.getVertexSize()
+                this.totalRenderedBytes / 4 + j * this.format.getVertexSize()
             );
         }
 
-        Integer[] integers = new Integer[i];
+        int[] is = new int[i];
+        int k = 0;
 
-        for (int k = 0; k < integers.length; k++) {
-            integers[k] = k;
+        while (k < is.length) {
+            is[k] = k++;
         }
 
-        Arrays.sort(integers, (integer, integer2) -> Floats.compare(fs[integer2], fs[integer]));
+        IntArrays.quickSort(is, (ix, j) -> Floats.compare(fs[j], fs[ix]));
         BitSet bitSet = new BitSet();
-        int l = this.format.getVertexSize();
-        int[] is = new int[l];
+        int[] js = new int[this.format.getVertexSize()];
 
-        for (int m = bitSet.nextClearBit(0); m < integers.length; m = bitSet.nextClearBit(m + 1)) {
-            int n = integers[m];
-            if (n != m) {
-                ((Buffer)this.intBuffer).limit(n * l + l);
-                ((Buffer)this.intBuffer).position(n * l);
-                this.intBuffer.get(is);
-                int o = n;
+        for (int l = bitSet.nextClearBit(0); l < is.length; l = bitSet.nextClearBit(l + 1)) {
+            int m = is[l];
+            if (m != l) {
+                this.limitToVertex(m);
+                this.intBuffer.get(js);
+                int n = m;
 
-                for (int p = integers[o]; o != m; p = integers[o]) {
-                    ((Buffer)this.intBuffer).limit(p * l + l);
-                    ((Buffer)this.intBuffer).position(p * l);
+                for (int o = is[n]; n != l; o = is[n]) {
+                    this.limitToVertex(o);
                     IntBuffer intBuffer = this.intBuffer.slice();
-                    ((Buffer)this.intBuffer).limit(o * l + l);
-                    ((Buffer)this.intBuffer).position(o * l);
+                    this.limitToVertex(n);
                     this.intBuffer.put(intBuffer);
-                    bitSet.set(o);
-                    o = p;
+                    bitSet.set(n);
+                    n = o;
                 }
 
-                ((Buffer)this.intBuffer).limit(m * l + l);
-                ((Buffer)this.intBuffer).position(m * l);
-                this.intBuffer.put(is);
+                this.limitToVertex(l);
+                this.intBuffer.put(js);
             }
 
-            bitSet.set(m);
+            bitSet.set(l);
         }
+    }
+
+    private void limitToVertex(int i) {
+        int j = this.format.getIntegerSize() * 4;
+        ((Buffer)this.intBuffer).limit(this.totalRenderedBytes / 4 + (i + 1) * j);
+        ((Buffer)this.intBuffer).position(this.totalRenderedBytes / 4 + i * j);
     }
 
     public BufferBuilder.State getState() {
-        ((Buffer)this.intBuffer).rewind();
-        int i = this.getBufferIndex();
+        ((Buffer)this.intBuffer).position(this.totalRenderedBytes / 4);
+        int i = this.nextVertexIntPosition();
         ((Buffer)this.intBuffer).limit(i);
-        int[] is = new int[i];
+        int[] is = new int[this.vertices * this.format.getIntegerSize()];
         this.intBuffer.get(is);
-        ((Buffer)this.intBuffer).limit(this.intBuffer.capacity());
-        ((Buffer)this.intBuffer).position(i);
         return new BufferBuilder.State(is, new VertexFormat(this.format));
     }
 
-    private int getBufferIndex() {
-        return this.vertices * this.format.getIntegerSize();
+    private int nextVertexIntPosition() {
+        return this.totalRenderedBytes / 4 + this.vertices * this.format.getIntegerSize();
     }
 
     private static float getQuadDistanceFromPlayer(FloatBuffer floatBuffer, float f, float g, float h, int i, int j) {
@@ -162,17 +173,13 @@ public class BufferBuilder {
     }
 
     public void restoreState(BufferBuilder.State state) {
-        ((Buffer)this.intBuffer).clear();
+        this.vertices = 0;
         this.ensureCapacity(state.array().length * 4);
+        ((Buffer)this.intBuffer).limit(this.intBuffer.capacity());
+        ((Buffer)this.intBuffer).position(this.totalRenderedBytes / 4);
         this.intBuffer.put(state.array());
         this.vertices = state.vertices();
         this.format = new VertexFormat(state.getFormat());
-    }
-
-    public void clear() {
-        this.vertices = 0;
-        this.currentElement = null;
-        this.elementIndex = 0;
     }
 
     public void begin(int i, VertexFormat vertexFormat) {
@@ -181,7 +188,6 @@ public class BufferBuilder {
         }
 
         this.building = true;
-        this.clear();
         this.mode = i;
         this.format = vertexFormat;
         this.currentElement = vertexFormat.getElement(this.elementIndex);
@@ -189,8 +195,21 @@ public class BufferBuilder {
         ((Buffer)this.buffer).limit(this.buffer.capacity());
     }
 
+    public void end() {
+        if (!this.building) {
+            throw new IllegalStateException("Not building!");
+        }
+
+        this.building = false;
+        this.vertexCounts.add(new BufferBuilder.DrawState(this.format, this.vertices, this.mode));
+        this.totalRenderedBytes = this.totalRenderedBytes + this.vertices * this.format.getVertexSize();
+        this.vertices = 0;
+        this.currentElement = null;
+        this.elementIndex = 0;
+    }
+
     public BufferBuilder uv(double d, double e) {
-        int i = this.vertices * this.format.getVertexSize() + this.format.getOffset(this.elementIndex);
+        int i = this.getIndex();
         switch (this.currentElement.getType()) {
             case FLOAT:
                 this.buffer.putFloat(i, (float)d);
@@ -217,7 +236,7 @@ public class BufferBuilder {
     }
 
     public BufferBuilder uv2(int i, int j) {
-        int k = this.vertices * this.format.getVertexSize() + this.format.getOffset(this.elementIndex);
+        int k = this.getIndex();
         switch (this.currentElement.getType()) {
             case FLOAT:
                 this.buffer.putFloat(k, i);
@@ -244,7 +263,7 @@ public class BufferBuilder {
     }
 
     public void faceTex2(int i, int j, int k, int l) {
-        int m = (this.vertices - 4) * this.format.getIntegerSize() + this.format.getUvOffset(1) / 4;
+        int m = this.totalRenderedBytes / 4 + (this.vertices - 4) * this.format.getIntegerSize() + this.format.getUvOffset(1) / 4;
         int n = this.format.getVertexSize() >> 2;
         this.intBuffer.put(m, i);
         this.intBuffer.put(m + n, j);
@@ -254,7 +273,7 @@ public class BufferBuilder {
 
     public void postProcessFacePosition(double d, double e, double f) {
         int i = this.format.getIntegerSize();
-        int j = (this.vertices - 4) * i;
+        int j = this.totalRenderedBytes / 4 + (this.vertices - 4) * i;
 
         for (int k = 0; k < 4; k++) {
             int l = j + k * i;
@@ -267,7 +286,7 @@ public class BufferBuilder {
     }
 
     private int getStartingColorIndex(int i) {
-        return ((this.vertices - i) * this.format.getVertexSize() + this.format.getColorOffset()) / 4;
+        return (this.totalRenderedBytes + (this.vertices - i) * this.format.getVertexSize() + this.format.getColorOffset()) / 4;
     }
 
     public void faceTint(float f, float g, float h, int i) {
@@ -335,10 +354,11 @@ public class BufferBuilder {
 
     public BufferBuilder color(int i, int j, int k, int l) {
         if (this.noColor) {
+            this.nextElement();
             return this;
         }
 
-        int m = this.vertices * this.format.getVertexSize() + this.format.getOffset(this.elementIndex);
+        int m = this.getIndex();
         switch (this.currentElement.getType()) {
             case FLOAT:
                 this.buffer.putFloat(m, i / 255.0F);
@@ -379,9 +399,14 @@ public class BufferBuilder {
         return this;
     }
 
+    private int getIndex() {
+        return this.totalRenderedBytes + this.vertices * this.format.getVertexSize() + this.format.getOffset(this.elementIndex);
+    }
+
     public void putBulkData(int[] is) {
         this.ensureCapacity(is.length * 4 + this.format.getVertexSize());
-        ((Buffer)this.intBuffer).position(this.getBufferIndex());
+        ((Buffer)this.intBuffer).limit(this.intBuffer.capacity());
+        ((Buffer)this.intBuffer).position(this.nextVertexIntPosition());
         this.intBuffer.put(is);
         this.vertices = this.vertices + is.length / this.format.getIntegerSize();
     }
@@ -392,7 +417,7 @@ public class BufferBuilder {
     }
 
     public BufferBuilder vertex(double d, double e, double f) {
-        int i = this.vertices * this.format.getVertexSize() + this.format.getOffset(this.elementIndex);
+        int i = this.getIndex();
         switch (this.currentElement.getType()) {
             case FLOAT:
                 this.buffer.putFloat(i, (float)(d + this.xo));
@@ -428,7 +453,7 @@ public class BufferBuilder {
         int k = (byte)(h * 127.0F) & 255;
         int l = i | j << 8 | k << 16;
         int m = this.format.getVertexSize() >> 2;
-        int n = (this.vertices - 4) * m + this.format.getNormalOffset() / 4;
+        int n = this.totalRenderedBytes / 4 + (this.vertices - 4) * m + this.format.getNormalOffset() / 4;
         this.intBuffer.put(n, l);
         this.intBuffer.put(n + m, l);
         this.intBuffer.put(n + m * 2, l);
@@ -445,7 +470,7 @@ public class BufferBuilder {
     }
 
     public BufferBuilder normal(float f, float g, float h) {
-        int i = this.vertices * this.format.getVertexSize() + this.format.getOffset(this.elementIndex);
+        int i = this.getIndex();
         switch (this.currentElement.getType()) {
             case FLOAT:
                 this.buffer.putFloat(i, f);
@@ -481,30 +506,46 @@ public class BufferBuilder {
         this.zo = f;
     }
 
-    public void end() {
-        if (!this.building) {
-            throw new IllegalStateException("Not building!");
-        }
-
-        this.building = false;
-        ((Buffer)this.buffer).position(0);
-        ((Buffer)this.buffer).limit(this.getBufferIndex() * 4);
+    public void translate(double d, double e, double f) {
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.setIdentity();
+        matrix4f.translate(new Vector3f((float)d, (float)e, (float)f));
+        this.multiplyPose(matrix4f);
     }
 
-    public ByteBuffer getBuffer() {
-        return this.buffer;
+    public void scale(float f, float g, float h) {
+        Matrix4f matrix4f = new Matrix4f();
+        matrix4f.setIdentity();
+        matrix4f.set(0, 0, f);
+        matrix4f.set(1, 1, g);
+        matrix4f.set(2, 2, h);
+        this.multiplyPose(matrix4f);
+    }
+
+    public void multiplyPose(Matrix4f matrix4f) {
+        Matrix4f matrix4f2 = this.poseStack.getLast();
+        matrix4f2.multiply(matrix4f);
+    }
+
+    public void multiplyPose(Quaternion quaternion) {
+        Matrix4f matrix4f = this.poseStack.getLast();
+        matrix4f.multiply(quaternion);
+    }
+
+    public void pushPose() {
+        this.poseStack.addLast(this.poseStack.getLast().copy());
+    }
+
+    public void popPose() {
+        this.poseStack.removeLast();
+    }
+
+    public Matrix4f getPose() {
+        return this.poseStack.getLast();
     }
 
     public VertexFormat getVertexFormat() {
         return this.format;
-    }
-
-    public int getVertexCount() {
-        return this.vertices;
-    }
-
-    public int getDrawMode() {
-        return this.mode;
     }
 
     public void fixupQuadColor(int i) {
@@ -516,6 +557,57 @@ public class BufferBuilder {
     public void fixupQuadColor(float f, float g, float h) {
         for (int i = 0; i < 4; i++) {
             this.fixupVertexColor(f, g, h, i + 1);
+        }
+    }
+
+    public Pair<BufferBuilder.DrawState, ByteBuffer> popNextBuffer() {
+        BufferBuilder.DrawState drawState = this.vertexCounts.get(this.lastRenderedCountIndex++);
+        ((Buffer)this.buffer).position(this.totalUploadedBytes);
+        this.totalUploadedBytes = this.totalUploadedBytes + drawState.vertexCount() * drawState.format().getVertexSize();
+        ((Buffer)this.buffer).limit(this.totalUploadedBytes);
+        if (this.lastRenderedCountIndex == this.vertexCounts.size() && this.vertices == 0) {
+            this.clear();
+        }
+
+        ByteBuffer byteBuffer = this.buffer.slice();
+        ((Buffer)this.buffer).position(0);
+        ((Buffer)this.buffer).limit(this.buffer.capacity());
+        return Pair.of(drawState, byteBuffer);
+    }
+
+    public void clear() {
+        if (this.totalRenderedBytes != this.totalUploadedBytes) {
+            LOGGER.warn("Bytes mismatch " + this.totalRenderedBytes + " " + this.totalUploadedBytes);
+        }
+
+        this.totalRenderedBytes = 0;
+        this.totalUploadedBytes = 0;
+        this.vertexCounts.clear();
+        this.lastRenderedCountIndex = 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class DrawState {
+        private final VertexFormat format;
+        private final int vertexCount;
+        private final int mode;
+
+        private DrawState(VertexFormat vertexFormat, int i, int j) {
+            this.format = vertexFormat;
+            this.vertexCount = i;
+            this.mode = j;
+        }
+
+        public VertexFormat format() {
+            return this.format;
+        }
+
+        public int vertexCount() {
+            return this.vertexCount;
+        }
+
+        public int mode() {
+            return this.mode;
         }
     }
 
