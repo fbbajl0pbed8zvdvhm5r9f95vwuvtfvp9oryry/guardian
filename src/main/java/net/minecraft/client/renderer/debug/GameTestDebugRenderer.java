@@ -1,6 +1,8 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,6 +22,37 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
         this.markers.clear();
     }
 
+    @Override
+    public void render(long l) {
+        long m = Util.getMillis();
+        this.markers.entrySet().removeIf(entry -> m > entry.getValue().removeAtTime);
+        this.markers.forEach(this::renderMarker);
+    }
+
+    private void renderMarker(BlockPos blockPos, GameTestDebugRenderer.Marker marker) {
+        RenderSystem.pushMatrix();
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
+        RenderSystem.color4f(0.0F, 1.0F, 0.0F, 0.75F);
+        RenderSystem.disableTexture();
+        DebugRenderer.renderFilledBox(blockPos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA());
+        if (!marker.text.isEmpty()) {
+            double d = blockPos.getX() + 0.5;
+            double e = blockPos.getY() + 1.2;
+            double f = blockPos.getZ() + 0.5;
+            DebugRenderer.renderFloatingText(marker.text, d, e, f, -1, 0.01F, true, 0.0F, true);
+        }
+
+        RenderSystem.enableTexture();
+        RenderSystem.disableBlend();
+        RenderSystem.popMatrix();
+    }
+
     @Environment(EnvType.CLIENT)
     static class Marker {
         public int color;
@@ -30,6 +63,22 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
             this.color = i;
             this.text = string;
             this.removeAtTime = l;
+        }
+
+        public float getR() {
+            return (this.color >> 16 & 0xFF) / 255.0F;
+        }
+
+        public float getG() {
+            return (this.color >> 8 & 0xFF) / 255.0F;
+        }
+
+        public float getB() {
+            return (this.color & 0xFF) / 255.0F;
+        }
+
+        public float getA() {
+            return (this.color >> 24 & 0xFF) / 255.0F;
         }
     }
 }

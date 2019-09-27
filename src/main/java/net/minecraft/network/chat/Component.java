@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LowerCaseEnumTypeAdapterFactory;
 
@@ -206,18 +207,18 @@ public interface Component extends Message, Iterable<Component> {
             if (!jsonElement.isJsonObject()) {
                 if (jsonElement.isJsonArray()) {
                     JsonArray jsonArray3 = jsonElement.getAsJsonArray();
-                    Component component12 = null;
+                    Component component13 = null;
 
                     for (JsonElement jsonElement2 : jsonArray3) {
-                        Component component13 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
-                        if (component12 == null) {
-                            component12 = component13;
+                        Component component14 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (component13 == null) {
+                            component13 = component14;
                         } else {
-                            component12.append(component13);
+                            component13.append(component14);
                         }
                     }
 
-                    return component12;
+                    return component13;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                 }
@@ -269,12 +270,14 @@ public interface Component extends Message, Iterable<Component> {
                     boolean bl = GsonHelper.getAsBoolean(jsonObject, "interpret", false);
                     if (jsonObject.has("block")) {
                         component = new NbtComponent.BlockNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "block"));
+                    } else if (jsonObject.has("entity")) {
+                        component = new NbtComponent.EntityNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "entity"));
                     } else {
-                        if (!jsonObject.has("entity")) {
+                        if (!jsonObject.has("storage")) {
                             throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                         }
 
-                        component = new NbtComponent.EntityNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "entity"));
+                        component = new NbtComponent.StorageNbtComponent(string2, bl, new ResourceLocation(GsonHelper.getAsString(jsonObject, "storage")));
                     }
                 }
 
@@ -406,8 +409,8 @@ public interface Component extends Message, Iterable<Component> {
                 Component component = GSON.getAdapter(Component.class).read(jsonReader);
                 stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
                 return component;
-            } catch (IOException iOException) {
-                throw new JsonParseException(iOException);
+            } catch (IOException | StackOverflowError throwable) {
+                throw new JsonParseException(throwable);
             }
         }
 

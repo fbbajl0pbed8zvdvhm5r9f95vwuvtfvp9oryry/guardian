@@ -103,25 +103,34 @@ public class LocationPredicate {
     public boolean matches(ServerLevel serverLevel, float f, float g, float h) {
         if (!this.x.matches(f)) {
             return false;
-        } else if (!this.y.matches(g)) {
+        }
+
+        if (!this.y.matches(g)) {
             return false;
-        } else if (!this.z.matches(h)) {
+        }
+
+        if (!this.z.matches(h)) {
             return false;
-        } else if (this.dimension != null && this.dimension != serverLevel.dimension.getType()) {
+        }
+
+        if (this.dimension != null && this.dimension != serverLevel.dimension.getType()) {
             return false;
-        } else {
-            BlockPos blockPos = new BlockPos(f, g, h);
-            if (!serverLevel.isLoaded(blockPos)) {
-                return false;
-            } else if (this.biome != null && this.biome != serverLevel.getBiome(blockPos)) {
-                return false;
-            } else if (this.feature != null && !this.feature.isInsideFeature(serverLevel, blockPos)) {
-                return false;
-            } else if (!this.light.matches(serverLevel, blockPos)) {
-                return false;
+        }
+
+        BlockPos blockPos = new BlockPos(f, g, h);
+        boolean bl = serverLevel.isLoaded(blockPos);
+        if (this.biome == null || bl && this.biome == serverLevel.getBiome(blockPos)) {
+            if (this.feature == null || bl && this.feature.isInsideFeature(serverLevel, blockPos)) {
+                if (!this.light.matches(serverLevel, blockPos)) {
+                    return false;
+                } else {
+                    return !this.block.matches(serverLevel, blockPos) ? false : this.fluid.matches(serverLevel, blockPos);
+                }
             } else {
-                return !this.block.matches(serverLevel, blockPos) ? false : this.fluid.matches(serverLevel, blockPos);
+                return false;
             }
+        } else {
+            return false;
         }
     }
 

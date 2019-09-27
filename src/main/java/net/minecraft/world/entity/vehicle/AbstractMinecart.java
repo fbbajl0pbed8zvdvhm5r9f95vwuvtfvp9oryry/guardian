@@ -1,11 +1,16 @@
 package net.minecraft.world.entity.vehicle;
 
+import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.Packet;
@@ -43,18 +48,26 @@ public abstract class AbstractMinecart extends Entity {
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_OFFSET = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ID_CUSTOM_DISPLAY = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.BOOLEAN);
     private boolean flipped;
-    private static final int[][][] EXITS = new int[][][]{
-        {{0, 0, -1}, {0, 0, 1}},
-        {{-1, 0, 0}, {1, 0, 0}},
-        {{-1, -1, 0}, {1, 0, 0}},
-        {{-1, 0, 0}, {1, -1, 0}},
-        {{0, 0, -1}, {0, -1, 1}},
-        {{0, -1, -1}, {0, 0, 1}},
-        {{0, 0, 1}, {1, 0, 0}},
-        {{0, 0, 1}, {-1, 0, 0}},
-        {{0, 0, -1}, {-1, 0, 0}},
-        {{0, 0, -1}, {1, 0, 0}}
-    };
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), enumMap -> {
+        Vec3i vec3i = Direction.WEST.getNormal();
+        Vec3i vec3i2 = Direction.EAST.getNormal();
+        Vec3i vec3i3 = Direction.NORTH.getNormal();
+        Vec3i vec3i4 = Direction.SOUTH.getNormal();
+        Vec3i vec3i5 = vec3i.below();
+        Vec3i vec3i6 = vec3i2.below();
+        Vec3i vec3i7 = vec3i3.below();
+        Vec3i vec3i8 = vec3i4.below();
+        enumMap.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
+        enumMap.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
+        enumMap.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
+        enumMap.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i6));
+        enumMap.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i3, vec3i8));
+        enumMap.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i7, vec3i4));
+        enumMap.put(RailShape.SOUTH_EAST, Pair.of(vec3i4, vec3i2));
+        enumMap.put(RailShape.SOUTH_WEST, Pair.of(vec3i4, vec3i));
+        enumMap.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
+        enumMap.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
+    });
     private int lSteps;
     private double lx;
     private double ly;
@@ -181,6 +194,10 @@ public abstract class AbstractMinecart extends Entity {
         return !this.removed;
     }
 
+    private static Pair<Vec3i, Vec3i> exits(RailShape railShape) {
+        return EXITS.get(railShape);
+    }
+
     @Override
     public Direction getMotionDirection() {
         return this.flipped ? this.getDirection().getOpposite().getClockWise() : this.getDirection().getClockWise();
@@ -217,9 +234,6 @@ public abstract class AbstractMinecart extends Entity {
                 this.setRot(this.yRot, this.xRot);
             }
         } else {
-            this.xo = this.x;
-            this.yo = this.y;
-            this.zo = this.z;
             if (!this.isNoGravity()) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
             }
@@ -343,9 +357,11 @@ public abstract class AbstractMinecart extends Entity {
         }
 
         vec32 = this.getDeltaMovement();
-        int[][] is = EXITS[railShape.getData()];
-        double e = is[1][0] - is[0][0];
-        double f = is[1][2] - is[0][2];
+        Pair<Vec3i, Vec3i> pair = exits(railShape);
+        Vec3i vec3i = pair.getFirst();
+        Vec3i vec3i2 = pair.getSecond();
+        double e = vec3i2.getX() - vec3i.getX();
+        double f = vec3i2.getZ() - vec3i.getZ();
         double g = Math.sqrt(e * e + f * f);
         double h = vec32.x * e + vec32.z * f;
         if (h < 0.0) {
@@ -376,10 +392,10 @@ public abstract class AbstractMinecart extends Entity {
             }
         }
 
-        double m = blockPos.getX() + 0.5 + is[0][0] * 0.5;
-        double n = blockPos.getZ() + 0.5 + is[0][2] * 0.5;
-        double o = blockPos.getX() + 0.5 + is[1][0] * 0.5;
-        double p = blockPos.getZ() + 0.5 + is[1][2] * 0.5;
+        double m = blockPos.getX() + 0.5 + vec3i.getX() * 0.5;
+        double n = blockPos.getZ() + 0.5 + vec3i.getZ() * 0.5;
+        double o = blockPos.getX() + 0.5 + vec3i2.getX() * 0.5;
+        double p = blockPos.getZ() + 0.5 + vec3i2.getZ() * 0.5;
         e = o - m;
         f = p - n;
         double q;
@@ -402,10 +418,10 @@ public abstract class AbstractMinecart extends Entity {
         double w = this.getMaxSpeed();
         vec32 = this.getDeltaMovement();
         this.move(MoverType.SELF, new Vec3(Mth.clamp(v * vec32.x, -w, w), 0.0, Mth.clamp(v * vec32.z, -w, w)));
-        if (is[0][1] != 0 && Mth.floor(this.x) - blockPos.getX() == is[0][0] && Mth.floor(this.z) - blockPos.getZ() == is[0][2]) {
-            this.setPos(this.x, this.y + is[0][1], this.z);
-        } else if (is[1][1] != 0 && Mth.floor(this.x) - blockPos.getX() == is[1][0] && Mth.floor(this.z) - blockPos.getZ() == is[1][2]) {
-            this.setPos(this.x, this.y + is[1][1], this.z);
+        if (vec3i.getY() != 0 && Mth.floor(this.x) - blockPos.getX() == vec3i.getX() && Mth.floor(this.z) - blockPos.getZ() == vec3i.getZ()) {
+            this.setPos(this.x, this.y + vec3i.getY(), this.z);
+        } else if (vec3i2.getY() != 0 && Mth.floor(this.x) - blockPos.getX() == vec3i2.getX() && Mth.floor(this.z) - blockPos.getZ() == vec3i2.getZ()) {
+            this.setPos(this.x, this.y + vec3i2.getY(), this.z);
         }
 
         this.applyNaturalSlowdown();
@@ -472,6 +488,46 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
+    public Vec3 getPosOffs(double d, double e, double f, double g) {
+        int i = Mth.floor(d);
+        int j = Mth.floor(e);
+        int k = Mth.floor(f);
+        if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
+            j--;
+        }
+
+        BlockState blockState = this.level.getBlockState(new BlockPos(i, j, k));
+        if (blockState.is(BlockTags.RAILS)) {
+            RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
+            e = j;
+            if (railShape.isAscending()) {
+                e = j + 1;
+            }
+
+            Pair<Vec3i, Vec3i> pair = exits(railShape);
+            Vec3i vec3i = pair.getFirst();
+            Vec3i vec3i2 = pair.getSecond();
+            double h = vec3i2.getX() - vec3i.getX();
+            double l = vec3i2.getZ() - vec3i.getZ();
+            double m = Math.sqrt(h * h + l * l);
+            h /= m;
+            l /= m;
+            d += h * g;
+            f += l * g;
+            if (vec3i.getY() != 0 && Mth.floor(d) - i == vec3i.getX() && Mth.floor(f) - k == vec3i.getZ()) {
+                e += vec3i.getY();
+            } else if (vec3i2.getY() != 0 && Mth.floor(d) - i == vec3i2.getX() && Mth.floor(f) - k == vec3i2.getZ()) {
+                e += vec3i2.getY();
+            }
+
+            return this.getPos(d, e, f);
+        } else {
+            return null;
+        }
+    }
+
+    @Nullable
     public Vec3 getPos(double d, double e, double f) {
         int i = Mth.floor(d);
         int j = Mth.floor(e);
@@ -483,13 +539,15 @@ public abstract class AbstractMinecart extends Entity {
         BlockState blockState = this.level.getBlockState(new BlockPos(i, j, k));
         if (blockState.is(BlockTags.RAILS)) {
             RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
-            int[][] is = EXITS[railShape.getData()];
-            double g = i + 0.5 + is[0][0] * 0.5;
-            double h = j + 0.0625 + is[0][1] * 0.5;
-            double l = k + 0.5 + is[0][2] * 0.5;
-            double m = i + 0.5 + is[1][0] * 0.5;
-            double n = j + 0.0625 + is[1][1] * 0.5;
-            double o = k + 0.5 + is[1][2] * 0.5;
+            Pair<Vec3i, Vec3i> pair = exits(railShape);
+            Vec3i vec3i = pair.getFirst();
+            Vec3i vec3i2 = pair.getSecond();
+            double g = i + 0.5 + vec3i.getX() * 0.5;
+            double h = j + 0.0625 + vec3i.getY() * 0.5;
+            double l = k + 0.5 + vec3i.getZ() * 0.5;
+            double m = i + 0.5 + vec3i2.getX() * 0.5;
+            double n = j + 0.0625 + vec3i2.getY() * 0.5;
+            double o = k + 0.5 + vec3i2.getZ() * 0.5;
             double p = m - g;
             double q = (n - h) * 2.0;
             double r = o - l;
@@ -509,9 +567,7 @@ public abstract class AbstractMinecart extends Entity {
             f = l + r * s;
             if (q < 0.0) {
                 e++;
-            }
-
-            if (q > 0.0) {
+            } else if (q > 0.0) {
                 e += 0.5;
             }
 
@@ -521,41 +577,11 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public Vec3 getPosOffs(double d, double e, double f, double g) {
-        int i = Mth.floor(d);
-        int j = Mth.floor(e);
-        int k = Mth.floor(f);
-        if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
-            j--;
-        }
-
-        BlockState blockState = this.level.getBlockState(new BlockPos(i, j, k));
-        if (blockState.is(BlockTags.RAILS)) {
-            RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
-            e = j;
-            if (railShape.isAscending()) {
-                e = j + 1;
-            }
-
-            int[][] is = EXITS[railShape.getData()];
-            double h = is[1][0] - is[0][0];
-            double l = is[1][2] - is[0][2];
-            double m = Math.sqrt(h * h + l * l);
-            h /= m;
-            l /= m;
-            d += h * g;
-            f += l * g;
-            if (is[0][1] != 0 && Mth.floor(d) - i == is[0][0] && Mth.floor(f) - k == is[0][2]) {
-                e += is[0][1];
-            } else if (is[1][1] != 0 && Mth.floor(d) - i == is[1][0] && Mth.floor(f) - k == is[1][2]) {
-                e += is[1][1];
-            }
-
-            return this.getPos(d, e, f);
-        } else {
-            return null;
+    @Override
+    protected void readAdditionalSaveData(CompoundTag compoundTag) {
+        if (compoundTag.getBoolean("CustomDisplayTile")) {
+            this.setDisplayBlockState(NbtUtils.readBlockState(compoundTag.getCompound("DisplayState")));
+            this.setDisplayOffset(compoundTag.getInt("DisplayOffset"));
         }
     }
 
@@ -564,14 +590,6 @@ public abstract class AbstractMinecart extends Entity {
     public AABB getBoundingBoxForCulling() {
         AABB aABB = this.getBoundingBox();
         return this.hasCustomDisplay() ? aABB.inflate(Math.abs(this.getDisplayOffset()) / 16.0) : aABB;
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        if (compoundTag.getBoolean("CustomDisplayTile")) {
-            this.setDisplayBlockState(NbtUtils.readBlockState(compoundTag.getCompound("DisplayState")));
-            this.setDisplayOffset(compoundTag.getInt("DisplayOffset"));
-        }
     }
 
     @Override
@@ -649,10 +667,6 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
-    public void setDamage(float f) {
-        this.entityData.set(DATA_ID_DAMAGE, f);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -672,6 +686,10 @@ public abstract class AbstractMinecart extends Entity {
         this.lyd = e;
         this.lzd = f;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    }
+
+    public void setDamage(float f) {
+        this.entityData.set(DATA_ID_DAMAGE, f);
     }
 
     public float getDamage() {

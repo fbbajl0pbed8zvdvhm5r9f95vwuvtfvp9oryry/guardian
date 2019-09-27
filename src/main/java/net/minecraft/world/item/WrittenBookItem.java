@@ -120,7 +120,7 @@ public class WrittenBookItem extends Item {
                     component2 = new TextComponent(string);
                 }
 
-                listTag.set(i, new StringTag(Component.Serializer.toJson(component2)));
+                listTag.set(i, StringTag.valueOf(Component.Serializer.toJson(component2)));
             }
 
             compoundTag.put("pages", listTag);

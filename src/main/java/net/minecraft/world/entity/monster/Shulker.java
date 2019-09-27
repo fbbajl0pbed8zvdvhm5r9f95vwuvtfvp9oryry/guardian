@@ -267,15 +267,7 @@ public class Shulker extends AbstractGolem implements Enemy {
                 }
             }
 
-            this.x = blockPos.getX() + 0.5;
-            this.y = blockPos.getY();
-            this.z = blockPos.getZ() + 0.5;
-            this.xo = this.x;
-            this.yo = this.y;
-            this.zo = this.z;
-            this.xOld = this.x;
-            this.yOld = this.y;
-            this.zOld = this.z;
+            this.setPosAndOldPos(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
             double d = 0.5 - Mth.sin((0.5F + this.currentPeekAmount) * (float) Math.PI) * 0.5;
             double e = 0.5 - Mth.sin((0.5F + this.currentPeekAmountO) * (float) Math.PI) * 0.5;
             Direction direction4 = this.getAttachFace().getOpposite();
@@ -376,15 +368,7 @@ public class Shulker extends AbstractGolem implements Enemy {
                     this.clientSideTeleportInterpolation = 6;
                 }
 
-                this.x = blockPos.getX() + 0.5;
-                this.y = blockPos.getY();
-                this.z = blockPos.getZ() + 0.5;
-                this.xo = this.x;
-                this.yo = this.y;
-                this.zo = this.z;
-                this.xOld = this.x;
-                this.yOld = this.y;
-                this.zOld = this.z;
+                this.setPosAndOldPos(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
             }
         }
 

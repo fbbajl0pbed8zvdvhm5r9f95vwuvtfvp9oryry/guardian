@@ -1,9 +1,9 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector3f;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -30,13 +30,12 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         this.addLayer(new PandaHoldsItemLayer(this));
     }
 
-    @Nullable
-    protected ResourceLocation getTextureLocation(Panda panda) {
+    public ResourceLocation getTextureLocation(Panda panda) {
         return TEXTURES.getOrDefault(panda.getVariant(), TEXTURES.get(Panda.Gene.NORMAL));
     }
 
-    protected void setupRotations(Panda panda, float f, float g, float h) {
-        super.setupRotations(panda, f, g, h);
+    protected void setupRotations(Panda panda, PoseStack poseStack, float f, float g, float h) {
+        super.setupRotations(panda, poseStack, f, g, h);
         if (panda.rollCounter > 0) {
             int i = panda.rollCounter;
             int j = i + 1;
@@ -46,44 +45,42 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
                 float m = 90 * i / 7.0F;
                 float n = 90 * j / 7.0F;
                 float o = this.getAngle(m, n, j, h, 8.0F);
-                RenderSystem.translatef(0.0F, (l + 0.2F) * (o / 90.0F), 0.0F);
-                RenderSystem.rotatef(-o, 1.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
+                poseStack.mulPose(Vector3f.XP.rotation(-o, true));
             } else if (i < 16) {
                 float p = (i - 8.0F) / 7.0F;
                 float q = 90.0F + 90.0F * p;
                 float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
                 float s = this.getAngle(q, r, j, h, 16.0F);
-                RenderSystem.translatef(0.0F, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0F);
-                RenderSystem.rotatef(-s, 1.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
+                poseStack.mulPose(Vector3f.XP.rotation(-s, true));
             } else if (i < 24.0F) {
                 float t = (i - 16.0F) / 7.0F;
                 float u = 180.0F + 90.0F * t;
                 float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
                 float w = this.getAngle(u, v, j, h, 24.0F);
-                RenderSystem.translatef(0.0F, l + l * (270.0F - w) / 90.0F, 0.0F);
-                RenderSystem.rotatef(-w, 1.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
+                poseStack.mulPose(Vector3f.XP.rotation(-w, true));
             } else if (i < 32) {
                 float x = (i - 24.0F) / 7.0F;
                 float y = 270.0F + 90.0F * x;
                 float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
                 float ab = this.getAngle(y, z, j, h, 32.0F);
-                RenderSystem.translatef(0.0F, l * ((360.0F - ab) / 90.0F), 0.0F);
-                RenderSystem.rotatef(-ab, 1.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
+                poseStack.mulPose(Vector3f.XP.rotation(-ab, true));
             }
-        } else {
-            RenderSystem.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
         }
 
         float bb = panda.getSitAmount(h);
         if (bb > 0.0F) {
-            RenderSystem.translatef(0.0F, 0.8F * bb, 0.0F);
-            RenderSystem.rotatef(Mth.lerp(bb, panda.xRot, panda.xRot + 90.0F), 1.0F, 0.0F, 0.0F);
-            RenderSystem.translatef(0.0F, -1.0F * bb, 0.0F);
+            poseStack.translate(0.0, 0.8F * bb, 0.0);
+            poseStack.mulPose(Vector3f.XP.rotation(Mth.lerp(bb, panda.xRot, panda.xRot + 90.0F), true));
+            poseStack.translate(0.0, -1.0F * bb, 0.0);
             if (panda.isScared()) {
                 float cb = (float)(Math.cos(panda.tickCount * 1.25) * Math.PI * 0.05F);
-                RenderSystem.rotatef(cb, 0.0F, 1.0F, 0.0F);
+                poseStack.mulPose(Vector3f.YP.rotation(cb, true));
                 if (panda.isBaby()) {
-                    RenderSystem.translatef(0.0F, 0.8F, 0.55F);
+                    poseStack.translate(0.0, 0.8F, 0.55F);
                 }
             }
         }
@@ -91,8 +88,8 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         float db = panda.getLieOnBackAmount(h);
         if (db > 0.0F) {
             float eb = panda.isBaby() ? 0.5F : 1.3F;
-            RenderSystem.translatef(0.0F, eb * db, 0.0F);
-            RenderSystem.rotatef(Mth.lerp(db, panda.xRot, panda.xRot + 180.0F), 1.0F, 0.0F, 0.0F);
+            poseStack.translate(0.0, eb * db, 0.0);
+            poseStack.mulPose(Vector3f.XP.rotation(Mth.lerp(db, panda.xRot, panda.xRot + 180.0F), true));
         }
     }
 

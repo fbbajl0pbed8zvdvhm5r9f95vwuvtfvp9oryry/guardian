@@ -220,17 +220,16 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
 
         int k = RealmsConstants.row(12) + 20;
-        RenderSystem.disableLighting();
         RenderSystem.disableFog();
         Tezzelator tezzelator = Tezzelator.instance;
         bind("textures/gui/options_background.png");
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float g = 32.0F;
         tezzelator.begin(7, RealmsDefaultVertexFormat.POSITION_TEX_COLOR);
-        tezzelator.vertex(0.0, this.height(), 0.0).tex(0.0, (this.height() - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
+        tezzelator.vertex(0.0, this.height(), 0.0).tex(0.0F, (this.height() - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
         tezzelator.vertex(this.width(), this.height(), 0.0).tex(this.width() / 32.0F, (this.height() - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
-        tezzelator.vertex(this.width(), k, 0.0).tex(this.width() / 32.0F, 0.0).color(64, 64, 64, 255).endVertex();
-        tezzelator.vertex(0.0, k, 0.0).tex(0.0, 0.0).color(64, 64, 64, 255).endVertex();
+        tezzelator.vertex(this.width(), k, 0.0).tex(this.width() / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
+        tezzelator.vertex(0.0, k, 0.0).tex(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
         tezzelator.end();
         this.titleLabel.render(this);
         if (this.serverData != null && this.serverData.players != null) {

@@ -6,16 +6,17 @@ import com.google.common.collect.Sets;
 import com.google.common.primitives.Doubles;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -52,9 +53,11 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ChunkRenderDispatcher {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final PriorityBlockingQueue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask> chunksToBatch = Queues.newPriorityBlockingQueue();
-    private final Queue<ChunkBufferBuilderPack> availableChunkBuffers;
-    private final Queue<Runnable> pendingUploads = Queues.newConcurrentLinkedQueue();
+    private final PriorityQueue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask> toBatch = Queues.newPriorityQueue();
+    private final Queue<ChunkBufferBuilderPack> freeBuffers;
+    private final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
+    private volatile int toBatchCount;
+    private volatile int freeBufferCount;
     private final ChunkBufferBuilderPack fixedBuffers;
     private final ProcessorMailbox<Runnable> mailbox;
     private final Executor executor;
@@ -62,7 +65,7 @@ public class ChunkRenderDispatcher {
     private final LevelRenderer renderer;
     private Vec3 camera = Vec3.ZERO;
 
-    public ChunkRenderDispatcher(Level level, LevelRenderer levelRenderer, Executor executor, boolean bl) {
+    public ChunkRenderDispatcher(Level level, LevelRenderer levelRenderer, Executor executor, boolean bl, ChunkBufferBuilderPack chunkBufferBuilderPack) {
         this.level = level;
         this.renderer = levelRenderer;
         int i = Math.max(
@@ -71,7 +74,7 @@ public class ChunkRenderDispatcher {
         int j = Runtime.getRuntime().availableProcessors();
         int k = bl ? j : Math.min(j, 4);
         int l = Math.max(1, Math.min(k, i));
-        this.fixedBuffers = new ChunkBufferBuilderPack();
+        this.fixedBuffers = chunkBufferBuilderPack;
         List<ChunkBufferBuilderPack> list = Lists.newArrayListWithExpectedSize(l);
 
         try {
@@ -89,7 +92,8 @@ public class ChunkRenderDispatcher {
             System.gc();
         }
 
-        this.availableChunkBuffers = Queues.newArrayDeque(list);
+        this.freeBuffers = Queues.newArrayDeque(list);
+        this.freeBufferCount = this.freeBuffers.size();
         this.executor = executor;
         this.mailbox = ProcessorMailbox.create(executor, "Chunk Renderer");
         this.mailbox.tell(this::runTask);
@@ -100,18 +104,21 @@ public class ChunkRenderDispatcher {
     }
 
     private void runTask() {
-        if (!this.availableChunkBuffers.isEmpty()) {
-            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.chunksToBatch.poll();
+        if (!this.freeBuffers.isEmpty()) {
+            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.toBatch.poll();
             if (chunkCompileTask != null) {
-                ChunkBufferBuilderPack chunkBufferBuilderPack = this.availableChunkBuffers.poll();
+                ChunkBufferBuilderPack chunkBufferBuilderPack = this.freeBuffers.poll();
+                this.toBatchCount = this.toBatch.size();
+                this.freeBufferCount = this.freeBuffers.size();
                 CompletableFuture.runAsync(() -> {}, this.executor)
                     .thenCompose(void_ -> chunkCompileTask.doTask(chunkBufferBuilderPack))
                     .whenComplete((unit, throwable) -> {
                         this.mailbox.tell(() -> {
                             chunkBufferBuilderPack.clearAll();
-                            this.availableChunkBuffers.add(chunkBufferBuilderPack);
+                            this.freeBuffers.add(chunkBufferBuilderPack);
+                            this.freeBufferCount = this.freeBuffers.size();
+                            this.runTask();
                         });
-                        this.mailbox.tell(this::runTask);
                         if (throwable != null) {
                             CrashReport crashReport = CrashReport.forThrowable(throwable, "Batching chunks");
                             Minecraft.getInstance().delayCrash(Minecraft.getInstance().fillReport(crashReport));
@@ -122,7 +129,7 @@ public class ChunkRenderDispatcher {
     }
 
     public String getStats() {
-        return String.format("pC: %03d, pU: %02d, aB: %02d", this.chunksToBatch.size(), this.pendingUploads.size(), this.availableChunkBuffers.size());
+        return String.format("pC: %03d, pU: %02d, aB: %02d", this.toBatchCount, this.toUpload.size(), this.freeBufferCount);
     }
 
     public void setCamera(Vec3 vec3) {
@@ -136,7 +143,7 @@ public class ChunkRenderDispatcher {
     public boolean uploadAllPendingUploads() {
         boolean bl;
         Runnable runnable;
-        for (bl = false; (runnable = this.pendingUploads.poll()) != null; bl = true) {
+        for (bl = false; (runnable = this.toUpload.poll()) != null; bl = true) {
             runnable.run();
         }
 
@@ -152,12 +159,15 @@ public class ChunkRenderDispatcher {
     }
 
     public void schedule(ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask) {
-        this.chunksToBatch.offer(chunkCompileTask);
-        this.mailbox.tell(this::runTask);
+        this.mailbox.tell(() -> {
+            this.toBatch.offer(chunkCompileTask);
+            this.toBatchCount = this.toBatch.size();
+            this.runTask();
+        });
     }
 
     public CompletableFuture<Void> uploadChunkLayer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {
-        return Minecraft.getInstance().submit(() -> {}).thenCompose(void_ -> this.doUploadChunkLayer(bufferBuilder, vertexBuffer));
+        return CompletableFuture.runAsync(() -> {}, this.toUpload::add).thenCompose(void_ -> this.doUploadChunkLayer(bufferBuilder, vertexBuffer));
     }
 
     private CompletableFuture<Void> doUploadChunkLayer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {
@@ -165,22 +175,24 @@ public class ChunkRenderDispatcher {
     }
 
     private void clearBatchQueue() {
-        while (!this.chunksToBatch.isEmpty()) {
-            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.chunksToBatch.poll();
+        while (!this.toBatch.isEmpty()) {
+            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.toBatch.poll();
             if (chunkCompileTask != null) {
                 chunkCompileTask.cancel();
             }
         }
+
+        this.toBatchCount = 0;
     }
 
     public boolean isQueueEmpty() {
-        return this.chunksToBatch.isEmpty() && this.pendingUploads.isEmpty();
+        return this.toBatchCount == 0 && this.toUpload.isEmpty();
     }
 
     public void dispose() {
         this.clearBatchQueue();
         this.mailbox.close();
-        this.availableChunkBuffers.clear();
+        this.freeBuffers.clear();
     }
 
     @Environment(EnvType.CLIENT)
@@ -285,9 +297,8 @@ public class ChunkRenderDispatcher {
             return d * d + e * e + f * f;
         }
 
-        private void beginLayer(BufferBuilder bufferBuilder, BlockPos blockPos) {
+        private void beginLayer(BufferBuilder bufferBuilder) {
             bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
-            bufferBuilder.offset(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
         }
 
         public ChunkRenderDispatcher.CompiledChunk getCompiledChunk() {
@@ -475,6 +486,7 @@ public class ChunkRenderDispatcher {
                 Set<BlockEntity> set = Sets.newHashSet();
                 RenderChunkRegion renderChunkRegion = this.region;
                 this.region = null;
+                PoseStack poseStack = new PoseStack();
                 if (renderChunkRegion != null) {
                     ModelBlockRenderer.enableCaching();
                     Random random = new Random();
@@ -490,13 +502,7 @@ public class ChunkRenderDispatcher {
                         if (block.isEntityBlock()) {
                             BlockEntity blockEntity = renderChunkRegion.getBlockEntity(blockPos3, LevelChunk.EntityCreationType.CHECK);
                             if (blockEntity != null) {
-                                BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.instance.getRenderer(blockEntity);
-                                if (blockEntityRenderer != null) {
-                                    compiledChunk.renderableBlockEntities.add(blockEntity);
-                                    if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
-                                        set.add(blockEntity);
-                                    }
-                                }
+                                this.handleBlockEntity(compiledChunk, set, blockEntity);
                             }
                         }
 
@@ -505,7 +511,7 @@ public class ChunkRenderDispatcher {
                             RenderType renderType = RenderType.getRenderLayer(fluidState);
                             BufferBuilder bufferBuilder = chunkBufferBuilderPack.builder(renderType);
                             if (compiledChunk.hasLayer.add(renderType)) {
-                                RenderChunk.this.beginLayer(bufferBuilder, blockPos);
+                                RenderChunk.this.beginLayer(bufferBuilder);
                             }
 
                             if (blockRenderDispatcher.renderLiquid(blockPos3, renderChunkRegion, bufferBuilder, fluidState)) {
@@ -518,10 +524,10 @@ public class ChunkRenderDispatcher {
                             RenderType renderType2 = RenderType.getRenderLayer(blockState);
                             BufferBuilder bufferBuilder2 = chunkBufferBuilderPack.builder(renderType2);
                             if (compiledChunk.hasLayer.add(renderType2)) {
-                                RenderChunk.this.beginLayer(bufferBuilder2, blockPos);
+                                RenderChunk.this.beginLayer(bufferBuilder2);
                             }
 
-                            if (blockRenderDispatcher.renderBatched(blockState, blockPos3, renderChunkRegion, bufferBuilder2, random)) {
+                            if (blockRenderDispatcher.renderBatched(blockState, blockPos3, renderChunkRegion, poseStack, bufferBuilder2, true, random)) {
                                 compiledChunk.isCompletelyEmpty = false;
                                 compiledChunk.hasBlocks.add(renderType2);
                             }
@@ -530,7 +536,7 @@ public class ChunkRenderDispatcher {
 
                     if (compiledChunk.hasBlocks.contains(RenderType.TRANSLUCENT)) {
                         BufferBuilder bufferBuilder3 = chunkBufferBuilderPack.builder(RenderType.TRANSLUCENT);
-                        bufferBuilder3.sortQuads(f, g, h);
+                        bufferBuilder3.sortQuads(f - blockPos.getX(), g - blockPos.getY(), h - blockPos.getZ());
                         compiledChunk.transparencyState = bufferBuilder3.getState();
                     }
 
@@ -540,6 +546,16 @@ public class ChunkRenderDispatcher {
 
                 compiledChunk.visibilitySet = visGraph.resolve();
                 return set;
+            }
+
+            private <E extends BlockEntity> void handleBlockEntity(ChunkRenderDispatcher.CompiledChunk compiledChunk, Set<BlockEntity> set, E blockEntity) {
+                BlockEntityRenderer<E> blockEntityRenderer = BlockEntityRenderDispatcher.instance.getRenderer(blockEntity);
+                if (blockEntityRenderer != null) {
+                    compiledChunk.renderableBlockEntities.add(blockEntity);
+                    if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
+                        set.add(blockEntity);
+                    }
+                }
             }
 
             @Override
@@ -582,9 +598,9 @@ public class ChunkRenderDispatcher {
                 BufferBuilder.State state = this.compiledChunk.transparencyState;
                 if (state != null && this.compiledChunk.hasBlocks.contains(RenderType.TRANSLUCENT)) {
                     BufferBuilder bufferBuilder = chunkBufferBuilderPack.builder(RenderType.TRANSLUCENT);
-                    RenderChunk.this.beginLayer(bufferBuilder, RenderChunk.this.origin);
+                    RenderChunk.this.beginLayer(bufferBuilder);
                     bufferBuilder.restoreState(state);
-                    bufferBuilder.sortQuads(f, g, h);
+                    bufferBuilder.sortQuads(f - RenderChunk.this.origin.getX(), g - RenderChunk.this.origin.getY(), h - RenderChunk.this.origin.getZ());
                     this.compiledChunk.transparencyState = bufferBuilder.getState();
                     bufferBuilder.end();
                     if (this.isCancelled.get()) {
