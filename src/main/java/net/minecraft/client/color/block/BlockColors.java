@@ -35,7 +35,7 @@ public class BlockColors {
         blockColors.registerColorProvider(
             (blockState, blockRenderView, blockPos, i) -> blockRenderView != null && blockPos != null
                 ? BiomeColors.getGrassColor(
-                    blockRenderView, blockState.get(ReplaceableTallPlantBlock.HALF) == DoubleBlockHalf.UPPER ? blockPos.down() : blockPos
+                    blockRenderView, blockState.get(ReplaceableTallPlantBlock.HALF) == DoubleBlockHalf.UPPER ? blockPos.method_10074() : blockPos
                 )
                 : -1,
             Blocks.LARGE_FERN,

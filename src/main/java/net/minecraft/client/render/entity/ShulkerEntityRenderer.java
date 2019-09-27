@@ -1,9 +1,9 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VisibleRegion;
+import net.minecraft.class_4587;
+import net.minecraft.class_4604;
 import net.minecraft.client.render.entity.feature.ShulkerSomethingFeatureRenderer;
 import net.minecraft.client.render.entity.model.ShulkerEntityModel;
 import net.minecraft.client.render.model.ModelLoader;
@@ -26,24 +26,24 @@ public class ShulkerEntityRenderer extends MobEntityRenderer<ShulkerEntity, Shul
         this.addFeature(new ShulkerSomethingFeatureRenderer(this));
     }
 
-    public void method_4113(ShulkerEntity shulkerEntity, double d, double e, double f, float g, float h) {
+    public Vec3d method_23189(ShulkerEntity shulkerEntity, double d, double e, double f, float g) {
         int i = shulkerEntity.method_7113();
         if (i > 0 && shulkerEntity.method_7117()) {
             BlockPos blockPos = shulkerEntity.getAttachedBlock();
             BlockPos blockPos2 = shulkerEntity.method_7120();
-            double j = (i - h) / 6.0;
-            j *= j;
-            double k = (blockPos.getX() - blockPos2.getX()) * j;
-            double l = (blockPos.getY() - blockPos2.getY()) * j;
-            double m = (blockPos.getZ() - blockPos2.getZ()) * j;
-            super.method_4072(shulkerEntity, d - k, e - l, f - m, g, h);
+            double h = (i - g) / 6.0;
+            h *= h;
+            double j = (blockPos.getX() - blockPos2.getX()) * h;
+            double k = (blockPos.getY() - blockPos2.getY()) * h;
+            double l = (blockPos.getZ() - blockPos2.getZ()) * h;
+            return new Vec3d(-j, -k, -l);
         } else {
-            super.method_4072(shulkerEntity, d, e, f, g, h);
+            return super.method_23169(shulkerEntity, d, e, f, g);
         }
     }
 
-    public boolean method_4112(ShulkerEntity shulkerEntity, VisibleRegion visibleRegion, double d, double e, double f) {
-        if (super.method_4068(shulkerEntity, visibleRegion, d, e, f)) {
+    public boolean method_4112(ShulkerEntity shulkerEntity, class_4604 lvt2, double d, double e, double f) {
+        if (super.method_4068(shulkerEntity, lvt2, d, e, f)) {
             return true;
         }
 
@@ -52,7 +52,7 @@ public class ShulkerEntityRenderer extends MobEntityRenderer<ShulkerEntity, Shul
             BlockPos blockPos2 = shulkerEntity.getAttachedBlock();
             Vec3d vec3d = new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             Vec3d vec3d2 = new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            if (visibleRegion.intersects(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
+            if (lvt2.method_23093(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                 return true;
             }
         }
@@ -60,44 +60,20 @@ public class ShulkerEntityRenderer extends MobEntityRenderer<ShulkerEntity, Shul
         return false;
     }
 
-    protected Identifier method_4111(ShulkerEntity shulkerEntity) {
+    public Identifier method_4111(ShulkerEntity shulkerEntity) {
         return shulkerEntity.getColor() == null ? SKIN : SKIN_COLOR[shulkerEntity.getColor().getId()];
     }
 
-    protected void method_4114(ShulkerEntity shulkerEntity, float f, float g, float h) {
-        super.setupTransforms(shulkerEntity, f, g, h);
-        switch (shulkerEntity.getAttachedFace()) {
-            case DOWN:
-            default:
-                break;
-            case EAST:
-                RenderSystem.translatef(0.5F, 0.5F, 0.0F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-                break;
-            case WEST:
-                RenderSystem.translatef(-0.5F, 0.5F, 0.0F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.rotatef(-90.0F, 0.0F, 0.0F, 1.0F);
-                break;
-            case NORTH:
-                RenderSystem.translatef(0.0F, 0.5F, -0.5F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                break;
-            case SOUTH:
-                RenderSystem.translatef(0.0F, 0.5F, 0.5F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                break;
-            case UP:
-                RenderSystem.translatef(0.0F, 1.0F, 0.0F);
-                RenderSystem.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        }
+    protected void method_4114(ShulkerEntity shulkerEntity, class_4587 lvt2, float f, float g, float h) {
+        super.setupTransforms(shulkerEntity, lvt2, f, g, h);
+        lvt2.method_22904(0.0, 0.5, 0.0);
+        lvt2.method_22907(shulkerEntity.getAttachedFace().getOpposite().method_23224());
+        lvt2.method_22904(0.0, -0.5, 0.0);
     }
 
-    protected void method_4109(ShulkerEntity shulkerEntity, float f) {
+    protected void method_4109(ShulkerEntity shulkerEntity, class_4587 lvt2, float f) {
         float g = 0.999F;
-        RenderSystem.scalef(0.999F, 0.999F, 0.999F);
+        lvt2.method_22905(0.999F, 0.999F, 0.999F);
     }
 }
 

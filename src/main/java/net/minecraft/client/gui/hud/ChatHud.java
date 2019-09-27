@@ -11,7 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.options.ChatVisibility;
-import net.minecraft.client.util.TextComponentUtil;
+import net.minecraft.client.util.Texts;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
@@ -125,7 +125,7 @@ public class ChatHud extends DrawableHelper {
         }
 
         int k = MathHelper.floor(this.getWidth() / this.getChatScale());
-        List<Text> list = TextComponentUtil.wrapLines(text, k, this.client.textRenderer, false, false);
+        List<Text> list = Texts.wrapLines(text, k, this.client.textRenderer, false, false);
         boolean bl2 = this.isChatFocused();
 
         for (Text text2 : list) {
@@ -196,7 +196,7 @@ public class ChatHud extends DrawableHelper {
 
         double f = this.getChatScale();
         double g = d - 2.0;
-        double h = this.client.method_22683().getScaledHeight() - e - 40.0;
+        double h = this.client.getWindow().getScaledHeight() - e - 40.0;
         g = MathHelper.floor(g / f);
         h = MathHelper.floor(h / f);
         if (!(g < 0.0) && !(h < 0.0)) {
@@ -209,7 +209,7 @@ public class ChatHud extends DrawableHelper {
 
                     for (Text text : chatHudLine.getText()) {
                         if (text instanceof LiteralText) {
-                            k += this.client.textRenderer.getStringWidth(TextComponentUtil.getRenderChatMessage(((LiteralText)text).getRawString(), false));
+                            k += this.client.textRenderer.getStringWidth(Texts.getRenderChatMessage(((LiteralText)text).getRawString(), false));
                             if (k > g) {
                                 return text;
                             }

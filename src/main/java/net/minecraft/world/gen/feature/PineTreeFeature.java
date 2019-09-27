@@ -52,8 +52,8 @@ public class PineTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> {
                 return false;
             }
 
-            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
-                this.setToDirt(modifiableTestableWorld, blockPos.down());
+            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.method_10074()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.method_10074());
                 int q = 0;
 
                 for (int r = blockPos.getY() + i; r >= blockPos.getY() + j; r--) {

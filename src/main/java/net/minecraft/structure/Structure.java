@@ -357,9 +357,9 @@ public class Structure {
                 Vec3d vec3d = method_15176(structureEntityInfo.pos, blockMirror, blockRotation, blockPos2);
                 Vec3d vec3d2 = vec3d.add(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 ListTag listTag = new ListTag();
-                listTag.add(new DoubleTag(vec3d2.x));
-                listTag.add(new DoubleTag(vec3d2.y));
-                listTag.add(new DoubleTag(vec3d2.z));
+                listTag.add(DoubleTag.of(vec3d2.x));
+                listTag.add(DoubleTag.of(vec3d2.y));
+                listTag.add(DoubleTag.of(vec3d2.z));
                 compoundTag.put("Pos", listTag);
                 compoundTag.remove("UUIDMost");
                 compoundTag.remove("UUIDLeast");
@@ -519,11 +519,11 @@ public class Structure {
     private void method_16186(BlockRotation blockRotation, int i, int j, BlockBox blockBox, Direction direction, Direction direction2) {
         BlockPos blockPos = BlockPos.ORIGIN;
         if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
-            blockPos = blockPos.offset(blockRotation.rotate(direction), j);
+            blockPos = blockPos.method_10079(blockRotation.rotate(direction), j);
         } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
-            blockPos = blockPos.offset(direction2, i);
+            blockPos = blockPos.method_10079(direction2, i);
         } else {
-            blockPos = blockPos.offset(direction, i);
+            blockPos = blockPos.method_10079(direction, i);
         }
 
         blockBox.offset(blockPos.getX(), 0, blockPos.getZ());
@@ -617,11 +617,11 @@ public class Structure {
         ListTag listTag = compoundTag.getList("size", 3);
         this.size = new BlockPos(listTag.getInt(0), listTag.getInt(1), listTag.getInt(2));
         ListTag listTag2 = compoundTag.getList("blocks", 10);
-        if (compoundTag.containsKey("palettes", 9)) {
+        if (compoundTag.contains("palettes", 9)) {
             ListTag listTag3 = compoundTag.getList("palettes", 9);
 
             for (int i = 0; i < listTag3.size(); i++) {
-                this.method_15177(listTag3.getListTag(i), listTag2);
+                this.method_15177(listTag3.getList(i), listTag2);
             }
         } else {
             this.method_15177(compoundTag.getList("palette", 10), listTag2);
@@ -630,12 +630,12 @@ public class Structure {
         ListTag listTag4 = compoundTag.getList("entities", 10);
 
         for (int j = 0; j < listTag4.size(); j++) {
-            CompoundTag compoundTag2 = listTag4.getCompoundTag(j);
+            CompoundTag compoundTag2 = listTag4.getCompound(j);
             ListTag listTag5 = compoundTag2.getList("pos", 6);
             Vec3d vec3d = new Vec3d(listTag5.getDouble(0), listTag5.getDouble(1), listTag5.getDouble(2));
             ListTag listTag6 = compoundTag2.getList("blockPos", 3);
             BlockPos blockPos = new BlockPos(listTag6.getInt(0), listTag6.getInt(1), listTag6.getInt(2));
-            if (compoundTag2.containsKey("nbt")) {
+            if (compoundTag2.contains("nbt")) {
                 CompoundTag compoundTag3 = compoundTag2.getCompound("nbt");
                 this.entities.add(new Structure.StructureEntityInfo(vec3d, blockPos, compoundTag3));
             }
@@ -647,16 +647,16 @@ public class Structure {
         List<Structure.StructureBlockInfo> list = Lists.newArrayList();
 
         for (int i = 0; i < listTag.size(); i++) {
-            iterable.method_15186(NbtHelper.toBlockState(listTag.getCompoundTag(i)), i);
+            iterable.method_15186(NbtHelper.toBlockState(listTag.getCompound(i)), i);
         }
 
         for (int j = 0; j < listTag2.size(); j++) {
-            CompoundTag compoundTag = listTag2.getCompoundTag(j);
+            CompoundTag compoundTag = listTag2.getCompound(j);
             ListTag listTag3 = compoundTag.getList("pos", 3);
             BlockPos blockPos = new BlockPos(listTag3.getInt(0), listTag3.getInt(1), listTag3.getInt(2));
             BlockState blockState = iterable.method_15185(compoundTag.getInt("state"));
             CompoundTag compoundTag2;
-            if (compoundTag.containsKey("nbt")) {
+            if (compoundTag.contains("nbt")) {
                 compoundTag2 = compoundTag.getCompound("nbt");
             } else {
                 compoundTag2 = null;
@@ -673,7 +673,7 @@ public class Structure {
         ListTag listTag = new ListTag();
 
         for (int i : is) {
-            listTag.add(new IntTag(i));
+            listTag.add(IntTag.of(i));
         }
 
         return listTag;
@@ -683,7 +683,7 @@ public class Structure {
         ListTag listTag = new ListTag();
 
         for (double d : ds) {
-            listTag.add(new DoubleTag(d));
+            listTag.add(DoubleTag.of(d));
         }
 
         return listTag;

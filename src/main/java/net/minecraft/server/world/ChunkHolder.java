@@ -9,6 +9,8 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.network.packet.BlockEntityUpdateS2CPacket;
 import net.minecraft.client.network.packet.BlockUpdateS2CPacket;
@@ -104,6 +106,20 @@ public class ChunkHolder {
         CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> completableFuture = this.getTickingFuture();
         Either<WorldChunk, ChunkHolder.Unloaded> either = completableFuture.getNow(null);
         return either == null ? null : either.left().orElse(null);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public ChunkStatus method_23270() {
+        for (int i = CHUNK_STATUSES.size() - 1; i >= 0; i--) {
+            ChunkStatus chunkStatus = CHUNK_STATUSES.get(i);
+            CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = this.getFuture(chunkStatus);
+            if (completableFuture.getNow(UNLOADED_CHUNK).left().isPresent()) {
+                return chunkStatus;
+            }
+        }
+
+        return null;
     }
 
     @Nullable
@@ -256,6 +272,11 @@ public class ChunkHolder {
 
     public ChunkPos getPos() {
         return this.pos;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChunkHolder.LevelType method_23271() {
+        return getLevelType(this.level);
     }
 
     public int getLevel() {

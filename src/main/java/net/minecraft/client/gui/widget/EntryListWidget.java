@@ -159,7 +159,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.renderBackground();
         int k = this.getScrollbarPosition();
         int l = k + 6;
-        RenderSystem.disableLighting();
         RenderSystem.disableFog();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
@@ -203,16 +202,16 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         RenderSystem.disableTexture();
         int o = 4;
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).next();
-        bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).next();
-        bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.left, this.top, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
+        bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
+        bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.left, this.top, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
         tessellator.draw();
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(this.left, this.bottom, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.right, this.bottom, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.right, this.bottom - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).next();
-        bufferBuilder.vertex(this.left, this.bottom - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).next();
+        bufferBuilder.vertex(this.left, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.right, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.right, this.bottom - 4, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 0).next();
+        bufferBuilder.vertex(this.left, this.bottom - 4, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 0).next();
         tessellator.draw();
         int p = this.getMaxScroll();
         if (p > 0) {
@@ -224,22 +223,22 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             }
 
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(k, this.bottom, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(l, this.bottom, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(l, this.top, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(k, this.top, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(k, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(l, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(l, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(k, this.top, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
             tessellator.draw();
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(k, r + q, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).next();
-            bufferBuilder.vertex(l, r + q, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).next();
-            bufferBuilder.vertex(l, r, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).next();
-            bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).next();
+            bufferBuilder.vertex(k, r + q, 0.0).texture(0.0F, 1.0F).color(128, 128, 128, 255).next();
+            bufferBuilder.vertex(l, r + q, 0.0).texture(1.0F, 1.0F).color(128, 128, 128, 255).next();
+            bufferBuilder.vertex(l, r, 0.0).texture(1.0F, 0.0F).color(128, 128, 128, 255).next();
+            bufferBuilder.vertex(k, r, 0.0).texture(0.0F, 0.0F).color(128, 128, 128, 255).next();
             tessellator.draw();
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).next();
-            bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).next();
-            bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).next();
-            bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).next();
+            bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0F, 1.0F).color(192, 192, 192, 255).next();
+            bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0F, 1.0F).color(192, 192, 192, 255).next();
+            bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0F, 0.0F).color(192, 192, 192, 255).next();
+            bufferBuilder.vertex(k, r, 0.0).texture(0.0F, 0.0F).color(192, 192, 192, 255).next();
             tessellator.draw();
         }
 
@@ -452,10 +451,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(this.left, j, 0.0).texture(0.0, j / 32.0F).color(64, 64, 64, l).next();
+        bufferBuilder.vertex(this.left, j, 0.0).texture(0.0F, j / 32.0F).color(64, 64, 64, l).next();
         bufferBuilder.vertex(this.left + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).next();
         bufferBuilder.vertex(this.left + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).next();
-        bufferBuilder.vertex(this.left, i, 0.0).texture(0.0, i / 32.0F).color(64, 64, 64, k).next();
+        bufferBuilder.vertex(this.left, i, 0.0).texture(0.0F, i / 32.0F).color(64, 64, 64, k).next();
         tessellator.draw();
     }
 

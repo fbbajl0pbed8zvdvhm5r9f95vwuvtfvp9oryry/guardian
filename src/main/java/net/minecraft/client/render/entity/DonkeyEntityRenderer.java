@@ -6,16 +6,15 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.DonkeyEntityModel;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
-import net.minecraft.entity.passive.DonkeyEntity;
-import net.minecraft.entity.passive.MuleEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class DonkeyEntityRenderer<T extends AbstractDonkeyEntity> extends HorseBaseEntityRenderer<T, DonkeyEntityModel<T>> {
-    private static final Map<Class<?>, Identifier> TEXTURES = Maps.newHashMap(
+    private static final Map<EntityType<?>, Identifier> TEXTURES = Maps.newHashMap(
         ImmutableMap.of(
-            DonkeyEntity.class, new Identifier("textures/entity/horse/donkey.png"), MuleEntity.class, new Identifier("textures/entity/horse/mule.png")
+            EntityType.DONKEY, new Identifier("textures/entity/horse/donkey.png"), EntityType.MULE, new Identifier("textures/entity/horse/mule.png")
         )
     );
 
@@ -23,8 +22,8 @@ public class DonkeyEntityRenderer<T extends AbstractDonkeyEntity> extends HorseB
         super(entityRenderDispatcher, new DonkeyEntityModel<>(0.0F), f);
     }
 
-    protected Identifier method_3894(T abstractDonkeyEntity) {
-        return TEXTURES.get(abstractDonkeyEntity.getClass());
+    public Identifier method_3894(T abstractDonkeyEntity) {
+        return TEXTURES.get(abstractDonkeyEntity.getType());
     }
 }
 

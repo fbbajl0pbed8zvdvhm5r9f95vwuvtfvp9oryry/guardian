@@ -47,7 +47,7 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        return blockRenderView.getBlockState(blockPos.down()).matches(BlockTags.BAMBOO_PLANTABLE_ON);
+        return blockRenderView.getBlockState(blockPos.method_10074()).matches(BlockTags.BAMBOO_PLANTABLE_ON);
     }
 
     @Override

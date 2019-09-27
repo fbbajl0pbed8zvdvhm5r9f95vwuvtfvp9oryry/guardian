@@ -56,8 +56,8 @@ public class BirchTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                 return false;
             }
 
-            if (isDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
-                this.setToDirt(modifiableTestableWorld, blockPos.down());
+            if (isDirtOrGrass(modifiableTestableWorld, blockPos.method_10074()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.method_10074());
 
                 for (int n = blockPos.getY() - 3 + i; n <= blockPos.getY() + i; n++) {
                     int o = n - (blockPos.getY() + i);

@@ -32,7 +32,7 @@ public class MushroomBlock extends Block {
         BlockView blockView = itemPlacementContext.getWorld();
         BlockPos blockPos = itemPlacementContext.getBlockPos();
         return this.getDefaultState()
-            .with(DOWN, this != blockView.getBlockState(blockPos.down()).getBlock())
+            .with(DOWN, this != blockView.getBlockState(blockPos.method_10074()).getBlock())
             .with(UP, this != blockView.getBlockState(blockPos.up()).getBlock())
             .with(NORTH, this != blockView.getBlockState(blockPos.north()).getBlock())
             .with(EAST, this != blockView.getBlockState(blockPos.east()).getBlock())

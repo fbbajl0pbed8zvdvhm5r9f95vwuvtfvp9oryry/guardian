@@ -120,17 +120,8 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().mirror(this, blockMirror);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasBlockEntityBreakingRender() {
-        return this.getBlock().hasBlockEntityBreakingRender(this);
-    }
-
     public BlockRenderType getRenderType() {
         return this.getBlock().getRenderType(this);
-    }
-
-    public boolean isSimpleFullBlock(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().isSimpleFullBlock(this, blockView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -141,6 +132,10 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getAmbientOcclusionLightLevel(this, blockView, blockPos);
+    }
+
+    public boolean isSimpleFullBlock(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isSimpleFullBlock(this, blockView, blockPos);
     }
 
     public boolean emitsRedstonePower() {
@@ -183,13 +178,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.shapeCache != null ? this.shapeCache.opaque : this.getBlock().isOpaque(this);
     }
 
+    public VoxelShape getOutlineShape(BlockView blockView, BlockPos blockPos) {
+        return this.getOutlineShape(blockView, blockPos, EntityContext.absent());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isSideInvisible(BlockState blockState, Direction direction) {
         return this.getBlock().isSideInvisible(this, blockState, direction);
-    }
-
-    public VoxelShape getOutlineShape(BlockView blockView, BlockPos blockPos) {
-        return this.getOutlineShape(blockView, blockPos, EntityContext.absent());
     }
 
     public VoxelShape getOutlineShape(BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
@@ -317,13 +312,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().hasRandomTicks(this);
     }
 
+    public BlockSoundGroup getSoundGroup() {
+        return this.getBlock().getSoundGroup(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockPos blockPos) {
         return this.getBlock().getRenderingSeed(this, blockPos);
-    }
-
-    public BlockSoundGroup getSoundGroup() {
-        return this.getBlock().getSoundGroup(this);
     }
 
     public void onProjectileHit(World world, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {

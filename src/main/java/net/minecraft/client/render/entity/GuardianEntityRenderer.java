@@ -1,14 +1,16 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.render.VisibleRegion;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
+import net.minecraft.class_4597;
+import net.minecraft.class_4604;
+import net.minecraft.class_4608;
+import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
+import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.GuardianEntity;
 import net.minecraft.util.Identifier;
@@ -29,8 +31,8 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         super(entityRenderDispatcher, new GuardianEntityModel(), f);
     }
 
-    public boolean method_3978(GuardianEntity guardianEntity, VisibleRegion visibleRegion, double d, double e, double f) {
-        if (super.method_4068(guardianEntity, visibleRegion, d, e, f)) {
+    public boolean method_3978(GuardianEntity guardianEntity, class_4604 lvt2, double d, double e, double f) {
+        if (super.method_4068(guardianEntity, lvt2, d, e, f)) {
             return true;
         }
 
@@ -39,7 +41,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             if (livingEntity != null) {
                 Vec3d vec3d = this.fromLerpedPosition(livingEntity, livingEntity.getHeight() * 0.5, 1.0F);
                 Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, guardianEntity.getStandingEyeHeight(), 1.0F);
-                if (visibleRegion.intersects(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
+                if (lvt2.method_23093(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                     return true;
                 }
             }
@@ -55,92 +57,84 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         return new Vec3d(e, g, h);
     }
 
-    public void method_3977(GuardianEntity guardianEntity, double d, double e, double f, float g, float h) {
-        super.method_4072(guardianEntity, d, e, f, g, h);
+    public void method_3977(GuardianEntity guardianEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+        super.method_4072(guardianEntity, d, e, f, g, h, lvt10, lvt11);
         LivingEntity livingEntity = guardianEntity.getBeamTarget();
         if (livingEntity != null) {
             float i = guardianEntity.getBeamProgress(h);
-            Tessellator tessellator = Tessellator.getInstance();
-            BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-            this.bindTexture(EXPLOSION_BEAM_TEX);
-            RenderSystem.texParameter(3553, 10242, 10497);
-            RenderSystem.texParameter(3553, 10243, 10497);
-            RenderSystem.disableLighting();
-            RenderSystem.disableCull();
-            RenderSystem.disableBlend();
-            RenderSystem.depthMask(true);
-            float j = 240.0F;
-            RenderSystem.glMultiTexCoord2f(33985, 240.0F, 240.0F);
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE, GlStateManager.class_4535.ONE, GlStateManager.class_4534.ZERO
-            );
-            float k = (float)guardianEntity.world.getTime() + h;
-            float l = k * 0.5F % 1.0F;
-            float m = guardianEntity.getStandingEyeHeight();
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef((float)d, (float)e + m, (float)f);
+            float j = (float)guardianEntity.world.getTime() + h;
+            float k = j * 0.5F % 1.0F;
+            float l = guardianEntity.getStandingEyeHeight();
+            lvt10.method_22903();
+            lvt10.method_22904(0.0, l, 0.0);
             Vec3d vec3d = this.fromLerpedPosition(livingEntity, livingEntity.getHeight() * 0.5, h);
-            Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, m, h);
+            Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, l, h);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
-            double n = vec3d3.length() + 1.0;
+            float m = (float)(vec3d3.length() + 1.0);
             vec3d3 = vec3d3.normalize();
-            float o = (float)Math.acos(vec3d3.y);
-            float p = (float)Math.atan2(vec3d3.z, vec3d3.x);
-            RenderSystem.rotatef(((float) (Math.PI / 2) - p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
-            RenderSystem.rotatef(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
-            int q = 1;
-            double r = k * 0.05 * -1.5;
-            bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            float s = i * i;
-            int t = 64 + (int)(s * 191.0F);
-            int u = 32 + (int)(s * 191.0F);
-            int v = 128 - (int)(s * 64.0F);
-            double w = 0.2;
-            double x = 0.282;
-            double y = 0.0 + Math.cos(r + (Math.PI * 3.0 / 4.0)) * 0.282;
-            double z = 0.0 + Math.sin(r + (Math.PI * 3.0 / 4.0)) * 0.282;
-            double ab = 0.0 + Math.cos(r + (Math.PI / 4)) * 0.282;
-            double bb = 0.0 + Math.sin(r + (Math.PI / 4)) * 0.282;
-            double cb = 0.0 + Math.cos(r + (Math.PI * 5.0 / 4.0)) * 0.282;
-            double db = 0.0 + Math.sin(r + (Math.PI * 5.0 / 4.0)) * 0.282;
-            double eb = 0.0 + Math.cos(r + (Math.PI * 7.0 / 4.0)) * 0.282;
-            double fb = 0.0 + Math.sin(r + (Math.PI * 7.0 / 4.0)) * 0.282;
-            double gb = 0.0 + Math.cos(r + Math.PI) * 0.2;
-            double hb = 0.0 + Math.sin(r + Math.PI) * 0.2;
-            double ib = 0.0 + Math.cos(r + 0.0) * 0.2;
-            double jb = 0.0 + Math.sin(r + 0.0) * 0.2;
-            double kb = 0.0 + Math.cos(r + (Math.PI / 2)) * 0.2;
-            double lb = 0.0 + Math.sin(r + (Math.PI / 2)) * 0.2;
-            double mb = 0.0 + Math.cos(r + (Math.PI * 3.0 / 2.0)) * 0.2;
-            double nb = 0.0 + Math.sin(r + (Math.PI * 3.0 / 2.0)) * 0.2;
-            double ob = n;
-            double pb = 0.0;
-            double qb = 0.4999;
-            double rb = -1.0F + l;
-            double sb = n * 2.5 + rb;
-            bufferBuilder.vertex(gb, ob, hb).texture(0.4999, sb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(gb, 0.0, hb).texture(0.4999, rb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(ib, 0.0, jb).texture(0.0, rb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(ib, ob, jb).texture(0.0, sb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(kb, ob, lb).texture(0.4999, sb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(kb, 0.0, lb).texture(0.4999, rb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(mb, 0.0, nb).texture(0.0, rb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(mb, ob, nb).texture(0.0, sb).color(t, u, v, 255).next();
-            double tb = 0.0;
+            float n = (float)Math.acos(vec3d3.y);
+            float o = (float)Math.atan2(vec3d3.z, vec3d3.x);
+            lvt10.method_22907(Vector3f.field_20705.method_23214(((float) (Math.PI / 2) - o) * (180.0F / (float)Math.PI), true));
+            lvt10.method_22907(Vector3f.field_20703.method_23214(n * (180.0F / (float)Math.PI), true));
+            int p = 1;
+            float q = j * 0.05F * -1.5F;
+            float r = i * i;
+            int s = 64 + (int)(r * 191.0F);
+            int t = 32 + (int)(r * 191.0F);
+            int u = 128 - (int)(r * 64.0F);
+            float v = 0.2F;
+            float w = 0.282F;
+            float x = MathHelper.cos(q + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+            float y = MathHelper.sin(q + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+            float z = MathHelper.cos(q + (float) (Math.PI / 4)) * 0.282F;
+            float ab = MathHelper.sin(q + (float) (Math.PI / 4)) * 0.282F;
+            float bb = MathHelper.cos(q + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+            float cb = MathHelper.sin(q + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+            float db = MathHelper.cos(q + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+            float eb = MathHelper.sin(q + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+            float fb = MathHelper.cos(q + (float) Math.PI) * 0.2F;
+            float gb = MathHelper.sin(q + (float) Math.PI) * 0.2F;
+            float hb = MathHelper.cos(q + 0.0F) * 0.2F;
+            float ib = MathHelper.sin(q + 0.0F) * 0.2F;
+            float jb = MathHelper.cos(q + (float) (Math.PI / 2)) * 0.2F;
+            float kb = MathHelper.sin(q + (float) (Math.PI / 2)) * 0.2F;
+            float lb = MathHelper.cos(q + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+            float mb = MathHelper.sin(q + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+            float nb = m;
+            float ob = 0.0F;
+            float pb = 0.4999F;
+            float qb = -1.0F + k;
+            float rb = m * 2.5F + qb;
+            class_4588 lvt52 = lvt11.getBuffer(BlockRenderLayer.method_23017(EXPLOSION_BEAM_TEX));
+            class_4608.method_23211(lvt52);
+            Matrix4f matrix4f = lvt10.method_22910();
+            method_23173(lvt52, matrix4f, fb, nb, gb, s, t, u, 0.4999F, rb);
+            method_23173(lvt52, matrix4f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
+            method_23173(lvt52, matrix4f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
+            method_23173(lvt52, matrix4f, hb, nb, ib, s, t, u, 0.0F, rb);
+            method_23173(lvt52, matrix4f, jb, nb, kb, s, t, u, 0.4999F, rb);
+            method_23173(lvt52, matrix4f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
+            method_23173(lvt52, matrix4f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
+            method_23173(lvt52, matrix4f, lb, nb, mb, s, t, u, 0.0F, rb);
+            float sb = 0.0F;
             if (guardianEntity.age % 2 == 0) {
-                tb = 0.5;
+                sb = 0.5F;
             }
 
-            bufferBuilder.vertex(y, ob, z).texture(0.5, tb + 0.5).color(t, u, v, 255).next();
-            bufferBuilder.vertex(ab, ob, bb).texture(1.0, tb + 0.5).color(t, u, v, 255).next();
-            bufferBuilder.vertex(eb, ob, fb).texture(1.0, tb).color(t, u, v, 255).next();
-            bufferBuilder.vertex(cb, ob, db).texture(0.5, tb).color(t, u, v, 255).next();
-            tessellator.draw();
-            RenderSystem.popMatrix();
+            method_23173(lvt52, matrix4f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
+            method_23173(lvt52, matrix4f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
+            method_23173(lvt52, matrix4f, db, nb, eb, s, t, u, 1.0F, sb);
+            method_23173(lvt52, matrix4f, bb, nb, cb, s, t, u, 0.5F, sb);
+            lvt52.method_22923();
+            lvt10.method_22909();
         }
     }
 
-    protected Identifier method_3976(GuardianEntity guardianEntity) {
+    private static void method_23173(class_4588 lvt0, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, float l, float m) {
+        lvt0.method_22918(matrix4f, f, g, h).color(i, j, k, 255).texture(l, m).method_22916(15728880).method_22914(0.0F, 1.0F, 0.0F).next();
+    }
+
+    public Identifier method_3976(GuardianEntity guardianEntity) {
         return SKIN;
     }
 }

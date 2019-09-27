@@ -254,12 +254,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return Optional.empty();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasBlockEntityBreakingRender(BlockState blockState) {
-        return true;
-    }
-
     protected static Optional<Vec3d> canWakeUpAt(EntityType<?> entityType, class_4538 blockRenderView, BlockPos blockPos) {
         VoxelShape voxelShape = blockRenderView.getBlockState(blockPos).getCollisionShape(blockRenderView, blockPos);
         if (voxelShape.getMaximum(Direction.Axis.Y) > 0.4375) {
@@ -332,7 +326,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     @Environment(EnvType.CLIENT)
     @Override
     public long getRenderingSeed(BlockState blockState, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.offset(blockState.get(FACING), blockState.get(PART) == BedPart.HEAD ? 0 : 1);
+        BlockPos blockPos2 = blockPos.method_10079(blockState.get(FACING), blockState.get(PART) == BedPart.HEAD ? 0 : 1);
         return MathHelper.hashCode(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
     }
 

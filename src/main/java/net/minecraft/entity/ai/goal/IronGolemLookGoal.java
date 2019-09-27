@@ -22,7 +22,7 @@ public class IronGolemLookGoal extends Goal {
             return false;
         }
 
-        if (this.golem.getRand().nextInt(8000) != 0) {
+        if (this.golem.getRandom().nextInt(8000) != 0) {
             return false;
         }
 

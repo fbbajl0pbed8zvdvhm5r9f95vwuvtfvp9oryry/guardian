@@ -29,7 +29,7 @@ public class BlueIceFeature extends Feature<DefaultFeatureConfig> {
             return false;
         }
 
-        if (iWorld.getBlockState(blockPos).getBlock() != Blocks.WATER && iWorld.getBlockState(blockPos.down()).getBlock() != Blocks.WATER) {
+        if (iWorld.getBlockState(blockPos).getBlock() != Blocks.WATER && iWorld.getBlockState(blockPos.method_10074()).getBlock() != Blocks.WATER) {
             return false;
         }
 

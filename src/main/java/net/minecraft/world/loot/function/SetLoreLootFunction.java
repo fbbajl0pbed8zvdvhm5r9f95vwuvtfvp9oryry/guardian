@@ -49,7 +49,7 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
             }
 
             UnaryOperator<Text> unaryOperator = SetNameLootFunction.applySourceEntity(lootContext, this.entity);
-            this.lore.stream().map(unaryOperator).map(Text.Serializer::toJson).map(StringTag::new).forEach(listTag::add);
+            this.lore.stream().map(unaryOperator).map(Text.Serializer::toJson).map(StringTag::of).forEach(listTag::add);
         }
 
         return itemStack;
@@ -70,7 +70,7 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
         }
 
         CompoundTag compoundTag4;
-        if (compoundTag.containsKey("display", 10)) {
+        if (compoundTag.contains("display", 10)) {
             compoundTag4 = compoundTag.getCompound("display");
         } else {
             if (!bl) {
@@ -81,7 +81,7 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
             compoundTag.put("display", compoundTag4);
         }
 
-        if (compoundTag4.containsKey("Lore", 9)) {
+        if (compoundTag4.contains("Lore", 9)) {
             return compoundTag4.getList("Lore", 8);
         } else if (bl) {
             ListTag listTag = new ListTag();

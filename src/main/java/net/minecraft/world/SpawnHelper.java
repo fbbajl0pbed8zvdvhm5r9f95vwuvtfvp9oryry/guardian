@@ -101,7 +101,7 @@ public final class SpawnHelper {
 
                                 SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
                                 if (!canSpawn(location, serverWorld, mutable, entityType)
-                                    || !SpawnRestriction.method_20638(entityType, serverWorld, SpawnType.NATURAL, mutable, serverWorld.random)
+                                    || !SpawnRestriction.canSpawn(entityType, serverWorld, SpawnType.NATURAL, mutable, serverWorld.random)
                                     || !serverWorld.doesNotCollide(entityType.createSimpleBoundingBox(f, k, g))) {
                                     break label115;
                                 }
@@ -191,7 +191,7 @@ public final class SpawnHelper {
             BlockState blockState = blockRenderView.getBlockState(blockPos);
             FluidState fluidState = blockRenderView.getFluidState(blockPos);
             BlockPos blockPos2 = blockPos.up();
-            BlockPos blockPos3 = blockPos.down();
+            BlockPos blockPos3 = blockPos.method_10074();
             switch (location) {
                 case IN_WATER:
                     return fluidState.matches(FluidTags.WATER)
@@ -235,7 +235,7 @@ public final class SpawnHelper {
                             double d = MathHelper.clamp(n, (double)k + f, k + 16.0 - f);
                             double e = MathHelper.clamp(o, (double)l + f, l + 16.0 - f);
                             if (!iWorld.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
-                                || !SpawnRestriction.method_20638(
+                                || !SpawnRestriction.canSpawn(
                                     spawnEntry.type, iWorld, SpawnType.CHUNK_GENERATION, new BlockPos(d, blockPos.getY(), e), iWorld.getRandom()
                                 )) {
                                 continue;
@@ -277,8 +277,8 @@ public final class SpawnHelper {
     }
 
     private static BlockPos getEntitySpawnPos(class_4538 blockRenderView, @Nullable EntityType<?> entityType, int i, int j) {
-        BlockPos blockPos = new BlockPos(i, blockRenderView.getTopY(SpawnRestriction.getHeightMapType(entityType), i, j), j);
-        BlockPos blockPos2 = blockPos.down();
+        BlockPos blockPos = new BlockPos(i, blockRenderView.getTopY(SpawnRestriction.getHeightmapType(entityType), i, j), j);
+        BlockPos blockPos2 = blockPos.method_10074();
         return blockRenderView.getBlockState(blockPos2).canPlaceAtSide(blockRenderView, blockPos2, BlockPlacementEnvironment.LAND) ? blockPos2 : blockPos;
     }
 }

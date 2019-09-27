@@ -3,14 +3,18 @@ package net.minecraft.client.render.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
+import net.minecraft.class_4597;
+import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.item.ItemDynamicRenderer;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BasicBakedModel;
-import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.fluid.FluidState;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
@@ -23,13 +27,14 @@ import net.minecraft.world.BlockRenderView;
 public class BlockRenderManager implements SynchronousResourceReloadListener {
     private final BlockModels models;
     private final BlockModelRenderer renderer;
-    private final DynamicBlockRenderer dynamicRenderer = new DynamicBlockRenderer();
     private final FluidRenderer fluidRenderer;
     private final Random random = new Random();
+    private final BlockColors field_20987;
 
     public BlockRenderManager(BlockModels blockModels, BlockColors blockColors) {
         this.models = blockModels;
-        this.renderer = new BlockModelRenderer(blockColors);
+        this.field_20987 = blockColors;
+        this.renderer = new BlockModelRenderer(this.field_20987);
         this.fluidRenderer = new FluidRenderer();
     }
 
@@ -37,40 +42,23 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         return this.models;
     }
 
-    public void tesselateDamage(BufferBuilder bufferBuilder, BlockState blockState, BlockPos blockPos, Sprite sprite, BlockRenderView blockRenderView) {
+    public void tesselateDamage(BlockState blockState, BlockPos blockPos, BlockRenderView blockRenderView, class_4587 lvt4, class_4588 lvt5) {
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
             BakedModel bakedModel = this.models.getModel(blockState);
             long l = blockState.getRenderingSeed(blockPos);
-            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, sprite, this.random, l).build();
-            this.renderer.tesselate(blockRenderView, bakedModel2, blockState, blockPos, bufferBuilder, true, this.random, l);
+            this.renderer.tesselate(blockRenderView, bakedModel, blockState, blockPos, lvt4, lvt5, true, this.random, l);
         }
     }
 
-    public boolean tesselateBlock(BlockState blockState, BlockPos blockPos, BlockRenderView blockRenderView, BufferBuilder bufferBuilder, Random random) {
+    public boolean tesselateBlock(
+        BlockState blockState, BlockPos blockPos, BlockRenderView blockRenderView, class_4587 lvt4, class_4588 lvt5, boolean bl, Random random
+    ) {
         try {
             BlockRenderType blockRenderType = blockState.getRenderType();
-            if (blockRenderType == BlockRenderType.INVISIBLE) {
-                return false;
-            }
-
-            switch (blockRenderType) {
-                case MODEL:
-                    return this.renderer
-                        .tesselate(
-                            blockRenderView,
-                            this.getModel(blockState),
-                            blockState,
-                            blockPos,
-                            bufferBuilder,
-                            true,
-                            random,
-                            blockState.getRenderingSeed(blockPos)
-                        );
-                case ENTITYBLOCK_ANIMATED:
-                    return false;
-                default:
-                    return false;
-            }
+            return blockRenderType != BlockRenderType.MODEL
+                ? false
+                : this.renderer
+                    .tesselate(blockRenderView, this.getModel(blockState), blockState, blockPos, lvt4, lvt5, bl, random, blockState.getRenderingSeed(blockPos));
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
@@ -79,9 +67,9 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         }
     }
 
-    public boolean tesselateFluid(BlockPos blockPos, BlockRenderView blockRenderView, BufferBuilder bufferBuilder, FluidState fluidState) {
+    public boolean tesselateFluid(BlockPos blockPos, BlockRenderView blockRenderView, class_4588 lvt3, FluidState fluidState) {
         try {
-            return this.fluidRenderer.tesselate(blockRenderView, blockPos, bufferBuilder, fluidState);
+            return this.fluidRenderer.tesselate(blockRenderView, blockPos, lvt3, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating liquid in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
@@ -98,16 +86,26 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         return this.models.getModel(blockState);
     }
 
-    public void renderDynamic(BlockState blockState, float f) {
+    public void renderDynamic(BlockState blockState, class_4587 lvt2, class_4597 lvt3, int i, int j, int k) {
         BlockRenderType blockRenderType = blockState.getRenderType();
         if (blockRenderType != BlockRenderType.INVISIBLE) {
             switch (blockRenderType) {
                 case MODEL:
                     BakedModel bakedModel = this.getModel(blockState);
-                    this.renderer.render(bakedModel, blockState, f, true);
+                    lvt2.method_22903();
+                    lvt2.method_22907(Vector3f.field_20705.method_23214(90.0F, true));
+                    int l = this.field_20987.getColorMultiplier(blockState, null, null, 0);
+                    float f = (l >> 16 & 0xFF) / 255.0F;
+                    float g = (l >> 8 & 0xFF) / 255.0F;
+                    float h = (l & 0xFF) / 255.0F;
+                    this.renderer.render(lvt2.method_22910(), lvt3.getBuffer(BlockRenderLayer.method_22715(blockState)), blockState, bakedModel, f, g, h, i);
+                    lvt2.method_22909();
                     break;
                 case ENTITYBLOCK_ANIMATED:
-                    this.dynamicRenderer.render(blockState.getBlock(), f);
+                    lvt2.method_22903();
+                    lvt2.method_22907(Vector3f.field_20705.method_23214(90.0F, true));
+                    ItemDynamicRenderer.INSTANCE.render(new ItemStack(blockState.getBlock()), lvt2, lvt3, i);
+                    lvt2.method_22909();
             }
         }
     }

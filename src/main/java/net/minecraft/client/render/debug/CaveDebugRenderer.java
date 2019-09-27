@@ -2,11 +2,18 @@ package net.minecraft.client.render.debug;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
@@ -27,6 +34,69 @@ public class CaveDebugRenderer implements DebugRenderer.Renderer {
         }
 
         this.field_4506.add(blockPos);
+    }
+
+    @Override
+    public void method_23109(long l) {
+        Camera camera = this.field_4505.gameRenderer.getCamera();
+        double d = camera.getPos().x;
+        double e = camera.getPos().y;
+        double f = camera.getPos().z;
+        RenderSystem.pushMatrix();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableTexture();
+        BlockPos blockPos = new BlockPos(camera.getPos().x, 0.0, camera.getPos().z);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
+        bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
+
+        for (Entry<BlockPos, BlockPos> entry : this.field_4507.entrySet()) {
+            BlockPos blockPos2 = entry.getKey();
+            BlockPos blockPos3 = entry.getValue();
+            float g = blockPos3.getX() * 128 % 256 / 256.0F;
+            float h = blockPos3.getY() * 128 % 256 / 256.0F;
+            float i = blockPos3.getZ() * 128 % 256 / 256.0F;
+            float j = this.field_4508.get(blockPos2);
+            if (blockPos.isWithinDistance(blockPos2, 160.0)) {
+                WorldRenderer.buildBoxOutline(
+                    bufferBuilder,
+                    blockPos2.getX() + 0.5F - d - j,
+                    blockPos2.getY() + 0.5F - e - j,
+                    blockPos2.getZ() + 0.5F - f - j,
+                    blockPos2.getX() + 0.5F - d + j,
+                    blockPos2.getY() + 0.5F - e + j,
+                    blockPos2.getZ() + 0.5F - f + j,
+                    g,
+                    h,
+                    i,
+                    0.5F
+                );
+            }
+        }
+
+        for (BlockPos blockPos4 : this.field_4506) {
+            if (blockPos.isWithinDistance(blockPos4, 160.0)) {
+                WorldRenderer.buildBoxOutline(
+                    bufferBuilder,
+                    blockPos4.getX() - d,
+                    blockPos4.getY() - e,
+                    blockPos4.getZ() - f,
+                    blockPos4.getX() + 1.0F - d,
+                    blockPos4.getY() + 1.0F - e,
+                    blockPos4.getZ() + 1.0F - f,
+                    1.0F,
+                    1.0F,
+                    1.0F,
+                    1.0F
+                );
+            }
+        }
+
+        tessellator.draw();
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableTexture();
+        RenderSystem.popMatrix();
     }
 }
 

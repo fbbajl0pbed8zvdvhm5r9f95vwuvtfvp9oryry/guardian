@@ -36,12 +36,12 @@ public class WrittenBookItem extends Item {
             return false;
         }
 
-        if (!compoundTag.containsKey("title", 8)) {
+        if (!compoundTag.contains("title", 8)) {
             return false;
         }
 
         String string = compoundTag.getString("title");
-        return string.length() > 32 ? false : compoundTag.containsKey("author", 8);
+        return string.length() > 32 ? false : compoundTag.contains("author", 8);
     }
 
     public static int getGeneration(ItemStack itemStack) {
@@ -97,7 +97,7 @@ public class WrittenBookItem extends Item {
         ItemStack itemStack = playerEntity.getStackInHand(hand);
         playerEntity.openEditBookScreen(itemStack, hand);
         playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
-        return TypedActionResult.method_22427(itemStack);
+        return TypedActionResult.successWithSwing(itemStack);
     }
 
     public static boolean resolve(ItemStack itemStack, @Nullable ServerCommandSource serverCommandSource, @Nullable PlayerEntity playerEntity) {
@@ -121,7 +121,7 @@ public class WrittenBookItem extends Item {
                     text2 = new LiteralText(string);
                 }
 
-                listTag.method_10606(i, new StringTag(Text.Serializer.toJson(text2)));
+                listTag.method_10606(i, StringTag.of(Text.Serializer.toJson(text2)));
             }
 
             compoundTag.put("pages", listTag);

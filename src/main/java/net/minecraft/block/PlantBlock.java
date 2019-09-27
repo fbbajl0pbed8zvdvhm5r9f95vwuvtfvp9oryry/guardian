@@ -27,7 +27,7 @@ public class PlantBlock extends Block {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
+        BlockPos blockPos2 = blockPos.method_10074();
         return this.canPlantOnTop(blockRenderView.getBlockState(blockPos2), blockRenderView, blockPos2);
     }
 

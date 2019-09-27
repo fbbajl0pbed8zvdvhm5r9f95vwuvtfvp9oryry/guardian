@@ -188,14 +188,14 @@ public class RedstoneWireBlock extends Block {
         }
 
         return !connectsTo(blockState, direction)
-                && (blockState.isSimpleFullBlock(blockView, blockPos2) || !connectsTo(blockView.getBlockState(blockPos2.down())))
+                && (blockState.isSimpleFullBlock(blockView, blockPos2) || !connectsTo(blockView.getBlockState(blockPos2.method_10074())))
             ? WireConnection.NONE
             : WireConnection.SIDE;
     }
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
+        BlockPos blockPos2 = blockPos.method_10074();
         BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
         return blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, Direction.UP) || blockState2.getBlock() == Blocks.HOPPER;
     }
@@ -228,7 +228,7 @@ public class RedstoneWireBlock extends Block {
                 if (blockState3.isSimpleFullBlock(world, blockPos2) && !world.getBlockState(blockPos3).isSimpleFullBlock(world, blockPos3)) {
                     k = this.increasePower(k, world.getBlockState(blockPos2.up()));
                 } else if (!blockState3.isSimpleFullBlock(world, blockPos2)) {
-                    k = this.increasePower(k, world.getBlockState(blockPos2.down()));
+                    k = this.increasePower(k, world.getBlockState(blockPos2.method_10074()));
                 }
             }
         }
@@ -282,7 +282,7 @@ public class RedstoneWireBlock extends Block {
                 if (world.getBlockState(blockPos2).isSimpleFullBlock(world, blockPos2)) {
                     this.updateNeighbors(world, blockPos2.up());
                 } else {
-                    this.updateNeighbors(world, blockPos2.down());
+                    this.updateNeighbors(world, blockPos2.method_10074());
                 }
             }
         }
@@ -308,7 +308,7 @@ public class RedstoneWireBlock extends Block {
                     if (world.getBlockState(blockPos2).isSimpleFullBlock(world, blockPos2)) {
                         this.updateNeighbors(world, blockPos2.up());
                     } else {
-                        this.updateNeighbors(world, blockPos2.down());
+                        this.updateNeighbors(world, blockPos2.method_10074());
                     }
                 }
             }
@@ -388,7 +388,7 @@ public class RedstoneWireBlock extends Block {
                     && blockState.get(AbstractRedstoneGateBlock.POWERED)
                     && blockState.get(AbstractRedstoneGateBlock.FACING) == direction
                 ? true
-                : !bl && connectsTo(blockView, blockPos2.down());
+                : !bl && connectsTo(blockView, blockPos2.method_10074());
         }
     }
 

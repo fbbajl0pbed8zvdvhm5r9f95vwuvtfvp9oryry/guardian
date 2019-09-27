@@ -187,7 +187,7 @@ public class BellBlock extends BlockWithEntity {
                 return blockState2;
             }
 
-            boolean bl2 = world.getBlockState(blockPos.down()).isSideSolidFullSquare(world, blockPos.down(), Direction.UP);
+            boolean bl2 = world.getBlockState(blockPos.method_10074()).isSideSolidFullSquare(world, blockPos.method_10074(), Direction.UP);
             blockState2 = blockState2.with(ATTACHMENT, bl2 ? Attachment.FLOOR : Attachment.CEILING);
             if (blockState2.canPlaceAt(itemPlacementContext.getWorld(), itemPlacementContext.getBlockPos())) {
                 return blockState2;

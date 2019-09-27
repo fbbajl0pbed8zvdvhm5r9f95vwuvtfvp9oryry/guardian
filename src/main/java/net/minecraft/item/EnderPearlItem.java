@@ -40,7 +40,7 @@ public class EnderPearlItem extends Item {
             itemStack.decrement(1);
         }
 
-        return TypedActionResult.method_22427(itemStack);
+        return TypedActionResult.successWithSwing(itemStack);
     }
 }
 

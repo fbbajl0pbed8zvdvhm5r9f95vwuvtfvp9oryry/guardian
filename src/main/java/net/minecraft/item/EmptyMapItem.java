@@ -21,7 +21,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
         }
 
         if (itemStack2.isEmpty()) {
-            return TypedActionResult.method_22427(itemStack);
+            return TypedActionResult.successWithSwing(itemStack);
         }
 
         if (!playerEntity.inventory.insertStack(itemStack.copy())) {
@@ -29,7 +29,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
         }
 
         playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
-        return TypedActionResult.method_22427(itemStack2);
+        return TypedActionResult.successWithSwing(itemStack2);
     }
 }
 

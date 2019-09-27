@@ -1,13 +1,16 @@
 package net.minecraft.client.render.entity.feature;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
+import net.minecraft.class_4597;
+import net.minecraft.class_4608;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerModelPart;
 import net.minecraft.client.render.entity.model.ElytraEntityModel;
 import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -23,43 +26,35 @@ public class ElytraFeatureRenderer<T extends LivingEntity, M extends EntityModel
         super(featureRendererContext);
     }
 
-    public void method_17161(T livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+    public void method_17161(class_4587 lvt1, class_4597 lvt2, int i, T livingEntity, float f, float g, float h, float j, float k, float l, float m) {
         ItemStack itemStack = livingEntity.getEquippedStack(EquipmentSlot.CHEST);
         if (itemStack.getItem() == Items.ELYTRA) {
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(GlStateManager.class_4535.ONE, GlStateManager.class_4534.ZERO);
+            Identifier identifier;
             if (livingEntity instanceof AbstractClientPlayerEntity) {
                 AbstractClientPlayerEntity abstractClientPlayerEntity = (AbstractClientPlayerEntity)livingEntity;
                 if (abstractClientPlayerEntity.canRenderElytraTexture() && abstractClientPlayerEntity.getElytraTexture() != null) {
-                    this.bindTexture(abstractClientPlayerEntity.getElytraTexture());
+                    identifier = abstractClientPlayerEntity.getElytraTexture();
                 } else if (abstractClientPlayerEntity.canRenderCapeTexture()
                     && abstractClientPlayerEntity.getCapeTexture() != null
                     && abstractClientPlayerEntity.isSkinOverlayVisible(PlayerModelPart.CAPE)) {
-                    this.bindTexture(abstractClientPlayerEntity.getCapeTexture());
+                    identifier = abstractClientPlayerEntity.getCapeTexture();
                 } else {
-                    this.bindTexture(SKIN);
+                    identifier = SKIN;
                 }
             } else {
-                this.bindTexture(SKIN);
+                identifier = SKIN;
             }
 
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef(0.0F, 0.0F, 0.125F);
-            this.elytra.method_17079(livingEntity, f, g, i, j, k, l);
-            this.elytra.method_17078(livingEntity, f, g, i, j, k, l);
-            if (itemStack.hasEnchantments()) {
-                ArmorFeatureRenderer.renderEnchantedGlint(this::bindTexture, livingEntity, this.elytra, f, g, h, i, j, k, l);
-            }
-
-            RenderSystem.disableBlend();
-            RenderSystem.popMatrix();
+            lvt1.method_22903();
+            lvt1.method_22904(0.0, 0.0, 0.125);
+            this.getModel().copyStateTo(this.elytra);
+            this.elytra.method_17079(livingEntity, f, g, j, k, l, m);
+            class_4588 lvt14 = ItemRenderer.method_23181(lvt2, identifier, false, itemStack.hasEnchantmentGlint(), false);
+            class_4608.method_23211(lvt14);
+            this.elytra.method_22957(lvt1, lvt14, i);
+            lvt14.method_22923();
+            lvt1.method_22909();
         }
-    }
-
-    @Override
-    public boolean hasHurtOverlay() {
-        return false;
     }
 }
 

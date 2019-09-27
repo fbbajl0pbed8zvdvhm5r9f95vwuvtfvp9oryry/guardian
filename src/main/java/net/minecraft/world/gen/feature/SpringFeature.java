@@ -22,7 +22,7 @@ public class SpringFeature extends Feature<SpringFeatureConfig> {
             return false;
         }
 
-        if (!Block.isNaturalStone(iWorld.getBlockState(blockPos.down()).getBlock())) {
+        if (!Block.isNaturalStone(iWorld.getBlockState(blockPos.method_10074()).getBlock())) {
             return false;
         }
 

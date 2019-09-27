@@ -265,7 +265,7 @@ public class SpreadPlayersCommand {
             BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
 
             while (blockPos.getY() > 0) {
-                blockPos = blockPos.down();
+                blockPos = blockPos.method_10074();
                 if (!blockView.getBlockState(blockPos).isAir()) {
                     return blockPos.getY() + 1;
                 }
@@ -278,7 +278,7 @@ public class SpreadPlayersCommand {
             BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
 
             while (blockPos.getY() > 0) {
-                blockPos = blockPos.down();
+                blockPos = blockPos.method_10074();
                 BlockState blockState = blockView.getBlockState(blockPos);
                 if (!blockState.isAir()) {
                     Material material = blockState.getMaterial();

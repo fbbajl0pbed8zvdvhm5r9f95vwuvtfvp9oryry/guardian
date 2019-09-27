@@ -1,155 +1,145 @@
 package net.minecraft.client.render.block.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
+import net.minecraft.class_4597;
+import net.minecraft.class_4608;
 import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BeaconBlockEntityRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
-    private static final Identifier BEAM_TEX = new Identifier("textures/entity/beacon_beam.png");
+    public static final Identifier BEAM_TEX = new Identifier("textures/entity/beacon_beam.png");
 
-    public void method_3541(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i, BlockRenderLayer blockRenderLayer) {
-        this.render(d, e, f, g, beaconBlockEntity.getBeamSegments(), beaconBlockEntity.getWorld().getTime());
+    public BeaconBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
+        super(blockEntityRenderDispatcher);
     }
 
-    private void render(double d, double e, double f, double g, List<BeaconBlockEntity.BeamSegment> list, long l) {
-        RenderSystem.defaultAlphaFunc();
-        this.bindTexture(BEAM_TEX);
-        RenderSystem.disableFog();
-        int i = 0;
+    public void method_3541(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, class_4587 lvt9, class_4597 lvt10, int i) {
+        long l = beaconBlockEntity.getWorld().getTime();
+        List<BeaconBlockEntity.BeamSegment> list = beaconBlockEntity.getBeamSegments();
+        int j = 0;
 
-        for (int j = 0; j < list.size(); j++) {
-            BeaconBlockEntity.BeamSegment beamSegment = list.get(j);
-            renderBeaconLightBeam(d, e, f, g, l, i, j == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
-            i += beamSegment.getHeight();
+        for (int k = 0; k < list.size(); k++) {
+            BeaconBlockEntity.BeamSegment beamSegment = list.get(k);
+            render(lvt9, lvt10, g, l, j, k == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
+            j += beamSegment.getHeight();
         }
-
-        RenderSystem.enableFog();
     }
 
-    private static void renderBeaconLightBeam(double d, double e, double f, double g, long l, int i, int j, float[] fs) {
-        renderLightBeam(d, e, f, g, 1.0, l, i, j, fs, 0.2, 0.25);
+    private static void render(class_4587 lvt0, class_4597 lvt1, float f, long l, int i, int j, float[] fs) {
+        renderLightBeam(lvt0, lvt1, BEAM_TEX, f, 1.0F, l, i, j, fs, 0.2F, 0.25F);
     }
 
-    public static void renderLightBeam(double d, double e, double f, double g, double h, long l, int i, int j, float[] fs, double k, double m) {
-        int n = i + j;
-        RenderSystem.texParameter(3553, 10242, 10497);
-        RenderSystem.texParameter(3553, 10243, 10497);
-        RenderSystem.disableLighting();
-        RenderSystem.disableBlend();
-        RenderSystem.depthMask(true);
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE, GlStateManager.class_4535.ONE, GlStateManager.class_4534.ZERO
-        );
-        RenderSystem.pushMatrix();
-        RenderSystem.translated(d + 0.5, e, f + 0.5);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        double o = Math.floorMod(l, 40L) + g;
-        double p = j < 0 ? o : -o;
-        double q = MathHelper.fractionalPart(p * 0.2 - MathHelper.floor(p * 0.1));
-        float r = fs[0];
-        float s = fs[1];
-        float t = fs[2];
-        RenderSystem.pushMatrix();
-        RenderSystem.rotated(o * 2.25 - 45.0, 0.0, 1.0, 0.0);
-        double u = 0.0;
-        double v = k;
-        double w = k;
-        double x = 0.0;
-        double y = -k;
-        double z = 0.0;
-        double ab = 0.0;
-        double bb = -k;
-        double cb = 0.0;
-        double db = 1.0;
-        double eb = -1.0 + q;
-        double fb = j * h * (0.5 / k) + eb;
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        method_22741(bufferBuilder, r, s, t, 1.0F, i, n, 0.0, v, w, 0.0, y, 0.0, 0.0, bb, 0.0, 1.0, fb, eb);
-        tessellator.draw();
-        RenderSystem.popMatrix();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.depthMask(false);
-        u = -m;
-        v = -m;
-        w = m;
-        x = -m;
-        y = -m;
-        z = m;
-        ab = m;
-        bb = m;
-        cb = 0.0;
-        db = 1.0;
-        eb = -1.0 + q;
-        fb = j * h + eb;
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        method_22741(bufferBuilder, r, s, t, 0.125F, i, n, u, v, w, x, y, z, ab, bb, 0.0, 1.0, fb, eb);
-        tessellator.draw();
-        RenderSystem.popMatrix();
-        RenderSystem.enableLighting();
-        RenderSystem.enableTexture();
-        RenderSystem.depthMask(true);
+    public static void renderLightBeam(
+        class_4587 lvt0, class_4597 lvt1, Identifier identifier, float f, float g, long l, int i, int j, float[] fs, float h, float k
+    ) {
+        int m = i + j;
+        lvt0.method_22903();
+        lvt0.method_22904(0.5, 0.0, 0.5);
+        float n = (float)Math.floorMod(l, 40L) + f;
+        float o = j < 0 ? n : -n;
+        float p = MathHelper.method_22450(o * 0.2F - MathHelper.floor(o * 0.1F));
+        float q = fs[0];
+        float r = fs[1];
+        float s = fs[2];
+        lvt0.method_22903();
+        lvt0.method_22907(Vector3f.field_20705.method_23214(n * 2.25F - 45.0F, true));
+        float t = 0.0F;
+        float u = h;
+        float v = h;
+        float w = 0.0F;
+        float x = -h;
+        float y = 0.0F;
+        float z = 0.0F;
+        float ab = -h;
+        float bb = 0.0F;
+        float cb = 1.0F;
+        float db = -1.0F + p;
+        float eb = j * g * (0.5F / h) + db;
+        class_4588 lvt31 = lvt1.getBuffer(BlockRenderLayer.method_23017(identifier));
+        class_4608.method_23211(lvt31);
+        method_22741(lvt0, lvt31, q, r, s, 1.0F, i, m, 0.0F, u, v, 0.0F, x, 0.0F, 0.0F, ab, 0.0F, 1.0F, eb, db);
+        lvt31.method_22923();
+        lvt0.method_22909();
+        t = -k;
+        u = -k;
+        v = k;
+        w = -k;
+        x = -k;
+        y = k;
+        z = k;
+        ab = k;
+        bb = 0.0F;
+        cb = 1.0F;
+        db = -1.0F + p;
+        eb = j * g + db;
+        method_22741(lvt0, lvt1.getBuffer(BlockRenderLayer.BEACON_BEAM), q, r, s, 0.125F, i, m, t, u, v, w, x, y, z, ab, 0.0F, 1.0F, eb, db);
+        lvt0.method_22909();
     }
 
     private static void method_22741(
-        BufferBuilder bufferBuilder,
+        class_4587 lvt0,
+        class_4588 lvt1,
         float f,
         float g,
         float h,
         float i,
         int j,
         int k,
-        double d,
-        double e,
-        double l,
-        double m,
-        double n,
-        double o,
-        double p,
-        double q,
-        double r,
-        double s,
-        double t,
-        double u
+        float l,
+        float m,
+        float n,
+        float o,
+        float p,
+        float q,
+        float r,
+        float s,
+        float t,
+        float u,
+        float v,
+        float w
     ) {
-        method_22740(bufferBuilder, f, g, h, i, j, k, d, e, l, m, r, s, t, u);
-        method_22740(bufferBuilder, f, g, h, i, j, k, p, q, n, o, r, s, t, u);
-        method_22740(bufferBuilder, f, g, h, i, j, k, l, m, p, q, r, s, t, u);
-        method_22740(bufferBuilder, f, g, h, i, j, k, n, o, d, e, r, s, t, u);
+        Matrix4f matrix4f = lvt0.method_22910();
+        method_22740(matrix4f, lvt1, f, g, h, i, j, k, l, m, n, o, t, u, v, w);
+        method_22740(matrix4f, lvt1, f, g, h, i, j, k, r, s, p, q, t, u, v, w);
+        method_22740(matrix4f, lvt1, f, g, h, i, j, k, n, o, r, s, t, u, v, w);
+        method_22740(matrix4f, lvt1, f, g, h, i, j, k, p, q, l, m, t, u, v, w);
     }
 
     private static void method_22740(
-        BufferBuilder bufferBuilder,
+        Matrix4f matrix4f,
+        class_4588 lvt1,
         float f,
         float g,
         float h,
         float i,
         int j,
         int k,
-        double d,
-        double e,
-        double l,
-        double m,
-        double n,
-        double o,
-        double p,
-        double q
+        float l,
+        float m,
+        float n,
+        float o,
+        float p,
+        float q,
+        float r,
+        float s
     ) {
-        bufferBuilder.vertex(d, k, e).texture(o, p).color(f, g, h, i).next();
-        bufferBuilder.vertex(d, j, e).texture(o, q).color(f, g, h, i).next();
-        bufferBuilder.vertex(l, j, m).texture(n, q).color(f, g, h, i).next();
-        bufferBuilder.vertex(l, k, m).texture(n, p).color(f, g, h, i).next();
+        method_23076(matrix4f, lvt1, f, g, h, i, k, l, m, q, r);
+        method_23076(matrix4f, lvt1, f, g, h, i, j, l, m, q, s);
+        method_23076(matrix4f, lvt1, f, g, h, i, j, n, o, p, s);
+        method_23076(matrix4f, lvt1, f, g, h, i, k, n, o, p, r);
+    }
+
+    private static void method_23076(Matrix4f matrix4f, class_4588 lvt1, float f, float g, float h, float i, int j, float k, float l, float m, float n) {
+        lvt1.method_22918(matrix4f, k, j, l).method_22915(f, g, h, i).texture(m, n).method_22916(15728880).method_22914(0.0F, 1.0F, 0.0F).next();
     }
 
     public boolean method_3542(BeaconBlockEntity beaconBlockEntity) {

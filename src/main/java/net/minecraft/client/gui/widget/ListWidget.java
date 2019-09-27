@@ -156,7 +156,6 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
             int k = this.getScrollbarPosition();
             int l = k + 6;
             this.capYPosition();
-            RenderSystem.disableLighting();
             RenderSystem.disableFog();
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
@@ -203,16 +202,16 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
             RenderSystem.disableTexture();
             int o = 4;
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(this.field_2180, this.field_2166 + 4, 0.0).texture(0.0, 1.0).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2166 + 4, 0.0).texture(1.0, 1.0).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2166, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.field_2180, this.field_2166, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.field_2180, this.field_2166 + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.field_2181, this.field_2166 + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.field_2181, this.field_2166, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.field_2180, this.field_2166, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
             tessellator.draw();
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(this.field_2180, this.field_2165, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2165, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2165 - 4, 0.0).texture(1.0, 0.0).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.field_2180, this.field_2165 - 4, 0.0).texture(0.0, 0.0).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.field_2180, this.field_2165, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.field_2181, this.field_2165, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.field_2181, this.field_2165 - 4, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.field_2180, this.field_2165 - 4, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 0).next();
             tessellator.draw();
             int p = this.getMaxScroll();
             if (p > 0) {
@@ -224,22 +223,22 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
                 }
 
                 bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-                bufferBuilder.vertex(k, this.field_2165, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
-                bufferBuilder.vertex(l, this.field_2165, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
-                bufferBuilder.vertex(l, this.field_2166, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
-                bufferBuilder.vertex(k, this.field_2166, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(k, this.field_2165, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(l, this.field_2165, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(l, this.field_2166, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(k, this.field_2166, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
                 tessellator.draw();
                 bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-                bufferBuilder.vertex(k, r + q, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).next();
-                bufferBuilder.vertex(l, r + q, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).next();
-                bufferBuilder.vertex(l, r, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).next();
-                bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(k, r + q, 0.0).texture(0.0F, 1.0F).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(l, r + q, 0.0).texture(1.0F, 1.0F).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(l, r, 0.0).texture(1.0F, 0.0F).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(k, r, 0.0).texture(0.0F, 0.0F).color(128, 128, 128, 255).next();
                 tessellator.draw();
                 bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-                bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).next();
-                bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).next();
-                bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).next();
-                bufferBuilder.vertex(k, r, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(k, r + q - 1, 0.0).texture(0.0F, 1.0F).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(l - 1, r + q - 1, 0.0).texture(1.0F, 1.0F).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(l - 1, r, 0.0).texture(1.0F, 0.0F).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(k, r, 0.0).texture(0.0F, 0.0F).color(192, 192, 192, 255).next();
                 tessellator.draw();
             }
 
@@ -422,10 +421,10 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(this.field_2180, j, 0.0).texture(0.0, j / 32.0F).color(64, 64, 64, l).next();
+        bufferBuilder.vertex(this.field_2180, j, 0.0).texture(0.0F, j / 32.0F).color(64, 64, 64, l).next();
         bufferBuilder.vertex(this.field_2180 + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).next();
         bufferBuilder.vertex(this.field_2180 + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).next();
-        bufferBuilder.vertex(this.field_2180, i, 0.0).texture(0.0, i / 32.0F).color(64, 64, 64, k).next();
+        bufferBuilder.vertex(this.field_2180, i, 0.0).texture(0.0F, i / 32.0F).color(64, 64, 64, k).next();
         tessellator.draw();
     }
 

@@ -1,49 +1,30 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4538;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
+import net.minecraft.class_4587;
+import net.minecraft.class_4597;
+import net.minecraft.class_4604;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.render.VisibleRegion;
-import net.minecraft.client.render.model.ModelLoader;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.scoreboard.Team;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity> {
-    private static final Identifier SHADOW_TEX = new Identifier("textures/misc/shadow.png");
     protected final EntityRenderDispatcher renderManager;
     protected float field_4673;
     protected float field_4672 = 1.0F;
-    protected boolean renderOutlines;
 
     protected EntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this.renderManager = entityRenderDispatcher;
     }
 
-    public void setRenderOutlines(boolean bl) {
-        this.renderOutlines = bl;
-    }
-
-    public boolean isVisible(T entity, VisibleRegion visibleRegion, double d, double e, double f) {
+    public boolean isVisible(T entity, class_4604 lvt2, double d, double e, double f) {
         if (!entity.shouldRenderFrom(d, e, f)) {
             return false;
         }
@@ -57,23 +38,16 @@ public abstract class EntityRenderer<T extends Entity> {
             box = new Box(entity.x - 2.0, entity.y - 2.0, entity.z - 2.0, entity.x + 2.0, entity.y + 2.0, entity.z + 2.0);
         }
 
-        return visibleRegion.intersects(box);
+        return lvt2.method_23093(box);
     }
 
-    public void render(T entity, double d, double e, double f, float g, float h) {
-        if (!this.renderOutlines) {
-            this.renderLabelIfPresent(entity, d, e, f);
-        }
+    public Vec3d method_23169(T entity, double d, double e, double f, float g) {
+        return Vec3d.ZERO;
     }
 
-    protected int getOutlineColor(T entity) {
-        Team team = (Team)entity.getScoreboardTeam();
-        return team != null && team.getColor().getColorValue() != null ? team.getColor().getColorValue() : 16777215;
-    }
-
-    protected void renderLabelIfPresent(T entity, double d, double e, double f) {
+    public void render(T entity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
         if (this.hasLabel(entity)) {
-            this.renderLabel(entity, entity.getDisplayName().asFormattedString(), d, e, f, 64);
+            this.renderLabelIfPresent(entity, entity.getDisplayName().asFormattedString(), lvt10, lvt11);
         }
     }
 
@@ -81,253 +55,44 @@ public abstract class EntityRenderer<T extends Entity> {
         return entity.shouldRenderName() && entity.hasCustomName();
     }
 
-    protected void renderLabel(T entity, double d, double e, double f, String string, double g) {
-        this.renderLabel(entity, string, d, e, f, 64);
-    }
-
-    @Nullable
-    protected abstract Identifier getTexture(T entity);
-
-    protected boolean bindEntityTexture(T entity) {
-        Identifier identifier = this.getTexture(entity);
-        if (identifier == null) {
-            return false;
-        }
-
-        this.bindTexture(identifier);
-        return true;
-    }
-
-    public void bindTexture(Identifier identifier) {
-        this.renderManager.textureManager.bindTexture(identifier);
-    }
-
-    private void renderEntityOnFire(Entity entity, double d, double e, double f, float g) {
-        RenderSystem.disableLighting();
-        SpriteAtlasTexture spriteAtlasTexture = MinecraftClient.getInstance().getSpriteAtlas();
-        Sprite sprite = spriteAtlasTexture.getSprite(ModelLoader.FIRE_0);
-        Sprite sprite2 = spriteAtlasTexture.getSprite(ModelLoader.FIRE_1);
-        RenderSystem.pushMatrix();
-        RenderSystem.translatef((float)d, (float)e, (float)f);
-        float h = entity.getWidth() * 1.4F;
-        RenderSystem.scalef(h, h, h);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        float i = 0.5F;
-        float j = 0.0F;
-        float k = entity.getHeight() / h;
-        float l = (float)(entity.y - entity.getBoundingBox().minY);
-        RenderSystem.rotatef(-this.renderManager.cameraYaw, 0.0F, 1.0F, 0.0F);
-        RenderSystem.translatef(0.0F, 0.0F, -0.3F + (int)k * 0.02F);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float m = 0.0F;
-        int n = 0;
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV);
-
-        while (k > 0.0F) {
-            Sprite sprite3 = n % 2 == 0 ? sprite : sprite2;
-            this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-            float o = sprite3.getMinU();
-            float p = sprite3.getMinV();
-            float q = sprite3.getMaxU();
-            float r = sprite3.getMaxV();
-            if (n / 2 % 2 == 0) {
-                float s = q;
-                q = o;
-                o = s;
-            }
-
-            bufferBuilder.vertex(i - 0.0F, 0.0F - l, m).texture(q, r).next();
-            bufferBuilder.vertex(-i - 0.0F, 0.0F - l, m).texture(o, r).next();
-            bufferBuilder.vertex(-i - 0.0F, 1.4F - l, m).texture(o, p).next();
-            bufferBuilder.vertex(i - 0.0F, 1.4F - l, m).texture(q, p).next();
-            k -= 0.45F;
-            l -= 0.45F;
-            i *= 0.9F;
-            m += 0.03F;
-            n++;
-        }
-
-        tessellator.draw();
-        RenderSystem.popMatrix();
-        RenderSystem.enableLighting();
-    }
-
-    private void renderShadow(Entity entity, double d, double e, double f, float g, float h) {
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE_MINUS_SRC_ALPHA);
-        this.renderManager.textureManager.bindTexture(SHADOW_TEX);
-        class_4538 blockRenderView = this.getWorld();
-        RenderSystem.depthMask(false);
-        float i = this.field_4673;
-        if (entity instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)entity;
-            if (mobEntity.isBaby()) {
-                i *= 0.5F;
-            }
-        }
-
-        double j = MathHelper.lerp(h, entity.prevRenderX, entity.x);
-        double k = MathHelper.lerp(h, entity.prevRenderY, entity.y);
-        double l = MathHelper.lerp(h, entity.prevRenderZ, entity.z);
-        int m = MathHelper.floor(j - i);
-        int n = MathHelper.floor(j + i);
-        int o = MathHelper.floor(k - i);
-        int p = MathHelper.floor(k);
-        int q = MathHelper.floor(l - i);
-        int r = MathHelper.floor(l + i);
-        double s = d - j;
-        double t = e - k;
-        double u = f - l;
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-
-        for (BlockPos blockPos : BlockPos.iterate(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
-            BlockPos blockPos2 = blockPos.down();
-            BlockState blockState = blockRenderView.getBlockState(blockPos2);
-            if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockRenderView.getLightLevel(blockPos) > 3) {
-                this.projectShadow(blockState, blockRenderView, blockPos2, d, e, f, blockPos, g, i, s, t, u);
-            }
-        }
-
-        tessellator.draw();
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.disableBlend();
-        RenderSystem.depthMask(true);
-    }
-
-    private class_4538 getWorld() {
-        return this.renderManager.world;
-    }
-
-    private void projectShadow(
-        BlockState blockState,
-        class_4538 blockRenderView,
-        BlockPos blockPos,
-        double d,
-        double e,
-        double f,
-        BlockPos blockPos2,
-        float g,
-        float h,
-        double i,
-        double j,
-        double k
-    ) {
-        if (blockState.method_21743(blockRenderView, blockPos)) {
-            VoxelShape voxelShape = blockState.getOutlineShape(this.getWorld(), blockPos2.down());
-            if (!voxelShape.isEmpty()) {
-                Tessellator tessellator = Tessellator.getInstance();
-                BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-                double l = (g - (e - (blockPos2.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos2);
-                if (!(l < 0.0)) {
-                    if (l > 1.0) {
-                        l = 1.0;
-                    }
-
-                    Box box = voxelShape.getBoundingBox();
-                    double m = blockPos2.getX() + box.minX + i;
-                    double n = blockPos2.getX() + box.maxX + i;
-                    double o = blockPos2.getY() + box.minY + j + 0.015625;
-                    double p = blockPos2.getZ() + box.minZ + k;
-                    double q = blockPos2.getZ() + box.maxZ + k;
-                    float r = (float)((d - m) / 2.0 / h + 0.5);
-                    float s = (float)((d - n) / 2.0 / h + 0.5);
-                    float t = (float)((f - p) / 2.0 / h + 0.5);
-                    float u = (float)((f - q) / 2.0 / h + 0.5);
-                    bufferBuilder.vertex(m, o, p).texture(r, t).color(1.0F, 1.0F, 1.0F, (float)l).next();
-                    bufferBuilder.vertex(m, o, q).texture(r, u).color(1.0F, 1.0F, 1.0F, (float)l).next();
-                    bufferBuilder.vertex(n, o, q).texture(s, u).color(1.0F, 1.0F, 1.0F, (float)l).next();
-                    bufferBuilder.vertex(n, o, p).texture(s, t).color(1.0F, 1.0F, 1.0F, (float)l).next();
-                }
-            }
-        }
-    }
-
-    public static void renderBox(Box box, double d, double e, double f) {
-        RenderSystem.disableTexture();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        bufferBuilder.setOffset(d, e, f);
-        bufferBuilder.begin(7, VertexFormats.POSITION_NORMAL);
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).normal(0.0F, 0.0F, -1.0F).next();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).normal(0.0F, 0.0F, -1.0F).next();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).normal(0.0F, 0.0F, -1.0F).next();
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).normal(0.0F, 0.0F, -1.0F).next();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).normal(0.0F, 0.0F, 1.0F).next();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).normal(0.0F, 0.0F, 1.0F).next();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).normal(0.0F, 0.0F, 1.0F).next();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).normal(0.0F, 0.0F, 1.0F).next();
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).normal(0.0F, -1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).normal(0.0F, -1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).normal(0.0F, -1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).normal(0.0F, -1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).normal(0.0F, 1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).normal(0.0F, 1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).normal(0.0F, 1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).normal(0.0F, 1.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.minY, box.maxZ).normal(-1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.maxY, box.maxZ).normal(-1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.maxY, box.minZ).normal(-1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.minX, box.minY, box.minZ).normal(-1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.minY, box.minZ).normal(1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.minZ).normal(1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.maxY, box.maxZ).normal(1.0F, 0.0F, 0.0F).next();
-        bufferBuilder.vertex(box.maxX, box.minY, box.maxZ).normal(1.0F, 0.0F, 0.0F).next();
-        tessellator.draw();
-        bufferBuilder.setOffset(0.0, 0.0, 0.0);
-        RenderSystem.enableTexture();
-    }
-
-    public void postRender(Entity entity, double d, double e, double f, float g, float h) {
-        if (this.renderManager.gameOptions != null) {
-            if (this.renderManager.gameOptions.entityShadows && this.field_4673 > 0.0F && !entity.isInvisible() && this.renderManager.shouldRenderShadows()) {
-                double i = this.renderManager.squaredDistanceToCamera(entity.x, entity.y, entity.z);
-                float j = (float)((1.0 - i / 256.0) * this.field_4672);
-                if (j > 0.0F) {
-                    this.renderShadow(entity, d, e, f, j, h);
-                }
-            }
-
-            if (entity.doesRenderOnFire() && !entity.isSpectator()) {
-                this.renderEntityOnFire(entity, d, e, f, h);
-            }
-        }
-    }
+    public abstract Identifier getTexture(T entity);
 
     public TextRenderer getFontRenderer() {
         return this.renderManager.getTextRenderer();
     }
 
-    protected void renderLabel(T entity, String string, double d, double e, double f, int i) {
-        double g = entity.squaredDistanceTo(this.renderManager.camera.getPos());
-        if (!(g > i * i)) {
-            float h = this.renderManager.cameraYaw;
-            float j = this.renderManager.cameraPitch;
-            float k = entity.getHeight() + 0.5F - (entity.isInSneakingPose() ? 0.25F : 0.0F);
-            int l = "deadmau5".equals(string) ? -10 : 0;
-            GameRenderer.renderFloatingText(this.getFontRenderer(), string, (float)d, (float)e + k, (float)f, l, h, j, entity.method_21751());
+    protected void renderLabelIfPresent(T entity, String string, class_4587 lvt3, class_4597 lvt4) {
+        double d = this.renderManager.method_23168(entity);
+        if (!(d > 4096.0)) {
+            int i = entity.getLightmapCoordinates();
+            if (entity.isOnFire()) {
+                i = 15728880;
+            }
+
+            boolean bl = !entity.method_21751();
+            float f = entity.getHeight() + 0.5F;
+            int j = "deadmau5".equals(string) ? -10 : 0;
+            lvt3.method_22903();
+            lvt3.method_22904(0.0, f, 0.0);
+            lvt3.method_22907(Vector3f.field_20705.method_23214(-this.renderManager.cameraYaw, true));
+            lvt3.method_22907(Vector3f.field_20703.method_23214(this.renderManager.cameraPitch, true));
+            lvt3.method_22905(-0.025F, -0.025F, 0.025F);
+            Matrix4f matrix4f = lvt3.method_22910();
+            float g = MinecraftClient.getInstance().options.getTextBackgroundOpacity(0.25F);
+            int k = (int)(g * 255.0F) << 24;
+            TextRenderer textRenderer = this.getFontRenderer();
+            float h = -textRenderer.getStringWidth(string) / 2;
+            textRenderer.method_22942(string, h, j, 553648127, false, matrix4f, lvt4, bl, k, i);
+            if (bl) {
+                textRenderer.method_22942(string, h, j, -1, false, matrix4f, lvt4, false, 0, i);
+            }
+
+            lvt3.method_22909();
         }
     }
 
     public EntityRenderDispatcher getRenderManager() {
         return this.renderManager;
-    }
-
-    public boolean hasSecondPass() {
-        return false;
-    }
-
-    public void renderSecondPass(T entity, double d, double e, double f, float g, float h) {
-    }
-
-    public void applyLightmapCoordinates(T entity) {
-        int i = entity.getLightmapCoordinates();
-        int j = i % 65536;
-        int k = i / 65536;
-        RenderSystem.glMultiTexCoord2f(33985, j, k);
     }
 }
 

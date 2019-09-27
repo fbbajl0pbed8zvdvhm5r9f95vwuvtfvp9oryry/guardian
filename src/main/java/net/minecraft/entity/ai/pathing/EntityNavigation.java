@@ -197,7 +197,7 @@ public abstract class EntityNavigation {
                     .getMoveControl()
                     .moveTo(
                         vec3d3.x,
-                        this.world.getBlockState(blockPos.down()).isAir() ? vec3d3.y : LandPathNodeMaker.getHeight(this.world, blockPos),
+                        this.world.getBlockState(blockPos.method_10074()).isAir() ? vec3d3.y : LandPathNodeMaker.getHeight(this.world, blockPos),
                         vec3d3.z,
                         this.speed
                     );
@@ -285,7 +285,7 @@ public abstract class EntityNavigation {
     protected abstract boolean canPathDirectlyThrough(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k);
 
     public boolean isValidPosition(BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
+        BlockPos blockPos2 = blockPos.method_10074();
         return this.world.getBlockState(blockPos2).isFullOpaque(this.world, blockPos2);
     }
 

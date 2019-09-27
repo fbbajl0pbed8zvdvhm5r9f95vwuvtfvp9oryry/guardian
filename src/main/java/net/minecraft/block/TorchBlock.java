@@ -36,7 +36,7 @@ public class TorchBlock extends Block {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        return sideCoversSmallSquare(blockRenderView, blockPos.down(), Direction.UP);
+        return sideCoversSmallSquare(blockRenderView, blockPos.method_10074(), Direction.UP);
     }
 
     @Environment(EnvType.CLIENT)

@@ -142,7 +142,7 @@ public class CommandManager {
         try {
             return this.dispatcher.execute(stringReader, serverCommandSource);
         } catch (CommandException commandException) {
-            serverCommandSource.sendError(commandException.getMessage());
+            serverCommandSource.sendError(commandException.getTextMessage());
             return 0;
         } catch (CommandSyntaxException commandSyntaxException) {
             serverCommandSource.sendError(Texts.toText(commandSyntaxException.getRawMessage()));

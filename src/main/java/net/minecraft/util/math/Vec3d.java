@@ -78,6 +78,11 @@ public class Vec3d implements Position {
         return this.multiply(d, d, d);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3d method_22882() {
+        return this.multiply(-1.0);
+    }
+
     public Vec3d multiply(Vec3d vec3d) {
         return this.multiply(vec3d.x, vec3d.y, vec3d.z);
     }
@@ -143,6 +148,13 @@ public class Vec3d implements Position {
         return new Vec3d(d, e, i);
     }
 
+    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
+    }
+
     @Environment(EnvType.CLIENT)
     public static Vec3d fromPolar(Vec2f vec2f) {
         return fromPolar(vec2f.x, vec2f.y);
@@ -155,13 +167,6 @@ public class Vec3d implements Position {
         float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
         float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
         return new Vec3d(i * j, k, h * j);
-    }
-
-    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> enumSet) {
-        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
-        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
-        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
-        return new Vec3d(d, e, f);
     }
 
     public double getComponentAlongAxis(Direction.Axis axis) {

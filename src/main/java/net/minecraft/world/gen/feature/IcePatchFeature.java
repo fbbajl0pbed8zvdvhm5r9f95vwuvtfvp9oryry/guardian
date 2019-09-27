@@ -25,7 +25,7 @@ public class IcePatchFeature extends Feature<IcePatchFeatureConfig> {
         IcePatchFeatureConfig icePatchFeatureConfig
     ) {
         while (iWorld.isAir(blockPos) && blockPos.getY() > 2) {
-            blockPos = blockPos.down();
+            blockPos = blockPos.method_10074();
         }
 
         if (iWorld.getBlockState(blockPos).getBlock() != Blocks.SNOW_BLOCK) {

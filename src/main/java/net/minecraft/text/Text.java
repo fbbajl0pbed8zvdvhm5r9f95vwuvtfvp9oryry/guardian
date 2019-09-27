@@ -24,6 +24,7 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.SystemUtil;
@@ -206,18 +207,18 @@ public interface Text extends Message, Iterable<Text> {
             if (!jsonElement.isJsonObject()) {
                 if (jsonElement.isJsonArray()) {
                     JsonArray jsonArray3 = jsonElement.getAsJsonArray();
-                    Text text12 = null;
+                    Text text13 = null;
 
                     for (JsonElement jsonElement2 : jsonArray3) {
-                        Text text13 = this.method_10871(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
-                        if (text12 == null) {
-                            text12 = text13;
+                        Text text14 = this.method_10871(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (text13 == null) {
+                            text13 = text14;
                         } else {
-                            text12.append(text13);
+                            text13.append(text14);
                         }
                     }
 
-                    return text12;
+                    return text13;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                 }
@@ -269,12 +270,14 @@ public interface Text extends Message, Iterable<Text> {
                     boolean bl = JsonHelper.getBoolean(jsonObject, "interpret", false);
                     if (jsonObject.has("block")) {
                         text = new NbtText.BlockNbtText(string2, bl, JsonHelper.getString(jsonObject, "block"));
+                    } else if (jsonObject.has("entity")) {
+                        text = new NbtText.EntityNbtText(string2, bl, JsonHelper.getString(jsonObject, "entity"));
                     } else {
-                        if (!jsonObject.has("entity")) {
+                        if (!jsonObject.has("storage")) {
                             throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                         }
 
-                        text = new NbtText.EntityNbtText(string2, bl, JsonHelper.getString(jsonObject, "entity"));
+                        text = new NbtText.StorageNbtText(string2, bl, new Identifier(JsonHelper.getString(jsonObject, "storage")));
                     }
                 }
 
@@ -406,8 +409,8 @@ public interface Text extends Message, Iterable<Text> {
                 Text text = GSON.getAdapter(Text.class).read(jsonReader);
                 stringReader.setCursor(stringReader.getCursor() + getPosition(jsonReader));
                 return text;
-            } catch (IOException iOException) {
-                throw new JsonParseException(iOException);
+            } catch (IOException | StackOverflowError throwable) {
+                throw new JsonParseException(throwable);
             }
         }
 

@@ -1,15 +1,18 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
+import net.minecraft.class_4597;
+import net.minecraft.class_4608;
+import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.PaintingManager;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.decoration.painting.PaintingMotive;
 import net.minecraft.util.Identifier;
@@ -23,43 +26,34 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         super(entityRenderDispatcher);
     }
 
-    public void method_4075(PaintingEntity paintingEntity, double d, double e, double f, float g, float h) {
-        RenderSystem.pushMatrix();
-        RenderSystem.translated(d, e, f);
-        RenderSystem.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
-        RenderSystem.enableRescaleNormal();
-        this.bindEntityTexture(paintingEntity);
+    public void method_4075(PaintingEntity paintingEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+        lvt10.method_22903();
+        lvt10.method_22907(Vector3f.field_20705.method_23214(180.0F - g, true));
         PaintingMotive paintingMotive = paintingEntity.motive;
         float i = 0.0625F;
-        RenderSystem.scalef(0.0625F, 0.0625F, 0.0625F);
-        if (this.renderOutlines) {
-            RenderSystem.enableColorMaterial();
-            RenderSystem.setupSolidRenderingTextureCombine(this.getOutlineColor(paintingEntity));
-        }
-
+        lvt10.method_22905(0.0625F, 0.0625F, 0.0625F);
+        class_4588 lvt14 = lvt11.getBuffer(BlockRenderLayer.method_23017(this.method_4077(paintingEntity)));
+        class_4608.method_23211(lvt14);
         PaintingManager paintingManager = MinecraftClient.getInstance().getPaintingManager();
         this.method_4074(
+            lvt10.method_22910(),
+            lvt14,
             paintingEntity,
             paintingMotive.getWidth(),
             paintingMotive.getHeight(),
             paintingManager.getPaintingSprite(paintingMotive),
             paintingManager.getBackSprite()
         );
-        if (this.renderOutlines) {
-            RenderSystem.tearDownSolidRenderingTextureCombine();
-            RenderSystem.disableColorMaterial();
-        }
-
-        RenderSystem.disableRescaleNormal();
-        RenderSystem.popMatrix();
-        super.render(paintingEntity, d, e, f, g, h);
+        lvt14.method_22923();
+        lvt10.method_22909();
+        super.render(paintingEntity, d, e, f, g, h, lvt10, lvt11);
     }
 
-    protected Identifier method_4077(PaintingEntity paintingEntity) {
+    public Identifier method_4077(PaintingEntity paintingEntity) {
         return SpriteAtlasTexture.PAINTING_ATLAS_TEX;
     }
 
-    private void method_4074(PaintingEntity paintingEntity, int i, int j, Sprite sprite, Sprite sprite2) {
+    private void method_4074(Matrix4f matrix4f, class_4588 lvt2, PaintingEntity paintingEntity, int i, int j, Sprite sprite, Sprite sprite2) {
         float f = -i / 2.0F;
         float g = -j / 2.0F;
         float h = 0.5F;
@@ -86,69 +80,61 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                 float bb = f + y * 16;
                 float cb = g + (z + 1) * 16;
                 float db = g + z * 16;
-                this.method_4076(paintingEntity, (ab + bb) / 2.0F, (cb + db) / 2.0F);
-                float eb = sprite.getU(d * (w - y));
-                float fb = sprite.getU(d * (w - (y + 1)));
-                float gb = sprite.getV(e * (x - z));
-                float hb = sprite.getV(e * (x - (z + 1)));
-                Tessellator tessellator = Tessellator.getInstance();
-                BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-                bufferBuilder.begin(7, VertexFormats.POSITION_UV_NORMAL);
-                bufferBuilder.vertex(ab, db, -0.5).texture(fb, gb).normal(0.0F, 0.0F, -1.0F).next();
-                bufferBuilder.vertex(bb, db, -0.5).texture(eb, gb).normal(0.0F, 0.0F, -1.0F).next();
-                bufferBuilder.vertex(bb, cb, -0.5).texture(eb, hb).normal(0.0F, 0.0F, -1.0F).next();
-                bufferBuilder.vertex(ab, cb, -0.5).texture(fb, hb).normal(0.0F, 0.0F, -1.0F).next();
-                bufferBuilder.vertex(ab, cb, 0.5).texture(k, m).normal(0.0F, 0.0F, 1.0F).next();
-                bufferBuilder.vertex(bb, cb, 0.5).texture(l, m).normal(0.0F, 0.0F, 1.0F).next();
-                bufferBuilder.vertex(bb, db, 0.5).texture(l, n).normal(0.0F, 0.0F, 1.0F).next();
-                bufferBuilder.vertex(ab, db, 0.5).texture(k, n).normal(0.0F, 0.0F, 1.0F).next();
-                bufferBuilder.vertex(ab, cb, -0.5).texture(o, q).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, cb, -0.5).texture(p, q).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, cb, 0.5).texture(p, r).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, cb, 0.5).texture(o, r).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, db, 0.5).texture(o, q).normal(0.0F, -1.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, db, 0.5).texture(p, q).normal(0.0F, -1.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, db, -0.5).texture(p, r).normal(0.0F, -1.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, db, -0.5).texture(o, r).normal(0.0F, -1.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, cb, 0.5).texture(t, u).normal(-1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, db, 0.5).texture(t, v).normal(-1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, db, -0.5).texture(s, v).normal(-1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(ab, cb, -0.5).texture(s, u).normal(-1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, cb, -0.5).texture(t, u).normal(1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, db, -0.5).texture(t, v).normal(1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, db, 0.5).texture(s, v).normal(1.0F, 0.0F, 0.0F).next();
-                bufferBuilder.vertex(bb, cb, 0.5).texture(s, u).normal(1.0F, 0.0F, 0.0F).next();
-                tessellator.draw();
+                int eb = MathHelper.floor(paintingEntity.x);
+                int fb = MathHelper.floor(paintingEntity.y + (cb + db) / 2.0F / 16.0F);
+                int gb = MathHelper.floor(paintingEntity.z);
+                Direction direction = paintingEntity.getHorizontalFacing();
+                if (direction == Direction.NORTH) {
+                    eb = MathHelper.floor(paintingEntity.x + (ab + bb) / 2.0F / 16.0F);
+                }
+
+                if (direction == Direction.WEST) {
+                    gb = MathHelper.floor(paintingEntity.z - (ab + bb) / 2.0F / 16.0F);
+                }
+
+                if (direction == Direction.SOUTH) {
+                    eb = MathHelper.floor(paintingEntity.x - (ab + bb) / 2.0F / 16.0F);
+                }
+
+                if (direction == Direction.EAST) {
+                    gb = MathHelper.floor(paintingEntity.z + (ab + bb) / 2.0F / 16.0F);
+                }
+
+                int hb = paintingEntity.world.getLightmapIndex(new BlockPos(eb, fb, gb));
+                float ib = sprite.getU(d * (w - y));
+                float jb = sprite.getU(d * (w - (y + 1)));
+                float kb = sprite.getV(e * (x - z));
+                float lb = sprite.getV(e * (x - (z + 1)));
+                this.method_23188(matrix4f, lvt2, ab, db, jb, kb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, lvt2, bb, db, ib, kb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, lvt2, bb, cb, ib, lb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, lvt2, ab, cb, jb, lb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, lvt2, ab, cb, k, m, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, lvt2, bb, cb, l, m, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, lvt2, bb, db, l, n, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, lvt2, ab, db, k, n, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, lvt2, ab, cb, o, q, -0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, cb, p, q, -0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, cb, p, r, 0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, cb, o, r, 0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, db, o, q, 0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, db, p, q, 0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, db, p, r, -0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, db, o, r, -0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, cb, t, u, 0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, db, t, v, 0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, db, s, v, -0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, ab, cb, s, u, -0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, cb, t, u, -0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, db, t, v, -0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, db, s, v, 0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, lvt2, bb, cb, s, u, 0.5F, 1, 0, 0, hb);
             }
         }
     }
 
-    private void method_4076(PaintingEntity paintingEntity, float f, float g) {
-        int i = MathHelper.floor(paintingEntity.x);
-        int j = MathHelper.floor(paintingEntity.y + g / 16.0F);
-        int k = MathHelper.floor(paintingEntity.z);
-        Direction direction = paintingEntity.getHorizontalFacing();
-        if (direction == Direction.NORTH) {
-            i = MathHelper.floor(paintingEntity.x + f / 16.0F);
-        }
-
-        if (direction == Direction.WEST) {
-            k = MathHelper.floor(paintingEntity.z - f / 16.0F);
-        }
-
-        if (direction == Direction.SOUTH) {
-            i = MathHelper.floor(paintingEntity.x - f / 16.0F);
-        }
-
-        if (direction == Direction.EAST) {
-            k = MathHelper.floor(paintingEntity.z + f / 16.0F);
-        }
-
-        int l = this.renderManager.world.getLightmapIndex(new BlockPos(i, j, k));
-        int m = l % 65536;
-        int n = l / 65536;
-        RenderSystem.glMultiTexCoord2f(33985, m, n);
-        RenderSystem.color3f(1.0F, 1.0F, 1.0F);
+    private void method_23188(Matrix4f matrix4f, class_4588 lvt2, float f, float g, float h, float i, float j, int k, int l, int m, int n) {
+        lvt2.method_22918(matrix4f, f, g, j).color(255, 255, 255, 255).texture(h, i).method_22916(n).method_22914(k, l, m).next();
     }
 }
 

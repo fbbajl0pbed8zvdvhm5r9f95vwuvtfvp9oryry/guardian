@@ -36,7 +36,7 @@ public class Mouse {
     }
 
     private void onMouseButton(long l, int i, int j, int k) {
-        if (l == this.client.method_22683().getHandle()) {
+        if (l == this.client.getWindow().getHandle()) {
             boolean bl = j == 1;
             if (MinecraftClient.IS_SYSTEM_MAC && i == 0) {
                 if (bl) {
@@ -73,8 +73,8 @@ public class Mouse {
                         this.lockCursor();
                     }
                 } else {
-                    double d = this.x * this.client.method_22683().getScaledWidth() / this.client.method_22683().getWidth();
-                    double e = this.y * this.client.method_22683().getScaledHeight() / this.client.method_22683().getHeight();
+                    double d = this.x * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth();
+                    double e = this.y * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight();
                     if (bl) {
                         Screen.wrapScreenError(
                             () -> bls[0] = this.client.currentScreen.mouseClicked(d, e, m),
@@ -113,12 +113,12 @@ public class Mouse {
     }
 
     private void onMouseScroll(long l, double d, double e) {
-        if (l == MinecraftClient.getInstance().method_22683().getHandle()) {
+        if (l == MinecraftClient.getInstance().getWindow().getHandle()) {
             double f = (this.client.options.discreteMouseScroll ? Math.signum(e) : e) * this.client.options.mouseWheelSensitivity;
             if (this.client.overlay == null) {
                 if (this.client.currentScreen != null) {
-                    double g = this.x * this.client.method_22683().getScaledWidth() / this.client.method_22683().getWidth();
-                    double h = this.y * this.client.method_22683().getScaledHeight() / this.client.method_22683().getHeight();
+                    double g = this.x * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth();
+                    double h = this.y * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight();
                     this.client.currentScreen.mouseScrolled(g, h, f);
                 } else if (this.client.player != null) {
                     if (this.eventDeltaWheel != 0.0 && Math.signum(f) != Math.signum(this.eventDeltaWheel)) {
@@ -157,7 +157,7 @@ public class Mouse {
     }
 
     private void onCursorPos(long l, double d, double e) {
-        if (l == MinecraftClient.getInstance().method_22683().getHandle()) {
+        if (l == MinecraftClient.getInstance().getWindow().getHandle()) {
             if (this.hasResolutionChanged) {
                 this.x = d;
                 this.y = e;
@@ -166,12 +166,12 @@ public class Mouse {
 
             Element element = this.client.currentScreen;
             if (element != null && this.client.overlay == null) {
-                double f = d * this.client.method_22683().getScaledWidth() / this.client.method_22683().getWidth();
-                double g = e * this.client.method_22683().getScaledHeight() / this.client.method_22683().getHeight();
+                double f = d * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth();
+                double g = e * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight();
                 Screen.wrapScreenError(() -> element.mouseMoved(f, g), "mouseMoved event handler", element.getClass().getCanonicalName());
                 if (this.activeButton != -1 && this.glfwTime > 0.0) {
-                    double h = (d - this.x) * this.client.method_22683().getScaledWidth() / this.client.method_22683().getWidth();
-                    double i = (e - this.y) * this.client.method_22683().getScaledHeight() / this.client.method_22683().getHeight();
+                    double h = (d - this.x) * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth();
+                    double i = (e - this.y) * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight();
                     Screen.wrapScreenError(
                         () -> element.mouseDragged(f, g, this.activeButton, h, i), "mouseDragged event handler", element.getClass().getCanonicalName()
                     );
@@ -261,9 +261,9 @@ public class Mouse {
                 }
 
                 this.isCursorLocked = true;
-                this.x = this.client.method_22683().getWidth() / 2;
-                this.y = this.client.method_22683().getHeight() / 2;
-                InputUtil.setCursorParameters(this.client.method_22683().getHandle(), 212995, this.x, this.y);
+                this.x = this.client.getWindow().getWidth() / 2;
+                this.y = this.client.getWindow().getHeight() / 2;
+                InputUtil.setCursorParameters(this.client.getWindow().getHandle(), 212995, this.x, this.y);
                 this.client.openScreen(null);
                 this.client.attackCooldown = 10000;
                 this.hasResolutionChanged = true;
@@ -274,9 +274,9 @@ public class Mouse {
     public void unlockCursor() {
         if (this.isCursorLocked) {
             this.isCursorLocked = false;
-            this.x = this.client.method_22683().getWidth() / 2;
-            this.y = this.client.method_22683().getHeight() / 2;
-            InputUtil.setCursorParameters(this.client.method_22683().getHandle(), 212993, this.x, this.y);
+            this.x = this.client.getWindow().getWidth() / 2;
+            this.y = this.client.getWindow().getHeight() / 2;
+            InputUtil.setCursorParameters(this.client.getWindow().getHandle(), 212993, this.x, this.y);
         }
     }
 }

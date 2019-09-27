@@ -86,7 +86,7 @@ public class CactusBlock extends Block {
             }
         }
 
-        Block block = blockRenderView.getBlockState(blockPos.down()).getBlock();
+        Block block = blockRenderView.getBlockState(blockPos.method_10074()).getBlock();
         return (block == Blocks.CACTUS || block == Blocks.SAND || block == Blocks.RED_SAND)
             && !blockRenderView.getBlockState(blockPos.up()).getMaterial().isLiquid();
     }

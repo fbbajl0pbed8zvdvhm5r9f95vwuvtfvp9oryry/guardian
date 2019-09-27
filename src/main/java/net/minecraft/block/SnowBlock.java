@@ -67,10 +67,10 @@ public class SnowBlock extends Block {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        BlockState blockState2 = blockRenderView.getBlockState(blockPos.down());
+        BlockState blockState2 = blockRenderView.getBlockState(blockPos.method_10074());
         Block block = blockState2.getBlock();
         return block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER
-            ? Block.isFaceFullSquare(blockState2.getCollisionShape(blockRenderView, blockPos.down()), Direction.UP)
+            ? Block.isFaceFullSquare(blockState2.getCollisionShape(blockRenderView, blockPos.method_10074()), Direction.UP)
                 || block == this && blockState2.get(LAYERS) == 8
             : false;
     }

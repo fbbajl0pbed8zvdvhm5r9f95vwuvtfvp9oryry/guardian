@@ -52,8 +52,8 @@ public class SavannaTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig
                 return false;
             }
 
-            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
-                this.setToDirt(modifiableTestableWorld, blockPos.down());
+            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.method_10074()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.method_10074());
                 Direction direction = Direction.Type.HORIZONTAL.random(random);
                 int n = i - random.nextInt(4) - 1;
                 int o = 3 - random.nextInt(3);

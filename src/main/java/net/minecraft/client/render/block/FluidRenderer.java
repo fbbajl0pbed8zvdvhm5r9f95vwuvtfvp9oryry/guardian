@@ -2,13 +2,13 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4588;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StainedGlassBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
-import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
@@ -57,7 +57,7 @@ public class FluidRenderer {
         }
     }
 
-    public boolean tesselate(BlockRenderView blockRenderView, BlockPos blockPos, BufferBuilder bufferBuilder, FluidState fluidState) {
+    public boolean tesselate(BlockRenderView blockRenderView, BlockPos blockPos, class_4588 lvt3, FluidState fluidState) {
         boolean bl = fluidState.matches(FluidTags.LAVA);
         Sprite[] sprites = bl ? this.lavaSprites : this.waterSprites;
         int i = bl ? 16777215 : BiomeColors.getWaterColor(blockRenderView, blockPos);
@@ -84,9 +84,9 @@ public class FluidRenderer {
         float o = this.getNorthWestCornerFluidHeight(blockRenderView, blockPos.south(), fluidState.getFluid());
         float p = this.getNorthWestCornerFluidHeight(blockRenderView, blockPos.east().south(), fluidState.getFluid());
         float q = this.getNorthWestCornerFluidHeight(blockRenderView, blockPos.east(), fluidState.getFluid());
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double r = blockPos.getZ();
+        double d = blockPos.getX() & 15;
+        double e = blockPos.getY() & 15;
+        double r = blockPos.getZ() & 15;
         float s = 0.001F;
         if (bl2 && !method_3344(blockRenderView, blockPos, Direction.UP, Math.min(Math.min(n, o), Math.min(p, q)))) {
             bl8 = true;
@@ -143,89 +143,85 @@ public class FluidRenderer {
             y = MathHelper.lerp(rb, y, ob);
             ab = MathHelper.lerp(rb, ab, ob);
             int sb = this.method_3343(blockRenderView, blockPos);
-            int tb = sb >> 16 & 65535;
-            int ub = sb & 65535;
-            float vb = 1.0F * f;
-            float wb = 1.0F * g;
-            float xb = 1.0F * h;
-            bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).texture(t, u).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).texture(v, w).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).texture(x, y).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).texture(z, ab).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
+            float tb = 1.0F * f;
+            float ub = 1.0F * g;
+            float vb = 1.0F * h;
+            this.method_23072(lvt3, d + 0.0, e + n, r + 0.0, tb, ub, vb, t, u, sb);
+            this.method_23072(lvt3, d + 0.0, e + o, r + 1.0, tb, ub, vb, v, w, sb);
+            this.method_23072(lvt3, d + 1.0, e + p, r + 1.0, tb, ub, vb, x, y, sb);
+            this.method_23072(lvt3, d + 1.0, e + q, r + 0.0, tb, ub, vb, z, ab, sb);
             if (fluidState.method_15756(blockRenderView, blockPos.up())) {
-                bufferBuilder.vertex(d + 0.0, e + n, r + 0.0).color(vb, wb, xb, 1.0F).texture(t, u).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(d + 1.0, e + q, r + 0.0).color(vb, wb, xb, 1.0F).texture(z, ab).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(d + 1.0, e + p, r + 1.0).color(vb, wb, xb, 1.0F).texture(x, y).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(d + 0.0, e + o, r + 1.0).color(vb, wb, xb, 1.0F).texture(v, w).texture(tb, ub).normal(0.0F, 1.0F, 0.0F).next();
+                this.method_23072(lvt3, d + 0.0, e + n, r + 0.0, tb, ub, vb, t, u, sb);
+                this.method_23072(lvt3, d + 1.0, e + q, r + 0.0, tb, ub, vb, z, ab, sb);
+                this.method_23072(lvt3, d + 1.0, e + p, r + 1.0, tb, ub, vb, x, y, sb);
+                this.method_23072(lvt3, d + 0.0, e + o, r + 1.0, tb, ub, vb, v, w, sb);
             }
         }
 
         if (bl3) {
-            float yb = sprites[0].getMinU();
-            float zb = sprites[0].getMaxU();
-            float ac = sprites[0].getMinV();
-            float bc = sprites[0].getMaxV();
-            int cc = this.method_3343(blockRenderView, blockPos.down());
-            int dc = cc >> 16 & 65535;
-            int ec = cc & 65535;
-            float fc = 0.5F * f;
-            float gc = 0.5F * g;
-            float hc = 0.5F * h;
-            bufferBuilder.vertex(d, e, r + 1.0).color(fc, gc, hc, 1.0F).texture(yb, bc).texture(dc, ec).normal(0.0F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(d, e, r).color(fc, gc, hc, 1.0F).texture(yb, ac).texture(dc, ec).normal(0.0F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(d + 1.0, e, r).color(fc, gc, hc, 1.0F).texture(zb, ac).texture(dc, ec).normal(0.0F, 1.0F, 0.0F).next();
-            bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(fc, gc, hc, 1.0F).texture(zb, bc).texture(dc, ec).normal(0.0F, 1.0F, 0.0F).next();
+            float wb = sprites[0].getMinU();
+            float xb = sprites[0].getMaxU();
+            float yb = sprites[0].getMinV();
+            float zb = sprites[0].getMaxV();
+            int ac = this.method_3343(blockRenderView, blockPos.method_10074());
+            float bc = 0.5F * f;
+            float cc = 0.5F * g;
+            float dc = 0.5F * h;
+            this.method_23072(lvt3, d, e, r + 1.0, bc, cc, dc, wb, zb, ac);
+            this.method_23072(lvt3, d, e, r, bc, cc, dc, wb, yb, ac);
+            this.method_23072(lvt3, d + 1.0, e, r, bc, cc, dc, xb, yb, ac);
+            this.method_23072(lvt3, d + 1.0, e, r + 1.0, bc, cc, dc, xb, zb, ac);
             bl8 = true;
         }
 
-        for (int ic = 0; ic < 4; ic++) {
-            float jc;
-            float kc;
-            double lc;
-            double nc;
-            double mc;
-            double oc;
+        for (int ec = 0; ec < 4; ec++) {
+            float fc;
+            float gc;
+            double hc;
+            double jc;
+            double ic;
+            double kc;
             Direction direction;
             boolean bl9;
-            if (ic == 0) {
-                jc = n;
-                kc = q;
-                lc = d;
-                mc = d + 1.0;
-                nc = r + 0.001F;
-                oc = r + 0.001F;
+            if (ec == 0) {
+                fc = n;
+                gc = q;
+                hc = d;
+                ic = d + 1.0;
+                jc = r + 0.001F;
+                kc = r + 0.001F;
                 direction = Direction.NORTH;
                 bl9 = bl4;
-            } else if (ic == 1) {
-                jc = p;
-                kc = o;
-                lc = d + 1.0;
-                mc = d;
-                nc = r + 1.0 - 0.001F;
-                oc = r + 1.0 - 0.001F;
+            } else if (ec == 1) {
+                fc = p;
+                gc = o;
+                hc = d + 1.0;
+                ic = d;
+                jc = r + 1.0 - 0.001F;
+                kc = r + 1.0 - 0.001F;
                 direction = Direction.SOUTH;
                 bl9 = bl5;
-            } else if (ic == 2) {
-                jc = o;
-                kc = n;
-                lc = d + 0.001F;
-                mc = d + 0.001F;
-                nc = r + 1.0;
-                oc = r;
+            } else if (ec == 2) {
+                fc = o;
+                gc = n;
+                hc = d + 0.001F;
+                ic = d + 0.001F;
+                jc = r + 1.0;
+                kc = r;
                 direction = Direction.WEST;
                 bl9 = bl6;
             } else {
-                jc = q;
-                kc = p;
-                lc = d + 1.0 - 0.001F;
-                mc = d + 1.0 - 0.001F;
-                nc = r;
-                oc = r + 1.0;
+                fc = q;
+                gc = p;
+                hc = d + 1.0 - 0.001F;
+                ic = d + 1.0 - 0.001F;
+                jc = r;
+                kc = r + 1.0;
                 direction = Direction.EAST;
                 bl9 = bl7;
             }
 
-            if (bl9 && !method_3344(blockRenderView, blockPos, direction, Math.max(jc, kc))) {
+            if (bl9 && !method_3344(blockRenderView, blockPos, direction, Math.max(fc, gc))) {
                 bl8 = true;
                 BlockPos blockPos2 = blockPos.offset(direction);
                 Sprite sprite3 = sprites[1];
@@ -236,32 +232,34 @@ public class FluidRenderer {
                     }
                 }
 
-                float hd = sprite3.getU(0.0);
-                float id = sprite3.getU(8.0);
-                float jd = sprite3.getV((1.0F - jc) * 16.0F * 0.5F);
-                float kd = sprite3.getV((1.0F - kc) * 16.0F * 0.5F);
-                float ld = sprite3.getV(8.0);
-                int md = this.method_3343(blockRenderView, blockPos2);
-                int nd = md >> 16 & 65535;
-                int od = md & 65535;
-                float pd = ic < 2 ? 0.8F : 0.6F;
-                float qd = 1.0F * pd * f;
-                float rd = 1.0F * pd * g;
-                float sd = 1.0F * pd * h;
-                bufferBuilder.vertex(lc, e + jc, nc).color(qd, rd, sd, 1.0F).texture(hd, jd).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(mc, e + kc, oc).color(qd, rd, sd, 1.0F).texture(id, kd).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(mc, e + 0.0, oc).color(qd, rd, sd, 1.0F).texture(id, ld).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
-                bufferBuilder.vertex(lc, e + 0.0, nc).color(qd, rd, sd, 1.0F).texture(hd, ld).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
+                float dd = sprite3.getU(0.0);
+                float ed = sprite3.getU(8.0);
+                float fd = sprite3.getV((1.0F - fc) * 16.0F * 0.5F);
+                float gd = sprite3.getV((1.0F - gc) * 16.0F * 0.5F);
+                float hd = sprite3.getV(8.0);
+                int id = this.method_3343(blockRenderView, blockPos2);
+                float jd = ec < 2 ? 0.8F : 0.6F;
+                float kd = 1.0F * jd * f;
+                float ld = 1.0F * jd * g;
+                float md = 1.0F * jd * h;
+                this.method_23072(lvt3, hc, e + fc, jc, kd, ld, md, dd, fd, id);
+                this.method_23072(lvt3, ic, e + gc, kc, kd, ld, md, ed, gd, id);
+                this.method_23072(lvt3, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
+                this.method_23072(lvt3, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
                 if (sprite3 != this.waterOverlaySprite) {
-                    bufferBuilder.vertex(lc, e + 0.0, nc).color(qd, rd, sd, 1.0F).texture(hd, ld).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
-                    bufferBuilder.vertex(mc, e + 0.0, oc).color(qd, rd, sd, 1.0F).texture(id, ld).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
-                    bufferBuilder.vertex(mc, e + kc, oc).color(qd, rd, sd, 1.0F).texture(id, kd).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
-                    bufferBuilder.vertex(lc, e + jc, nc).color(qd, rd, sd, 1.0F).texture(hd, jd).texture(nd, od).normal(0.0F, 1.0F, 0.0F).next();
+                    this.method_23072(lvt3, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
+                    this.method_23072(lvt3, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
+                    this.method_23072(lvt3, ic, e + gc, kc, kd, ld, md, ed, gd, id);
+                    this.method_23072(lvt3, hc, e + fc, jc, kd, ld, md, dd, fd, id);
                 }
             }
         }
 
         return bl8;
+    }
+
+    private void method_23072(class_4588 lvt1, double d, double e, double f, float g, float h, float i, float j, float k, int l) {
+        lvt1.vertex(d, e, f).method_22915(g, h, i, 1.0F).texture(j, k).method_22916(l).method_22914(0.0F, 1.0F, 0.0F).next();
     }
 
     private int method_3343(BlockRenderView blockRenderView, BlockPos blockPos) {

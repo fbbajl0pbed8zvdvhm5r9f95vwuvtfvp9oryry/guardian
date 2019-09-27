@@ -535,13 +535,13 @@ public class ChatScreen extends Screen {
         public boolean mouseScrolled(double d) {
             int i = (int)(
                 ChatScreen.this.minecraft.mouse.getX()
-                    * ChatScreen.this.minecraft.method_22683().getScaledWidth()
-                    / ChatScreen.this.minecraft.method_22683().getWidth()
+                    * ChatScreen.this.minecraft.getWindow().getScaledWidth()
+                    / ChatScreen.this.minecraft.getWindow().getWidth()
             );
             int j = (int)(
                 ChatScreen.this.minecraft.mouse.getY()
-                    * ChatScreen.this.minecraft.method_22683().getScaledHeight()
-                    / ChatScreen.this.minecraft.method_22683().getHeight()
+                    * ChatScreen.this.minecraft.getWindow().getScaledHeight()
+                    / ChatScreen.this.minecraft.getWindow().getHeight()
             );
             if (this.area.contains(i, j)) {
                 this.inWindowIndex = MathHelper.clamp((int)(this.inWindowIndex - d), 0, Math.max(this.suggestions.getList().size() - 10, 0));

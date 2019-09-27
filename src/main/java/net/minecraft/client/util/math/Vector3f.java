@@ -3,6 +3,7 @@ package net.minecraft.client.util.math;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4581;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Quaternion;
 import net.minecraft.util.math.Vec3d;
@@ -126,18 +127,24 @@ public final class Vector3f {
     }
 
     @Environment(EnvType.CLIENT)
-    public void reciprocal() {
+    public boolean reciprocal() {
         float f = 0.0F;
 
         for (int i = 0; i < 3; i++) {
             f += this.components[i] * this.components[i];
         }
 
-        float g = (float)MathHelper.fastInverseSqrt(f);
+        if (f < 1.0E-5) {
+            return false;
+        }
+
+        float g = MathHelper.method_22858(f);
 
         for (int j = 0; j < 3; j++) {
             this.components[j] = this.components[j] * g;
         }
+
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -151,6 +158,24 @@ public final class Vector3f {
         this.components[0] = g * k - h * j;
         this.components[1] = h * i - f * k;
         this.components[2] = f * j - g * i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void method_23215(class_4581 lvt1) {
+        float[] fs = Arrays.copyOf(this.components, 3);
+
+        for (int i = 0; i < 3; i++) {
+            this.components[i] = 0.0F;
+
+            for (int j = 0; j < 3; j++) {
+                this.components[i] = this.components[i] + lvt1.method_22850(i, j) * fs[j];
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Quaternion method_23214(float f, boolean bl) {
+        return new Quaternion(this, f, bl);
     }
 }
 

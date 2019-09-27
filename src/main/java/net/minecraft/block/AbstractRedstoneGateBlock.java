@@ -32,7 +32,7 @@ public abstract class AbstractRedstoneGateBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        return topCoversMediumSquare(blockRenderView, blockPos.down());
+        return topCoversMediumSquare(blockRenderView, blockPos.method_10074());
     }
 
     @Override

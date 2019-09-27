@@ -105,7 +105,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
         boolean bl = iWorld.getFluidState(blockPos).getFluid() == Fluids.WATER;
         return this.getDefaultState()
             .with(WATERLOGGED, bl)
-            .with(SIGNAL_FIRE, this.doesBlockCauseSignalFire(iWorld.getBlockState(blockPos.down())))
+            .with(SIGNAL_FIRE, this.doesBlockCauseSignalFire(iWorld.getBlockState(blockPos.method_10074())))
             .with(LIT, !bl)
             .with(FACING, itemPlacementContext.getPlayerFacing());
     }

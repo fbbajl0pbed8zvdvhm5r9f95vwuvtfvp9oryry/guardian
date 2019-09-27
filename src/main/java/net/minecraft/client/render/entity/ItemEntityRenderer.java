@@ -1,14 +1,15 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.GuiLighting;
+import net.minecraft.class_4587;
+import net.minecraft.class_4597;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -27,28 +28,6 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         this.field_4672 = 0.75F;
     }
 
-    private int method_3997(ItemEntity itemEntity, double d, double e, double f, float g, BakedModel bakedModel) {
-        ItemStack itemStack = itemEntity.getStack();
-        Item item = itemStack.getItem();
-        if (item == null) {
-            return 0;
-        }
-
-        boolean bl = bakedModel.hasDepthInGui();
-        int i = this.getRenderedAmount(itemStack);
-        float h = 0.25F;
-        float j = MathHelper.sin((itemEntity.getAge() + g) / 10.0F + itemEntity.hoverHeight) * 0.1F + 0.1F;
-        float k = bakedModel.getTransformation().getTransformation(ModelTransformation.Type.GROUND).scale.getY();
-        RenderSystem.translatef((float)d, (float)e + j + 0.25F * k, (float)f);
-        if (bl || this.renderManager.gameOptions != null) {
-            float l = ((itemEntity.getAge() + g) / 20.0F + itemEntity.hoverHeight) * (180.0F / (float)Math.PI);
-            RenderSystem.rotatef(l, 0.0F, 1.0F, 0.0F);
-        }
-
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        return i;
-    }
-
     private int getRenderedAmount(ItemStack itemStack) {
         int i = 1;
         if (itemStack.getCount() > 48) {
@@ -64,85 +43,57 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         return i;
     }
 
-    public void method_3996(ItemEntity itemEntity, double d, double e, double f, float g, float h) {
+    public void method_3996(ItemEntity itemEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+        lvt10.method_22903();
         ItemStack itemStack = itemEntity.getStack();
         int i = itemStack.isEmpty() ? 187 : Item.getRawId(itemStack.getItem()) + itemStack.getDamage();
         this.random.setSeed(i);
-        boolean bl = false;
-        if (this.bindEntityTexture(itemEntity)) {
-            this.renderManager.textureManager.getTexture(this.method_3999(itemEntity)).pushFilter(false, false);
-            bl = true;
+        BakedModel bakedModel = this.itemRenderer.getHeldItemModel(itemStack, itemEntity.world, null);
+        boolean bl = bakedModel.hasDepthInGui();
+        int j = this.getRenderedAmount(itemStack);
+        float k = 0.25F;
+        float l = MathHelper.sin((itemEntity.getAge() + h) / 10.0F + itemEntity.hoverHeight) * 0.1F + 0.1F;
+        float m = bakedModel.getTransformation().getTransformation(ModelTransformation.Type.GROUND).scale.getY();
+        lvt10.method_22904(0.0, l + 0.25F * m, 0.0);
+        float n = (itemEntity.getAge() + h) / 20.0F + itemEntity.hoverHeight;
+        lvt10.method_22907(Vector3f.field_20705.method_23214(n, false));
+        float o = bakedModel.getTransformation().ground.scale.getX();
+        float p = bakedModel.getTransformation().ground.scale.getY();
+        float q = bakedModel.getTransformation().ground.scale.getZ();
+        if (!bl) {
+            float r = -0.0F * (j - 1) * 0.5F * o;
+            float s = -0.0F * (j - 1) * 0.5F * p;
+            float t = -0.09375F * (j - 1) * 0.5F * q;
+            lvt10.method_22904(r, s, t);
         }
 
-        RenderSystem.enableRescaleNormal();
-        RenderSystem.defaultAlphaFunc();
-        RenderSystem.enableBlend();
-        GuiLighting.enable();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.pushMatrix();
-        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, itemEntity.world, null);
-        int j = this.method_3997(itemEntity, d, e, f, h, bakedModel);
-        float k = bakedModel.getTransformation().ground.scale.getX();
-        float l = bakedModel.getTransformation().ground.scale.getY();
-        float m = bakedModel.getTransformation().ground.scale.getZ();
-        boolean bl2 = bakedModel.hasDepthInGui();
-        if (!bl2) {
-            float n = -0.0F * (j - 1) * 0.5F * k;
-            float o = -0.0F * (j - 1) * 0.5F * l;
-            float p = -0.09375F * (j - 1) * 0.5F * m;
-            RenderSystem.translatef(n, o, p);
-        }
-
-        if (this.renderOutlines) {
-            RenderSystem.enableColorMaterial();
-            RenderSystem.setupSolidRenderingTextureCombine(this.getOutlineColor(itemEntity));
-        }
-
-        for (int q = 0; q < j; q++) {
-            if (bl2) {
-                RenderSystem.pushMatrix();
-                if (q > 0) {
-                    float r = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float s = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float t = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    RenderSystem.translatef(r, s, t);
+        for (int u = 0; u < j; u++) {
+            lvt10.method_22903();
+            if (u > 0) {
+                if (bl) {
+                    float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float w = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float x = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    lvt10.method_22904(v, w, x);
+                } else {
+                    float y = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float z = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    lvt10.method_22904(y, z, 0.0);
                 }
+            }
 
-                bakedModel.getTransformation().applyGl(ModelTransformation.Type.GROUND);
-                this.itemRenderer.renderItemAndGlow(itemStack, bakedModel);
-                RenderSystem.popMatrix();
-            } else {
-                RenderSystem.pushMatrix();
-                if (q > 0) {
-                    float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    RenderSystem.translatef(u, v, 0.0F);
-                }
-
-                bakedModel.getTransformation().applyGl(ModelTransformation.Type.GROUND);
-                this.itemRenderer.renderItemAndGlow(itemStack, bakedModel);
-                RenderSystem.popMatrix();
-                RenderSystem.translatef(0.0F * k, 0.0F * l, 0.09375F * m);
+            this.itemRenderer.method_23179(itemStack, ModelTransformation.Type.GROUND, false, lvt10, lvt11, itemEntity.getLightmapCoordinates(), bakedModel);
+            lvt10.method_22909();
+            if (!bl) {
+                lvt10.method_22904(0.0F * o, 0.0F * p, 0.09375F * q);
             }
         }
 
-        if (this.renderOutlines) {
-            RenderSystem.tearDownSolidRenderingTextureCombine();
-            RenderSystem.disableColorMaterial();
-        }
-
-        RenderSystem.popMatrix();
-        RenderSystem.disableRescaleNormal();
-        RenderSystem.disableBlend();
-        this.bindEntityTexture(itemEntity);
-        if (bl) {
-            this.renderManager.textureManager.getTexture(this.method_3999(itemEntity)).popFilter();
-        }
-
-        super.render(itemEntity, d, e, f, g, h);
+        lvt10.method_22909();
+        super.render(itemEntity, d, e, f, g, h, lvt10, lvt11);
     }
 
-    protected Identifier method_3999(ItemEntity itemEntity) {
+    public Identifier method_3999(ItemEntity itemEntity) {
         return SpriteAtlasTexture.BLOCK_ATLAS_TEX;
     }
 }

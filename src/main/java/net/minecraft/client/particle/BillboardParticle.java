@@ -2,7 +2,7 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.class_4588;
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -21,7 +21,7 @@ public abstract class BillboardParticle extends Particle {
     }
 
     @Override
-    public void buildGeometry(BufferBuilder bufferBuilder, Camera camera, float f, float g, float h, float i, float j, float k) {
+    public void buildGeometry(class_4588 lvt1, Camera camera, float f, float g, float h, float i, float j, float k) {
         float l = this.getSize(f);
         float m = this.getMinU();
         float n = this.getMaxU();
@@ -31,8 +31,6 @@ public abstract class BillboardParticle extends Particle {
         float r = (float)(MathHelper.lerp(f, this.prevPosY, this.y) - cameraY);
         float s = (float)(MathHelper.lerp(f, this.prevPosZ, this.z) - cameraZ);
         int t = this.getColorMultiplier(f);
-        int u = t >> 16 & 65535;
-        int v = t & 65535;
         Vec3d[] vec3ds = new Vec3d[]{
             new Vec3d(-g * l - j * l, -h * l, -i * l - k * l),
             new Vec3d(-g * l + j * l, h * l, -i * l + k * l),
@@ -40,39 +38,39 @@ public abstract class BillboardParticle extends Particle {
             new Vec3d(g * l - j * l, -h * l, i * l - k * l)
         };
         if (this.angle != 0.0F) {
-            float w = MathHelper.lerp(f, this.prevAngle, this.angle);
-            float x = MathHelper.cos(w * 0.5F);
-            float y = (float)(MathHelper.sin(w * 0.5F) * camera.getHorizontalPlane().x);
-            float z = (float)(MathHelper.sin(w * 0.5F) * camera.getHorizontalPlane().y);
-            float ab = (float)(MathHelper.sin(w * 0.5F) * camera.getHorizontalPlane().z);
-            Vec3d vec3d = new Vec3d(y, z, ab);
+            float u = MathHelper.lerp(f, this.prevAngle, this.angle);
+            float v = MathHelper.cos(u * 0.5F);
+            float w = (float)(MathHelper.sin(u * 0.5F) * camera.getHorizontalPlane().x);
+            float x = (float)(MathHelper.sin(u * 0.5F) * camera.getHorizontalPlane().y);
+            float y = (float)(MathHelper.sin(u * 0.5F) * camera.getHorizontalPlane().z);
+            Vec3d vec3d = new Vec3d(w, x, y);
 
-            for (int bb = 0; bb < 4; bb++) {
-                vec3ds[bb] = vec3d.multiply(2.0 * vec3ds[bb].dotProduct(vec3d))
-                    .add(vec3ds[bb].multiply(x * x - vec3d.dotProduct(vec3d)))
-                    .add(vec3d.crossProduct(vec3ds[bb]).multiply(2.0F * x));
+            for (int z = 0; z < 4; z++) {
+                vec3ds[z] = vec3d.multiply(2.0 * vec3ds[z].dotProduct(vec3d))
+                    .add(vec3ds[z].multiply(v * v - vec3d.dotProduct(vec3d)))
+                    .add(vec3d.crossProduct(vec3ds[z]).multiply(2.0F * v));
             }
         }
 
-        bufferBuilder.vertex(q + vec3ds[0].x, r + vec3ds[0].y, s + vec3ds[0].z)
+        lvt1.vertex(q + vec3ds[0].x, r + vec3ds[0].y, s + vec3ds[0].z)
             .texture(n, p)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
+            .method_22915(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .method_22916(t)
             .next();
-        bufferBuilder.vertex(q + vec3ds[1].x, r + vec3ds[1].y, s + vec3ds[1].z)
+        lvt1.vertex(q + vec3ds[1].x, r + vec3ds[1].y, s + vec3ds[1].z)
             .texture(n, o)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
+            .method_22915(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .method_22916(t)
             .next();
-        bufferBuilder.vertex(q + vec3ds[2].x, r + vec3ds[2].y, s + vec3ds[2].z)
+        lvt1.vertex(q + vec3ds[2].x, r + vec3ds[2].y, s + vec3ds[2].z)
             .texture(m, o)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
+            .method_22915(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .method_22916(t)
             .next();
-        bufferBuilder.vertex(q + vec3ds[3].x, r + vec3ds[3].y, s + vec3ds[3].z)
+        lvt1.vertex(q + vec3ds[3].x, r + vec3ds[3].y, s + vec3ds[3].z)
             .texture(m, p)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .texture(u, v)
+            .method_22915(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .method_22916(t)
             .next();
     }
 

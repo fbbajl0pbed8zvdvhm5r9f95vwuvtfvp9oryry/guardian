@@ -57,7 +57,7 @@ public class KelpPlantBlock extends Block implements FluidFillable {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.down();
+        BlockPos blockPos2 = blockPos.method_10074();
         BlockState blockState2 = blockRenderView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
         return block != Blocks.MAGMA_BLOCK && (block == this || blockState2.isSideSolidFullSquare(blockRenderView, blockPos2, Direction.UP));

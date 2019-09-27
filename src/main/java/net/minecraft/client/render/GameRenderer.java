@@ -8,17 +8,23 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4587;
+import net.minecraft.class_4597;
+import net.minecraft.class_4599;
+import net.minecraft.class_4603;
+import net.minecraft.class_4608;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.ShaderEffect;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.ScreenshotUtils;
+import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ProjectileUtil;
@@ -58,6 +64,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private float viewDistance;
     public final FirstPersonRenderer firstPersonRenderer;
     private final MapRenderer mapRenderer;
+    private final class_4599 field_20948;
     private int ticks;
     private float movementFovMultiplier;
     private float lastMovementFovMultiplier;
@@ -68,14 +75,17 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private long lastWorldIconUpdate;
     private long lastWindowFocusedTime = SystemUtil.getMeasuringTimeMs();
     private final LightmapTextureManager lightmapTextureManager;
+    private final class_4608 field_20949 = new class_4608();
     private boolean field_4001;
-    private double field_4005 = 1.0;
-    private double field_3988;
-    private double field_4004;
+    private float field_4005 = 1.0F;
+    private float field_3988;
+    private float field_4004;
+    @Nullable
     private ItemStack floatingItem;
     private int floatingItemTimeLeft;
     private float floatingItemWidth;
     private float floatingItemHeight;
+    @Nullable
     private ShaderEffect shader;
     private static final Identifier[] SHADERS_LOCATIONS = new Identifier[]{
         new Identifier("shaders/post/notch.json"),
@@ -108,12 +118,13 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private boolean shadersEnabled;
     private final Camera camera = new Camera();
 
-    public GameRenderer(MinecraftClient minecraftClient, ResourceManager resourceManager) {
+    public GameRenderer(MinecraftClient minecraftClient, ResourceManager resourceManager, class_4599 lvt3) {
         this.client = minecraftClient;
         this.resourceContainer = resourceManager;
         this.firstPersonRenderer = minecraftClient.getFirstPersonRenderer();
         this.mapRenderer = new MapRenderer(minecraftClient.getTextureManager());
-        this.lightmapTextureManager = new LightmapTextureManager(this);
+        this.lightmapTextureManager = new LightmapTextureManager(this, minecraftClient);
+        this.field_20948 = lvt3;
         this.shader = null;
     }
 
@@ -122,10 +133,6 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         this.lightmapTextureManager.close();
         this.mapRenderer.close();
         this.disableShader();
-    }
-
-    public boolean isShaderEnabled() {
-        return this.shader != null;
     }
 
     public void disableShader() {
@@ -163,7 +170,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
 
         try {
             this.shader = new ShaderEffect(this.client.getTextureManager(), this.resourceContainer, this.client.getFramebuffer(), identifier);
-            this.shader.setupDimensions(this.client.method_22683().getFramebufferWidth(), this.client.method_22683().getFramebufferHeight());
+            this.shader.setupDimensions(this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             this.shadersEnabled = true;
         } catch (IOException iOException) {
             LOGGER.warn("Failed to load shader: {}", identifier, iOException);
@@ -219,6 +226,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         }
     }
 
+    @Nullable
     public ShaderEffect getShader() {
         return this.shader;
     }
@@ -327,13 +335,13 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         return d;
     }
 
-    private void bobViewWhenHurt(float f) {
+    private void bobViewWhenHurt(class_4587 lvt1, float f) {
         if (this.client.getCameraEntity() instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)this.client.getCameraEntity();
             float g = livingEntity.hurtTime - f;
             if (livingEntity.getHealth() <= 0.0F) {
                 float h = Math.min(livingEntity.deathTime + f, 20.0F);
-                RenderSystem.rotatef(40.0F - 8000.0F / (h + 200.0F), 0.0F, 0.0F, 1.0F);
+                lvt1.method_22907(Vector3f.field_20707.method_23214(40.0F - 8000.0F / (h + 200.0F), true));
             }
 
             if (g < 0.0F) {
@@ -343,32 +351,32 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             g /= livingEntity.maxHurtTime;
             g = MathHelper.sin(g * g * g * g * (float) Math.PI);
             float i = livingEntity.knockbackVelocity;
-            RenderSystem.rotatef(-i, 0.0F, 1.0F, 0.0F);
-            RenderSystem.rotatef(-g * 14.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.rotatef(i, 0.0F, 1.0F, 0.0F);
+            lvt1.method_22907(Vector3f.field_20705.method_23214(-i, true));
+            lvt1.method_22907(Vector3f.field_20707.method_23214(-g * 14.0F, true));
+            lvt1.method_22907(Vector3f.field_20705.method_23214(i, true));
         }
     }
 
-    private void bobView(float f) {
+    private void bobView(class_4587 lvt1, float f) {
         if (this.client.getCameraEntity() instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)this.client.getCameraEntity();
             float g = playerEntity.horizontalSpeed - playerEntity.prevHorizontalSpeed;
             float h = -(playerEntity.horizontalSpeed + g * f);
             float i = MathHelper.lerp(f, playerEntity.field_7505, playerEntity.field_7483);
-            RenderSystem.translatef(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0F);
-            RenderSystem.rotatef(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.rotatef(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, 1.0F, 0.0F, 0.0F);
+            lvt1.method_22904(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0);
+            lvt1.method_22907(Vector3f.field_20707.method_23214(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, true));
+            lvt1.method_22907(Vector3f.field_20703.method_23214(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, true));
         }
     }
 
-    private void renderHand(Camera camera, float f) {
+    private void renderHand(class_4587 lvt1, Camera camera, float f) {
         if (!this.field_4001) {
             this.method_22709(camera, f, false, false, 2.0F);
-            RenderSystem.loadIdentity();
-            RenderSystem.pushMatrix();
-            this.bobViewWhenHurt(f);
+            lvt1.method_22910().method_22668();
+            lvt1.method_22903();
+            this.bobViewWhenHurt(lvt1, f);
             if (this.client.options.bobView) {
-                this.bobView(f);
+                this.bobView(lvt1, f);
             }
 
             boolean bl = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
@@ -377,18 +385,18 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 && !this.client.options.hudHidden
                 && this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR) {
                 this.lightmapTextureManager.enable();
-                this.firstPersonRenderer.renderFirstPersonItem(f);
+                this.firstPersonRenderer.method_22976(f, lvt1, this.field_20948.method_23000());
                 this.lightmapTextureManager.disable();
             }
 
-            RenderSystem.popMatrix();
+            lvt1.method_22909();
             if (this.client.options.perspective == 0 && !bl) {
-                this.firstPersonRenderer.renderOverlays(f);
-                this.bobViewWhenHurt(f);
+                class_4603.method_23067(this.client, lvt1);
+                this.bobViewWhenHurt(lvt1, f);
             }
 
             if (this.client.options.bobView) {
-                this.bobView(f);
+                this.bobView(lvt1, f);
             }
         }
     }
@@ -396,20 +404,28 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     public void method_22709(Camera camera, float f, boolean bl, boolean bl2, float g) {
         RenderSystem.matrixMode(5889);
         RenderSystem.loadIdentity();
-        if (bl2 && this.field_4005 != 1.0) {
-            RenderSystem.translated(this.field_3988, -this.field_4004, 0.0);
-            RenderSystem.scaled(this.field_4005, this.field_4005, 1.0);
+        RenderSystem.multMatrix(this.method_22973(camera, f, bl, bl2, g));
+        RenderSystem.matrixMode(5888);
+    }
+
+    public Matrix4f method_22973(Camera camera, float f, boolean bl, boolean bl2, float g) {
+        class_4587 lvt6 = new class_4587();
+        lvt6.method_22910().method_22668();
+        if (bl2 && this.field_4005 != 1.0F) {
+            lvt6.method_22904(this.field_3988, -this.field_4004, 0.0);
+            lvt6.method_22905(this.field_4005, this.field_4005, 1.0F);
         }
 
-        RenderSystem.multMatrix(
-            Matrix4f.method_4929(
-                this.getFov(camera, f, bl),
-                (float)this.client.method_22683().getFramebufferWidth() / this.client.method_22683().getFramebufferHeight(),
-                0.05F,
-                this.viewDistance * g
-            )
-        );
-        RenderSystem.matrixMode(5888);
+        lvt6.method_22910()
+            .method_22672(
+                Matrix4f.method_4929(
+                    this.getFov(camera, f, bl),
+                    (float)this.client.getWindow().getFramebufferWidth() / this.client.getWindow().getFramebufferHeight(),
+                    0.05F,
+                    this.viewDistance * g
+                )
+            );
+        return lvt6.method_22910();
     }
 
     public static float getNightVisionStrength(LivingEntity livingEntity, float f) {
@@ -429,16 +445,18 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         }
 
         if (!this.client.skipGameRender) {
-            int i = (int)(this.client.mouse.getX() * this.client.method_22683().getScaledWidth() / this.client.method_22683().getWidth());
-            int j = (int)(this.client.mouse.getY() * this.client.method_22683().getScaledHeight() / this.client.method_22683().getHeight());
+            int i = (int)(this.client.mouse.getX() * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth());
+            int j = (int)(this.client.mouse.getY() * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight());
             int k = this.client.options.maxFps;
+            class_4587 lvt8 = new class_4587();
+            RenderSystem.viewport(0, 0, this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             if (bl && this.client.world != null) {
                 this.client.getProfiler().push("level");
                 int m = Math.min(MinecraftClient.getCurrentFps(), k);
                 m = Math.max(m, 60);
                 long n = SystemUtil.getMeasuringTimeNano() - l;
                 long o = Math.max(1000000000 / m / 4 - n, 0L);
-                this.renderWorld(f, SystemUtil.getMeasuringTimeNano() + o);
+                this.renderWorld(f, SystemUtil.getMeasuringTimeNano() + o, lvt8);
                 if (this.client.isIntegratedServerRunning() && this.lastWorldIconUpdate < SystemUtil.getMeasuringTimeMs() - 1000L) {
                     this.lastWorldIconUpdate = SystemUtil.getMeasuringTimeMs();
                     if (!this.client.getServer().hasIconFile()) {
@@ -456,27 +474,32 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 }
 
                 this.client.getFramebuffer().beginWrite(true);
+            }
+
+            Window window = this.client.getWindow();
+            RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
+            RenderSystem.matrixMode(5889);
+            RenderSystem.loadIdentity();
+            RenderSystem.ortho(
+                0.0, window.getFramebufferWidth() / window.getScaleFactor(), window.getFramebufferHeight() / window.getScaleFactor(), 0.0, 1000.0, 3000.0
+            );
+            RenderSystem.matrixMode(5888);
+            RenderSystem.loadIdentity();
+            RenderSystem.translatef(0.0F, 0.0F, -2000.0F);
+            GuiLighting.enableForItems();
+            if (bl && this.client.world != null) {
                 this.client.getProfiler().swap("gui");
                 if (!this.client.options.hudHidden || this.client.currentScreen != null) {
                     RenderSystem.defaultAlphaFunc();
-                    this.client.method_22683().method_4493(MinecraftClient.IS_SYSTEM_MAC);
-                    this.renderFloatingItem(this.client.method_22683().getScaledWidth(), this.client.method_22683().getScaledHeight(), f);
+                    this.renderFloatingItem(this.client.getWindow().getScaledWidth(), this.client.getWindow().getScaledHeight(), f);
                     this.client.inGameHud.render(f);
+                    RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
                 }
 
                 this.client.getProfiler().pop();
-            } else {
-                RenderSystem.viewport(0, 0, this.client.method_22683().getFramebufferWidth(), this.client.method_22683().getFramebufferHeight());
-                RenderSystem.matrixMode(5889);
-                RenderSystem.loadIdentity();
-                RenderSystem.matrixMode(5888);
-                RenderSystem.loadIdentity();
-                this.client.method_22683().method_4493(MinecraftClient.IS_SYSTEM_MAC);
             }
 
             if (this.client.overlay != null) {
-                RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
-
                 try {
                     this.client.overlay.render(i, j, this.client.getLastFrameDuration());
                 } catch (Throwable throwable) {
@@ -486,8 +509,6 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                     throw new CrashException(crashReport);
                 }
             } else if (this.client.currentScreen != null) {
-                RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
-
                 try {
                     this.client.currentScreen.render(i, j, this.client.getLastFrameDuration());
                 } catch (Throwable throwable2) {
@@ -503,11 +524,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                         () -> String.format(
                             Locale.ROOT,
                             "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
-                            this.client.method_22683().getScaledWidth(),
-                            this.client.method_22683().getScaledHeight(),
-                            this.client.method_22683().getFramebufferWidth(),
-                            this.client.method_22683().getFramebufferHeight(),
-                            this.client.method_22683().getScaleFactor()
+                            this.client.getWindow().getScaledWidth(),
+                            this.client.getWindow().getScaledHeight(),
+                            this.client.getWindow().getFramebufferWidth(),
+                            this.client.getWindow().getFramebufferHeight(),
+                            this.client.getWindow().getScaleFactor()
                         )
                     );
                     throw new CrashException(crashReport2);
@@ -519,7 +540,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private void updateWorldIcon() {
         if (this.client.worldRenderer.getChunkNumber() > 10 && this.client.worldRenderer.isTerrainRenderComplete() && !this.client.getServer().hasIconFile()) {
             NativeImage nativeImage = ScreenshotUtils.takeScreenshot(
-                this.client.method_22683().getFramebufferWidth(), this.client.method_22683().getFramebufferHeight(), this.client.getFramebuffer()
+                this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.client.getFramebuffer()
             );
             ResourceImpl.RESOURCE_IO_EXECUTOR.execute(() -> {
                 int i = nativeImage.getWidth();
@@ -575,7 +596,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         return bl;
     }
 
-    public void renderWorld(float f, long l) {
+    public void renderWorld(float f, long l, class_4587 lvt4) {
         this.lightmapTextureManager.update(f);
         if (this.client.getCameraEntity() == null) {
             this.client.setCameraEntity(this.client.player);
@@ -588,10 +609,9 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         Camera camera = this.camera;
         this.viewDistance = this.client.options.viewDistance * 16;
         this.method_22709(camera, f, true, true, MathHelper.SQUARE_ROOT_OF_TWO);
-        RenderSystem.loadIdentity();
-        this.bobViewWhenHurt(f);
+        this.bobViewWhenHurt(lvt4, f);
         if (this.client.options.bobView) {
-            this.bobView(f);
+            this.bobView(lvt4, f);
         }
 
         float g = MathHelper.lerp(f, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
@@ -603,9 +623,10 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
 
             float h = 5.0F / (g * g + 5.0F) - g * 0.04F;
             h *= h;
-            RenderSystem.rotatef((this.ticks + f) * i, 0.0F, 1.0F, 1.0F);
-            RenderSystem.scalef(1.0F / h, 1.0F, 1.0F);
-            RenderSystem.rotatef(-(this.ticks + f) * i, 0.0F, 1.0F, 1.0F);
+            Vector3f vector3f = new Vector3f(0.0F, 1.0F, 1.0F);
+            lvt4.method_22907(vector3f.method_23214((this.ticks + f) * i, true));
+            lvt4.method_22905(1.0F / h, 1.0F, 1.0F);
+            lvt4.method_22907(vector3f.method_23214(-(this.ticks + f) * i, true));
         }
 
         camera.update(
@@ -615,11 +636,13 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             this.client.options.perspective == 2,
             f
         );
-        this.client.worldRenderer.method_22710(f, l, bl, camera, this, this.lightmapTextureManager);
+        lvt4.method_22907(Vector3f.field_20703.method_23214(camera.getPitch(), true));
+        lvt4.method_22907(Vector3f.field_20705.method_23214(camera.getYaw() + 180.0F, true));
+        this.client.worldRenderer.render(lvt4, f, l, bl, camera, this, this.lightmapTextureManager);
         this.client.getProfiler().swap("hand");
         if (this.renderHand) {
             RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
-            this.renderHand(camera, f);
+            this.renderHand(lvt4, camera, f);
         }
 
         this.client.getProfiler().pop();
@@ -633,46 +656,6 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
 
     public MapRenderer getMapRenderer() {
         return this.mapRenderer;
-    }
-
-    public static void renderFloatingText(TextRenderer textRenderer, String string, float f, float g, float h, int i, float j, float k, boolean bl) {
-        RenderSystem.pushMatrix();
-        RenderSystem.translatef(f, g, h);
-        RenderSystem.normal3f(0.0F, 1.0F, 0.0F);
-        RenderSystem.rotatef(-j, 0.0F, 1.0F, 0.0F);
-        RenderSystem.rotatef(k, 1.0F, 0.0F, 0.0F);
-        RenderSystem.scalef(-0.025F, -0.025F, 0.025F);
-        RenderSystem.disableLighting();
-        RenderSystem.depthMask(false);
-        if (!bl) {
-            RenderSystem.disableDepthTest();
-        }
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        int l = textRenderer.getStringWidth(string) / 2;
-        RenderSystem.disableTexture();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
-        float m = MinecraftClient.getInstance().options.getTextBackgroundOpacity(0.25F);
-        bufferBuilder.vertex(-l - 1, -1 + i, 0.0).color(0.0F, 0.0F, 0.0F, m).next();
-        bufferBuilder.vertex(-l - 1, 8 + i, 0.0).color(0.0F, 0.0F, 0.0F, m).next();
-        bufferBuilder.vertex(l + 1, 8 + i, 0.0).color(0.0F, 0.0F, 0.0F, m).next();
-        bufferBuilder.vertex(l + 1, -1 + i, 0.0).color(0.0F, 0.0F, 0.0F, m).next();
-        tessellator.draw();
-        RenderSystem.enableTexture();
-        if (!bl) {
-            textRenderer.draw(string, -textRenderer.getStringWidth(string) / 2, i, 553648127);
-            RenderSystem.enableDepthTest();
-        }
-
-        RenderSystem.depthMask(true);
-        textRenderer.draw(string, -textRenderer.getStringWidth(string) / 2, i, bl ? 553648127 : -1);
-        RenderSystem.enableLighting();
-        RenderSystem.disableBlend();
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.popMatrix();
     }
 
     public void showFloatingItem(ItemStack itemStack) {
@@ -697,24 +680,24 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             RenderSystem.pushLightingAttributes();
             RenderSystem.enableDepthTest();
             RenderSystem.disableCull();
-            GuiLighting.enable();
-            RenderSystem.translatef(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0F);
+            class_4587 lvt12 = new class_4587();
+            lvt12.method_22903();
+            lvt12.method_22904(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0);
             float q = 50.0F + 175.0F * MathHelper.sin(n);
-            RenderSystem.scalef(q, -q, q);
-            RenderSystem.rotatef(900.0F * MathHelper.abs(MathHelper.sin(n)), 0.0F, 1.0F, 0.0F);
-            RenderSystem.rotatef(6.0F * MathHelper.cos(g * 8.0F), 1.0F, 0.0F, 0.0F);
-            RenderSystem.rotatef(6.0F * MathHelper.cos(g * 8.0F), 0.0F, 0.0F, 1.0F);
-            this.client.getItemRenderer().renderItem(this.floatingItem, ModelTransformation.Type.FIXED);
+            lvt12.method_22905(q, -q, q);
+            lvt12.method_22905(q, -q, q);
+            lvt12.method_22907(Vector3f.field_20705.method_23214(900.0F * MathHelper.abs(MathHelper.sin(n)), true));
+            lvt12.method_22907(Vector3f.field_20703.method_23214(6.0F * MathHelper.cos(g * 8.0F), true));
+            lvt12.method_22907(Vector3f.field_20707.method_23214(6.0F * MathHelper.cos(g * 8.0F), true));
+            class_4597.class_4598 lvt14 = class_4597.method_22991(Tessellator.getInstance().getBufferBuilder());
+            this.client.getItemRenderer().method_23178(this.floatingItem, ModelTransformation.Type.FIXED, 15728880, lvt12, lvt14);
+            lvt12.method_22909();
+            lvt14.method_22993();
             RenderSystem.popAttributes();
             RenderSystem.popMatrix();
-            GuiLighting.disable();
             RenderSystem.enableCull();
             RenderSystem.disableDepthTest();
         }
-    }
-
-    public MinecraftClient getClient() {
-        return this.client;
     }
 
     public float getSkyDarkness(float f) {
@@ -727,6 +710,14 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
 
     public Camera getCamera() {
         return this.camera;
+    }
+
+    public LightmapTextureManager method_22974() {
+        return this.lightmapTextureManager;
+    }
+
+    public class_4608 method_22975() {
+        return this.field_20949;
     }
 }
 

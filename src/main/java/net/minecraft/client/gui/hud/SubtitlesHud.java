@@ -80,7 +80,7 @@ public class SubtitlesHud extends DrawableHelper implements ListenerSoundInstanc
                 int q = p << 16 | p << 8 | p;
                 RenderSystem.pushMatrix();
                 RenderSystem.translatef(
-                    this.client.method_22683().getScaledWidth() - l * 1.0F - 2.0F, this.client.method_22683().getScaledHeight() - 30 - i * (m + 1) * 1.0F, 0.0F
+                    this.client.getWindow().getScaledWidth() - l * 1.0F - 2.0F, this.client.getWindow().getScaledHeight() - 30 - i * (m + 1) * 1.0F, 0.0F
                 );
                 RenderSystem.scalef(1.0F, 1.0F, 1.0F);
                 fill(-l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));

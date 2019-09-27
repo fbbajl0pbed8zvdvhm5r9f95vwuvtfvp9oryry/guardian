@@ -54,8 +54,8 @@ public class SpruceTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig>
                 return false;
             }
 
-            if (isDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
-                this.setToDirt(modifiableTestableWorld, blockPos.down());
+            if (isDirtOrGrass(modifiableTestableWorld, blockPos.method_10074()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.method_10074());
                 int r = random.nextInt(2);
                 int s = 1;
                 int t = 0;

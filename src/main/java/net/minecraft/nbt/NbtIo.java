@@ -108,15 +108,13 @@ public class NbtIo {
     private static Tag read(DataInput dataInput, int i, PositionTracker positionTracker) throws IOException {
         byte b = dataInput.readByte();
         if (b == 0) {
-            return new EndTag();
+            return EndTag.INSTANCE;
         }
 
         dataInput.readUTF();
-        Tag tag = Tag.createTag(b);
 
         try {
-            tag.read(dataInput, i, positionTracker);
-            return tag;
+            return TagReaders.of(b).read(dataInput, i, positionTracker);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
             CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");

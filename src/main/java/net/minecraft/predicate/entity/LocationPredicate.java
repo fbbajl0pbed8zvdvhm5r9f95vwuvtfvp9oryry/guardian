@@ -115,25 +115,34 @@ public class LocationPredicate {
     public boolean test(ServerWorld serverWorld, float f, float g, float h) {
         if (!this.x.test(f)) {
             return false;
-        } else if (!this.y.test(g)) {
+        }
+
+        if (!this.y.test(g)) {
             return false;
-        } else if (!this.z.test(h)) {
+        }
+
+        if (!this.z.test(h)) {
             return false;
-        } else if (this.dimension != null && this.dimension != serverWorld.dimension.getType()) {
+        }
+
+        if (this.dimension != null && this.dimension != serverWorld.dimension.getType()) {
             return false;
-        } else {
-            BlockPos blockPos = new BlockPos(f, g, h);
-            if (!serverWorld.canSetBlock(blockPos)) {
-                return false;
-            } else if (this.biome != null && this.biome != serverWorld.getBiome(blockPos)) {
-                return false;
-            } else if (this.feature != null && !this.feature.isInsideStructure(serverWorld, blockPos)) {
-                return false;
-            } else if (!this.light.test(serverWorld, blockPos)) {
-                return false;
+        }
+
+        BlockPos blockPos = new BlockPos(f, g, h);
+        boolean bl = serverWorld.canSetBlock(blockPos);
+        if (this.biome == null || bl && this.biome == serverWorld.getBiome(blockPos)) {
+            if (this.feature == null || bl && this.feature.isInsideStructure(serverWorld, blockPos)) {
+                if (!this.light.test(serverWorld, blockPos)) {
+                    return false;
+                } else {
+                    return !this.block.test(serverWorld, blockPos) ? false : this.fluid.test(serverWorld, blockPos);
+                }
             } else {
-                return !this.block.test(serverWorld, blockPos) ? false : this.fluid.test(serverWorld, blockPos);
+                return false;
             }
+        } else {
+            return false;
         }
     }
 

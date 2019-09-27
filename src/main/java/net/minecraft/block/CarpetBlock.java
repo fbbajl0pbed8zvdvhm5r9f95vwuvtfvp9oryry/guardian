@@ -38,7 +38,7 @@ public class CarpetBlock extends Block {
 
     @Override
     public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        return !blockRenderView.isAir(blockPos.down());
+        return !blockRenderView.isAir(blockPos.method_10074());
     }
 }
 

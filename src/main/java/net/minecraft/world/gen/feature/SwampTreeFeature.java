@@ -63,8 +63,8 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
                 return false;
             }
 
-            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.down()) && blockPos.getY() < 256 - i - 1) {
-                this.setToDirt(modifiableTestableWorld, blockPos.down());
+            if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos.method_10074()) && blockPos.getY() < 256 - i - 1) {
+                this.setToDirt(modifiableTestableWorld, blockPos.method_10074());
 
                 for (int n = blockPos.getY() - 3 + i; n <= blockPos.getY() + i; n++) {
                     int o = n - (blockPos.getY() + i);
@@ -139,9 +139,9 @@ public class SwampTreeFeature extends AbstractTreeFeature<DefaultFeatureConfig> 
         this.setBlockState(modifiableTestableWorld, blockPos, blockState);
         int i = 4;
 
-        for (BlockPos var6 = blockPos.down(); isAir(modifiableTestableWorld, var6) && i > 0; i--) {
+        for (BlockPos var6 = blockPos.method_10074(); isAir(modifiableTestableWorld, var6) && i > 0; i--) {
             this.setBlockState(modifiableTestableWorld, var6, blockState);
-            var6 = var6.down();
+            var6 = var6.method_10074();
         }
     }
 }

@@ -1,6 +1,5 @@
 package net.minecraft.client.render.block;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import java.util.BitSet;
@@ -9,23 +8,23 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
+import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.util.SystemUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockRenderView;
 
 @Environment(EnvType.CLIENT)
@@ -44,23 +43,29 @@ public class BlockModelRenderer {
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
-        BufferBuilder bufferBuilder,
+        class_4587 lvt5,
+        class_4588 lvt6,
         boolean bl,
         Random random,
         long l
     ) {
         boolean bl2 = MinecraftClient.isAmbientOcclusionEnabled() && blockState.getLuminance() == 0 && bakedModel.useAmbientOcclusion();
+        Vec3d vec3d = blockState.getOffsetPos(blockRenderView, blockPos);
+        lvt5.method_22903();
+        lvt5.method_22904((blockPos.getX() & 15) + vec3d.x, (blockPos.getY() & 15) + vec3d.y, (blockPos.getZ() & 15) + vec3d.z);
 
         try {
             return bl2
-                ? this.tesselateSmooth(blockRenderView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l)
-                : this.tesselateFlat(blockRenderView, bakedModel, blockState, blockPos, bufferBuilder, bl, random, l);
+                ? this.tesselateSmooth(blockRenderView, bakedModel, blockState, blockPos, lvt5, lvt6, bl, random, l)
+                : this.tesselateFlat(blockRenderView, bakedModel, blockState, blockPos, lvt5, lvt6, bl, random, l);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block model");
             CrashReportSection crashReportSection = crashReport.addElement("Block model being tesselated");
             CrashReportSection.addBlockInfo(crashReportSection, blockPos, blockState);
             crashReportSection.add("Using AO", bl2);
             throw new CrashException(crashReport);
+        } finally {
+            lvt5.method_22909();
         }
     }
 
@@ -69,7 +74,8 @@ public class BlockModelRenderer {
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
-        BufferBuilder bufferBuilder,
+        class_4587 lvt5,
+        class_4588 lvt6,
         boolean bl,
         Random random,
         long l
@@ -83,7 +89,7 @@ public class BlockModelRenderer {
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || Block.shouldDrawSide(blockState, blockRenderView, blockPos, direction))) {
-                this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionCalculator);
+                this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, lvt5, lvt6, list, fs, bitSet, ambientOcclusionCalculator);
                 bl2 = true;
             }
         }
@@ -91,7 +97,7 @@ public class BlockModelRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionCalculator);
+            this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, lvt5, lvt6, list2, fs, bitSet, ambientOcclusionCalculator);
             bl2 = true;
         }
 
@@ -103,7 +109,8 @@ public class BlockModelRenderer {
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
-        BufferBuilder bufferBuilder,
+        class_4587 lvt5,
+        class_4588 lvt6,
         boolean bl,
         Random random,
         long l
@@ -116,7 +123,7 @@ public class BlockModelRenderer {
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || Block.shouldDrawSide(blockState, blockRenderView, blockPos, direction))) {
                 int i = blockRenderView.getLightmapIndex(blockState, blockPos.offset(direction));
-                this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
+                this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, i, false, lvt5, lvt6, list, bitSet);
                 bl2 = true;
             }
         }
@@ -124,7 +131,7 @@ public class BlockModelRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
+            this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, -1, true, lvt5, lvt6, list2, bitSet);
             bl2 = true;
         }
 
@@ -135,87 +142,66 @@ public class BlockModelRenderer {
         BlockRenderView blockRenderView,
         BlockState blockState,
         BlockPos blockPos,
-        BufferBuilder bufferBuilder,
+        class_4587 lvt4,
+        class_4588 lvt5,
         List<BakedQuad> list,
         float[] fs,
         BitSet bitSet,
         BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator
     ) {
-        Vec3d vec3d = blockState.getOffsetPos(blockRenderView, blockPos);
-        double d = blockPos.getX() + vec3d.x;
-        double e = blockPos.getY() + vec3d.y;
-        double f = blockPos.getZ() + vec3d.z;
-        int i = 0;
-
-        for (int j = list.size(); i < j; i++) {
-            BakedQuad bakedQuad = list.get(i);
+        for (BakedQuad bakedQuad : list) {
             this.updateShape(blockRenderView, blockState, blockPos, bakedQuad.getVertexData(), bakedQuad.getFace(), fs, bitSet);
             ambientOcclusionCalculator.apply(blockRenderView, blockState, blockPos, bakedQuad.getFace(), fs, bitSet);
-            bufferBuilder.putVertexData(bakedQuad.getVertexData());
-            bufferBuilder.brightness(
+            this.method_23073(
+                blockRenderView,
+                blockState,
+                blockPos,
+                lvt5,
+                lvt4.method_22910(),
+                bakedQuad,
+                ambientOcclusionCalculator.colorMultiplier[0],
+                ambientOcclusionCalculator.colorMultiplier[1],
+                ambientOcclusionCalculator.colorMultiplier[2],
+                ambientOcclusionCalculator.colorMultiplier[3],
                 ambientOcclusionCalculator.brightness[0],
                 ambientOcclusionCalculator.brightness[1],
                 ambientOcclusionCalculator.brightness[2],
                 ambientOcclusionCalculator.brightness[3]
             );
-            if (bakedQuad.hasColor()) {
-                int k = this.colorMap.getColorMultiplier(blockState, blockRenderView, blockPos, bakedQuad.getColorIndex());
-                float g = (k >> 16 & 0xFF) / 255.0F;
-                float h = (k >> 8 & 0xFF) / 255.0F;
-                float l = (k & 0xFF) / 255.0F;
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[0] * g,
-                    ambientOcclusionCalculator.colorMultiplier[0] * h,
-                    ambientOcclusionCalculator.colorMultiplier[0] * l,
-                    4
-                );
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[1] * g,
-                    ambientOcclusionCalculator.colorMultiplier[1] * h,
-                    ambientOcclusionCalculator.colorMultiplier[1] * l,
-                    3
-                );
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[2] * g,
-                    ambientOcclusionCalculator.colorMultiplier[2] * h,
-                    ambientOcclusionCalculator.colorMultiplier[2] * l,
-                    2
-                );
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[3] * g,
-                    ambientOcclusionCalculator.colorMultiplier[3] * h,
-                    ambientOcclusionCalculator.colorMultiplier[3] * l,
-                    1
-                );
-            } else {
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[0],
-                    ambientOcclusionCalculator.colorMultiplier[0],
-                    ambientOcclusionCalculator.colorMultiplier[0],
-                    4
-                );
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[1],
-                    ambientOcclusionCalculator.colorMultiplier[1],
-                    ambientOcclusionCalculator.colorMultiplier[1],
-                    3
-                );
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[2],
-                    ambientOcclusionCalculator.colorMultiplier[2],
-                    ambientOcclusionCalculator.colorMultiplier[2],
-                    2
-                );
-                bufferBuilder.multiplyColor(
-                    ambientOcclusionCalculator.colorMultiplier[3],
-                    ambientOcclusionCalculator.colorMultiplier[3],
-                    ambientOcclusionCalculator.colorMultiplier[3],
-                    1
-                );
-            }
-
-            bufferBuilder.postPosition(d, e, f);
         }
+    }
+
+    private void method_23073(
+        BlockRenderView blockRenderView,
+        BlockState blockState,
+        BlockPos blockPos,
+        class_4588 lvt4,
+        Matrix4f matrix4f,
+        BakedQuad bakedQuad,
+        float f,
+        float g,
+        float h,
+        float i,
+        int j,
+        int k,
+        int l,
+        int m
+    ) {
+        float o;
+        float p;
+        float q;
+        if (bakedQuad.hasColor()) {
+            int n = this.colorMap.getColorMultiplier(blockState, blockRenderView, blockPos, bakedQuad.getColorIndex());
+            o = (n >> 16 & 0xFF) / 255.0F;
+            p = (n >> 8 & 0xFF) / 255.0F;
+            q = (n & 0xFF) / 255.0F;
+        } else {
+            o = 1.0F;
+            p = 1.0F;
+            q = 1.0F;
+        }
+
+        lvt4.method_22920(matrix4f, bakedQuad, new float[]{f, g, h, i}, o, p, q, new int[]{j, k, l, m}, true);
     }
 
     private void updateShape(
@@ -291,89 +277,51 @@ public class BlockModelRenderer {
         BlockPos blockPos,
         int i,
         boolean bl,
-        BufferBuilder bufferBuilder,
+        class_4587 lvt6,
+        class_4588 lvt7,
         List<BakedQuad> list,
         BitSet bitSet
     ) {
-        Vec3d vec3d = blockState.getOffsetPos(blockRenderView, blockPos);
-        double d = blockPos.getX() + vec3d.x;
-        double e = blockPos.getY() + vec3d.y;
-        double f = blockPos.getZ() + vec3d.z;
-        int j = 0;
-
-        for (int k = list.size(); j < k; j++) {
-            BakedQuad bakedQuad = list.get(j);
+        for (BakedQuad bakedQuad : list) {
             if (bl) {
                 this.updateShape(blockRenderView, blockState, blockPos, bakedQuad.getVertexData(), bakedQuad.getFace(), null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
                 i = blockRenderView.getLightmapIndex(blockState, blockPos2);
             }
 
-            bufferBuilder.putVertexData(bakedQuad.getVertexData());
-            bufferBuilder.brightness(i, i, i, i);
-            if (bakedQuad.hasColor()) {
-                int l = this.colorMap.getColorMultiplier(blockState, blockRenderView, blockPos, bakedQuad.getColorIndex());
-                float g = (l >> 16 & 0xFF) / 255.0F;
-                float h = (l >> 8 & 0xFF) / 255.0F;
-                float m = (l & 0xFF) / 255.0F;
-                bufferBuilder.multiplyColor(g, h, m, 4);
-                bufferBuilder.multiplyColor(g, h, m, 3);
-                bufferBuilder.multiplyColor(g, h, m, 2);
-                bufferBuilder.multiplyColor(g, h, m, 1);
-            }
-
-            bufferBuilder.postPosition(d, e, f);
+            this.method_23073(blockRenderView, blockState, blockPos, lvt7, lvt6.method_22910(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i);
         }
     }
 
-    public void render(BakedModel bakedModel, float f, float g, float h, float i) {
-        this.render(null, bakedModel, f, g, h, i);
-    }
-
-    public void render(@Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
+    public void render(Matrix4f matrix4f, class_4588 lvt2, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i) {
         Random random = new Random();
         long l = 42L;
 
         for (Direction direction : Direction.values()) {
             random.setSeed(42L);
-            this.renderQuad(f, g, h, i, bakedModel.getQuads(blockState, direction, random));
+            renderQuad(matrix4f, lvt2, f, g, h, bakedModel.getQuads(blockState, direction, random), i);
         }
 
         random.setSeed(42L);
-        this.renderQuad(f, g, h, i, bakedModel.getQuads(blockState, null, random));
+        renderQuad(matrix4f, lvt2, f, g, h, bakedModel.getQuads(blockState, null, random), i);
     }
 
-    public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
-        RenderSystem.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        int i = this.colorMap.getColorMultiplier(blockState, null, null, 0);
-        float g = (i >> 16 & 0xFF) / 255.0F;
-        float h = (i >> 8 & 0xFF) / 255.0F;
-        float j = (i & 0xFF) / 255.0F;
-        if (!bl) {
-            RenderSystem.color4f(f, f, f, 1.0F);
-        }
-
-        this.render(blockState, bakedModel, f, g, h, j);
-    }
-
-    private void renderQuad(float f, float g, float h, float i, List<BakedQuad> list) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        int j = 0;
-
-        for (int k = list.size(); j < k; j++) {
-            BakedQuad bakedQuad = list.get(j);
-            bufferBuilder.begin(7, VertexFormats.POSITION_COLOR_UV_NORMAL);
-            bufferBuilder.putVertexData(bakedQuad.getVertexData());
+    private static void renderQuad(Matrix4f matrix4f, class_4588 lvt1, float f, float g, float h, List<BakedQuad> list, int i) {
+        for (BakedQuad bakedQuad : list) {
+            float j;
+            float k;
+            float l;
             if (bakedQuad.hasColor()) {
-                bufferBuilder.setQuadColor(g * f, h * f, i * f);
+                j = MathHelper.clamp(f, 0.0F, 1.0F);
+                k = MathHelper.clamp(g, 0.0F, 1.0F);
+                l = MathHelper.clamp(h, 0.0F, 1.0F);
             } else {
-                bufferBuilder.setQuadColor(f, f, f);
+                j = 1.0F;
+                k = 1.0F;
+                l = 1.0F;
             }
 
-            Vec3i vec3i = bakedQuad.getFace().getVector();
-            bufferBuilder.postNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-            tessellator.draw();
+            lvt1.method_22919(matrix4f, bakedQuad, j, k, l, i);
         }
     }
 

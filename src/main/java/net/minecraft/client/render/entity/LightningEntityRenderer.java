@@ -1,14 +1,14 @@
 package net.minecraft.client.render.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
+import net.minecraft.class_4587;
+import net.minecraft.class_4588;
+import net.minecraft.class_4597;
+import net.minecraft.block.BlockRenderLayer;
+import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.util.Identifier;
 
@@ -18,25 +18,22 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity> {
         super(entityRenderDispatcher);
     }
 
-    public void method_4034(LightningEntity lightningEntity, double d, double e, double f, float g, float h) {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        RenderSystem.disableTexture();
-        RenderSystem.disableLighting();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE);
-        double[] ds = new double[8];
-        double[] es = new double[8];
-        double i = 0.0;
-        double j = 0.0;
+    public void method_4034(LightningEntity lightningEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+        float[] fs = new float[8];
+        float[] gs = new float[8];
+        float i = 0.0F;
+        float j = 0.0F;
         Random random = new Random(lightningEntity.seed);
 
         for (int k = 7; k >= 0; k--) {
-            ds[k] = i;
-            es[k] = j;
+            fs[k] = i;
+            gs[k] = j;
             i += random.nextInt(11) - 5;
             j += random.nextInt(11) - 5;
         }
+
+        class_4588 lvt16 = lvt11.getBuffer(BlockRenderLayer.LIGHTNING);
+        Matrix4f matrix4f = lvt10.method_22910();
 
         for (int l = 0; l < 4; l++) {
             Random random2 = new Random(lightningEntity.seed);
@@ -52,12 +49,12 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity> {
                     o = n - 2;
                 }
 
-                double p = ds[n] - i;
-                double q = es[n] - j;
+                float p = fs[n] - i;
+                float q = gs[n] - j;
 
                 for (int r = n; r >= o; r--) {
-                    double s = p;
-                    double t = q;
+                    float s = p;
+                    float t = q;
                     if (m == 0) {
                         p += random2.nextInt(11) - 5;
                         q += random2.nextInt(11) - 5;
@@ -66,59 +63,55 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity> {
                         q += random2.nextInt(31) - 15;
                     }
 
-                    bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
                     float u = 0.5F;
                     float v = 0.45F;
                     float w = 0.45F;
                     float x = 0.5F;
-                    double y = 0.1 + l * 0.2;
+                    float y = 0.1F + l * 0.2F;
                     if (m == 0) {
-                        y *= r * 0.1 + 1.0;
+                        y = (float)(y * (r * 0.1 + 1.0));
                     }
 
-                    double z = 0.1 + l * 0.2;
+                    float z = 0.1F + l * 0.2F;
                     if (m == 0) {
-                        z *= (r - 1) * 0.1 + 1.0;
+                        z *= (r - 1) * 0.1F + 1.0F;
                     }
 
-                    for (int ab = 0; ab < 5; ab++) {
-                        double bb = d - y;
-                        double cb = f - y;
-                        if (ab == 1 || ab == 2) {
-                            bb += y * 2.0;
-                        }
-
-                        if (ab == 2 || ab == 3) {
-                            cb += y * 2.0;
-                        }
-
-                        double db = d - z;
-                        double eb = f - z;
-                        if (ab == 1 || ab == 2) {
-                            db += z * 2.0;
-                        }
-
-                        if (ab == 2 || ab == 3) {
-                            eb += z * 2.0;
-                        }
-
-                        bufferBuilder.vertex(db + p, e + r * 16, eb + q).color(0.45F, 0.45F, 0.5F, 0.3F).next();
-                        bufferBuilder.vertex(bb + s, e + (r + 1) * 16, cb + t).color(0.45F, 0.45F, 0.5F, 0.3F).next();
-                    }
-
-                    tessellator.draw();
+                    method_23183(matrix4f, lvt16, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, false, false, true, false);
+                    method_23183(matrix4f, lvt16, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, true, false, true, true);
+                    method_23183(matrix4f, lvt16, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, true, true, false, true);
+                    method_23183(matrix4f, lvt16, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, false, true, false, false);
                 }
             }
         }
-
-        RenderSystem.disableBlend();
-        RenderSystem.enableLighting();
-        RenderSystem.enableTexture();
     }
 
-    @Nullable
-    protected Identifier method_4033(LightningEntity lightningEntity) {
-        return null;
+    private static void method_23183(
+        Matrix4f matrix4f,
+        class_4588 lvt1,
+        float f,
+        float g,
+        int i,
+        float h,
+        float j,
+        float k,
+        float l,
+        float m,
+        float n,
+        float o,
+        boolean bl,
+        boolean bl2,
+        boolean bl3,
+        boolean bl4
+    ) {
+        lvt1.method_22918(matrix4f, f + (bl ? o : -o), i * 16, g + (bl2 ? o : -o)).method_22915(k, l, m, 0.3F).next();
+        lvt1.method_22918(matrix4f, h + (bl ? n : -n), (i + 1) * 16, j + (bl2 ? n : -n)).method_22915(k, l, m, 0.3F).next();
+        lvt1.method_22918(matrix4f, h + (bl3 ? n : -n), (i + 1) * 16, j + (bl4 ? n : -n)).method_22915(k, l, m, 0.3F).next();
+        lvt1.method_22918(matrix4f, f + (bl3 ? o : -o), i * 16, g + (bl4 ? o : -o)).method_22915(k, l, m, 0.3F).next();
+    }
+
+    public Identifier method_4033(LightningEntity lightningEntity) {
+        return SpriteAtlasTexture.BLOCK_ATLAS_TEX;
     }
 }
 

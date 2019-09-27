@@ -77,7 +77,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                             if (iWorld.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                                 iWorld.setBlockState(blockPos3, AIR, 2);
                             }
-                        } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
+                        } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.method_10074()).getMaterial().isSolid()) {
                             iWorld.setBlockState(blockPos3, AIR, 2);
                         } else if (iWorld.getBlockState(blockPos3).getMaterial().isSolid() && iWorld.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                             if (w == -1 && random.nextInt(4) != 0) {
