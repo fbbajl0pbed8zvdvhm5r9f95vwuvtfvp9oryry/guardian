@@ -1,14 +1,16 @@
 package net.minecraft.client.renderer.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.GuardianModel;
-import net.minecraft.client.renderer.culling.Culler;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,8 +31,8 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         super(entityRenderDispatcher, new GuardianModel(), f);
     }
 
-    public boolean shouldRender(Guardian guardian, Culler culler, double d, double e, double f) {
-        if (super.shouldRender(guardian, culler, d, e, f)) {
+    public boolean shouldRender(Guardian guardian, Frustum frustum, double d, double e, double f) {
+        if (super.shouldRender(guardian, frustum, d, e, f)) {
             return true;
         }
 
@@ -39,7 +41,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             if (livingEntity != null) {
                 Vec3 vec3 = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, 1.0F);
                 Vec3 vec32 = this.getPosition(guardian, guardian.getEyeHeight(), 1.0F);
-                if (culler.isVisible(new AABB(vec32.x, vec32.y, vec32.z, vec3.x, vec3.y, vec3.z))) {
+                if (frustum.isVisible(new AABB(vec32.x, vec32.y, vec32.z, vec3.x, vec3.y, vec3.z))) {
                     return true;
                 }
             }
@@ -55,92 +57,84 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         return new Vec3(e, g, h);
     }
 
-    public void render(Guardian guardian, double d, double e, double f, float g, float h) {
-        super.render(guardian, d, e, f, g, h);
+    public void render(Guardian guardian, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+        super.render(guardian, d, e, f, g, h, poseStack, multiBufferSource);
         LivingEntity livingEntity = guardian.getActiveAttackTarget();
         if (livingEntity != null) {
             float i = guardian.getAttackAnimationScale(h);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuilder();
-            this.bindTexture(GUARDIAN_BEAM_LOCATION);
-            RenderSystem.texParameter(3553, 10242, 10497);
-            RenderSystem.texParameter(3553, 10243, 10497);
-            RenderSystem.disableLighting();
-            RenderSystem.disableCull();
-            RenderSystem.disableBlend();
-            RenderSystem.depthMask(true);
-            float j = 240.0F;
-            RenderSystem.glMultiTexCoord2f(33985, 240.0F, 240.0F);
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
-            );
-            float k = (float)guardian.level.getGameTime() + h;
-            float l = k * 0.5F % 1.0F;
-            float m = guardian.getEyeHeight();
-            RenderSystem.pushMatrix();
-            RenderSystem.translatef((float)d, (float)e + m, (float)f);
+            float j = (float)guardian.level.getGameTime() + h;
+            float k = j * 0.5F % 1.0F;
+            float l = guardian.getEyeHeight();
+            poseStack.pushPose();
+            poseStack.translate(0.0, l, 0.0);
             Vec3 vec3 = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, h);
-            Vec3 vec32 = this.getPosition(guardian, m, h);
+            Vec3 vec32 = this.getPosition(guardian, l, h);
             Vec3 vec33 = vec3.subtract(vec32);
-            double n = vec33.length() + 1.0;
+            float m = (float)(vec33.length() + 1.0);
             vec33 = vec33.normalize();
-            float o = (float)Math.acos(vec33.y);
-            float p = (float)Math.atan2(vec33.z, vec33.x);
-            RenderSystem.rotatef(((float) (Math.PI / 2) - p) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
-            RenderSystem.rotatef(o * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
-            int q = 1;
-            double r = k * 0.05 * -1.5;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            float s = i * i;
-            int t = 64 + (int)(s * 191.0F);
-            int u = 32 + (int)(s * 191.0F);
-            int v = 128 - (int)(s * 64.0F);
-            double w = 0.2;
-            double x = 0.282;
-            double y = 0.0 + Math.cos(r + (Math.PI * 3.0 / 4.0)) * 0.282;
-            double z = 0.0 + Math.sin(r + (Math.PI * 3.0 / 4.0)) * 0.282;
-            double ab = 0.0 + Math.cos(r + (Math.PI / 4)) * 0.282;
-            double bb = 0.0 + Math.sin(r + (Math.PI / 4)) * 0.282;
-            double cb = 0.0 + Math.cos(r + (Math.PI * 5.0 / 4.0)) * 0.282;
-            double db = 0.0 + Math.sin(r + (Math.PI * 5.0 / 4.0)) * 0.282;
-            double eb = 0.0 + Math.cos(r + (Math.PI * 7.0 / 4.0)) * 0.282;
-            double fb = 0.0 + Math.sin(r + (Math.PI * 7.0 / 4.0)) * 0.282;
-            double gb = 0.0 + Math.cos(r + Math.PI) * 0.2;
-            double hb = 0.0 + Math.sin(r + Math.PI) * 0.2;
-            double ib = 0.0 + Math.cos(r + 0.0) * 0.2;
-            double jb = 0.0 + Math.sin(r + 0.0) * 0.2;
-            double kb = 0.0 + Math.cos(r + (Math.PI / 2)) * 0.2;
-            double lb = 0.0 + Math.sin(r + (Math.PI / 2)) * 0.2;
-            double mb = 0.0 + Math.cos(r + (Math.PI * 3.0 / 2.0)) * 0.2;
-            double nb = 0.0 + Math.sin(r + (Math.PI * 3.0 / 2.0)) * 0.2;
-            double ob = n;
-            double pb = 0.0;
-            double qb = 0.4999;
-            double rb = -1.0F + l;
-            double sb = n * 2.5 + rb;
-            bufferBuilder.vertex(gb, ob, hb).uv(0.4999, sb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(gb, 0.0, hb).uv(0.4999, rb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(ib, 0.0, jb).uv(0.0, rb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(ib, ob, jb).uv(0.0, sb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(kb, ob, lb).uv(0.4999, sb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(kb, 0.0, lb).uv(0.4999, rb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(mb, 0.0, nb).uv(0.0, rb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(mb, ob, nb).uv(0.0, sb).color(t, u, v, 255).endVertex();
-            double tb = 0.0;
+            float n = (float)Math.acos(vec33.y);
+            float o = (float)Math.atan2(vec33.z, vec33.x);
+            poseStack.mulPose(Vector3f.YP.rotation(((float) (Math.PI / 2) - o) * (180.0F / (float)Math.PI), true));
+            poseStack.mulPose(Vector3f.XP.rotation(n * (180.0F / (float)Math.PI), true));
+            int p = 1;
+            float q = j * 0.05F * -1.5F;
+            float r = i * i;
+            int s = 64 + (int)(r * 191.0F);
+            int t = 32 + (int)(r * 191.0F);
+            int u = 128 - (int)(r * 64.0F);
+            float v = 0.2F;
+            float w = 0.282F;
+            float x = Mth.cos(q + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+            float y = Mth.sin(q + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+            float z = Mth.cos(q + (float) (Math.PI / 4)) * 0.282F;
+            float ab = Mth.sin(q + (float) (Math.PI / 4)) * 0.282F;
+            float bb = Mth.cos(q + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+            float cb = Mth.sin(q + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+            float db = Mth.cos(q + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+            float eb = Mth.sin(q + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+            float fb = Mth.cos(q + (float) Math.PI) * 0.2F;
+            float gb = Mth.sin(q + (float) Math.PI) * 0.2F;
+            float hb = Mth.cos(q + 0.0F) * 0.2F;
+            float ib = Mth.sin(q + 0.0F) * 0.2F;
+            float jb = Mth.cos(q + (float) (Math.PI / 2)) * 0.2F;
+            float kb = Mth.sin(q + (float) (Math.PI / 2)) * 0.2F;
+            float lb = Mth.cos(q + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+            float mb = Mth.sin(q + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+            float nb = m;
+            float ob = 0.0F;
+            float pb = 0.4999F;
+            float qb = -1.0F + k;
+            float rb = m * 2.5F + qb;
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(GUARDIAN_BEAM_LOCATION));
+            OverlayTexture.setDefault(vertexConsumer);
+            Matrix4f matrix4f = poseStack.getPose();
+            vertex(vertexConsumer, matrix4f, fb, nb, gb, s, t, u, 0.4999F, rb);
+            vertex(vertexConsumer, matrix4f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
+            vertex(vertexConsumer, matrix4f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
+            vertex(vertexConsumer, matrix4f, hb, nb, ib, s, t, u, 0.0F, rb);
+            vertex(vertexConsumer, matrix4f, jb, nb, kb, s, t, u, 0.4999F, rb);
+            vertex(vertexConsumer, matrix4f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
+            vertex(vertexConsumer, matrix4f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
+            vertex(vertexConsumer, matrix4f, lb, nb, mb, s, t, u, 0.0F, rb);
+            float sb = 0.0F;
             if (guardian.tickCount % 2 == 0) {
-                tb = 0.5;
+                sb = 0.5F;
             }
 
-            bufferBuilder.vertex(y, ob, z).uv(0.5, tb + 0.5).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(ab, ob, bb).uv(1.0, tb + 0.5).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(eb, ob, fb).uv(1.0, tb).color(t, u, v, 255).endVertex();
-            bufferBuilder.vertex(cb, ob, db).uv(0.5, tb).color(t, u, v, 255).endVertex();
-            tesselator.end();
-            RenderSystem.popMatrix();
+            vertex(vertexConsumer, matrix4f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
+            vertex(vertexConsumer, matrix4f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
+            vertex(vertexConsumer, matrix4f, db, nb, eb, s, t, u, 1.0F, sb);
+            vertex(vertexConsumer, matrix4f, bb, nb, cb, s, t, u, 0.5F, sb);
+            vertexConsumer.unsetDefaultOverlayCoords();
+            poseStack.popPose();
         }
     }
 
-    protected ResourceLocation getTextureLocation(Guardian guardian) {
+    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, float l, float m) {
+        vertexConsumer.vertex(matrix4f, f, g, h).color(i, j, k, 255).uv(l, m).uv2(15728880).normal(0.0F, 1.0F, 0.0F).endVertex();
+    }
+
+    public ResourceLocation getTextureLocation(Guardian guardian) {
         return GUARDIAN_LOCATION;
     }
 }

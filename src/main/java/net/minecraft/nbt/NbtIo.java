@@ -114,15 +114,13 @@ public class NbtIo {
     private static Tag readUnnamedTag(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
         byte b = dataInput.readByte();
         if (b == 0) {
-            return new EndTag();
+            return EndTag.INSTANCE;
         }
 
         dataInput.readUTF();
-        Tag tag = Tag.newTag(b);
 
         try {
-            tag.load(dataInput, i, nbtAccounter);
-            return tag;
+            return TagTypes.getType(b).load(dataInput, i, nbtAccounter);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.forThrowable(iOException, "Loading NBT data");
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");

@@ -122,17 +122,8 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().mirror(this, mirror);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomBreakingProgress() {
-        return this.getBlock().hasCustomBreakingProgress(this);
-    }
-
     public RenderShape getRenderShape() {
         return this.getBlock().getRenderShape(this);
-    }
-
-    public boolean isRedstoneConductor(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getBlock().isRedstoneConductor(this, blockGetter, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,6 +134,10 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockGetter blockGetter, BlockPos blockPos) {
         return this.getBlock().getShadeBrightness(this, blockGetter, blockPos);
+    }
+
+    public boolean isRedstoneConductor(BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getBlock().isRedstoneConductor(this, blockGetter, blockPos);
     }
 
     public boolean isSignalSource() {
@@ -185,13 +180,13 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.cache != null ? this.cache.canOcclude : this.getBlock().canOcclude(this);
     }
 
+    public VoxelShape getShape(BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getShape(blockGetter, blockPos, CollisionContext.empty());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean skipRendering(BlockState blockState, Direction direction) {
         return this.getBlock().skipRendering(this, blockState, direction);
-    }
-
-    public VoxelShape getShape(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getShape(blockGetter, blockPos, CollisionContext.empty());
     }
 
     public VoxelShape getShape(BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -319,13 +314,13 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().isRandomlyTicking(this);
     }
 
+    public SoundType getSoundType() {
+        return this.getBlock().getSoundType(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
-    }
-
-    public SoundType getSoundType() {
-        return this.getBlock().getSoundType(this);
     }
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {

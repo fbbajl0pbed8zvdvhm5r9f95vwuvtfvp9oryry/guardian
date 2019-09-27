@@ -158,7 +158,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.renderBackground();
         int k = this.getScrollbarPosition();
         int l = k + 6;
-        RenderSystem.disableLighting();
         RenderSystem.disableFog();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
@@ -193,16 +192,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         RenderSystem.disableTexture();
         int o = 4;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(this.x0, this.y0 + 4, 0.0).uv(0.0, 1.0).color(0, 0, 0, 0).endVertex();
-        bufferBuilder.vertex(this.x1, this.y0 + 4, 0.0).uv(1.0, 1.0).color(0, 0, 0, 0).endVertex();
-        bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(1.0, 0.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(0.0, 0.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.x0, this.y0 + 4, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 0).endVertex();
+        bufferBuilder.vertex(this.x1, this.y0 + 4, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 0).endVertex();
+        bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
         tesselator.end();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(0.0, 1.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(1.0, 1.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x1, this.y1 - 4, 0.0).uv(1.0, 0.0).color(0, 0, 0, 0).endVertex();
-        bufferBuilder.vertex(this.x0, this.y1 - 4, 0.0).uv(0.0, 0.0).color(0, 0, 0, 0).endVertex();
+        bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.x1, this.y1 - 4, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 0).endVertex();
+        bufferBuilder.vertex(this.x0, this.y1 - 4, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 0).endVertex();
         tesselator.end();
         int p = this.getMaxScroll();
         if (p > 0) {
@@ -214,22 +213,22 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             }
 
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex(k, this.y1, 0.0).uv(0.0, 1.0).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(l, this.y1, 0.0).uv(1.0, 1.0).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(l, this.y0, 0.0).uv(1.0, 0.0).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex(k, this.y0, 0.0).uv(0.0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(k, this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(l, this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(l, this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(k, this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
             tesselator.end();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex(k, r + q, 0.0).uv(0.0, 1.0).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(l, r + q, 0.0).uv(1.0, 1.0).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(l, r, 0.0).uv(1.0, 0.0).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex(k, r, 0.0).uv(0.0, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(k, r + q, 0.0).uv(0.0F, 1.0F).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(l, r + q, 0.0).uv(1.0F, 1.0F).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(l, r, 0.0).uv(1.0F, 0.0F).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex(k, r, 0.0).uv(0.0F, 0.0F).color(128, 128, 128, 255).endVertex();
             tesselator.end();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex(k, r + q - 1, 0.0).uv(0.0, 1.0).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex(l - 1, r + q - 1, 0.0).uv(1.0, 1.0).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex(l - 1, r, 0.0).uv(1.0, 0.0).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex(k, r, 0.0).uv(0.0, 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(k, r + q - 1, 0.0).uv(0.0F, 1.0F).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(l - 1, r + q - 1, 0.0).uv(1.0F, 1.0F).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(l - 1, r, 0.0).uv(1.0F, 0.0F).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex(k, r, 0.0).uv(0.0F, 0.0F).color(192, 192, 192, 255).endVertex();
             tesselator.end();
         }
 
@@ -442,10 +441,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(this.x0, j, 0.0).uv(0.0, j / 32.0F).color(64, 64, 64, l).endVertex();
+        bufferBuilder.vertex(this.x0, j, 0.0).uv(0.0F, j / 32.0F).color(64, 64, 64, l).endVertex();
         bufferBuilder.vertex(this.x0 + this.width, j, 0.0).uv(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).endVertex();
         bufferBuilder.vertex(this.x0 + this.width, i, 0.0).uv(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).endVertex();
-        bufferBuilder.vertex(this.x0, i, 0.0).uv(0.0, i / 32.0F).color(64, 64, 64, k).endVertex();
+        bufferBuilder.vertex(this.x0, i, 0.0).uv(0.0F, i / 32.0F).color(64, 64, 64, k).endVertex();
         tesselator.end();
     }
 

@@ -292,7 +292,7 @@ public class ExecuteCommand {
                                                 commandContext.getSource(),
                                                 dataProvider.access(commandContext),
                                                 NbtPathArgument.getPath(commandContext, "path"),
-                                                i -> new IntTag((int)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
+                                                i -> IntTag.valueOf((int)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -308,7 +308,7 @@ public class ExecuteCommand {
                                                 commandContext.getSource(),
                                                 dataProvider.access(commandContext),
                                                 NbtPathArgument.getPath(commandContext, "path"),
-                                                i -> new FloatTag((float)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
+                                                i -> FloatTag.valueOf((float)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -324,7 +324,7 @@ public class ExecuteCommand {
                                                 commandContext.getSource(),
                                                 dataProvider.access(commandContext),
                                                 NbtPathArgument.getPath(commandContext, "path"),
-                                                i -> new ShortTag((short)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
+                                                i -> ShortTag.valueOf((short)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -340,7 +340,7 @@ public class ExecuteCommand {
                                                 commandContext.getSource(),
                                                 dataProvider.access(commandContext),
                                                 NbtPathArgument.getPath(commandContext, "path"),
-                                                i -> new LongTag((long)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
+                                                i -> LongTag.valueOf((long)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -356,7 +356,7 @@ public class ExecuteCommand {
                                                 commandContext.getSource(),
                                                 dataProvider.access(commandContext),
                                                 NbtPathArgument.getPath(commandContext, "path"),
-                                                i -> new DoubleTag(i * DoubleArgumentType.getDouble(commandContext, "scale")),
+                                                i -> DoubleTag.valueOf(i * DoubleArgumentType.getDouble(commandContext, "scale")),
                                                 bl
                                             )
                                         )
@@ -372,7 +372,7 @@ public class ExecuteCommand {
                                                 commandContext.getSource(),
                                                 dataProvider.access(commandContext),
                                                 NbtPathArgument.getPath(commandContext, "path"),
-                                                i -> new ByteTag((byte)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
+                                                i -> ByteTag.valueOf((byte)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )

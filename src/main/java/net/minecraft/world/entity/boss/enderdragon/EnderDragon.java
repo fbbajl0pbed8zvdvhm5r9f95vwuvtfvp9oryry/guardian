@@ -57,20 +57,23 @@ public class EnderDragon extends Mob implements Enemy {
     private static final TargetingConditions CRYSTAL_DESTROY_TARGETING = new TargetingConditions().range(64.0);
     public final double[][] positions = new double[64][3];
     public int posPointer = -1;
-    public final EnderDragonPart[] subEntities;
+    private final EnderDragonPart[] subEntities;
     public final EnderDragonPart head;
-    public final EnderDragonPart neck;
-    public final EnderDragonPart body;
-    public final EnderDragonPart tail1;
-    public final EnderDragonPart tail2;
-    public final EnderDragonPart tail3;
-    public final EnderDragonPart wing1;
-    public final EnderDragonPart wing2;
+    private final EnderDragonPart neck;
+    private final EnderDragonPart body;
+    private final EnderDragonPart tail1;
+    private final EnderDragonPart tail2;
+    private final EnderDragonPart tail3;
+    private final EnderDragonPart wing1;
+    private final EnderDragonPart wing2;
     public float oFlapTime;
     public float flapTime;
     public boolean inWall;
     public int dragonDeathTime;
+    public float yRotA;
+    @Nullable
     public EndCrystal nearestCrystal;
+    @Nullable
     private final EndDragonFight dragonFight;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
@@ -267,12 +270,9 @@ public class EnderDragon extends Mob implements Enemy {
                 float db = this.yRot * (float) (Math.PI / 180.0);
                 float eb = Mth.sin(db);
                 float fb = Mth.cos(db);
-                this.body.tick();
-                this.body.moveTo(this.x + eb * 0.5F, this.y, this.z - fb * 0.5F, 0.0F, 0.0F);
-                this.wing1.tick();
-                this.wing1.moveTo(this.x + fb * 4.5F, this.y + 2.0, this.z + eb * 4.5F, 0.0F, 0.0F);
-                this.wing2.tick();
-                this.wing2.moveTo(this.x - fb * 4.5F, this.y + 2.0, this.z - eb * 4.5F, 0.0F, 0.0F);
+                this.tickPart(this.body, eb * 0.5F, 0.0, -fb * 0.5F);
+                this.tickPart(this.wing1, fb * 4.5F, 2.0, eb * 4.5F);
+                this.tickPart(this.wing2, fb * -4.5F, 2.0, eb * -4.5F);
                 if (!this.level.isClientSide && this.hurtTime == 0) {
                     this.knockBack(
                         this.level
@@ -286,14 +286,12 @@ public class EnderDragon extends Mob implements Enemy {
                     this.hurt(this.level.getEntities(this, this.neck.getBoundingBox().inflate(1.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
                 }
 
-                double[] ds = this.getLatencyPos(5, 1.0F);
                 float gb = Mth.sin(this.yRot * (float) (Math.PI / 180.0) - this.yRotA * 0.01F);
                 float hb = Mth.cos(this.yRot * (float) (Math.PI / 180.0) - this.yRotA * 0.01F);
-                this.head.tick();
-                this.neck.tick();
-                float ib = this.getHeadYOffset(1.0F);
-                this.head.moveTo(this.x + gb * 6.5F * bb, this.y + ib + cb * 6.5F, this.z - hb * 6.5F * bb, 0.0F, 0.0F);
-                this.neck.moveTo(this.x + gb * 5.5F * bb, this.y + ib + cb * 5.5F, this.z - hb * 5.5F * bb, 0.0F, 0.0F);
+                float ib = this.getHeadYOffset();
+                this.tickPart(this.head, gb * 6.5F * bb, ib + cb * 6.5F, -hb * 6.5F * bb);
+                this.tickPart(this.neck, gb * 5.5F * bb, ib + cb * 5.5F, -hb * 5.5F * bb);
+                double[] ds = this.getLatencyPos(5, 1.0F);
 
                 for (int jb = 0; jb < 3; jb++) {
                     EnderDragonPart enderDragonPart = null;
@@ -315,10 +313,7 @@ public class EnderDragon extends Mob implements Enemy {
                     float mb = Mth.cos(kb);
                     float nb = 1.5F;
                     float ob = (jb + 1) * 2.0F;
-                    enderDragonPart.tick();
-                    enderDragonPart.moveTo(
-                        this.x - (eb * 1.5F + lb * ob) * bb, this.y + (es[1] - ds[1]) - (ob + 1.5F) * cb + 1.5, this.z + (fb * 1.5F + mb * ob) * bb, 0.0F, 0.0F
-                    );
+                    this.tickPart(enderDragonPart, -(eb * 1.5F + lb * ob) * bb, es[1] - ds[1] - (ob + 1.5F) * cb + 1.5, (fb * 1.5F + mb * ob) * bb);
                 }
 
                 if (!this.level.isClientSide) {
@@ -334,22 +329,29 @@ public class EnderDragon extends Mob implements Enemy {
                     this.subEntities[pb].xo = vec3s[pb].x;
                     this.subEntities[pb].yo = vec3s[pb].y;
                     this.subEntities[pb].zo = vec3s[pb].z;
+                    this.subEntities[pb].xOld = vec3s[pb].x;
+                    this.subEntities[pb].yOld = vec3s[pb].y;
+                    this.subEntities[pb].zOld = vec3s[pb].z;
                 }
             }
         }
     }
 
-    private float getHeadYOffset(float f) {
-        double d;
+    private void tickPart(EnderDragonPart enderDragonPart, double d, double e, double f) {
+        enderDragonPart.x = this.x + d;
+        enderDragonPart.y = this.y + e;
+        enderDragonPart.z = this.z + f;
+        enderDragonPart.setPos(enderDragonPart.x, enderDragonPart.y, enderDragonPart.z);
+    }
+
+    private float getHeadYOffset() {
         if (this.phaseManager.getCurrentPhase().isSitting()) {
-            d = -1.0;
-        } else {
-            double[] ds = this.getLatencyPos(5, 1.0F);
-            double[] es = this.getLatencyPos(0, 1.0F);
-            d = ds[1] - es[1];
+            return -1.0F;
         }
 
-        return (float)d;
+        double[] ds = this.getLatencyPos(5, 1.0F);
+        double[] es = this.getLatencyPos(0, 1.0F);
+        return (float)(ds[1] - es[1]);
     }
 
     private void checkCrystals() {
@@ -397,8 +399,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     private void hurt(List<Entity> list) {
-        for (int i = 0; i < list.size(); i++) {
-            Entity entity = list.get(i);
+        for (Entity entity : list) {
             if (entity instanceof LivingEntity) {
                 entity.hurt(DamageSource.mobAttack(this), 10.0F);
                 this.doEnchantDamageEffects(this, entity);

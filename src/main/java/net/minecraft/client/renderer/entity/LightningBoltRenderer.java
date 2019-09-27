@@ -1,14 +1,14 @@
 package net.minecraft.client.renderer.entity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix4f;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.global.LightningBolt;
 
@@ -18,25 +18,22 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
         super(entityRenderDispatcher);
     }
 
-    public void render(LightningBolt lightningBolt, double d, double e, double f, float g, float h) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.disableTexture();
-        RenderSystem.disableLighting();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        double[] ds = new double[8];
-        double[] es = new double[8];
-        double i = 0.0;
-        double j = 0.0;
+    public void render(LightningBolt lightningBolt, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+        float[] fs = new float[8];
+        float[] gs = new float[8];
+        float i = 0.0F;
+        float j = 0.0F;
         Random random = new Random(lightningBolt.seed);
 
         for (int k = 7; k >= 0; k--) {
-            ds[k] = i;
-            es[k] = j;
+            fs[k] = i;
+            gs[k] = j;
             i += random.nextInt(11) - 5;
             j += random.nextInt(11) - 5;
         }
+
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.LIGHTNING);
+        Matrix4f matrix4f = poseStack.getPose();
 
         for (int l = 0; l < 4; l++) {
             Random random2 = new Random(lightningBolt.seed);
@@ -52,12 +49,12 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
                     o = n - 2;
                 }
 
-                double p = ds[n] - i;
-                double q = es[n] - j;
+                float p = fs[n] - i;
+                float q = gs[n] - j;
 
                 for (int r = n; r >= o; r--) {
-                    double s = p;
-                    double t = q;
+                    float s = p;
+                    float t = q;
                     if (m == 0) {
                         p += random2.nextInt(11) - 5;
                         q += random2.nextInt(11) - 5;
@@ -66,59 +63,55 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
                         q += random2.nextInt(31) - 15;
                     }
 
-                    bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
                     float u = 0.5F;
                     float v = 0.45F;
                     float w = 0.45F;
                     float x = 0.5F;
-                    double y = 0.1 + l * 0.2;
+                    float y = 0.1F + l * 0.2F;
                     if (m == 0) {
-                        y *= r * 0.1 + 1.0;
+                        y = (float)(y * (r * 0.1 + 1.0));
                     }
 
-                    double z = 0.1 + l * 0.2;
+                    float z = 0.1F + l * 0.2F;
                     if (m == 0) {
-                        z *= (r - 1) * 0.1 + 1.0;
+                        z *= (r - 1) * 0.1F + 1.0F;
                     }
 
-                    for (int ab = 0; ab < 5; ab++) {
-                        double bb = d - y;
-                        double cb = f - y;
-                        if (ab == 1 || ab == 2) {
-                            bb += y * 2.0;
-                        }
-
-                        if (ab == 2 || ab == 3) {
-                            cb += y * 2.0;
-                        }
-
-                        double db = d - z;
-                        double eb = f - z;
-                        if (ab == 1 || ab == 2) {
-                            db += z * 2.0;
-                        }
-
-                        if (ab == 2 || ab == 3) {
-                            eb += z * 2.0;
-                        }
-
-                        bufferBuilder.vertex(db + p, e + r * 16, eb + q).color(0.45F, 0.45F, 0.5F, 0.3F).endVertex();
-                        bufferBuilder.vertex(bb + s, e + (r + 1) * 16, cb + t).color(0.45F, 0.45F, 0.5F, 0.3F).endVertex();
-                    }
-
-                    tesselator.end();
+                    quad(matrix4f, vertexConsumer, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, false, false, true, false);
+                    quad(matrix4f, vertexConsumer, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, true, false, true, true);
+                    quad(matrix4f, vertexConsumer, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, true, true, false, true);
+                    quad(matrix4f, vertexConsumer, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, false, true, false, false);
                 }
             }
         }
-
-        RenderSystem.disableBlend();
-        RenderSystem.enableLighting();
-        RenderSystem.enableTexture();
     }
 
-    @Nullable
-    protected ResourceLocation getTextureLocation(LightningBolt lightningBolt) {
-        return null;
+    private static void quad(
+        Matrix4f matrix4f,
+        VertexConsumer vertexConsumer,
+        float f,
+        float g,
+        int i,
+        float h,
+        float j,
+        float k,
+        float l,
+        float m,
+        float n,
+        float o,
+        boolean bl,
+        boolean bl2,
+        boolean bl3,
+        boolean bl4
+    ) {
+        vertexConsumer.vertex(matrix4f, f + (bl ? o : -o), i * 16, g + (bl2 ? o : -o)).color(k, l, m, 0.3F).endVertex();
+        vertexConsumer.vertex(matrix4f, h + (bl ? n : -n), (i + 1) * 16, j + (bl2 ? n : -n)).color(k, l, m, 0.3F).endVertex();
+        vertexConsumer.vertex(matrix4f, h + (bl3 ? n : -n), (i + 1) * 16, j + (bl4 ? n : -n)).color(k, l, m, 0.3F).endVertex();
+        vertexConsumer.vertex(matrix4f, f + (bl3 ? o : -o), i * 16, g + (bl4 ? o : -o)).color(k, l, m, 0.3F).endVertex();
+    }
+
+    public ResourceLocation getTextureLocation(LightningBolt lightningBolt) {
+        return TextureAtlas.LOCATION_BLOCKS;
     }
 }
 
