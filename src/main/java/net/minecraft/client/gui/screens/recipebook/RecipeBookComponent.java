@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.recipebook;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
@@ -242,8 +241,6 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
     public void render(int i, int j, float f) {
         if (this.isVisible()) {
-            Lighting.turnOnGui();
-            RenderSystem.disableLighting();
             RenderSystem.pushMatrix();
             RenderSystem.translatef(0.0F, 0.0F, 100.0F);
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
@@ -252,7 +249,6 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
             int l = (this.height - 166) / 2;
             this.blit(k, l, 1, 1, 147, 166);
             this.searchBox.render(i, j, f);
-            Lighting.turnOff();
             Iterator var6 = this.tabButtons.iterator();
 
             while(var6.hasNext()) {

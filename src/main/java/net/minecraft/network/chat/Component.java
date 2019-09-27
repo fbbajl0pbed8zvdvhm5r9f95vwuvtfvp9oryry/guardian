@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LowerCaseEnumTypeAdapterFactory;
 
@@ -210,28 +211,28 @@ public interface Component extends Message, Iterable<Component> {
             } else if (!jsonElement.isJsonObject()) {
                 if (jsonElement.isJsonArray()) {
                     JsonArray jsonArray3 = jsonElement.getAsJsonArray();
-                    Component component12 = null;
+                    Component component13 = null;
                     Iterator var14 = jsonArray3.iterator();
 
                     while(var14.hasNext()) {
                         JsonElement jsonElement2 = (JsonElement)var14.next();
-                        Component component13 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
-                        if (component12 == null) {
-                            component12 = component13;
+                        Component component14 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (component13 == null) {
+                            component13 = component14;
                         } else {
-                            component12.append(component13);
+                            component13.append(component14);
                         }
                     }
 
-                    return component12;
+                    return component13;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                 }
             } else {
                 JsonObject jsonObject = jsonElement.getAsJsonObject();
-                Object component11;
+                Object component12;
                 if (jsonObject.has("text")) {
-                    component11 = new TextComponent(GsonHelper.getAsString(jsonObject, "text"));
+                    component12 = new TextComponent(GsonHelper.getAsString(jsonObject, "text"));
                 } else {
                     String string2;
                     if (jsonObject.has("translate")) {
@@ -250,9 +251,9 @@ public interface Component extends Message, Iterable<Component> {
                                 }
                             }
 
-                            component11 = new TranslatableComponent(string2, objects);
+                            component12 = new TranslatableComponent(string2, objects);
                         } else {
-                            component11 = new TranslatableComponent(string2, new Object[0]);
+                            component12 = new TranslatableComponent(string2, new Object[0]);
                         }
                     } else if (jsonObject.has("score")) {
                         JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "score");
@@ -260,14 +261,14 @@ public interface Component extends Message, Iterable<Component> {
                             throw new JsonParseException("A score component needs a least a name and an objective");
                         }
 
-                        component11 = new ScoreComponent(GsonHelper.getAsString(jsonObject2, "name"), GsonHelper.getAsString(jsonObject2, "objective"));
+                        component12 = new ScoreComponent(GsonHelper.getAsString(jsonObject2, "name"), GsonHelper.getAsString(jsonObject2, "objective"));
                         if (jsonObject2.has("value")) {
-                            ((ScoreComponent)component11).setValue(GsonHelper.getAsString(jsonObject2, "value"));
+                            ((ScoreComponent)component12).setValue(GsonHelper.getAsString(jsonObject2, "value"));
                         }
                     } else if (jsonObject.has("selector")) {
-                        component11 = new SelectorComponent(GsonHelper.getAsString(jsonObject, "selector"));
+                        component12 = new SelectorComponent(GsonHelper.getAsString(jsonObject, "selector"));
                     } else if (jsonObject.has("keybind")) {
-                        component11 = new KeybindComponent(GsonHelper.getAsString(jsonObject, "keybind"));
+                        component12 = new KeybindComponent(GsonHelper.getAsString(jsonObject, "keybind"));
                     } else {
                         if (!jsonObject.has("nbt")) {
                             throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
@@ -276,13 +277,15 @@ public interface Component extends Message, Iterable<Component> {
                         string2 = GsonHelper.getAsString(jsonObject, "nbt");
                         boolean bl = GsonHelper.getAsBoolean(jsonObject, "interpret", false);
                         if (jsonObject.has("block")) {
-                            component11 = new NbtComponent.BlockNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "block"));
+                            component12 = new NbtComponent.BlockNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "block"));
+                        } else if (jsonObject.has("entity")) {
+                            component12 = new NbtComponent.EntityNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "entity"));
                         } else {
-                            if (!jsonObject.has("entity")) {
+                            if (!jsonObject.has("storage")) {
                                 throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                             }
 
-                            component11 = new NbtComponent.EntityNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "entity"));
+                            component12 = new NbtComponent.StorageNbtComponent(string2, bl, new ResourceLocation(GsonHelper.getAsString(jsonObject, "storage")));
                         }
                     }
                 }
@@ -294,12 +297,12 @@ public interface Component extends Message, Iterable<Component> {
                     }
 
                     for(int j = 0; j < jsonArray2.size(); ++j) {
-                        ((Component)component11).append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
+                        ((Component)component12).append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
                     }
                 }
 
-                ((Component)component11).setStyle((Style)jsonDeserializationContext.deserialize(jsonElement, Style.class));
-                return (Component)component11;
+                ((Component)component12).setStyle((Style)jsonDeserializationContext.deserialize(jsonElement, Style.class));
+                return (Component)component12;
             }
         }
 
@@ -423,7 +426,7 @@ public interface Component extends Message, Iterable<Component> {
                 Component component = (Component)GSON.getAdapter(Component.class).read(jsonReader);
                 stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
                 return component;
-            } catch (IOException var3) {
+            } catch (StackOverflowError | IOException var3) {
                 throw new JsonParseException(var3);
             }
         }

@@ -1777,18 +1777,6 @@ public abstract class Player extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isInvisibleTo(Player player) {
-        if (!this.isInvisible()) {
-            return false;
-        } else if (player.isSpectator()) {
-            return false;
-        } else {
-            Team team = this.getTeam();
-            return team == null || player == null || player.getTeam() != team || !team.canSeeFriendlyInvisibles();
-        }
-    }
-
     public abstract boolean isSpectator();
 
     public boolean isSwimming() {

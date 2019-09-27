@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Iterator;
 import java.util.Map;
@@ -137,7 +136,6 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     public void renderWindow(int i, int j) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        Lighting.turnOff();
         this.minecraft.getTextureManager().bind(WINDOW_LOCATION);
         this.blit(i, j, 0, 0, 252, 140);
         if (this.tabs.size() > 1) {
@@ -152,7 +150,6 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
             RenderSystem.enableRescaleNormal();
             RenderSystem.defaultBlendFunc();
-            Lighting.turnOnGui();
             var3 = this.tabs.values().iterator();
 
             while(var3.hasNext()) {

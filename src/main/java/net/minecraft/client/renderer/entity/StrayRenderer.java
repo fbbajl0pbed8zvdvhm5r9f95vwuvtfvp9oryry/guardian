@@ -15,7 +15,7 @@ public class StrayRenderer extends SkeletonRenderer {
         this.addLayer(new StrayClothingLayer(this));
     }
 
-    protected ResourceLocation getTextureLocation(AbstractSkeleton abstractSkeleton) {
+    public ResourceLocation getTextureLocation(AbstractSkeleton abstractSkeleton) {
         return STRAY_SKELETON_LOCATION;
     }
 }

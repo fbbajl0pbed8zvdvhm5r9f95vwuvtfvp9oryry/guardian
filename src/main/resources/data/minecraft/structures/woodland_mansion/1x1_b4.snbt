@@ -542,7 +542,7 @@
         {pos: [6, 10, 6], state: "minecraft:dark_oak_stairs{half:top,waterlogged:false,shape:inner_left,facing:south}"}
     ],
     entities: [
-        {blockPos: [0, 2, 6], pos: [0.9543298963210418d, 2.0d, 6.875d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:allium"}, Motion: [0.0d, -0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-975.045670103679d, 9.0d, -1102.125d], Rotation: [118.985275f, 0.0f], UUIDLeast: -6577647868961981746L, UUIDMost: -694502706209602110L, id: "minecraft:item"}}
+        {blockPos: [0, 2, 6], pos: [0.9543298963210418d, 2.0d, 6.875d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:allium"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-975.045670103679d, 9.0d, -1102.125d], Rotation: [118.985275f, 0.0f], UUIDLeast: -6577647868961981746L, UUIDMost: -694502706209602110L, id: "minecraft:item"}}
     ],
     palette: [
         "minecraft:birch_planks",

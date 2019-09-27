@@ -46,11 +46,6 @@ public class EnderChestBlock extends BaseEntityBlock implements SimpleWaterlogge
         return SHAPE;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomBreakingProgress(BlockState blockState) {
-        return true;
-    }
-
     public RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }

@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.texture;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.platform.AbstractTexture;
 import com.mojang.blaze3d.platform.PngInfo;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -34,7 +33,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureAtlas extends AbstractTexture implements TickableTextureObject {
+public class TextureAtlas extends AbstractTexture implements Tickable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ResourceLocation LOCATION_BLOCKS = new ResourceLocation("textures/atlas/blocks.png");
     public static final ResourceLocation LOCATION_PARTICLES = new ResourceLocation("textures/atlas/particles.png");
@@ -233,10 +232,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTextureObje
             } catch (RuntimeException var13) {
                 LOGGER.error((String)"Unable to parse metadata from {}", (Object)resourceLocation, (Object)var13);
                 var6 = false;
-                return var6;
             } catch (IOException var14) {
                 LOGGER.error((String)"Using missing texture, unable to load {}", (Object)resourceLocation, (Object)var14);
                 var6 = false;
+                return var6;
             } finally {
                 IOUtils.closeQuietly((Closeable)resource);
             }

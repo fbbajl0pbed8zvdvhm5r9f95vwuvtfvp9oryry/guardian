@@ -1,14 +1,17 @@
 package net.minecraft.client.model;
 
+import com.google.common.collect.ImmutableList;
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class SquidModel<T extends Entity> extends EntityModel<T> {
+public class SquidModel<T extends Entity> extends ListModel<T> {
     private final ModelPart body;
     private final ModelPart[] tentacles = new ModelPart[8];
+    private final ImmutableList<ModelPart> parts;
 
     public SquidModel() {
         int i = true;
@@ -30,6 +33,10 @@ public class SquidModel<T extends Entity> extends EntityModel<T> {
             this.tentacles[j].yRot = (float)d;
         }
 
+        ImmutableList.Builder<ModelPart> builder = ImmutableList.builder();
+        builder.add((Object)this.body);
+        builder.addAll((Iterable)Arrays.asList(this.tentacles));
+        this.parts = builder.build();
     }
 
     public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
@@ -43,17 +50,8 @@ public class SquidModel<T extends Entity> extends EntityModel<T> {
 
     }
 
-    public void render(T entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnim(entity, f, g, h, i, j, k);
-        this.body.render(k);
-        ModelPart[] var8 = this.tentacles;
-        int var9 = var8.length;
-
-        for(int var10 = 0; var10 < var9; ++var10) {
-            ModelPart modelPart = var8[var10];
-            modelPart.render(k);
-        }
-
+    public Iterable<ModelPart> parts() {
+        return this.parts;
     }
 }
 

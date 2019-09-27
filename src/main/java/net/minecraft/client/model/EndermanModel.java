@@ -108,12 +108,16 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.hat.xRot = this.head.xRot;
         this.hat.yRot = this.head.yRot;
         this.hat.zRot = this.head.zRot;
+        float o;
         if (this.creepy) {
-            float n = 1.0F;
+            o = 1.0F;
             var10000 = this.head;
             var10000.y -= 5.0F;
         }
 
+        o = -14.0F;
+        this.rightArm.setPos(-5.0F, -12.0F, 0.0F);
+        this.leftArm.setPos(5.0F, -12.0F, 0.0F);
     }
 }
 

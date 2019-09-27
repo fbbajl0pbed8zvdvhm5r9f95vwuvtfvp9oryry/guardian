@@ -66,7 +66,6 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
     }
 
     protected void renderLabels(int i, int j) {
-        RenderSystem.disableLighting();
         RenderSystem.disableBlend();
         this.font.draw(this.title.getColoredString(), 60.0F, 6.0F, 4210752);
         int k = ((AnvilMenu)this.menu).getCost();
@@ -91,7 +90,6 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
             }
         }
 
-        RenderSystem.enableLighting();
     }
 
     private void onNameChanged(String string) {
@@ -111,7 +109,6 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
         this.renderBackground();
         super.render(i, j, f);
         this.renderTooltip(i, j);
-        RenderSystem.disableLighting();
         RenderSystem.disableBlend();
         this.name.render(i, j, f);
     }

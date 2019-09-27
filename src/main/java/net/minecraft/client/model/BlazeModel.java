@@ -1,5 +1,7 @@
 package net.minecraft.client.model;
 
+import com.google.common.collect.ImmutableList;
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -7,31 +9,28 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class BlazeModel<T extends Entity> extends EntityModel<T> {
-    private final ModelPart[] upperBodyParts = new ModelPart[12];
-    private final ModelPart head;
+public class BlazeModel<T extends Entity> extends ListModel<T> {
+    private final ModelPart[] upperBodyParts;
+    private final ModelPart head = new ModelPart(this, 0, 0);
+    private final ImmutableList<ModelPart> parts;
 
     public BlazeModel() {
+        this.head.addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
+        this.upperBodyParts = new ModelPart[12];
+
         for(int i = 0; i < this.upperBodyParts.length; ++i) {
             this.upperBodyParts[i] = new ModelPart(this, 0, 16);
             this.upperBodyParts[i].addBox(0.0F, 0.0F, 0.0F, 2.0F, 8.0F, 2.0F);
         }
 
-        this.head = new ModelPart(this, 0, 0);
-        this.head.addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
+        ImmutableList.Builder<ModelPart> builder = ImmutableList.builder();
+        builder.add((Object)this.head);
+        builder.addAll((Iterable)Arrays.asList(this.upperBodyParts));
+        this.parts = builder.build();
     }
 
-    public void render(T entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnim(entity, f, g, h, i, j, k);
-        this.head.render(k);
-        ModelPart[] var8 = this.upperBodyParts;
-        int var9 = var8.length;
-
-        for(int var10 = 0; var10 < var9; ++var10) {
-            ModelPart modelPart = var8[var10];
-            modelPart.render(k);
-        }
-
+    public Iterable<ModelPart> parts() {
+        return this.parts;
     }
 
     public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {

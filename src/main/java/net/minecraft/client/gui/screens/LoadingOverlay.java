@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureObject;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +37,7 @@ public class LoadingOverlay extends Overlay {
     }
 
     public static void registerTextures(Minecraft minecraft) {
-        minecraft.getTextureManager().register((ResourceLocation)MOJANG_LOGO_LOCATION, (TextureObject)(new LogoTexture()));
+        minecraft.getTextureManager().register((ResourceLocation)MOJANG_LOGO_LOCATION, (AbstractTexture)(new LogoTexture()));
     }
 
     public void render(int i, int j, float f) {

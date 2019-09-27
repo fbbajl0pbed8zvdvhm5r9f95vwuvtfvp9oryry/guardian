@@ -63,11 +63,6 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomBreakingProgress(BlockState blockState) {
-        return true;
-    }
-
     public RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }

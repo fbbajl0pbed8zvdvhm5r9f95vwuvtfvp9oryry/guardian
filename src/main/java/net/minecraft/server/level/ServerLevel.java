@@ -577,9 +577,7 @@ public class ServerLevel extends Level {
 
     public void tickNonPassenger(Entity entity) {
         if (entity instanceof Player || this.getChunkSource().isEntityTickingChunk(entity)) {
-            entity.xOld = entity.x;
-            entity.yOld = entity.y;
-            entity.zOld = entity.z;
+            entity.setPosAndOldPos(entity.x, entity.y, entity.z);
             entity.yRotO = entity.yRot;
             entity.xRotO = entity.xRot;
             if (entity.inChunk) {
@@ -607,9 +605,7 @@ public class ServerLevel extends Level {
     public void tickPassenger(Entity entity, Entity entity2) {
         if (!entity2.removed && entity2.getVehicle() == entity) {
             if (entity2 instanceof Player || this.getChunkSource().isEntityTickingChunk(entity2)) {
-                entity2.xOld = entity2.x;
-                entity2.yOld = entity2.y;
-                entity2.zOld = entity2.z;
+                entity2.setPosAndOldPos(entity2.x, entity2.y, entity2.z);
                 entity2.yRotO = entity2.yRot;
                 entity2.xRotO = entity2.xRot;
                 if (entity2.inChunk) {
@@ -1374,8 +1370,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var148) {
-                        var4.addSuppressed(var148);
+                    } catch (Throwable var151) {
+                        var4.addSuppressed(var151);
                     }
                 } else {
                     writer.close();
@@ -1399,8 +1395,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var151) {
-                        var168.addSuppressed(var151);
+                    } catch (Throwable var152) {
+                        var168.addSuppressed(var152);
                     }
                 } else {
                     writer2.close();
@@ -1423,8 +1419,8 @@ public class ServerLevel extends Level {
                 if (var171 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var149) {
-                        var171.addSuppressed(var149);
+                    } catch (Throwable var148) {
+                        var171.addSuppressed(var148);
                     }
                 } else {
                     writer3.close();
@@ -1471,8 +1467,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var150) {
-                        var8.addSuppressed(var150);
+                    } catch (Throwable var149) {
+                        var8.addSuppressed(var149);
                     }
                 } else {
                     writer5.close();
@@ -1495,8 +1491,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var152) {
-                        var9.addSuppressed(var152);
+                    } catch (Throwable var150) {
+                        var9.addSuppressed(var150);
                     }
                 } else {
                     writer6.close();

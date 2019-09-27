@@ -86,6 +86,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.VirtualScreen;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -93,10 +94,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.renderer.texture.TickableTextureObject;
 import net.minecraft.client.resources.ClientPackSource;
 import net.minecraft.client.resources.FoliageColorReloadListener;
 import net.minecraft.client.resources.GrassColorReloadListener;
@@ -215,6 +216,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final Window window;
     private final Timer timer = new Timer(20.0F, 0L);
     private final Snooper snooper = new Snooper("client", this, Util.getMillis());
+    private final RenderBuffers renderBuffers;
     public final LevelRenderer levelRenderer;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final ItemRenderer itemRenderer;
@@ -302,6 +304,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private CrashReport delayedCrash;
     private static int fps;
     public String fpsString = "";
+    public boolean chunkPath;
+    public boolean chunkVisibility;
     public boolean smartCull = true;
     private boolean windowActive;
     private final Queue<Runnable> progressTasks = Queues.newConcurrentLinkedQueue();
@@ -428,7 +432,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.window.setErrorSection("Post startup");
             this.textureAtlas = new TextureAtlas("textures");
             this.textureAtlas.setMaxMipLevel(this.options.mipmapLevels);
-            this.textureManager.register((ResourceLocation)TextureAtlas.LOCATION_BLOCKS, (TickableTextureObject)this.textureAtlas);
+            this.textureManager.register((ResourceLocation)TextureAtlas.LOCATION_BLOCKS, (AbstractTexture)this.textureAtlas);
             this.textureManager.bind(TextureAtlas.LOCATION_BLOCKS);
             this.textureAtlas.setFilter(false, this.options.mipmapLevels > 0);
             this.blockColors = BlockColors.createDefault();
@@ -436,14 +440,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.modelManager = new ModelManager(this.textureAtlas, this.blockColors);
             this.resourceManager.registerReloadListener(this.modelManager);
             this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager, this.itemColors);
-            this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer, this.resourceManager);
+            this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer, this.resourceManager, this.font, this.options);
             this.itemInHandRenderer = new ItemInHandRenderer(this);
             this.resourceManager.registerReloadListener(this.itemRenderer);
-            this.gameRenderer = new GameRenderer(this, this.resourceManager);
+            this.renderBuffers = new RenderBuffers();
+            this.gameRenderer = new GameRenderer(this, this.resourceManager, this.renderBuffers);
             this.resourceManager.registerReloadListener(this.gameRenderer);
             this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getBlockModelShaper(), this.blockColors);
             this.resourceManager.registerReloadListener(this.blockRenderer);
-            this.levelRenderer = new LevelRenderer(this);
+            this.levelRenderer = new LevelRenderer(this, this.renderBuffers);
             this.resourceManager.registerReloadListener(this.levelRenderer);
             this.createSearchTrees();
             this.resourceManager.registerReloadListener(this.searchRegistry);
@@ -845,16 +850,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         long m = Util.getNanos();
         this.profiler.push("tick");
+        int j;
         if (bl) {
-            for(int i = 0; i < Math.min(10, this.timer.ticks); ++i) {
+            for(j = 0; j < Math.min(10, this.timer.ticks); ++j) {
                 this.tick();
             }
         }
 
         this.mouseHandler.turnPlayer();
         this.window.setErrorSection("Render");
-        RenderSystem.pollEvents();
-        long n = Util.getNanos() - m;
         this.profiler.popPush("sound");
         this.soundManager.updateSource(this.gameRenderer.getMainCamera());
         this.profiler.pop();
@@ -887,7 +891,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
         RenderSystem.popMatrix();
         this.profiler.startTick();
-        this.updateDisplay(true);
+        this.window.updateDisplay();
+        j = this.getFramerateLimit();
+        if ((double)j < Option.FRAMERATE_LIMIT.getMaxValue()) {
+            RenderSystem.limitDisplayFPS(j);
+        }
+
         Thread.yield();
         this.window.setErrorSection("Post render");
         ++this.frames;
@@ -902,9 +911,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.pause = bl2;
         }
 
-        long o = Util.getNanos();
-        this.frameTimer.logFrameDuration(o - this.lastNanoTime);
-        this.lastNanoTime = o;
+        long n = Util.getNanos();
+        this.frameTimer.logFrameDuration(n - this.lastNanoTime);
+        this.lastNanoTime = n;
 
         while(Util.getMillis() >= this.lastTime + 1000L) {
             fps = this.frames;
@@ -918,19 +927,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.profiler.endTick();
-    }
-
-    public void updateDisplay(boolean bl) {
-        RenderSystem.flipFrame();
-        this.profiler.push("display_update");
-        this.window.updateDisplay(this.options.fullscreen);
-        this.profiler.pop();
-        if (bl && this.isFramerateLimited()) {
-            this.profiler.push("fpslimit_wait");
-            this.window.limitDisplayFPS();
-            this.profiler.pop();
-        }
-
     }
 
     public void resizeDisplay() {
@@ -948,10 +944,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private int getFramerateLimit() {
         return this.level != null || this.screen == null && this.overlay == null ? this.window.getFramerateLimit() : 60;
-    }
-
-    private boolean isFramerateLimited() {
-        return (double)this.getFramerateLimit() < Option.FRAMERATE_LIMIT.getMaxValue();
     }
 
     public void emergencySave() {
@@ -1007,7 +999,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             ResultField resultField = (ResultField)list.remove(0);
             RenderSystem.clear(256, ON_OSX);
             RenderSystem.matrixMode(5889);
-            RenderSystem.enableColorMaterial();
             RenderSystem.loadIdentity();
             RenderSystem.ortho(0.0, (double)this.window.getWidth(), (double)this.window.getHeight(), 0.0, 1000.0, 3000.0);
             RenderSystem.matrixMode(5888);
@@ -1295,8 +1286,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         if (this.overlay == null && (this.screen == null || this.screen.passEvents)) {
-            this.profiler.popPush("GLFW events");
-            RenderSystem.pollEvents();
+            this.profiler.popPush("Keybindings");
             this.handleKeybinds();
             if (this.missTime > 0) {
                 --this.missTime;
@@ -1322,7 +1312,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 this.level.tickEntities();
             }
-        } else if (this.gameRenderer.postEffectActive()) {
+        } else if (this.gameRenderer.currentEffect() != null) {
             this.gameRenderer.shutdownEffect();
         }
 
@@ -1764,7 +1754,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             itemStack.addTagElement("BlockEntityTag", compoundTag);
             compoundTag3 = new CompoundTag();
             ListTag listTag = new ListTag();
-            listTag.add(new StringTag("\"(+NBT)\""));
+            listTag.add(StringTag.valueOf("\"(+NBT)\""));
             compoundTag3.put("Lore", listTag);
             itemStack.addTagElement("display", compoundTag3);
             return itemStack;
@@ -2126,6 +2116,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public Window getWindow() {
         return this.window;
+    }
+
+    public RenderBuffers renderBuffers() {
+        return this.renderBuffers;
     }
 
     static {

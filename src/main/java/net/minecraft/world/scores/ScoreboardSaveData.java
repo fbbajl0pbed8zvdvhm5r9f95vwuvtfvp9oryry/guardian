@@ -188,7 +188,7 @@ public class ScoreboardSaveData extends SavedData {
 
             while(var7.hasNext()) {
                 String string = (String)var7.next();
-                listTag2.add(new StringTag(string));
+                listTag2.add(StringTag.valueOf(string));
             }
 
             compoundTag.put("Players", listTag2);

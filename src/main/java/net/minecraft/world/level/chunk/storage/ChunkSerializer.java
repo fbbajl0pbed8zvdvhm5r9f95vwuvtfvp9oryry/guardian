@@ -484,7 +484,7 @@ public class ChunkSerializer {
 
                 while(var7.hasNext()) {
                     Short short_ = (Short)var7.next();
-                    listTag2.add(new ShortTag(short_));
+                    listTag2.add(ShortTag.valueOf(short_));
                 }
             }
 

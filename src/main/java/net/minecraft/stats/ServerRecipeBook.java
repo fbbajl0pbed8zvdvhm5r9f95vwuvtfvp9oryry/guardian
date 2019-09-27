@@ -83,7 +83,7 @@ public class ServerRecipeBook extends RecipeBook {
 
         while(var3.hasNext()) {
             ResourceLocation resourceLocation = (ResourceLocation)var3.next();
-            listTag.add(new StringTag(resourceLocation.toString()));
+            listTag.add(StringTag.valueOf(resourceLocation.toString()));
         }
 
         compoundTag.put("recipes", listTag);
@@ -92,7 +92,7 @@ public class ServerRecipeBook extends RecipeBook {
 
         while(var7.hasNext()) {
             ResourceLocation resourceLocation2 = (ResourceLocation)var7.next();
-            listTag2.add(new StringTag(resourceLocation2.toString()));
+            listTag2.add(StringTag.valueOf(resourceLocation2.toString()));
         }
 
         compoundTag.put("toBeDisplayed", listTag2);

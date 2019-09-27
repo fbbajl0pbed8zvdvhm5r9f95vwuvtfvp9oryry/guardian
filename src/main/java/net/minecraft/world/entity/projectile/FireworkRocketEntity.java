@@ -91,9 +91,6 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
     }
 
     public void tick() {
-        this.xOld = this.x;
-        this.yOld = this.y;
-        this.zOld = this.z;
         super.tick();
         Vec3 vec3;
         if (this.isAttachedToEntity()) {

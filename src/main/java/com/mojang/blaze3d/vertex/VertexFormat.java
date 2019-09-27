@@ -2,8 +2,11 @@ package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -13,11 +16,8 @@ import org.apache.logging.log4j.Logger;
 public class VertexFormat {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<VertexFormatElement> elements;
-    private final List<Integer> offsets;
+    private final IntList offsets;
     private int vertexSize;
-    private int colorOffset;
-    private final List<Integer> texOffset;
-    private int normalOffset;
 
     public VertexFormat(VertexFormat vertexFormat) {
         this();
@@ -31,18 +31,12 @@ public class VertexFormat {
 
     public VertexFormat() {
         this.elements = Lists.newArrayList();
-        this.offsets = Lists.newArrayList();
-        this.colorOffset = -1;
-        this.texOffset = Lists.newArrayList();
-        this.normalOffset = -1;
+        this.offsets = new IntArrayList();
     }
 
     public void clear() {
         this.elements.clear();
         this.offsets.clear();
-        this.colorOffset = -1;
-        this.texOffset.clear();
-        this.normalOffset = -1;
         this.vertexSize = 0;
     }
 
@@ -53,70 +47,17 @@ public class VertexFormat {
         } else {
             this.elements.add(vertexFormatElement);
             this.offsets.add(this.vertexSize);
-            switch (vertexFormatElement.getUsage()) {
-                case NORMAL:
-                    this.normalOffset = this.vertexSize;
-                    break;
-                case COLOR:
-                    this.colorOffset = this.vertexSize;
-                    break;
-                case UV:
-                    this.texOffset.add(vertexFormatElement.getIndex(), this.vertexSize);
-            }
-
             this.vertexSize += vertexFormatElement.getByteSize();
             return this;
         }
     }
 
-    public boolean hasNormal() {
-        return this.normalOffset >= 0;
-    }
-
-    public int getNormalOffset() {
-        return this.normalOffset;
-    }
-
-    public boolean hasColor() {
-        return this.colorOffset >= 0;
-    }
-
-    public int getColorOffset() {
-        return this.colorOffset;
-    }
-
-    public boolean hasUv(int i) {
-        return this.texOffset.size() - 1 >= i;
-    }
-
-    public int getUvOffset(int i) {
-        return (Integer)this.texOffset.get(i);
-    }
-
     public String toString() {
-        String string = "format: " + this.elements.size() + " elements: ";
-
-        for(int i = 0; i < this.elements.size(); ++i) {
-            string = string + ((VertexFormatElement)this.elements.get(i)).toString();
-            if (i != this.elements.size() - 1) {
-                string = string + " ";
-            }
-        }
-
-        return string;
+        return "format: " + this.elements.size() + " elements: " + (String)this.elements.stream().map(Object::toString).collect(Collectors.joining(" "));
     }
 
     private boolean hasPositionElement() {
-        int i = 0;
-
-        for(int j = this.elements.size(); i < j; ++i) {
-            VertexFormatElement vertexFormatElement = (VertexFormatElement)this.elements.get(i);
-            if (vertexFormatElement.isPosition()) {
-                return true;
-            }
-        }
-
-        return false;
+        return this.elements.stream().anyMatch(VertexFormatElement::isPosition);
     }
 
     public int getIntegerSize() {
@@ -137,10 +78,6 @@ public class VertexFormat {
 
     public VertexFormatElement getElement(int i) {
         return (VertexFormatElement)this.elements.get(i);
-    }
-
-    public int getOffset(int i) {
-        return (Integer)this.offsets.get(i);
     }
 
     public boolean equals(Object object) {
@@ -175,7 +112,7 @@ public class VertexFormat {
             List<VertexFormatElement> list = this.getElements();
 
             for(int j = 0; j < list.size(); ++j) {
-                ((VertexFormatElement)list.get(j)).setupBufferState(l + (long)this.getOffset(j), i);
+                ((VertexFormatElement)list.get(j)).setupBufferState(l + (long)this.offsets.getInt(j), i);
             }
 
         }

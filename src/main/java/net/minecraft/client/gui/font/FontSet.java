@@ -5,7 +5,6 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.RawGlyph;
-import com.mojang.blaze3d.platform.TextureObject;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.chars.CharArrayList;
@@ -22,6 +21,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraft.client.gui.font.glyphs.MissingGlyph;
+import net.minecraft.client.gui.font.glyphs.WhiteGlyph;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -39,6 +40,7 @@ public class FontSet implements AutoCloseable {
     private final TextureManager textureManager;
     private final ResourceLocation name;
     private BakedGlyph missingGlyph;
+    private BakedGlyph whiteGlyph;
     private final List<GlyphProvider> providers = Lists.newArrayList();
     private final Char2ObjectMap<BakedGlyph> glyphs = new Char2ObjectOpenHashMap();
     private final Char2ObjectMap<GlyphInfo> glyphInfos = new Char2ObjectOpenHashMap();
@@ -65,6 +67,7 @@ public class FontSet implements AutoCloseable {
         this.glyphInfos.clear();
         this.glyphsByWidth.clear();
         this.missingGlyph = this.stitch(MissingGlyph.INSTANCE);
+        this.whiteGlyph = this.stitch(WhiteGlyph.INSTANCE);
         Set<GlyphProvider> set = Sets.newHashSet();
 
         for(char c = 0; c < '\uffff'; ++c) {
@@ -142,7 +145,7 @@ public class FontSet implements AutoCloseable {
             if (!var2.hasNext()) {
                 FontTexture fontTexture2 = new FontTexture(new ResourceLocation(this.name.getNamespace(), this.name.getPath() + "/" + this.textures.size()), rawGlyph.isColored());
                 this.textures.add(fontTexture2);
-                this.textureManager.register((ResourceLocation)fontTexture2.getName(), (TextureObject)fontTexture2);
+                this.textureManager.register((ResourceLocation)fontTexture2.getName(), (AbstractTexture)fontTexture2);
                 BakedGlyph bakedGlyph2 = fontTexture2.add(rawGlyph);
                 return bakedGlyph2 == null ? this.missingGlyph : bakedGlyph2;
             }
@@ -157,6 +160,10 @@ public class FontSet implements AutoCloseable {
     public BakedGlyph getRandomGlyph(GlyphInfo glyphInfo) {
         CharList charList = (CharList)this.glyphsByWidth.get(Mth.ceil(glyphInfo.getAdvance(false)));
         return charList != null && !charList.isEmpty() ? this.getGlyph(charList.get(RANDOM.nextInt(charList.size()))) : this.missingGlyph;
+    }
+
+    public BakedGlyph whiteGlyph() {
+        return this.whiteGlyph;
     }
 }
 

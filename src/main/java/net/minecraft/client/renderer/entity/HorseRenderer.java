@@ -1,13 +1,13 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.TextureObject;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HorseModel;
 import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.LayeredTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -21,12 +21,12 @@ public final class HorseRenderer extends AbstractHorseRenderer<Horse, HorseModel
         this.addLayer(new HorseArmorLayer(this));
     }
 
-    protected ResourceLocation getTextureLocation(Horse horse) {
+    public ResourceLocation getTextureLocation(Horse horse) {
         String string = horse.getLayeredTextureHashName();
         ResourceLocation resourceLocation = (ResourceLocation)LAYERED_LOCATION_CACHE.get(string);
         if (resourceLocation == null) {
             resourceLocation = new ResourceLocation(string);
-            Minecraft.getInstance().getTextureManager().register((ResourceLocation)resourceLocation, (TextureObject)(new LayeredTexture(horse.getLayeredTextureLayers())));
+            Minecraft.getInstance().getTextureManager().register((ResourceLocation)resourceLocation, (AbstractTexture)(new LayeredTexture(horse.getLayeredTextureLayers())));
             LAYERED_LOCATION_CACHE.put(string, resourceLocation);
         }
 

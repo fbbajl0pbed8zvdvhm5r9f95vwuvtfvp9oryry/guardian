@@ -8,26 +8,45 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.Mth;
 
 public class DoubleTag extends NumericTag {
-    private double data;
+    public static final DoubleTag ZERO = new DoubleTag(0.0);
+    public static final TagType<DoubleTag> TYPE = new TagType<DoubleTag>() {
+        public DoubleTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(128L);
+            return DoubleTag.valueOf(dataInput.readDouble());
+        }
 
-    DoubleTag() {
+        public String getName() {
+            return "DOUBLE";
+        }
+
+        public String getPrettyName() {
+            return "TAG_Double";
+        }
+
+        public boolean isValue() {
+            return true;
+        }
+    };
+    private final double data;
+
+    private DoubleTag(double d) {
+        this.data = d;
     }
 
-    public DoubleTag(double d) {
-        this.data = d;
+    public static DoubleTag valueOf(double d) {
+        return d == 0.0 ? ZERO : new DoubleTag(d);
     }
 
     public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeDouble(this.data);
     }
 
-    public void load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-        nbtAccounter.accountBits(128L);
-        this.data = dataInput.readDouble();
-    }
-
     public byte getId() {
         return 6;
+    }
+
+    public TagType<DoubleTag> getType() {
+        return TYPE;
     }
 
     public String toString() {
@@ -35,7 +54,7 @@ public class DoubleTag extends NumericTag {
     }
 
     public DoubleTag copy() {
-        return new DoubleTag(this.data);
+        return this;
     }
 
     public boolean equals(Object object) {

@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureObject;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.net.UnknownHostException;
 import java.util.Iterator;
@@ -25,6 +24,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.server.LanServer;
@@ -311,7 +311,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                         this.icon.upload();
                     }
 
-                    this.minecraft.getTextureManager().register((ResourceLocation)this.iconLocation, (TextureObject)this.icon);
+                    this.minecraft.getTextureManager().register((ResourceLocation)this.iconLocation, (AbstractTexture)this.icon);
                 } catch (Throwable var3) {
                     ServerSelectionList.LOGGER.error((String)"Invalid icon for server {} ({})", (Object)this.serverData.name, this.serverData.ip, var3);
                     this.serverData.setIconB64((String)null);

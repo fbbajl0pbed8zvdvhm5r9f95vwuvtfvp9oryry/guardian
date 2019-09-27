@@ -2,7 +2,6 @@ package net.minecraft.client.resources.model;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -11,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.BreakingQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -78,33 +76,6 @@ public class SimpleBakedModel implements BakedModel {
 
         public Builder(BlockModel blockModel, ItemOverrides itemOverrides) {
             this(blockModel.hasAmbientOcclusion(), blockModel.isGui3d(), blockModel.getTransforms(), itemOverrides);
-        }
-
-        public Builder(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Random random, long l) {
-            this(bakedModel.useAmbientOcclusion(), bakedModel.isGui3d(), bakedModel.getTransforms(), bakedModel.getOverrides());
-            this.particleIcon = bakedModel.getParticleIcon();
-            Direction[] var7 = Direction.values();
-            int var8 = var7.length;
-
-            for(int var9 = 0; var9 < var8; ++var9) {
-                Direction direction = var7[var9];
-                random.setSeed(l);
-                Iterator var11 = bakedModel.getQuads(blockState, direction, random).iterator();
-
-                while(var11.hasNext()) {
-                    BakedQuad bakedQuad = (BakedQuad)var11.next();
-                    this.addCulledFace(direction, new BreakingQuad(bakedQuad, textureAtlasSprite));
-                }
-            }
-
-            random.setSeed(l);
-            Iterator var13 = bakedModel.getQuads(blockState, (Direction)null, random).iterator();
-
-            while(var13.hasNext()) {
-                BakedQuad bakedQuad2 = (BakedQuad)var13.next();
-                this.addUnculledFace(new BreakingQuad(bakedQuad2, textureAtlasSprite));
-            }
-
         }
 
         private Builder(boolean bl, boolean bl2, ItemTransforms itemTransforms, ItemOverrides itemOverrides) {

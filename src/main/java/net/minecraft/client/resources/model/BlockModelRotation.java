@@ -1,14 +1,13 @@
 package net.minecraft.client.resources.model;
 
 import com.mojang.math.Quaternion;
+import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -30,9 +29,7 @@ public enum BlockModelRotation implements ModelState {
     X270_Y180(270, 180),
     X270_Y270(270, 270);
 
-    private static final Map<Integer, BlockModelRotation> BY_INDEX = (Map)Arrays.stream(values()).sorted(Comparator.comparingInt((blockModelRotation) -> {
-        return blockModelRotation.index;
-    })).collect(Collectors.toMap((blockModelRotation) -> {
+    private static final Map<Integer, BlockModelRotation> BY_INDEX = (Map)Arrays.stream(values()).collect(Collectors.toMap((blockModelRotation) -> {
         return blockModelRotation.index;
     }, (blockModelRotation) -> {
         return blockModelRotation;
@@ -55,48 +52,8 @@ public enum BlockModelRotation implements ModelState {
         this.ySteps = Mth.abs(j / 90);
     }
 
-    public BlockModelRotation getRotation() {
-        return this;
-    }
-
-    public Quaternion getRotationQuaternion() {
-        return this.rotation;
-    }
-
-    public Direction rotate(Direction direction) {
-        Direction direction2 = direction;
-
-        int j;
-        for(j = 0; j < this.xSteps; ++j) {
-            direction2 = direction2.getClockWise(Direction.Axis.X);
-        }
-
-        if (direction2.getAxis() != Direction.Axis.Y) {
-            for(j = 0; j < this.ySteps; ++j) {
-                direction2 = direction2.getClockWise(Direction.Axis.Y);
-            }
-        }
-
-        return direction2;
-    }
-
-    public int rotateVertexIndex(Direction direction, int i) {
-        int j = i;
-        if (direction.getAxis() == Direction.Axis.X) {
-            j = (i + this.xSteps) % 4;
-        }
-
-        Direction direction2 = direction;
-
-        for(int k = 0; k < this.xSteps; ++k) {
-            direction2 = direction2.getClockWise(Direction.Axis.X);
-        }
-
-        if (direction2.getAxis() == Direction.Axis.Y) {
-            j = (j + this.ySteps) % 4;
-        }
-
-        return j;
+    public Transformation getRotation() {
+        return new Transformation((Vector3f)null, this.rotation, (Vector3f)null, (Quaternion)null);
     }
 
     public static BlockModelRotation by(int i, int j) {

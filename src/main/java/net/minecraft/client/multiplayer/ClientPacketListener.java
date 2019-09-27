@@ -548,12 +548,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         int i = clientboundAddPlayerPacket.getEntityId();
         RemotePlayer remotePlayer = new RemotePlayer(this.minecraft.level, this.getPlayerInfo(clientboundAddPlayerPacket.getPlayerId()).getProfile());
         remotePlayer.setId(i);
-        remotePlayer.xo = d;
-        remotePlayer.xOld = d;
-        remotePlayer.yo = e;
-        remotePlayer.yOld = e;
-        remotePlayer.zo = f;
-        remotePlayer.zOld = f;
+        remotePlayer.setPosAndOldPos(d, e, f);
         remotePlayer.setPacketCoordinates(d, e, f);
         remotePlayer.absMoveTo(d, e, f, g, h);
         this.level.addPlayer(i, remotePlayer);
@@ -638,55 +633,73 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleMovePlayer(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerPositionPacket, this, (BlockableEventLoop)this.minecraft);
         Player player = this.minecraft.player;
-        double d = clientboundPlayerPositionPacket.getX();
-        double e = clientboundPlayerPositionPacket.getY();
-        double f = clientboundPlayerPositionPacket.getZ();
-        float g = clientboundPlayerPositionPacket.getYRot();
-        float h = clientboundPlayerPositionPacket.getXRot();
         Vec3 vec3 = player.getDeltaMovement();
-        double i = vec3.x;
-        double j = vec3.y;
-        double k = vec3.z;
-        if (clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X)) {
-            player.xOld += d;
-            d += player.x;
+        boolean bl = clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X);
+        boolean bl2 = clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y);
+        boolean bl3 = clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Z);
+        double f;
+        double g;
+        if (bl) {
+            f = vec3.x();
+            g = player.x + clientboundPlayerPositionPacket.getX();
+            player.xOld += clientboundPlayerPositionPacket.getX();
+            player.x = g;
+            player.xo = g;
         } else {
-            player.xOld = d;
-            i = 0.0;
+            f = 0.0;
+            g = clientboundPlayerPositionPacket.getX();
+            player.xOld = g;
+            player.x = g;
+            player.xo = g;
         }
 
-        if (clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y)) {
-            player.yOld += e;
-            e += player.y;
+        double j;
+        double k;
+        if (bl2) {
+            j = vec3.y();
+            k = player.y + clientboundPlayerPositionPacket.getY();
+            player.yOld += clientboundPlayerPositionPacket.getY();
+            player.y = k;
+            player.yo = k;
         } else {
-            player.yOld = e;
             j = 0.0;
+            k = clientboundPlayerPositionPacket.getY();
+            player.yOld = k;
+            player.y = k;
+            player.yo = k;
         }
 
-        if (clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Z)) {
-            player.zOld += f;
-            f += player.z;
+        double n;
+        double o;
+        if (bl3) {
+            n = vec3.z();
+            o = player.z + clientboundPlayerPositionPacket.getZ();
+            player.zOld += clientboundPlayerPositionPacket.getZ();
+            player.z = o;
+            player.zo = o;
         } else {
-            player.zOld = f;
-            k = 0.0;
+            n = 0.0;
+            o = clientboundPlayerPositionPacket.getZ();
+            player.zOld = o;
+            player.z = o;
+            player.zo = o;
         }
 
-        player.setDeltaMovement(i, j, k);
+        player.setDeltaMovement(f, j, n);
+        float p = clientboundPlayerPositionPacket.getYRot();
+        float q = clientboundPlayerPositionPacket.getXRot();
         if (clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT)) {
-            h += player.xRot;
+            q += player.xRot;
         }
 
         if (clientboundPlayerPositionPacket.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT)) {
-            g += player.yRot;
+            p += player.yRot;
         }
 
-        player.absMoveTo(d, e, f, g, h);
+        player.absMoveTo(g, k, o, p, q);
         this.connection.send(new ServerboundAcceptTeleportationPacket(clientboundPlayerPositionPacket.getId()));
         this.connection.send(new ServerboundMovePlayerPacket.PosRot(player.x, player.getBoundingBox().minY, player.z, player.yRot, player.xRot, false));
         if (!this.started) {
-            this.minecraft.player.xo = this.minecraft.player.x;
-            this.minecraft.player.yo = this.minecraft.player.y;
-            this.minecraft.player.zo = this.minecraft.player.z;
             this.started = true;
             this.minecraft.setScreen((Screen)null);
         }
@@ -793,7 +806,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 ((ItemEntity)entity).getItem().setCount(clientboundTakeItemEntityPacket.getAmount());
             }
 
-            this.minecraft.particleEngine.add(new ItemPickupParticle(this.level, entity, (Entity)livingEntity, 0.5F));
+            this.minecraft.particleEngine.add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.minecraft.renderBuffers(), this.level, entity, (Entity)livingEntity));
             this.level.removeEntity(clientboundTakeItemEntityPacket.getItemId());
         }
 

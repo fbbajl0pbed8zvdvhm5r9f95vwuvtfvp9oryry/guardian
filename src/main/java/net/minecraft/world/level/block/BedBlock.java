@@ -236,11 +236,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return Optional.empty();
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomBreakingProgress(BlockState blockState) {
-        return true;
-    }
-
     protected static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
         VoxelShape voxelShape = levelReader.getBlockState(blockPos).getCollisionShape(levelReader, blockPos);
         if (voxelShape.max(Direction.Axis.Y) > 0.4375) {

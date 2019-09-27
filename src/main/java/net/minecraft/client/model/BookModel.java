@@ -1,7 +1,8 @@
 package net.minecraft.client.model;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,15 +28,9 @@ public class BookModel extends Model {
         this.seam.yRot = 1.5707964F;
     }
 
-    public void render(float f) {
+    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, float f, int i, TextureAtlasSprite textureAtlasSprite) {
         this.parts.forEach((modelPart) -> {
-            modelPart.render(f);
-        });
-    }
-
-    public void render(BufferBuilder bufferBuilder, float f, int i, int j, TextureAtlasSprite textureAtlasSprite) {
-        this.parts.forEach((modelPart) -> {
-            modelPart.render(bufferBuilder, f, i, j, textureAtlasSprite);
+            modelPart.render(poseStack, vertexConsumer, f, i, textureAtlasSprite);
         });
     }
 

@@ -82,6 +82,11 @@ public class Vec3 implements Position {
         return this.multiply(d, d, d);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3 reverse() {
+        return this.scale(-1.0);
+    }
+
     public Vec3 multiply(Vec3 vec3) {
         return this.multiply(vec3.x, vec3.y, vec3.z);
     }
@@ -147,6 +152,13 @@ public class Vec3 implements Position {
         return new Vec3(d, e, i);
     }
 
+    public Vec3 align(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? (double)Mth.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? (double)Mth.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? (double)Mth.floor(this.z) : this.z;
+        return new Vec3(d, e, f);
+    }
+
     @Environment(EnvType.CLIENT)
     public static Vec3 directionFromRotation(Vec2 vec2) {
         return directionFromRotation(vec2.x, vec2.y);
@@ -159,13 +171,6 @@ public class Vec3 implements Position {
         float j = -Mth.cos(-f * 0.017453292F);
         float k = Mth.sin(-f * 0.017453292F);
         return new Vec3((double)(i * j), (double)k, (double)(h * j));
-    }
-
-    public Vec3 align(EnumSet<Direction.Axis> enumSet) {
-        double d = enumSet.contains(Direction.Axis.X) ? (double)Mth.floor(this.x) : this.x;
-        double e = enumSet.contains(Direction.Axis.Y) ? (double)Mth.floor(this.y) : this.y;
-        double f = enumSet.contains(Direction.Axis.Z) ? (double)Mth.floor(this.z) : this.z;
-        return new Vec3(d, e, f);
     }
 
     public double get(Direction.Axis axis) {

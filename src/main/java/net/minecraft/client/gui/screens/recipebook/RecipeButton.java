@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.recipebook;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Iterator;
 import java.util.List;
@@ -63,10 +62,8 @@ public class RecipeButton extends AbstractWidget {
             this.time += f;
         }
 
-        Lighting.turnOnGui();
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
-        RenderSystem.disableLighting();
         int k = 29;
         if (!this.collection.hasCraftable()) {
             k += 25;
@@ -102,8 +99,6 @@ public class RecipeButton extends AbstractWidget {
             RenderSystem.popMatrix();
         }
 
-        RenderSystem.enableLighting();
-        Lighting.turnOff();
     }
 
     private List<Recipe<?>> getOrderedRecipes() {

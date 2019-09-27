@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -7,7 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class SnowGolemModel<T extends Entity> extends EntityModel<T> {
+public class SnowGolemModel<T extends Entity> extends ListModel<T> {
     private final ModelPart piece1;
     private final ModelPart piece2;
     private final ModelPart head;
@@ -35,7 +36,6 @@ public class SnowGolemModel<T extends Entity> extends EntityModel<T> {
     }
 
     public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
-        super.setupAnim(entity, f, g, h, i, j, k);
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
         this.piece1.yRot = i * 0.017453292F * 0.25F;
@@ -51,13 +51,8 @@ public class SnowGolemModel<T extends Entity> extends EntityModel<T> {
         this.arm2.z = l * 5.0F;
     }
 
-    public void render(T entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnim(entity, f, g, h, i, j, k);
-        this.piece1.render(k);
-        this.piece2.render(k);
-        this.head.render(k);
-        this.arm1.render(k);
-        this.arm2.render(k);
+    public Iterable<ModelPart> parts() {
+        return ImmutableList.of(this.piece1, this.piece2, this.head, this.arm1, this.arm2);
     }
 
     public ModelPart getHead() {

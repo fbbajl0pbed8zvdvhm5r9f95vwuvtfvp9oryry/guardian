@@ -181,6 +181,10 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionDecay(block, LootPool.lootPool().setRolls(ConstantIntValue.exactly(1)).add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.06666667F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 0)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.13333334F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 1)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.2F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 2)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.26666668F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 3)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.33333334F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 4)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.4F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 5)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.46666667F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 6)))).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.53333336F)).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 7)))))));
     }
 
+    private static LootTable.Builder createAttachedStemDrops(Block block, Item item) {
+        return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionDecay(block, LootPool.lootPool().setRolls(ConstantIntValue.exactly(1)).add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.53333336F))))));
+    }
+
     private static LootTable.Builder createShearsOnlyDrop(ItemLike itemLike) {
         return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantIntValue.exactly(1)).when(HAS_SHEARS).add(LootItem.lootTableItem(itemLike)));
     }
@@ -865,8 +869,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.MELON_STEM, (blockx) -> {
             return createStemDrops(blockx, Items.MELON_SEEDS);
         });
+        this.add(Blocks.ATTACHED_MELON_STEM, (blockx) -> {
+            return createAttachedStemDrops(blockx, Items.MELON_SEEDS);
+        });
         this.add(Blocks.PUMPKIN_STEM, (blockx) -> {
             return createStemDrops(blockx, Items.PUMPKIN_SEEDS);
+        });
+        this.add(Blocks.ATTACHED_PUMPKIN_STEM, (blockx) -> {
+            return createAttachedStemDrops(blockx, Items.PUMPKIN_SEEDS);
         });
         this.add(Blocks.CHORUS_FLOWER, (blockx) -> {
             return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantIntValue.exactly(1)).add(((LootPoolSingletonContainer.Builder)applyExplosionCondition(blockx, LootItem.lootTableItem(blockx))).when(LootItemEntityPropertyCondition.entityPresent(LootContext.EntityTarget.THIS))));
@@ -963,8 +973,6 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.otherWhenSilkTouch(Blocks.INFESTED_CRACKED_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS);
         this.otherWhenSilkTouch(Blocks.INFESTED_CHISELED_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS);
         this.add(Blocks.CAKE, noDrop());
-        this.add(Blocks.ATTACHED_PUMPKIN_STEM, noDrop());
-        this.add(Blocks.ATTACHED_MELON_STEM, noDrop());
         this.add(Blocks.FROSTED_ICE, noDrop());
         this.add(Blocks.SPAWNER, noDrop());
         Set<ResourceLocation> set = Sets.newHashSet();

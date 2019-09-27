@@ -1,44 +1,40 @@
 package net.minecraft.client.model;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.google.common.collect.ImmutableList;
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
 
 @Environment(EnvType.CLIENT)
-public class BoatModel extends EntityModel<Boat> {
-    private final ModelPart[] cubes = new ModelPart[5];
+public class BoatModel extends ListModel<Boat> {
     private final ModelPart[] paddles = new ModelPart[2];
     private final ModelPart waterPatch;
+    private final ImmutableList<ModelPart> parts;
 
     public BoatModel() {
-        this.cubes[0] = (new ModelPart(this, 0, 0)).setTexSize(128, 64);
-        this.cubes[1] = (new ModelPart(this, 0, 19)).setTexSize(128, 64);
-        this.cubes[2] = (new ModelPart(this, 0, 27)).setTexSize(128, 64);
-        this.cubes[3] = (new ModelPart(this, 0, 35)).setTexSize(128, 64);
-        this.cubes[4] = (new ModelPart(this, 0, 43)).setTexSize(128, 64);
+        ModelPart[] modelParts = new ModelPart[]{(new ModelPart(this, 0, 0)).setTexSize(128, 64), (new ModelPart(this, 0, 19)).setTexSize(128, 64), (new ModelPart(this, 0, 27)).setTexSize(128, 64), (new ModelPart(this, 0, 35)).setTexSize(128, 64), (new ModelPart(this, 0, 43)).setTexSize(128, 64)};
         int i = true;
         int j = true;
         int k = true;
         int l = true;
         int m = true;
-        this.cubes[0].addBox(-14.0F, -9.0F, -3.0F, 28.0F, 16.0F, 3.0F, 0.0F);
-        this.cubes[0].setPos(0.0F, 3.0F, 1.0F);
-        this.cubes[1].addBox(-13.0F, -7.0F, -1.0F, 18.0F, 6.0F, 2.0F, 0.0F);
-        this.cubes[1].setPos(-15.0F, 4.0F, 4.0F);
-        this.cubes[2].addBox(-8.0F, -7.0F, -1.0F, 16.0F, 6.0F, 2.0F, 0.0F);
-        this.cubes[2].setPos(15.0F, 4.0F, 0.0F);
-        this.cubes[3].addBox(-14.0F, -7.0F, -1.0F, 28.0F, 6.0F, 2.0F, 0.0F);
-        this.cubes[3].setPos(0.0F, 4.0F, -9.0F);
-        this.cubes[4].addBox(-14.0F, -7.0F, -1.0F, 28.0F, 6.0F, 2.0F, 0.0F);
-        this.cubes[4].setPos(0.0F, 4.0F, 9.0F);
-        this.cubes[0].xRot = 1.5707964F;
-        this.cubes[1].yRot = 4.712389F;
-        this.cubes[2].yRot = 1.5707964F;
-        this.cubes[3].yRot = 3.1415927F;
+        modelParts[0].addBox(-14.0F, -9.0F, -3.0F, 28.0F, 16.0F, 3.0F, 0.0F);
+        modelParts[0].setPos(0.0F, 3.0F, 1.0F);
+        modelParts[1].addBox(-13.0F, -7.0F, -1.0F, 18.0F, 6.0F, 2.0F, 0.0F);
+        modelParts[1].setPos(-15.0F, 4.0F, 4.0F);
+        modelParts[2].addBox(-8.0F, -7.0F, -1.0F, 16.0F, 6.0F, 2.0F, 0.0F);
+        modelParts[2].setPos(15.0F, 4.0F, 0.0F);
+        modelParts[3].addBox(-14.0F, -7.0F, -1.0F, 28.0F, 6.0F, 2.0F, 0.0F);
+        modelParts[3].setPos(0.0F, 4.0F, -9.0F);
+        modelParts[4].addBox(-14.0F, -7.0F, -1.0F, 28.0F, 6.0F, 2.0F, 0.0F);
+        modelParts[4].setPos(0.0F, 4.0F, 9.0F);
+        modelParts[0].xRot = 1.5707964F;
+        modelParts[1].yRot = 4.712389F;
+        modelParts[2].yRot = 1.5707964F;
+        modelParts[3].yRot = 3.1415927F;
         this.paddles[0] = this.makePaddle(true);
         this.paddles[0].setPos(3.0F, -5.0F, 9.0F);
         this.paddles[1] = this.makePaddle(false);
@@ -50,25 +46,23 @@ public class BoatModel extends EntityModel<Boat> {
         this.waterPatch.addBox(-14.0F, -9.0F, -3.0F, 28.0F, 16.0F, 3.0F, 0.0F);
         this.waterPatch.setPos(0.0F, -3.0F, 1.0F);
         this.waterPatch.xRot = 1.5707964F;
+        ImmutableList.Builder<ModelPart> builder = ImmutableList.builder();
+        builder.addAll((Iterable)Arrays.asList(modelParts));
+        builder.addAll((Iterable)Arrays.asList(this.paddles));
+        this.parts = builder.build();
     }
 
-    public void render(Boat boat, float f, float g, float h, float i, float j, float k) {
-        RenderSystem.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        this.setupAnim(boat, f, g, h, i, j, k);
-
-        for(int l = 0; l < 5; ++l) {
-            this.cubes[l].render(k);
-        }
-
+    public void setupAnim(Boat boat, float f, float g, float h, float i, float j, float k) {
         this.animatePaddle(boat, 0, k, f);
         this.animatePaddle(boat, 1, k, f);
     }
 
-    public void renderSecondPass(Entity entity, float f, float g, float h, float i, float j, float k) {
-        RenderSystem.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        RenderSystem.colorMask(false, false, false, false);
-        this.waterPatch.render(k);
-        RenderSystem.colorMask(true, true, true, true);
+    public ImmutableList<ModelPart> parts() {
+        return this.parts;
+    }
+
+    public ModelPart waterPatch() {
+        return this.waterPatch;
     }
 
     protected ModelPart makePaddle(boolean bl) {
@@ -91,7 +85,6 @@ public class BoatModel extends EntityModel<Boat> {
             modelPart.yRot = 3.1415927F - modelPart.yRot;
         }
 
-        modelPart.render(f);
     }
 }
 

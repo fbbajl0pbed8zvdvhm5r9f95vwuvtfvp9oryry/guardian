@@ -2,7 +2,6 @@ package net.minecraft.client.player;
 
 import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
-import com.mojang.blaze3d.platform.TextureObject;
 import java.io.File;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -85,13 +85,13 @@ public abstract class AbstractClientPlayer extends Player {
 
     public static HttpTexture registerSkinTexture(ResourceLocation resourceLocation, String string) {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-        TextureObject textureObject = textureManager.getTexture(resourceLocation);
-        if (textureObject == null) {
-            textureObject = new HttpTexture((File)null, String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(string)), DefaultPlayerSkin.getDefaultSkin(createPlayerUUID(string)), true, (Runnable)null);
-            textureManager.register((ResourceLocation)resourceLocation, (TextureObject)textureObject);
+        AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
+        if (abstractTexture == null) {
+            abstractTexture = new HttpTexture((File)null, String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(string)), DefaultPlayerSkin.getDefaultSkin(createPlayerUUID(string)), true, (Runnable)null);
+            textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)abstractTexture);
         }
 
-        return (HttpTexture)textureObject;
+        return (HttpTexture)abstractTexture;
     }
 
     public static ResourceLocation getSkinLocation(String string) {

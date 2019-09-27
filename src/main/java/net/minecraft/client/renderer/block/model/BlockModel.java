@@ -171,30 +171,30 @@ public class BlockModel implements UnbakedModel {
         return set3;
     }
 
-    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState) {
-        return this.bake(modelBakery, this, function, modelState);
+    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
+        return this.bake(modelBakery, this, function, modelState, resourceLocation);
     }
 
-    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState) {
+    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
         TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)function.apply(new ResourceLocation(this.getTexture("particle")));
         if (this.getRootModel() == ModelBakery.BLOCK_ENTITY_MARKER) {
             return new BuiltInModel(this.getTransforms(), this.getItemOverrides(modelBakery, blockModel), textureAtlasSprite);
         } else {
             SimpleBakedModel.Builder builder = (new SimpleBakedModel.Builder(this, this.getItemOverrides(modelBakery, blockModel))).particle(textureAtlasSprite);
-            Iterator var7 = this.getElements().iterator();
+            Iterator var8 = this.getElements().iterator();
 
-            while(var7.hasNext()) {
-                BlockElement blockElement = (BlockElement)var7.next();
-                Iterator var9 = blockElement.faces.keySet().iterator();
+            while(var8.hasNext()) {
+                BlockElement blockElement = (BlockElement)var8.next();
+                Iterator var10 = blockElement.faces.keySet().iterator();
 
-                while(var9.hasNext()) {
-                    Direction direction = (Direction)var9.next();
+                while(var10.hasNext()) {
+                    Direction direction = (Direction)var10.next();
                     BlockElementFace blockElementFace = (BlockElementFace)blockElement.faces.get(direction);
                     TextureAtlasSprite textureAtlasSprite2 = (TextureAtlasSprite)function.apply(new ResourceLocation(this.getTexture(blockElementFace.texture)));
                     if (blockElementFace.cullForDirection == null) {
-                        builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState));
+                        builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState, resourceLocation));
                     } else {
-                        builder.addCulledFace(modelState.getRotation().rotate(blockElementFace.cullForDirection), bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState));
+                        builder.addCulledFace(Direction.rotate(modelState.getRotation().getMatrix(), blockElementFace.cullForDirection), bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState, resourceLocation));
                     }
                 }
             }
@@ -203,8 +203,8 @@ public class BlockModel implements UnbakedModel {
         }
     }
 
-    private static BakedQuad bakeFace(BlockElement blockElement, BlockElementFace blockElementFace, TextureAtlasSprite textureAtlasSprite, Direction direction, ModelState modelState) {
-        return FACE_BAKERY.bakeQuad(blockElement.from, blockElement.to, blockElementFace, textureAtlasSprite, direction, modelState, blockElement.rotation, blockElement.shade);
+    private static BakedQuad bakeFace(BlockElement blockElement, BlockElementFace blockElementFace, TextureAtlasSprite textureAtlasSprite, Direction direction, ModelState modelState, ResourceLocation resourceLocation) {
+        return FACE_BAKERY.bakeQuad(blockElement.from, blockElement.to, blockElementFace, textureAtlasSprite, direction, modelState, blockElement.rotation, blockElement.shade, resourceLocation);
     }
 
     public boolean hasTexture(String string) {

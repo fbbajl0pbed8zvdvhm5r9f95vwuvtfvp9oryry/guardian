@@ -85,13 +85,13 @@ public class MultiPart implements UnbakedModel {
     }
 
     @Nullable
-    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState) {
+    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
         MultiPartBakedModel.Builder builder = new MultiPartBakedModel.Builder();
-        Iterator var5 = this.getSelectors().iterator();
+        Iterator var6 = this.getSelectors().iterator();
 
-        while(var5.hasNext()) {
-            Selector selector = (Selector)var5.next();
-            BakedModel bakedModel = selector.getVariant().bake(modelBakery, function, modelState);
+        while(var6.hasNext()) {
+            Selector selector = (Selector)var6.next();
+            BakedModel bakedModel = selector.getVariant().bake(modelBakery, function, modelState, resourceLocation);
             if (bakedModel != null) {
                 builder.add(selector.getPredicate(this.definition), bakedModel);
             }

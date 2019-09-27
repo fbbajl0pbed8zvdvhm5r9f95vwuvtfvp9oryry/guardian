@@ -1,12 +1,19 @@
 package net.minecraft.client.renderer.entity.layers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShulkerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.ShulkerRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.item.DyeColor;
 
@@ -16,54 +23,54 @@ public class ShulkerHeadLayer extends RenderLayer<Shulker, ShulkerModel<Shulker>
         super(renderLayerParent);
     }
 
-    public void render(Shulker shulker, float f, float g, float h, float i, float j, float k, float l) {
-        RenderSystem.pushMatrix();
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Shulker shulker, float f, float g, float h, float j, float k, float l, float m) {
+        poseStack.pushPose();
         switch (shulker.getAttachFace()) {
             case DOWN:
             default:
                 break;
             case EAST:
-                RenderSystem.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.translatef(1.0F, -1.0F, 0.0F);
-                RenderSystem.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                poseStack.mulPose(Vector3f.ZP.rotation(90.0F, true));
+                poseStack.mulPose(Vector3f.XP.rotation(90.0F, true));
+                poseStack.translate(1.0, -1.0, 0.0);
+                poseStack.mulPose(Vector3f.YP.rotation(180.0F, true));
                 break;
             case WEST:
-                RenderSystem.rotatef(-90.0F, 0.0F, 0.0F, 1.0F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.translatef(-1.0F, -1.0F, 0.0F);
-                RenderSystem.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                poseStack.mulPose(Vector3f.ZP.rotation(-90.0F, true));
+                poseStack.mulPose(Vector3f.XP.rotation(90.0F, true));
+                poseStack.translate(-1.0, -1.0, 0.0);
+                poseStack.mulPose(Vector3f.YP.rotation(180.0F, true));
                 break;
             case NORTH:
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.translatef(0.0F, -1.0F, -1.0F);
+                poseStack.mulPose(Vector3f.XP.rotation(90.0F, true));
+                poseStack.translate(0.0, -1.0, -1.0);
                 break;
             case SOUTH:
-                RenderSystem.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.translatef(0.0F, -1.0F, 1.0F);
+                poseStack.mulPose(Vector3f.ZP.rotation(180.0F, true));
+                poseStack.mulPose(Vector3f.XP.rotation(90.0F, true));
+                poseStack.translate(0.0, -1.0, 1.0);
                 break;
             case UP:
-                RenderSystem.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
-                RenderSystem.translatef(0.0F, -2.0F, 0.0F);
+                poseStack.mulPose(Vector3f.XP.rotation(180.0F, true));
+                poseStack.translate(0.0, -2.0, 0.0);
         }
 
         ModelPart modelPart = ((ShulkerModel)this.getParentModel()).getHead();
-        modelPart.yRot = j * 0.017453292F;
-        modelPart.xRot = k * 0.017453292F;
+        modelPart.yRot = k * 0.017453292F;
+        modelPart.xRot = l * 0.017453292F;
         DyeColor dyeColor = shulker.getColor();
+        ResourceLocation resourceLocation2;
         if (dyeColor == null) {
-            this.bindTexture(ShulkerRenderer.DEFAULT_TEXTURE_LOCATION);
+            resourceLocation2 = ShulkerRenderer.DEFAULT_TEXTURE_LOCATION;
         } else {
-            this.bindTexture(ShulkerRenderer.TEXTURE_LOCATION[dyeColor.getId()]);
+            resourceLocation2 = ShulkerRenderer.TEXTURE_LOCATION[dyeColor.getId()];
         }
 
-        modelPart.render(l);
-        RenderSystem.popMatrix();
-    }
-
-    public boolean colorsOnDamage() {
-        return false;
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(resourceLocation2));
+        LivingEntityRenderer.setOverlayCoords(shulker, vertexConsumer, 0.0F);
+        modelPart.render(poseStack, vertexConsumer, m, i, (TextureAtlasSprite)null);
+        vertexConsumer.unsetDefaultOverlayCoords();
+        poseStack.popPose();
     }
 }
 

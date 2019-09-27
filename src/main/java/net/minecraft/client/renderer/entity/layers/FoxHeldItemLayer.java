@@ -1,10 +1,12 @@
 package net.minecraft.client.renderer.entity.layers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.FoxModel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,48 +19,42 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
         super(renderLayerParent);
     }
 
-    public void render(Fox fox, float f, float g, float h, float i, float j, float k, float l) {
-        ItemStack itemStack = fox.getItemBySlot(EquipmentSlot.MAINHAND);
-        if (!itemStack.isEmpty()) {
-            boolean bl = fox.isSleeping();
-            boolean bl2 = fox.isBaby();
-            RenderSystem.pushMatrix();
-            float n;
-            if (bl2) {
-                n = 0.75F;
-                RenderSystem.scalef(0.75F, 0.75F, 0.75F);
-                RenderSystem.translatef(0.0F, 8.0F * l, 3.35F * l);
-            }
-
-            RenderSystem.translatef(((FoxModel)this.getParentModel()).head.x / 16.0F, ((FoxModel)this.getParentModel()).head.y / 16.0F, ((FoxModel)this.getParentModel()).head.z / 16.0F);
-            n = fox.getHeadRollAngle(h) * 57.295776F;
-            RenderSystem.rotatef(n, 0.0F, 0.0F, 1.0F);
-            RenderSystem.rotatef(j, 0.0F, 1.0F, 0.0F);
-            RenderSystem.rotatef(k, 1.0F, 0.0F, 0.0F);
-            if (fox.isBaby()) {
-                if (bl) {
-                    RenderSystem.translatef(0.4F, 0.26F, 0.15F);
-                } else {
-                    RenderSystem.translatef(0.06F, 0.26F, -0.5F);
-                }
-            } else if (bl) {
-                RenderSystem.translatef(0.46F, 0.26F, 0.22F);
-            } else {
-                RenderSystem.translatef(0.06F, 0.27F, -0.5F);
-            }
-
-            RenderSystem.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            if (bl) {
-                RenderSystem.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-            }
-
-            Minecraft.getInstance().getItemRenderer().renderWithMobState(itemStack, fox, ItemTransforms.TransformType.GROUND, false);
-            RenderSystem.popMatrix();
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Fox fox, float f, float g, float h, float j, float k, float l, float m) {
+        boolean bl = fox.isSleeping();
+        boolean bl2 = fox.isBaby();
+        poseStack.pushPose();
+        float o;
+        if (bl2) {
+            o = 0.75F;
+            poseStack.scale(0.75F, 0.75F, 0.75F);
+            poseStack.translate(0.0, (double)(8.0F * m), (double)(3.35F * m));
         }
-    }
 
-    public boolean colorsOnDamage() {
-        return false;
+        poseStack.translate((double)(((FoxModel)this.getParentModel()).head.x / 16.0F), (double)(((FoxModel)this.getParentModel()).head.y / 16.0F), (double)(((FoxModel)this.getParentModel()).head.z / 16.0F));
+        o = fox.getHeadRollAngle(h);
+        poseStack.mulPose(Vector3f.ZP.rotation(o, false));
+        poseStack.mulPose(Vector3f.YP.rotation(k, true));
+        poseStack.mulPose(Vector3f.XP.rotation(l, true));
+        if (fox.isBaby()) {
+            if (bl) {
+                poseStack.translate(0.4000000059604645, 0.25999999046325684, 0.15000000596046448);
+            } else {
+                poseStack.translate(0.05999999865889549, 0.25999999046325684, -0.5);
+            }
+        } else if (bl) {
+            poseStack.translate(0.46000000834465027, 0.25999999046325684, 0.2199999988079071);
+        } else {
+            poseStack.translate(0.05999999865889549, 0.27000001072883606, -0.5);
+        }
+
+        poseStack.mulPose(Vector3f.XP.rotation(90.0F, true));
+        if (bl) {
+            poseStack.mulPose(Vector3f.ZP.rotation(90.0F, true));
+        }
+
+        ItemStack itemStack = fox.getItemBySlot(EquipmentSlot.MAINHAND);
+        Minecraft.getInstance().getItemInHandRenderer().renderItem(fox, itemStack, ItemTransforms.TransformType.GROUND, false, poseStack, multiBufferSource);
+        poseStack.popPose();
     }
 }
 

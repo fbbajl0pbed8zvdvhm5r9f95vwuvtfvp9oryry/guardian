@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.texture;
 
-import com.mojang.blaze3d.platform.TextureObject;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -44,7 +43,7 @@ public class PreloadedTexture extends SimpleTexture {
             return SimpleTexture.TextureImage.load(resourceManager, this.location);
         }, Util.backgroundExecutor());
         this.future.thenRunAsync(() -> {
-            textureManager.register((ResourceLocation)this.location, (TextureObject)this);
+            textureManager.register((ResourceLocation)this.location, (AbstractTexture)this);
         }, executor(executor));
     }
 

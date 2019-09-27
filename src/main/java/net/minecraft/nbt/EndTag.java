@@ -7,8 +7,27 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 
 public class EndTag implements Tag {
-    public void load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-        nbtAccounter.accountBits(64L);
+    public static final TagType<EndTag> TYPE = new TagType<EndTag>() {
+        public EndTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) {
+            nbtAccounter.accountBits(64L);
+            return EndTag.INSTANCE;
+        }
+
+        public String getName() {
+            return "END";
+        }
+
+        public String getPrettyName() {
+            return "TAG_End";
+        }
+
+        public boolean isValue() {
+            return true;
+        }
+    };
+    public static final EndTag INSTANCE = new EndTag();
+
+    private EndTag() {
     }
 
     public void write(DataOutput dataOutput) throws IOException {
@@ -18,24 +37,20 @@ public class EndTag implements Tag {
         return 0;
     }
 
+    public TagType<EndTag> getType() {
+        return TYPE;
+    }
+
     public String toString() {
         return "END";
     }
 
     public EndTag copy() {
-        return new EndTag();
+        return this;
     }
 
     public Component getPrettyDisplay(String string, int i) {
         return new TextComponent("");
-    }
-
-    public boolean equals(Object object) {
-        return object instanceof EndTag;
-    }
-
-    public int hashCode() {
-        return this.getId();
     }
 }
 

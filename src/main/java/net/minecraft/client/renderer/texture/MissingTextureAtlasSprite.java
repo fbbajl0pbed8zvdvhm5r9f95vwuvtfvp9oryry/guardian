@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureObject;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -57,7 +56,7 @@ public final class MissingTextureAtlasSprite extends TextureAtlasSprite {
     public static DynamicTexture getTexture() {
         if (missingTexture == null) {
             missingTexture = new DynamicTexture((NativeImage)MISSING_IMAGE_DATA.get());
-            Minecraft.getInstance().getTextureManager().register((ResourceLocation)MISSING_TEXTURE_LOCATION, (TextureObject)missingTexture);
+            Minecraft.getInstance().getTextureManager().register((ResourceLocation)MISSING_TEXTURE_LOCATION, (AbstractTexture)missingTexture);
         }
 
         return missingTexture;

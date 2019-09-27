@@ -156,7 +156,6 @@ public abstract class LivingEntity extends Entity {
     public float xxa;
     public float yya;
     public float zza;
-    public float yRotA;
     protected int lerpSteps;
     protected double lerpX;
     protected double lerpY;
@@ -2158,6 +2157,7 @@ public abstract class LivingEntity extends Entity {
 
         if (this.isControlledByLocalInstance()) {
             this.lerpSteps = 0;
+            this.setPacketCoordinates(this.x, this.y, this.z);
         }
 
         if (this.lerpSteps > 0) {
@@ -2201,7 +2201,6 @@ public abstract class LivingEntity extends Entity {
             this.jumping = false;
             this.xxa = 0.0F;
             this.zza = 0.0F;
-            this.yRotA = 0.0F;
         } else if (this.isEffectiveAi()) {
             this.level.getProfiler().push("newAi");
             this.serverAiStep();
@@ -2211,15 +2210,13 @@ public abstract class LivingEntity extends Entity {
         this.level.getProfiler().pop();
         this.level.getProfiler().push("jump");
         if (this.jumping) {
-            if (!(this.waterHeight > 0.0) || this.onGround && !(this.waterHeight > 0.4)) {
-                if (this.isInLava()) {
-                    this.jumpInLiquid(FluidTags.LAVA);
-                } else if ((this.onGround || this.waterHeight > 0.0 && this.waterHeight <= 0.4) && this.noJumpDelay == 0) {
-                    this.jumpFromGround();
-                    this.noJumpDelay = 10;
-                }
-            } else {
+            if (this.waterHeight > 0.0 && (!this.onGround || this.waterHeight > 0.4)) {
                 this.jumpInLiquid(FluidTags.WATER);
+            } else if (this.isInLava()) {
+                this.jumpInLiquid(FluidTags.LAVA);
+            } else if ((this.onGround || this.waterHeight > 0.0 && this.waterHeight <= 0.4) && this.noJumpDelay == 0) {
+                this.jumpFromGround();
+                this.noJumpDelay = 10;
             }
         } else {
             this.noJumpDelay = 0;
@@ -2229,7 +2226,6 @@ public abstract class LivingEntity extends Entity {
         this.level.getProfiler().push("travel");
         this.xxa *= 0.98F;
         this.zza *= 0.98F;
-        this.yRotA *= 0.9F;
         this.updateFallFlying();
         AABB aABB = this.getBoundingBox();
         this.travel(new Vec3((double)this.xxa, (double)this.yya, (double)this.zza));

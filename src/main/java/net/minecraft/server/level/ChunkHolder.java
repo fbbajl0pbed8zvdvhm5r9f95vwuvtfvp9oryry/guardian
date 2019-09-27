@@ -9,6 +9,8 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
@@ -99,6 +101,20 @@ public class ChunkHolder {
         CompletableFuture<Either<LevelChunk, ChunkLoadingFailure>> completableFuture = this.getTickingChunkFuture();
         Either<LevelChunk, ChunkLoadingFailure> either = (Either)completableFuture.getNow((Object)null);
         return either == null ? null : (LevelChunk)either.left().orElse((Object)null);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public ChunkStatus getLastAvailableStatus() {
+        for(int i = CHUNK_STATUSES.size() - 1; i >= 0; --i) {
+            ChunkStatus chunkStatus = (ChunkStatus)CHUNK_STATUSES.get(i);
+            CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>> completableFuture = this.getFutureIfPresentUnchecked(chunkStatus);
+            if (((Either)completableFuture.getNow(UNLOADED_CHUNK)).left().isPresent()) {
+                return chunkStatus;
+            }
+        }
+
+        return null;
     }
 
     @Nullable
@@ -255,6 +271,11 @@ public class ChunkHolder {
 
     public ChunkPos getPos() {
         return this.pos;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public FullChunkStatus getFullStatus() {
+        return getFullChunkStatus(this.ticketLevel);
     }
 
     public int getTicketLevel() {

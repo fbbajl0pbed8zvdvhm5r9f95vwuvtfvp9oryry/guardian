@@ -133,7 +133,7 @@ public class EndDragonFight {
 
         while(var3.hasNext()) {
             int i = (Integer)var3.next();
-            listTag.add(new IntTag(i));
+            listTag.add(IntTag.valueOf(i));
         }
 
         compoundTag.put("Gateways", listTag);

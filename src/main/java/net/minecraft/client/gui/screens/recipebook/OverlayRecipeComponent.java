@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.recipebook;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Collections;
 import java.util.Iterator;
@@ -127,7 +126,6 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
     public void render(int i, int j, float f) {
         if (this.isVisible) {
             this.time += f;
-            Lighting.turnOnGui();
             RenderSystem.enableBlend();
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
@@ -142,7 +140,6 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
             int q = true;
             this.nineInchSprite(l, m, 24, 4, 82, 208);
             RenderSystem.disableBlend();
-            Lighting.turnOff();
             Iterator var11 = this.recipeButtons.iterator();
 
             while(var11.hasNext()) {
@@ -222,7 +219,6 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
         }
 
         public void renderButton(int i, int j, float f) {
-            Lighting.turnOnGui();
             RenderSystem.enableAlphaTest();
             OverlayRecipeComponent.this.minecraft.getTextureManager().bind(OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
             int k = 152;
@@ -245,14 +241,11 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
                 int m = (int)((float)(this.x + pos.x) / 0.42F - 3.0F);
                 int n = (int)((float)(this.y + pos.y) / 0.42F - 3.0F);
                 RenderSystem.scalef(0.42F, 0.42F, 1.0F);
-                RenderSystem.enableLighting();
                 OverlayRecipeComponent.this.minecraft.getItemRenderer().renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], m, n);
-                RenderSystem.disableLighting();
                 RenderSystem.popMatrix();
             }
 
             RenderSystem.disableAlphaTest();
-            Lighting.turnOff();
         }
 
         @Environment(EnvType.CLIENT)

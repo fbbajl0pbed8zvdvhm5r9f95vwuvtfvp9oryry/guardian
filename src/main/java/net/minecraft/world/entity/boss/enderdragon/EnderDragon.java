@@ -58,20 +58,23 @@ public class EnderDragon extends Mob implements Enemy {
     private static final TargetingConditions CRYSTAL_DESTROY_TARGETING;
     public final double[][] positions = new double[64][3];
     public int posPointer = -1;
-    public final EnderDragonPart[] subEntities;
+    private final EnderDragonPart[] subEntities;
     public final EnderDragonPart head = new EnderDragonPart(this, "head", 1.0F, 1.0F);
-    public final EnderDragonPart neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
-    public final EnderDragonPart body = new EnderDragonPart(this, "body", 5.0F, 3.0F);
-    public final EnderDragonPart tail1 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
-    public final EnderDragonPart tail2 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
-    public final EnderDragonPart tail3 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
-    public final EnderDragonPart wing1 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
-    public final EnderDragonPart wing2 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
+    private final EnderDragonPart neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
+    private final EnderDragonPart body = new EnderDragonPart(this, "body", 5.0F, 3.0F);
+    private final EnderDragonPart tail1 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+    private final EnderDragonPart tail2 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+    private final EnderDragonPart tail3 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+    private final EnderDragonPart wing1 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
+    private final EnderDragonPart wing2 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
     public float oFlapTime;
     public float flapTime;
     public boolean inWall;
     public int dragonDeathTime;
+    public float yRotA;
+    @Nullable
     public EndCrystal nearestCrystal;
+    @Nullable
     private final EndDragonFight dragonFight;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
@@ -182,7 +185,8 @@ public class EnderDragon extends Mob implements Enemy {
                 double o;
                 double p;
                 double q;
-                float ib;
+                float nb;
+                float ob;
                 if (this.level.isClientSide) {
                     if (this.lerpSteps > 0) {
                         double d = this.x + (this.lerpX - this.x) / (double)this.lerpSteps;
@@ -211,10 +215,10 @@ public class EnderDragon extends Mob implements Enemy {
                         p = vec32.y - this.y;
                         q = vec32.z - this.z;
                         double r = o * o + p * p + q * q;
-                        ib = dragonPhaseInstance.getFlySpeed();
+                        float s = dragonPhaseInstance.getFlySpeed();
                         double t = (double)Mth.sqrt(o * o + q * q);
                         if (t > 0.0) {
-                            p = Mth.clamp(p / t, (double)(-ib), (double)ib);
+                            p = Mth.clamp(p / t, (double)(-s), (double)s);
                         }
 
                         this.setDeltaMovement(this.getDeltaMovement().add(0.0, p * 0.01, 0.0));
@@ -222,13 +226,13 @@ public class EnderDragon extends Mob implements Enemy {
                         double u = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(o, q) * 57.2957763671875 - (double)this.yRot), -50.0, 50.0);
                         Vec3 vec33 = vec32.subtract(this.x, this.y, this.z).normalize();
                         Vec3 vec34 = (new Vec3((double)Mth.sin(this.yRot * 0.017453292F), this.getDeltaMovement().y, (double)(-Mth.cos(this.yRot * 0.017453292F)))).normalize();
-                        float v = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
+                        nb = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
                         this.yRotA *= 0.8F;
                         this.yRotA = (float)((double)this.yRotA + u * (double)dragonPhaseInstance.getTurnSpeed());
                         this.yRot += this.yRotA * 0.1F;
-                        float w = (float)(2.0 / (r + 1.0));
+                        ob = (float)(2.0 / (r + 1.0));
                         float x = 0.06F;
-                        this.moveRelative(0.06F * (v * w + (1.0F - w)), new Vec3(0.0, 0.0, -1.0));
+                        this.moveRelative(0.06F * (nb * ob + (1.0F - ob)), new Vec3(0.0, 0.0, -1.0));
                         if (this.inWall) {
                             this.move(MoverType.SELF, this.getDeltaMovement().scale(0.800000011920929));
                         } else {
@@ -254,12 +258,9 @@ public class EnderDragon extends Mob implements Enemy {
                 float db = this.yRot * 0.017453292F;
                 float eb = Mth.sin(db);
                 float fb = Mth.cos(db);
-                this.body.tick();
-                this.body.moveTo(this.x + (double)(eb * 0.5F), this.y, this.z - (double)(fb * 0.5F), 0.0F, 0.0F);
-                this.wing1.tick();
-                this.wing1.moveTo(this.x + (double)(fb * 4.5F), this.y + 2.0, this.z + (double)(eb * 4.5F), 0.0F, 0.0F);
-                this.wing2.tick();
-                this.wing2.moveTo(this.x - (double)(fb * 4.5F), this.y + 2.0, this.z - (double)(eb * 4.5F), 0.0F, 0.0F);
+                this.tickPart(this.body, (double)(eb * 0.5F), 0.0, (double)(-fb * 0.5F));
+                this.tickPart(this.wing1, (double)(fb * 4.5F), 2.0, (double)(eb * 4.5F));
+                this.tickPart(this.wing2, (double)(fb * -4.5F), 2.0, (double)(eb * -4.5F));
                 if (!this.level.isClientSide && this.hurtTime == 0) {
                     this.knockBack(this.level.getEntities((Entity)this, this.wing1.getBoundingBox().inflate(4.0, 2.0, 4.0).move(0.0, -2.0, 0.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
                     this.knockBack(this.level.getEntities((Entity)this, this.wing2.getBoundingBox().inflate(4.0, 2.0, 4.0).move(0.0, -2.0, 0.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
@@ -267,14 +268,12 @@ public class EnderDragon extends Mob implements Enemy {
                     this.hurt(this.level.getEntities((Entity)this, this.neck.getBoundingBox().inflate(1.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
                 }
 
-                double[] ds = this.getLatencyPos(5, 1.0F);
                 float gb = Mth.sin(this.yRot * 0.017453292F - this.yRotA * 0.01F);
                 float hb = Mth.cos(this.yRot * 0.017453292F - this.yRotA * 0.01F);
-                this.head.tick();
-                this.neck.tick();
-                ib = this.getHeadYOffset(1.0F);
-                this.head.moveTo(this.x + (double)(gb * 6.5F * bb), this.y + (double)ib + (double)(cb * 6.5F), this.z - (double)(hb * 6.5F * bb), 0.0F, 0.0F);
-                this.neck.moveTo(this.x + (double)(gb * 5.5F * bb), this.y + (double)ib + (double)(cb * 5.5F), this.z - (double)(hb * 5.5F * bb), 0.0F, 0.0F);
+                float ib = this.getHeadYOffset();
+                this.tickPart(this.head, (double)(gb * 6.5F * bb), (double)(ib + cb * 6.5F), (double)(-hb * 6.5F * bb));
+                this.tickPart(this.neck, (double)(gb * 5.5F * bb), (double)(ib + cb * 5.5F), (double)(-hb * 5.5F * bb));
+                double[] ds = this.getLatencyPos(5, 1.0F);
 
                 int jb;
                 for(jb = 0; jb < 3; ++jb) {
@@ -295,10 +294,9 @@ public class EnderDragon extends Mob implements Enemy {
                     float kb = this.yRot * 0.017453292F + this.rotWrap(es[0] - ds[0]) * 0.017453292F;
                     float lb = Mth.sin(kb);
                     float mb = Mth.cos(kb);
-                    float nb = 1.5F;
-                    float ob = (float)(jb + 1) * 2.0F;
-                    enderDragonPart.tick();
-                    enderDragonPart.moveTo(this.x - (double)((eb * 1.5F + lb * ob) * bb), this.y + (es[1] - ds[1]) - (double)((ob + 1.5F) * cb) + 1.5, this.z + (double)((fb * 1.5F + mb * ob) * bb), 0.0F, 0.0F);
+                    nb = 1.5F;
+                    ob = (float)(jb + 1) * 2.0F;
+                    this.tickPart(enderDragonPart, (double)(-(eb * 1.5F + lb * ob) * bb), es[1] - ds[1] - (double)((ob + 1.5F) * cb) + 1.5, (double)((fb * 1.5F + mb * ob) * bb));
                 }
 
                 if (!this.level.isClientSide) {
@@ -312,23 +310,30 @@ public class EnderDragon extends Mob implements Enemy {
                     this.subEntities[jb].xo = vec3s[jb].x;
                     this.subEntities[jb].yo = vec3s[jb].y;
                     this.subEntities[jb].zo = vec3s[jb].z;
+                    this.subEntities[jb].xOld = vec3s[jb].x;
+                    this.subEntities[jb].yOld = vec3s[jb].y;
+                    this.subEntities[jb].zOld = vec3s[jb].z;
                 }
 
             }
         }
     }
 
-    private float getHeadYOffset(float f) {
-        double e;
+    private void tickPart(EnderDragonPart enderDragonPart, double d, double e, double f) {
+        enderDragonPart.x = this.x + d;
+        enderDragonPart.y = this.y + e;
+        enderDragonPart.z = this.z + f;
+        enderDragonPart.setPos(enderDragonPart.x, enderDragonPart.y, enderDragonPart.z);
+    }
+
+    private float getHeadYOffset() {
         if (this.phaseManager.getCurrentPhase().isSitting()) {
-            e = -1.0;
+            return -1.0F;
         } else {
             double[] ds = this.getLatencyPos(5, 1.0F);
             double[] es = this.getLatencyPos(0, 1.0F);
-            e = ds[1] - es[1];
+            return (float)(ds[1] - es[1]);
         }
-
-        return (float)e;
     }
 
     private void checkCrystals() {
@@ -382,8 +387,10 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     private void hurt(List<Entity> list) {
-        for(int i = 0; i < list.size(); ++i) {
-            Entity entity = (Entity)list.get(i);
+        Iterator var2 = list.iterator();
+
+        while(var2.hasNext()) {
+            Entity entity = (Entity)var2.next();
             if (entity instanceof LivingEntity) {
                 entity.hurt(DamageSource.mobAttack(this), 10.0F);
                 this.doEnchantDamageEffects(this, entity);

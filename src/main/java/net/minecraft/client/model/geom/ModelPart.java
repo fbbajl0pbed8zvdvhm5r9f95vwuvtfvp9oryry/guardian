@@ -1,18 +1,12 @@
 package net.minecraft.client.model.geom;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.MemoryTracker;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.datafixers.util.Pair;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
-import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.nio.ByteBuffer;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
@@ -26,7 +20,6 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ModelPart {
-    private static final BufferBuilder COMPILE_BUFFER = new BufferBuilder(256);
     private float xTexSize;
     private float yTexSize;
     private int xTexOffs;
@@ -37,8 +30,6 @@ public class ModelPart {
     public float xRot;
     public float yRot;
     public float zRot;
-    @Nullable
-    private ByteBuffer compiled;
     public boolean mirror;
     public boolean visible;
     private final List<Cube> cubes;
@@ -90,26 +81,34 @@ public class ModelPart {
 
     public ModelPart addBox(String string, float f, float g, float h, int i, int j, int k, float l, int m, int n) {
         this.texOffs(m, n);
-        this.cubes.add(new Cube(this.xTexOffs, this.yTexOffs, f, g, h, (float)i, (float)j, (float)k, l, this.mirror, this.xTexSize, this.yTexSize));
+        this.addBox(this.xTexOffs, this.yTexOffs, f, g, h, (float)i, (float)j, (float)k, l, l, l, this.mirror, false);
         return this;
     }
 
     public ModelPart addBox(float f, float g, float h, float i, float j, float k) {
-        this.cubes.add(new Cube(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, 0.0F, this.mirror, this.xTexSize, this.yTexSize));
+        this.addBox(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, 0.0F, 0.0F, 0.0F, this.mirror, false);
         return this;
     }
 
     public ModelPart addBox(float f, float g, float h, float i, float j, float k, boolean bl) {
-        this.cubes.add(new Cube(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, 0.0F, bl, this.xTexSize, this.yTexSize));
+        this.addBox(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, 0.0F, 0.0F, 0.0F, bl, false);
         return this;
     }
 
     public void addBox(float f, float g, float h, float i, float j, float k, float l) {
-        this.cubes.add(new Cube(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, l, this.mirror, this.xTexSize, this.yTexSize));
+        this.addBox(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, l, l, l, this.mirror, false);
+    }
+
+    public void addBox(float f, float g, float h, float i, float j, float k, float l, float m, float n) {
+        this.addBox(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, l, m, n, this.mirror, false);
     }
 
     public void addBox(float f, float g, float h, float i, float j, float k, float l, boolean bl) {
-        this.cubes.add(new Cube(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, l, bl, this.xTexSize, this.yTexSize));
+        this.addBox(this.xTexOffs, this.yTexOffs, f, g, h, i, j, k, l, l, l, bl, false);
+    }
+
+    private void addBox(int i, int j, float f, float g, float h, float k, float l, float m, float n, float o, float p, boolean bl, boolean bl2) {
+        this.cubes.add(new Cube(i, j, f, g, h, k, l, m, n, o, p, bl, this.xTexSize, this.yTexSize));
     }
 
     public void setPos(float f, float g, float h) {
@@ -118,144 +117,81 @@ public class ModelPart {
         this.z = h;
     }
 
-    public void render(float f) {
-        if (this.visible) {
-            this.compile(f);
-            if (this.compiled != null) {
-                RenderSystem.pushMatrix();
-                this.translateAndRotate(f);
-                this.compiled.clear();
-                int i = this.compiled.remaining() / DefaultVertexFormat.ENTITY.getVertexSize();
-                BufferUploader.end(this.compiled, 7, DefaultVertexFormat.ENTITY, i);
-                Iterator var3 = this.children.iterator();
-
-                while(var3.hasNext()) {
-                    ModelPart modelPart = (ModelPart)var3.next();
-                    modelPart.render(f);
-                }
-
-                RenderSystem.popMatrix();
-            }
-        }
+    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, float f, int i, @Nullable TextureAtlasSprite textureAtlasSprite) {
+        this.render(poseStack, vertexConsumer, f, i, textureAtlasSprite, 1.0F, 1.0F, 1.0F);
     }
 
-    public void render(BufferBuilder bufferBuilder, float f, int i, int j, TextureAtlasSprite textureAtlasSprite) {
-        this.render(bufferBuilder, f, i, j, textureAtlasSprite, 1.0F, 1.0F, 1.0F);
-    }
-
-    public void render(BufferBuilder bufferBuilder, float f, int i, int j, TextureAtlasSprite textureAtlasSprite, float g, float h, float k) {
+    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, float f, int i, @Nullable TextureAtlasSprite textureAtlasSprite, float g, float h, float j) {
         if (this.visible) {
             if (!this.cubes.isEmpty() || !this.children.isEmpty()) {
-                bufferBuilder.pushPose();
-                bufferBuilder.translate((double)(this.x * f), (double)(this.y * f), (double)(this.z * f));
-                if (this.zRot != 0.0F) {
-                    bufferBuilder.multiplyPose(new Quaternion(Vector3f.ZP, this.zRot, false));
-                }
-
-                if (this.yRot != 0.0F) {
-                    bufferBuilder.multiplyPose(new Quaternion(Vector3f.YP, this.yRot, false));
-                }
-
-                if (this.xRot != 0.0F) {
-                    bufferBuilder.multiplyPose(new Quaternion(Vector3f.XP, this.xRot, false));
-                }
-
-                this.compile(bufferBuilder, f, i, j, textureAtlasSprite, g, h, k);
+                poseStack.pushPose();
+                this.translateAndRotate(poseStack, f);
+                this.compile(poseStack.getPose(), vertexConsumer, f, i, textureAtlasSprite, g, h, j);
                 Iterator var9 = this.children.iterator();
 
                 while(var9.hasNext()) {
                     ModelPart modelPart = (ModelPart)var9.next();
-                    modelPart.render(bufferBuilder, f, i, j, textureAtlasSprite);
+                    modelPart.render(poseStack, vertexConsumer, f, i, textureAtlasSprite, g, h, j);
                 }
 
-                bufferBuilder.popPose();
+                poseStack.popPose();
             }
         }
     }
 
-    private void compile(float f) {
-        if (this.visible) {
-            if (!this.cubes.isEmpty() || !this.children.isEmpty()) {
-                if (this.compiled == null) {
-                    COMPILE_BUFFER.begin(7, DefaultVertexFormat.ENTITY);
-                    this.compile(COMPILE_BUFFER, f, 240, 240, (TextureAtlasSprite)null);
-                    COMPILE_BUFFER.end();
-                    Pair<BufferBuilder.DrawState, ByteBuffer> pair = COMPILE_BUFFER.popNextBuffer();
-                    ByteBuffer byteBuffer = (ByteBuffer)pair.getSecond();
-                    this.compiled = MemoryTracker.createByteBuffer(byteBuffer.remaining());
-                    this.compiled.put(byteBuffer);
-                }
-
-            }
-        }
-    }
-
-    public void translateTo(float f) {
-        if (this.visible) {
-            this.translateAndRotate(f);
-        }
-    }
-
-    private void translateAndRotate(float f) {
-        RenderSystem.translatef(this.x * f, this.y * f, this.z * f);
+    public void translateAndRotate(PoseStack poseStack, float f) {
+        poseStack.translate((double)(this.x * f), (double)(this.y * f), (double)(this.z * f));
         if (this.zRot != 0.0F) {
-            RenderSystem.rotatef(this.zRot * 57.295776F, 0.0F, 0.0F, 1.0F);
+            poseStack.mulPose(Vector3f.ZP.rotation(this.zRot, false));
         }
 
         if (this.yRot != 0.0F) {
-            RenderSystem.rotatef(this.yRot * 57.295776F, 0.0F, 1.0F, 0.0F);
+            poseStack.mulPose(Vector3f.YP.rotation(this.yRot, false));
         }
 
         if (this.xRot != 0.0F) {
-            RenderSystem.rotatef(this.xRot * 57.295776F, 1.0F, 0.0F, 0.0F);
+            poseStack.mulPose(Vector3f.XP.rotation(this.xRot, false));
         }
 
     }
 
-    private void compile(BufferBuilder bufferBuilder, float f, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite) {
-        this.compile(bufferBuilder, f, i, j, textureAtlasSprite, 1.0F, 1.0F, 1.0F);
-    }
+    private void compile(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, int i, @Nullable TextureAtlasSprite textureAtlasSprite, float g, float h, float j) {
+        Matrix3f matrix3f = new Matrix3f(matrix4f);
+        Iterator var10 = this.cubes.iterator();
 
-    private void compile(BufferBuilder bufferBuilder, float f, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite, float g, float h, float k) {
-        Matrix4f matrix4f = bufferBuilder.getPose();
-        VertexFormat vertexFormat = bufferBuilder.getVertexFormat();
-        Iterator var11 = this.cubes.iterator();
+        while(var10.hasNext()) {
+            Cube cube = (Cube)var10.next();
+            Polygon[] var12 = cube.polygons;
+            int var13 = var12.length;
 
-        while(var11.hasNext()) {
-            Cube cube = (Cube)var11.next();
-            Polygon[] var13 = cube.polygons;
-            int var14 = var13.length;
+            for(int var14 = 0; var14 < var13; ++var14) {
+                Polygon polygon = var12[var14];
+                Vector3f vector3f = new Vector3f(polygon.vertices[1].pos.vectorTo(polygon.vertices[0].pos));
+                Vector3f vector3f2 = new Vector3f(polygon.vertices[1].pos.vectorTo(polygon.vertices[2].pos));
+                vector3f.transform(matrix3f);
+                vector3f2.transform(matrix3f);
+                vector3f2.cross(vector3f);
+                vector3f2.normalize();
+                float k = vector3f2.x();
+                float l = vector3f2.y();
+                float m = vector3f2.z();
 
-            for(int var15 = 0; var15 < var14; ++var15) {
-                Polygon polygon = var13[var15];
-                Vec3 vec3 = polygon.vertices[1].pos.vectorTo(polygon.vertices[0].pos);
-                Vec3 vec32 = polygon.vertices[1].pos.vectorTo(polygon.vertices[2].pos);
-                Vec3 vec33 = vec32.cross(vec3).normalize();
-                float l = (float)vec33.x;
-                float m = (float)vec33.y;
-                float n = (float)vec33.z;
-
-                for(int o = 0; o < 4; ++o) {
-                    Vertex vertex = polygon.vertices[o];
+                for(int n = 0; n < 4; ++n) {
+                    Vertex vertex = polygon.vertices[n];
                     Vector4f vector4f = new Vector4f((float)vertex.pos.x * f, (float)vertex.pos.y * f, (float)vertex.pos.z * f, 1.0F);
                     vector4f.transform(matrix4f);
-                    bufferBuilder.vertex((double)vector4f.x(), (double)vector4f.y(), (double)vector4f.z());
-                    if (vertexFormat.hasColor()) {
-                        float p = Mth.diffuseLight(l, m, n);
-                        bufferBuilder.color(p * g, p * h, p * k, 1.0F);
-                    }
-
+                    float o = Mth.diffuseLight(k, l, m);
+                    float r;
+                    float s;
                     if (textureAtlasSprite == null) {
-                        bufferBuilder.uv((double)vertex.u, (double)vertex.v);
+                        r = vertex.u;
+                        s = vertex.v;
                     } else {
-                        bufferBuilder.uv((double)textureAtlasSprite.getU((double)(vertex.u * 16.0F)), (double)textureAtlasSprite.getV((double)(vertex.v * 16.0F)));
+                        r = textureAtlasSprite.getU((double)(vertex.u * 16.0F));
+                        s = textureAtlasSprite.getV((double)(vertex.v * 16.0F));
                     }
 
-                    if (vertexFormat.hasUv(1)) {
-                        bufferBuilder.uv2(i, j);
-                    }
-
-                    bufferBuilder.normal(l, m, n).endVertex();
+                    vertexConsumer.vertex((double)vector4f.x(), (double)vector4f.y(), (double)vector4f.z()).color(o * g, o * h, o * j, 1.0F).uv(r, s).uv2(i).normal(k, l, m).endVertex();
                 }
             }
         }
@@ -332,7 +268,7 @@ public class ModelPart {
         public final float maxY;
         public final float maxZ;
 
-        public Cube(int i, int j, float f, float g, float h, float k, float l, float m, float n, boolean bl, float o, float p) {
+        public Cube(int i, int j, float f, float g, float h, float k, float l, float m, float n, float o, float p, boolean bl, float q, float r) {
             this.minX = f;
             this.minY = g;
             this.minZ = h;
@@ -340,41 +276,50 @@ public class ModelPart {
             this.maxY = g + l;
             this.maxZ = h + m;
             this.polygons = new Polygon[6];
-            float q = f + k;
-            float r = g + l;
-            float s = h + m;
+            float s = f + k;
+            float t = g + l;
+            float u = h + m;
             f -= n;
-            g -= n;
-            h -= n;
-            q += n;
-            r += n;
+            g -= o;
+            h -= p;
             s += n;
+            t += o;
+            u += p;
             if (bl) {
-                float t = q;
-                q = f;
-                f = t;
+                float v = s;
+                s = f;
+                f = v;
             }
 
             Vertex vertex = new Vertex(f, g, h, 0.0F, 0.0F);
-            Vertex vertex2 = new Vertex(q, g, h, 0.0F, 8.0F);
-            Vertex vertex3 = new Vertex(q, r, h, 8.0F, 8.0F);
-            Vertex vertex4 = new Vertex(f, r, h, 8.0F, 0.0F);
-            Vertex vertex5 = new Vertex(f, g, s, 0.0F, 0.0F);
-            Vertex vertex6 = new Vertex(q, g, s, 0.0F, 8.0F);
-            Vertex vertex7 = new Vertex(q, r, s, 8.0F, 8.0F);
-            Vertex vertex8 = new Vertex(f, r, s, 8.0F, 0.0F);
-            this.polygons[0] = new Polygon(new Vertex[]{vertex6, vertex2, vertex3, vertex7}, (float)i + m + k, (float)j + m, (float)i + m + k + m, (float)j + m + l, o, p);
-            this.polygons[1] = new Polygon(new Vertex[]{vertex, vertex5, vertex8, vertex4}, (float)i, (float)j + m, (float)i + m, (float)j + m + l, o, p);
-            this.polygons[2] = new Polygon(new Vertex[]{vertex6, vertex5, vertex, vertex2}, (float)i + m, (float)j, (float)i + m + k, (float)j + m, o, p);
-            this.polygons[3] = new Polygon(new Vertex[]{vertex3, vertex4, vertex8, vertex7}, (float)i + m + k, (float)j + m, (float)i + m + k + k, (float)j, o, p);
-            this.polygons[4] = new Polygon(new Vertex[]{vertex2, vertex, vertex4, vertex3}, (float)i + m, (float)j + m, (float)i + m + k, (float)j + m + l, o, p);
-            this.polygons[5] = new Polygon(new Vertex[]{vertex5, vertex6, vertex7, vertex8}, (float)i + m + k + m, (float)j + m, (float)i + m + k + m + k, (float)j + m + l, o, p);
+            Vertex vertex2 = new Vertex(s, g, h, 0.0F, 8.0F);
+            Vertex vertex3 = new Vertex(s, t, h, 8.0F, 8.0F);
+            Vertex vertex4 = new Vertex(f, t, h, 8.0F, 0.0F);
+            Vertex vertex5 = new Vertex(f, g, u, 0.0F, 0.0F);
+            Vertex vertex6 = new Vertex(s, g, u, 0.0F, 8.0F);
+            Vertex vertex7 = new Vertex(s, t, u, 8.0F, 8.0F);
+            Vertex vertex8 = new Vertex(f, t, u, 8.0F, 0.0F);
+            float w = (float)i;
+            float x = (float)i + m;
+            float y = (float)i + m + k;
+            float z = (float)i + m + k + k;
+            float ab = (float)i + m + k + m;
+            float bb = (float)i + m + k + m + k;
+            float cb = (float)j;
+            float db = (float)j + m;
+            float eb = (float)j + m + l;
+            this.polygons[2] = new Polygon(new Vertex[]{vertex6, vertex5, vertex, vertex2}, x, cb, y, db, q, r);
+            this.polygons[3] = new Polygon(new Vertex[]{vertex3, vertex4, vertex8, vertex7}, y, db, z, cb, q, r);
+            this.polygons[1] = new Polygon(new Vertex[]{vertex, vertex5, vertex8, vertex4}, w, db, x, eb, q, r);
+            this.polygons[4] = new Polygon(new Vertex[]{vertex2, vertex, vertex4, vertex3}, x, db, y, eb, q, r);
+            this.polygons[0] = new Polygon(new Vertex[]{vertex6, vertex2, vertex3, vertex7}, y, db, ab, eb, q, r);
+            this.polygons[5] = new Polygon(new Vertex[]{vertex5, vertex6, vertex7, vertex8}, ab, db, bb, eb, q, r);
             if (bl) {
-                Polygon[] var24 = this.polygons;
-                int var25 = var24.length;
+                Polygon[] var35 = this.polygons;
+                int var36 = var35.length;
 
-                for(int var26 = 0; var26 < var25; ++var26) {
-                    Polygon polygon = var24[var26];
+                for(int var37 = 0; var37 < var36; ++var37) {
+                    Polygon polygon = var35[var37];
                     polygon.mirror();
                 }
             }

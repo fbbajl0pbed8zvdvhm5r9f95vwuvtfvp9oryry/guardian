@@ -1,12 +1,13 @@
 package net.minecraft.client.model;
 
+import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class LeashKnotModel<T extends Entity> extends EntityModel<T> {
+public class LeashKnotModel<T extends Entity> extends ListModel<T> {
     private final ModelPart knot;
 
     public LeashKnotModel() {
@@ -21,13 +22,11 @@ public class LeashKnotModel<T extends Entity> extends EntityModel<T> {
         this.knot.setPos(0.0F, 0.0F, 0.0F);
     }
 
-    public void render(T entity, float f, float g, float h, float i, float j, float k) {
-        this.setupAnim(entity, f, g, h, i, j, k);
-        this.knot.render(k);
+    public Iterable<ModelPart> parts() {
+        return ImmutableList.of(this.knot);
     }
 
     public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
-        super.setupAnim(entity, f, g, h, i, j, k);
         this.knot.yRot = i * 0.017453292F;
         this.knot.xRot = j * 0.017453292F;
     }

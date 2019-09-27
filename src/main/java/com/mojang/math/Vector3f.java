@@ -130,20 +130,25 @@ public final class Vector3f {
     }
 
     @Environment(EnvType.CLIENT)
-    public void normalize() {
+    public boolean normalize() {
         float f = 0.0F;
 
         for(int i = 0; i < 3; ++i) {
             f += this.values[i] * this.values[i];
         }
 
-        float g = (float)Mth.fastInvSqrt((double)f);
+        if ((double)f < 1.0E-5) {
+            return false;
+        } else {
+            float g = Mth.fastInvSqrt(f);
 
-        for(int j = 0; j < 3; ++j) {
-            float[] var10000 = this.values;
-            var10000[j] *= g;
+            for(int j = 0; j < 3; ++j) {
+                float[] var10000 = this.values;
+                var10000[j] *= g;
+            }
+
+            return true;
         }
-
     }
 
     @Environment(EnvType.CLIENT)
@@ -157,6 +162,26 @@ public final class Vector3f {
         this.values[0] = g * k - h * j;
         this.values[1] = h * i - f * k;
         this.values[2] = f * j - g * i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void transform(Matrix3f matrix3f) {
+        float[] fs = Arrays.copyOf(this.values, 3);
+
+        for(int i = 0; i < 3; ++i) {
+            this.values[i] = 0.0F;
+
+            for(int j = 0; j < 3; ++j) {
+                float[] var10000 = this.values;
+                var10000[i] += matrix3f.get(i, j) * fs[j];
+            }
+        }
+
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Quaternion rotation(float f, boolean bl) {
+        return new Quaternion(this, f, bl);
     }
 }
 

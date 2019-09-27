@@ -405,7 +405,7 @@ public class LevelData {
 
         while(var7.hasNext()) {
             String string = (String)var7.next();
-            listTag.add(new StringTag(string));
+            listTag.add(StringTag.valueOf(string));
         }
 
         compoundTag5.put("Enabled", listTag);
@@ -414,7 +414,7 @@ public class LevelData {
 
         while(var13.hasNext()) {
             String string2 = (String)var13.next();
-            listTag2.add(new StringTag(string2));
+            listTag2.add(StringTag.valueOf(string2));
         }
 
         compoundTag5.put("Disabled", listTag2);

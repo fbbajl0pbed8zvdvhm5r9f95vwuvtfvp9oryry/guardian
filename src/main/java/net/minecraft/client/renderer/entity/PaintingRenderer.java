@@ -1,12 +1,15 @@
 package net.minecraft.client.renderer.entity;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.PaintingTextureManager;
@@ -23,37 +26,26 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         super(entityRenderDispatcher);
     }
 
-    public void render(Painting painting, double d, double e, double f, float g, float h) {
-        RenderSystem.pushMatrix();
-        RenderSystem.translated(d, e, f);
-        RenderSystem.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
-        RenderSystem.enableRescaleNormal();
-        this.bindTexture(painting);
+    public void render(Painting painting, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+        poseStack.pushPose();
+        poseStack.mulPose(Vector3f.YP.rotation(180.0F - g, true));
         Motive motive = painting.motive;
         float i = 0.0625F;
-        RenderSystem.scalef(0.0625F, 0.0625F, 0.0625F);
-        if (this.solidRender) {
-            RenderSystem.enableColorMaterial();
-            RenderSystem.setupSolidRenderingTextureCombine(this.getTeamColor(painting));
-        }
-
+        poseStack.scale(0.0625F, 0.0625F, 0.0625F);
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(this.getTextureLocation(painting)));
+        OverlayTexture.setDefault(vertexConsumer);
         PaintingTextureManager paintingTextureManager = Minecraft.getInstance().getPaintingTextures();
-        this.renderPainting(painting, motive.getWidth(), motive.getHeight(), paintingTextureManager.get(motive), paintingTextureManager.getBackSprite());
-        if (this.solidRender) {
-            RenderSystem.tearDownSolidRenderingTextureCombine();
-            RenderSystem.disableColorMaterial();
-        }
-
-        RenderSystem.disableRescaleNormal();
-        RenderSystem.popMatrix();
-        super.render(painting, d, e, f, g, h);
+        this.renderPainting(poseStack.getPose(), vertexConsumer, painting, motive.getWidth(), motive.getHeight(), paintingTextureManager.get(motive), paintingTextureManager.getBackSprite());
+        vertexConsumer.unsetDefaultOverlayCoords();
+        poseStack.popPose();
+        super.render(painting, d, e, f, g, h, poseStack, multiBufferSource);
     }
 
-    protected ResourceLocation getTextureLocation(Painting painting) {
+    public ResourceLocation getTextureLocation(Painting painting) {
         return TextureAtlas.LOCATION_PAINTINGS;
     }
 
-    private void renderPainting(Painting painting, int i, int j, TextureAtlasSprite textureAtlasSprite, TextureAtlasSprite textureAtlasSprite2) {
+    private void renderPainting(Matrix4f matrix4f, VertexConsumer vertexConsumer, Painting painting, int i, int j, TextureAtlasSprite textureAtlasSprite, TextureAtlasSprite textureAtlasSprite2) {
         float f = (float)(-i) / 2.0F;
         float g = (float)(-j) / 2.0F;
         float h = 0.5F;
@@ -80,70 +72,62 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
                 float bb = f + (float)(y * 16);
                 float cb = g + (float)((z + 1) * 16);
                 float db = g + (float)(z * 16);
-                this.setBrightness(painting, (ab + bb) / 2.0F, (cb + db) / 2.0F);
-                float eb = textureAtlasSprite.getU(d * (double)(w - y));
-                float fb = textureAtlasSprite.getU(d * (double)(w - (y + 1)));
-                float gb = textureAtlasSprite.getV(e * (double)(x - z));
-                float hb = textureAtlasSprite.getV(e * (double)(x - (z + 1)));
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = tesselator.getBuilder();
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
-                bufferBuilder.vertex((double)ab, (double)db, -0.5).uv((double)fb, (double)gb).normal(0.0F, 0.0F, -1.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)db, -0.5).uv((double)eb, (double)gb).normal(0.0F, 0.0F, -1.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)cb, -0.5).uv((double)eb, (double)hb).normal(0.0F, 0.0F, -1.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)cb, -0.5).uv((double)fb, (double)hb).normal(0.0F, 0.0F, -1.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)cb, 0.5).uv((double)k, (double)m).normal(0.0F, 0.0F, 1.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)cb, 0.5).uv((double)l, (double)m).normal(0.0F, 0.0F, 1.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)db, 0.5).uv((double)l, (double)n).normal(0.0F, 0.0F, 1.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)db, 0.5).uv((double)k, (double)n).normal(0.0F, 0.0F, 1.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)cb, -0.5).uv((double)o, (double)q).normal(0.0F, 1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)cb, -0.5).uv((double)p, (double)q).normal(0.0F, 1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)cb, 0.5).uv((double)p, (double)r).normal(0.0F, 1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)cb, 0.5).uv((double)o, (double)r).normal(0.0F, 1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)db, 0.5).uv((double)o, (double)q).normal(0.0F, -1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)db, 0.5).uv((double)p, (double)q).normal(0.0F, -1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)db, -0.5).uv((double)p, (double)r).normal(0.0F, -1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)db, -0.5).uv((double)o, (double)r).normal(0.0F, -1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)cb, 0.5).uv((double)t, (double)u).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)db, 0.5).uv((double)t, (double)v).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)db, -0.5).uv((double)s, (double)v).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)ab, (double)cb, -0.5).uv((double)s, (double)u).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)cb, -0.5).uv((double)t, (double)u).normal(1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)db, -0.5).uv((double)t, (double)v).normal(1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)db, 0.5).uv((double)s, (double)v).normal(1.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex((double)bb, (double)cb, 0.5).uv((double)s, (double)u).normal(1.0F, 0.0F, 0.0F).endVertex();
-                tesselator.end();
+                int eb = Mth.floor(painting.x);
+                int fb = Mth.floor(painting.y + (double)((cb + db) / 2.0F / 16.0F));
+                int gb = Mth.floor(painting.z);
+                Direction direction = painting.getDirection();
+                if (direction == Direction.NORTH) {
+                    eb = Mth.floor(painting.x + (double)((ab + bb) / 2.0F / 16.0F));
+                }
+
+                if (direction == Direction.WEST) {
+                    gb = Mth.floor(painting.z - (double)((ab + bb) / 2.0F / 16.0F));
+                }
+
+                if (direction == Direction.SOUTH) {
+                    eb = Mth.floor(painting.x - (double)((ab + bb) / 2.0F / 16.0F));
+                }
+
+                if (direction == Direction.EAST) {
+                    gb = Mth.floor(painting.z + (double)((ab + bb) / 2.0F / 16.0F));
+                }
+
+                int hb = painting.level.getLightColor(new BlockPos(eb, fb, gb));
+                float ib = textureAtlasSprite.getU(d * (double)(w - y));
+                float jb = textureAtlasSprite.getU(d * (double)(w - (y + 1)));
+                float kb = textureAtlasSprite.getV(e * (double)(x - z));
+                float lb = textureAtlasSprite.getV(e * (double)(x - (z + 1)));
+                this.vertex(matrix4f, vertexConsumer, ab, db, jb, kb, -0.5F, 0, 0, -1, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, db, ib, kb, -0.5F, 0, 0, -1, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, cb, ib, lb, -0.5F, 0, 0, -1, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, cb, jb, lb, -0.5F, 0, 0, -1, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, cb, k, m, 0.5F, 0, 0, 1, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, cb, l, m, 0.5F, 0, 0, 1, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, db, l, n, 0.5F, 0, 0, 1, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, db, k, n, 0.5F, 0, 0, 1, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, cb, o, q, -0.5F, 0, 1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, cb, p, q, -0.5F, 0, 1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, cb, p, r, 0.5F, 0, 1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, cb, o, r, 0.5F, 0, 1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, db, o, q, 0.5F, 0, -1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, db, p, q, 0.5F, 0, -1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, db, p, r, -0.5F, 0, -1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, db, o, r, -0.5F, 0, -1, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, cb, t, u, 0.5F, -1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, db, t, v, 0.5F, -1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, db, s, v, -0.5F, -1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, ab, cb, s, u, -0.5F, -1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, cb, t, u, -0.5F, 1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, db, t, v, -0.5F, 1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, db, s, v, 0.5F, 1, 0, 0, hb);
+                this.vertex(matrix4f, vertexConsumer, bb, cb, s, u, 0.5F, 1, 0, 0, hb);
             }
         }
 
     }
 
-    private void setBrightness(Painting painting, float f, float g) {
-        int i = Mth.floor(painting.x);
-        int j = Mth.floor(painting.y + (double)(g / 16.0F));
-        int k = Mth.floor(painting.z);
-        Direction direction = painting.getDirection();
-        if (direction == Direction.NORTH) {
-            i = Mth.floor(painting.x + (double)(f / 16.0F));
-        }
-
-        if (direction == Direction.WEST) {
-            k = Mth.floor(painting.z - (double)(f / 16.0F));
-        }
-
-        if (direction == Direction.SOUTH) {
-            i = Mth.floor(painting.x - (double)(f / 16.0F));
-        }
-
-        if (direction == Direction.EAST) {
-            k = Mth.floor(painting.z + (double)(f / 16.0F));
-        }
-
-        int l = this.entityRenderDispatcher.level.getLightColor(new BlockPos(i, j, k));
-        int m = l % 65536;
-        int n = l / 65536;
-        RenderSystem.glMultiTexCoord2f(33985, (float)m, (float)n);
-        RenderSystem.color3f(1.0F, 1.0F, 1.0F);
+    private void vertex(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, float j, int k, int l, int m, int n) {
+        vertexConsumer.vertex(matrix4f, f, g, j).color(255, 255, 255, 255).uv(h, i).uv2(n).normal((float)k, (float)l, (float)m).endVertex();
     }
 }
 

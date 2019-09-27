@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
@@ -120,7 +119,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     protected void renderLabels(int i, int j) {
-        Lighting.turnOff();
         this.drawCenteredString(this.font, I18n.get("block.minecraft.beacon.primary"), 62, 10, 14737632);
         this.drawCenteredString(this.font, I18n.get("block.minecraft.beacon.secondary"), 169, 10, 14737632);
         Iterator var3 = this.buttons.iterator();
@@ -133,7 +131,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             }
         }
 
-        Lighting.turnOnGui();
     }
 
     protected void renderBg(float f, int i, int j) {

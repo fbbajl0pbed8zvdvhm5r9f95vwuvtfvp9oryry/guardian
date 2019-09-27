@@ -1,11 +1,17 @@
-package com.mojang.blaze3d.platform;
+package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.IOException;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractTexture implements TextureObject {
+public abstract class AbstractTexture {
     protected int id = -1;
     protected boolean blur;
     protected boolean mipmap;
@@ -83,6 +89,23 @@ public abstract class AbstractTexture implements TextureObject {
             this.id = -1;
         }
 
+    }
+
+    public abstract void load(ResourceManager var1) throws IOException;
+
+    public void bind() {
+        if (!RenderSystem.isOnRenderThreadOrInit()) {
+            RenderSystem.recordRenderCall(() -> {
+                GlStateManager._bindTexture(this.getId());
+            });
+        } else {
+            GlStateManager._bindTexture(this.getId());
+        }
+
+    }
+
+    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
+        textureManager.register(resourceLocation, this);
     }
 }
 

@@ -1,6 +1,6 @@
 package net.minecraft.client.model;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -8,18 +8,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 
 @Environment(EnvType.CLIENT)
-public class HorseModel<T extends AbstractHorse> extends EntityModel<T> {
+public class HorseModel<T extends AbstractHorse> extends AgeableListModel<T> {
     protected final ModelPart body;
     protected final ModelPart headParts;
-    private final ModelPart leg1A;
-    private final ModelPart leg2A;
-    private final ModelPart leg3A;
-    private final ModelPart leg4A;
+    private final ModelPart leg1;
+    private final ModelPart leg2;
+    private final ModelPart leg3;
+    private final ModelPart leg4;
+    private final ModelPart babyLeg1;
+    private final ModelPart babyLeg2;
+    private final ModelPart babyLeg3;
+    private final ModelPart babyLeg4;
     private final ModelPart tail;
     private final ModelPart[] saddleParts;
     private final ModelPart[] ridingParts;
 
     public HorseModel(float f) {
+        super(true, 16.2F, 1.36F, 2.7272F, 2.0F, 20.0F);
         this.texWidth = 64;
         this.texHeight = 64;
         this.body = new ModelPart(this, 0, 32);
@@ -38,20 +43,35 @@ public class HorseModel<T extends AbstractHorse> extends EntityModel<T> {
         this.headParts.addChild(modelPart2);
         this.headParts.addChild(modelPart3);
         this.addEarModels(this.headParts);
-        this.leg1A = new ModelPart(this, 48, 21);
-        this.leg1A.mirror = true;
-        this.leg1A.addBox(-3.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, f);
-        this.leg1A.setPos(4.0F, 14.0F, 7.0F);
-        this.leg2A = new ModelPart(this, 48, 21);
-        this.leg2A.addBox(-1.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, f);
-        this.leg2A.setPos(-4.0F, 14.0F, 7.0F);
-        this.leg3A = new ModelPart(this, 48, 21);
-        this.leg3A.mirror = true;
-        this.leg3A.addBox(-3.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, f);
-        this.leg3A.setPos(4.0F, 6.0F, -12.0F);
-        this.leg4A = new ModelPart(this, 48, 21);
-        this.leg4A.addBox(-1.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, f);
-        this.leg4A.setPos(-4.0F, 6.0F, -12.0F);
+        this.leg1 = new ModelPart(this, 48, 21);
+        this.leg1.mirror = true;
+        this.leg1.addBox(-3.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, f);
+        this.leg1.setPos(4.0F, 14.0F, 7.0F);
+        this.leg2 = new ModelPart(this, 48, 21);
+        this.leg2.addBox(-1.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, f);
+        this.leg2.setPos(-4.0F, 14.0F, 7.0F);
+        this.leg3 = new ModelPart(this, 48, 21);
+        this.leg3.mirror = true;
+        this.leg3.addBox(-3.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, f);
+        this.leg3.setPos(4.0F, 6.0F, -12.0F);
+        this.leg4 = new ModelPart(this, 48, 21);
+        this.leg4.addBox(-1.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, f);
+        this.leg4.setPos(-4.0F, 6.0F, -12.0F);
+        float g = 5.5F;
+        this.babyLeg1 = new ModelPart(this, 48, 21);
+        this.babyLeg1.mirror = true;
+        this.babyLeg1.addBox(-3.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, f, f + 5.5F, f);
+        this.babyLeg1.setPos(4.0F, 14.0F, 7.0F);
+        this.babyLeg2 = new ModelPart(this, 48, 21);
+        this.babyLeg2.addBox(-1.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, f, f + 5.5F, f);
+        this.babyLeg2.setPos(-4.0F, 14.0F, 7.0F);
+        this.babyLeg3 = new ModelPart(this, 48, 21);
+        this.babyLeg3.mirror = true;
+        this.babyLeg3.addBox(-3.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, f, f + 5.5F, f);
+        this.babyLeg3.setPos(4.0F, 6.0F, -12.0F);
+        this.babyLeg4 = new ModelPart(this, 48, 21);
+        this.babyLeg4.addBox(-1.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, f, f + 5.5F, f);
+        this.babyLeg4.setPos(-4.0F, 6.0F, -12.0F);
         this.tail = new ModelPart(this, 42, 36);
         this.tail.addBox(-1.5F, 0.0F, 0.0F, 3.0F, 14.0F, 4.0F, f);
         this.tail.setPos(0.0F, -5.0F, 2.0F);
@@ -93,66 +113,42 @@ public class HorseModel<T extends AbstractHorse> extends EntityModel<T> {
         modelPart.addChild(modelPart3);
     }
 
-    public void render(T abstractHorse, float f, float g, float h, float i, float j, float k) {
-        boolean bl = abstractHorse.isBaby();
-        float l = abstractHorse.getScale();
-        boolean bl2 = abstractHorse.isSaddled();
-        boolean bl3 = abstractHorse.isVehicle();
-        ModelPart[] var12 = this.saddleParts;
-        int var13 = var12.length;
+    public void setupAnim(T abstractHorse, float f, float g, float h, float i, float j, float k) {
+        boolean bl = abstractHorse.isSaddled();
+        boolean bl2 = abstractHorse.isVehicle();
+        ModelPart[] var10 = this.saddleParts;
+        int var11 = var10.length;
 
-        int var14;
+        int var12;
         ModelPart modelPart2;
-        for(var14 = 0; var14 < var13; ++var14) {
-            modelPart2 = var12[var14];
-            modelPart2.visible = bl2;
+        for(var12 = 0; var12 < var11; ++var12) {
+            modelPart2 = var10[var12];
+            modelPart2.visible = bl;
         }
 
-        var12 = this.ridingParts;
-        var13 = var12.length;
+        var10 = this.ridingParts;
+        var11 = var10.length;
 
-        for(var14 = 0; var14 < var13; ++var14) {
-            modelPart2 = var12[var14];
-            modelPart2.visible = bl3 && bl2;
+        for(var12 = 0; var12 < var11; ++var12) {
+            modelPart2 = var10[var12];
+            modelPart2.visible = bl2 && bl;
         }
 
-        if (bl) {
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(l, 0.5F + l * 0.5F, l);
-            RenderSystem.translatef(0.0F, 0.95F * (1.0F - l), 0.0F);
-        }
+        this.body.y = 11.0F;
+    }
 
-        this.leg1A.render(k);
-        this.leg2A.render(k);
-        this.leg3A.render(k);
-        this.leg4A.render(k);
-        if (bl) {
-            RenderSystem.popMatrix();
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(l, l, l);
-            RenderSystem.translatef(0.0F, 2.3F * (1.0F - l), 0.0F);
-        }
+    public Iterable<ModelPart> headParts() {
+        return ImmutableList.of(this.headParts);
+    }
 
-        this.body.render(k);
-        if (bl) {
-            RenderSystem.popMatrix();
-            RenderSystem.pushMatrix();
-            float m = l + 0.1F * l;
-            RenderSystem.scalef(m, m, m);
-            RenderSystem.translatef(0.0F, 2.25F * (1.0F - m), 0.1F * (1.4F - m));
-        }
-
-        this.headParts.render(k);
-        if (bl) {
-            RenderSystem.popMatrix();
-        }
-
+    protected Iterable<ModelPart> bodyParts() {
+        return ImmutableList.of(this.body, this.leg1, this.leg2, this.leg3, this.leg4, this.babyLeg1, this.babyLeg2, this.babyLeg3, this.babyLeg4);
     }
 
     public void prepareMobModel(T abstractHorse, float f, float g, float h) {
         super.prepareMobModel(abstractHorse, f, g, h);
-        float i = this.rotlerp(abstractHorse.yBodyRotO, abstractHorse.yBodyRot, h);
-        float j = this.rotlerp(abstractHorse.yHeadRotO, abstractHorse.yHeadRot, h);
+        float i = Mth.rotlerp(abstractHorse.yBodyRotO, abstractHorse.yBodyRot, h);
+        float j = Mth.rotlerp(abstractHorse.yHeadRotO, abstractHorse.yHeadRot, h);
         float k = Mth.lerp(h, abstractHorse.xRotO, abstractHorse.xRot);
         float l = j - i;
         float m = k * 0.017453292F;
@@ -190,16 +186,16 @@ public class HorseModel<T extends AbstractHorse> extends EntityModel<T> {
         this.body.xRot = o * -0.7853982F + p * this.body.xRot;
         float w = 0.2617994F * o;
         float x = Mth.cos(r * 0.6F + 3.1415927F);
-        this.leg3A.y = 2.0F * o + 14.0F * p;
-        this.leg3A.z = -6.0F * o - 10.0F * p;
-        this.leg4A.y = this.leg3A.y;
-        this.leg4A.z = this.leg3A.z;
+        this.leg3.y = 2.0F * o + 14.0F * p;
+        this.leg3.z = -6.0F * o - 10.0F * p;
+        this.leg4.y = this.leg3.y;
+        this.leg4.z = this.leg3.z;
         float y = (-1.0471976F + x) * o + u * p;
         float z = (-1.0471976F - x) * o - u * p;
-        this.leg1A.xRot = w - t * 0.5F * g * p;
-        this.leg2A.xRot = w + t * 0.5F * g * p;
-        this.leg3A.xRot = y;
-        this.leg4A.xRot = z;
+        this.leg1.xRot = w - t * 0.5F * g * p;
+        this.leg2.xRot = w + t * 0.5F * g * p;
+        this.leg3.xRot = y;
+        this.leg4.xRot = z;
         this.tail.xRot = 0.5235988F + g * 0.75F;
         this.tail.y = -5.0F + g;
         this.tail.z = 2.0F + g * 2.0F;
@@ -209,18 +205,28 @@ public class HorseModel<T extends AbstractHorse> extends EntityModel<T> {
             this.tail.yRot = 0.0F;
         }
 
-    }
-
-    private float rotlerp(float f, float g, float h) {
-        float i;
-        for(i = g - f; i < -180.0F; i += 360.0F) {
-        }
-
-        while(i >= 180.0F) {
-            i -= 360.0F;
-        }
-
-        return f + h * i;
+        this.babyLeg1.y = this.leg1.y;
+        this.babyLeg1.z = this.leg1.z;
+        this.babyLeg1.xRot = this.leg1.xRot;
+        this.babyLeg2.y = this.leg2.y;
+        this.babyLeg2.z = this.leg2.z;
+        this.babyLeg2.xRot = this.leg2.xRot;
+        this.babyLeg3.y = this.leg3.y;
+        this.babyLeg3.z = this.leg3.z;
+        this.babyLeg3.xRot = this.leg3.xRot;
+        this.babyLeg4.y = this.leg4.y;
+        this.babyLeg4.z = this.leg4.z;
+        this.babyLeg4.xRot = this.leg4.xRot;
+        boolean bl2 = abstractHorse.isBaby();
+        this.leg1.visible = !bl2;
+        this.leg2.visible = !bl2;
+        this.leg3.visible = !bl2;
+        this.leg4.visible = !bl2;
+        this.babyLeg1.visible = bl2;
+        this.babyLeg2.visible = bl2;
+        this.babyLeg3.visible = bl2;
+        this.babyLeg4.visible = bl2;
+        this.body.y = bl2 ? 10.8F : 0.0F;
     }
 }
 

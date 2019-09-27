@@ -87,10 +87,6 @@ public class Evoker extends SpellcasterIllager {
         super.customServerAiStep();
     }
 
-    public void tick() {
-        super.tick();
-    }
-
     public boolean isAlliedTo(Entity entity) {
         if (entity == null) {
             return false;

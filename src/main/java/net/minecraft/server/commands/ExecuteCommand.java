@@ -178,27 +178,27 @@ public class ExecuteCommand {
             dataProvider.wrap(literalArgumentBuilder, (argumentBuilder) -> {
                 return argumentBuilder.then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("path", NbtPathArgument.nbtPath()).then(Commands.literal("int").then(Commands.argument("scale", DoubleArgumentType.doubleArg()).redirect(literalCommandNode, (commandContext) -> {
                     return storeData((CommandSourceStack)commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path"), (i) -> {
-                        return new IntTag((int)((double)i * DoubleArgumentType.getDouble(commandContext, "scale")));
+                        return IntTag.valueOf((int)((double)i * DoubleArgumentType.getDouble(commandContext, "scale")));
                     }, bl);
                 })))).then(Commands.literal("float").then(Commands.argument("scale", DoubleArgumentType.doubleArg()).redirect(literalCommandNode, (commandContext) -> {
                     return storeData((CommandSourceStack)commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path"), (i) -> {
-                        return new FloatTag((float)((double)i * DoubleArgumentType.getDouble(commandContext, "scale")));
+                        return FloatTag.valueOf((float)((double)i * DoubleArgumentType.getDouble(commandContext, "scale")));
                     }, bl);
                 })))).then(Commands.literal("short").then(Commands.argument("scale", DoubleArgumentType.doubleArg()).redirect(literalCommandNode, (commandContext) -> {
                     return storeData((CommandSourceStack)commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path"), (i) -> {
-                        return new ShortTag((short)((int)((double)i * DoubleArgumentType.getDouble(commandContext, "scale"))));
+                        return ShortTag.valueOf((short)((int)((double)i * DoubleArgumentType.getDouble(commandContext, "scale"))));
                     }, bl);
                 })))).then(Commands.literal("long").then(Commands.argument("scale", DoubleArgumentType.doubleArg()).redirect(literalCommandNode, (commandContext) -> {
                     return storeData((CommandSourceStack)commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path"), (i) -> {
-                        return new LongTag((long)((double)i * DoubleArgumentType.getDouble(commandContext, "scale")));
+                        return LongTag.valueOf((long)((double)i * DoubleArgumentType.getDouble(commandContext, "scale")));
                     }, bl);
                 })))).then(Commands.literal("double").then(Commands.argument("scale", DoubleArgumentType.doubleArg()).redirect(literalCommandNode, (commandContext) -> {
                     return storeData((CommandSourceStack)commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path"), (i) -> {
-                        return new DoubleTag((double)i * DoubleArgumentType.getDouble(commandContext, "scale"));
+                        return DoubleTag.valueOf((double)i * DoubleArgumentType.getDouble(commandContext, "scale"));
                     }, bl);
                 })))).then(Commands.literal("byte").then(Commands.argument("scale", DoubleArgumentType.doubleArg()).redirect(literalCommandNode, (commandContext) -> {
                     return storeData((CommandSourceStack)commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path"), (i) -> {
-                        return new ByteTag((byte)((int)((double)i * DoubleArgumentType.getDouble(commandContext, "scale"))));
+                        return ByteTag.valueOf((byte)((int)((double)i * DoubleArgumentType.getDouble(commandContext, "scale"))));
                     }, bl);
                 }))));
             });

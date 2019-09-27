@@ -2,10 +2,10 @@ package net.minecraft.client.resources;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.renderer.texture.TickableTextureObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -17,7 +17,7 @@ public abstract class TextureAtlasHolder extends SimplePreparableReloadListener<
 
     public TextureAtlasHolder(TextureManager textureManager, ResourceLocation resourceLocation, String string) {
         this.textureAtlas = new TextureAtlas(string);
-        textureManager.register((ResourceLocation)resourceLocation, (TickableTextureObject)this.textureAtlas);
+        textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)this.textureAtlas);
     }
 
     protected abstract Iterable<ResourceLocation> getResourcesToLoad();

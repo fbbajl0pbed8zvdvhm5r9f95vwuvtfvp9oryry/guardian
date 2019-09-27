@@ -62,15 +62,15 @@ public class MultiVariant implements UnbakedModel {
     }
 
     @Nullable
-    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState) {
+    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
         if (this.getVariants().isEmpty()) {
             return null;
         } else {
             WeightedBakedModel.Builder builder = new WeightedBakedModel.Builder();
-            Iterator var5 = this.getVariants().iterator();
+            Iterator var6 = this.getVariants().iterator();
 
-            while(var5.hasNext()) {
-                Variant variant = (Variant)var5.next();
+            while(var6.hasNext()) {
+                Variant variant = (Variant)var6.next();
                 BakedModel bakedModel = modelBakery.bake(variant.getModelLocation(), variant);
                 builder.add(bakedModel, variant.getWeight());
             }

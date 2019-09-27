@@ -342,7 +342,7 @@ public abstract class Mob extends LivingEntity {
         int var7;
         for(var7 = 0; var7 < var16; ++var7) {
             float f = var14[var7];
-            listTag3.add(new FloatTag(f));
+            listTag3.add(FloatTag.valueOf(f));
         }
 
         compoundTag.put("ArmorDropChances", listTag3);
@@ -352,7 +352,7 @@ public abstract class Mob extends LivingEntity {
 
         for(int var19 = 0; var19 < var7; ++var19) {
             float g = var17[var19];
-            listTag4.add(new FloatTag(g));
+            listTag4.add(FloatTag.valueOf(g));
         }
 
         compoundTag.put("HandDropChances", listTag4);
@@ -369,6 +369,8 @@ public abstract class Mob extends LivingEntity {
             }
 
             compoundTag.put("Leash", compoundTag4);
+        } else if (this.leashInfoTag != null) {
+            compoundTag.put("Leash", this.leashInfoTag.copy());
         }
 
         compoundTag.putBoolean("LeftHanded", this.isLeftHanded());

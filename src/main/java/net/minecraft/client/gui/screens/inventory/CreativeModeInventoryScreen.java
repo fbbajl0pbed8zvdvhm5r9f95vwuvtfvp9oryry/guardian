@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Collection;
 import java.util.Iterator;
@@ -601,7 +600,6 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
 
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.disableLighting();
         this.renderTooltip(i, j);
     }
 
@@ -662,7 +660,6 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
     protected void renderBg(float f, int i, int j) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Lighting.turnOnGui();
         CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
         CreativeModeTab[] var5 = CreativeModeTab.TABS;
         int l = var5.length;
@@ -764,18 +761,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             m += this.imageHeight - 4;
         }
 
-        RenderSystem.disableLighting();
         this.blit(l, m, j, k, 28, 32);
         this.setBlitOffset(100);
         this.itemRenderer.blitOffset = 100.0F;
         l += 6;
         m += 8 + (bl2 ? 1 : -1);
-        RenderSystem.enableLighting();
         RenderSystem.enableRescaleNormal();
         ItemStack itemStack = creativeModeTab.getIconItem();
         this.itemRenderer.renderAndDecorateItem(itemStack, l, m);
         this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, l, m);
-        RenderSystem.disableLighting();
         this.itemRenderer.blitOffset = 0.0F;
         this.setBlitOffset(0);
     }

@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.banner;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.TextureObject;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.LayeredColorMaskTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -67,7 +67,7 @@ public class BannerTextures {
 
                     timestampedBannerTexture = new TimestampedBannerTexture();
                     timestampedBannerTexture.textureLocation = new ResourceLocation(string);
-                    Minecraft.getInstance().getTextureManager().register((ResourceLocation)timestampedBannerTexture.textureLocation, (TextureObject)(new LayeredColorMaskTexture(this.baseResource, list3, list2)));
+                    Minecraft.getInstance().getTextureManager().register((ResourceLocation)timestampedBannerTexture.textureLocation, (AbstractTexture)(new LayeredColorMaskTexture(this.baseResource, list3, list2)));
                     this.cache.put(string, timestampedBannerTexture);
                 }
 
