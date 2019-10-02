@@ -244,13 +244,12 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void downloadSave() {
         (new Thread(() -> {
             try {
-                if (downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
-                    this.status = getLocalizedString("mco.download.preparing");
-                    if (this.cancelled) {
-                        this.downloadCancelled();
-                        return;
-                    }
+                if (!downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
+                    return;
+                }
 
+                this.status = getLocalizedString("mco.download.preparing");
+                if (!this.cancelled) {
                     this.status = getLocalizedString("mco.download.downloading", new Object[]{this.worldName});
                     FileDownload fileDownload = new FileDownload();
                     fileDownload.contentLength(this.worldDownload.downloadLink);
@@ -286,6 +285,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     this.cancelButton.setMessage(getLocalizedString("gui.done"));
                     return;
                 }
+
+                this.downloadCancelled();
             } catch (InterruptedException var9) {
                 LOGGER.error("Could not acquire upload lock");
                 return;

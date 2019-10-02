@@ -1,10 +1,6 @@
 package net.minecraft.client.renderer;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.EntityOutlineGenerator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.Iterator;
 import java.util.SortedMap;
@@ -26,22 +22,16 @@ public class RenderBuffers {
         object2ObjectLinkedOpenHashMap.put(RenderType.TRANSLUCENT_NO_CRUMBLING, new BufferBuilder(RenderType.TRANSLUCENT_NO_CRUMBLING.bufferSize()));
         object2ObjectLinkedOpenHashMap.put(RenderType.GLINT, new BufferBuilder(RenderType.GLINT.bufferSize()));
         object2ObjectLinkedOpenHashMap.put(RenderType.ENTITY_GLINT, new BufferBuilder(RenderType.ENTITY_GLINT.bufferSize()));
+        object2ObjectLinkedOpenHashMap.put(RenderType.WATER_MASK, new BufferBuilder(RenderType.WATER_MASK.bufferSize()));
     });
     private final MultiBufferSource.BufferSource bufferSource;
     private final MultiBufferSource.BufferSource effectBufferSource;
-    private final BufferBuilder outlineBuilder;
-    private final EntityOutlineGenerator outlineBuffer;
-    private final MultiBufferSource outlineBufferSource;
+    private final OutlineBufferSource outlineBufferSource;
 
     public RenderBuffers() {
         this.bufferSource = MultiBufferSource.immediateWithBuffers(this.fixedBuffers, new BufferBuilder(256));
         this.effectBufferSource = MultiBufferSource.immediate(new BufferBuilder(256));
-        this.outlineBuilder = new BufferBuilder(RenderType.OUTLINE.bufferSize());
-        this.outlineBuffer = new EntityOutlineGenerator(this.outlineBuilder);
-        this.outlineBufferSource = (renderType) -> {
-            VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
-            return (VertexConsumer)(renderType.affectsEntityOutline() ? new VertexMultiConsumer(ImmutableList.of(this.outlineBuffer, vertexConsumer)) : vertexConsumer);
-        };
+        this.outlineBufferSource = new OutlineBufferSource(this.bufferSource);
     }
 
     public ChunkBufferBuilderPack fixedBufferPack() {
@@ -56,15 +46,7 @@ public class RenderBuffers {
         return this.effectBufferSource;
     }
 
-    public BufferBuilder outlineBuilder() {
-        return this.outlineBuilder;
-    }
-
-    public EntityOutlineGenerator outlineBuffer() {
-        return this.outlineBuffer;
-    }
-
-    public MultiBufferSource outlineBufferSource() {
+    public OutlineBufferSource outlineBufferSource() {
         return this.outlineBufferSource;
     }
 }

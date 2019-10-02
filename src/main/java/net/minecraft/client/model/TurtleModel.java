@@ -2,6 +2,8 @@ package net.minecraft.client.model;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,9 +13,10 @@ import net.minecraft.world.entity.animal.Turtle;
 @Environment(EnvType.CLIENT)
 public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
     private final ModelPart eggBelly;
+    private float yOffset;
 
     public TurtleModel(float f) {
-        super(12, f, true, 120.0F, 0.0F, 6.0F, 6.0F, 120);
+        super(12, f, true, 120.0F, 0.0F, 9.0F, 6.0F, 120);
         this.texWidth = 128;
         this.texHeight = 64;
         this.head = new ModelPart(this, 3, 0);
@@ -58,14 +61,13 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
         this.leg0.yRot = 0.0F;
         this.leg1.yRot = 0.0F;
         this.eggBelly.xRot = 1.5707964F;
-        float p;
         if (!turtle.isInWater() && turtle.onGround) {
-            p = turtle.isLayingEgg() ? 4.0F : 1.0F;
+            float l = turtle.isLayingEgg() ? 4.0F : 1.0F;
             float m = turtle.isLayingEgg() ? 2.0F : 1.0F;
             float n = 5.0F;
-            this.leg2.yRot = Mth.cos(p * f * 5.0F + 3.1415927F) * 8.0F * g * m;
+            this.leg2.yRot = Mth.cos(l * f * 5.0F + 3.1415927F) * 8.0F * g * m;
             this.leg2.zRot = 0.0F;
-            this.leg3.yRot = Mth.cos(p * f * 5.0F) * 8.0F * g * m;
+            this.leg3.yRot = Mth.cos(l * f * 5.0F) * 8.0F * g * m;
             this.leg3.zRot = 0.0F;
             this.leg0.yRot = Mth.cos(f * 5.0F + 3.1415927F) * 3.0F * g;
             this.leg0.xRot = 0.0F;
@@ -73,19 +75,20 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
             this.leg1.xRot = 0.0F;
         }
 
-        if (turtle.hasEgg()) {
-            p = -1.28F;
+        this.eggBelly.visible = !this.young && turtle.hasEgg();
+        if (this.eggBelly.visible) {
+            this.yOffset = -0.08F;
         } else {
-            p = 0.0F;
+            this.yOffset = 0.0F;
         }
 
-        this.head.y = p;
-        this.body.y = p;
-        this.leg0.y = p;
-        this.leg1.y = p;
-        this.leg2.y = p;
-        this.leg3.y = p;
-        this.eggBelly.visible = turtle.hasEgg();
+    }
+
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, float f, float g, float h) {
+        poseStack.pushPose();
+        poseStack.translate(0.0, (double)this.yOffset, 0.0);
+        super.renderToBuffer(poseStack, vertexConsumer, i, f, g, h);
+        poseStack.popPose();
     }
 }
 

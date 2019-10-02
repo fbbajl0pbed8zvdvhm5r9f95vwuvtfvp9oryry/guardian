@@ -1,6 +1,8 @@
 package com.mojang.blaze3d.vertex;
 
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
@@ -8,10 +10,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.Mth;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public interface VertexConsumer {
+    Logger LOGGER = LogManager.getLogger();
+
     VertexConsumer vertex(double var1, double var3, double var5);
 
     VertexConsumer color(int var1, int var2, int var3, int var4);
@@ -45,58 +52,70 @@ public interface VertexConsumer {
     default void putBulkData(Matrix4f matrix4f, BakedQuad bakedQuad, float[] fs, float f, float g, float h, int[] is, boolean bl) {
         int[] js = bakedQuad.getVertices();
         Vec3i vec3i = bakedQuad.getDirection().getNormal();
-        int i = true;
-        int j = js.length / 8;
+        Vector3f vector3f = new Vector3f((float)vec3i.getX(), (float)vec3i.getY(), (float)vec3i.getZ());
+        Matrix3f matrix3f = new Matrix3f(matrix4f);
+        matrix3f.transpose();
+        float i = matrix3f.adjugateAndDet();
+        if (i < 1.0E-5F) {
+            LOGGER.warn("Could not invert matrix while baking vertex: " + matrix4f);
+        } else {
+            float j = matrix3f.determinant();
+            matrix3f.mul(Mth.fastInvCubeRoot(j));
+        }
+
+        vector3f.transform(matrix3f);
+        int k = true;
+        int l = js.length / 8;
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var14 = null;
+        Throwable var17 = null;
 
         try {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for(int k = 0; k < j; ++k) {
+            for(int m = 0; m < l; ++m) {
                 intBuffer.clear();
-                intBuffer.put(js, k * 8, 8);
-                float l = byteBuffer.getFloat(0);
-                float m = byteBuffer.getFloat(4);
-                float n = byteBuffer.getFloat(8);
+                intBuffer.put(js, m * 8, 8);
+                float n = byteBuffer.getFloat(0);
+                float o = byteBuffer.getFloat(4);
+                float p = byteBuffer.getFloat(8);
                 byte e;
-                byte r;
-                byte s;
-                int t;
+                byte t;
+                byte u;
+                int v;
                 if (bl) {
-                    t = byteBuffer.get(12) & 255;
-                    int p = byteBuffer.get(13) & 255;
-                    int q = byteBuffer.get(14) & 255;
-                    e = (byte)((int)((float)t * fs[k] * f));
-                    r = (byte)((int)((float)p * fs[k] * g));
-                    s = (byte)((int)((float)q * fs[k] * h));
+                    v = byteBuffer.get(12) & 255;
+                    int r = byteBuffer.get(13) & 255;
+                    int s = byteBuffer.get(14) & 255;
+                    e = (byte)((int)((float)v * fs[m] * f));
+                    t = (byte)((int)((float)r * fs[m] * g));
+                    u = (byte)((int)((float)s * fs[m] * h));
                 } else {
-                    e = (byte)((int)(255.0F * fs[k] * f));
-                    r = (byte)((int)(255.0F * fs[k] * g));
-                    s = (byte)((int)(255.0F * fs[k] * h));
+                    e = (byte)((int)(255.0F * fs[m] * f));
+                    t = (byte)((int)(255.0F * fs[m] * g));
+                    u = (byte)((int)(255.0F * fs[m] * h));
                 }
 
-                t = is[k];
-                float u = byteBuffer.getFloat(16);
-                float v = byteBuffer.getFloat(20);
-                this.vertex(matrix4f, l, m, n);
-                this.color(e, r, s, 255);
-                this.uv(u, v);
-                this.uv2(t);
-                this.normal((float)vec3i.getX(), (float)vec3i.getY(), (float)vec3i.getZ());
+                v = is[m];
+                float w = byteBuffer.getFloat(16);
+                float x = byteBuffer.getFloat(20);
+                this.vertex(matrix4f, n, o, p);
+                this.color(e, t, u, 255);
+                this.uv(w, x);
+                this.uv2(v);
+                this.normal(vector3f.x(), vector3f.y(), vector3f.z());
                 this.endVertex();
             }
-        } catch (Throwable var34) {
-            var14 = var34;
-            throw var34;
+        } catch (Throwable var37) {
+            var17 = var37;
+            throw var37;
         } finally {
             if (memoryStack != null) {
-                if (var14 != null) {
+                if (var17 != null) {
                     try {
                         memoryStack.close();
-                    } catch (Throwable var33) {
-                        var14.addSuppressed(var33);
+                    } catch (Throwable var36) {
+                        var17.addSuppressed(var36);
                     }
                 } else {
                     memoryStack.close();

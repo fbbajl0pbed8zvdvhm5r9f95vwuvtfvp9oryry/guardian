@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -21,7 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -43,7 +43,6 @@ public class RenderType {
     public static final RenderType TRANSLUCENT_NO_CRUMBLING;
     public static final RenderType LEASH;
     public static final RenderType WATER_MASK;
-    public static final RenderType OUTLINE;
     public static final RenderType GLINT;
     public static final RenderType ENTITY_GLINT;
     public static final RenderType BEACON_BEAM;
@@ -58,7 +57,6 @@ public class RenderType {
     private final int bufferSize;
     private final Runnable setupState;
     private final Runnable clearState;
-    private final boolean affectsEntityOutline;
     private final boolean affectsCrumbling;
 
     public static RenderType NEW_ENTITY(ResourceLocation resourceLocation) {
@@ -66,11 +64,11 @@ public class RenderType {
     }
 
     public static RenderType NEW_ENTITY(ResourceLocation resourceLocation, boolean bl, boolean bl2, boolean bl3) {
-        return NEW_ENTITY(resourceLocation, bl, bl2, bl3, 0.1F, false);
+        return NEW_ENTITY(resourceLocation, bl, bl2, bl3, 0.1F, false, true);
     }
 
-    public static RenderType NEW_ENTITY(ResourceLocation resourceLocation, boolean bl, boolean bl2, boolean bl3, float f, boolean bl4) {
-        return new StatefullRenderType("new_entity", DefaultVertexFormat.NEW_ENTITY, 256, new EntityState(resourceLocation, bl, bl2, bl3, f, bl4), true, false, (entityState) -> {
+    public static RenderType NEW_ENTITY(ResourceLocation resourceLocation, boolean bl, boolean bl2, boolean bl3, float f, boolean bl4, boolean bl5) {
+        return new StatefullRenderType<EntityState>("new_entity", DefaultVertexFormat.NEW_ENTITY, 256, new EntityState(resourceLocation, bl, bl2, bl3, f, bl4, bl5), false, (entityState) -> {
             RenderSystem.disableCull();
             RenderSystem.enableRescaleNormal();
             RenderSystem.shadeModel(entityState.smoothShading ? 7425 : 7424);
@@ -126,11 +124,15 @@ public class RenderType {
 
             RenderSystem.disableAlphaTest();
             RenderSystem.defaultAlphaFunc();
-        });
+        }) {
+            public Optional<ResourceLocation> outlineTexture() {
+                return ((EntityState)this.state()).affectsOutline ? Optional.of(((EntityState)this.state()).texture) : Optional.empty();
+            }
+        };
     }
 
     public static RenderType EYES(ResourceLocation resourceLocation) {
-        return new StatefullRenderType("eyes", DefaultVertexFormat.NEW_ENTITY, 256, resourceLocation, false, false, (resourceLocationx) -> {
+        return new StatefullRenderType("eyes", DefaultVertexFormat.NEW_ENTITY, 256, resourceLocation, false, (resourceLocationx) -> {
             Minecraft.getInstance().getTextureManager().bind(resourceLocationx);
             RenderSystem.enableBlend();
             RenderSystem.disableAlphaTest();
@@ -149,7 +151,7 @@ public class RenderType {
 
     public static RenderType POWER_SWIRL(ResourceLocation resourceLocation, float f, float g) {
         RenderType renderType = NEW_ENTITY(resourceLocation);
-        return new StatefullRenderType("power_swirl", DefaultVertexFormat.NEW_ENTITY, 256, new SwirlState(resourceLocation, f, g), false, false, (swirlState) -> {
+        return new StatefullRenderType("power_swirl", DefaultVertexFormat.NEW_ENTITY, 256, new SwirlState(resourceLocation, f, g), false, (swirlState) -> {
             renderType.setupRenderState();
             RenderSystem.matrixMode(5890);
             RenderSystem.pushMatrix();
@@ -170,8 +172,29 @@ public class RenderType {
         });
     }
 
+    public static RenderType OUTLINE(ResourceLocation resourceLocation) {
+        return new StatefullRenderType("outline", DefaultVertexFormat.POSITION_COLOR_TEX, 256, resourceLocation, false, (resourceLocationx) -> {
+            Minecraft.getInstance().getTextureManager().bind(resourceLocationx);
+            RenderSystem.disableCull();
+            RenderSystem.depthFunc(519);
+            RenderSystem.disableFog();
+            RenderSystem.enableAlphaTest();
+            RenderSystem.defaultAlphaFunc();
+            RenderSystem.disableBlend();
+            RenderSystem.setupOutline();
+            Minecraft.getInstance().levelRenderer.entityTarget().bindWrite(false);
+        }, (resourceLocationx) -> {
+            RenderSystem.enableCull();
+            RenderSystem.depthFunc(515);
+            RenderSystem.disableAlphaTest();
+            RenderSystem.enableFog();
+            RenderSystem.teardownOutline();
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        });
+    }
+
     public static RenderType CRUMBLING(int i) {
-        return new StatefullRenderType("crumbling", DefaultVertexFormat.BLOCK, 256, i, false, false, (integer) -> {
+        return new StatefullRenderType("crumbling", DefaultVertexFormat.BLOCK, 256, i, false, (integer) -> {
             Minecraft.getInstance().getTextureManager().bind((ResourceLocation)ModelBakery.BREAKING_LOCATIONS.get(integer));
             RenderSystem.polygonOffset(-1.0F, -10.0F);
             RenderSystem.enablePolygonOffset();
@@ -190,18 +213,20 @@ public class RenderType {
     }
 
     public static RenderType TEXT(ResourceLocation resourceLocation) {
-        return new StatefullRenderType("text", DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR, 256, resourceLocation, false, false, (resourceLocationx) -> {
+        return new StatefullRenderType("text", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, 256, resourceLocation, false, (resourceLocationx) -> {
             Minecraft.getInstance().getTextureManager().bind(resourceLocationx);
             RenderSystem.enableAlphaTest();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         }, (resourceLocationx) -> {
+            Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
         });
     }
 
     public static RenderType TEXT_SEE_THROUGH(ResourceLocation resourceLocation) {
         RenderType renderType = TEXT(resourceLocation);
-        return new StatefullRenderType("text_see_through", DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR, 256, resourceLocation, false, false, (resourceLocationx) -> {
+        return new StatefullRenderType("text_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, 256, resourceLocation, false, (resourceLocationx) -> {
             renderType.setupRenderState();
             RenderSystem.disableDepthTest();
             RenderSystem.depthMask(false);
@@ -213,7 +238,7 @@ public class RenderType {
     }
 
     public static RenderType PORTAL(int i) {
-        return new StatefullRenderType("portal", DefaultVertexFormat.POSITION_COLOR, 256, i, false, false, (integer) -> {
+        return new StatefullRenderType("portal", DefaultVertexFormat.POSITION_COLOR, 256, i, false, (integer) -> {
             RenderSystem.enableBlend();
             if (integer >= 2) {
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE.value, GlStateManager.DestFactor.ONE.value);
@@ -245,15 +270,14 @@ public class RenderType {
         });
     }
 
-    public RenderType(String string, VertexFormat vertexFormat, int i, int j, boolean bl, boolean bl2, Runnable runnable, Runnable runnable2) {
+    public RenderType(String string, VertexFormat vertexFormat, int i, int j, boolean bl, Runnable runnable, Runnable runnable2) {
         this.name = string;
         this.format = vertexFormat;
         this.mode = i;
         this.bufferSize = j;
         this.setupState = runnable;
         this.clearState = runnable2;
-        this.affectsEntityOutline = bl;
-        this.affectsCrumbling = bl2;
+        this.affectsCrumbling = bl;
     }
 
     public static void setFancy(boolean bl) {
@@ -312,8 +336,8 @@ public class RenderType {
         return this.mode;
     }
 
-    public boolean affectsEntityOutline() {
-        return this.affectsEntityOutline;
+    public Optional<ResourceLocation> outlineTexture() {
+        return Optional.empty();
     }
 
     public boolean affectsCrumbling() {
@@ -369,24 +393,28 @@ public class RenderType {
     }
 
     static {
-        SOLID = new RenderType("solid", DefaultVertexFormat.BLOCK, 7, 2097152, false, true, () -> {
+        SOLID = new RenderType("solid", DefaultVertexFormat.BLOCK, 7, 2097152, true, () -> {
             RenderSystem.enableTexture();
             Minecraft.getInstance().getTextureManager().bind(TextureAtlas.LOCATION_BLOCKS);
+            Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, true);
             RenderSystem.enableCull();
             RenderSystem.shadeModel(7425);
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
             RenderSystem.disableAlphaTest();
+            RenderSystem.disableBlend();
             RenderSystem.depthFunc(515);
             Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         }, () -> {
             Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
             RenderSystem.shadeModel(7424);
         });
-        CUTOUT_MIPPED = new RenderType("cutout_mipped", DefaultVertexFormat.BLOCK, 7, 131072, false, true, () -> {
+        CUTOUT_MIPPED = new RenderType("cutout_mipped", DefaultVertexFormat.BLOCK, 7, 131072, true, () -> {
             Minecraft.getInstance().getTextureManager().bind(TextureAtlas.LOCATION_BLOCKS);
+            Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, true);
             RenderSystem.enableAlphaTest();
             RenderSystem.alphaFunc(516, 0.5F);
+            RenderSystem.disableBlend();
             RenderSystem.shadeModel(7425);
             Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         }, () -> {
@@ -395,19 +423,15 @@ public class RenderType {
             Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
             RenderSystem.shadeModel(7424);
         });
-        CUTOUT = new RenderType("cutout", DefaultVertexFormat.BLOCK, 7, 131072, false, true, () -> {
-            AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-            abstractTexture.bind();
-            abstractTexture.pushFilter(false, false);
+        CUTOUT = new RenderType("cutout", DefaultVertexFormat.BLOCK, 7, 131072, true, () -> {
             CUTOUT_MIPPED.setupRenderState();
+            Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false);
         }, () -> {
-            AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-            abstractTexture.bind();
-            abstractTexture.popFilter();
             CUTOUT_MIPPED.clearRenderState();
         });
-        TRANSLUCENT = new RenderType("translucent", DefaultVertexFormat.BLOCK, 7, 262144, false, true, () -> {
+        TRANSLUCENT = new RenderType("translucent", DefaultVertexFormat.BLOCK, 7, 262144, true, () -> {
             Minecraft.getInstance().getTextureManager().bind(TextureAtlas.LOCATION_BLOCKS);
+            Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.shadeModel(7425);
@@ -418,45 +442,35 @@ public class RenderType {
             RenderSystem.shadeModel(7424);
         });
         VertexFormat var10003 = DefaultVertexFormat.BLOCK;
-        Runnable var10008 = TRANSLUCENT::setupRenderState;
-        RenderType var10009 = TRANSLUCENT;
-        var10009.getClass();
-        TRANSLUCENT_NO_CRUMBLING = new RenderType("translucent_no_crumbling", var10003, 7, 256, false, false, var10008, var10009::clearRenderState);
-        LEASH = new RenderType("leash", DefaultVertexFormat.POSITION_COLOR, 7, 256, false, false, () -> {
+        Runnable var10007 = TRANSLUCENT::setupRenderState;
+        RenderType var10008 = TRANSLUCENT;
+        var10008.getClass();
+        TRANSLUCENT_NO_CRUMBLING = new RenderType("translucent_no_crumbling", var10003, 7, 256, false, var10007, var10008::clearRenderState);
+        LEASH = new RenderType("leash", DefaultVertexFormat.POSITION_COLOR, 7, 256, false, () -> {
             RenderSystem.disableTexture();
             RenderSystem.disableCull();
         }, () -> {
             RenderSystem.enableTexture();
             RenderSystem.enableCull();
         });
-        WATER_MASK = new RenderType("water_mask", DefaultVertexFormat.BLOCK, 7, 256, false, false, () -> {
+        WATER_MASK = new RenderType("water_mask", DefaultVertexFormat.BLOCK, 7, 256, false, () -> {
             RenderSystem.disableTexture();
             RenderSystem.colorMask(false, false, false, false);
         }, () -> {
             RenderSystem.colorMask(true, true, true, true);
             RenderSystem.enableTexture();
         });
-        OUTLINE = new RenderType("outline", DefaultVertexFormat.POSITION_COLOR, 7, 256, false, false, () -> {
-            RenderSystem.depthFunc(519);
-            RenderSystem.disableTexture();
-            RenderSystem.disableFog();
-            Minecraft.getInstance().levelRenderer.entityTarget().bindWrite(false);
-        }, () -> {
-            RenderSystem.depthFunc(515);
-            RenderSystem.enableTexture();
-            RenderSystem.enableFog();
-        });
-        GLINT = new RenderType("glint", DefaultVertexFormat.POSITION_TEX, 7, 256, false, false, () -> {
+        GLINT = new RenderType("glint", DefaultVertexFormat.POSITION_TEX, 7, 256, false, () -> {
             setupGlint(8.0F);
         }, () -> {
             clearGlint();
         });
-        ENTITY_GLINT = new RenderType("entity_glint", DefaultVertexFormat.POSITION_TEX, 7, 256, false, false, () -> {
+        ENTITY_GLINT = new RenderType("entity_glint", DefaultVertexFormat.POSITION_TEX, 7, 256, false, () -> {
             setupGlint(0.16F);
         }, () -> {
             clearGlint();
         });
-        BEACON_BEAM = new RenderType("beacon_beam", DefaultVertexFormat.BLOCK, 7, 256, false, false, () -> {
+        BEACON_BEAM = new RenderType("beacon_beam", DefaultVertexFormat.BLOCK, 7, 256, false, () -> {
             RenderSystem.defaultAlphaFunc();
             Minecraft.getInstance().getTextureManager().bind(BeaconRenderer.BEAM_LOCATION);
             RenderSystem.texParameter(3553, 10242, 10497);
@@ -469,7 +483,7 @@ public class RenderType {
             RenderSystem.enableFog();
             RenderSystem.depthMask(true);
         });
-        LIGHTNING = new RenderType("lightning", DefaultVertexFormat.POSITION_COLOR, 7, 256, false, false, () -> {
+        LIGHTNING = new RenderType("lightning", DefaultVertexFormat.POSITION_COLOR, 7, 256, false, () -> {
             RenderSystem.disableTexture();
             RenderSystem.depthMask(false);
             RenderSystem.disableTexture();
@@ -483,11 +497,10 @@ public class RenderType {
             RenderSystem.shadeModel(7424);
             RenderSystem.enableAlphaTest();
         });
-        LINES = new RenderType("lines", DefaultVertexFormat.POSITION_COLOR, 1, 256, false, false, () -> {
+        LINES = new RenderType("lines", DefaultVertexFormat.POSITION_COLOR, 1, 256, false, () -> {
             RenderSystem.disableAlphaTest();
             RenderSystem.lineWidth(Math.max(2.5F, (float)Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
             RenderSystem.disableTexture();
-            RenderSystem.depthMask(false);
             RenderSystem.matrixMode(5889);
             RenderSystem.pushMatrix();
             RenderSystem.scalef(1.0F, 1.0F, 0.999F);
@@ -498,7 +511,6 @@ public class RenderType {
             RenderSystem.matrixMode(5889);
             RenderSystem.popMatrix();
             RenderSystem.matrixMode(5888);
-            RenderSystem.depthMask(true);
             RenderSystem.enableTexture();
             RenderSystem.enableAlphaTest();
             RenderSystem.disableBlend();
@@ -733,14 +745,16 @@ public class RenderType {
         private final boolean smoothShading;
         private final float alphaCutoff;
         private final boolean equalDepth;
+        private final boolean affectsOutline;
 
-        public EntityState(ResourceLocation resourceLocation, boolean bl, boolean bl2, boolean bl3, float f, boolean bl4) {
+        public EntityState(ResourceLocation resourceLocation, boolean bl, boolean bl2, boolean bl3, float f, boolean bl4, boolean bl5) {
             this.texture = resourceLocation;
             this.forceTranslucent = bl;
             this.lighting = bl2;
             this.smoothShading = bl3;
             this.alphaCutoff = f;
             this.equalDepth = bl4;
+            this.affectsOutline = bl5;
         }
 
         public boolean equals(Object object) {
@@ -791,8 +805,12 @@ public class RenderType {
     public static class StatefullRenderType<S> extends RenderType {
         private final S state;
 
-        public StatefullRenderType(String string, VertexFormat vertexFormat, int i, S object, boolean bl, boolean bl2, Consumer<S> consumer, Consumer<S> consumer2) {
-            super(string, vertexFormat, 7, i, bl, bl2, () -> {
+        protected final S state() {
+            return this.state;
+        }
+
+        public StatefullRenderType(String string, VertexFormat vertexFormat, int i, S object, boolean bl, Consumer<S> consumer, Consumer<S> consumer2) {
+            super(string, vertexFormat, 7, i, bl, () -> {
                 consumer.accept(object);
             }, () -> {
                 consumer2.accept(object);

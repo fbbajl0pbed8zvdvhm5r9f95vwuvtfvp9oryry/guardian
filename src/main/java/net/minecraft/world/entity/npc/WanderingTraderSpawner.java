@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.npc;
 
+import java.util.Iterator;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -81,7 +82,7 @@ public class WanderingTraderSpawner {
             }, blockPos, 48, PoiManager.Occupancy.ANY);
             BlockPos blockPos2 = (BlockPos)optional.orElse(blockPos);
             BlockPos blockPos3 = this.findSpawnPositionNear(blockPos2, 48);
-            if (blockPos3 != null) {
+            if (blockPos3 != null && this.hasEnoughSpace(blockPos3)) {
                 if (this.level.getBiome(blockPos3) == Biomes.THE_VOID) {
                     return false;
                 }
@@ -130,6 +131,21 @@ public class WanderingTraderSpawner {
         }
 
         return blockPos2;
+    }
+
+    private boolean hasEnoughSpace(BlockPos blockPos) {
+        Iterator var2 = BlockPos.betweenClosed(blockPos, blockPos.offset(1, 2, 1)).iterator();
+
+        BlockPos blockPos2;
+        do {
+            if (!var2.hasNext()) {
+                return true;
+            }
+
+            blockPos2 = (BlockPos)var2.next();
+        } while(this.level.getBlockState(blockPos2).getCollisionShape(this.level, blockPos2).isEmpty());
+
+        return false;
     }
 }
 

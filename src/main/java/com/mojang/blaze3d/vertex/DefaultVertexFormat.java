@@ -14,7 +14,6 @@ public class DefaultVertexFormat {
     public static final VertexFormatElement ELEMENT_PADDING;
     public static final VertexFormat BLOCK;
     public static final VertexFormat NEW_ENTITY;
-    public static final VertexFormat ENTITY;
     @Deprecated
     public static final VertexFormat PARTICLE;
     public static final VertexFormat POSITION;
@@ -23,6 +22,7 @@ public class DefaultVertexFormat {
     public static final VertexFormat POSITION_COLOR_TEX;
     @Deprecated
     public static final VertexFormat POSITION_TEX_COLOR;
+    public static final VertexFormat POSITION_COLOR_TEX_LIGHTMAP;
     @Deprecated
     public static final VertexFormat POSITION_TEX_LIGHTMAP_COLOR;
     @Deprecated
@@ -38,13 +38,13 @@ public class DefaultVertexFormat {
         ELEMENT_PADDING = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.PADDING, 1);
         BLOCK = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV2).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
         NEW_ENTITY = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV1).addElement(ELEMENT_UV2).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
-        ENTITY = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
         PARTICLE = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV2);
         POSITION = (new VertexFormat()).addElement(ELEMENT_POSITION);
         POSITION_COLOR = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR);
         POSITION_TEX = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0);
         POSITION_COLOR_TEX = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0);
         POSITION_TEX_COLOR = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR);
+        POSITION_COLOR_TEX_LIGHTMAP = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV2);
         POSITION_TEX_LIGHTMAP_COLOR = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_UV2).addElement(ELEMENT_COLOR);
         POSITION_TEX_COLOR_NORMAL = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
     }

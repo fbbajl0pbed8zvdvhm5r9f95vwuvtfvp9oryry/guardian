@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEntity {
@@ -30,6 +31,33 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
     public BeehiveBlockEntity() {
         super(BlockEntityType.BEEHIVE);
         this.savedFlowerPos = BlockPos.ZERO;
+    }
+
+    public void setChanged() {
+        if (this.isFireNearby()) {
+            this.emptyAllLivingFromHive((Player)null, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+        }
+
+        super.setChanged();
+    }
+
+    public boolean isFireNearby() {
+        if (this.level == null) {
+            return false;
+        } else {
+            Iterator var1 = BlockPos.betweenClosed(this.worldPosition.offset(-1, -1, -1), this.worldPosition.offset(1, 1, 1)).iterator();
+
+            BlockPos blockPos;
+            do {
+                if (!var1.hasNext()) {
+                    return false;
+                }
+
+                blockPos = (BlockPos)var1.next();
+            } while(!(this.level.getBlockState(blockPos).getBlock() instanceof FireBlock));
+
+            return true;
+        }
     }
 
     public boolean isEmpty() {
@@ -109,7 +137,9 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
 
     private boolean releaseOccupant(CompoundTag compoundTag, @Nullable List<Entity> list, BeeReleaseStatus beeReleaseStatus) {
         BlockPos blockPos = this.getBlockPos();
-        if (this.level.isDay() && !this.level.isRainingAt(blockPos)) {
+        if ((!this.level.isDay() || this.level.isRainingAt(blockPos)) && beeReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
+            return false;
+        } else {
             compoundTag.remove("Passengers");
             compoundTag.remove("Leash");
             compoundTag.removeUUID("UUID");
@@ -196,8 +226,6 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                     return false;
                 }
             }
-        } else {
-            return false;
         }
     }
 
@@ -290,7 +318,8 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
 
     public static enum BeeReleaseStatus {
         HONEY_DELIVERED,
-        BEE_RELEASED;
+        BEE_RELEASED,
+        EMERGENCY;
     }
 }
 

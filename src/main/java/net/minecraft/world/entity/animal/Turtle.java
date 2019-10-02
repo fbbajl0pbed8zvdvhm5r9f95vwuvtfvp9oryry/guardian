@@ -327,7 +327,8 @@ public class Turtle extends Animal {
         }
 
         protected PathFinder createPathFinder(int i) {
-            return new PathFinder(new TurtleNodeEvaluator(), i);
+            this.nodeEvaluator = new TurtleNodeEvaluator();
+            return new PathFinder(this.nodeEvaluator, i);
         }
 
         public boolean isStableDestination(BlockPos blockPos) {
