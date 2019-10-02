@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -28,6 +29,14 @@ public class LightTexture implements AutoCloseable {
         this.lightTexture = new DynamicTexture(16, 16, false);
         this.lightTextureLocation = this.minecraft.getTextureManager().register("light_map", this.lightTexture);
         this.lightPixels = this.lightTexture.getPixels();
+
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                this.lightPixels.setPixelRGBA(j, i, -1);
+            }
+        }
+
+        this.lightTexture.upload();
     }
 
     @Override
@@ -85,10 +94,10 @@ public class LightTexture implements AutoCloseable {
 
                 for (int m = 0; m < 16; m++) {
                     for (int n = 0; n < 16; n++) {
-                        float o = level.dimension.getBrightnessRamp()[m] * h;
-                        float p = level.dimension.getBrightnessRamp()[n] * (this.blockLightRed * 0.1F + 1.5F);
+                        float o = this.getBrightness(level, m) * h;
+                        float p = this.getBrightness(level, n) * (this.blockLightRed * 0.1F + 1.5F);
                         if (level.getSkyFlashTime() > 0) {
-                            o = level.dimension.getBrightnessRamp()[m];
+                            o = this.getBrightness(level, m);
                         }
 
                         float q = o * (g * 0.65F + 0.35F);
@@ -117,32 +126,15 @@ public class LightTexture implements AutoCloseable {
                         }
 
                         if (j > 0.0F) {
-                            float ab = 1.0F / w;
-                            if (ab > 1.0F / x) {
-                                ab = 1.0F / x;
-                            }
-
-                            if (ab > 1.0F / y) {
-                                ab = 1.0F / y;
-                            }
-
+                            float ab = Math.min(1.0F / w, Math.min(1.0F / x, 1.0F / y));
                             w = w * (1.0F - j) + w * ab * j;
                             x = x * (1.0F - j) + x * ab * j;
                             y = y * (1.0F - j) + y * ab * j;
                         }
 
-                        if (w > 1.0F) {
-                            w = 1.0F;
-                        }
-
-                        if (x > 1.0F) {
-                            x = 1.0F;
-                        }
-
-                        if (y > 1.0F) {
-                            y = 1.0F;
-                        }
-
+                        w = Mth.clamp(w, 0.0F, 1.0F);
+                        x = Mth.clamp(x, 0.0F, 1.0F);
+                        y = Mth.clamp(y, 0.0F, 1.0F);
                         float bb = (float)this.minecraft.options.gamma;
                         float cb = 1.0F - w;
                         float db = 1.0F - x;
@@ -156,30 +148,9 @@ public class LightTexture implements AutoCloseable {
                         w = w * 0.96F + 0.03F;
                         x = x * 0.96F + 0.03F;
                         y = y * 0.96F + 0.03F;
-                        if (w > 1.0F) {
-                            w = 1.0F;
-                        }
-
-                        if (x > 1.0F) {
-                            x = 1.0F;
-                        }
-
-                        if (y > 1.0F) {
-                            y = 1.0F;
-                        }
-
-                        if (w < 0.0F) {
-                            w = 0.0F;
-                        }
-
-                        if (x < 0.0F) {
-                            x = 0.0F;
-                        }
-
-                        if (y < 0.0F) {
-                            y = 0.0F;
-                        }
-
+                        w = Mth.clamp(w, 0.0F, 1.0F);
+                        x = Mth.clamp(x, 0.0F, 1.0F);
+                        y = Mth.clamp(y, 0.0F, 1.0F);
                         int fb = 255;
                         int gb = (int)(w * 255.0F);
                         int hb = (int)(x * 255.0F);
@@ -193,6 +164,10 @@ public class LightTexture implements AutoCloseable {
                 this.minecraft.getProfiler().pop();
             }
         }
+    }
+
+    private float getBrightness(Level level, int i) {
+        return level.dimension.getBrightnessRamp()[i];
     }
 }
 

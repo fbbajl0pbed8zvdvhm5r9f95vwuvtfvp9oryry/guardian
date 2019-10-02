@@ -157,6 +157,10 @@ public abstract class PathNavigation {
             this.path = path;
         }
 
+        if (this.isDone()) {
+            return false;
+        }
+
         this.trimPath();
         if (this.path.getSize() <= 0) {
             return false;
