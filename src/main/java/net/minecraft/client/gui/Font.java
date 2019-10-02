@@ -173,11 +173,11 @@ public class Font implements AutoCloseable {
                 float x = glyphInfo.getAdvance(bl4);
                 float y = bl ? 1.0F : 0.0F;
                 if (bl7) {
-                    list.add(new BakedGlyph.Effect(o + y - 1.0F, g + y + 4.5F, o + y + x, g + y + 4.5F - 1.0F, 0.001F, p, q, r, s));
+                    list.add(new BakedGlyph.Effect(o + y - 1.0F, g + y + 4.5F, o + y + x, g + y + 4.5F - 1.0F, -0.01F, p, q, r, s));
                 }
 
                 if (bl6) {
-                    list.add(new BakedGlyph.Effect(o + y - 1.0F, g + y + 9.0F, o + y + x, g + y + 9.0F - 1.0F, 0.001F, p, q, r, s));
+                    list.add(new BakedGlyph.Effect(o + y - 1.0F, g + y + 9.0F, o + y + x, g + y + 9.0F - 1.0F, -0.01F, p, q, r, s));
                 }
 
                 o += x;
@@ -189,7 +189,7 @@ public class Font implements AutoCloseable {
             float ab = (j >> 16 & 0xFF) / 255.0F;
             float bb = (j >> 8 & 0xFF) / 255.0F;
             float cb = (j & 0xFF) / 255.0F;
-            list.add(new BakedGlyph.Effect(f - 1.0F, g + 9.0F, o + 1.0F, g - 1.0F, -0.001F, ab, bb, cb, z));
+            list.add(new BakedGlyph.Effect(f - 1.0F, g + 9.0F, o + 1.0F, g - 1.0F, 0.01F, ab, bb, cb, z));
         }
 
         if (!list.isEmpty()) {

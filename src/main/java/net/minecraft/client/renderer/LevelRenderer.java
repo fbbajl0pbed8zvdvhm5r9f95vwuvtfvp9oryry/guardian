@@ -985,18 +985,15 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     );
                 MultiBufferSource multiBufferSource;
                 if (bl5) {
-                    if (!bl4) {
-                        this.renderBuffers.outlineBuilder().begin(RenderType.OUTLINE.mode(), RenderType.OUTLINE.format());
-                        bl4 = true;
-                    }
-
-                    multiBufferSource = this.renderBuffers.outlineBufferSource();
+                    bl4 = true;
+                    OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
+                    multiBufferSource = outlineBufferSource;
                     int i = entity.getTeamColor();
                     int j = 255;
                     int k = i >> 16 & 0xFF;
                     int m = i >> 8 & 0xFF;
                     int n = i & 0xFF;
-                    this.renderBuffers.outlineBuffer().setColor(k, m, n, 255);
+                    outlineBufferSource.setColor(k, m, n, 255);
                 } else {
                     multiBufferSource = bufferSource;
                 }
@@ -1006,7 +1003,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         }
 
         this.checkPoseStack(poseStack);
-        RenderType.OUTLINE.end(this.renderBuffers.outlineBuilder());
+        this.renderBuffers.outlineBufferSource().endOutlineBatch();
         RenderSystem.depthMask(false);
         if (bl4) {
             this.entityEffect.process(f);
@@ -1028,12 +1025,14 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getBlockPos();
                     MultiBufferSource multiBufferSource3 = bufferSource;
+                    poseStack.pushPose();
+                    poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
                         int o = sortedSet.last().getProgress();
                         if (o >= 0) {
                             VertexConsumer vertexConsumer = new BreakingTextureGenerator(
-                                this.renderBuffers.effectBufferSource().getBuffer(RenderType.CRUMBLING(o)), d, e, g
+                                this.renderBuffers.effectBufferSource().getBuffer(RenderType.CRUMBLING(o)), poseStack.getPose()
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
@@ -1044,8 +1043,6 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                         }
                     }
 
-                    poseStack.pushPose();
-                    poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     BlockEntityRenderDispatcher.instance.render(blockEntity, f, poseStack, multiBufferSource3, d, e, g);
                     poseStack.popPose();
                 }
@@ -1077,7 +1074,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
                     int s = sortedSet2.last().getProgress();
                     VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(
-                        this.renderBuffers.effectBufferSource().getBuffer(RenderType.CRUMBLING(s)), d, e, g
+                        this.renderBuffers.effectBufferSource().getBuffer(RenderType.CRUMBLING(s)), poseStack.getPose()
                     );
                     this.minecraft
                         .getBlockRenderer()
