@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.class_4538;
 import net.minecraft.entity.EntityContext;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.fluid.FluidState;
@@ -19,6 +18,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class ScaffoldingBlock extends Block implements Waterloggable {
     private static final VoxelShape NORMAL_OUTLINE_SHAPE;
@@ -92,7 +92,7 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
     }
 
     @Override
-    public void onScheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
+    public void scheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
         int i = calculateDistance(serverWorld, blockPos);
         BlockState blockState2 = blockState.with(DISTANCE, i).with(BOTTOM, this.shouldBeBottom(serverWorld, blockPos, i));
         if (blockState2.get(DISTANCE) == 7) {
@@ -109,8 +109,8 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, class_4538 blockRenderView, BlockPos blockPos) {
-        return calculateDistance(blockRenderView, blockPos) < 7;
+    public boolean canPlaceAt(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return calculateDistance(worldView, blockPos) < 7;
     }
 
     @Override

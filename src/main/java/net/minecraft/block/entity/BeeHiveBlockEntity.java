@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BeeHiveBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FireBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.BeeEntity;
@@ -30,6 +31,29 @@ public class BeeHiveBlockEntity extends BlockEntity implements Tickable {
 
     public BeeHiveBlockEntity() {
         super(BlockEntityType.BEEHIVE);
+    }
+
+    @Override
+    public void markDirty() {
+        if (this.method_23280()) {
+            this.angerBees(null, BeeHiveBlockEntity.BeeState.EMERGENCY);
+        }
+
+        super.markDirty();
+    }
+
+    public boolean method_23280() {
+        if (this.world == null) {
+            return false;
+        }
+
+        for (BlockPos blockPos : BlockPos.iterate(this.pos.add(-1, -1, -1), this.pos.add(1, 1, 1))) {
+            if (this.world.getBlockState(blockPos).getBlock() instanceof FireBlock) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public boolean hasNoBees() {
@@ -104,85 +128,84 @@ public class BeeHiveBlockEntity extends BlockEntity implements Tickable {
 
     private boolean releaseBee(CompoundTag compoundTag, @Nullable List<Entity> list, BeeHiveBlockEntity.BeeState beeState) {
         BlockPos blockPos = this.getPos();
-        if (this.world.isDaylight() && !this.world.hasRain(blockPos)) {
-            compoundTag.remove("Passengers");
-            compoundTag.remove("Leash");
-            compoundTag.removeUuid("UUID");
-            Optional<BlockPos> optional = Optional.empty();
-            BlockState blockState = this.getCachedState();
-            Direction direction = blockState.get(BeeHiveBlock.FACING);
-            BlockPos blockPos2 = blockPos.method_10079(direction, 2);
-            if (this.world.getBlockState(blockPos2).getCollisionShape(this.world, blockPos2).isEmpty()) {
-                optional = Optional.of(blockPos2);
-            }
+        if ((!this.world.isDaylight() || this.world.hasRain(blockPos)) && beeState != BeeHiveBlockEntity.BeeState.EMERGENCY) {
+            return false;
+        }
 
-            if (!optional.isPresent()) {
-                for (Direction direction2 : Direction.Type.HORIZONTAL) {
-                    BlockPos blockPos3 = blockPos.add(direction2.getOffsetX() * 2, direction2.getOffsetY(), direction2.getOffsetZ() * 2);
-                    if (this.world.getBlockState(blockPos3).getCollisionShape(this.world, blockPos3).isEmpty()) {
-                        optional = Optional.of(blockPos3);
-                        break;
-                    }
+        compoundTag.remove("Passengers");
+        compoundTag.remove("Leash");
+        compoundTag.removeUuid("UUID");
+        Optional<BlockPos> optional = Optional.empty();
+        BlockState blockState = this.getCachedState();
+        Direction direction = blockState.get(BeeHiveBlock.FACING);
+        BlockPos blockPos2 = blockPos.method_10079(direction, 2);
+        if (this.world.getBlockState(blockPos2).getCollisionShape(this.world, blockPos2).isEmpty()) {
+            optional = Optional.of(blockPos2);
+        }
+
+        if (!optional.isPresent()) {
+            for (Direction direction2 : Direction.Type.HORIZONTAL) {
+                BlockPos blockPos3 = blockPos.add(direction2.getOffsetX() * 2, direction2.getOffsetY(), direction2.getOffsetZ() * 2);
+                if (this.world.getBlockState(blockPos3).getCollisionShape(this.world, blockPos3).isEmpty()) {
+                    optional = Optional.of(blockPos3);
+                    break;
                 }
             }
+        }
 
-            if (!optional.isPresent()) {
-                for (Direction direction3 : Direction.Type.VERTICAL) {
-                    BlockPos blockPos4 = blockPos.add(direction3.getOffsetX() * 2, direction3.getOffsetY(), direction3.getOffsetZ() * 2);
-                    if (this.world.getBlockState(blockPos4).getCollisionShape(this.world, blockPos4).isEmpty()) {
-                        optional = Optional.of(blockPos4);
-                    }
+        if (!optional.isPresent()) {
+            for (Direction direction3 : Direction.Type.VERTICAL) {
+                BlockPos blockPos4 = blockPos.add(direction3.getOffsetX() * 2, direction3.getOffsetY(), direction3.getOffsetZ() * 2);
+                if (this.world.getBlockState(blockPos4).getCollisionShape(this.world, blockPos4).isEmpty()) {
+                    optional = Optional.of(blockPos4);
                 }
             }
+        }
 
-            if (!optional.isPresent()) {
+        if (!optional.isPresent()) {
+            return false;
+        }
+
+        BlockPos blockPos5 = optional.get();
+        Entity entity = EntityType.loadEntityWithPassengers(compoundTag, this.world, entityx -> {
+            entityx.setPositionAndAngles(blockPos5.getX(), blockPos5.getY(), blockPos5.getZ(), entityx.yaw, entityx.pitch);
+            return entityx;
+        });
+        if (entity != null) {
+            if (!entity.getType().isTaggedWith(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 return false;
             }
 
-            BlockPos blockPos5 = optional.get();
-            Entity entity = EntityType.loadEntityWithPassengers(compoundTag, this.world, entityx -> {
-                entityx.setPositionAndAngles(blockPos5.getX(), blockPos5.getY(), blockPos5.getZ(), entityx.yaw, entityx.pitch);
-                return entityx;
-            });
-            if (entity != null) {
-                if (!entity.getType().isTaggedWith(EntityTypeTags.BEEHIVE_INHABITORS)) {
-                    return false;
+            if (entity instanceof BeeEntity) {
+                BeeEntity beeEntity = (BeeEntity)entity;
+                if (this.hasFlowerPos() && !beeEntity.hasFlower() && this.world.random.nextFloat() < 0.9F) {
+                    beeEntity.setFlowerPos(this.flowerPos);
                 }
 
-                if (entity instanceof BeeEntity) {
-                    BeeEntity beeEntity = (BeeEntity)entity;
-                    if (this.hasFlowerPos() && !beeEntity.hasFlower() && this.world.random.nextFloat() < 0.9F) {
-                        beeEntity.setFlowerPos(this.flowerPos);
-                    }
-
-                    if (beeState == BeeHiveBlockEntity.BeeState.HONEY_DELIVERED) {
-                        beeEntity.onHoneyDelivered();
-                        if (blockState.getBlock().matches(BlockTags.BEEHIVES)) {
-                            int i = blockState.get(BeeHiveBlock.HONEY_LEVEL);
-                            if (i < 5) {
-                                int j = this.world.random.nextInt(100) == 0 ? 2 : 1;
-                                if (i + j > 5) {
-                                    j--;
-                                }
-
-                                this.world.setBlockState(this.getPos(), blockState.with(BeeHiveBlock.HONEY_LEVEL, i + j));
+                if (beeState == BeeHiveBlockEntity.BeeState.HONEY_DELIVERED) {
+                    beeEntity.onHoneyDelivered();
+                    if (blockState.getBlock().matches(BlockTags.BEEHIVES)) {
+                        int i = blockState.get(BeeHiveBlock.HONEY_LEVEL);
+                        if (i < 5) {
+                            int j = this.world.random.nextInt(100) == 0 ? 2 : 1;
+                            if (i + j > 5) {
+                                j--;
                             }
+
+                            this.world.setBlockState(this.getPos(), blockState.with(BeeHiveBlock.HONEY_LEVEL, i + j));
                         }
                     }
-
-                    if (list != null) {
-                        beeEntity.resetPollinationTicks();
-                        list.add(beeEntity);
-                    }
                 }
 
-                BlockPos blockPos6 = this.getPos();
-                this.world
-                    .playSound(null, blockPos6.getX(), blockPos6.getY(), blockPos6.getZ(), SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                return this.world.spawnEntity(entity);
-            } else {
-                return false;
+                if (list != null) {
+                    beeEntity.resetPollinationTicks();
+                    list.add(beeEntity);
+                }
             }
+
+            BlockPos blockPos6 = this.getPos();
+            this.world.playSound(null, blockPos6.getX(), blockPos6.getY(), blockPos6.getZ(), SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            return this.world.spawnEntity(entity);
         } else {
             return false;
         }
@@ -280,7 +303,8 @@ public class BeeHiveBlockEntity extends BlockEntity implements Tickable {
 
     public enum BeeState {
         HONEY_DELIVERED,
-        BEE_RELEASED;
+        BEE_RELEASED,
+        EMERGENCY;
     }
 }
 

@@ -2,12 +2,16 @@ package net.minecraft;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockRenderLayer;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public abstract class class_4606<T extends Entity, M extends EntityModel<T>> extends FeatureRenderer<T, M> {
@@ -16,11 +20,23 @@ public abstract class class_4606<T extends Entity, M extends EntityModel<T>> ext
     }
 
     @Override
-    public void render(class_4587 lvt1, class_4597 lvt2, int i, T entity, float f, float g, float h, float j, float k, float l, float m) {
-        class_4588 lvt12 = lvt2.getBuffer(BlockRenderLayer.method_23026(this.method_23193()));
-        class_4608.method_23211(lvt12);
-        this.getModel().method_22957(lvt1, lvt12, 15728640);
-        lvt12.method_22923();
+    public void render(
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        int i,
+        T entity,
+        float f,
+        float g,
+        float h,
+        float j,
+        float k,
+        float l,
+        float m
+    ) {
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23026(this.method_23193()));
+        OverlayTexture.clearDefaultOverlay(vertexConsumer);
+        this.getModel().method_22957(matrixStack, vertexConsumer, 15728640);
+        vertexConsumer.clearDefaultOverlay();
     }
 
     public abstract Identifier method_23193();

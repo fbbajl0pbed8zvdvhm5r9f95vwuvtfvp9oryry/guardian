@@ -145,10 +145,10 @@ public class CreditsScreen extends Screen {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(0.0, this.height, this.getBlitOffset()).texture(0.0F, g * 0.015625F).method_22915(m, m, m, 1.0F).next();
-        bufferBuilder.vertex(k, this.height, this.getBlitOffset()).texture(k * 0.015625F, g * 0.015625F).method_22915(m, m, m, 1.0F).next();
-        bufferBuilder.vertex(k, 0.0, this.getBlitOffset()).texture(k * 0.015625F, h * 0.015625F).method_22915(m, m, m, 1.0F).next();
-        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).texture(0.0F, h * 0.015625F).method_22915(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(0.0, this.height, this.getBlitOffset()).texture(0.0F, g * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(k, this.height, this.getBlitOffset()).texture(k * 0.015625F, g * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(k, 0.0, this.getBlitOffset()).texture(k * 0.015625F, h * 0.015625F).color(m, m, m, 1.0F).next();
+        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).texture(0.0F, h * 0.015625F).color(m, m, m, 1.0F).next();
         tessellator.draw();
     }
 
@@ -202,10 +202,10 @@ public class CreditsScreen extends Screen {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(0.0, q, this.getBlitOffset()).texture(0.0F, 1.0F).method_22915(1.0F, 1.0F, 1.0F, 1.0F).next();
-        bufferBuilder.vertex(p, q, this.getBlitOffset()).texture(1.0F, 1.0F).method_22915(1.0F, 1.0F, 1.0F, 1.0F).next();
-        bufferBuilder.vertex(p, 0.0, this.getBlitOffset()).texture(1.0F, 0.0F).method_22915(1.0F, 1.0F, 1.0F, 1.0F).next();
-        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).texture(0.0F, 0.0F).method_22915(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(0.0, q, this.getBlitOffset()).texture(0.0F, 1.0F).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(p, q, this.getBlitOffset()).texture(1.0F, 1.0F).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(p, 0.0, this.getBlitOffset()).texture(1.0F, 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).next();
+        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).texture(0.0F, 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).next();
         tessellator.draw();
         RenderSystem.disableBlend();
         super.render(i, j, f);

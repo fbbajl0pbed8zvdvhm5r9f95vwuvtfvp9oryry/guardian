@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
 import net.minecraft.client.render.entity.feature.PandaHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.PandaEntityModel;
 import net.minecraft.client.util.math.Vector3f;
@@ -12,6 +11,7 @@ import net.minecraft.entity.passive.PandaEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.SystemUtil;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEntityModel<PandaEntity>> {
@@ -34,8 +34,8 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         return SKIN_MAP.getOrDefault(pandaEntity.getProductGene(), SKIN_MAP.get(PandaEntity.Gene.NORMAL));
     }
 
-    protected void method_4085(PandaEntity pandaEntity, class_4587 lvt2, float f, float g, float h) {
-        super.setupTransforms(pandaEntity, lvt2, f, g, h);
+    protected void method_4085(PandaEntity pandaEntity, MatrixStack matrixStack, float f, float g, float h) {
+        super.setupTransforms(pandaEntity, matrixStack, f, g, h);
         if (pandaEntity.playingTicks > 0) {
             int i = pandaEntity.playingTicks;
             int j = i + 1;
@@ -45,42 +45,42 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
                 float m = 90 * i / 7.0F;
                 float n = 90 * j / 7.0F;
                 float o = this.method_4086(m, n, j, h, 8.0F);
-                lvt2.method_22904(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
-                lvt2.method_22907(Vector3f.field_20703.method_23214(-o, true));
+                matrixStack.translate(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-o, true));
             } else if (i < 16) {
                 float p = (i - 8.0F) / 7.0F;
                 float q = 90.0F + 90.0F * p;
                 float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
                 float s = this.method_4086(q, r, j, h, 16.0F);
-                lvt2.method_22904(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
-                lvt2.method_22907(Vector3f.field_20703.method_23214(-s, true));
+                matrixStack.translate(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-s, true));
             } else if (i < 24.0F) {
                 float t = (i - 16.0F) / 7.0F;
                 float u = 180.0F + 90.0F * t;
                 float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
                 float w = this.method_4086(u, v, j, h, 24.0F);
-                lvt2.method_22904(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
-                lvt2.method_22907(Vector3f.field_20703.method_23214(-w, true));
+                matrixStack.translate(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-w, true));
             } else if (i < 32) {
                 float x = (i - 24.0F) / 7.0F;
                 float y = 270.0F + 90.0F * x;
                 float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
                 float ab = this.method_4086(y, z, j, h, 32.0F);
-                lvt2.method_22904(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
-                lvt2.method_22907(Vector3f.field_20703.method_23214(-ab, true));
+                matrixStack.translate(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-ab, true));
             }
         }
 
         float bb = pandaEntity.getScaredAnimationProgress(h);
         if (bb > 0.0F) {
-            lvt2.method_22904(0.0, 0.8F * bb, 0.0);
-            lvt2.method_22907(Vector3f.field_20703.method_23214(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F), true));
-            lvt2.method_22904(0.0, -1.0F * bb, 0.0);
+            matrixStack.translate(0.0, 0.8F * bb, 0.0);
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F), true));
+            matrixStack.translate(0.0, -1.0F * bb, 0.0);
             if (pandaEntity.method_6524()) {
                 float cb = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
-                lvt2.method_22907(Vector3f.field_20705.method_23214(cb, true));
+                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(cb, true));
                 if (pandaEntity.isBaby()) {
-                    lvt2.method_22904(0.0, 0.8F, 0.55F);
+                    matrixStack.translate(0.0, 0.8F, 0.55F);
                 }
             }
         }
@@ -88,8 +88,8 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         float db = pandaEntity.getLieOnBackAnimationProgress(h);
         if (db > 0.0F) {
             float eb = pandaEntity.isBaby() ? 0.5F : 1.3F;
-            lvt2.method_22904(0.0, eb * db, 0.0);
-            lvt2.method_22907(Vector3f.field_20703.method_23214(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F), true));
+            matrixStack.translate(0.0, eb * db, 0.0);
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F), true));
         }
     }
 

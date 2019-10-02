@@ -8,6 +8,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
@@ -28,6 +29,14 @@ public class LightmapTextureManager implements AutoCloseable {
         this.texture = new NativeImageBackedTexture(16, 16, false);
         this.textureIdentifier = this.client.getTextureManager().registerDynamicTexture("light_map", this.texture);
         this.image = this.texture.getImage();
+
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                this.image.setPixelRGBA(j, i, -1);
+            }
+        }
+
+        this.texture.upload();
     }
 
     @Override
@@ -85,10 +94,10 @@ public class LightmapTextureManager implements AutoCloseable {
 
                 for (int m = 0; m < 16; m++) {
                     for (int n = 0; n < 16; n++) {
-                        float o = world.dimension.getLightLevelToBrightness()[m] * h;
-                        float p = world.dimension.getLightLevelToBrightness()[n] * (this.prevFlicker * 0.1F + 1.5F);
+                        float o = this.method_23284(world, m) * h;
+                        float p = this.method_23284(world, n) * (this.prevFlicker * 0.1F + 1.5F);
                         if (world.getTicksSinceLightning() > 0) {
-                            o = world.dimension.getLightLevelToBrightness()[m];
+                            o = this.method_23284(world, m);
                         }
 
                         float q = o * (g * 0.65F + 0.35F);
@@ -117,32 +126,15 @@ public class LightmapTextureManager implements AutoCloseable {
                         }
 
                         if (j > 0.0F) {
-                            float ab = 1.0F / w;
-                            if (ab > 1.0F / x) {
-                                ab = 1.0F / x;
-                            }
-
-                            if (ab > 1.0F / y) {
-                                ab = 1.0F / y;
-                            }
-
+                            float ab = Math.min(1.0F / w, Math.min(1.0F / x, 1.0F / y));
                             w = w * (1.0F - j) + w * ab * j;
                             x = x * (1.0F - j) + x * ab * j;
                             y = y * (1.0F - j) + y * ab * j;
                         }
 
-                        if (w > 1.0F) {
-                            w = 1.0F;
-                        }
-
-                        if (x > 1.0F) {
-                            x = 1.0F;
-                        }
-
-                        if (y > 1.0F) {
-                            y = 1.0F;
-                        }
-
+                        w = MathHelper.clamp(w, 0.0F, 1.0F);
+                        x = MathHelper.clamp(x, 0.0F, 1.0F);
+                        y = MathHelper.clamp(y, 0.0F, 1.0F);
                         float bb = (float)this.client.options.gamma;
                         float cb = 1.0F - w;
                         float db = 1.0F - x;
@@ -156,30 +148,9 @@ public class LightmapTextureManager implements AutoCloseable {
                         w = w * 0.96F + 0.03F;
                         x = x * 0.96F + 0.03F;
                         y = y * 0.96F + 0.03F;
-                        if (w > 1.0F) {
-                            w = 1.0F;
-                        }
-
-                        if (x > 1.0F) {
-                            x = 1.0F;
-                        }
-
-                        if (y > 1.0F) {
-                            y = 1.0F;
-                        }
-
-                        if (w < 0.0F) {
-                            w = 0.0F;
-                        }
-
-                        if (x < 0.0F) {
-                            x = 0.0F;
-                        }
-
-                        if (y < 0.0F) {
-                            y = 0.0F;
-                        }
-
+                        w = MathHelper.clamp(w, 0.0F, 1.0F);
+                        x = MathHelper.clamp(x, 0.0F, 1.0F);
+                        y = MathHelper.clamp(y, 0.0F, 1.0F);
                         int fb = 255;
                         int gb = (int)(w * 255.0F);
                         int hb = (int)(x * 255.0F);
@@ -193,6 +164,10 @@ public class LightmapTextureManager implements AutoCloseable {
                 this.client.getProfiler().pop();
             }
         }
+    }
+
+    private float method_23284(World world, int i) {
+        return world.dimension.getLightLevelToBrightness()[i];
     }
 }
 

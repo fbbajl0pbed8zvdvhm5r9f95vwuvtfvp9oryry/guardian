@@ -5,10 +5,9 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.entity.EquipmentSlot;
@@ -17,6 +16,7 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public abstract class ArmorFeatureRenderer<T extends LivingEntity, M extends BipedEntityModel<T>, A extends BipedEntityModel<T>> extends FeatureRenderer<T, M> {
@@ -30,15 +30,38 @@ public abstract class ArmorFeatureRenderer<T extends LivingEntity, M extends Bip
         this.modelBody = bipedEntityModel2;
     }
 
-    public void method_17157(class_4587 lvt1, class_4597 lvt2, int i, T livingEntity, float f, float g, float h, float j, float k, float l, float m) {
-        this.renderArmor(lvt1, lvt2, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.CHEST, i);
-        this.renderArmor(lvt1, lvt2, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.LEGS, i);
-        this.renderArmor(lvt1, lvt2, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.FEET, i);
-        this.renderArmor(lvt1, lvt2, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.HEAD, i);
+    public void method_17157(
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        int i,
+        T livingEntity,
+        float f,
+        float g,
+        float h,
+        float j,
+        float k,
+        float l,
+        float m
+    ) {
+        this.renderArmor(matrixStack, layeredVertexConsumerStorage, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.CHEST, i);
+        this.renderArmor(matrixStack, layeredVertexConsumerStorage, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.LEGS, i);
+        this.renderArmor(matrixStack, layeredVertexConsumerStorage, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.FEET, i);
+        this.renderArmor(matrixStack, layeredVertexConsumerStorage, livingEntity, f, g, h, j, k, l, m, EquipmentSlot.HEAD, i);
     }
 
     private void renderArmor(
-        class_4587 lvt1, class_4597 lvt2, T livingEntity, float f, float g, float h, float i, float j, float k, float l, EquipmentSlot equipmentSlot, int m
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        T livingEntity,
+        float f,
+        float g,
+        float h,
+        float i,
+        float j,
+        float k,
+        float l,
+        EquipmentSlot equipmentSlot,
+        int m
     ) {
         ItemStack itemStack = livingEntity.getEquippedStack(equipmentSlot);
         if (itemStack.getItem() instanceof ArmorItem) {
@@ -56,18 +79,18 @@ public abstract class ArmorFeatureRenderer<T extends LivingEntity, M extends Bip
                     float o = (n >> 16 & 0xFF) / 255.0F;
                     float p = (n >> 8 & 0xFF) / 255.0F;
                     float q = (n & 0xFF) / 255.0F;
-                    this.method_23192(lvt1, lvt2, m, armorItem, bl2, bipedEntityModel, bl, o, p, q, null);
-                    this.method_23192(lvt1, lvt2, m, armorItem, bl2, bipedEntityModel, bl, 1.0F, 1.0F, 1.0F, "overlay");
+                    this.method_23192(matrixStack, layeredVertexConsumerStorage, m, armorItem, bl2, bipedEntityModel, bl, o, p, q, null);
+                    this.method_23192(matrixStack, layeredVertexConsumerStorage, m, armorItem, bl2, bipedEntityModel, bl, 1.0F, 1.0F, 1.0F, "overlay");
                 } else {
-                    this.method_23192(lvt1, lvt2, m, armorItem, bl2, bipedEntityModel, bl, 1.0F, 1.0F, 1.0F, null);
+                    this.method_23192(matrixStack, layeredVertexConsumerStorage, m, armorItem, bl2, bipedEntityModel, bl, 1.0F, 1.0F, 1.0F, null);
                 }
             }
         }
     }
 
     private void method_23192(
-        class_4587 lvt1,
-        class_4597 lvt2,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
         int i,
         ArmorItem armorItem,
         boolean bl,
@@ -78,10 +101,10 @@ public abstract class ArmorFeatureRenderer<T extends LivingEntity, M extends Bip
         float h,
         @Nullable String string
     ) {
-        class_4588 lvt12 = ItemRenderer.method_23181(lvt2, this.method_4174(armorItem, bl2, string), false, bl, false);
-        class_4608.method_23211(lvt12);
-        bipedEntityModel.method_17116(lvt1, lvt12, i, f, g, h);
-        lvt12.method_22923();
+        VertexConsumer vertexConsumer = ItemRenderer.method_23181(layeredVertexConsumerStorage, this.method_4174(armorItem, bl2, string), false, bl, false);
+        OverlayTexture.clearDefaultOverlay(vertexConsumer);
+        bipedEntityModel.method_17116(matrixStack, vertexConsumer, i, f, g, h);
+        vertexConsumer.clearDefaultOverlay();
     }
 
     public A getArmor(EquipmentSlot equipmentSlot) {

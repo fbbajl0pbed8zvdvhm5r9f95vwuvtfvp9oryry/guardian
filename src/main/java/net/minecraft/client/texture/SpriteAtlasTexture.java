@@ -247,7 +247,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
     }
 
     @Override
-    public void method_23208() {
+    public void method_22604() {
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(this::tickAnimatedSprites);
         } else {

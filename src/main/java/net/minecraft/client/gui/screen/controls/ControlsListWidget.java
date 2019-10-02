@@ -18,7 +18,7 @@ import org.apache.commons.lang3.ArrayUtils;
 @Environment(EnvType.CLIENT)
 public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Entry> {
     private final ControlsOptionsScreen gui;
-    private int field_2733;
+    private int maxKeyNameLength;
 
     public ControlsListWidget(ControlsOptionsScreen controlsOptionsScreen, MinecraftClient minecraftClient) {
         super(minecraftClient, controlsOptionsScreen.width + 45, controlsOptionsScreen.height, 43, controlsOptionsScreen.height - 32, 20);
@@ -35,8 +35,8 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             }
 
             int i = minecraftClient.textRenderer.getStringWidth(I18n.translate(keyBinding.getId()));
-            if (i > this.field_2733) {
-                this.field_2733 = i;
+            if (i > this.maxKeyNameLength) {
+                this.maxKeyNameLength = i;
             }
 
             this.addEntry(new ControlsListWidget.KeyBindingEntry(keyBinding));
@@ -117,7 +117,9 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         @Override
         public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             boolean bl2 = ControlsListWidget.this.gui.focusedBinding == this.binding;
-            ControlsListWidget.this.minecraft.textRenderer.draw(this.bindingName, k + 90 - ControlsListWidget.this.field_2733, j + m / 2 - 9 / 2, 16777215);
+            ControlsListWidget.this.minecraft
+                .textRenderer
+                .draw(this.bindingName, k + 90 - ControlsListWidget.this.maxKeyNameLength, j + m / 2 - 9 / 2, 16777215);
             this.resetButton.x = k + 190;
             this.resetButton.y = j;
             this.resetButton.active = !this.binding.isDefault();

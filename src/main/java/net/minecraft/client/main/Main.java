@@ -159,7 +159,7 @@ public class Main {
                 public void run() {
                     try {
                         RenderSystem.initGameThread(true);
-                        minecraftClient.start();
+                        minecraftClient.run();
                     } catch (Throwable throwable) {
                         Main.LOGGER.error("Exception in client thread", throwable);
                     }
@@ -174,7 +174,7 @@ public class Main {
 
             try {
                 RenderSystem.initGameThread(false);
-                minecraftClient.start();
+                minecraftClient.run();
             } catch (Throwable throwable2) {
                 LOGGER.error("Unhandled game exception", throwable2);
             }

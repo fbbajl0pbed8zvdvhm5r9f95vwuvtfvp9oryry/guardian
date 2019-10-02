@@ -8,11 +8,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4597;
-import net.minecraft.class_4599;
 import net.minecraft.class_4603;
-import net.minecraft.class_4608;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.client.MinecraftClient;
@@ -51,6 +47,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.world.GameMode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -64,7 +61,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private float viewDistance;
     public final FirstPersonRenderer firstPersonRenderer;
     private final MapRenderer mapRenderer;
-    private final class_4599 field_20948;
+    private final LayeredBufferBuilderStorage field_20948;
     private int ticks;
     private float movementFovMultiplier;
     private float lastMovementFovMultiplier;
@@ -75,7 +72,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private long lastWorldIconUpdate;
     private long lastWindowFocusedTime = SystemUtil.getMeasuringTimeMs();
     private final LightmapTextureManager lightmapTextureManager;
-    private final class_4608 field_20949 = new class_4608();
+    private final OverlayTexture field_20949 = new OverlayTexture();
     private boolean field_4001;
     private float field_4005 = 1.0F;
     private float field_3988;
@@ -118,13 +115,13 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     private boolean shadersEnabled;
     private final Camera camera = new Camera();
 
-    public GameRenderer(MinecraftClient minecraftClient, ResourceManager resourceManager, class_4599 lvt3) {
+    public GameRenderer(MinecraftClient minecraftClient, ResourceManager resourceManager, LayeredBufferBuilderStorage layeredBufferBuilderStorage) {
         this.client = minecraftClient;
         this.resourceContainer = resourceManager;
         this.firstPersonRenderer = minecraftClient.getFirstPersonRenderer();
         this.mapRenderer = new MapRenderer(minecraftClient.getTextureManager());
         this.lightmapTextureManager = new LightmapTextureManager(this, minecraftClient);
-        this.field_20948 = lvt3;
+        this.field_20948 = layeredBufferBuilderStorage;
         this.shader = null;
     }
 
@@ -335,13 +332,13 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         return d;
     }
 
-    private void bobViewWhenHurt(class_4587 lvt1, float f) {
+    private void bobViewWhenHurt(MatrixStack matrixStack, float f) {
         if (this.client.getCameraEntity() instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)this.client.getCameraEntity();
             float g = livingEntity.hurtTime - f;
             if (livingEntity.getHealth() <= 0.0F) {
                 float h = Math.min(livingEntity.deathTime + f, 20.0F);
-                lvt1.method_22907(Vector3f.field_20707.method_23214(40.0F - 8000.0F / (h + 200.0F), true));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(40.0F - 8000.0F / (h + 200.0F), true));
             }
 
             if (g < 0.0F) {
@@ -351,32 +348,32 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             g /= livingEntity.maxHurtTime;
             g = MathHelper.sin(g * g * g * g * (float) Math.PI);
             float i = livingEntity.knockbackVelocity;
-            lvt1.method_22907(Vector3f.field_20705.method_23214(-i, true));
-            lvt1.method_22907(Vector3f.field_20707.method_23214(-g * 14.0F, true));
-            lvt1.method_22907(Vector3f.field_20705.method_23214(i, true));
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(-i, true));
+            matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(-g * 14.0F, true));
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(i, true));
         }
     }
 
-    private void bobView(class_4587 lvt1, float f) {
+    private void bobView(MatrixStack matrixStack, float f) {
         if (this.client.getCameraEntity() instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)this.client.getCameraEntity();
             float g = playerEntity.horizontalSpeed - playerEntity.prevHorizontalSpeed;
             float h = -(playerEntity.horizontalSpeed + g * f);
             float i = MathHelper.lerp(f, playerEntity.field_7505, playerEntity.field_7483);
-            lvt1.method_22904(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0);
-            lvt1.method_22907(Vector3f.field_20707.method_23214(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, true));
-            lvt1.method_22907(Vector3f.field_20703.method_23214(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, true));
+            matrixStack.translate(MathHelper.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(MathHelper.cos(h * (float) Math.PI) * i), 0.0);
+            matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(MathHelper.sin(h * (float) Math.PI) * i * 3.0F, true));
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(Math.abs(MathHelper.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F, true));
         }
     }
 
-    private void renderHand(class_4587 lvt1, Camera camera, float f) {
+    private void renderHand(MatrixStack matrixStack, Camera camera, float f) {
         if (!this.field_4001) {
             this.method_22709(camera, f, false, false, 2.0F);
-            lvt1.method_22910().method_22668();
-            lvt1.method_22903();
-            this.bobViewWhenHurt(lvt1, f);
+            matrixStack.peek().loadIdentity();
+            matrixStack.push();
+            this.bobViewWhenHurt(matrixStack, f);
             if (this.client.options.bobView) {
-                this.bobView(lvt1, f);
+                this.bobView(matrixStack, f);
             }
 
             boolean bl = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
@@ -385,18 +382,18 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 && !this.client.options.hudHidden
                 && this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR) {
                 this.lightmapTextureManager.enable();
-                this.firstPersonRenderer.method_22976(f, lvt1, this.field_20948.method_23000());
+                this.firstPersonRenderer.method_22976(f, matrixStack, this.field_20948.method_23000());
                 this.lightmapTextureManager.disable();
             }
 
-            lvt1.method_22909();
+            matrixStack.pop();
             if (this.client.options.perspective == 0 && !bl) {
-                class_4603.method_23067(this.client, lvt1);
-                this.bobViewWhenHurt(lvt1, f);
+                class_4603.method_23067(this.client, matrixStack);
+                this.bobViewWhenHurt(matrixStack, f);
             }
 
             if (this.client.options.bobView) {
-                this.bobView(lvt1, f);
+                this.bobView(matrixStack, f);
             }
         }
     }
@@ -409,15 +406,15 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     }
 
     public Matrix4f method_22973(Camera camera, float f, boolean bl, boolean bl2, float g) {
-        class_4587 lvt6 = new class_4587();
-        lvt6.method_22910().method_22668();
+        MatrixStack matrixStack = new MatrixStack();
+        matrixStack.peek().loadIdentity();
         if (bl2 && this.field_4005 != 1.0F) {
-            lvt6.method_22904(this.field_3988, -this.field_4004, 0.0);
-            lvt6.method_22905(this.field_4005, this.field_4005, 1.0F);
+            matrixStack.translate(this.field_3988, -this.field_4004, 0.0);
+            matrixStack.scale(this.field_4005, this.field_4005, 1.0F);
         }
 
-        lvt6.method_22910()
-            .method_22672(
+        matrixStack.peek()
+            .multiply(
                 Matrix4f.method_4929(
                     this.getFov(camera, f, bl),
                     (float)this.client.getWindow().getFramebufferWidth() / this.client.getWindow().getFramebufferHeight(),
@@ -425,7 +422,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                     this.viewDistance * g
                 )
             );
-        return lvt6.method_22910();
+        return matrixStack.peek();
     }
 
     public static float getNightVisionStrength(LivingEntity livingEntity, float f) {
@@ -448,7 +445,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             int i = (int)(this.client.mouse.getX() * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth());
             int j = (int)(this.client.mouse.getY() * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight());
             int k = this.client.options.maxFps;
-            class_4587 lvt8 = new class_4587();
+            MatrixStack matrixStack = new MatrixStack();
             RenderSystem.viewport(0, 0, this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             if (bl && this.client.world != null) {
                 this.client.getProfiler().push("level");
@@ -456,7 +453,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 m = Math.max(m, 60);
                 long n = SystemUtil.getMeasuringTimeNano() - l;
                 long o = Math.max(1000000000 / m / 4 - n, 0L);
-                this.renderWorld(f, SystemUtil.getMeasuringTimeNano() + o, lvt8);
+                this.renderWorld(f, SystemUtil.getMeasuringTimeNano() + o, matrixStack);
                 if (this.client.isIntegratedServerRunning() && this.lastWorldIconUpdate < SystemUtil.getMeasuringTimeMs() - 1000L) {
                     this.lastWorldIconUpdate = SystemUtil.getMeasuringTimeMs();
                     if (!this.client.getServer().hasIconFile()) {
@@ -538,7 +535,9 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
     }
 
     private void updateWorldIcon() {
-        if (this.client.worldRenderer.getChunkNumber() > 10 && this.client.worldRenderer.isTerrainRenderComplete() && !this.client.getServer().hasIconFile()) {
+        if (this.client.worldRenderer.getCompletedChunkCount() > 10
+            && this.client.worldRenderer.isTerrainRenderComplete()
+            && !this.client.getServer().hasIconFile()) {
             NativeImage nativeImage = ScreenshotUtils.takeScreenshot(
                 this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.client.getFramebuffer()
             );
@@ -596,7 +595,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         return bl;
     }
 
-    public void renderWorld(float f, long l, class_4587 lvt4) {
+    public void renderWorld(float f, long l, MatrixStack matrixStack) {
         this.lightmapTextureManager.update(f);
         if (this.client.getCameraEntity() == null) {
             this.client.setCameraEntity(this.client.player);
@@ -609,9 +608,9 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         Camera camera = this.camera;
         this.viewDistance = this.client.options.viewDistance * 16;
         this.method_22709(camera, f, true, true, MathHelper.SQUARE_ROOT_OF_TWO);
-        this.bobViewWhenHurt(lvt4, f);
+        this.bobViewWhenHurt(matrixStack, f);
         if (this.client.options.bobView) {
-            this.bobView(lvt4, f);
+            this.bobView(matrixStack, f);
         }
 
         float g = MathHelper.lerp(f, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
@@ -624,9 +623,9 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             float h = 5.0F / (g * g + 5.0F) - g * 0.04F;
             h *= h;
             Vector3f vector3f = new Vector3f(0.0F, 1.0F, 1.0F);
-            lvt4.method_22907(vector3f.method_23214((this.ticks + f) * i, true));
-            lvt4.method_22905(1.0F / h, 1.0F, 1.0F);
-            lvt4.method_22907(vector3f.method_23214(-(this.ticks + f) * i, true));
+            matrixStack.multiply(vector3f.getRotationQuaternion((this.ticks + f) * i, true));
+            matrixStack.scale(1.0F / h, 1.0F, 1.0F);
+            matrixStack.multiply(vector3f.getRotationQuaternion(-(this.ticks + f) * i, true));
         }
 
         camera.update(
@@ -636,13 +635,13 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             this.client.options.perspective == 2,
             f
         );
-        lvt4.method_22907(Vector3f.field_20703.method_23214(camera.getPitch(), true));
-        lvt4.method_22907(Vector3f.field_20705.method_23214(camera.getYaw() + 180.0F, true));
-        this.client.worldRenderer.render(lvt4, f, l, bl, camera, this, this.lightmapTextureManager);
+        matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(camera.getPitch(), true));
+        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(camera.getYaw() + 180.0F, true));
+        this.client.worldRenderer.render(matrixStack, f, l, bl, camera, this, this.lightmapTextureManager);
         this.client.getProfiler().swap("hand");
         if (this.renderHand) {
             RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
-            this.renderHand(lvt4, camera, f);
+            this.renderHand(matrixStack, camera, f);
         }
 
         this.client.getProfiler().pop();
@@ -680,19 +679,21 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             RenderSystem.pushLightingAttributes();
             RenderSystem.enableDepthTest();
             RenderSystem.disableCull();
-            class_4587 lvt12 = new class_4587();
-            lvt12.method_22903();
-            lvt12.method_22904(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0);
+            MatrixStack matrixStack = new MatrixStack();
+            matrixStack.push();
+            matrixStack.translate(i / 2 + o * MathHelper.abs(MathHelper.sin(n * 2.0F)), j / 2 + p * MathHelper.abs(MathHelper.sin(n * 2.0F)), -50.0);
             float q = 50.0F + 175.0F * MathHelper.sin(n);
-            lvt12.method_22905(q, -q, q);
-            lvt12.method_22905(q, -q, q);
-            lvt12.method_22907(Vector3f.field_20705.method_23214(900.0F * MathHelper.abs(MathHelper.sin(n)), true));
-            lvt12.method_22907(Vector3f.field_20703.method_23214(6.0F * MathHelper.cos(g * 8.0F), true));
-            lvt12.method_22907(Vector3f.field_20707.method_23214(6.0F * MathHelper.cos(g * 8.0F), true));
-            class_4597.class_4598 lvt14 = class_4597.method_22991(Tessellator.getInstance().getBufferBuilder());
-            this.client.getItemRenderer().method_23178(this.floatingItem, ModelTransformation.Type.FIXED, 15728880, lvt12, lvt14);
-            lvt12.method_22909();
-            lvt14.method_22993();
+            matrixStack.scale(q, -q, q);
+            matrixStack.scale(q, -q, q);
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(900.0F * MathHelper.abs(MathHelper.sin(n)), true));
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(6.0F * MathHelper.cos(g * 8.0F), true));
+            matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(6.0F * MathHelper.cos(g * 8.0F), true));
+            LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = LayeredVertexConsumerStorage.method_22991(
+                Tessellator.getInstance().getBufferBuilder()
+            );
+            this.client.getItemRenderer().method_23178(this.floatingItem, ModelTransformation.Type.FIXED, 15728880, matrixStack, layeredVertexConsumerStorage);
+            matrixStack.pop();
+            layeredVertexConsumerStorage.method_22993();
             RenderSystem.popAttributes();
             RenderSystem.popMatrix();
             RenderSystem.enableCull();
@@ -712,11 +713,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         return this.camera;
     }
 
-    public LightmapTextureManager method_22974() {
+    public LightmapTextureManager getLightmapTextureManager() {
         return this.lightmapTextureManager;
     }
 
-    public class_4608 method_22975() {
+    public OverlayTexture method_22975() {
         return this.field_20949;
     }
 }

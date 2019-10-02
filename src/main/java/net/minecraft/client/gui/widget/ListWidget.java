@@ -23,14 +23,14 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
     protected final MinecraftClient minecraft;
     protected int width;
     protected int height;
-    protected int field_2166;
-    protected int field_2165;
-    protected int field_2181;
-    protected int field_2180;
+    protected int top;
+    protected int bottom;
+    protected int right;
+    protected int left;
     protected final int itemHeight;
     protected boolean centerListVertically = true;
     protected int yDrag = -2;
-    protected double field_2175;
+    protected double scroll;
     protected boolean visible = true;
     protected boolean renderSelection = true;
     protected boolean renderHeader;
@@ -41,20 +41,20 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
         this.minecraft = minecraftClient;
         this.width = i;
         this.height = j;
-        this.field_2166 = k;
-        this.field_2165 = l;
+        this.top = k;
+        this.bottom = l;
         this.itemHeight = m;
-        this.field_2180 = 0;
-        this.field_2181 = i;
+        this.left = 0;
+        this.right = i;
     }
 
     public void updateSize(int i, int j, int k, int l) {
         this.width = i;
         this.height = j;
-        this.field_2166 = k;
-        this.field_2165 = l;
-        this.field_2180 = 0;
-        this.field_2181 = i;
+        this.top = k;
+        this.bottom = l;
+        this.left = 0;
+        this.right = i;
     }
 
     public void setRenderSelection(boolean bl) {
@@ -111,40 +111,40 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
     }
 
     public int getItemAtPosition(double d, double e) {
-        int i = this.field_2180 + this.width / 2 - this.getRowWidth() / 2;
-        int j = this.field_2180 + this.width / 2 + this.getRowWidth() / 2;
-        int k = MathHelper.floor(e - this.field_2166) - this.headerHeight + (int)this.field_2175 - 4;
+        int i = this.left + this.width / 2 - this.getRowWidth() / 2;
+        int j = this.left + this.width / 2 + this.getRowWidth() / 2;
+        int k = MathHelper.floor(e - this.top) - this.headerHeight + (int)this.scroll - 4;
         int l = k / this.itemHeight;
         return d < this.getScrollbarPosition() && d >= i && d <= j && l >= 0 && k >= 0 && l < this.getItemCount() ? l : -1;
     }
 
     protected void capYPosition() {
-        this.field_2175 = MathHelper.clamp(this.field_2175, 0.0, this.getMaxScroll());
+        this.scroll = MathHelper.clamp(this.scroll, 0.0, this.getMaxScroll());
     }
 
     public int getMaxScroll() {
-        return Math.max(0, this.getMaxPosition() - (this.field_2165 - this.field_2166 - 4));
+        return Math.max(0, this.getMaxPosition() - (this.bottom - this.top - 4));
     }
 
     public void centerScrollOn(int i) {
-        this.field_2175 = i * this.itemHeight + this.itemHeight / 2 - (this.field_2165 - this.field_2166) / 2;
+        this.scroll = i * this.itemHeight + this.itemHeight / 2 - (this.bottom - this.top) / 2;
         this.capYPosition();
     }
 
     public int getScroll() {
-        return (int)this.field_2175;
+        return (int)this.scroll;
     }
 
     public boolean isMouseInList(double d, double e) {
-        return e >= this.field_2166 && e <= this.field_2165 && d >= this.field_2180 && d <= this.field_2181;
+        return e >= this.top && e <= this.bottom && d >= this.left && d <= this.right;
     }
 
     public int getScrollBottom() {
-        return (int)this.field_2175 - this.height - this.headerHeight;
+        return (int)this.scroll - this.height - this.headerHeight;
     }
 
     public void scroll(int i) {
-        this.field_2175 += i;
+        this.scroll += i;
         this.capYPosition();
         this.yDrag = -2;
     }
@@ -163,33 +163,27 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             float g = 32.0F;
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(this.field_2180, this.field_2165, 0.0)
-                .texture(this.field_2180 / 32.0F, (this.field_2165 + (int)this.field_2175) / 32.0F)
+            bufferBuilder.vertex(this.left, this.bottom, 0.0)
+                .texture(this.left / 32.0F, (this.bottom + (int)this.scroll) / 32.0F)
                 .color(32, 32, 32, 255)
                 .next();
-            bufferBuilder.vertex(this.field_2181, this.field_2165, 0.0)
-                .texture(this.field_2181 / 32.0F, (this.field_2165 + (int)this.field_2175) / 32.0F)
+            bufferBuilder.vertex(this.right, this.bottom, 0.0)
+                .texture(this.right / 32.0F, (this.bottom + (int)this.scroll) / 32.0F)
                 .color(32, 32, 32, 255)
                 .next();
-            bufferBuilder.vertex(this.field_2181, this.field_2166, 0.0)
-                .texture(this.field_2181 / 32.0F, (this.field_2166 + (int)this.field_2175) / 32.0F)
-                .color(32, 32, 32, 255)
-                .next();
-            bufferBuilder.vertex(this.field_2180, this.field_2166, 0.0)
-                .texture(this.field_2180 / 32.0F, (this.field_2166 + (int)this.field_2175) / 32.0F)
-                .color(32, 32, 32, 255)
-                .next();
+            bufferBuilder.vertex(this.right, this.top, 0.0).texture(this.right / 32.0F, (this.top + (int)this.scroll) / 32.0F).color(32, 32, 32, 255).next();
+            bufferBuilder.vertex(this.left, this.top, 0.0).texture(this.left / 32.0F, (this.top + (int)this.scroll) / 32.0F).color(32, 32, 32, 255).next();
             tessellator.draw();
-            int m = this.field_2180 + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int n = this.field_2166 + 4 - (int)this.field_2175;
+            int m = this.left + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int n = this.top + 4 - (int)this.scroll;
             if (this.renderHeader) {
                 this.renderHeader(m, n, tessellator);
             }
 
             this.renderList(m, n, i, j, f);
             RenderSystem.disableDepthTest();
-            this.renderHoleBackground(0, this.field_2166, 255, 255);
-            this.renderHoleBackground(this.field_2165, this.height, 255, 255);
+            this.renderHoleBackground(0, this.top, 255, 255);
+            this.renderHoleBackground(this.bottom, this.height, 255, 255);
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(
                 GlStateManager.class_4535.SRC_ALPHA,
@@ -202,31 +196,31 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
             RenderSystem.disableTexture();
             int o = 4;
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(this.field_2180, this.field_2166 + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2166 + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2166, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.field_2180, this.field_2166, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.left, this.top, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
             tessellator.draw();
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.vertex(this.field_2180, this.field_2165, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2165, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
-            bufferBuilder.vertex(this.field_2181, this.field_2165 - 4, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 0).next();
-            bufferBuilder.vertex(this.field_2180, this.field_2165 - 4, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.left, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.right, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.right, this.bottom - 4, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.left, this.bottom - 4, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 0).next();
             tessellator.draw();
             int p = this.getMaxScroll();
             if (p > 0) {
-                int q = (int)((float)((this.field_2165 - this.field_2166) * (this.field_2165 - this.field_2166)) / this.getMaxPosition());
-                q = MathHelper.clamp(q, 32, this.field_2165 - this.field_2166 - 8);
-                int r = (int)this.field_2175 * (this.field_2165 - this.field_2166 - q) / p + this.field_2166;
-                if (r < this.field_2166) {
-                    r = this.field_2166;
+                int q = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
+                q = MathHelper.clamp(q, 32, this.bottom - this.top - 8);
+                int r = (int)this.scroll * (this.bottom - this.top - q) / p + this.top;
+                if (r < this.top) {
+                    r = this.top;
                 }
 
                 bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-                bufferBuilder.vertex(k, this.field_2165, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
-                bufferBuilder.vertex(l, this.field_2165, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
-                bufferBuilder.vertex(l, this.field_2166, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
-                bufferBuilder.vertex(k, this.field_2166, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(k, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(l, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(l, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(k, this.top, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
                 tessellator.draw();
                 bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
                 bufferBuilder.vertex(k, r + q, 0.0).texture(0.0F, 1.0F).color(128, 128, 128, 255).next();
@@ -260,9 +254,7 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
         if (this.isVisible() && this.isMouseInList(d, e)) {
             int j = this.getItemAtPosition(d, e);
             if (j == -1 && i == 0) {
-                this.clickedHeader(
-                    (int)(d - (this.field_2180 + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.field_2166) + (int)this.field_2175 - 4
-                );
+                this.clickedHeader((int)(d - (this.left + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.top) + (int)this.scroll - 4);
                 return true;
             }
 
@@ -297,24 +289,24 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
         }
 
         if (this.isVisible() && i == 0 && this.scrolling) {
-            if (e < this.field_2166) {
-                this.field_2175 = 0.0;
-            } else if (e > this.field_2165) {
-                this.field_2175 = this.getMaxScroll();
+            if (e < this.top) {
+                this.scroll = 0.0;
+            } else if (e > this.bottom) {
+                this.scroll = this.getMaxScroll();
             } else {
                 double h = this.getMaxScroll();
                 if (h < 1.0) {
                     h = 1.0;
                 }
 
-                int j = (int)((float)((this.field_2165 - this.field_2166) * (this.field_2165 - this.field_2166)) / this.getMaxPosition());
-                j = MathHelper.clamp(j, 32, this.field_2165 - this.field_2166 - 8);
-                double k = h / (this.field_2165 - this.field_2166 - j);
+                int j = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
+                j = MathHelper.clamp(j, 32, this.bottom - this.top - 8);
+                double k = h / (this.bottom - this.top - j);
                 if (k < 1.0) {
                     k = 1.0;
                 }
 
-                this.field_2175 += g * k;
+                this.scroll += g * k;
                 this.capYPosition();
             }
 
@@ -330,7 +322,7 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
             return false;
         }
 
-        this.field_2175 = this.field_2175 - f * this.itemHeight / 2.0;
+        this.scroll = this.scroll - f * this.itemHeight / 2.0;
         return true;
     }
 
@@ -376,13 +368,13 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
         for (int n = 0; n < m; n++) {
             int o = j + n * this.itemHeight + this.headerHeight;
             int p = this.itemHeight - 4;
-            if (o > this.field_2165 || o + p < this.field_2166) {
+            if (o > this.bottom || o + p < this.top) {
                 this.updateItemPosition(n, i, o, f);
             }
 
             if (this.renderSelection && this.isSelectedItem(n)) {
-                int q = this.field_2180 + this.width / 2 - this.getRowWidth() / 2;
-                int r = this.field_2180 + this.width / 2 + this.getRowWidth() / 2;
+                int q = this.left + this.width / 2 - this.getRowWidth() / 2;
+                int r = this.left + this.width / 2 + this.getRowWidth() / 2;
                 RenderSystem.disableTexture();
                 float g = this.isFocused() ? 1.0F : 0.5F;
                 RenderSystem.color4f(g, g, g, 1.0F);
@@ -421,16 +413,16 @@ public abstract class ListWidget extends AbstractParentElement implements Drawab
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-        bufferBuilder.vertex(this.field_2180, j, 0.0).texture(0.0F, j / 32.0F).color(64, 64, 64, l).next();
-        bufferBuilder.vertex(this.field_2180 + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).next();
-        bufferBuilder.vertex(this.field_2180 + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).next();
-        bufferBuilder.vertex(this.field_2180, i, 0.0).texture(0.0F, i / 32.0F).color(64, 64, 64, k).next();
+        bufferBuilder.vertex(this.left, j, 0.0).texture(0.0F, j / 32.0F).color(64, 64, 64, l).next();
+        bufferBuilder.vertex(this.left + this.width, j, 0.0).texture(this.width / 32.0F, j / 32.0F).color(64, 64, 64, l).next();
+        bufferBuilder.vertex(this.left + this.width, i, 0.0).texture(this.width / 32.0F, i / 32.0F).color(64, 64, 64, k).next();
+        bufferBuilder.vertex(this.left, i, 0.0).texture(0.0F, i / 32.0F).color(64, 64, 64, k).next();
         tessellator.draw();
     }
 
     public void setLeftPos(int i) {
-        this.field_2180 = i;
-        this.field_2181 = i + this.width;
+        this.left = i;
+        this.right = i + this.width;
     }
 
     public int getItemHeight() {

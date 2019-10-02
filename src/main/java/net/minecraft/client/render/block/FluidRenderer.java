@@ -2,13 +2,13 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4588;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StainedGlassBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
@@ -50,14 +50,14 @@ public class FluidRenderer {
         BlockState blockState = blockView.getBlockState(blockPos2);
         if (blockState.isOpaque()) {
             VoxelShape voxelShape = VoxelShapes.cuboid(0.0, 0.0, 0.0, 1.0, f, 1.0);
-            VoxelShape voxelShape2 = blockState.method_11615(blockView, blockPos2);
+            VoxelShape voxelShape2 = blockState.getCullingShape(blockView, blockPos2);
             return VoxelShapes.method_1083(voxelShape, voxelShape2, direction);
         } else {
             return false;
         }
     }
 
-    public boolean tesselate(BlockRenderView blockRenderView, BlockPos blockPos, class_4588 lvt3, FluidState fluidState) {
+    public boolean tesselate(BlockRenderView blockRenderView, BlockPos blockPos, VertexConsumer vertexConsumer, FluidState fluidState) {
         boolean bl = fluidState.matches(FluidTags.LAVA);
         Sprite[] sprites = bl ? this.lavaSprites : this.waterSprites;
         int i = bl ? 16777215 : BiomeColors.getWaterColor(blockRenderView, blockPos);
@@ -146,15 +146,15 @@ public class FluidRenderer {
             float tb = 1.0F * f;
             float ub = 1.0F * g;
             float vb = 1.0F * h;
-            this.method_23072(lvt3, d + 0.0, e + n, r + 0.0, tb, ub, vb, t, u, sb);
-            this.method_23072(lvt3, d + 0.0, e + o, r + 1.0, tb, ub, vb, v, w, sb);
-            this.method_23072(lvt3, d + 1.0, e + p, r + 1.0, tb, ub, vb, x, y, sb);
-            this.method_23072(lvt3, d + 1.0, e + q, r + 0.0, tb, ub, vb, z, ab, sb);
+            this.method_23072(vertexConsumer, d + 0.0, e + n, r + 0.0, tb, ub, vb, t, u, sb);
+            this.method_23072(vertexConsumer, d + 0.0, e + o, r + 1.0, tb, ub, vb, v, w, sb);
+            this.method_23072(vertexConsumer, d + 1.0, e + p, r + 1.0, tb, ub, vb, x, y, sb);
+            this.method_23072(vertexConsumer, d + 1.0, e + q, r + 0.0, tb, ub, vb, z, ab, sb);
             if (fluidState.method_15756(blockRenderView, blockPos.up())) {
-                this.method_23072(lvt3, d + 0.0, e + n, r + 0.0, tb, ub, vb, t, u, sb);
-                this.method_23072(lvt3, d + 1.0, e + q, r + 0.0, tb, ub, vb, z, ab, sb);
-                this.method_23072(lvt3, d + 1.0, e + p, r + 1.0, tb, ub, vb, x, y, sb);
-                this.method_23072(lvt3, d + 0.0, e + o, r + 1.0, tb, ub, vb, v, w, sb);
+                this.method_23072(vertexConsumer, d + 0.0, e + n, r + 0.0, tb, ub, vb, t, u, sb);
+                this.method_23072(vertexConsumer, d + 1.0, e + q, r + 0.0, tb, ub, vb, z, ab, sb);
+                this.method_23072(vertexConsumer, d + 1.0, e + p, r + 1.0, tb, ub, vb, x, y, sb);
+                this.method_23072(vertexConsumer, d + 0.0, e + o, r + 1.0, tb, ub, vb, v, w, sb);
             }
         }
 
@@ -167,10 +167,10 @@ public class FluidRenderer {
             float bc = 0.5F * f;
             float cc = 0.5F * g;
             float dc = 0.5F * h;
-            this.method_23072(lvt3, d, e, r + 1.0, bc, cc, dc, wb, zb, ac);
-            this.method_23072(lvt3, d, e, r, bc, cc, dc, wb, yb, ac);
-            this.method_23072(lvt3, d + 1.0, e, r, bc, cc, dc, xb, yb, ac);
-            this.method_23072(lvt3, d + 1.0, e, r + 1.0, bc, cc, dc, xb, zb, ac);
+            this.method_23072(vertexConsumer, d, e, r + 1.0, bc, cc, dc, wb, zb, ac);
+            this.method_23072(vertexConsumer, d, e, r, bc, cc, dc, wb, yb, ac);
+            this.method_23072(vertexConsumer, d + 1.0, e, r, bc, cc, dc, xb, yb, ac);
+            this.method_23072(vertexConsumer, d + 1.0, e, r + 1.0, bc, cc, dc, xb, zb, ac);
             bl8 = true;
         }
 
@@ -242,15 +242,15 @@ public class FluidRenderer {
                 float kd = 1.0F * jd * f;
                 float ld = 1.0F * jd * g;
                 float md = 1.0F * jd * h;
-                this.method_23072(lvt3, hc, e + fc, jc, kd, ld, md, dd, fd, id);
-                this.method_23072(lvt3, ic, e + gc, kc, kd, ld, md, ed, gd, id);
-                this.method_23072(lvt3, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
-                this.method_23072(lvt3, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
+                this.method_23072(vertexConsumer, hc, e + fc, jc, kd, ld, md, dd, fd, id);
+                this.method_23072(vertexConsumer, ic, e + gc, kc, kd, ld, md, ed, gd, id);
+                this.method_23072(vertexConsumer, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
+                this.method_23072(vertexConsumer, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
                 if (sprite3 != this.waterOverlaySprite) {
-                    this.method_23072(lvt3, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
-                    this.method_23072(lvt3, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
-                    this.method_23072(lvt3, ic, e + gc, kc, kd, ld, md, ed, gd, id);
-                    this.method_23072(lvt3, hc, e + fc, jc, kd, ld, md, dd, fd, id);
+                    this.method_23072(vertexConsumer, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
+                    this.method_23072(vertexConsumer, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
+                    this.method_23072(vertexConsumer, ic, e + gc, kc, kd, ld, md, ed, gd, id);
+                    this.method_23072(vertexConsumer, hc, e + fc, jc, kd, ld, md, dd, fd, id);
                 }
             }
         }
@@ -258,13 +258,13 @@ public class FluidRenderer {
         return bl8;
     }
 
-    private void method_23072(class_4588 lvt1, double d, double e, double f, float g, float h, float i, float j, float k, int l) {
-        lvt1.vertex(d, e, f).method_22915(g, h, i, 1.0F).texture(j, k).method_22916(l).method_22914(0.0F, 1.0F, 0.0F).next();
+    private void method_23072(VertexConsumer vertexConsumer, double d, double e, double f, float g, float h, float i, float j, float k, int l) {
+        vertexConsumer.vertex(d, e, f).color(g, h, i, 1.0F).texture(j, k).light(l).normal(0.0F, 1.0F, 0.0F).next();
     }
 
     private int method_3343(BlockRenderView blockRenderView, BlockPos blockPos) {
-        int i = blockRenderView.getLightmapIndex(blockPos);
-        int j = blockRenderView.getLightmapIndex(blockPos.up());
+        int i = blockRenderView.getLightmapCoordinates(blockPos);
+        int j = blockRenderView.getLightmapCoordinates(blockPos.up());
         int k = i & 0xFF;
         int l = j & 0xFF;
         int m = i >> 16 & 0xFF;

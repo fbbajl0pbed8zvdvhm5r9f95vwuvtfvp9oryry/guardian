@@ -2,8 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4597;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.LargePufferfishEntityModel;
 import net.minecraft.client.render.entity.model.MediumPufferfishEntityModel;
@@ -11,6 +10,7 @@ import net.minecraft.client.render.entity.model.SmallPufferfishEntityModel;
 import net.minecraft.entity.passive.PufferfishEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class PufferfishEntityRenderer extends MobEntityRenderer<PufferfishEntity, EntityModel<PufferfishEntity>> {
@@ -29,7 +29,16 @@ public class PufferfishEntityRenderer extends MobEntityRenderer<PufferfishEntity
         return SKIN;
     }
 
-    public void method_4094(PufferfishEntity pufferfishEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+    public void method_4094(
+        PufferfishEntity pufferfishEntity,
+        double d,
+        double e,
+        double f,
+        float g,
+        float h,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
         int i = pufferfishEntity.getPuffState();
         if (i != this.field_4765) {
             if (i == 0) {
@@ -43,12 +52,12 @@ public class PufferfishEntityRenderer extends MobEntityRenderer<PufferfishEntity
 
         this.field_4765 = i;
         this.field_4673 = 0.1F + 0.1F * i;
-        super.method_4072(pufferfishEntity, d, e, f, g, h, lvt10, lvt11);
+        super.method_4072(pufferfishEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
     }
 
-    protected void method_4095(PufferfishEntity pufferfishEntity, class_4587 lvt2, float f, float g, float h) {
-        lvt2.method_22904(0.0, MathHelper.cos(f * 0.05F) * 0.08F, 0.0);
-        super.setupTransforms(pufferfishEntity, lvt2, f, g, h);
+    protected void method_4095(PufferfishEntity pufferfishEntity, MatrixStack matrixStack, float f, float g, float h) {
+        matrixStack.translate(0.0, MathHelper.cos(f * 0.05F) * 0.08F, 0.0);
+        super.setupTransforms(pufferfishEntity, matrixStack, f, g, h);
     }
 }
 

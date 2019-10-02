@@ -2,12 +2,11 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
@@ -27,34 +27,38 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         super(entityRenderDispatcher);
     }
 
-    public void method_3974(FishingBobberEntity fishingBobberEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+    public void method_3974(
+        FishingBobberEntity fishingBobberEntity,
+        double d,
+        double e,
+        double f,
+        float g,
+        float h,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
         PlayerEntity playerEntity = fishingBobberEntity.getOwner();
         if (playerEntity != null) {
-            lvt10.method_22903();
-            lvt10.method_22903();
-            lvt10.method_22905(0.5F, 0.5F, 0.5F);
+            matrixStack.push();
+            matrixStack.push();
+            matrixStack.scale(0.5F, 0.5F, 0.5F);
             float i = 1.0F;
             float j = 0.5F;
             float k = 0.5F;
-            lvt10.method_22907(Vector3f.field_20705.method_23214(180.0F - this.renderManager.cameraYaw, true));
-            lvt10.method_22907(
-                Vector3f.field_20703.method_23214((this.renderManager.gameOptions.perspective == 2 ? -1 : 1) * -this.renderManager.cameraPitch, true)
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F - this.renderManager.cameraYaw, true));
+            matrixStack.multiply(
+                Vector3f.POSITIVE_X.getRotationQuaternion((this.renderManager.gameOptions.perspective == 2 ? -1 : 1) * -this.renderManager.cameraPitch, true)
             );
-            Matrix4f matrix4f = lvt10.method_22910();
-            class_4588 lvt17 = lvt11.getBuffer(BlockRenderLayer.method_23017(SKIN));
-            class_4608.method_23211(lvt17);
+            Matrix4f matrix4f = matrixStack.peek();
+            VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23017(SKIN));
+            OverlayTexture.clearDefaultOverlay(vertexConsumer);
             int l = fishingBobberEntity.getLightmapCoordinates();
-            lvt17.method_22918(matrix4f, -0.5F, -0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .texture(0.0F, 1.0F)
-                .method_22916(l)
-                .method_22914(0.0F, 1.0F, 0.0F)
-                .next();
-            lvt17.method_22918(matrix4f, 0.5F, -0.5F, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).method_22916(l).method_22914(0.0F, 1.0F, 0.0F).next();
-            lvt17.method_22918(matrix4f, 0.5F, 0.5F, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).method_22916(l).method_22914(0.0F, 1.0F, 0.0F).next();
-            lvt17.method_22918(matrix4f, -0.5F, 0.5F, 0.0F).color(255, 255, 255, 255).texture(0.0F, 0.0F).method_22916(l).method_22914(0.0F, 1.0F, 0.0F).next();
-            lvt10.method_22909();
-            lvt17.method_22923();
+            vertexConsumer.vertex(matrix4f, -0.5F, -0.5F, 0.0F).color(255, 255, 255, 255).texture(0.0F, 1.0F).light(l).normal(0.0F, 1.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, 0.5F, -0.5F, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).light(l).normal(0.0F, 1.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, 0.5F, 0.5F, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).light(l).normal(0.0F, 1.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, -0.5F, 0.5F, 0.0F).color(255, 255, 255, 255).texture(0.0F, 0.0F).light(l).normal(0.0F, 1.0F, 0.0F).next();
+            matrixStack.pop();
+            vertexConsumer.clearDefaultOverlay();
             int m = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
             ItemStack itemStack = playerEntity.getMainHandStack();
             if (itemStack.getItem() != Items.FISHING_ROD) {
@@ -98,22 +102,22 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
             float gb = (float)(z - db);
             float hb = (float)(ab - eb) + cb;
             float ib = (float)(bb - fb);
-            class_4588 lvt48 = lvt11.getBuffer(BlockRenderLayer.LINES);
-            Matrix4f matrix4f2 = lvt10.method_22910();
+            VertexConsumer vertexConsumer2 = layeredVertexConsumerStorage.getBuffer(RenderLayer.LINES);
+            Matrix4f matrix4f2 = matrixStack.peek();
             int jb = 16;
 
             for (int kb = 0; kb < 16; kb++) {
-                method_23172(gb, hb, ib, lvt48, matrix4f2, kb / 16);
-                method_23172(gb, hb, ib, lvt48, matrix4f2, (kb + 1) / 16);
+                method_23172(gb, hb, ib, vertexConsumer2, matrix4f2, kb / 16);
+                method_23172(gb, hb, ib, vertexConsumer2, matrix4f2, (kb + 1) / 16);
             }
 
-            lvt10.method_22909();
-            super.render(fishingBobberEntity, d, e, f, g, h, lvt10, lvt11);
+            matrixStack.pop();
+            super.render(fishingBobberEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
         }
     }
 
-    private static void method_23172(float f, float g, float h, class_4588 lvt3, Matrix4f matrix4f, float i) {
-        lvt3.method_22918(matrix4f, f * i, g * (i * i + i) * 0.5F + 0.25F, h * i).color(0, 0, 0, 255).next();
+    private static void method_23172(float f, float g, float h, VertexConsumer vertexConsumer, Matrix4f matrix4f, float i) {
+        vertexConsumer.vertex(matrix4f, f * i, g * (i * i + i) * 0.5F + 0.25F, h * i).color(0, 0, 0, 255).next();
     }
 
     public Identifier method_3975(FishingBobberEntity fishingBobberEntity) {

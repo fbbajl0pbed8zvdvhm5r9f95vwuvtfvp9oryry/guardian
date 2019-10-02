@@ -2,12 +2,11 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4604;
-import net.minecraft.class_4608;
-import net.minecraft.block.BlockRenderLayer;
+import net.minecraft.client.render.Frustum;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.Vector3f;
@@ -16,6 +15,7 @@ import net.minecraft.entity.mob.GuardianEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
@@ -31,8 +31,8 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         super(entityRenderDispatcher, new GuardianEntityModel(), f);
     }
 
-    public boolean method_3978(GuardianEntity guardianEntity, class_4604 lvt2, double d, double e, double f) {
-        if (super.method_4068(guardianEntity, lvt2, d, e, f)) {
+    public boolean method_3978(GuardianEntity guardianEntity, Frustum frustum, double d, double e, double f) {
+        if (super.method_4068(guardianEntity, frustum, d, e, f)) {
             return true;
         }
 
@@ -41,7 +41,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             if (livingEntity != null) {
                 Vec3d vec3d = this.fromLerpedPosition(livingEntity, livingEntity.getHeight() * 0.5, 1.0F);
                 Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, guardianEntity.getStandingEyeHeight(), 1.0F);
-                if (lvt2.method_23093(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
+                if (frustum.method_23093(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                     return true;
                 }
             }
@@ -57,16 +57,25 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         return new Vec3d(e, g, h);
     }
 
-    public void method_3977(GuardianEntity guardianEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
-        super.method_4072(guardianEntity, d, e, f, g, h, lvt10, lvt11);
+    public void method_3977(
+        GuardianEntity guardianEntity,
+        double d,
+        double e,
+        double f,
+        float g,
+        float h,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
+        super.method_4072(guardianEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
         LivingEntity livingEntity = guardianEntity.getBeamTarget();
         if (livingEntity != null) {
             float i = guardianEntity.getBeamProgress(h);
             float j = (float)guardianEntity.world.getTime() + h;
             float k = j * 0.5F % 1.0F;
             float l = guardianEntity.getStandingEyeHeight();
-            lvt10.method_22903();
-            lvt10.method_22904(0.0, l, 0.0);
+            matrixStack.push();
+            matrixStack.translate(0.0, l, 0.0);
             Vec3d vec3d = this.fromLerpedPosition(livingEntity, livingEntity.getHeight() * 0.5, h);
             Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, l, h);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
@@ -74,8 +83,8 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             vec3d3 = vec3d3.normalize();
             float n = (float)Math.acos(vec3d3.y);
             float o = (float)Math.atan2(vec3d3.z, vec3d3.x);
-            lvt10.method_22907(Vector3f.field_20705.method_23214(((float) (Math.PI / 2) - o) * (180.0F / (float)Math.PI), true));
-            lvt10.method_22907(Vector3f.field_20703.method_23214(n * (180.0F / (float)Math.PI), true));
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(((float) (Math.PI / 2) - o) * (180.0F / (float)Math.PI), true));
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(n * (180.0F / (float)Math.PI), true));
             int p = 1;
             float q = j * 0.05F * -1.5F;
             float r = i * i;
@@ -105,33 +114,33 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             float pb = 0.4999F;
             float qb = -1.0F + k;
             float rb = m * 2.5F + qb;
-            class_4588 lvt52 = lvt11.getBuffer(BlockRenderLayer.method_23017(EXPLOSION_BEAM_TEX));
-            class_4608.method_23211(lvt52);
-            Matrix4f matrix4f = lvt10.method_22910();
-            method_23173(lvt52, matrix4f, fb, nb, gb, s, t, u, 0.4999F, rb);
-            method_23173(lvt52, matrix4f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
-            method_23173(lvt52, matrix4f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
-            method_23173(lvt52, matrix4f, hb, nb, ib, s, t, u, 0.0F, rb);
-            method_23173(lvt52, matrix4f, jb, nb, kb, s, t, u, 0.4999F, rb);
-            method_23173(lvt52, matrix4f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
-            method_23173(lvt52, matrix4f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
-            method_23173(lvt52, matrix4f, lb, nb, mb, s, t, u, 0.0F, rb);
+            VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23017(EXPLOSION_BEAM_TEX));
+            OverlayTexture.clearDefaultOverlay(vertexConsumer);
+            Matrix4f matrix4f = matrixStack.peek();
+            method_23173(vertexConsumer, matrix4f, fb, nb, gb, s, t, u, 0.4999F, rb);
+            method_23173(vertexConsumer, matrix4f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
+            method_23173(vertexConsumer, matrix4f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
+            method_23173(vertexConsumer, matrix4f, hb, nb, ib, s, t, u, 0.0F, rb);
+            method_23173(vertexConsumer, matrix4f, jb, nb, kb, s, t, u, 0.4999F, rb);
+            method_23173(vertexConsumer, matrix4f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
+            method_23173(vertexConsumer, matrix4f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
+            method_23173(vertexConsumer, matrix4f, lb, nb, mb, s, t, u, 0.0F, rb);
             float sb = 0.0F;
             if (guardianEntity.age % 2 == 0) {
                 sb = 0.5F;
             }
 
-            method_23173(lvt52, matrix4f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
-            method_23173(lvt52, matrix4f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
-            method_23173(lvt52, matrix4f, db, nb, eb, s, t, u, 1.0F, sb);
-            method_23173(lvt52, matrix4f, bb, nb, cb, s, t, u, 0.5F, sb);
-            lvt52.method_22923();
-            lvt10.method_22909();
+            method_23173(vertexConsumer, matrix4f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
+            method_23173(vertexConsumer, matrix4f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
+            method_23173(vertexConsumer, matrix4f, db, nb, eb, s, t, u, 1.0F, sb);
+            method_23173(vertexConsumer, matrix4f, bb, nb, cb, s, t, u, 0.5F, sb);
+            vertexConsumer.clearDefaultOverlay();
+            matrixStack.pop();
         }
     }
 
-    private static void method_23173(class_4588 lvt0, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, float l, float m) {
-        lvt0.method_22918(matrix4f, f, g, h).color(i, j, k, 255).texture(l, m).method_22916(15728880).method_22914(0.0F, 1.0F, 0.0F).next();
+    private static void method_23173(VertexConsumer vertexConsumer, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, float l, float m) {
+        vertexConsumer.vertex(matrix4f, f, g, h).color(i, j, k, 255).texture(l, m).light(15728880).normal(0.0F, 1.0F, 0.0F).next();
     }
 
     public Identifier method_3976(GuardianEntity guardianEntity) {

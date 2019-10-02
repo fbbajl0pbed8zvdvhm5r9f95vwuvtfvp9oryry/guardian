@@ -55,13 +55,13 @@ import net.minecraft.entity.InteractionObserver;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Npc;
-import net.minecraft.entity.WaterCreatureEntity;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SkeletonHorseEntity;
+import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.raid.Raid;
@@ -203,8 +203,8 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public Biome method_22387(int i, int j, int k) {
-        return this.method_14178().getChunkGenerator().getBiomeSource().getBiome(i, j, k);
+    public Biome getGeneratorStoredBiome(int i, int j, int k) {
+        return this.method_14178().getChunkGenerator().getBiomeSource().getStoredBiome(i, j, k);
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -444,7 +444,7 @@ public class ServerWorld extends World {
             }
 
             if (bl && this.getBiome(blockPos3).getPrecipitation() == Biome.Precipitation.RAIN) {
-                this.getBlockState(blockPos3).getBlock().onRainTick(this, blockPos3);
+                this.getBlockState(blockPos3).getBlock().rainTick(this, blockPos3);
             }
         }
 
@@ -459,7 +459,7 @@ public class ServerWorld extends World {
                         profiler.push("randomTick");
                         BlockState blockState = chunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - l, blockPos4.getZ() - k);
                         if (blockState.hasRandomTicks()) {
-                            blockState.onRandomTick(this, blockPos4, this.random);
+                            blockState.randomTick(this, blockPos4, this.random);
                         }
 
                         FluidState fluidState = blockState.getFluidState();

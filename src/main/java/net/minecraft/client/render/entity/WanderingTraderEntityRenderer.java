@@ -2,12 +2,12 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.feature.VillagerHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.VillagerResemblingModel;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class WanderingTraderEntityRenderer extends MobEntityRenderer<WanderingTraderEntity, VillagerResemblingModel<WanderingTraderEntity>> {
@@ -23,9 +23,9 @@ public class WanderingTraderEntityRenderer extends MobEntityRenderer<WanderingTr
         return TEXTURE;
     }
 
-    protected void method_18046(WanderingTraderEntity wanderingTraderEntity, class_4587 lvt2, float f) {
+    protected void method_18046(WanderingTraderEntity wanderingTraderEntity, MatrixStack matrixStack, float f) {
         float g = 0.9375F;
-        lvt2.method_22905(0.9375F, 0.9375F, 0.9375F);
+        matrixStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

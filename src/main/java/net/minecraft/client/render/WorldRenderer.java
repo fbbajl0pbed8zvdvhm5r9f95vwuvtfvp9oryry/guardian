@@ -25,16 +25,8 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4538;
-import net.minecraft.class_4583;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4589;
-import net.minecraft.class_4597;
-import net.minecraft.class_4599;
-import net.minecraft.class_4604;
+import net.minecraft.class_4618;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
@@ -92,6 +84,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.shape.VoxelShape;
@@ -99,6 +92,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
@@ -120,7 +114,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
     private final MinecraftClient client;
     private final TextureManager textureManager;
     private final EntityRenderDispatcher entityRenderDispatcher;
-    private final class_4599 field_20951;
+    private final LayeredBufferBuilderStorage field_20951;
     private final BackgroundRenderer chunkRendererList;
     private ClientWorld world;
     private Set<ChunkBatcher.ChunkRenderer> chunkRenderers = Sets.newLinkedHashSet();
@@ -160,9 +154,9 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
     private int renderDistance = -1;
     private int regularEntityCount;
     private int blockEntityCount;
-    private boolean entityOutlinesUpdateNecessary;
+    private boolean shouldCaptureFrustum;
     @Nullable
-    private class_4604 forcedFrustum;
+    private Frustum forcedFrustum;
     private final Vector4f[] field_4065 = new Vector4f[8];
     private final Vec3d forcedFrustumPosition = new Vec3d(0.0, 0.0, 0.0);
     private double lastTranslucentSortX;
@@ -174,10 +168,10 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
     private final float[] field_20794 = new float[1024];
     private final float[] field_20795 = new float[1024];
 
-    public WorldRenderer(MinecraftClient minecraftClient, class_4599 lvt2) {
+    public WorldRenderer(MinecraftClient minecraftClient, LayeredBufferBuilderStorage layeredBufferBuilderStorage) {
         this.client = minecraftClient;
         this.entityRenderDispatcher = minecraftClient.getEntityRenderManager();
-        this.field_20951 = lvt2;
+        this.field_20951 = layeredBufferBuilderStorage;
         this.chunkRendererList = new BackgroundRenderer();
         this.textureManager = minecraftClient.getTextureManager();
 
@@ -267,26 +261,26 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                                 float cb = MathHelper.sqrt(ab * ab + bb * bb) / l;
                                 float db = ((1.0F - cb * cb) * 0.5F + 0.5F) * h;
                                 mutable.set(p, w, o);
-                                int eb = world.getLightmapIndex(mutable);
+                                int eb = world.getLightmapCoordinates(mutable);
                                 bufferBuilder.vertex(p - d - r + 0.5, v - e, o - g - s + 0.5)
                                     .texture(0.0F, u * 0.25F + z)
-                                    .method_22915(1.0F, 1.0F, 1.0F, db)
-                                    .method_22916(eb)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .light(eb)
                                     .next();
                                 bufferBuilder.vertex(p - d + r + 0.5, v - e, o - g + s + 0.5)
                                     .texture(1.0F, u * 0.25F + z)
-                                    .method_22915(1.0F, 1.0F, 1.0F, db)
-                                    .method_22916(eb)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .light(eb)
                                     .next();
                                 bufferBuilder.vertex(p - d + r + 0.5, u - e, o - g + s + 0.5)
                                     .texture(1.0F, v * 0.25F + z)
-                                    .method_22915(1.0F, 1.0F, 1.0F, db)
-                                    .method_22916(eb)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .light(eb)
                                     .next();
                                 bufferBuilder.vertex(p - d - r + 0.5, u - e, o - g - s + 0.5)
                                     .texture(0.0F, v * 0.25F + z)
-                                    .method_22915(1.0F, 1.0F, 1.0F, db)
-                                    .method_22916(eb)
+                                    .color(1.0F, 1.0F, 1.0F, db)
+                                    .light(eb)
                                     .next();
                             } else {
                                 if (m != 1) {
@@ -307,30 +301,30 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                                 float kb = MathHelper.sqrt(ib * ib + jb * jb) / l;
                                 float lb = ((1.0F - kb * kb) * 0.3F + 0.5F) * h;
                                 mutable.set(p, w, o);
-                                int mb = world.getLightmapIndex(mutable);
+                                int mb = world.getLightmapCoordinates(mutable);
                                 int nb = mb >> 16 & 65535;
                                 int ob = (mb & 65535) * 3;
                                 int pb = (nb * 3 + 240) / 4;
                                 int qb = (ob * 3 + 240) / 4;
                                 bufferBuilder.vertex(p - d - r + 0.5, v - e, o - g - s + 0.5)
                                     .texture(0.0F + gb, u * 0.25F + fb + hb)
-                                    .method_22915(1.0F, 1.0F, 1.0F, lb)
-                                    .method_22921(qb, pb)
+                                    .color(1.0F, 1.0F, 1.0F, lb)
+                                    .light(qb, pb)
                                     .next();
                                 bufferBuilder.vertex(p - d + r + 0.5, v - e, o - g + s + 0.5)
                                     .texture(1.0F + gb, u * 0.25F + fb + hb)
-                                    .method_22915(1.0F, 1.0F, 1.0F, lb)
-                                    .method_22921(qb, pb)
+                                    .color(1.0F, 1.0F, 1.0F, lb)
+                                    .light(qb, pb)
                                     .next();
                                 bufferBuilder.vertex(p - d + r + 0.5, u - e, o - g + s + 0.5)
                                     .texture(1.0F + gb, v * 0.25F + fb + hb)
-                                    .method_22915(1.0F, 1.0F, 1.0F, lb)
-                                    .method_22921(qb, pb)
+                                    .color(1.0F, 1.0F, 1.0F, lb)
+                                    .light(qb, pb)
                                     .next();
                                 bufferBuilder.vertex(p - d - r + 0.5, u - e, o - g - s + 0.5)
                                     .texture(0.0F + gb, v * 0.25F + fb + hb)
-                                    .method_22915(1.0F, 1.0F, 1.0F, lb)
-                                    .method_22921(qb, pb)
+                                    .color(1.0F, 1.0F, 1.0F, lb)
+                                    .light(qb, pb)
                                     .next();
                             }
                         }
@@ -357,7 +351,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
 
         if (f != 0.0F) {
             Random random = new Random(this.ticks * 312987231L);
-            class_4538 blockRenderView = this.client.world;
+            WorldView worldView = this.client.world;
             BlockPos blockPos = new BlockPos(camera.getPos());
             int i = 10;
             double d = 0.0;
@@ -372,10 +366,10 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             }
 
             for (int l = 0; l < k; l++) {
-                BlockPos blockPos2 = blockRenderView.getTopPosition(
+                BlockPos blockPos2 = worldView.getTopPosition(
                     Heightmap.Type.MOTION_BLOCKING, blockPos.add(random.nextInt(10) - random.nextInt(10), 0, random.nextInt(10) - random.nextInt(10))
                 );
-                Biome biome = blockRenderView.getBiome(blockPos2);
+                Biome biome = worldView.getBiome(blockPos2);
                 BlockPos blockPos3 = blockPos2.method_10074();
                 if (blockPos2.getY() <= blockPos.getY() + 10
                     && blockPos2.getY() >= blockPos.getY() - 10
@@ -383,11 +377,11 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = random.nextDouble();
                     double m = random.nextDouble();
-                    BlockState blockState = blockRenderView.getBlockState(blockPos3);
-                    FluidState fluidState = blockRenderView.getFluidState(blockPos2);
-                    VoxelShape voxelShape = blockState.getCollisionShape(blockRenderView, blockPos3);
+                    BlockState blockState = worldView.getBlockState(blockPos3);
+                    FluidState fluidState = worldView.getFluidState(blockPos2);
+                    VoxelShape voxelShape = blockState.getCollisionShape(worldView, blockPos3);
                     double n = voxelShape.method_1102(Direction.Axis.Y, h, m);
-                    double o = fluidState.getHeight(blockRenderView, blockPos2);
+                    double o = fluidState.getHeight(worldView, blockPos2);
                     double p;
                     double q;
                     if (n >= o) {
@@ -422,8 +416,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
 
             if (j > 0 && random.nextInt(3) < this.field_20793++) {
                 this.field_20793 = 0;
-                if (e > blockPos.getY() + 1
-                    && blockRenderView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
+                if (e > blockPos.getY() + 1 && worldView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     this.client.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
                 } else {
                     this.client.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);
@@ -630,7 +623,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         if (this.world != null) {
             if (this.chunkBatcher == null) {
                 this.chunkBatcher = new ChunkBatcher(
-                    this.world, this, SystemUtil.getServerWorkerExecutor(), this.client.is64Bit(), this.field_20951.method_22997()
+                    this.world, this, SystemUtil.getServerWorkerExecutor(), this.client.is64Bit(), this.field_20951.getBlockBufferBuilders()
                 );
             } else {
                 this.chunkBatcher.method_22752(this.world);
@@ -638,7 +631,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
 
             this.terrainUpdateNecessary = true;
             this.cloudsDirty = true;
-            BlockRenderLayer.method_22719(this.client.options.fancyGraphics);
+            RenderLayer.method_22719(this.client.options.fancyGraphics);
             this.renderDistance = this.client.options.viewDistance;
             if (this.chunkRenderDispatcher != null) {
                 this.chunkRenderDispatcher.delete();
@@ -673,7 +666,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
 
     public String getChunksDebugString() {
         int i = this.chunkRenderDispatcher.renderers.length;
-        int j = this.getChunkNumber();
+        int j = this.getCompletedChunkCount();
         return String.format(
             "C: %d/%d %sD: %d, %s",
             j,
@@ -684,7 +677,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         );
     }
 
-    protected int getChunkNumber() {
+    protected int getCompletedChunkCount() {
         int i = 0;
 
         for (WorldRenderer.ChunkInfo chunkInfo : this.chunkInfos) {
@@ -700,7 +693,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         return "E: " + this.regularEntityCount + "/" + this.world.getRegularEntityCount() + ", B: " + this.blockEntityCount;
     }
 
-    private void setUpTerrain(Camera camera, class_4604 lvt2, boolean bl, int i, boolean bl2) {
+    private void setUpTerrain(Camera camera, Frustum frustum, boolean bl, int i, boolean bl2) {
         net.minecraft.util.math.Vec3d vec3d = camera.getPos();
         if (this.client.options.viewDistance != this.renderDistance) {
             this.reload();
@@ -780,7 +773,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                 for (int k = -this.renderDistance; k <= this.renderDistance; k++) {
                     for (int l = -this.renderDistance; l <= this.renderDistance; l++) {
                         ChunkBatcher.ChunkRenderer chunkRenderer2 = this.chunkRenderDispatcher.getChunkRenderer(new BlockPos((k << 4) + 8, j, (l << 4) + 8));
-                        if (chunkRenderer2 != null && lvt2.method_23093(chunkRenderer2.boundingBox)) {
+                        if (chunkRenderer2 != null && frustum.method_23093(chunkRenderer2.boundingBox)) {
                             chunkRenderer2.method_3671(i);
                             queue.add(new WorldRenderer.ChunkInfo(chunkRenderer2, null, 0));
                         }
@@ -803,7 +796,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         && chunkRenderer4 != null
                         && chunkRenderer4.shouldBuild()
                         && chunkRenderer4.method_3671(i)
-                        && lvt2.method_23093(chunkRenderer4.boundingBox)) {
+                        && frustum.method_23093(chunkRenderer4.boundingBox)) {
                         WorldRenderer.ChunkInfo chunkInfo3 = new WorldRenderer.ChunkInfo(chunkRenderer4, direction3, chunkInfo2.field_4122 + 1);
                         chunkInfo3.method_3299(chunkInfo2.field_4126, direction3);
                         queue.add(chunkInfo3);
@@ -867,11 +860,11 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         }
     }
 
-    private void method_3275(Matrix4f matrix4f, Matrix4f matrix4f2, double d, double e, double f, class_4604 lvt9) {
-        this.forcedFrustum = lvt9;
+    private void captureFrustum(Matrix4f matrix4f, Matrix4f matrix4f2, double d, double e, double f, Frustum frustum) {
+        this.forcedFrustum = frustum;
         Matrix4f matrix4f3 = new Matrix4f(matrix4f2);
-        matrix4f3.method_22672(matrix4f);
-        matrix4f3.method_22870();
+        matrix4f3.multiply(matrix4f);
+        matrix4f3.invert();
         this.forcedFrustumPosition.x = d;
         this.forcedFrustumPosition.y = e;
         this.forcedFrustumPosition.z = f;
@@ -885,12 +878,14 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         this.field_4065[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int i = 0; i < 8; i++) {
-            this.field_4065[i].method_22674(matrix4f3);
+            this.field_4065[i].multiply(matrix4f3);
             this.field_4065[i].method_23219();
         }
     }
 
-    public void render(class_4587 lvt1, float f, long l, boolean bl, Camera camera, GameRenderer gameRenderer, LightmapTextureManager lightmapTextureManager) {
+    public void render(
+        MatrixStack matrixStack, float f, long l, boolean bl, Camera camera, GameRenderer gameRenderer, LightmapTextureManager lightmapTextureManager
+    ) {
         BlockEntityRenderDispatcher.INSTANCE.configure(this.world, this.client.getTextureManager(), this.client.textRenderer, camera, this.client.hitResult);
         this.entityRenderDispatcher.configure(this.world, camera, this.client.targetedEntity);
         Profiler profiler = this.world.getProfiler();
@@ -900,23 +895,23 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         double d = vec3d.getX();
         double e = vec3d.getY();
         double g = vec3d.getZ();
-        Matrix4f matrix4f = lvt1.method_22910();
+        Matrix4f matrix4f = matrixStack.peek();
         Matrix4f matrix4f2 = gameRenderer.method_22973(camera, f, true, true, MathHelper.SQUARE_ROOT_OF_TWO);
         profiler.swap("culling");
         boolean bl2 = this.forcedFrustum != null;
-        class_4604 lvt20;
+        Frustum frustum;
         if (bl2) {
-            lvt20 = this.forcedFrustum;
-            lvt20.method_23088(this.forcedFrustumPosition.x, this.forcedFrustumPosition.y, this.forcedFrustumPosition.z);
+            frustum = this.forcedFrustum;
+            frustum.method_23088(this.forcedFrustumPosition.x, this.forcedFrustumPosition.y, this.forcedFrustumPosition.z);
         } else {
-            lvt20 = new class_4604(matrix4f, matrix4f2);
-            lvt20.method_23088(d, e, g);
+            frustum = new Frustum(matrix4f, matrix4f2);
+            frustum.method_23088(d, e, g);
         }
 
         this.client.getProfiler().swap("captureFrustum");
-        if (this.entityOutlinesUpdateNecessary) {
-            this.method_3275(matrix4f, matrix4f2, vec3d.x, vec3d.y, vec3d.z, bl2 ? new class_4604(matrix4f, matrix4f2) : lvt20);
-            this.entityOutlinesUpdateNecessary = false;
+        if (this.shouldCaptureFrustum) {
+            this.captureFrustum(matrix4f, matrix4f2, vec3d.x, vec3d.y, vec3d.z, bl2 ? new Frustum(matrix4f, matrix4f2) : frustum);
+            this.shouldCaptureFrustum = false;
         }
 
         profiler.swap("clear");
@@ -929,20 +924,20 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             BackgroundRenderer.applyFog(camera, BackgroundRenderer.class_4596.FOG_SKY, h, bl3);
             profiler.swap("sky");
             gameRenderer.method_22709(camera, f, true, false, 2.0F);
-            this.renderSky(lvt1, f);
+            this.renderSky(matrixStack, f);
             gameRenderer.method_22709(camera, f, true, false, MathHelper.SQUARE_ROOT_OF_TWO);
         }
 
         profiler.swap("fog");
         BackgroundRenderer.applyFog(camera, BackgroundRenderer.class_4596.FOG_TERRAIN, h, bl3);
         profiler.swap("terrain_setup");
-        this.setUpTerrain(camera, lvt20, bl2, this.field_20792++, this.client.player.isSpectator());
+        this.setUpTerrain(camera, frustum, bl2, this.field_20792++, this.client.player.isSpectator());
         profiler.swap("updatechunks");
         this.updateChunks(l);
         profiler.swap("terrain");
-        this.renderLayer(BlockRenderLayer.SOLID, lvt1, d, e, g);
-        this.renderLayer(BlockRenderLayer.CUTOUT_MIPPED, lvt1, d, e, g);
-        this.renderLayer(BlockRenderLayer.CUTOUT, lvt1, d, e, g);
+        this.renderLayer(RenderLayer.SOLID, matrixStack, d, e, g);
+        this.renderLayer(RenderLayer.CUTOUT_MIPPED, matrixStack, d, e, g);
+        this.renderLayer(RenderLayer.CUTOUT, matrixStack, d, e, g);
         RenderSystem.pushMatrix();
         GuiLighting.enable();
         profiler.swap("entities");
@@ -959,10 +954,10 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         }
 
         boolean bl4 = false;
-        class_4597.class_4598 lvt24 = this.field_20951.method_23000();
+        LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = this.field_20951.method_23000();
 
         for (Entity entity : this.world.getEntities()) {
-            if ((this.entityRenderDispatcher.shouldRender(entity, lvt20, d, e, g) || entity.hasPassengerDeep(this.client.player))
+            if ((this.entityRenderDispatcher.shouldRender(entity, frustum, d, e, g) || entity.hasPassengerDeep(this.client.player))
                 && (
                     entity != camera.getFocusedEntity()
                         || camera.isThirdPerson()
@@ -981,30 +976,27 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         entity.isGlowing()
                             || entity instanceof PlayerEntity && this.client.player.isSpectator() && this.client.options.keySpectatorOutlines.isPressed()
                     );
-                class_4597 lvt28;
+                LayeredVertexConsumerStorage layeredVertexConsumerStorage3;
                 if (bl5) {
-                    if (!bl4) {
-                        this.field_20951.method_23002().begin(BlockRenderLayer.OUTLINE.method_23033(), BlockRenderLayer.OUTLINE.method_23031());
-                        bl4 = true;
-                    }
-
-                    lvt28 = this.field_20951.method_23004();
+                    bl4 = true;
+                    class_4618 layeredVertexConsumerStorage2 = this.field_20951.method_23003();
+                    layeredVertexConsumerStorage3 = layeredVertexConsumerStorage2;
                     int i = entity.method_22861();
                     int j = 255;
                     int k = i >> 16 & 0xFF;
                     int m = i >> 8 & 0xFF;
                     int n = i & 0xFF;
-                    this.field_20951.method_23003().method_22902(k, m, n, 255);
+                    layeredVertexConsumerStorage2.method_23286(k, m, n, 255);
                 } else {
-                    lvt28 = lvt24;
+                    layeredVertexConsumerStorage3 = layeredVertexConsumerStorage;
                 }
 
-                this.method_22977(entity, d, e, g, f, lvt1, lvt28);
+                this.renderEntity(entity, d, e, g, f, matrixStack, layeredVertexConsumerStorage3);
             }
         }
 
-        this.method_22979(lvt1);
-        BlockRenderLayer.OUTLINE.method_23012(this.field_20951.method_23002());
+        this.checkEmpty(matrixStack);
+        this.field_20951.method_23003().method_23285();
         RenderSystem.depthMask(false);
         if (bl4) {
             this.entityOutlineShader.render(f);
@@ -1017,7 +1009,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         RenderSystem.enableDepthTest();
         RenderSystem.enableAlphaTest();
         this.client.getFramebuffer().beginWrite(false);
-        this.method_22979(lvt1);
+        this.checkEmpty(matrixStack);
         profiler.swap("blockentities");
 
         for (WorldRenderer.ChunkInfo chunkInfo : this.chunkInfos) {
@@ -1025,23 +1017,27 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getPos();
-                    class_4597 lvt31 = lvt24;
+                    LayeredVertexConsumerStorage layeredVertexConsumerStorage5 = layeredVertexConsumerStorage;
+                    matrixStack.push();
+                    matrixStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<PartiallyBrokenBlockEntry> sortedSet = this.field_20950.get(blockPos.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
                         int o = sortedSet.last().getStage();
                         if (o >= 0) {
-                            class_4588 lvt34 = new class_4583(this.field_20951.method_23001().getBuffer(BlockRenderLayer.method_23011(o)), d, e, g);
-                            lvt31 = blockRenderLayer -> {
-                                class_4588 lvt3 = lvt24.getBuffer(blockRenderLayer);
-                                return blockRenderLayer.method_23037() ? new class_4589(ImmutableList.of(lvt34, lvt3)) : lvt3;
+                            VertexConsumer vertexConsumer = new MatrixVertexConsumer(
+                                this.field_20951.method_23001().getBuffer(RenderLayer.method_23011(o)), matrixStack.peek()
+                            );
+                            layeredVertexConsumerStorage5 = renderLayer -> {
+                                VertexConsumer vertexConsumer2x = layeredVertexConsumerStorage.getBuffer(renderLayer);
+                                return renderLayer.method_23037()
+                                    ? new DelegatingVertexConsumer(ImmutableList.of(vertexConsumer, vertexConsumer2x))
+                                    : vertexConsumer2x;
                             };
                         }
                     }
 
-                    lvt1.method_22903();
-                    lvt1.method_22904(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
-                    BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, lvt1, lvt31, d, e, g);
-                    lvt1.method_22909();
+                    BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, matrixStack, layeredVertexConsumerStorage5, d, e, g);
+                    matrixStack.pop();
                 }
             }
         }
@@ -1049,14 +1045,14 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         synchronized (this.blockEntities) {
             for (BlockEntity blockEntity2 : this.blockEntities) {
                 BlockPos blockPos2 = blockEntity2.getPos();
-                lvt1.method_22903();
-                lvt1.method_22904(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
-                BlockEntityRenderDispatcher.INSTANCE.render(blockEntity2, f, lvt1, lvt24, d, e, g);
-                lvt1.method_22909();
+                matrixStack.push();
+                matrixStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
+                BlockEntityRenderDispatcher.INSTANCE.render(blockEntity2, f, matrixStack, layeredVertexConsumerStorage, d, e, g);
+                matrixStack.pop();
             }
         }
 
-        this.method_22979(lvt1);
+        this.checkEmpty(matrixStack);
         profiler.swap("destroyProgress");
 
         for (Entry<SortedSet<PartiallyBrokenBlockEntry>> entry : this.field_20950.long2ObjectEntrySet()) {
@@ -1065,38 +1061,44 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             double q = blockPos3.getY() - e;
             double r = blockPos3.getZ() - g;
             if (!(p * p + q * q + r * r > 1024.0)) {
-                lvt1.method_22903();
-                lvt1.method_22904((blockPos3.getX() & -16) - d, (blockPos3.getY() & -16) - e, (blockPos3.getZ() & -16) - g);
+                matrixStack.push();
+                matrixStack.translate((blockPos3.getX() & -16) - d, (blockPos3.getY() & -16) - e, (blockPos3.getZ() & -16) - g);
                 SortedSet<PartiallyBrokenBlockEntry> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
                     int s = sortedSet2.last().getStage();
-                    class_4588 lvt36 = new class_4583(this.field_20951.method_23001().getBuffer(BlockRenderLayer.method_23011(s)), d, e, g);
-                    this.client.getBlockRenderManager().tesselateDamage(this.world.getBlockState(blockPos3), blockPos3, this.world, lvt1, lvt36);
-                    lvt1.method_22909();
+                    VertexConsumer vertexConsumer2 = new MatrixVertexConsumer(
+                        this.field_20951.method_23001().getBuffer(RenderLayer.method_23011(s)), matrixStack.peek()
+                    );
+                    this.client
+                        .getBlockRenderManager()
+                        .tesselateDamage(this.world.getBlockState(blockPos3), blockPos3, this.world, matrixStack, vertexConsumer2);
+                    matrixStack.pop();
                 }
             }
         }
 
-        this.method_22979(lvt1);
+        this.checkEmpty(matrixStack);
         profiler.pop();
         if (bl && this.client.hitResult != null) {
             profiler.swap("outline");
-            this.drawBlockOutline(lvt1, lvt24.getBuffer(BlockRenderLayer.LINES), camera.getFocusedEntity(), this.client.hitResult, 0, d, e, g);
+            this.drawBlockOutline(
+                matrixStack, layeredVertexConsumerStorage.getBuffer(RenderLayer.LINES), camera.getFocusedEntity(), this.client.hitResult, 0, d, e, g
+            );
         }
 
-        lvt24.method_22994(BlockRenderLayer.SOLID);
-        lvt24.method_22993();
+        layeredVertexConsumerStorage.method_22994(RenderLayer.SOLID);
+        layeredVertexConsumerStorage.method_22993();
         this.field_20951.method_23001().method_22993();
         RenderSystem.popMatrix();
         RenderSystem.pushMatrix();
-        RenderSystem.multMatrix(lvt1.method_22910());
+        RenderSystem.multMatrix(matrixStack.peek());
         this.client.debugRenderer.method_23099(l);
         this.renderWorldBorder(camera, f);
         this.client.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
         BackgroundRenderer.applyFog(camera, BackgroundRenderer.class_4596.FOG_TERRAIN, h, bl3);
         RenderSystem.shadeModel(7425);
         profiler.swap("translucent");
-        this.renderLayer(BlockRenderLayer.TRANSLUCENT, lvt1, d, e, g);
+        this.renderLayer(RenderLayer.TRANSLUCENT, matrixStack, d, e, g);
         lightmapTextureManager.enable();
         BackgroundRenderer.applyFog(camera, BackgroundRenderer.class_4596.FOG_TERRAIN, h, bl3);
         profiler.swap("particles");
@@ -1115,7 +1117,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             RenderSystem.enableDepthTest();
             RenderSystem.defaultAlphaFunc();
             RenderSystem.defaultBlendFunc();
-            this.renderClouds(lvt1, f, d, e, g);
+            this.renderClouds(matrixStack, f, d, e, g);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.disableAlphaTest();
             RenderSystem.enableCull();
@@ -1136,23 +1138,25 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         RenderSystem.popMatrix();
     }
 
-    private void method_22979(class_4587 lvt1) {
-        if (!lvt1.method_22911()) {
+    private void checkEmpty(MatrixStack matrixStack) {
+        if (!matrixStack.isEmpty()) {
             throw new IllegalStateException("Pose stack not empty");
         }
     }
 
-    private void method_22977(Entity entity, double d, double e, double f, float g, class_4587 lvt9, class_4597 lvt10) {
+    private void renderEntity(
+        Entity entity, double d, double e, double f, float g, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
         double h = MathHelper.lerp(g, entity.prevRenderX, entity.x);
         double i = MathHelper.lerp(g, entity.prevRenderY, entity.y);
         double j = MathHelper.lerp(g, entity.prevRenderZ, entity.z);
         float k = MathHelper.lerp(g, entity.prevYaw, entity.yaw);
-        this.entityRenderDispatcher.render(entity, h - d, i - e, j - f, k, g, lvt9, lvt10);
+        this.entityRenderDispatcher.render(entity, h - d, i - e, j - f, k, g, matrixStack, layeredVertexConsumerStorage);
     }
 
-    private void renderLayer(BlockRenderLayer blockRenderLayer, class_4587 lvt2, double d, double e, double f) {
-        blockRenderLayer.method_22723();
-        if (blockRenderLayer == BlockRenderLayer.TRANSLUCENT) {
+    private void renderLayer(RenderLayer renderLayer, MatrixStack matrixStack, double d, double e, double f) {
+        renderLayer.begin();
+        if (renderLayer == RenderLayer.TRANSLUCENT) {
             this.client.getProfiler().push("translucent_sort");
             double g = d - this.lastTranslucentSortX;
             double h = e - this.lastTranslucentSortY;
@@ -1164,7 +1168,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                 int j = 0;
 
                 for (WorldRenderer.ChunkInfo chunkInfo : this.chunkInfos) {
-                    if (j < 15 && chunkInfo.renderer.method_22773(blockRenderLayer, this.chunkBatcher)) {
+                    if (j < 15 && chunkInfo.renderer.method_22773(renderLayer, this.chunkBatcher)) {
                         j++;
                     }
                 }
@@ -1176,31 +1180,31 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         this.client.getProfiler().push("filterempty");
         List<ChunkBatcher.ChunkRenderer> list = Lists.newArrayList();
 
-        for (WorldRenderer.ChunkInfo chunkInfo2 : blockRenderLayer == BlockRenderLayer.TRANSLUCENT ? Lists.reverse(this.chunkInfos) : this.chunkInfos) {
+        for (WorldRenderer.ChunkInfo chunkInfo2 : renderLayer == RenderLayer.TRANSLUCENT ? Lists.reverse(this.chunkInfos) : this.chunkInfos) {
             ChunkBatcher.ChunkRenderer chunkRenderer = chunkInfo2.renderer;
-            if (!chunkRenderer.getData().isEmpty(blockRenderLayer)) {
+            if (!chunkRenderer.getData().isEmpty(renderLayer)) {
                 list.add(chunkRenderer);
             }
         }
 
-        this.client.getProfiler().swap(() -> "render_" + blockRenderLayer);
+        this.client.getProfiler().swap(() -> "render_" + renderLayer);
 
         for (ChunkBatcher.ChunkRenderer chunkRenderer2 : list) {
-            GlBuffer glBuffer = chunkRenderer2.getGlBuffer(blockRenderLayer);
-            lvt2.method_22903();
+            GlBuffer glBuffer = chunkRenderer2.getGlBuffer(renderLayer);
+            matrixStack.push();
             BlockPos blockPos = chunkRenderer2.getOrigin();
-            lvt2.method_22904(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
+            matrixStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
             glBuffer.bind();
             this.field_20791.method_22649(0L);
-            glBuffer.draw(lvt2.method_22910(), 7);
-            lvt2.method_22909();
+            glBuffer.draw(matrixStack.peek(), 7);
+            matrixStack.pop();
         }
 
         GlBuffer.unbind();
         RenderSystem.clearCurrentColor();
         this.field_20791.method_22651();
         this.client.getProfiler().pop();
-        blockRenderLayer.method_22724();
+        renderLayer.end();
     }
 
     private void method_22989(Camera camera) {
@@ -1266,30 +1270,30 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
                         float g = 0.5F;
                         float h = 0.2F;
-                        bufferBuilder.vertex(0.5, 15.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 15.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 15.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 15.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 0.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 0.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 0.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 0.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 15.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 15.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 0.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 0.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 0.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 0.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 15.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 15.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 0.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 0.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 15.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 15.5, 0.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 15.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 15.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(15.5, 0.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
-                        bufferBuilder.vertex(0.5, 0.5, 15.5).method_22915(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(15.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
+                        bufferBuilder.vertex(0.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
                         tessellator.draw();
                     }
                 }
@@ -1363,16 +1367,16 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         }
     }
 
-    private void method_22984(class_4588 lvt1, int i) {
-        lvt1.vertex(this.field_4065[i].getX(), this.field_4065[i].getY(), this.field_4065[i].getZ()).next();
+    private void method_22984(VertexConsumer vertexConsumer, int i) {
+        vertexConsumer.vertex(this.field_4065[i].getX(), this.field_4065[i].getY(), this.field_4065[i].getZ()).next();
     }
 
-    private void method_22985(class_4588 lvt1, int i, int j, int k, int l, int m, int n, int o) {
+    private void method_22985(VertexConsumer vertexConsumer, int i, int j, int k, int l, int m, int n, int o) {
         float f = 0.25F;
-        lvt1.vertex(this.field_4065[i].getX(), this.field_4065[i].getY(), this.field_4065[i].getZ()).method_22915(m, n, o, 0.25F).next();
-        lvt1.vertex(this.field_4065[j].getX(), this.field_4065[j].getY(), this.field_4065[j].getZ()).method_22915(m, n, o, 0.25F).next();
-        lvt1.vertex(this.field_4065[k].getX(), this.field_4065[k].getY(), this.field_4065[k].getZ()).method_22915(m, n, o, 0.25F).next();
-        lvt1.vertex(this.field_4065[l].getX(), this.field_4065[l].getY(), this.field_4065[l].getZ()).method_22915(m, n, o, 0.25F).next();
+        vertexConsumer.vertex(this.field_4065[i].getX(), this.field_4065[i].getY(), this.field_4065[i].getZ()).color(m, n, o, 0.25F).next();
+        vertexConsumer.vertex(this.field_4065[j].getX(), this.field_4065[j].getY(), this.field_4065[j].getZ()).color(m, n, o, 0.25F).next();
+        vertexConsumer.vertex(this.field_4065[k].getX(), this.field_4065[k].getY(), this.field_4065[k].getZ()).color(m, n, o, 0.25F).next();
+        vertexConsumer.vertex(this.field_4065[l].getX(), this.field_4065[l].getY(), this.field_4065[l].getZ()).color(m, n, o, 0.25F).next();
     }
 
     public void tick() {
@@ -1400,7 +1404,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         }
     }
 
-    private void renderEndSky(class_4587 lvt1) {
+    private void renderEndSky(MatrixStack matrixStack) {
         RenderSystem.disableFog();
         RenderSystem.disableAlphaTest();
         RenderSystem.enableBlend();
@@ -1411,35 +1415,35 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
 
         for (int i = 0; i < 6; i++) {
-            lvt1.method_22903();
+            matrixStack.push();
             if (i == 1) {
-                lvt1.method_22907(Vector3f.field_20703.method_23214(90.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(90.0F, true));
             }
 
             if (i == 2) {
-                lvt1.method_22907(Vector3f.field_20703.method_23214(-90.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-90.0F, true));
             }
 
             if (i == 3) {
-                lvt1.method_22907(Vector3f.field_20703.method_23214(180.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(180.0F, true));
             }
 
             if (i == 4) {
-                lvt1.method_22907(Vector3f.field_20707.method_23214(90.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(90.0F, true));
             }
 
             if (i == 5) {
-                lvt1.method_22907(Vector3f.field_20707.method_23214(-90.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(-90.0F, true));
             }
 
-            Matrix4f matrix4f = lvt1.method_22910();
+            Matrix4f matrix4f = matrixStack.peek();
             bufferBuilder.begin(7, VertexFormats.POSITION_UV_COLOR);
-            bufferBuilder.method_22918(matrix4f, -100.0F, -100.0F, -100.0F).texture(0.0F, 0.0F).color(40, 40, 40, 255).next();
-            bufferBuilder.method_22918(matrix4f, -100.0F, -100.0F, 100.0F).texture(0.0F, 16.0F).color(40, 40, 40, 255).next();
-            bufferBuilder.method_22918(matrix4f, 100.0F, -100.0F, 100.0F).texture(16.0F, 16.0F).color(40, 40, 40, 255).next();
-            bufferBuilder.method_22918(matrix4f, 100.0F, -100.0F, -100.0F).texture(16.0F, 0.0F).color(40, 40, 40, 255).next();
+            bufferBuilder.vertex(matrix4f, -100.0F, -100.0F, -100.0F).texture(0.0F, 0.0F).color(40, 40, 40, 255).next();
+            bufferBuilder.vertex(matrix4f, -100.0F, -100.0F, 100.0F).texture(0.0F, 16.0F).color(40, 40, 40, 255).next();
+            bufferBuilder.vertex(matrix4f, 100.0F, -100.0F, 100.0F).texture(16.0F, 16.0F).color(40, 40, 40, 255).next();
+            bufferBuilder.vertex(matrix4f, 100.0F, -100.0F, -100.0F).texture(16.0F, 0.0F).color(40, 40, 40, 255).next();
             tessellator.draw();
-            lvt1.method_22909();
+            matrixStack.pop();
         }
 
         RenderSystem.depthMask(true);
@@ -1448,9 +1452,9 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         RenderSystem.enableAlphaTest();
     }
 
-    public void renderSky(class_4587 lvt1, float f) {
+    public void renderSky(MatrixStack matrixStack, float f) {
         if (this.client.world.dimension.getType() == DimensionType.THE_END) {
-            this.renderEndSky(lvt1);
+            this.renderEndSky(matrixStack);
         } else if (this.client.world.dimension.hasVisibleSky()) {
             RenderSystem.disableTexture();
             net.minecraft.util.math.Vec3d vec3d = this.world.getSkyColor(this.client.gameRenderer.getCamera().getBlockPos(), f);
@@ -1464,7 +1468,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             RenderSystem.color3f(g, h, i);
             this.field_4087.bind();
             this.field_4100.method_22649(0L);
-            this.field_4087.draw(lvt1.method_22910(), 7);
+            this.field_4087.draw(matrixStack.peek(), 7);
             GlBuffer.unbind();
             this.field_4100.method_22651();
             RenderSystem.disableFog();
@@ -1475,28 +1479,28 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             if (fs != null) {
                 RenderSystem.disableTexture();
                 RenderSystem.shadeModel(7425);
-                lvt1.method_22903();
-                lvt1.method_22907(Vector3f.field_20703.method_23214(90.0F, true));
-                lvt1.method_22907(Vector3f.field_20707.method_23214(MathHelper.sin(this.world.getSkyAngleRadians(f)) < 0.0F ? 180.0F : 0.0F, true));
-                lvt1.method_22907(Vector3f.field_20707.method_23214(90.0F, true));
+                matrixStack.push();
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(90.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(MathHelper.sin(this.world.getSkyAngleRadians(f)) < 0.0F ? 180.0F : 0.0F, true));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(90.0F, true));
                 float j = fs[0];
                 float k = fs[1];
                 float l = fs[2];
-                Matrix4f matrix4f = lvt1.method_22910();
+                Matrix4f matrix4f = matrixStack.peek();
                 bufferBuilder.begin(6, VertexFormats.POSITION_COLOR);
-                bufferBuilder.method_22918(matrix4f, 0.0F, 100.0F, 0.0F).method_22915(j, k, l, fs[3]).next();
+                bufferBuilder.vertex(matrix4f, 0.0F, 100.0F, 0.0F).color(j, k, l, fs[3]).next();
                 int m = 16;
 
                 for (int n = 0; n <= 16; n++) {
                     float o = n * (float) (Math.PI * 2) / 16.0F;
                     float p = MathHelper.sin(o);
                     float q = MathHelper.cos(o);
-                    bufferBuilder.method_22918(matrix4f, p * 120.0F, q * 120.0F, -q * 40.0F * fs[3]).method_22915(fs[0], fs[1], fs[2], 0.0F).next();
+                    bufferBuilder.vertex(matrix4f, p * 120.0F, q * 120.0F, -q * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).next();
                 }
 
                 bufferBuilder.end();
                 BufferRenderer.draw(bufferBuilder);
-                lvt1.method_22909();
+                matrixStack.pop();
                 RenderSystem.shadeModel(7424);
             }
 
@@ -1504,19 +1508,19 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             RenderSystem.blendFuncSeparate(
                 GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE, GlStateManager.class_4535.ONE, GlStateManager.class_4534.ZERO
             );
-            lvt1.method_22903();
+            matrixStack.push();
             float r = 1.0F - this.world.getRainGradient(f);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, r);
-            lvt1.method_22907(Vector3f.field_20705.method_23214(-90.0F, true));
-            lvt1.method_22907(Vector3f.field_20703.method_23214(this.world.getSkyAngle(f) * 360.0F, true));
-            Matrix4f matrix4f2 = lvt1.method_22910();
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(-90.0F, true));
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(this.world.getSkyAngle(f) * 360.0F, true));
+            Matrix4f matrix4f2 = matrixStack.peek();
             float s = 30.0F;
             this.textureManager.bindTexture(SUN_TEX);
             bufferBuilder.begin(7, VertexFormats.POSITION_UV);
-            bufferBuilder.method_22918(matrix4f2, -s, 100.0F, -s).texture(0.0F, 0.0F).next();
-            bufferBuilder.method_22918(matrix4f2, s, 100.0F, -s).texture(1.0F, 0.0F).next();
-            bufferBuilder.method_22918(matrix4f2, s, 100.0F, s).texture(1.0F, 1.0F).next();
-            bufferBuilder.method_22918(matrix4f2, -s, 100.0F, s).texture(0.0F, 1.0F).next();
+            bufferBuilder.vertex(matrix4f2, -s, 100.0F, -s).texture(0.0F, 0.0F).next();
+            bufferBuilder.vertex(matrix4f2, s, 100.0F, -s).texture(1.0F, 0.0F).next();
+            bufferBuilder.vertex(matrix4f2, s, 100.0F, s).texture(1.0F, 1.0F).next();
+            bufferBuilder.vertex(matrix4f2, -s, 100.0F, s).texture(0.0F, 1.0F).next();
             bufferBuilder.end();
             BufferRenderer.draw(bufferBuilder);
             s = 20.0F;
@@ -1529,10 +1533,10 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             float y = (u + 1) / 4.0F;
             float z = (v + 1) / 2.0F;
             bufferBuilder.begin(7, VertexFormats.POSITION_UV);
-            bufferBuilder.method_22918(matrix4f2, -s, -100.0F, s).texture(y, z).next();
-            bufferBuilder.method_22918(matrix4f2, s, -100.0F, s).texture(w, z).next();
-            bufferBuilder.method_22918(matrix4f2, s, -100.0F, -s).texture(w, x).next();
-            bufferBuilder.method_22918(matrix4f2, -s, -100.0F, -s).texture(y, x).next();
+            bufferBuilder.vertex(matrix4f2, -s, -100.0F, s).texture(y, z).next();
+            bufferBuilder.vertex(matrix4f2, s, -100.0F, s).texture(w, z).next();
+            bufferBuilder.vertex(matrix4f2, s, -100.0F, -s).texture(w, x).next();
+            bufferBuilder.vertex(matrix4f2, -s, -100.0F, -s).texture(y, x).next();
             bufferBuilder.end();
             BufferRenderer.draw(bufferBuilder);
             RenderSystem.disableTexture();
@@ -1541,7 +1545,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                 RenderSystem.color4f(ab, ab, ab, ab);
                 this.starsBuffer.bind();
                 this.field_4100.method_22649(0L);
-                this.starsBuffer.draw(lvt1.method_22910(), 7);
+                this.starsBuffer.draw(matrixStack.peek(), 7);
                 GlBuffer.unbind();
                 this.field_4100.method_22651();
             }
@@ -1550,19 +1554,19 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             RenderSystem.disableBlend();
             RenderSystem.enableAlphaTest();
             RenderSystem.enableFog();
-            lvt1.method_22909();
+            matrixStack.pop();
             RenderSystem.disableTexture();
             RenderSystem.color3f(0.0F, 0.0F, 0.0F);
             double d = this.client.player.getCameraPosVec(f).y - this.world.getHorizonHeight();
             if (d < 0.0) {
-                lvt1.method_22903();
-                lvt1.method_22904(0.0, 12.0, 0.0);
+                matrixStack.push();
+                matrixStack.translate(0.0, 12.0, 0.0);
                 this.field_4102.bind();
                 this.field_4100.method_22649(0L);
-                this.field_4102.draw(lvt1.method_22910(), 7);
+                this.field_4102.draw(matrixStack.peek(), 7);
                 GlBuffer.unbind();
                 this.field_4100.method_22651();
-                lvt1.method_22909();
+                matrixStack.pop();
             }
 
             if (this.world.dimension.method_12449()) {
@@ -1576,7 +1580,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         }
     }
 
-    public void renderClouds(class_4587 lvt1, float f, double d, double e, double g) {
+    public void renderClouds(MatrixStack matrixStack, float f, double d, double e, double g) {
         if (this.client.world.dimension.hasVisibleSky()) {
             float h = 12.0F;
             float i = 4.0F;
@@ -1621,9 +1625,9 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             }
 
             this.textureManager.bindTexture(CLOUDS_TEX);
-            lvt1.method_22903();
-            lvt1.method_22905(12.0F, 1.0F, 12.0F);
-            lvt1.method_22904(-o, p, -q);
+            matrixStack.push();
+            matrixStack.scale(12.0F, 1.0F, 12.0F);
+            matrixStack.translate(-o, p, -q);
             if (this.cloudsBuffer != null) {
                 this.cloudsBuffer.bind();
                 VertexFormats.POSITION_UV_COLOR_NORMAL.method_22649(0L);
@@ -1636,14 +1640,14 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         RenderSystem.colorMask(true, true, true, true);
                     }
 
-                    this.cloudsBuffer.draw(lvt1.method_22910(), 7);
+                    this.cloudsBuffer.draw(matrixStack.peek(), 7);
                 }
 
                 GlBuffer.unbind();
                 VertexFormats.POSITION_UV_COLOR_NORMAL.method_22651();
             }
 
-            lvt1.method_22909();
+            matrixStack.pop();
         }
     }
 
@@ -1677,46 +1681,46 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                     if (z > -5.0F) {
                         bufferBuilder.vertex(cb + 0.0F, z + 0.0F, db + 8.0F)
                             .texture((cb + 0.0F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                            .method_22915(t, u, v, 0.8F)
-                            .method_22914(0.0F, -1.0F, 0.0F)
+                            .color(t, u, v, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
                             .next();
                         bufferBuilder.vertex(cb + 8.0F, z + 0.0F, db + 8.0F)
                             .texture((cb + 8.0F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                            .method_22915(t, u, v, 0.8F)
-                            .method_22914(0.0F, -1.0F, 0.0F)
+                            .color(t, u, v, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
                             .next();
                         bufferBuilder.vertex(cb + 8.0F, z + 0.0F, db + 0.0F)
                             .texture((cb + 8.0F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                            .method_22915(t, u, v, 0.8F)
-                            .method_22914(0.0F, -1.0F, 0.0F)
+                            .color(t, u, v, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
                             .next();
                         bufferBuilder.vertex(cb + 0.0F, z + 0.0F, db + 0.0F)
                             .texture((cb + 0.0F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                            .method_22915(t, u, v, 0.8F)
-                            .method_22914(0.0F, -1.0F, 0.0F)
+                            .color(t, u, v, 0.8F)
+                            .normal(0.0F, -1.0F, 0.0F)
                             .next();
                     }
 
                     if (z <= 5.0F) {
                         bufferBuilder.vertex(cb + 0.0F, z + 4.0F - 9.765625E-4F, db + 8.0F)
                             .texture((cb + 0.0F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                            .method_22915(n, o, p, 0.8F)
-                            .method_22914(0.0F, 1.0F, 0.0F)
+                            .color(n, o, p, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
                             .next();
                         bufferBuilder.vertex(cb + 8.0F, z + 4.0F - 9.765625E-4F, db + 8.0F)
                             .texture((cb + 8.0F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                            .method_22915(n, o, p, 0.8F)
-                            .method_22914(0.0F, 1.0F, 0.0F)
+                            .color(n, o, p, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
                             .next();
                         bufferBuilder.vertex(cb + 8.0F, z + 4.0F - 9.765625E-4F, db + 0.0F)
                             .texture((cb + 8.0F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                            .method_22915(n, o, p, 0.8F)
-                            .method_22914(0.0F, 1.0F, 0.0F)
+                            .color(n, o, p, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
                             .next();
                         bufferBuilder.vertex(cb + 0.0F, z + 4.0F - 9.765625E-4F, db + 0.0F)
                             .texture((cb + 0.0F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                            .method_22915(n, o, p, 0.8F)
-                            .method_22914(0.0F, 1.0F, 0.0F)
+                            .color(n, o, p, 0.8F)
+                            .normal(0.0F, 1.0F, 0.0F)
                             .next();
                     }
 
@@ -1724,23 +1728,23 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         for (int eb = 0; eb < 8; eb++) {
                             bufferBuilder.vertex(cb + eb + 0.0F, z + 0.0F, db + 8.0F)
                                 .texture((cb + eb + 0.5F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(-1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
                                 .next();
                             bufferBuilder.vertex(cb + eb + 0.0F, z + 4.0F, db + 8.0F)
                                 .texture((cb + eb + 0.5F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(-1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
                                 .next();
                             bufferBuilder.vertex(cb + eb + 0.0F, z + 4.0F, db + 0.0F)
                                 .texture((cb + eb + 0.5F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(-1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
                                 .next();
                             bufferBuilder.vertex(cb + eb + 0.0F, z + 0.0F, db + 0.0F)
                                 .texture((cb + eb + 0.5F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(-1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(-1.0F, 0.0F, 0.0F)
                                 .next();
                         }
                     }
@@ -1749,23 +1753,23 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         for (int fb = 0; fb < 8; fb++) {
                             bufferBuilder.vertex(cb + fb + 1.0F - 9.765625E-4F, z + 0.0F, db + 8.0F)
                                 .texture((cb + fb + 0.5F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
                                 .next();
                             bufferBuilder.vertex(cb + fb + 1.0F - 9.765625E-4F, z + 4.0F, db + 8.0F)
                                 .texture((cb + fb + 0.5F) * 0.00390625F + l, (db + 8.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
                                 .next();
                             bufferBuilder.vertex(cb + fb + 1.0F - 9.765625E-4F, z + 4.0F, db + 0.0F)
                                 .texture((cb + fb + 0.5F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
                                 .next();
                             bufferBuilder.vertex(cb + fb + 1.0F - 9.765625E-4F, z + 0.0F, db + 0.0F)
                                 .texture((cb + fb + 0.5F) * 0.00390625F + l, (db + 0.0F) * 0.00390625F + m)
-                                .method_22915(q, r, s, 0.8F)
-                                .method_22914(1.0F, 0.0F, 0.0F)
+                                .color(q, r, s, 0.8F)
+                                .normal(1.0F, 0.0F, 0.0F)
                                 .next();
                         }
                     }
@@ -1774,23 +1778,23 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         for (int gb = 0; gb < 8; gb++) {
                             bufferBuilder.vertex(cb + 0.0F, z + 4.0F, db + gb + 0.0F)
                                 .texture((cb + 0.0F) * 0.00390625F + l, (db + gb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, -1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
                                 .next();
                             bufferBuilder.vertex(cb + 8.0F, z + 4.0F, db + gb + 0.0F)
                                 .texture((cb + 8.0F) * 0.00390625F + l, (db + gb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, -1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
                                 .next();
                             bufferBuilder.vertex(cb + 8.0F, z + 0.0F, db + gb + 0.0F)
                                 .texture((cb + 8.0F) * 0.00390625F + l, (db + gb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, -1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
                                 .next();
                             bufferBuilder.vertex(cb + 0.0F, z + 0.0F, db + gb + 0.0F)
                                 .texture((cb + 0.0F) * 0.00390625F + l, (db + gb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, -1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, -1.0F)
                                 .next();
                         }
                     }
@@ -1799,23 +1803,23 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                         for (int hb = 0; hb < 8; hb++) {
                             bufferBuilder.vertex(cb + 0.0F, z + 4.0F, db + hb + 1.0F - 9.765625E-4F)
                                 .texture((cb + 0.0F) * 0.00390625F + l, (db + hb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, 1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
                                 .next();
                             bufferBuilder.vertex(cb + 8.0F, z + 4.0F, db + hb + 1.0F - 9.765625E-4F)
                                 .texture((cb + 8.0F) * 0.00390625F + l, (db + hb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, 1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
                                 .next();
                             bufferBuilder.vertex(cb + 8.0F, z + 0.0F, db + hb + 1.0F - 9.765625E-4F)
                                 .texture((cb + 8.0F) * 0.00390625F + l, (db + hb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, 1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
                                 .next();
                             bufferBuilder.vertex(cb + 0.0F, z + 0.0F, db + hb + 1.0F - 9.765625E-4F)
                                 .texture((cb + 0.0F) * 0.00390625F + l, (db + hb + 0.5F) * 0.00390625F + m)
-                                .method_22915(w, x, y, 0.8F)
-                                .method_22914(0.0F, 0.0F, 1.0F)
+                                .color(w, x, y, 0.8F)
+                                .normal(0.0F, 0.0F, 1.0F)
                                 .next();
                         }
                     }
@@ -1829,23 +1833,23 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
                 for (int lb = -32; lb < 32; lb += 32) {
                     bufferBuilder.vertex(kb + 0, z, lb + 32)
                         .texture((kb + 0) * 0.00390625F + l, (lb + 32) * 0.00390625F + m)
-                        .method_22915(n, o, p, 0.8F)
-                        .method_22914(0.0F, -1.0F, 0.0F)
+                        .color(n, o, p, 0.8F)
+                        .normal(0.0F, -1.0F, 0.0F)
                         .next();
                     bufferBuilder.vertex(kb + 32, z, lb + 32)
                         .texture((kb + 32) * 0.00390625F + l, (lb + 32) * 0.00390625F + m)
-                        .method_22915(n, o, p, 0.8F)
-                        .method_22914(0.0F, -1.0F, 0.0F)
+                        .color(n, o, p, 0.8F)
+                        .normal(0.0F, -1.0F, 0.0F)
                         .next();
                     bufferBuilder.vertex(kb + 32, z, lb + 0)
                         .texture((kb + 32) * 0.00390625F + l, (lb + 0) * 0.00390625F + m)
-                        .method_22915(n, o, p, 0.8F)
-                        .method_22914(0.0F, -1.0F, 0.0F)
+                        .color(n, o, p, 0.8F)
+                        .normal(0.0F, -1.0F, 0.0F)
                         .next();
                     bufferBuilder.vertex(kb + 0, z, lb + 0)
                         .texture((kb + 0) * 0.00390625F + l, (lb + 0) * 0.00390625F + m)
-                        .method_22915(n, o, p, 0.8F)
-                        .method_22914(0.0F, -1.0F, 0.0F)
+                        .color(n, o, p, 0.8F)
+                        .normal(0.0F, -1.0F, 0.0F)
                         .next();
                 }
             }
@@ -1884,7 +1888,7 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             || !(camera.getPos().x > worldBorder.getBoundWest() + d)
             || !(camera.getPos().z < worldBorder.getBoundSouth() - d)
             || !(camera.getPos().z > worldBorder.getBoundNorth() + d)) {
-            double e = 1.0 - worldBorder.contains(camera.getPos().x, camera.getPos().z) / d;
+            double e = 1.0 - worldBorder.getDistanceInsideBorder(camera.getPos().x, camera.getPos().z) / d;
             e = Math.pow(e, 4.0);
             double g = camera.getPos().x;
             double h = camera.getPos().y;
@@ -1987,14 +1991,16 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         bufferBuilder.vertex(g - d, i - e, h - f).texture(j, k).next();
     }
 
-    private void drawBlockOutline(class_4587 lvt1, class_4588 lvt2, Entity entity, HitResult hitResult, int i, double d, double e, double f) {
+    private void drawBlockOutline(
+        MatrixStack matrixStack, VertexConsumer vertexConsumer, Entity entity, HitResult hitResult, int i, double d, double e, double f
+    ) {
         if (i == 0 && hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
             BlockState blockState = this.world.getBlockState(blockPos);
             if (!blockState.isAir() && this.world.getWorldBorder().contains(blockPos)) {
                 drawShapeOutline(
-                    lvt1,
-                    lvt2,
+                    matrixStack,
+                    vertexConsumer,
                     blockState.getOutlineShape(this.world, blockPos, EntityContext.of(entity)),
                     blockPos.getX() - d,
                     blockPos.getY() - e,
@@ -2008,7 +2014,9 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         }
     }
 
-    public static void method_22983(class_4587 lvt0, class_4588 lvt1, VoxelShape voxelShape, double d, double e, double f, float g, float h, float i, float j) {
+    public static void method_22983(
+        MatrixStack matrixStack, VertexConsumer vertexConsumer, VoxelShape voxelShape, double d, double e, double f, float g, float h, float i, float j
+    ) {
         List<Box> list = voxelShape.getBoundingBoxes();
         int k = MathHelper.ceil(list.size() / 3.0);
 
@@ -2019,37 +2027,39 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
             float o = m * (n == 0.0F ? 1 : 0);
             float p = m * (n == 1.0F ? 1 : 0);
             float q = m * (n == 2.0F ? 1 : 0);
-            drawShapeOutline(lvt0, lvt1, VoxelShapes.cuboid(box.offset(0.0, 0.0, 0.0)), d, e, f, o, p, q, 1.0F);
+            drawShapeOutline(matrixStack, vertexConsumer, VoxelShapes.cuboid(box.offset(0.0, 0.0, 0.0)), d, e, f, o, p, q, 1.0F);
         }
     }
 
     private static void drawShapeOutline(
-        class_4587 lvt0, class_4588 lvt1, VoxelShape voxelShape, double d, double e, double f, float g, float h, float i, float j
+        MatrixStack matrixStack, VertexConsumer vertexConsumer, VoxelShape voxelShape, double d, double e, double f, float g, float h, float i, float j
     ) {
-        Matrix4f matrix4f = lvt0.method_22910();
+        Matrix4f matrix4f = matrixStack.peek();
         voxelShape.forEachEdge((k, l, m, n, o, p) -> {
-            lvt1.method_22918(matrix4f, (float)(k + d), (float)(l + e), (float)(m + f)).method_22915(g, h, i, j).next();
-            lvt1.method_22918(matrix4f, (float)(n + d), (float)(o + e), (float)(p + f)).method_22915(g, h, i, j).next();
+            vertexConsumer.vertex(matrix4f, (float)(k + d), (float)(l + e), (float)(m + f)).color(g, h, i, j).next();
+            vertexConsumer.vertex(matrix4f, (float)(n + d), (float)(o + e), (float)(p + f)).color(g, h, i, j).next();
         });
     }
 
-    public static void drawBoxOutline(class_4588 lvt0, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m) {
-        method_22981(new class_4587(), lvt0, d, e, f, g, h, i, j, k, l, m, j, k, l);
+    public static void drawBoxOutline(
+        VertexConsumer vertexConsumer, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
+    ) {
+        method_22981(new MatrixStack(), vertexConsumer, d, e, f, g, h, i, j, k, l, m, j, k, l);
     }
 
-    public static void method_22982(class_4587 lvt0, class_4588 lvt1, Box box, float f, float g, float h, float i) {
-        method_22981(lvt0, lvt1, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, f, g, h, i, f, g, h);
+    public static void method_22982(MatrixStack matrixStack, VertexConsumer vertexConsumer, Box box, float f, float g, float h, float i) {
+        method_22981(matrixStack, vertexConsumer, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, f, g, h, i, f, g, h);
     }
 
     public static void method_22980(
-        class_4587 lvt0, class_4588 lvt1, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
+        MatrixStack matrixStack, VertexConsumer vertexConsumer, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
     ) {
-        method_22981(lvt0, lvt1, d, e, f, g, h, i, j, k, l, m, j, k, l);
+        method_22981(matrixStack, vertexConsumer, d, e, f, g, h, i, j, k, l, m, j, k, l);
     }
 
     public static void method_22981(
-        class_4587 lvt0,
-        class_4588 lvt1,
+        MatrixStack matrixStack,
+        VertexConsumer vertexConsumer,
         double d,
         double e,
         double f,
@@ -2064,72 +2074,72 @@ public class WorldRenderer implements AutoCloseable, SynchronousResourceReloadLi
         float o,
         float p
     ) {
-        Matrix4f matrix4f = lvt0.method_22910();
+        Matrix4f matrix4f = matrixStack.peek();
         float q = (float)d;
         float r = (float)e;
         float s = (float)f;
         float t = (float)g;
         float u = (float)h;
         float v = (float)i;
-        lvt1.method_22918(matrix4f, q, r, s).method_22915(j, o, p, m).next();
-        lvt1.method_22918(matrix4f, t, r, s).method_22915(j, o, p, m).next();
-        lvt1.method_22918(matrix4f, q, r, s).method_22915(n, k, p, m).next();
-        lvt1.method_22918(matrix4f, q, u, s).method_22915(n, k, p, m).next();
-        lvt1.method_22918(matrix4f, q, r, s).method_22915(n, o, l, m).next();
-        lvt1.method_22918(matrix4f, q, r, v).method_22915(n, o, l, m).next();
-        lvt1.method_22918(matrix4f, t, r, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, u, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, u, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, u, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, u, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, u, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, u, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, r, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, r, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, r, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, r, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, r, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, q, u, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, u, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, r, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, u, v).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, u, s).method_22915(j, k, l, m).next();
-        lvt1.method_22918(matrix4f, t, u, v).method_22915(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, r, s).color(j, o, p, m).next();
+        vertexConsumer.vertex(matrix4f, t, r, s).color(j, o, p, m).next();
+        vertexConsumer.vertex(matrix4f, q, r, s).color(n, k, p, m).next();
+        vertexConsumer.vertex(matrix4f, q, u, s).color(n, k, p, m).next();
+        vertexConsumer.vertex(matrix4f, q, r, s).color(n, o, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, r, v).color(n, o, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, r, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, u, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, u, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, u, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, u, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, u, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, u, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, r, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, r, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, r, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, r, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, r, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, q, u, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, u, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, r, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, u, v).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, u, s).color(j, k, l, m).next();
+        vertexConsumer.vertex(matrix4f, t, u, v).color(j, k, l, m).next();
     }
 
     public static void buildBoxOutline(
         BufferBuilder bufferBuilder, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
     ) {
-        bufferBuilder.vertex(d, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, e, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(d, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, f).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, i).method_22915(j, k, l, m).next();
-        bufferBuilder.vertex(g, h, i).method_22915(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, e, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(d, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, f).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).next();
+        bufferBuilder.vertex(g, h, i).color(j, k, l, m).next();
     }
 
     public void updateBlock(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {

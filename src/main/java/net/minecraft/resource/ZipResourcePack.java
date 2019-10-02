@@ -69,7 +69,7 @@ public class ZipResourcePack extends AbstractFileResourcePack {
         while (enumeration.hasMoreElements()) {
             ZipEntry zipEntry = enumeration.nextElement();
             String string = zipEntry.getName();
-            if (string.startsWith(resourceType.getName() + "/")) {
+            if (string.startsWith(resourceType.getDirectory() + "/")) {
                 List<String> list = Lists.newArrayList(TYPE_NAMESPACE_SPLITTER.split(string));
                 if (list.size() > 1) {
                     String string2 = list.get(1);
@@ -110,7 +110,7 @@ public class ZipResourcePack extends AbstractFileResourcePack {
 
         Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
         List<Identifier> list = Lists.newArrayList();
-        String string2 = resourceType.getName() + "/";
+        String string2 = resourceType.getDirectory() + "/";
 
         while (enumeration.hasMoreElements()) {
             ZipEntry zipEntry = enumeration.nextElement();

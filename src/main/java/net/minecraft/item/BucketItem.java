@@ -122,7 +122,7 @@ public class BucketItem extends Item {
 
         BlockState blockState = world.getBlockState(blockPos);
         Material material = blockState.getMaterial();
-        boolean bl = blockState.method_22360(this.fluid);
+        boolean bl = blockState.canBucketPlace(this.fluid);
         if (blockState.isAir()
             || bl
             || blockState.getBlock() instanceof FluidFillable

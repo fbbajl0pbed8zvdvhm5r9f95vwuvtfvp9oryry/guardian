@@ -10,18 +10,17 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4589;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.DelegatingVertexConsumer;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedModelManager;
@@ -43,6 +42,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 
@@ -72,54 +72,67 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
         return this.models;
     }
 
-    private void method_23182(BakedModel bakedModel, ItemStack itemStack, int i, class_4587 lvt4, class_4588 lvt5) {
+    private void method_23182(BakedModel bakedModel, ItemStack itemStack, int i, MatrixStack matrixStack, VertexConsumer vertexConsumer) {
         Random random = new Random();
         long l = 42L;
 
         for (Direction direction : Direction.values()) {
             random.setSeed(42L);
-            this.method_23180(lvt4, lvt5, bakedModel.getQuads(null, direction, random), itemStack, i);
+            this.method_23180(matrixStack, vertexConsumer, bakedModel.getQuads(null, direction, random), itemStack, i);
         }
 
         random.setSeed(42L);
-        this.method_23180(lvt4, lvt5, bakedModel.getQuads(null, null, random), itemStack, i);
+        this.method_23180(matrixStack, vertexConsumer, bakedModel.getQuads(null, null, random), itemStack, i);
     }
 
-    public void method_23179(ItemStack itemStack, ModelTransformation.Type type, boolean bl, class_4587 lvt4, class_4597 lvt5, int i, BakedModel bakedModel) {
+    public void method_23179(
+        ItemStack itemStack,
+        ModelTransformation.Type type,
+        boolean bl,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        int i,
+        BakedModel bakedModel
+    ) {
         if (!itemStack.isEmpty()) {
-            lvt4.method_22903();
+            matrixStack.push();
             if (itemStack.getItem() == Items.TRIDENT && type == ModelTransformation.Type.GUI) {
                 bakedModel = this.models.getModelManager().getModel(new ModelIdentifier("minecraft:trident#inventory"));
             }
 
-            bakedModel.getTransformation().getTransformation(type).method_23075(bl, lvt4);
-            lvt4.method_22904(-0.5, -0.5, -0.5);
+            bakedModel.getTransformation().getTransformation(type).method_23075(bl, matrixStack);
+            matrixStack.translate(-0.5, -0.5, -0.5);
             if (!bakedModel.isBuiltin() && (itemStack.getItem() != Items.TRIDENT || type == ModelTransformation.Type.GUI)) {
-                class_4588 lvt8 = method_23181(lvt5, SpriteAtlasTexture.BLOCK_ATLAS_TEX, true, itemStack.hasEnchantmentGlint(), bakedModel.hasDepthInGui());
-                class_4608.method_23211(lvt8);
-                this.method_23182(bakedModel, itemStack, i, lvt4, lvt8);
-                lvt8.method_22923();
+                VertexConsumer vertexConsumer = method_23181(
+                    layeredVertexConsumerStorage, SpriteAtlasTexture.BLOCK_ATLAS_TEX, true, itemStack.hasEnchantmentGlint(), bakedModel.hasDepthInGui()
+                );
+                OverlayTexture.clearDefaultOverlay(vertexConsumer);
+                this.method_23182(bakedModel, itemStack, i, matrixStack, vertexConsumer);
+                vertexConsumer.clearDefaultOverlay();
             } else {
-                ItemDynamicRenderer.INSTANCE.render(itemStack, lvt4, lvt5, i);
+                ItemDynamicRenderer.INSTANCE.render(itemStack, matrixStack, layeredVertexConsumerStorage, i);
             }
 
-            lvt4.method_22909();
+            matrixStack.pop();
         }
     }
 
-    public static class_4588 method_23181(class_4597 lvt0, Identifier identifier, boolean bl, boolean bl2, boolean bl3) {
+    public static VertexConsumer method_23181(
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage, Identifier identifier, boolean bl, boolean bl2, boolean bl3
+    ) {
         return bl2
-            ? new class_4589(
+            ? new DelegatingVertexConsumer(
                 ImmutableList.of(
-                    lvt0.getBuffer(bl ? BlockRenderLayer.GLINT : BlockRenderLayer.ENTITY_GLINT), lvt0.getBuffer(BlockRenderLayer.method_23017(identifier))
+                    layeredVertexConsumerStorage.getBuffer(bl ? RenderLayer.GLINT : RenderLayer.ENTITY_GLINT),
+                    layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23017(identifier))
                 )
             )
-            : lvt0.getBuffer(BlockRenderLayer.method_23017(identifier));
+            : layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23017(identifier));
     }
 
-    private void method_23180(class_4587 lvt1, class_4588 lvt2, List<BakedQuad> list, ItemStack itemStack, int i) {
+    private void method_23180(MatrixStack matrixStack, VertexConsumer vertexConsumer, List<BakedQuad> list, ItemStack itemStack, int i) {
         boolean bl = !itemStack.isEmpty();
-        Matrix4f matrix4f = lvt1.method_22910();
+        Matrix4f matrix4f = matrixStack.peek();
 
         for (BakedQuad bakedQuad : list) {
             int j = -1;
@@ -130,7 +143,7 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
             float f = (j >> 16 & 0xFF) / 255.0F;
             float g = (j >> 8 & 0xFF) / 255.0F;
             float h = (j & 0xFF) / 255.0F;
-            lvt2.method_22919(matrix4f, bakedQuad, f, g, h, i);
+            vertexConsumer.quad(matrix4f, bakedQuad, f, g, h, i);
         }
     }
 
@@ -151,8 +164,10 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
         return bakedModel2 == null ? this.models.getModelManager().getMissingModel() : bakedModel2;
     }
 
-    public void method_23178(ItemStack itemStack, ModelTransformation.Type type, int i, class_4587 lvt4, class_4597 lvt5) {
-        this.method_23177(null, itemStack, type, false, lvt4, lvt5, null, i);
+    public void method_23178(
+        ItemStack itemStack, ModelTransformation.Type type, int i, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
+        this.method_23177(null, itemStack, type, false, matrixStack, layeredVertexConsumerStorage, null, i);
     }
 
     public void method_23177(
@@ -160,14 +175,14 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
         ItemStack itemStack,
         ModelTransformation.Type type,
         boolean bl,
-        class_4587 lvt5,
-        class_4597 lvt6,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
         @Nullable World world,
         int i
     ) {
         if (!itemStack.isEmpty()) {
             BakedModel bakedModel = this.getHeldItemModel(itemStack, world, livingEntity);
-            this.method_23179(itemStack, type, bl, lvt5, lvt6, i, bakedModel);
+            this.method_23179(itemStack, type, bl, matrixStack, layeredVertexConsumerStorage, i, bakedModel);
         }
     }
 
@@ -178,7 +193,7 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
     protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel) {
         RenderSystem.pushMatrix();
         this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-        this.textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX).pushFilter(false, false);
+        this.textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX).setFilter(false, false);
         RenderSystem.enableRescaleNormal();
         RenderSystem.enableAlphaTest();
         RenderSystem.defaultAlphaFunc();
@@ -189,15 +204,13 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
         RenderSystem.translatef(8.0F, 8.0F, 0.0F);
         RenderSystem.scalef(1.0F, -1.0F, 1.0F);
         RenderSystem.scalef(16.0F, 16.0F, 16.0F);
-        class_4587 lvt5 = new class_4587();
-        class_4597.class_4598 lvt6 = MinecraftClient.getInstance().method_22940().method_23000();
-        this.method_23179(itemStack, ModelTransformation.Type.GUI, false, lvt5, lvt6, 15728880, bakedModel);
-        lvt6.method_22993();
+        MatrixStack matrixStack = new MatrixStack();
+        LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = MinecraftClient.getInstance().method_22940().method_23000();
+        this.method_23179(itemStack, ModelTransformation.Type.GUI, false, matrixStack, layeredVertexConsumerStorage, 15728880, bakedModel);
+        layeredVertexConsumerStorage.method_22993();
         RenderSystem.disableAlphaTest();
         RenderSystem.disableRescaleNormal();
         RenderSystem.popMatrix();
-        this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-        this.textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX).popFilter();
     }
 
     public void renderGuiItem(ItemStack itemStack, int i, int j) {

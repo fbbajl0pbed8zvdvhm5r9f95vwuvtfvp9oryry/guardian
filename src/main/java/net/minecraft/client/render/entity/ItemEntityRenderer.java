@@ -3,8 +3,7 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4597;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelTransformation;
@@ -15,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
@@ -43,8 +43,17 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         return i;
     }
 
-    public void method_3996(ItemEntity itemEntity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
-        lvt10.method_22903();
+    public void method_3996(
+        ItemEntity itemEntity,
+        double d,
+        double e,
+        double f,
+        float g,
+        float h,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
+        matrixStack.push();
         ItemStack itemStack = itemEntity.getStack();
         int i = itemStack.isEmpty() ? 187 : Item.getRawId(itemStack.getItem()) + itemStack.getDamage();
         this.random.setSeed(i);
@@ -54,9 +63,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         float k = 0.25F;
         float l = MathHelper.sin((itemEntity.getAge() + h) / 10.0F + itemEntity.hoverHeight) * 0.1F + 0.1F;
         float m = bakedModel.getTransformation().getTransformation(ModelTransformation.Type.GROUND).scale.getY();
-        lvt10.method_22904(0.0, l + 0.25F * m, 0.0);
+        matrixStack.translate(0.0, l + 0.25F * m, 0.0);
         float n = (itemEntity.getAge() + h) / 20.0F + itemEntity.hoverHeight;
-        lvt10.method_22907(Vector3f.field_20705.method_23214(n, false));
+        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(n, false));
         float o = bakedModel.getTransformation().ground.scale.getX();
         float p = bakedModel.getTransformation().ground.scale.getY();
         float q = bakedModel.getTransformation().ground.scale.getZ();
@@ -64,33 +73,42 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
             float r = -0.0F * (j - 1) * 0.5F * o;
             float s = -0.0F * (j - 1) * 0.5F * p;
             float t = -0.09375F * (j - 1) * 0.5F * q;
-            lvt10.method_22904(r, s, t);
+            matrixStack.translate(r, s, t);
         }
 
         for (int u = 0; u < j; u++) {
-            lvt10.method_22903();
+            matrixStack.push();
             if (u > 0) {
                 if (bl) {
                     float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float w = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float x = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    lvt10.method_22904(v, w, x);
+                    matrixStack.translate(v, w, x);
                 } else {
                     float y = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float z = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    lvt10.method_22904(y, z, 0.0);
+                    matrixStack.translate(y, z, 0.0);
                 }
             }
 
-            this.itemRenderer.method_23179(itemStack, ModelTransformation.Type.GROUND, false, lvt10, lvt11, itemEntity.getLightmapCoordinates(), bakedModel);
-            lvt10.method_22909();
+            this.itemRenderer
+                .method_23179(
+                    itemStack,
+                    ModelTransformation.Type.GROUND,
+                    false,
+                    matrixStack,
+                    layeredVertexConsumerStorage,
+                    itemEntity.getLightmapCoordinates(),
+                    bakedModel
+                );
+            matrixStack.pop();
             if (!bl) {
-                lvt10.method_22904(0.0F * o, 0.0F * p, 0.09375F * q);
+                matrixStack.translate(0.0F * o, 0.0F * p, 0.09375F * q);
             }
         }
 
-        lvt10.method_22909();
-        super.render(itemEntity, d, e, f, g, h, lvt10, lvt11);
+        matrixStack.pop();
+        super.render(itemEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
     }
 
     public Identifier method_3999(ItemEntity itemEntity) {

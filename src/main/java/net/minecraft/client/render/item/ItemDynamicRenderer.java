@@ -5,10 +5,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
 import net.minecraft.block.AbstractBannerBlock;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.BedBlock;
@@ -24,6 +20,9 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.ShieldEntityModel;
@@ -38,6 +37,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MatrixStack;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -57,16 +57,16 @@ public class ItemDynamicRenderer {
     private final ShieldEntityModel modelShield = new ShieldEntityModel();
     private final TridentEntityModel modelTrident = new TridentEntityModel();
 
-    public void render(ItemStack itemStack, class_4587 lvt2, class_4597 lvt3, int i) {
+    public void render(ItemStack itemStack, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int i) {
         Item item = itemStack.getItem();
         if (item instanceof BlockItem) {
             Block block = ((BlockItem)item).getBlock();
             if (block instanceof AbstractBannerBlock) {
                 this.renderBanner.deserialize(itemStack, ((AbstractBannerBlock)block).getColor());
-                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderBanner, lvt2, lvt3, i);
+                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderBanner, matrixStack, layeredVertexConsumerStorage, i);
             } else if (block instanceof BedBlock) {
                 this.renderBed.setColor(((BedBlock)block).getColor());
-                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderBed, lvt2, lvt3, i);
+                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderBed, matrixStack, layeredVertexConsumerStorage, i);
             } else if (block instanceof AbstractSkullBlock) {
                 GameProfile gameProfile = null;
                 if (itemStack.hasTag()) {
@@ -81,21 +81,23 @@ public class ItemDynamicRenderer {
                     }
                 }
 
-                SkullBlockEntityRenderer.render(null, 180.0F, ((AbstractSkullBlock)block).getSkullType(), gameProfile, 0.0F, lvt2, lvt3, i);
+                SkullBlockEntityRenderer.render(
+                    null, 180.0F, ((AbstractSkullBlock)block).getSkullType(), gameProfile, 0.0F, matrixStack, layeredVertexConsumerStorage, i
+                );
             } else if (block == Blocks.CONDUIT) {
-                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderConduit, lvt2, lvt3, i);
+                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderConduit, matrixStack, layeredVertexConsumerStorage, i);
             } else if (block == Blocks.CHEST) {
-                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderChestNormal, lvt2, lvt3, i);
+                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderChestNormal, matrixStack, layeredVertexConsumerStorage, i);
             } else if (block == Blocks.ENDER_CHEST) {
-                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderChestEnder, lvt2, lvt3, i);
+                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderChestEnder, matrixStack, layeredVertexConsumerStorage, i);
             } else if (block == Blocks.TRAPPED_CHEST) {
-                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderChestTrapped, lvt2, lvt3, i);
+                BlockEntityRenderDispatcher.INSTANCE.method_23077(this.renderChestTrapped, matrixStack, layeredVertexConsumerStorage, i);
             } else if (block instanceof ShulkerBoxBlock) {
                 DyeColor dyeColor = ShulkerBoxBlock.getColor(item);
                 if (dyeColor == null) {
-                    BlockEntityRenderDispatcher.INSTANCE.method_23077(RENDER_SHULKER_BOX, lvt2, lvt3, i);
+                    BlockEntityRenderDispatcher.INSTANCE.method_23077(RENDER_SHULKER_BOX, matrixStack, layeredVertexConsumerStorage, i);
                 } else {
-                    BlockEntityRenderDispatcher.INSTANCE.method_23077(RENDER_SHULKER_BOX_DYED[dyeColor.getId()], lvt2, lvt3, i);
+                    BlockEntityRenderDispatcher.INSTANCE.method_23077(RENDER_SHULKER_BOX_DYED[dyeColor.getId()], matrixStack, layeredVertexConsumerStorage, i);
                 }
             }
         } else {
@@ -109,22 +111,26 @@ public class ItemDynamicRenderer {
                     identifier = TextureCache.DEFAULT_SHIELD;
                 }
 
-                lvt2.method_22903();
-                lvt2.method_22905(1.0F, -1.0F, -1.0F);
-                class_4588 lvt7 = ItemRenderer.method_23181(lvt3, identifier, false, itemStack.hasEnchantmentGlint(), false);
-                class_4608.method_23211(lvt7);
-                this.modelShield.renderItem(lvt2, lvt7, i);
-                lvt7.method_22923();
-                lvt2.method_22909();
+                matrixStack.push();
+                matrixStack.scale(1.0F, -1.0F, -1.0F);
+                VertexConsumer vertexConsumer = ItemRenderer.method_23181(
+                    layeredVertexConsumerStorage, identifier, false, itemStack.hasEnchantmentGlint(), false
+                );
+                OverlayTexture.clearDefaultOverlay(vertexConsumer);
+                this.modelShield.renderItem(matrixStack, vertexConsumer, i);
+                vertexConsumer.clearDefaultOverlay();
+                matrixStack.pop();
             } else if (item == Items.TRIDENT) {
                 MinecraftClient.getInstance().getTextureManager().bindTexture(TridentEntityModel.TEXTURE);
-                lvt2.method_22903();
-                lvt2.method_22905(1.0F, -1.0F, -1.0F);
-                class_4588 lvt6 = ItemRenderer.method_23181(lvt3, TridentEntityModel.TEXTURE, false, itemStack.hasEnchantmentGlint(), false);
-                class_4608.method_23211(lvt6);
-                this.modelTrident.renderItem(lvt2, lvt6, i);
-                lvt6.method_22923();
-                lvt2.method_22909();
+                matrixStack.push();
+                matrixStack.scale(1.0F, -1.0F, -1.0F);
+                VertexConsumer vertexConsumer2 = ItemRenderer.method_23181(
+                    layeredVertexConsumerStorage, TridentEntityModel.TEXTURE, false, itemStack.hasEnchantmentGlint(), false
+                );
+                OverlayTexture.clearDefaultOverlay(vertexConsumer2);
+                this.modelTrident.renderItem(matrixStack, vertexConsumer2, i);
+                vertexConsumer2.clearDefaultOverlay();
+                matrixStack.pop();
             }
         }
     }

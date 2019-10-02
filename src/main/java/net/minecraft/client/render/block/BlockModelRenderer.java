@@ -8,12 +8,11 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.Matrix4f;
@@ -24,6 +23,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockRenderView;
 
@@ -43,21 +43,21 @@ public class BlockModelRenderer {
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
-        class_4587 lvt5,
-        class_4588 lvt6,
+        MatrixStack matrixStack,
+        VertexConsumer vertexConsumer,
         boolean bl,
         Random random,
         long l
     ) {
         boolean bl2 = MinecraftClient.isAmbientOcclusionEnabled() && blockState.getLuminance() == 0 && bakedModel.useAmbientOcclusion();
         Vec3d vec3d = blockState.getOffsetPos(blockRenderView, blockPos);
-        lvt5.method_22903();
-        lvt5.method_22904((blockPos.getX() & 15) + vec3d.x, (blockPos.getY() & 15) + vec3d.y, (blockPos.getZ() & 15) + vec3d.z);
+        matrixStack.push();
+        matrixStack.translate((blockPos.getX() & 15) + vec3d.x, (blockPos.getY() & 15) + vec3d.y, (blockPos.getZ() & 15) + vec3d.z);
 
         try {
             return bl2
-                ? this.tesselateSmooth(blockRenderView, bakedModel, blockState, blockPos, lvt5, lvt6, bl, random, l)
-                : this.tesselateFlat(blockRenderView, bakedModel, blockState, blockPos, lvt5, lvt6, bl, random, l);
+                ? this.tesselateSmooth(blockRenderView, bakedModel, blockState, blockPos, matrixStack, vertexConsumer, bl, random, l)
+                : this.tesselateFlat(blockRenderView, bakedModel, blockState, blockPos, matrixStack, vertexConsumer, bl, random, l);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block model");
             CrashReportSection crashReportSection = crashReport.addElement("Block model being tesselated");
@@ -65,7 +65,7 @@ public class BlockModelRenderer {
             crashReportSection.add("Using AO", bl2);
             throw new CrashException(crashReport);
         } finally {
-            lvt5.method_22909();
+            matrixStack.pop();
         }
     }
 
@@ -74,8 +74,8 @@ public class BlockModelRenderer {
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
-        class_4587 lvt5,
-        class_4588 lvt6,
+        MatrixStack matrixStack,
+        VertexConsumer vertexConsumer,
         boolean bl,
         Random random,
         long l
@@ -89,7 +89,7 @@ public class BlockModelRenderer {
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || Block.shouldDrawSide(blockState, blockRenderView, blockPos, direction))) {
-                this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, lvt5, lvt6, list, fs, bitSet, ambientOcclusionCalculator);
+                this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, matrixStack, vertexConsumer, list, fs, bitSet, ambientOcclusionCalculator);
                 bl2 = true;
             }
         }
@@ -97,7 +97,7 @@ public class BlockModelRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, lvt5, lvt6, list2, fs, bitSet, ambientOcclusionCalculator);
+            this.tesselateQuadsSmooth(blockRenderView, blockState, blockPos, matrixStack, vertexConsumer, list2, fs, bitSet, ambientOcclusionCalculator);
             bl2 = true;
         }
 
@@ -109,8 +109,8 @@ public class BlockModelRenderer {
         BakedModel bakedModel,
         BlockState blockState,
         BlockPos blockPos,
-        class_4587 lvt5,
-        class_4588 lvt6,
+        MatrixStack matrixStack,
+        VertexConsumer vertexConsumer,
         boolean bl,
         Random random,
         long l
@@ -122,8 +122,8 @@ public class BlockModelRenderer {
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || Block.shouldDrawSide(blockState, blockRenderView, blockPos, direction))) {
-                int i = blockRenderView.getLightmapIndex(blockState, blockPos.offset(direction));
-                this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, i, false, lvt5, lvt6, list, bitSet);
+                int i = blockRenderView.getLightmapCoordinates(blockState, blockPos.offset(direction));
+                this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, i, false, matrixStack, vertexConsumer, list, bitSet);
                 bl2 = true;
             }
         }
@@ -131,7 +131,7 @@ public class BlockModelRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
-            this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, -1, true, lvt5, lvt6, list2, bitSet);
+            this.tesselateQuadsFlat(blockRenderView, blockState, blockPos, -1, true, matrixStack, vertexConsumer, list2, bitSet);
             bl2 = true;
         }
 
@@ -142,8 +142,8 @@ public class BlockModelRenderer {
         BlockRenderView blockRenderView,
         BlockState blockState,
         BlockPos blockPos,
-        class_4587 lvt4,
-        class_4588 lvt5,
+        MatrixStack matrixStack,
+        VertexConsumer vertexConsumer,
         List<BakedQuad> list,
         float[] fs,
         BitSet bitSet,
@@ -156,8 +156,8 @@ public class BlockModelRenderer {
                 blockRenderView,
                 blockState,
                 blockPos,
-                lvt5,
-                lvt4.method_22910(),
+                vertexConsumer,
+                matrixStack.peek(),
                 bakedQuad,
                 ambientOcclusionCalculator.colorMultiplier[0],
                 ambientOcclusionCalculator.colorMultiplier[1],
@@ -175,7 +175,7 @@ public class BlockModelRenderer {
         BlockRenderView blockRenderView,
         BlockState blockState,
         BlockPos blockPos,
-        class_4588 lvt4,
+        VertexConsumer vertexConsumer,
         Matrix4f matrix4f,
         BakedQuad bakedQuad,
         float f,
@@ -201,7 +201,7 @@ public class BlockModelRenderer {
             q = 1.0F;
         }
 
-        lvt4.method_22920(matrix4f, bakedQuad, new float[]{f, g, h, i}, o, p, q, new int[]{j, k, l, m}, true);
+        vertexConsumer.quad(matrix4f, bakedQuad, new float[]{f, g, h, i}, o, p, q, new int[]{j, k, l, m}, true);
     }
 
     private void updateShape(
@@ -277,8 +277,8 @@ public class BlockModelRenderer {
         BlockPos blockPos,
         int i,
         boolean bl,
-        class_4587 lvt6,
-        class_4588 lvt7,
+        MatrixStack matrixStack,
+        VertexConsumer vertexConsumer,
         List<BakedQuad> list,
         BitSet bitSet
     ) {
@@ -286,27 +286,29 @@ public class BlockModelRenderer {
             if (bl) {
                 this.updateShape(blockRenderView, blockState, blockPos, bakedQuad.getVertexData(), bakedQuad.getFace(), null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(bakedQuad.getFace()) : blockPos;
-                i = blockRenderView.getLightmapIndex(blockState, blockPos2);
+                i = blockRenderView.getLightmapCoordinates(blockState, blockPos2);
             }
 
-            this.method_23073(blockRenderView, blockState, blockPos, lvt7, lvt6.method_22910(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i);
+            this.method_23073(blockRenderView, blockState, blockPos, vertexConsumer, matrixStack.peek(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i);
         }
     }
 
-    public void render(Matrix4f matrix4f, class_4588 lvt2, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i) {
+    public void render(
+        Matrix4f matrix4f, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i
+    ) {
         Random random = new Random();
         long l = 42L;
 
         for (Direction direction : Direction.values()) {
             random.setSeed(42L);
-            renderQuad(matrix4f, lvt2, f, g, h, bakedModel.getQuads(blockState, direction, random), i);
+            renderQuad(matrix4f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, direction, random), i);
         }
 
         random.setSeed(42L);
-        renderQuad(matrix4f, lvt2, f, g, h, bakedModel.getQuads(blockState, null, random), i);
+        renderQuad(matrix4f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, null, random), i);
     }
 
-    private static void renderQuad(Matrix4f matrix4f, class_4588 lvt1, float f, float g, float h, List<BakedQuad> list, int i) {
+    private static void renderQuad(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, List<BakedQuad> list, int i) {
         for (BakedQuad bakedQuad : list) {
             float j;
             float k;
@@ -321,7 +323,7 @@ public class BlockModelRenderer {
                 l = 1.0F;
             }
 
-            lvt1.method_22919(matrix4f, bakedQuad, j, k, l, i);
+            vertexConsumer.quad(matrix4f, bakedQuad, j, k, l, i);
         }
     }
 
@@ -545,7 +547,7 @@ public class BlockModelRenderer {
                 }
             }
 
-            int j = blockRenderView.getLightmapIndex(blockState, blockPos);
+            int j = blockRenderView.getLightmapCoordinates(blockState, blockPos);
             if (this.enabled) {
                 if (this.intCache.size() == 100) {
                     this.intCache.removeFirstInt();

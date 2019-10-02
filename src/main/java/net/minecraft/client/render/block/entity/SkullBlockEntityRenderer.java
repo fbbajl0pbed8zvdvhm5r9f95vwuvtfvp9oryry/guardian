@@ -8,17 +8,16 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4608;
 import net.minecraft.block.AbstractSkullBlock;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.WallSkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.DragonHeadEntityModel;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
 import net.minecraft.client.render.entity.model.SkullOverlayEntityModel;
@@ -27,6 +26,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.SystemUtil;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockEntityRenderer extends BlockEntityRenderer<SkullBlockEntity> {
@@ -54,13 +54,31 @@ public class SkullBlockEntityRenderer extends BlockEntityRenderer<SkullBlockEnti
         super(blockEntityRenderDispatcher);
     }
 
-    public void method_3577(SkullBlockEntity skullBlockEntity, double d, double e, double f, float g, class_4587 lvt9, class_4597 lvt10, int i) {
+    public void method_3577(
+        SkullBlockEntity skullBlockEntity,
+        double d,
+        double e,
+        double f,
+        float g,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        int i
+    ) {
         float h = skullBlockEntity.getTicksPowered(g);
         BlockState blockState = skullBlockEntity.getCachedState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
         Direction direction = bl ? blockState.get(WallSkullBlock.FACING) : null;
         float j = 22.5F * (bl ? (2 + direction.getHorizontal()) * 4 : blockState.get(SkullBlock.ROTATION));
-        render(direction, j, ((AbstractSkullBlock)blockState.getBlock()).getSkullType(), skullBlockEntity.getOwner(), h, lvt9, lvt10, i);
+        render(
+            direction,
+            j,
+            ((AbstractSkullBlock)blockState.getBlock()).getSkullType(),
+            skullBlockEntity.getOwner(),
+            h,
+            matrixStack,
+            layeredVertexConsumerStorage,
+            i
+        );
     }
 
     public static void render(
@@ -69,37 +87,37 @@ public class SkullBlockEntityRenderer extends BlockEntityRenderer<SkullBlockEnti
         SkullBlock.SkullType skullType,
         @Nullable GameProfile gameProfile,
         float g,
-        class_4587 lvt5,
-        class_4597 lvt6,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
         int i
     ) {
         SkullEntityModel skullEntityModel = MODELS.get(skullType);
-        lvt5.method_22903();
+        matrixStack.push();
         if (direction == null) {
-            lvt5.method_22904(0.5, 0.0, 0.5);
+            matrixStack.translate(0.5, 0.0, 0.5);
         } else {
             switch (direction) {
                 case NORTH:
-                    lvt5.method_22904(0.5, 0.25, 0.74F);
+                    matrixStack.translate(0.5, 0.25, 0.74F);
                     break;
                 case SOUTH:
-                    lvt5.method_22904(0.5, 0.25, 0.26F);
+                    matrixStack.translate(0.5, 0.25, 0.26F);
                     break;
                 case WEST:
-                    lvt5.method_22904(0.74F, 0.25, 0.5);
+                    matrixStack.translate(0.74F, 0.25, 0.5);
                     break;
                 case EAST:
                 default:
-                    lvt5.method_22904(0.26F, 0.25, 0.5);
+                    matrixStack.translate(0.26F, 0.25, 0.5);
             }
         }
 
-        lvt5.method_22905(-1.0F, -1.0F, 1.0F);
-        class_4588 lvt9 = lvt6.getBuffer(BlockRenderLayer.method_23017(method_3578(skullType, gameProfile)));
-        class_4608.method_23211(lvt9);
-        skullEntityModel.render(lvt5, lvt9, g, f, 0.0F, 0.0625F, i);
-        lvt9.method_22923();
-        lvt5.method_22909();
+        matrixStack.scale(-1.0F, -1.0F, 1.0F);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23017(method_3578(skullType, gameProfile)));
+        OverlayTexture.clearDefaultOverlay(vertexConsumer);
+        skullEntityModel.render(matrixStack, vertexConsumer, g, f, 0.0F, 0.0625F, i);
+        vertexConsumer.clearDefaultOverlay();
+        matrixStack.pop();
     }
 
     private static Identifier method_3578(SkullBlock.SkullType skullType, @Nullable GameProfile gameProfile) {

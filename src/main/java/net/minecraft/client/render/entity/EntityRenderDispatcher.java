@@ -5,13 +5,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4538;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_4604;
-import net.minecraft.class_4608;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -19,6 +12,11 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Frustum;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.ModelLoader;
@@ -42,10 +40,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
@@ -237,45 +237,47 @@ public class EntityRenderDispatcher {
         return this.renderHitboxes;
     }
 
-    public <E extends Entity> boolean shouldRender(E entity, class_4604 lvt2, double d, double e, double f) {
+    public <E extends Entity> boolean shouldRender(E entity, Frustum frustum, double d, double e, double f) {
         EntityRenderer<? super E> entityRenderer = this.getRenderer(entity);
-        return entityRenderer.isVisible(entity, lvt2, d, e, f);
+        return entityRenderer.isVisible(entity, frustum, d, e, f);
     }
 
     public void render(Entity entity, float f) {
-        class_4597.class_4598 lvt3 = MinecraftClient.getInstance().method_22940().method_23000();
-        this.render(entity, 0.0, 0.0, 0.0, 0.0F, f, new class_4587(), lvt3);
-        lvt3.method_22993();
+        LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = MinecraftClient.getInstance().method_22940().method_23000();
+        this.render(entity, 0.0, 0.0, 0.0, 0.0F, f, new MatrixStack(), layeredVertexConsumerStorage);
+        layeredVertexConsumerStorage.method_22993();
     }
 
-    public <E extends Entity> void render(E entity, double d, double e, double f, float g, float h, class_4587 lvt10, class_4597 lvt11) {
+    public <E extends Entity> void render(
+        E entity, double d, double e, double f, float g, float h, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage
+    ) {
         EntityRenderer<? super E> entityRenderer = this.getRenderer(entity);
 
         try {
-            Vec3d vec3d = entityRenderer.method_23169(entity, d, e, f, h);
+            Vec3d vec3d = entityRenderer.getPositionOffset(entity, d, e, f, h);
             double i = d + vec3d.getX();
             double j = e + vec3d.getY();
             double k = f + vec3d.getZ();
-            lvt10.method_22903();
-            lvt10.method_22904(i, j, k);
-            entityRenderer.render(entity, i, j, k, g, h, lvt10, lvt11);
+            matrixStack.push();
+            matrixStack.translate(i, j, k);
+            entityRenderer.render(entity, i, j, k, g, h, matrixStack, layeredVertexConsumerStorage);
             if (this.gameOptions.entityShadows && this.renderShadows && entityRenderer.field_4673 > 0.0F && !entity.isInvisible()) {
                 double l = this.squaredDistanceToCamera(entity.x, entity.y, entity.z);
                 float m = (float)((1.0 - l / 256.0) * entityRenderer.field_4672);
                 if (m > 0.0F) {
-                    method_23166(lvt10, lvt11, entity, m, h, this.world, entityRenderer.field_4673);
+                    method_23166(matrixStack, layeredVertexConsumerStorage, entity, m, h, this.world, entityRenderer.field_4673);
                 }
             }
 
             if (entity.doesRenderOnFire()) {
-                this.method_23165(lvt10, lvt11, entity);
+                this.renderFire(matrixStack, layeredVertexConsumerStorage, entity);
             }
 
             if (this.renderHitboxes && !entity.isInvisible() && !MinecraftClient.getInstance().hasReducedDebugInfo()) {
-                this.renderHitbox(lvt10, lvt11.getBuffer(BlockRenderLayer.LINES), entity, h);
+                this.renderHitbox(matrixStack, layeredVertexConsumerStorage.getBuffer(RenderLayer.LINES), entity, h);
             }
 
-            lvt10.method_22909();
+            matrixStack.pop();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Rendering entity in world");
             CrashReportSection crashReportSection = crashReport.addElement("Entity being rendered");
@@ -289,62 +291,62 @@ public class EntityRenderDispatcher {
         }
     }
 
-    private void renderHitbox(class_4587 lvt1, class_4588 lvt2, Entity entity, float f) {
+    private void renderHitbox(MatrixStack matrixStack, VertexConsumer vertexConsumer, Entity entity, float f) {
         float g = entity.getWidth() / 2.0F;
-        this.method_23164(lvt1, lvt2, entity, 1.0F, 1.0F, 1.0F);
+        this.method_23164(matrixStack, vertexConsumer, entity, 1.0F, 1.0F, 1.0F);
         if (entity instanceof EnderDragonEntity) {
             double d = entity.x - MathHelper.lerp(f, entity.prevRenderX, entity.x);
             double e = entity.y - MathHelper.lerp(f, entity.prevRenderY, entity.y);
             double h = entity.z - MathHelper.lerp(f, entity.prevRenderZ, entity.z);
 
             for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).method_5690()) {
-                lvt1.method_22903();
+                matrixStack.push();
                 double i = d + MathHelper.lerp(f, enderDragonPart.prevRenderX, enderDragonPart.x);
                 double j = e + MathHelper.lerp(f, enderDragonPart.prevRenderY, enderDragonPart.y);
                 double k = h + MathHelper.lerp(f, enderDragonPart.prevRenderZ, enderDragonPart.z);
-                lvt1.method_22904(i, j, k);
-                this.method_23164(lvt1, lvt2, enderDragonPart, 0.25F, 1.0F, 0.0F);
-                lvt1.method_22909();
+                matrixStack.translate(i, j, k);
+                this.method_23164(matrixStack, vertexConsumer, enderDragonPart, 0.25F, 1.0F, 0.0F);
+                matrixStack.pop();
             }
         }
 
         if (entity instanceof LivingEntity) {
             float l = 0.01F;
             WorldRenderer.method_22980(
-                lvt1, lvt2, -g, entity.getStandingEyeHeight() - 0.01F, -g, g, entity.getStandingEyeHeight() + 0.01F, g, 1.0F, 0.0F, 0.0F, 1.0F
+                matrixStack, vertexConsumer, -g, entity.getStandingEyeHeight() - 0.01F, -g, g, entity.getStandingEyeHeight() + 0.01F, g, 1.0F, 0.0F, 0.0F, 1.0F
             );
         }
 
         Vec3d vec3d = entity.getRotationVec(f);
-        Matrix4f matrix4f = lvt1.method_22910();
-        lvt2.method_22918(matrix4f, 0.0F, entity.getStandingEyeHeight(), 0.0F).color(0, 0, 255, 255).next();
-        lvt2.method_22918(matrix4f, (float)(vec3d.x * 2.0), (float)(entity.getStandingEyeHeight() + vec3d.y * 2.0), (float)(vec3d.z * 2.0))
+        Matrix4f matrix4f = matrixStack.peek();
+        vertexConsumer.vertex(matrix4f, 0.0F, entity.getStandingEyeHeight(), 0.0F).color(0, 0, 255, 255).next();
+        vertexConsumer.vertex(matrix4f, (float)(vec3d.x * 2.0), (float)(entity.getStandingEyeHeight() + vec3d.y * 2.0), (float)(vec3d.z * 2.0))
             .color(0, 0, 255, 255)
             .next();
     }
 
-    private void method_23164(class_4587 lvt1, class_4588 lvt2, Entity entity, float f, float g, float h) {
+    private void method_23164(MatrixStack matrixStack, VertexConsumer vertexConsumer, Entity entity, float f, float g, float h) {
         Box box = entity.getBoundingBox().offset(-entity.x, -entity.y, -entity.z);
-        WorldRenderer.method_22982(lvt1, lvt2, box, f, g, h, 1.0F);
+        WorldRenderer.method_22982(matrixStack, vertexConsumer, box, f, g, h, 1.0F);
     }
 
-    private void method_23165(class_4587 lvt1, class_4597 lvt2, Entity entity) {
+    private void renderFire(MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, Entity entity) {
         SpriteAtlasTexture spriteAtlasTexture = MinecraftClient.getInstance().getSpriteAtlas();
         Sprite sprite = spriteAtlasTexture.getSprite(ModelLoader.FIRE_0);
         Sprite sprite2 = spriteAtlasTexture.getSprite(ModelLoader.FIRE_1);
-        lvt1.method_22903();
+        matrixStack.push();
         float f = entity.getWidth() * 1.4F;
-        lvt1.method_22905(f, f, f);
+        matrixStack.scale(f, f, f);
         float g = 0.5F;
         float h = 0.0F;
         float i = entity.getHeight() / f;
         float j = (float)(entity.y - entity.getBoundingBox().minY);
-        lvt1.method_22907(Vector3f.field_20705.method_23214(-this.cameraYaw, true));
-        lvt1.method_22904(0.0, 0.0, -0.3F + (int)i * 0.02F);
+        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(-this.cameraYaw, true));
+        matrixStack.translate(0.0, 0.0, -0.3F + (int)i * 0.02F);
         float k = 0.0F;
         int l = 0;
-        class_4588 lvt14 = lvt2.getBuffer(BlockRenderLayer.CUTOUT);
-        Matrix4f matrix4f = lvt1.method_22910();
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.CUTOUT);
+        Matrix4f matrix4f = matrixStack.peek();
 
         while (i > 0.0F) {
             Sprite sprite3 = l % 2 == 0 ? sprite : sprite2;
@@ -358,10 +360,10 @@ public class EntityRenderDispatcher {
                 m = q;
             }
 
-            method_23161(matrix4f, lvt14, g - 0.0F, 0.0F - j, k, o, p);
-            method_23161(matrix4f, lvt14, -g - 0.0F, 0.0F - j, k, m, p);
-            method_23161(matrix4f, lvt14, -g - 0.0F, 1.4F - j, k, m, n);
-            method_23161(matrix4f, lvt14, g - 0.0F, 1.4F - j, k, o, n);
+            method_23161(matrix4f, vertexConsumer, g - 0.0F, 0.0F - j, k, o, p);
+            method_23161(matrix4f, vertexConsumer, -g - 0.0F, 0.0F - j, k, m, p);
+            method_23161(matrix4f, vertexConsumer, -g - 0.0F, 1.4F - j, k, m, n);
+            method_23161(matrix4f, vertexConsumer, g - 0.0F, 1.4F - j, k, o, n);
             i -= 0.45F;
             j -= 0.45F;
             g *= 0.9F;
@@ -369,14 +371,16 @@ public class EntityRenderDispatcher {
             l++;
         }
 
-        lvt1.method_22909();
+        matrixStack.pop();
     }
 
-    private static void method_23161(Matrix4f matrix4f, class_4588 lvt1, float f, float g, float h, float i, float j) {
-        lvt1.method_22918(matrix4f, f, g, h).color(255, 255, 255, 255).texture(i, j).method_22916(240).method_22914(0.0F, 1.0F, 0.0F).next();
+    private static void method_23161(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, float j) {
+        vertexConsumer.vertex(matrix4f, f, g, h).color(255, 255, 255, 255).texture(i, j).light(240).normal(0.0F, 1.0F, 0.0F).next();
     }
 
-    private static void method_23166(class_4587 lvt0, class_4597 lvt1, Entity entity, float f, float g, class_4538 blockRenderView, float h) {
+    private static void method_23166(
+        MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, Entity entity, float f, float g, WorldView worldView, float h
+    ) {
         float i = h;
         if (entity instanceof MobEntity) {
             MobEntity mobEntity = (MobEntity)entity;
@@ -394,27 +398,27 @@ public class EntityRenderDispatcher {
         int n = MathHelper.floor(e);
         int o = MathHelper.floor(j - i);
         int p = MathHelper.floor(j + i);
-        Matrix4f matrix4f = lvt0.method_22910();
-        class_4588 lvt21 = lvt1.getBuffer(BlockRenderLayer.method_23017(field_21009));
-        class_4608.method_23211(lvt21);
+        Matrix4f matrix4f = matrixStack.peek();
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23020(field_21009, false, true, false, 0.1F, false, false));
+        OverlayTexture.clearDefaultOverlay(vertexConsumer);
 
         for (BlockPos blockPos : BlockPos.iterate(new BlockPos(k, m, o), new BlockPos(l, n, p))) {
-            method_23163(matrix4f, lvt21, blockRenderView, blockPos, d, e, j, i, f);
+            method_23163(matrix4f, vertexConsumer, worldView, blockPos, d, e, j, i, f);
         }
 
-        lvt21.method_22923();
+        vertexConsumer.clearDefaultOverlay();
     }
 
     private static void method_23163(
-        Matrix4f matrix4f, class_4588 lvt1, class_4538 blockRenderView, BlockPos blockPos, double d, double e, double f, float g, float h
+        Matrix4f matrix4f, VertexConsumer vertexConsumer, WorldView worldView, BlockPos blockPos, double d, double e, double f, float g, float h
     ) {
         BlockPos blockPos2 = blockPos.method_10074();
-        BlockState blockState = blockRenderView.getBlockState(blockPos2);
-        if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockRenderView.getLightLevel(blockPos) > 3) {
-            if (blockState.method_21743(blockRenderView, blockPos2)) {
-                VoxelShape voxelShape = blockState.getOutlineShape(blockRenderView, blockPos.method_10074());
+        BlockState blockState = worldView.getBlockState(blockPos2);
+        if (blockState.getRenderType() != BlockRenderType.INVISIBLE && worldView.getLightLevel(blockPos) > 3) {
+            if (blockState.method_21743(worldView, blockPos2)) {
+                VoxelShape voxelShape = blockState.getOutlineShape(worldView, blockPos.method_10074());
                 if (!voxelShape.isEmpty()) {
-                    float i = (float)((h - (e - blockPos.getY()) / 2.0) * 0.5 * blockRenderView.getBrightness(blockPos));
+                    float i = (float)((h - (e - blockPos.getY()) / 2.0) * 0.5 * worldView.getBrightness(blockPos));
                     if (i >= 0.0F) {
                         if (i > 1.0F) {
                             i = 1.0F;
@@ -435,18 +439,18 @@ public class EntityRenderDispatcher {
                         float u = -p / 2.0F / g + 0.5F;
                         float v = -r / 2.0F / g + 0.5F;
                         float w = -s / 2.0F / g + 0.5F;
-                        method_23162(matrix4f, lvt1, i, o, q, r, t, v);
-                        method_23162(matrix4f, lvt1, i, o, q, s, t, w);
-                        method_23162(matrix4f, lvt1, i, p, q, s, u, w);
-                        method_23162(matrix4f, lvt1, i, p, q, r, u, v);
+                        method_23162(matrix4f, vertexConsumer, i, o, q, r, t, v);
+                        method_23162(matrix4f, vertexConsumer, i, o, q, s, t, w);
+                        method_23162(matrix4f, vertexConsumer, i, p, q, s, u, w);
+                        method_23162(matrix4f, vertexConsumer, i, p, q, r, u, v);
                     }
                 }
             }
         }
     }
 
-    private static void method_23162(Matrix4f matrix4f, class_4588 lvt1, float f, float g, float h, float i, float j, float k) {
-        lvt1.method_22918(matrix4f, g, h, i).method_22915(1.0F, 1.0F, 1.0F, f).texture(j, k).method_22916(15728880).method_22914(0.0F, 1.0F, 0.0F).next();
+    private static void method_23162(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, float j, float k) {
+        vertexConsumer.vertex(matrix4f, g, h, i).color(1.0F, 1.0F, 1.0F, f).texture(j, k).light(15728880).normal(0.0F, 1.0F, 0.0F).next();
     }
 
     public void setWorld(@Nullable World world) {

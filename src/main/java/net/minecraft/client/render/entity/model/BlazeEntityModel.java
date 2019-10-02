@@ -32,7 +32,7 @@ public class BlazeEntityModel<T extends Entity> extends class_4595<T> {
     }
 
     @Override
-    public Iterable<ModelPart> method_22960() {
+    public Iterable<ModelPart> getParts() {
         return this.field_20921;
     }
 
@@ -41,27 +41,27 @@ public class BlazeEntityModel<T extends Entity> extends class_4595<T> {
         float l = h * (float) Math.PI * -0.1F;
 
         for (int m = 0; m < 4; m++) {
-            this.rods[m].rotationPointY = -2.0F + MathHelper.cos((m * 2 + h) * 0.25F);
-            this.rods[m].rotationPointX = MathHelper.cos(l) * 9.0F;
-            this.rods[m].rotationPointZ = MathHelper.sin(l) * 9.0F;
+            this.rods[m].pivotY = -2.0F + MathHelper.cos((m * 2 + h) * 0.25F);
+            this.rods[m].pivotX = MathHelper.cos(l) * 9.0F;
+            this.rods[m].pivotZ = MathHelper.sin(l) * 9.0F;
             l += (float) (Math.PI / 2);
         }
 
         l = (float) (Math.PI / 4) + h * (float) Math.PI * 0.03F;
 
         for (int n = 4; n < 8; n++) {
-            this.rods[n].rotationPointY = 2.0F + MathHelper.cos((n * 2 + h) * 0.25F);
-            this.rods[n].rotationPointX = MathHelper.cos(l) * 7.0F;
-            this.rods[n].rotationPointZ = MathHelper.sin(l) * 7.0F;
+            this.rods[n].pivotY = 2.0F + MathHelper.cos((n * 2 + h) * 0.25F);
+            this.rods[n].pivotX = MathHelper.cos(l) * 7.0F;
+            this.rods[n].pivotZ = MathHelper.sin(l) * 7.0F;
             l += (float) (Math.PI / 2);
         }
 
         l = 0.47123894F + h * (float) Math.PI * -0.05F;
 
         for (int o = 8; o < 12; o++) {
-            this.rods[o].rotationPointY = 11.0F + MathHelper.cos((o * 1.5F + h) * 0.5F);
-            this.rods[o].rotationPointX = MathHelper.cos(l) * 5.0F;
-            this.rods[o].rotationPointZ = MathHelper.sin(l) * 5.0F;
+            this.rods[o].pivotY = 11.0F + MathHelper.cos((o * 1.5F + h) * 0.5F);
+            this.rods[o].pivotX = MathHelper.cos(l) * 5.0F;
+            this.rods[o].pivotZ = MathHelper.sin(l) * 5.0F;
             l += (float) (Math.PI / 2);
         }
 

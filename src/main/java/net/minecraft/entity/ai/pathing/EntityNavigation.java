@@ -152,6 +152,10 @@ public abstract class EntityNavigation {
             this.currentPath = path;
         }
 
+        if (this.isIdle()) {
+            return false;
+        }
+
         this.method_6359();
         if (this.currentPath.getLength() <= 0) {
             return false;

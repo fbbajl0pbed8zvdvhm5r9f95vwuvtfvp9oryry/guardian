@@ -2,15 +2,15 @@ package net.minecraft.client.render.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.block.BlockRenderLayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LecternBlock;
 import net.minecraft.block.entity.LecternBlockEntity;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.util.math.Vector3f;
+import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class LecternBlockEntityRenderer extends BlockEntityRenderer<LecternBlockEntity> {
@@ -20,19 +20,28 @@ public class LecternBlockEntityRenderer extends BlockEntityRenderer<LecternBlock
         super(blockEntityRenderDispatcher);
     }
 
-    public void method_17582(LecternBlockEntity lecternBlockEntity, double d, double e, double f, float g, class_4587 lvt9, class_4597 lvt10, int i) {
+    public void method_17582(
+        LecternBlockEntity lecternBlockEntity,
+        double d,
+        double e,
+        double f,
+        float g,
+        MatrixStack matrixStack,
+        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        int i
+    ) {
         BlockState blockState = lecternBlockEntity.getCachedState();
         if (blockState.get(LecternBlock.HAS_BOOK)) {
-            lvt9.method_22903();
-            lvt9.method_22904(0.5, 1.0625, 0.5);
+            matrixStack.push();
+            matrixStack.translate(0.5, 1.0625, 0.5);
             float h = blockState.get(LecternBlock.FACING).rotateYClockwise().asRotation();
-            lvt9.method_22907(Vector3f.field_20705.method_23214(-h, true));
-            lvt9.method_22907(Vector3f.field_20707.method_23214(67.5F, true));
-            lvt9.method_22904(0.0, -0.125, 0.0);
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(-h, true));
+            matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(67.5F, true));
+            matrixStack.translate(0.0, -0.125, 0.0);
             this.book.setPageAngles(0.0F, 0.1F, 0.9F, 1.2F);
-            class_4588 lvt14 = lvt10.getBuffer(BlockRenderLayer.SOLID);
-            this.book.render(lvt9, lvt14, 0.0625F, i, this.method_23082(EnchantingTableBlockEntityRenderer.BOOK_TEX));
-            lvt9.method_22909();
+            VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.SOLID);
+            this.book.render(matrixStack, vertexConsumer, 0.0625F, i, this.getSprite(EnchantingTableBlockEntityRenderer.BOOK_TEX));
+            matrixStack.pop();
         }
     }
 }
