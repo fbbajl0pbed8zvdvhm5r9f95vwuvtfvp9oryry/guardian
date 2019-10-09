@@ -27,7 +27,7 @@ public class PistonHeadRenderer extends BlockEntityRenderer<PistonMovingBlockEnt
         super(blockEntityRenderDispatcher);
     }
 
-    public void render(PistonMovingBlockEntity pistonMovingBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void render(PistonMovingBlockEntity pistonMovingBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         Level level = pistonMovingBlockEntity.getLevel();
         if (level != null) {
             BlockPos blockPos = pistonMovingBlockEntity.getBlockPos().relative(pistonMovingBlockEntity.getMovementDirection().getOpposite());
@@ -38,20 +38,20 @@ public class PistonHeadRenderer extends BlockEntityRenderer<PistonMovingBlockEnt
                 poseStack.translate((double)((float)(-(blockPos.getX() & 15)) + pistonMovingBlockEntity.getXOff(g)), (double)((float)(-(blockPos.getY() & 15)) + pistonMovingBlockEntity.getYOff(g)), (double)((float)(-(blockPos.getZ() & 15)) + pistonMovingBlockEntity.getZOff(g)));
                 if (blockState.getBlock() == Blocks.PISTON_HEAD && pistonMovingBlockEntity.getProgress(g) <= 4.0F) {
                     blockState = (BlockState)blockState.setValue(PistonHeadBlock.SHORT, true);
-                    this.renderBlock(blockPos, blockState, poseStack, multiBufferSource, level, false);
+                    this.renderBlock(blockPos, blockState, poseStack, multiBufferSource, level, false, j);
                 } else if (pistonMovingBlockEntity.isSourcePiston() && !pistonMovingBlockEntity.isExtending()) {
                     PistonType pistonType = blockState.getBlock() == Blocks.STICKY_PISTON ? PistonType.STICKY : PistonType.DEFAULT;
                     BlockState blockState2 = (BlockState)((BlockState)Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.TYPE, pistonType)).setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
                     blockState2 = (BlockState)blockState2.setValue(PistonHeadBlock.SHORT, pistonMovingBlockEntity.getProgress(g) >= 0.5F);
-                    this.renderBlock(blockPos, blockState2, poseStack, multiBufferSource, level, false);
+                    this.renderBlock(blockPos, blockState2, poseStack, multiBufferSource, level, false, j);
                     BlockPos blockPos2 = blockPos.relative(pistonMovingBlockEntity.getMovementDirection());
                     poseStack.popPose();
                     poseStack.translate((double)(-(blockPos2.getX() & 15)), (double)(-(blockPos2.getY() & 15)), (double)(-(blockPos2.getZ() & 15)));
                     blockState = (BlockState)blockState.setValue(PistonBaseBlock.EXTENDED, true);
-                    this.renderBlock(blockPos2, blockState, poseStack, multiBufferSource, level, true);
+                    this.renderBlock(blockPos2, blockState, poseStack, multiBufferSource, level, true, j);
                     poseStack.pushPose();
                 } else {
-                    this.renderBlock(blockPos, blockState, poseStack, multiBufferSource, level, false);
+                    this.renderBlock(blockPos, blockState, poseStack, multiBufferSource, level, false, j);
                 }
 
                 poseStack.popPose();
@@ -60,11 +60,10 @@ public class PistonHeadRenderer extends BlockEntityRenderer<PistonMovingBlockEnt
         }
     }
 
-    private void renderBlock(BlockPos blockPos, BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, Level level, boolean bl) {
-        RenderType renderType = RenderType.getRenderLayer(blockState);
+    private void renderBlock(BlockPos blockPos, BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, Level level, boolean bl, int i) {
+        RenderType renderType = RenderType.getChunkRenderType(blockState);
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
-        this.blockRenderer.getModelRenderer().tesselateBlock(level, this.blockRenderer.getBlockModel(blockState), blockState, blockPos, poseStack, vertexConsumer, bl, new Random(), blockState.getSeed(blockPos));
-        Minecraft.getInstance().getBlockRenderer().renderBatched(blockState, blockPos, level, poseStack, vertexConsumer, bl, new Random());
+        this.blockRenderer.getModelRenderer().tesselateBlock(level, this.blockRenderer.getBlockModel(blockState), blockState, blockPos, poseStack, vertexConsumer, bl, new Random(), blockState.getSeed(blockPos), i);
     }
 }
 

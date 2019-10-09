@@ -27,15 +27,15 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     public Node getStart() {
         int j;
         if (this.canFloat() && this.mob.isInWater()) {
-            j = Mth.floor(this.mob.getBoundingBox().minY);
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.x, (double)j, this.mob.z);
+            j = Mth.floor(this.mob.getY());
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), (double)j, this.mob.getZ());
 
             for(Block block = this.level.getBlockState(mutableBlockPos).getBlock(); block == Blocks.WATER; block = this.level.getBlockState(mutableBlockPos).getBlock()) {
                 ++j;
-                mutableBlockPos.set(this.mob.x, (double)j, this.mob.z);
+                mutableBlockPos.set(this.mob.getX(), (double)j, this.mob.getZ());
             }
         } else {
-            j = Mth.floor(this.mob.getBoundingBox().minY + 0.5);
+            j = Mth.floor(this.mob.getY() + 0.5);
         }
 
         BlockPos blockPos = new BlockPos(this.mob);
@@ -255,10 +255,10 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k) {
-        BlockPathTypes blockPathTypes = this.getBlockPathTypeRaw(blockGetter, i, j, k);
+        BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, i, j, k);
         if (blockPathTypes == BlockPathTypes.OPEN && j >= 1) {
             Block block = blockGetter.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
-            BlockPathTypes blockPathTypes2 = this.getBlockPathTypeRaw(blockGetter, i, j - 1, k);
+            BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, i, j - 1, k);
             if (blockPathTypes2 != BlockPathTypes.DAMAGE_FIRE && block != Blocks.MAGMA_BLOCK && blockPathTypes2 != BlockPathTypes.LAVA && block != Blocks.CAMPFIRE) {
                 if (blockPathTypes2 == BlockPathTypes.DAMAGE_CACTUS) {
                     blockPathTypes = BlockPathTypes.DAMAGE_CACTUS;
@@ -272,7 +272,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             }
         }
 
-        blockPathTypes = this.checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+        blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
         return blockPathTypes;
     }
 

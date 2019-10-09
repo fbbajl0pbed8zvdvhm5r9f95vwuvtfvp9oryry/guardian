@@ -12,7 +12,8 @@ public abstract class AbstractGolem extends PathfinderMob {
         super(entityType, level);
     }
 
-    public void causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g) {
+        return false;
     }
 
     @Nullable

@@ -11,16 +11,12 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
-public class AccessibilityOptionsScreen extends Screen {
+public class AccessibilityOptionsScreen extends OptionsSubScreen {
     private static final Option[] OPTIONS;
-    private final Screen lastScreen;
-    private final Options options;
     private AbstractWidget narratorButton;
 
     public AccessibilityOptionsScreen(Screen screen, Options options) {
-        super(new TranslatableComponent("options.accessibility.title", new Object[0]));
-        this.lastScreen = screen;
-        this.options = options;
+        super(screen, options, new TranslatableComponent("options.accessibility.title", new Object[0]));
     }
 
     protected void init() {
@@ -46,10 +42,6 @@ public class AccessibilityOptionsScreen extends Screen {
         }));
     }
 
-    public void removed() {
-        this.minecraft.options.save();
-    }
-
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 20, 16777215);
@@ -61,7 +53,7 @@ public class AccessibilityOptionsScreen extends Screen {
     }
 
     static {
-        OPTIONS = new Option[]{Option.NARRATOR, Option.SHOW_SUBTITLES, Option.TEXT_BACKGROUND_OPACITY, Option.TEXT_BACKGROUND, Option.CHAT_OPACITY, Option.AUTO_JUMP};
+        OPTIONS = new Option[]{Option.NARRATOR, Option.SHOW_SUBTITLES, Option.TEXT_BACKGROUND_OPACITY, Option.TEXT_BACKGROUND, Option.CHAT_OPACITY, Option.AUTO_JUMP, Option.TOGGLE_CROUCH, Option.TOGGLE_SPRINT};
     }
 }
 

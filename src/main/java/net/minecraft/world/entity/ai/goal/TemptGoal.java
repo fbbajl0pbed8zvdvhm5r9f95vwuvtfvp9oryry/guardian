@@ -69,9 +69,9 @@ public class TemptGoal extends Goal {
                     return false;
                 }
             } else {
-                this.px = this.player.x;
-                this.py = this.player.y;
-                this.pz = this.player.z;
+                this.px = this.player.getX();
+                this.py = this.player.getY();
+                this.pz = this.player.getZ();
             }
 
             this.pRotX = (double)this.player.xRot;
@@ -86,9 +86,9 @@ public class TemptGoal extends Goal {
     }
 
     public void start() {
-        this.px = this.player.x;
-        this.py = this.player.y;
-        this.pz = this.player.z;
+        this.px = this.player.getX();
+        this.py = this.player.getY();
+        this.pz = this.player.getZ();
         this.isRunning = true;
     }
 

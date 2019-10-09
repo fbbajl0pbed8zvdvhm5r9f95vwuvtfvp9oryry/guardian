@@ -11,13 +11,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 
-public abstract class BlockPileFeature extends Feature<NoneFeatureConfiguration> {
-    public BlockPileFeature(Function<Dynamic<?>, ? extends NoneFeatureConfiguration> function) {
+public class BlockPileFeature extends Feature<BlockPileConfiguration> {
+    public BlockPileFeature(Function<Dynamic<?>, ? extends BlockPileConfiguration> function) {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockPileConfiguration blockPileConfiguration) {
         if (blockPos.getY() < 5) {
             return false;
         } else {
@@ -30,9 +31,9 @@ public abstract class BlockPileFeature extends Feature<NoneFeatureConfiguration>
                 int k = blockPos.getX() - blockPos2.getX();
                 int l = blockPos.getZ() - blockPos2.getZ();
                 if ((float)(k * k + l * l) <= random.nextFloat() * 10.0F - random.nextFloat() * 6.0F) {
-                    this.tryPlaceBlock(levelAccessor, blockPos2, random);
+                    this.tryPlaceBlock(levelAccessor, blockPos2, random, blockPileConfiguration);
                 } else if ((double)random.nextFloat() < 0.031) {
-                    this.tryPlaceBlock(levelAccessor, blockPos2, random);
+                    this.tryPlaceBlock(levelAccessor, blockPos2, random, blockPileConfiguration);
                 }
             }
 
@@ -46,13 +47,11 @@ public abstract class BlockPileFeature extends Feature<NoneFeatureConfiguration>
         return blockState.getBlock() == Blocks.GRASS_PATH ? random.nextBoolean() : blockState.isFaceSturdy(levelAccessor, blockPos2, Direction.UP);
     }
 
-    private void tryPlaceBlock(LevelAccessor levelAccessor, BlockPos blockPos, Random random) {
+    private void tryPlaceBlock(LevelAccessor levelAccessor, BlockPos blockPos, Random random, BlockPileConfiguration blockPileConfiguration) {
         if (levelAccessor.isEmptyBlock(blockPos) && this.mayPlaceOn(levelAccessor, blockPos, random)) {
-            levelAccessor.setBlock(blockPos, this.getBlockState(levelAccessor), 4);
+            levelAccessor.setBlock(blockPos, blockPileConfiguration.stateProvider.getState(random, blockPos), 4);
         }
 
     }
-
-    protected abstract BlockState getBlockState(LevelAccessor var1);
 }
 

@@ -3,9 +3,12 @@ package net.minecraft.nbt;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
+import it.unimi.dsi.fastutil.bytes.ByteSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -45,6 +48,7 @@ public class ListTag extends CollectionTag<Tag> {
             return "TAG_List";
         }
     };
+    private static final ByteSet INLINE_ELEMENT_TYPES = new ByteOpenHashSet(Arrays.asList(1, 2, 3, 4, 5, 6));
     private final List<Tag> list;
     private byte type;
 
@@ -274,27 +278,46 @@ public class ListTag extends CollectionTag<Tag> {
         if (this.isEmpty()) {
             return new TextComponent("[]");
         } else {
-            Component component = new TextComponent("[");
-            if (!string.isEmpty()) {
-                component.append("\n");
-            }
+            int k;
+            if (INLINE_ELEMENT_TYPES.contains(this.type) && this.size() <= 8) {
+                String string2 = ", ";
+                Component component = new TextComponent("[");
 
-            for(int j = 0; j < this.list.size(); ++j) {
-                Component component2 = new TextComponent(Strings.repeat(string, i + 1));
-                component2.append(((Tag)this.list.get(j)).getPrettyDisplay(string, i + 1));
-                if (j != this.list.size() - 1) {
-                    component2.append(String.valueOf(',')).append(string.isEmpty() ? " " : "\n");
+                for(k = 0; k < this.list.size(); ++k) {
+                    if (k != 0) {
+                        component.append(", ");
+                    }
+
+                    component.append(((Tag)this.list.get(k)).getPrettyDisplay());
                 }
 
-                component.append((Component)component2);
-            }
+                component.append("]");
+                return component;
+            } else {
+                Component component2 = new TextComponent("[");
+                if (!string.isEmpty()) {
+                    component2.append("\n");
+                }
 
-            if (!string.isEmpty()) {
-                component.append("\n").append(Strings.repeat(string, i));
-            }
+                String string3 = String.valueOf(',');
 
-            component.append("]");
-            return component;
+                for(k = 0; k < this.list.size(); ++k) {
+                    Component component3 = new TextComponent(Strings.repeat(string, i + 1));
+                    component3.append(((Tag)this.list.get(k)).getPrettyDisplay(string, i + 1));
+                    if (k != this.list.size() - 1) {
+                        component3.append(string3).append(string.isEmpty() ? " " : "\n");
+                    }
+
+                    component2.append((Component)component3);
+                }
+
+                if (!string.isEmpty()) {
+                    component2.append("\n").append(Strings.repeat(string, i));
+                }
+
+                component2.append("]");
+                return component2;
+            }
         }
     }
 

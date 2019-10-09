@@ -17,6 +17,8 @@ import net.minecraft.world.level.levelgen.NetherGeneratorSettings;
 import net.minecraft.world.phys.Vec3;
 
 public class NetherDimension extends Dimension {
+    private static final Vec3 NETHER_FOG_COLOR = new Vec3(0.20000000298023224, 0.029999999329447746, 0.029999999329447746);
+
     public NetherDimension(Level level, DimensionType dimensionType) {
         super(level, dimensionType);
         this.ultraWarm = true;
@@ -25,7 +27,7 @@ public class NetherDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     public Vec3 getFogColor(float f, float g) {
-        return new Vec3(0.20000000298023224, 0.029999999329447746, 0.029999999329447746);
+        return NETHER_FOG_COLOR;
     }
 
     protected void updateLightRamp() {

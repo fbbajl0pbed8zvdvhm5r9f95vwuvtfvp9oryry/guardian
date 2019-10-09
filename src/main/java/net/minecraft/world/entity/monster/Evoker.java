@@ -261,26 +261,26 @@ public class Evoker extends SpellcasterIllager {
 
         protected void performSpellCasting() {
             LivingEntity livingEntity = Evoker.this.getTarget();
-            double d = Math.min(livingEntity.y, Evoker.this.y);
-            double e = Math.max(livingEntity.y, Evoker.this.y) + 1.0;
-            float f = (float)Mth.atan2(livingEntity.z - Evoker.this.z, livingEntity.x - Evoker.this.x);
+            double d = Math.min(livingEntity.getY(), Evoker.this.getY());
+            double e = Math.max(livingEntity.getY(), Evoker.this.getY()) + 1.0;
+            float f = (float)Mth.atan2(livingEntity.getZ() - Evoker.this.getZ(), livingEntity.getX() - Evoker.this.getX());
             int j;
             if (Evoker.this.distanceToSqr(livingEntity) < 9.0) {
                 float h;
                 for(j = 0; j < 5; ++j) {
                     h = f + (float)j * 3.1415927F * 0.4F;
-                    this.createSpellEntity(Evoker.this.x + (double)Mth.cos(h) * 1.5, Evoker.this.z + (double)Mth.sin(h) * 1.5, d, e, h, 0);
+                    this.createSpellEntity(Evoker.this.getX() + (double)Mth.cos(h) * 1.5, Evoker.this.getZ() + (double)Mth.sin(h) * 1.5, d, e, h, 0);
                 }
 
                 for(j = 0; j < 8; ++j) {
                     h = f + (float)j * 3.1415927F * 2.0F / 8.0F + 1.2566371F;
-                    this.createSpellEntity(Evoker.this.x + (double)Mth.cos(h) * 2.5, Evoker.this.z + (double)Mth.sin(h) * 2.5, d, e, h, 3);
+                    this.createSpellEntity(Evoker.this.getX() + (double)Mth.cos(h) * 2.5, Evoker.this.getZ() + (double)Mth.sin(h) * 2.5, d, e, h, 3);
                 }
             } else {
                 for(j = 0; j < 16; ++j) {
                     double l = 1.25 * (double)(j + 1);
                     int m = 1 * j;
-                    this.createSpellEntity(Evoker.this.x + (double)Mth.cos(f) * l, Evoker.this.z + (double)Mth.sin(f) * l, d, e, f, m);
+                    this.createSpellEntity(Evoker.this.getX() + (double)Mth.cos(f) * l, Evoker.this.getZ() + (double)Mth.sin(f) * l, d, e, f, m);
                 }
             }
 

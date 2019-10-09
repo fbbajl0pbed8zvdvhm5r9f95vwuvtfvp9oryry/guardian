@@ -15,6 +15,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.OceanMonumentPieces;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -69,7 +70,7 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
                 }
 
                 biome2 = (Biome)var9.next();
-            } while(chunkGenerator.isBiomeValidStartForStructure(biome2, Feature.OCEAN_MONUMENT));
+            } while(chunkGenerator.isBiomeValidStartForStructure(biome2, this));
 
             return false;
         } else {

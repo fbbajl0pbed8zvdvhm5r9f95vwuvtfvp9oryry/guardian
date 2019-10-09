@@ -565,8 +565,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
             if (!entity.isControlledByLocalInstance()) {
                 float g = (float)(clientboundTeleportEntityPacket.getyRot() * 360) / 256.0F;
                 float h = (float)(clientboundTeleportEntityPacket.getxRot() * 360) / 256.0F;
-                if (!(Math.abs(entity.x - d) >= 0.03125) && !(Math.abs(entity.y - e) >= 0.015625) && !(Math.abs(entity.z - f) >= 0.03125)) {
-                    entity.lerpTo(entity.x, entity.y, entity.z, g, h, 0, true);
+                if (!(Math.abs(entity.getX() - d) >= 0.03125) && !(Math.abs(entity.getY() - e) >= 0.015625) && !(Math.abs(entity.getZ() - f) >= 0.03125)) {
+                    entity.lerpTo(entity.getX(), entity.getY(), entity.getZ(), g, h, 0, true);
                 } else {
                     entity.lerpTo(d, e, f, g, h, 3, true);
                 }
@@ -602,7 +602,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 } else if (clientboundMoveEntityPacket.hasRotation()) {
                     float h = (float)clientboundMoveEntityPacket.getyRot();
                     i = (float)clientboundMoveEntityPacket.getxRot();
-                    entity.lerpTo(entity.x, entity.y, entity.z, h, i, 3, false);
+                    entity.lerpTo(entity.getX(), entity.getY(), entity.getZ(), h, i, 3, false);
                 }
 
                 entity.onGround = clientboundMoveEntityPacket.isOnGround();
@@ -641,50 +641,42 @@ public class ClientPacketListener implements ClientGamePacketListener {
         double g;
         if (bl) {
             f = vec3.x();
-            g = player.x + clientboundPlayerPositionPacket.getX();
+            g = player.getX() + clientboundPlayerPositionPacket.getX();
             player.xOld += clientboundPlayerPositionPacket.getX();
-            player.x = g;
-            player.xo = g;
         } else {
             f = 0.0;
             g = clientboundPlayerPositionPacket.getX();
             player.xOld = g;
-            player.x = g;
-            player.xo = g;
         }
 
         double j;
         double k;
         if (bl2) {
             j = vec3.y();
-            k = player.y + clientboundPlayerPositionPacket.getY();
+            k = player.getY() + clientboundPlayerPositionPacket.getY();
             player.yOld += clientboundPlayerPositionPacket.getY();
-            player.y = k;
-            player.yo = k;
         } else {
             j = 0.0;
             k = clientboundPlayerPositionPacket.getY();
             player.yOld = k;
-            player.y = k;
-            player.yo = k;
         }
 
         double n;
         double o;
         if (bl3) {
             n = vec3.z();
-            o = player.z + clientboundPlayerPositionPacket.getZ();
+            o = player.getZ() + clientboundPlayerPositionPacket.getZ();
             player.zOld += clientboundPlayerPositionPacket.getZ();
-            player.z = o;
-            player.zo = o;
         } else {
             n = 0.0;
             o = clientboundPlayerPositionPacket.getZ();
             player.zOld = o;
-            player.z = o;
-            player.zo = o;
         }
 
+        player.setPosRaw(g, k, o);
+        player.xo = g;
+        player.yo = k;
+        player.zo = o;
         player.setDeltaMovement(f, j, n);
         float p = clientboundPlayerPositionPacket.getYRot();
         float q = clientboundPlayerPositionPacket.getXRot();
@@ -698,7 +690,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
         player.absMoveTo(g, k, o, p, q);
         this.connection.send(new ServerboundAcceptTeleportationPacket(clientboundPlayerPositionPacket.getId()));
-        this.connection.send(new ServerboundMovePlayerPacket.PosRot(player.x, player.getBoundingBox().minY, player.z, player.yRot, player.xRot, false));
+        this.connection.send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.yRot, player.xRot, false));
         if (!this.started) {
             this.started = true;
             this.minecraft.setScreen((Screen)null);
@@ -797,9 +789,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
         if (entity != null) {
             if (entity instanceof ExperienceOrb) {
-                this.level.playLocalSound(entity.x, entity.y, entity.z, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.1F, (this.random.nextFloat() - this.random.nextFloat()) * 0.35F + 0.9F, false);
+                this.level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.1F, (this.random.nextFloat() - this.random.nextFloat()) * 0.35F + 0.9F, false);
             } else {
-                this.level.playLocalSound(entity.x, entity.y, entity.z, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 1.4F + 2.0F, false);
+                this.level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 1.4F + 2.0F, false);
             }
 
             if (entity instanceof ItemEntity) {
@@ -954,7 +946,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             } else if (clientboundEntityEventPacket.getEventId() == 35) {
                 int i = true;
                 this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
-                this.level.playLocalSound(entity.x, entity.y, entity.z, SoundEvents.TOTEM_USE, entity.getSoundSource(), 1.0F, 1.0F, false);
+                this.level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.TOTEM_USE, entity.getSoundSource(), 1.0F, 1.0F, false);
                 if (entity == this.minecraft.player) {
                     this.minecraft.gameRenderer.displayItemActivation(findTotem(this.minecraft.player));
                 }
@@ -1110,8 +1102,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         BlockEntity blockEntity = this.level.getBlockEntity(clientboundOpenSignEditorPacket.getPos());
         if (!(blockEntity instanceof SignBlockEntity)) {
             blockEntity = new SignBlockEntity();
-            ((BlockEntity)blockEntity).setLevel(this.level);
-            ((BlockEntity)blockEntity).setPosition(clientboundOpenSignEditorPacket.getPos());
+            ((BlockEntity)blockEntity).setLevelAndPosition(this.level, clientboundOpenSignEditorPacket.getPos());
         }
 
         this.minecraft.player.openTextEdit((SignBlockEntity)blockEntity);
@@ -1208,16 +1199,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 this.minecraft.gui.getChat().addMessage(new TranslatableComponent("demo.day.6", new Object[]{options.keyScreenshot.getTranslatedKeyMessage()}));
             }
         } else if (i == 6) {
-            this.level.playSound(player, player.x, player.y + (double)player.getEyeHeight(), player.z, SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.18F, 0.45F);
+            this.level.playSound(player, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.18F, 0.45F);
         } else if (i == 7) {
             this.level.setRainLevel(f);
         } else if (i == 8) {
             this.level.setThunderLevel(f);
         } else if (i == 9) {
-            this.level.playSound(player, player.x, player.y, player.z, SoundEvents.PUFFER_FISH_STING, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            this.level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.PUFFER_FISH_STING, SoundSource.NEUTRAL, 1.0F, 1.0F);
         } else if (i == 10) {
-            this.level.addParticle(ParticleTypes.ELDER_GUARDIAN, player.x, player.y, player.z, 0.0, 0.0, 0.0);
-            this.level.playSound(player, player.x, player.y, player.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 1.0F);
+            this.level.addParticle(ParticleTypes.ELDER_GUARDIAN, player.getX(), player.getY(), player.getZ(), 0.0, 0.0, 0.0);
+            this.level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.0F, 1.0F);
         } else if (i == 11) {
             this.minecraft.player.setShowDeathScreen(f == 0.0F);
         }

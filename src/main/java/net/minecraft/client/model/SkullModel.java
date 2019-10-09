@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
@@ -16,6 +17,7 @@ public class SkullModel extends Model {
     }
 
     public SkullModel(int i, int j, int k, int l) {
+        super(RenderType::entityTranslucent);
         this.texWidth = k;
         this.texHeight = l;
         this.head = new ModelPart(this, i, j);
@@ -23,10 +25,13 @@ public class SkullModel extends Model {
         this.head.setPos(0.0F, 0.0F, 0.0F);
     }
 
-    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j) {
+    public void setupAnim(float f, float g, float h) {
         this.head.yRot = g * 0.017453292F;
         this.head.xRot = h * 0.017453292F;
-        this.head.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null);
+    }
+
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+        this.head.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
     }
 }
 

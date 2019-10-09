@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -58,7 +59,7 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
                 }
 
                 biome2 = (Biome)var9.next();
-            } while(chunkGenerator.isBiomeValidStartForStructure(biome2, Feature.WOODLAND_MANSION));
+            } while(chunkGenerator.isBiomeValidStartForStructure(biome2, this));
 
             return false;
         } else {

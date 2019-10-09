@@ -22,7 +22,7 @@ public class VillagerTradeItemLayer<T extends LivingEntity> extends RenderLayer<
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T livingEntity, float f, float g, float h, float j, float k, float l, float m) {
         poseStack.pushPose();
         poseStack.translate(0.0, 0.4000000059604645, -0.4000000059604645);
-        poseStack.mulPose(Vector3f.XP.rotation(180.0F, true));
+        poseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.MAINHAND);
         Minecraft.getInstance().getItemInHandRenderer().renderItem(livingEntity, itemStack, ItemTransforms.TransformType.GROUND, false, poseStack, multiBufferSource);
         poseStack.popPose();

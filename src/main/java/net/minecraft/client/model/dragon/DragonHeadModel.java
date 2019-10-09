@@ -32,14 +32,17 @@ public class DragonHeadModel extends SkullModel {
         this.head.addChild(this.jaw);
     }
 
-    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j) {
+    public void setupAnim(float f, float g, float h) {
         this.jaw.xRot = (float)(Math.sin((double)(f * 3.1415927F * 0.2F)) + 1.0) * 0.2F;
         this.head.yRot = g * 0.017453292F;
         this.head.xRot = h * 0.017453292F;
+    }
+
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
         poseStack.pushPose();
         poseStack.translate(0.0, -0.37437498569488525, 0.0);
         poseStack.scale(0.75F, 0.75F, 0.75F);
-        this.head.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null);
+        this.head.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
         poseStack.popPose();
     }
 }

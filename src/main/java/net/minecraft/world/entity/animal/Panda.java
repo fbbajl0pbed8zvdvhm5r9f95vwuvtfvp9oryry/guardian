@@ -397,7 +397,7 @@ public class Panda extends Animal {
                 double d = (double)(-this.random.nextFloat()) * 0.6 - 0.3;
                 Vec3 vec32 = new Vec3(((double)this.random.nextFloat() - 0.5) * 0.8, d, 1.0 + ((double)this.random.nextFloat() - 0.5) * 0.4);
                 vec32 = vec32.yRot(-this.yBodyRot * 0.017453292F);
-                vec32 = vec32.add(this.x, this.y + (double)this.getEyeHeight() + 1.0, this.z);
+                vec32 = vec32.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
                 this.level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)), vec32.x, vec32.y, vec32.z, vec3.x, vec3.y + 0.05, vec3.z);
             }
         }
@@ -473,7 +473,7 @@ public class Panda extends Animal {
 
     private void afterSneeze() {
         Vec3 vec3 = this.getDeltaMovement();
-        this.level.addParticle(ParticleTypes.SNEEZE, this.x - (double)(this.getBbWidth() + 1.0F) * 0.5 * (double)Mth.sin(this.yBodyRot * 0.017453292F), this.y + (double)this.getEyeHeight() - 0.10000000149011612, this.z + (double)(this.getBbWidth() + 1.0F) * 0.5 * (double)Mth.cos(this.yBodyRot * 0.017453292F), vec3.x, 0.0, vec3.z);
+        this.level.addParticle(ParticleTypes.SNEEZE, this.getX() - (double)(this.getBbWidth() + 1.0F) * 0.5 * (double)Mth.sin(this.yBodyRot * 0.017453292F), this.getEyeY() - 0.10000000149011612, this.getZ() + (double)(this.getBbWidth() + 1.0F) * 0.5 * (double)Mth.cos(this.yBodyRot * 0.017453292F), vec3.x, 0.0, vec3.z);
         this.playSound(SoundEvents.PANDA_SNEEZE, 1.0F, 1.0F);
         List<Panda> list = this.level.getEntitiesOfClass(Panda.class, this.getBoundingBox().inflate(10.0));
         Iterator var3 = list.iterator();

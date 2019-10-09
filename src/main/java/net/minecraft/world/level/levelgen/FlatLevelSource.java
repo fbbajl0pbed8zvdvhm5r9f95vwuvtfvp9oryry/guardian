@@ -20,12 +20,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.DecoratedFeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.DecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.LayerConfiguration;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.DecoratedFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.DecoratorConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
 import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
@@ -56,16 +56,16 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
                         List<GenerationStep.Decoration> list = Lists.newArrayList();
                         list.add(GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
                         list.add(GenerationStep.Decoration.SURFACE_STRUCTURES);
-                        GenerationStep.Decoration[] var17 = GenerationStep.Decoration.values();
-                        int var19 = var17.length;
+                        GenerationStep.Decoration[] var18 = GenerationStep.Decoration.values();
+                        int var20 = var18.length;
 
-                        for(var8 = 0; var8 < var19; ++var8) {
-                            GenerationStep.Decoration decoration = var17[var8];
+                        for(var8 = 0; var8 < var20; ++var8) {
+                            GenerationStep.Decoration decoration = var18[var8];
                             if (!list.contains(decoration)) {
-                                Iterator var22 = biome.getFeaturesForStep(decoration).iterator();
+                                Iterator var23 = biome.getFeaturesForStep(decoration).iterator();
 
-                                while(var22.hasNext()) {
-                                    configuredFeature3 = (ConfiguredFeature)var22.next();
+                                while(var23.hasNext()) {
+                                    configuredFeature3 = (ConfiguredFeature)var23.next();
                                     flatLevelBiomeWrapper.addFeature(decoration, configuredFeature3);
                                 }
                             }
@@ -78,7 +78,7 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
                         BlockState blockState = blockStates[i];
                         if (blockState != null && !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
                             ((FlatLevelGeneratorSettings)this.settings).deleteLayer(i);
-                            flatLevelBiomeWrapper.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Biome.makeComposite(Feature.FILL_LAYER, new LayerConfiguration(i, blockState), FeatureDecorator.NOPE, DecoratorConfiguration.NONE));
+                            flatLevelBiomeWrapper.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(i, blockState)).decorated(FeatureDecorator.NOPE.configured(DecoratorConfiguration.NONE)));
                         }
                     }
 
@@ -93,13 +93,14 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
             var8 = configuredFeatures.length;
 
             for(int var9 = 0; var9 < var8; ++var9) {
-                ConfiguredFeature<?> configuredFeature = var7[var9];
+                ConfiguredFeature<?, ?> configuredFeature = var7[var9];
                 flatLevelBiomeWrapper.addFeature((GenerationStep.Decoration)FlatLevelGeneratorSettings.STRUCTURE_FEATURES_STEP.get(configuredFeature), configuredFeature);
                 configuredFeature3 = ((DecoratedFeatureConfiguration)configuredFeature.config).feature;
                 if (configuredFeature3.feature instanceof StructureFeature) {
                     StructureFeature<FeatureConfiguration> structureFeature = (StructureFeature)configuredFeature3.feature;
                     FeatureConfiguration featureConfiguration = biome.getStructureConfiguration(structureFeature);
-                    flatLevelBiomeWrapper.addStructureStart(structureFeature, featureConfiguration != null ? featureConfiguration : (FeatureConfiguration)FlatLevelGeneratorSettings.STRUCTURE_FEATURES_DEFAULT.get(configuredFeature));
+                    FeatureConfiguration featureConfiguration2 = featureConfiguration != null ? featureConfiguration : (FeatureConfiguration)FlatLevelGeneratorSettings.STRUCTURE_FEATURES_DEFAULT.get(configuredFeature);
+                    flatLevelBiomeWrapper.addStructureStart(structureFeature.configured(featureConfiguration2));
                 }
             }
         }

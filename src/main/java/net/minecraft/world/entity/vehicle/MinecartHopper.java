@@ -69,15 +69,15 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     public double getLevelX() {
-        return this.x;
+        return this.getX();
     }
 
     public double getLevelY() {
-        return this.y + 0.5;
+        return this.getY() + 0.5;
     }
 
     public double getLevelZ() {
-        return this.z;
+        return this.getZ();
     }
 
     public void tick() {

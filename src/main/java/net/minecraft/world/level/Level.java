@@ -724,6 +724,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
+
+                return null;
             } catch (Throwable var25) {
                 var10 = var25;
                 throw var25;
@@ -741,9 +743,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
+        } else {
+            return null;
         }
-
-        return null;
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {
@@ -821,7 +823,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         if (!isOutsideBuildHeight(blockPos)) {
             if (blockEntity != null && !blockEntity.isRemoved()) {
                 if (this.updatingBlockEntities) {
-                    blockEntity.setPosition(blockPos);
+                    blockEntity.setLevelAndPosition(this, blockPos);
                     Iterator<BlockEntity> iterator = this.pendingBlockEntities.iterator();
 
                     while(iterator.hasNext()) {
@@ -921,12 +923,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return list;
     }
 
-    public List<Entity> getEntities(@Nullable EntityType<?> entityType, AABB aABB, Predicate<? super Entity> predicate) {
+    public <T extends Entity> List<T> getEntities(@Nullable EntityType<T> entityType, AABB aABB, Predicate<? super T> predicate) {
         int i = Mth.floor((aABB.minX - 2.0) / 16.0);
         int j = Mth.ceil((aABB.maxX + 2.0) / 16.0);
         int k = Mth.floor((aABB.minZ - 2.0) / 16.0);
         int l = Mth.ceil((aABB.maxZ + 2.0) / 16.0);
-        List<Entity> list = Lists.newArrayList();
+        List<T> list = Lists.newArrayList();
 
         for(int m = i; m < j; ++m) {
             for(int n = k; n < l; ++n) {

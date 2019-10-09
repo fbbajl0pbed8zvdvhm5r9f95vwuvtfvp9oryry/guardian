@@ -22,68 +22,68 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         super(blockEntityRenderDispatcher);
     }
 
-    public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         if (Minecraft.getInstance().player.canUseGameMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
             BlockPos blockPos = structureBlockEntity.getStructurePos();
             BlockPos blockPos2 = structureBlockEntity.getStructureSize();
             if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
                 if (structureBlockEntity.getMode() == StructureMode.SAVE || structureBlockEntity.getMode() == StructureMode.LOAD) {
                     double h = (double)blockPos.getX();
-                    double j = (double)blockPos.getZ();
-                    double k = (double)blockPos.getY();
-                    double l = k + (double)blockPos2.getY();
-                    double q;
+                    double k = (double)blockPos.getZ();
+                    double l = (double)blockPos.getY();
+                    double m = l + (double)blockPos2.getY();
                     double r;
+                    double s;
                     switch (structureBlockEntity.getMirror()) {
                         case LEFT_RIGHT:
-                            q = (double)blockPos2.getX();
-                            r = (double)(-blockPos2.getZ());
+                            r = (double)blockPos2.getX();
+                            s = (double)(-blockPos2.getZ());
                             break;
                         case FRONT_BACK:
-                            q = (double)(-blockPos2.getX());
-                            r = (double)blockPos2.getZ();
+                            r = (double)(-blockPos2.getX());
+                            s = (double)blockPos2.getZ();
                             break;
                         default:
-                            q = (double)blockPos2.getX();
-                            r = (double)blockPos2.getZ();
+                            r = (double)blockPos2.getX();
+                            s = (double)blockPos2.getZ();
                     }
 
-                    double hb;
-                    double eb;
+                    double ib;
                     double fb;
                     double gb;
+                    double hb;
                     switch (structureBlockEntity.getRotation()) {
                         case CLOCKWISE_90:
-                            eb = r < 0.0 ? h : h + 1.0;
-                            fb = q < 0.0 ? j + 1.0 : j;
-                            gb = eb - r;
-                            hb = fb + q;
+                            fb = s < 0.0 ? h : h + 1.0;
+                            gb = r < 0.0 ? k + 1.0 : k;
+                            hb = fb - s;
+                            ib = gb + r;
                             break;
                         case CLOCKWISE_180:
-                            eb = q < 0.0 ? h : h + 1.0;
-                            fb = r < 0.0 ? j : j + 1.0;
-                            gb = eb - q;
+                            fb = r < 0.0 ? h : h + 1.0;
+                            gb = s < 0.0 ? k : k + 1.0;
                             hb = fb - r;
+                            ib = gb - s;
                             break;
                         case COUNTERCLOCKWISE_90:
-                            eb = r < 0.0 ? h + 1.0 : h;
-                            fb = q < 0.0 ? j : j + 1.0;
-                            gb = eb + r;
-                            hb = fb - q;
+                            fb = s < 0.0 ? h + 1.0 : h;
+                            gb = r < 0.0 ? k : k + 1.0;
+                            hb = fb + s;
+                            ib = gb - r;
                             break;
                         default:
-                            eb = q < 0.0 ? h + 1.0 : h;
-                            fb = r < 0.0 ? j + 1.0 : j;
-                            gb = eb + q;
+                            fb = r < 0.0 ? h + 1.0 : h;
+                            gb = s < 0.0 ? k + 1.0 : k;
                             hb = fb + r;
+                            ib = gb + s;
                     }
 
-                    float ib = 1.0F;
-                    float jb = 0.9F;
-                    float kb = 0.5F;
-                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.LINES);
+                    float jb = 1.0F;
+                    float kb = 0.9F;
+                    float lb = 0.5F;
+                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
                     if (structureBlockEntity.getMode() == StructureMode.SAVE || structureBlockEntity.getShowBoundingBox()) {
-                        LevelRenderer.renderLineBox(poseStack, vertexConsumer, eb, k, fb, gb, l, hb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
+                        LevelRenderer.renderLineBox(poseStack, vertexConsumer, fb, l, gb, hb, m, ib, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
                     }
 
                     if (structureBlockEntity.getMode() == StructureMode.SAVE && structureBlockEntity.getShowAir()) {

@@ -43,7 +43,7 @@ public class VertexMultiConsumer implements VertexConsumer {
 
     public VertexConsumer overlayCoords(int i, int j) {
         this.delegates.forEach((vertexConsumer) -> {
-            vertexConsumer.uv2(i, j);
+            vertexConsumer.overlayCoords(i, j);
         });
         return this;
     }
@@ -64,16 +64,6 @@ public class VertexMultiConsumer implements VertexConsumer {
 
     public void endVertex() {
         this.delegates.forEach(VertexConsumer::endVertex);
-    }
-
-    public void defaultOverlayCoords(int i, int j) {
-        this.delegates.forEach((vertexConsumer) -> {
-            vertexConsumer.defaultOverlayCoords(i, j);
-        });
-    }
-
-    public void unsetDefaultOverlayCoords() {
-        this.delegates.forEach(VertexConsumer::unsetDefaultOverlayCoords);
     }
 }
 

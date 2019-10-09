@@ -44,7 +44,7 @@ public class MinecartTNT extends AbstractMinecart {
         super.tick();
         if (this.fuse > 0) {
             --this.fuse;
-            this.level.addParticle(ParticleTypes.SMOKE, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.level.addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
         } else if (this.fuse == 0) {
             this.explode(getHorizontalDistanceSqr(this.getDeltaMovement()));
         }
@@ -94,19 +94,19 @@ public class MinecartTNT extends AbstractMinecart {
                 e = 5.0;
             }
 
-            this.level.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * e), Explosion.BlockInteraction.BREAK);
+            this.level.explode(this, this.getX(), this.getY(), this.getZ(), (float)(4.0 + this.random.nextDouble() * 1.5 * e), Explosion.BlockInteraction.BREAK);
             this.remove();
         }
 
     }
 
-    public void causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g) {
         if (f >= 3.0F) {
             float h = f / 10.0F;
             this.explode((double)(h * h));
         }
 
-        super.causeFallDamage(f, g);
+        return super.causeFallDamage(f, g);
     }
 
     public void activateMinecart(int i, int j, int k, boolean bl) {
@@ -131,7 +131,7 @@ public class MinecartTNT extends AbstractMinecart {
         if (!this.level.isClientSide) {
             this.level.broadcastEntityEvent(this, (byte)10);
             if (!this.isSilent()) {
-                this.level.playSound((Player)null, this.x, this.y, this.z, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
 

@@ -9,35 +9,31 @@ import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.MouseSettingsScreen;
+import net.minecraft.client.gui.screens.OptionsSubScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
-public class ControlsScreen extends Screen {
-    private static final Option[] OPTIONS;
-    private final Screen lastScreen;
-    private final Options options;
+public class ControlsScreen extends OptionsSubScreen {
     public KeyMapping selectedKey;
     public long lastKeySelection;
     private ControlList controlList;
     private Button resetButton;
 
     public ControlsScreen(Screen screen, Options options) {
-        super(new TranslatableComponent("controls.title", new Object[0]));
-        this.lastScreen = screen;
-        this.options = options;
+        super(screen, options, new TranslatableComponent("controls.title", new Object[0]));
     }
 
     protected void init() {
         this.addButton(new Button(this.width / 2 - 155, 18, 150, 20, I18n.get("options.mouse_settings"), (button) -> {
-            this.minecraft.setScreen(new MouseSettingsScreen(this));
+            this.minecraft.setScreen(new MouseSettingsScreen(this, this.options));
         }));
-        this.addButton(Option.AUTO_JUMP.createButton(this.minecraft.options, this.width / 2 - 155 + 160, 18, 150));
+        this.addButton(Option.AUTO_JUMP.createButton(this.options, this.width / 2 - 155 + 160, 18, 150));
         this.controlList = new ControlList(this, this.minecraft);
         this.children.add(this.controlList);
         this.resetButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 29, 150, 20, I18n.get("controls.resetAll"), (button) -> {
-            KeyMapping[] var2 = this.minecraft.options.keyMappings;
+            KeyMapping[] var2 = this.options.keyMappings;
             int var3 = var2.length;
 
             for(int var4 = 0; var4 < var3; ++var4) {
@@ -98,10 +94,6 @@ public class ControlsScreen extends Screen {
 
         this.resetButton.active = bl;
         super.render(i, j, f);
-    }
-
-    static {
-        OPTIONS = new Option[]{Option.INVERT_MOUSE, Option.SENSITIVITY, Option.TOUCHSCREEN, Option.AUTO_JUMP};
     }
 }
 

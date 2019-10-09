@@ -79,9 +79,9 @@ public class PlaySoundCommand {
                 }
 
                 serverPlayer = (ServerPlayer)var11.next();
-                double e = vec3.x - serverPlayer.x;
-                double j = vec3.y - serverPlayer.y;
-                double k = vec3.z - serverPlayer.z;
+                double e = vec3.x - serverPlayer.getX();
+                double j = vec3.y - serverPlayer.getY();
+                double k = vec3.z - serverPlayer.getZ();
                 double l = e * e + j * j + k * k;
                 vec32 = vec3;
                 m = f;
@@ -91,7 +91,7 @@ public class PlaySoundCommand {
 
                 if (!(h <= 0.0F)) {
                     double n = (double)Mth.sqrt(l);
-                    vec32 = new Vec3(serverPlayer.x + e / n * 2.0, serverPlayer.y + j / n * 2.0, serverPlayer.z + k / n * 2.0);
+                    vec32 = new Vec3(serverPlayer.getX() + e / n * 2.0, serverPlayer.getY() + j / n * 2.0, serverPlayer.getZ() + k / n * 2.0);
                     m = h;
                     break;
                 }

@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import java.util.Iterator;
 import java.util.List;
@@ -78,23 +79,23 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         return this.itemModelShaper;
     }
 
-    private void renderModelLists(BakedModel bakedModel, ItemStack itemStack, int i, PoseStack poseStack, VertexConsumer vertexConsumer) {
+    private void renderModelLists(BakedModel bakedModel, ItemStack itemStack, int i, int j, PoseStack poseStack, VertexConsumer vertexConsumer) {
         Random random = new Random();
         long l = 42L;
-        Direction[] var9 = Direction.values();
-        int var10 = var9.length;
+        Direction[] var10 = Direction.values();
+        int var11 = var10.length;
 
-        for(int var11 = 0; var11 < var10; ++var11) {
-            Direction direction = var9[var11];
+        for(int var12 = 0; var12 < var11; ++var12) {
+            Direction direction = var10[var12];
             random.setSeed(42L);
-            this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, direction, random), itemStack, i);
+            this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, direction, random), itemStack, i, j);
         }
 
         random.setSeed(42L);
-        this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, (Direction)null, random), itemStack, i);
+        this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, (Direction)null, random), itemStack, i, j);
     }
 
-    public void render(ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, BakedModel bakedModel) {
+    public void render(ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, BakedModel bakedModel) {
         if (!itemStack.isEmpty()) {
             poseStack.pushPose();
             if (itemStack.getItem() == Items.TRIDENT && transformType == ItemTransforms.TransformType.GUI) {
@@ -104,38 +105,37 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             bakedModel.getTransforms().getTransform(transformType).apply(bl, poseStack);
             poseStack.translate(-0.5, -0.5, -0.5);
             if (!bakedModel.isCustomRenderer() && (itemStack.getItem() != Items.TRIDENT || transformType == ItemTransforms.TransformType.GUI)) {
-                VertexConsumer vertexConsumer = getFoilBuffer(multiBufferSource, TextureAtlas.LOCATION_BLOCKS, true, itemStack.hasFoil(), bakedModel.isGui3d());
-                OverlayTexture.setDefault(vertexConsumer);
-                this.renderModelLists(bakedModel, itemStack, i, poseStack, vertexConsumer);
-                vertexConsumer.unsetDefaultOverlayCoords();
+                VertexConsumer vertexConsumer = getFoilBuffer(multiBufferSource, RenderType.getRenderType(itemStack), true, itemStack.hasFoil());
+                this.renderModelLists(bakedModel, itemStack, i, j, poseStack, vertexConsumer);
             } else {
-                EntityBlockRenderer.instance.renderByItem(itemStack, poseStack, multiBufferSource, i);
+                EntityBlockRenderer.instance.renderByItem(itemStack, poseStack, multiBufferSource, i, j);
             }
 
             poseStack.popPose();
         }
     }
 
-    public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, ResourceLocation resourceLocation, boolean bl, boolean bl2, boolean bl3) {
-        return (VertexConsumer)(bl2 ? new VertexMultiConsumer(ImmutableList.of(multiBufferSource.getBuffer(bl ? RenderType.GLINT : RenderType.ENTITY_GLINT), multiBufferSource.getBuffer(RenderType.NEW_ENTITY(resourceLocation)))) : multiBufferSource.getBuffer(RenderType.NEW_ENTITY(resourceLocation)));
+    public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {
+        return (VertexConsumer)(bl2 ? new VertexMultiConsumer(ImmutableList.of(multiBufferSource.getBuffer(bl ? RenderType.glint() : RenderType.entityGlint()), multiBufferSource.getBuffer(renderType))) : multiBufferSource.getBuffer(renderType));
     }
 
-    private void renderQuadList(PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, ItemStack itemStack, int i) {
+    private void renderQuadList(PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, ItemStack itemStack, int i, int j) {
         boolean bl = !itemStack.isEmpty();
         Matrix4f matrix4f = poseStack.getPose();
-        Iterator var8 = list.iterator();
+        Matrix3f matrix3f = poseStack.getNormal();
+        Iterator var10 = list.iterator();
 
-        while(var8.hasNext()) {
-            BakedQuad bakedQuad = (BakedQuad)var8.next();
-            int j = -1;
+        while(var10.hasNext()) {
+            BakedQuad bakedQuad = (BakedQuad)var10.next();
+            int k = -1;
             if (bl && bakedQuad.isTinted()) {
-                j = this.itemColors.getColor(itemStack, bakedQuad.getTintIndex());
+                k = this.itemColors.getColor(itemStack, bakedQuad.getTintIndex());
             }
 
-            float f = (float)(j >> 16 & 255) / 255.0F;
-            float g = (float)(j >> 8 & 255) / 255.0F;
-            float h = (float)(j & 255) / 255.0F;
-            vertexConsumer.putBulkData(matrix4f, bakedQuad, f, g, h, i);
+            float f = (float)(k >> 16 & 255) / 255.0F;
+            float g = (float)(k >> 8 & 255) / 255.0F;
+            float h = (float)(k & 255) / 255.0F;
+            vertexConsumer.putBulkData(matrix4f, matrix3f, bakedQuad, f, g, h, i, j);
         }
 
     }
@@ -157,14 +157,14 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         return bakedModel2 == null ? this.itemModelShaper.getModelManager().getMissingModel() : bakedModel2;
     }
 
-    public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, PoseStack poseStack, MultiBufferSource multiBufferSource) {
-        this.renderStatic((LivingEntity)null, itemStack, transformType, false, poseStack, multiBufferSource, (Level)null, i);
+    public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+        this.renderStatic((LivingEntity)null, itemStack, transformType, false, poseStack, multiBufferSource, (Level)null, i, j);
     }
 
-    public void renderStatic(@Nullable LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, @Nullable Level level, int i) {
+    public void renderStatic(@Nullable LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, @Nullable Level level, int i, int j) {
         if (!itemStack.isEmpty()) {
             BakedModel bakedModel = this.getModel(itemStack, level, livingEntity);
-            this.render(itemStack, transformType, bl, poseStack, multiBufferSource, i, bakedModel);
+            this.render(itemStack, transformType, bl, poseStack, multiBufferSource, i, j, bakedModel);
         }
     }
 
@@ -188,7 +188,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         RenderSystem.scalef(16.0F, 16.0F, 16.0F);
         PoseStack poseStack = new PoseStack();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        this.render(itemStack, ItemTransforms.TransformType.GUI, false, poseStack, bufferSource, 15728880, bakedModel);
+        this.render(itemStack, ItemTransforms.TransformType.GUI, false, poseStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedModel);
         bufferSource.endBatch();
         RenderSystem.disableAlphaTest();
         RenderSystem.disableRescaleNormal();
@@ -233,13 +233,13 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     public void renderGuiItemDecorations(Font font, ItemStack itemStack, int i, int j, @Nullable String string) {
         if (!itemStack.isEmpty()) {
+            PoseStack poseStack = new PoseStack();
             if (itemStack.getCount() != 1 || string != null) {
                 String string2 = string == null ? String.valueOf(itemStack.getCount()) : string;
-                RenderSystem.disableDepthTest();
-                RenderSystem.disableBlend();
-                font.drawShadow(string2, (float)(i + 19 - 2 - font.width(string2)), (float)(j + 6 + 3), 16777215);
-                RenderSystem.enableBlend();
-                RenderSystem.enableDepthTest();
+                poseStack.translate(0.0, 0.0, (double)(this.blitOffset + 200.0F));
+                MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+                font.drawInBatch(string2, (float)(i + 19 - 2 - font.width(string2)), (float)(j + 6 + 3), 16777215, true, poseStack.getPose(), bufferSource, false, 0, 15728880);
+                bufferSource.endBatch();
             }
 
             if (itemStack.isDamaged()) {

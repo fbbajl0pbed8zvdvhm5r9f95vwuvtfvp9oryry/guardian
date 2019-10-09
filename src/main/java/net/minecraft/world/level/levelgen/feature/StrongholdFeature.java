@@ -15,6 +15,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StrongholdPieces;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -116,7 +117,7 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
 
         while(var3.hasNext()) {
             Biome biome = (Biome)var3.next();
-            if (biome != null && chunkGenerator.isBiomeValidStartForStructure(biome, Feature.STRONGHOLD)) {
+            if (biome != null && chunkGenerator.isBiomeValidStartForStructure(biome, this)) {
                 list.add(biome);
             }
         }

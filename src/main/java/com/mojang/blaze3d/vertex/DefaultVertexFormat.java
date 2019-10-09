@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.vertex;
 
+import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -36,17 +37,17 @@ public class DefaultVertexFormat {
         ELEMENT_UV2 = new VertexFormatElement(2, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2);
         ELEMENT_NORMAL = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.NORMAL, 3);
         ELEMENT_PADDING = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.PADDING, 1);
-        BLOCK = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV2).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
-        NEW_ENTITY = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV1).addElement(ELEMENT_UV2).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
-        PARTICLE = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV2);
-        POSITION = (new VertexFormat()).addElement(ELEMENT_POSITION);
-        POSITION_COLOR = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR);
-        POSITION_TEX = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0);
-        POSITION_COLOR_TEX = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0);
-        POSITION_TEX_COLOR = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR);
-        POSITION_COLOR_TEX_LIGHTMAP = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_COLOR).addElement(ELEMENT_UV0).addElement(ELEMENT_UV2);
-        POSITION_TEX_LIGHTMAP_COLOR = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_UV2).addElement(ELEMENT_COLOR);
-        POSITION_TEX_COLOR_NORMAL = (new VertexFormat()).addElement(ELEMENT_POSITION).addElement(ELEMENT_UV0).addElement(ELEMENT_COLOR).addElement(ELEMENT_NORMAL).addElement(ELEMENT_PADDING);
+        BLOCK = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV0).add((Object)ELEMENT_UV2).add((Object)ELEMENT_NORMAL).add((Object)ELEMENT_PADDING).build());
+        NEW_ENTITY = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV0).add((Object)ELEMENT_UV1).add((Object)ELEMENT_UV2).add((Object)ELEMENT_NORMAL).add((Object)ELEMENT_PADDING).build());
+        PARTICLE = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV2).build());
+        POSITION = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).build());
+        POSITION_COLOR = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).build());
+        POSITION_TEX = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).build());
+        POSITION_COLOR_TEX = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV0).build());
+        POSITION_TEX_COLOR = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).add((Object)ELEMENT_COLOR).build());
+        POSITION_COLOR_TEX_LIGHTMAP = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV0).add((Object)ELEMENT_UV2).build());
+        POSITION_TEX_LIGHTMAP_COLOR = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).add((Object)ELEMENT_UV2).add((Object)ELEMENT_COLOR).build());
+        POSITION_TEX_COLOR_NORMAL = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_NORMAL).add((Object)ELEMENT_PADDING).build());
     }
 }
 

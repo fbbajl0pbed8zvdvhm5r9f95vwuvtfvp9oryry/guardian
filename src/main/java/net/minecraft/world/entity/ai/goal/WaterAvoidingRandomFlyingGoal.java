@@ -37,7 +37,7 @@ public class WaterAvoidingRandomFlyingGoal extends WaterAvoidingRandomStrollGoal
         BlockPos blockPos = new BlockPos(this.mob);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
-        Iterable<BlockPos> iterable = BlockPos.betweenClosed(Mth.floor(this.mob.x - 3.0), Mth.floor(this.mob.y - 6.0), Mth.floor(this.mob.z - 3.0), Mth.floor(this.mob.x + 3.0), Mth.floor(this.mob.y + 6.0), Mth.floor(this.mob.z + 3.0));
+        Iterable<BlockPos> iterable = BlockPos.betweenClosed(Mth.floor(this.mob.getX() - 3.0), Mth.floor(this.mob.getY() - 6.0), Mth.floor(this.mob.getZ() - 3.0), Mth.floor(this.mob.getX() + 3.0), Mth.floor(this.mob.getY() + 6.0), Mth.floor(this.mob.getZ() + 3.0));
         Iterator var5 = iterable.iterator();
 
         BlockPos blockPos2;
@@ -55,7 +55,7 @@ public class WaterAvoidingRandomFlyingGoal extends WaterAvoidingRandomStrollGoal
             bl = block instanceof LeavesBlock || block.is(BlockTags.LOGS);
         } while(!bl || !this.mob.level.isEmptyBlock(blockPos2) || !this.mob.level.isEmptyBlock(mutableBlockPos.set((Vec3i)blockPos2).move(Direction.UP)));
 
-        return new Vec3((double)blockPos2.getX(), (double)blockPos2.getY(), (double)blockPos2.getZ());
+        return new Vec3(blockPos2);
     }
 }
 

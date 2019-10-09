@@ -1,10 +1,13 @@
 package net.minecraft.gametest.framework;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Streams;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
@@ -22,20 +25,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class GameTestRunner {
     public static TestReporter TEST_REPORTER = new LogTestReporter();
 
     public static void runTest(GameTestInfo gameTestInfo, GameTestTicker gameTestTicker) {
+        gameTestInfo.startExecution();
         gameTestTicker.add(gameTestInfo);
         gameTestInfo.addListener(new GameTestListener() {
             public void testStructureLoaded(GameTestInfo gameTestInfo) {
                 GameTestRunner.spawnBeacon(gameTestInfo, Blocks.LIGHT_GRAY_STAINED_GLASS);
-            }
-
-            public void testPassed(GameTestInfo gameTestInfo) {
-                GameTestRunner.spawnBeacon(gameTestInfo, Blocks.LIME_STAINED_GLASS);
-                GameTestRunner.visualizePassedTest(gameTestInfo);
             }
 
             public void testFailed(GameTestInfo gameTestInfo) {
@@ -44,7 +44,7 @@ public class GameTestRunner {
                 GameTestRunner.visualizeFailedTest(gameTestInfo);
             }
         });
-        gameTestInfo.spawnStructureAndRunTest(2);
+        gameTestInfo.spawnStructure(2);
     }
 
     public static Collection<GameTestInfo> runTestBatches(Collection<GameTestBatch> collection, BlockPos blockPos, ServerLevel serverLevel, GameTestTicker gameTestTicker) {
@@ -66,10 +66,13 @@ public class GameTestRunner {
             });
             collection.add(testFunction);
         });
-        return (Collection)map.keySet().stream().map((string) -> {
+        return (Collection)map.keySet().stream().flatMap((string) -> {
             Collection<TestFunction> collection = (Collection)map.get(string);
             Consumer<ServerLevel> consumer = GameTestRegistry.getBeforeBatchFunction(string);
-            return new GameTestBatch(string, collection, consumer);
+            AtomicInteger atomicInteger = new AtomicInteger();
+            return Streams.stream(Iterables.partition(collection, 100)).map((list) -> {
+                return new GameTestBatch(string + ":" + atomicInteger.incrementAndGet(), collection, consumer);
+            });
         }).collect(Collectors.toList());
     }
 
@@ -83,11 +86,6 @@ public class GameTestRunner {
         }
 
         TEST_REPORTER.onTestFailed(gameTestInfo);
-    }
-
-    private static void visualizePassedTest(GameTestInfo gameTestInfo) {
-        say(gameTestInfo.getLevel(), ChatFormatting.GREEN, gameTestInfo.getTestName() + " passed!");
-        TEST_REPORTER.onTestSuccess(gameTestInfo);
     }
 
     private static void spawnBeacon(GameTestInfo gameTestInfo, Block block) {
@@ -158,7 +156,9 @@ public class GameTestRunner {
             return serverLevel.getBlockState(blockPosx).getBlock() == Blocks.STRUCTURE_BLOCK;
         }).forEach((blockPosx) -> {
             StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPosx);
-            StructureUtils.clearSpaceForStructure(structureBlockEntity.getBlockPos(), structureBlockEntity.getStructureSize(), 2, serverLevel);
+            BlockPos blockPos2 = structureBlockEntity.getBlockPos();
+            BoundingBox boundingBox = StructureUtils.createStructureBoundingBox(blockPos2, structureBlockEntity.getStructureSize(), 2);
+            StructureUtils.clearSpaceForStructure(boundingBox, blockPos2.getY(), serverLevel);
         });
     }
 }

@@ -75,9 +75,9 @@ public class FishingHook extends Entity {
     public FishingHook(Level level, Player player, double d, double e, double f) {
         this((Level)level, (Player)player, 0, 0);
         this.setPos(d, e, f);
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
+        this.xo = this.getX();
+        this.yo = this.getY();
+        this.zo = this.getZ();
     }
 
     public FishingHook(Player player, Level level, int i, int j) {
@@ -88,9 +88,9 @@ public class FishingHook extends Entity {
         float k = Mth.sin(-g * 0.017453292F - 3.1415927F);
         float l = -Mth.cos(-f * 0.017453292F);
         float m = Mth.sin(-f * 0.017453292F);
-        double d = this.owner.x - (double)k * 0.3;
-        double e = this.owner.y + (double)this.owner.getEyeHeight();
-        double n = this.owner.z - (double)h * 0.3;
+        double d = this.owner.getX() - (double)k * 0.3;
+        double e = this.owner.getEyeY();
+        double n = this.owner.getZ() - (double)h * 0.3;
         this.moveTo(d, e, n, g, f);
         Vec3 vec3 = new Vec3((double)(-k), (double)Mth.clamp(-(m / l), -5.0F, 5.0F), (double)(-h));
         double o = vec3.length();
@@ -165,10 +165,7 @@ public class FishingHook extends Entity {
                             this.hookedIn = null;
                             this.currentState = FishingHook.FishHookState.FLYING;
                         } else {
-                            this.x = this.hookedIn.x;
-                            this.y = this.hookedIn.getBoundingBox().minY + (double)this.hookedIn.getBbHeight() * 0.8;
-                            this.z = this.hookedIn.z;
-                            this.setPos(this.x, this.y, this.z);
+                            this.setPos(this.hookedIn.getX(), this.hookedIn.getY(0.8), this.hookedIn.getZ());
                         }
                     }
 
@@ -177,7 +174,7 @@ public class FishingHook extends Entity {
 
                 if (this.currentState == FishingHook.FishHookState.BOBBING) {
                     Vec3 vec3 = this.getDeltaMovement();
-                    double d = this.y + vec3.y - (double)blockPos.getY() - (double)f;
+                    double d = this.getY() + vec3.y - (double)blockPos.getY() - (double)f;
                     if (Math.abs(d) < 0.01) {
                         d += Math.signum(d) * 0.1;
                     }
@@ -197,7 +194,6 @@ public class FishingHook extends Entity {
             this.updateRotation();
             double e = 0.92;
             this.setDeltaMovement(this.getDeltaMovement().scale(0.92));
-            this.setPos(this.x, this.y, this.z);
         }
     }
 
@@ -302,9 +298,9 @@ public class FishingHook extends Entity {
                     n = this.fishAngle * 0.017453292F;
                     o = Mth.sin(n);
                     p = Mth.cos(n);
-                    q = this.x + (double)(o * (float)this.timeUntilHooked * 0.1F);
-                    r = (double)((float)Mth.floor(this.getBoundingBox().minY) + 1.0F);
-                    s = this.z + (double)(p * (float)this.timeUntilHooked * 0.1F);
+                    q = this.getX() + (double)(o * (float)this.timeUntilHooked * 0.1F);
+                    r = (double)((float)Mth.floor(this.getY()) + 1.0F);
+                    s = this.getZ() + (double)(p * (float)this.timeUntilHooked * 0.1F);
                     block2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s)).getBlock();
                     if (block2 == Blocks.WATER) {
                         if (this.random.nextFloat() < 0.15F) {
@@ -320,9 +316,9 @@ public class FishingHook extends Entity {
                     Vec3 vec3 = this.getDeltaMovement();
                     this.setDeltaMovement(vec3.x, (double)(-0.4F * Mth.nextFloat(this.random, 0.6F, 1.0F)), vec3.z);
                     this.playSound(SoundEvents.FISHING_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                    double m = this.getBoundingBox().minY + 0.5;
-                    serverLevel.sendParticles(ParticleTypes.BUBBLE, this.x, m, this.z, (int)(1.0F + this.getBbWidth() * 20.0F), (double)this.getBbWidth(), 0.0, (double)this.getBbWidth(), 0.20000000298023224);
-                    serverLevel.sendParticles(ParticleTypes.FISHING, this.x, m, this.z, (int)(1.0F + this.getBbWidth() * 20.0F), (double)this.getBbWidth(), 0.0, (double)this.getBbWidth(), 0.20000000298023224);
+                    double m = this.getY() + 0.5;
+                    serverLevel.sendParticles(ParticleTypes.BUBBLE, this.getX(), m, this.getZ(), (int)(1.0F + this.getBbWidth() * 20.0F), (double)this.getBbWidth(), 0.0, (double)this.getBbWidth(), 0.20000000298023224);
+                    serverLevel.sendParticles(ParticleTypes.FISHING, this.getX(), m, this.getZ(), (int)(1.0F + this.getBbWidth() * 20.0F), (double)this.getBbWidth(), 0.0, (double)this.getBbWidth(), 0.20000000298023224);
                     this.nibble = Mth.nextInt(this.random, 20, 40);
                 }
             } else if (this.timeUntilLured > 0) {
@@ -339,9 +335,9 @@ public class FishingHook extends Entity {
                 if (this.random.nextFloat() < n) {
                     o = Mth.nextFloat(this.random, 0.0F, 360.0F) * 0.017453292F;
                     p = Mth.nextFloat(this.random, 25.0F, 60.0F);
-                    q = this.x + (double)(Mth.sin(o) * p * 0.1F);
-                    r = (double)((float)Mth.floor(this.getBoundingBox().minY) + 1.0F);
-                    s = this.z + (double)(Mth.cos(o) * p * 0.1F);
+                    q = this.getX() + (double)(Mth.sin(o) * p * 0.1F);
+                    r = (double)((float)Mth.floor(this.getY()) + 1.0F);
+                    s = this.getZ() + (double)(Mth.cos(o) * p * 0.1F);
                     block2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s)).getBlock();
                     if (block2 == Blocks.WATER) {
                         serverLevel.sendParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.10000000149011612, 0.0, 0.10000000149011612, 0.0);
@@ -383,14 +379,14 @@ public class FishingHook extends Entity {
 
                 while(var6.hasNext()) {
                     ItemStack itemStack2 = (ItemStack)var6.next();
-                    ItemEntity itemEntity = new ItemEntity(this.level, this.x, this.y, this.z, itemStack2);
-                    double d = this.owner.x - this.x;
-                    double e = this.owner.y - this.y;
-                    double f = this.owner.z - this.z;
+                    ItemEntity itemEntity = new ItemEntity(this.level, this.getX(), this.getY(), this.getZ(), itemStack2);
+                    double d = this.owner.getX() - this.getX();
+                    double e = this.owner.getY() - this.getY();
+                    double f = this.owner.getZ() - this.getZ();
                     double g = 0.1;
                     itemEntity.setDeltaMovement(d * 0.1, e * 0.1 + Math.sqrt(Math.sqrt(d * d + e * e + f * f)) * 0.08, f * 0.1);
                     this.level.addFreshEntity(itemEntity);
-                    this.owner.level.addFreshEntity(new ExperienceOrb(this.owner.level, this.owner.x, this.owner.y + 0.5, this.owner.z + 0.5, this.random.nextInt(6) + 1));
+                    this.owner.level.addFreshEntity(new ExperienceOrb(this.owner.level, this.owner.getX(), this.owner.getY() + 0.5, this.owner.getZ() + 0.5, this.random.nextInt(6) + 1));
                     if (itemStack2.getItem().is(ItemTags.FISHES)) {
                         this.owner.awardStat((ResourceLocation)Stats.FISH_CAUGHT, 1);
                     }
@@ -421,7 +417,7 @@ public class FishingHook extends Entity {
 
     protected void bringInHookedEntity() {
         if (this.owner != null) {
-            Vec3 vec3 = (new Vec3(this.owner.x - this.x, this.owner.y - this.y, this.owner.z - this.z)).scale(0.1);
+            Vec3 vec3 = (new Vec3(this.owner.getX() - this.getX(), this.owner.getY() - this.getY(), this.owner.getZ() - this.getZ())).scale(0.1);
             this.hookedIn.setDeltaMovement(this.hookedIn.getDeltaMovement().add(vec3));
         }
     }

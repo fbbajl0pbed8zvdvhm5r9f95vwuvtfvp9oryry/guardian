@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.piston;
 
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -104,59 +105,107 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         if (!voxelShape.isEmpty()) {
             List<AABB> list = voxelShape.toAabbs();
             AABB aABB = this.moveByPositionAndProgress(this.getMinMaxPiecesAABB(list));
-            List<Entity> list2 = this.level.getEntities((Entity)null, this.getMovementArea(aABB, direction, d).minmax(aABB));
+            AABB aABB2 = PistonMath.getEntityMovementAreaInFront(aABB, direction, d).minmax(aABB);
+            List<Entity> list2 = this.level.getEntities((Entity)null, aABB2);
             if (!list2.isEmpty()) {
-                boolean bl = this.movedState.getBlock() == Blocks.SLIME_BLOCK;
+                boolean bl = this.entitiesOnSurfaceMoveWithBlock();
+                boolean bl2 = this.movedState.getBlock() == Blocks.SLIME_BLOCK;
+                Iterator var12 = list2.iterator();
 
-                for(int i = 0; i < list2.size(); ++i) {
-                    Entity entity = (Entity)list2.get(i);
-                    if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
-                        if (bl) {
-                            Vec3 vec3 = entity.getDeltaMovement();
-                            double e = vec3.x;
-                            double g = vec3.y;
-                            double h = vec3.z;
-                            switch (direction.getAxis()) {
-                                case X:
-                                    e = (double)direction.getStepX();
-                                    break;
-                                case Y:
-                                    g = (double)direction.getStepY();
-                                    break;
-                                case Z:
-                                    h = (double)direction.getStepZ();
-                            }
-
-                            entity.setDeltaMovement(e, g, h);
+                while(true) {
+                    Entity entity;
+                    do {
+                        if (!var12.hasNext()) {
+                            return;
                         }
 
-                        double j = 0.0;
+                        entity = (Entity)var12.next();
+                    } while(entity.getPistonPushReaction() == PushReaction.IGNORE);
 
-                        for(int k = 0; k < list.size(); ++k) {
-                            AABB aABB2 = this.getMovementArea(this.moveByPositionAndProgress((AABB)list.get(k)), direction, d);
-                            AABB aABB3 = entity.getBoundingBox();
-                            if (aABB2.intersects(aABB3)) {
-                                j = Math.max(j, this.getMovement(aABB2, direction, aABB3));
-                                if (j >= d) {
-                                    break;
-                                }
-                            }
+                    if (bl2) {
+                        Vec3 vec3 = entity.getDeltaMovement();
+                        double e = vec3.x;
+                        double g = vec3.y;
+                        double h = vec3.z;
+                        switch (direction.getAxis()) {
+                            case X:
+                                e = (double)direction.getStepX();
+                                break;
+                            case Y:
+                                g = (double)direction.getStepY();
+                                break;
+                            case Z:
+                                h = (double)direction.getStepZ();
                         }
 
-                        if (!(j <= 0.0)) {
-                            j = Math.min(j, d) + 0.01;
-                            NOCLIP.set(direction);
-                            entity.move(MoverType.PISTON, new Vec3(j * (double)direction.getStepX(), j * (double)direction.getStepY(), j * (double)direction.getStepZ()));
-                            NOCLIP.set((Object)null);
-                            if (!this.extending && this.isSourcePiston) {
-                                this.fixEntityWithinPistonBase(entity, direction, d);
+                        entity.setDeltaMovement(e, g, h);
+                    }
+
+                    double i = 0.0;
+                    Iterator var16 = list.iterator();
+
+                    while(var16.hasNext()) {
+                        AABB aABB3 = (AABB)var16.next();
+                        AABB aABB4 = entity.getBoundingBox();
+                        List<AABB> list3 = PistonMath.getEntityMovementAreas(bl, this.moveByPositionAndProgress(aABB3), direction, d);
+                        AABB aABB5 = this.findIntersectingAABB(aABB4, list3);
+                        if (aABB5 != null) {
+                            i = Math.max(i, this.getMovement(aABB5, direction, aABB4));
+                            if (i >= d) {
+                                break;
                             }
                         }
                     }
-                }
 
+                    if (!(i <= 0.0)) {
+                        i = Math.min(i, d) + 0.01;
+                        NOCLIP.set(direction);
+                        entity.move(MoverType.PISTON, new Vec3(i * (double)direction.getStepX(), i * (double)direction.getStepY(), i * (double)direction.getStepZ()));
+                        NOCLIP.set((Object)null);
+                        if (!this.extending && this.isSourcePiston) {
+                            this.fixEntityWithinPistonBase(entity, direction, d);
+                        }
+                    }
+                }
             }
         }
+    }
+
+    @Nullable
+    private AABB findIntersectingAABB(AABB aABB, List<AABB> list) {
+        Iterator var3 = list.iterator();
+
+        AABB aABB2;
+        do {
+            if (!var3.hasNext()) {
+                return null;
+            }
+
+            aABB2 = (AABB)var3.next();
+        } while(!aABB.intersects(aABB2));
+
+        return aABB2;
+    }
+
+    private boolean entitiesOnSurfaceMoveWithBlock() {
+        if (isStickyForEntitities(this.movedState.getBlock())) {
+            return true;
+        } else {
+            BlockEntity blockEntity = this.level.getBlockEntity(this.getBlockPos().below());
+            if (blockEntity instanceof PistonMovingBlockEntity) {
+                BlockState blockState = ((PistonMovingBlockEntity)blockEntity).getMovedState();
+                double d = this.movedState.getCollisionShape(this.level, this.getBlockPos()).max(Direction.Axis.Y);
+                if (d <= 0.5 && isStickyForEntitities(blockState.getBlock())) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    private static boolean isStickyForEntitities(Block block) {
+        return block == Blocks.HONEY_BLOCK;
     }
 
     public Direction getMovementDirection() {
@@ -199,27 +248,6 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
     private AABB moveByPositionAndProgress(AABB aABB) {
         double d = (double)this.getExtendedProgress(this.progress);
         return aABB.move((double)this.worldPosition.getX() + d * (double)this.direction.getStepX(), (double)this.worldPosition.getY() + d * (double)this.direction.getStepY(), (double)this.worldPosition.getZ() + d * (double)this.direction.getStepZ());
-    }
-
-    private AABB getMovementArea(AABB aABB, Direction direction, double d) {
-        double e = d * (double)direction.getAxisDirection().getStep();
-        double f = Math.min(e, 0.0);
-        double g = Math.max(e, 0.0);
-        switch (direction) {
-            case WEST:
-                return new AABB(aABB.minX + f, aABB.minY, aABB.minZ, aABB.minX + g, aABB.maxY, aABB.maxZ);
-            case EAST:
-                return new AABB(aABB.maxX + f, aABB.minY, aABB.minZ, aABB.maxX + g, aABB.maxY, aABB.maxZ);
-            case DOWN:
-                return new AABB(aABB.minX, aABB.minY + f, aABB.minZ, aABB.maxX, aABB.minY + g, aABB.maxZ);
-            case UP:
-            default:
-                return new AABB(aABB.minX, aABB.maxY + f, aABB.minZ, aABB.maxX, aABB.maxY + g, aABB.maxZ);
-            case NORTH:
-                return new AABB(aABB.minX, aABB.minY, aABB.minZ + f, aABB.maxX, aABB.maxY, aABB.minZ + g);
-            case SOUTH:
-                return new AABB(aABB.minX, aABB.minY, aABB.maxZ + f, aABB.maxX, aABB.maxY, aABB.maxZ + g);
-        }
     }
 
     private void fixEntityWithinPistonBase(Entity entity, Direction direction, double d) {

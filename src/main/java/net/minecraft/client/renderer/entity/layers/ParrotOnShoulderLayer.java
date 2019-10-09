@@ -7,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ParrotModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ParrotRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,10 +34,8 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
         }).ifPresent((entityType) -> {
             poseStack.pushPose();
             poseStack.translate(bl ? 0.4000000059604645 : -0.4000000059604645, player.isCrouching() ? -1.2999999523162842 : -1.5, 0.0);
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(ParrotRenderer.PARROT_LOCATIONS[compoundTag.getInt("Variant")]));
-            OverlayTexture.setDefault(vertexConsumer);
-            this.model.renderOnShoulder(poseStack, vertexConsumer, i, f, g, j, k, l, player.tickCount);
-            vertexConsumer.unsetDefaultOverlayCoords();
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.model.renderType(ParrotRenderer.PARROT_LOCATIONS[compoundTag.getInt("Variant")]));
+            this.model.renderOnShoulder(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, j, k, l, player.tickCount);
             poseStack.popPose();
         });
     }

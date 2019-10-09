@@ -31,11 +31,11 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonModel<Salmon>> {
         }
 
         float k = i * 4.3F * Mth.sin(j * 0.6F * f);
-        poseStack.mulPose(Vector3f.YP.rotation(k, true));
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
         poseStack.translate(0.0, 0.0, -0.4000000059604645);
         if (!salmon.isInWater()) {
             poseStack.translate(0.20000000298023224, 0.10000000149011612, 0.0);
-            poseStack.mulPose(Vector3f.ZP.rotation(90.0F, true));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
         }
 
     }

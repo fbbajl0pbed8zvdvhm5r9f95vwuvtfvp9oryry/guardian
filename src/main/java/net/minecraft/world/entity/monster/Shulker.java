@@ -255,7 +255,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             double d = 0.5 - (double)Mth.sin((0.5F + this.currentPeekAmount) * 3.1415927F) * 0.5;
             double e = 0.5 - (double)Mth.sin((0.5F + this.currentPeekAmountO) * 3.1415927F) * 0.5;
             Direction direction4 = this.getAttachFace().getOpposite();
-            this.setBoundingBox((new AABB(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5)).expandTowards((double)direction4.getStepX() * d, (double)direction4.getStepY() * d, (double)direction4.getStepZ() * d));
+            this.setBoundingBox((new AABB(this.getX() - 0.5, this.getY(), this.getZ() - 0.5, this.getX() + 0.5, this.getY() + 1.0, this.getZ() + 0.5)).expandTowards((double)direction4.getStepX() * d, (double)direction4.getStepY() * d, (double)direction4.getStepZ() * d));
             double h = d - e;
             if (h > 0.0) {
                 List<Entity> list = this.level.getEntities(this, this.getBoundingBox());

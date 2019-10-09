@@ -32,9 +32,9 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
 
         poseStack.translate((double)(((FoxModel)this.getParentModel()).head.x / 16.0F), (double)(((FoxModel)this.getParentModel()).head.y / 16.0F), (double)(((FoxModel)this.getParentModel()).head.z / 16.0F));
         o = fox.getHeadRollAngle(h);
-        poseStack.mulPose(Vector3f.ZP.rotation(o, false));
-        poseStack.mulPose(Vector3f.YP.rotation(k, true));
-        poseStack.mulPose(Vector3f.XP.rotation(l, true));
+        poseStack.mulPose(Vector3f.ZP.rotation(o));
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
+        poseStack.mulPose(Vector3f.XP.rotationDegrees(l));
         if (fox.isBaby()) {
             if (bl) {
                 poseStack.translate(0.4000000059604645, 0.25999999046325684, 0.15000000596046448);
@@ -47,9 +47,9 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
             poseStack.translate(0.05999999865889549, 0.27000001072883606, -0.5);
         }
 
-        poseStack.mulPose(Vector3f.XP.rotation(90.0F, true));
+        poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
         if (bl) {
-            poseStack.mulPose(Vector3f.ZP.rotation(90.0F, true));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
         }
 
         ItemStack itemStack = fox.getItemBySlot(EquipmentSlot.MAINHAND);

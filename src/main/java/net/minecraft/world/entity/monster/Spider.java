@@ -141,7 +141,7 @@ public class Spider extends Monster {
         SpawnGroupData spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         if (levelAccessor.getRandom().nextInt(100) == 0) {
             Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(this.level);
-            skeleton.moveTo(this.x, this.y, this.z, this.yRot, 0.0F);
+            skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
             skeleton.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)null, (CompoundTag)null);
             levelAccessor.addFreshEntity(skeleton);
             skeleton.startRiding(this);

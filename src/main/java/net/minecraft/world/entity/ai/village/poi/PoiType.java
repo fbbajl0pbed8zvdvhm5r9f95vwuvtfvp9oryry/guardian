@@ -46,7 +46,7 @@ public class PoiType {
     public static final PoiType WEAPONSMITH;
     public static final PoiType HOME;
     public static final PoiType MEETING;
-    public static final PoiType BEE_HIVE;
+    public static final PoiType BEEHIVE;
     public static final PoiType BEE_NEST;
     public static final PoiType NETHER_PORTAL;
     private final String name;
@@ -143,7 +143,7 @@ public class PoiType {
         WEAPONSMITH = register("weaponsmith", getBlockStates(Blocks.GRINDSTONE), 1, 1);
         HOME = register("home", BEDS, 1, 1);
         MEETING = register("meeting", getBlockStates(Blocks.BELL), 32, 6);
-        BEE_HIVE = register("bee_hive", getBlockStates(Blocks.BEE_HIVE), 0, 1);
+        BEEHIVE = register("beehive", getBlockStates(Blocks.BEEHIVE), 0, 1);
         BEE_NEST = register("bee_nest", getBlockStates(Blocks.BEE_NEST), 0, 1);
         NETHER_PORTAL = register("nether_portal", getBlockStates(Blocks.NETHER_PORTAL), 0, 1);
     }

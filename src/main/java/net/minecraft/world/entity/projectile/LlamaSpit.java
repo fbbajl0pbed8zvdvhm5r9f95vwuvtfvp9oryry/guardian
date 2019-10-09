@@ -32,7 +32,7 @@ public class LlamaSpit extends Entity implements Projectile {
     public LlamaSpit(Level level, Llama llama) {
         this(EntityType.LLAMA_SPIT, level);
         this.owner = llama;
-        this.setPos(llama.x - (double)(llama.getBbWidth() + 1.0F) * 0.5 * (double)Mth.sin(llama.yBodyRot * 0.017453292F), llama.y + (double)llama.getEyeHeight() - 0.10000000149011612, llama.z + (double)(llama.getBbWidth() + 1.0F) * 0.5 * (double)Mth.cos(llama.yBodyRot * 0.017453292F));
+        this.setPos(llama.getX() - (double)(llama.getBbWidth() + 1.0F) * 0.5 * (double)Mth.sin(llama.yBodyRot * 0.017453292F), llama.getEyeY() - 0.10000000149011612, llama.getZ() + (double)(llama.getBbWidth() + 1.0F) * 0.5 * (double)Mth.cos(llama.yBodyRot * 0.017453292F));
     }
 
     @Environment(EnvType.CLIENT)
@@ -62,13 +62,13 @@ public class LlamaSpit extends Entity implements Projectile {
             this.onHit(hitResult);
         }
 
-        this.x += vec3.x;
-        this.y += vec3.y;
-        this.z += vec3.z;
-        float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
+        double d = this.getX() + vec3.x;
+        double e = this.getY() + vec3.y;
+        double f = this.getZ() + vec3.z;
+        float g = Mth.sqrt(getHorizontalDistanceSqr(vec3));
         this.yRot = (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875);
 
-        for(this.xRot = (float)(Mth.atan2(vec3.y, (double)f) * 57.2957763671875); this.xRot - this.xRotO < -180.0F; this.xRotO -= 360.0F) {
+        for(this.xRot = (float)(Mth.atan2(vec3.y, (double)g) * 57.2957763671875); this.xRot - this.xRotO < -180.0F; this.xRotO -= 360.0F) {
         }
 
         while(this.xRot - this.xRotO >= 180.0F) {
@@ -85,8 +85,8 @@ public class LlamaSpit extends Entity implements Projectile {
 
         this.xRot = Mth.lerp(0.2F, this.xRotO, this.xRot);
         this.yRot = Mth.lerp(0.2F, this.yRotO, this.yRot);
-        float g = 0.99F;
-        float h = 0.06F;
+        float h = 0.99F;
+        float i = 0.06F;
         if (!this.level.containsMaterial(this.getBoundingBox(), Material.AIR)) {
             this.remove();
         } else if (this.isInWaterOrBubble()) {
@@ -97,7 +97,7 @@ public class LlamaSpit extends Entity implements Projectile {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.05999999865889549, 0.0));
             }
 
-            this.setPos(this.x, this.y, this.z);
+            this.setPos(d, e, f);
         }
     }
 
@@ -120,7 +120,7 @@ public class LlamaSpit extends Entity implements Projectile {
             this.yRot = (float)(Mth.atan2(d, f) * 57.2957763671875);
             this.xRotO = this.xRot;
             this.yRotO = this.yRot;
-            this.moveTo(this.x, this.y, this.z, this.yRot, this.xRot);
+            this.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
         }
 
     }

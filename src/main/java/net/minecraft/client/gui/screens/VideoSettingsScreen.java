@@ -12,17 +12,13 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
-public class VideoSettingsScreen extends Screen {
-    private final Screen lastScreen;
-    private final Options options;
+public class VideoSettingsScreen extends OptionsSubScreen {
     private OptionsList list;
     private static final Option[] OPTIONS;
     private int oldMipmaps;
 
     public VideoSettingsScreen(Screen screen, Options options) {
-        super(new TranslatableComponent("options.videoTitle", new Object[0]));
-        this.lastScreen = screen;
-        this.options = options;
+        super(screen, options, new TranslatableComponent("options.videoTitle", new Object[0]));
     }
 
     protected void init() {
@@ -46,7 +42,7 @@ public class VideoSettingsScreen extends Screen {
             this.minecraft.delayTextureReload();
         }
 
-        this.minecraft.options.save();
+        super.removed();
     }
 
     public boolean mouseClicked(double d, double e, int i) {

@@ -35,7 +35,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
 
     public void setChanged() {
         if (this.isFireNearby()) {
-            this.emptyAllLivingFromHive((Player)null, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+            this.emptyAllLivingFromHive((Player)null, this.level.getBlockState(this.getBlockPos()), BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
         }
 
         super.setChanged();
@@ -68,13 +68,13 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         return this.stored.size() == 3;
     }
 
-    public void emptyAllLivingFromHive(@Nullable Player player, BeeReleaseStatus beeReleaseStatus) {
-        List<Entity> list = this.releaseAllOccupants(beeReleaseStatus);
+    public void emptyAllLivingFromHive(@Nullable Player player, BlockState blockState, BeeReleaseStatus beeReleaseStatus) {
+        List<Entity> list = this.releaseAllOccupants(blockState, beeReleaseStatus);
         if (player != null) {
-            Iterator var4 = list.iterator();
+            Iterator var5 = list.iterator();
 
-            while(var4.hasNext()) {
-                Entity entity = (Entity)var4.next();
+            while(var5.hasNext()) {
+                Entity entity = (Entity)var5.next();
                 if (entity instanceof Bee) {
                     Bee bee = (Bee)entity;
                     if (player.position().distanceToSqr(entity.position()) <= 16.0) {
@@ -101,10 +101,10 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         return false;
     }
 
-    private List<Entity> releaseAllOccupants(BeeReleaseStatus beeReleaseStatus) {
+    private List<Entity> releaseAllOccupants(BlockState blockState, BeeReleaseStatus beeReleaseStatus) {
         List<Entity> list = Lists.newArrayList();
         this.stored.removeIf((beeData) -> {
-            return this.releaseOccupant(beeData.entityData, list, beeReleaseStatus);
+            return this.releaseOccupant(blockState, beeData.entityData, list, beeReleaseStatus);
         });
         return list;
     }
@@ -135,16 +135,15 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         }
     }
 
-    private boolean releaseOccupant(CompoundTag compoundTag, @Nullable List<Entity> list, BeeReleaseStatus beeReleaseStatus) {
+    private boolean releaseOccupant(BlockState blockState, CompoundTag compoundTag, @Nullable List<Entity> list, BeeReleaseStatus beeReleaseStatus) {
         BlockPos blockPos = this.getBlockPos();
-        if ((!this.level.isDay() || this.level.isRainingAt(blockPos)) && beeReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
+        if ((!this.level.isDay() || this.level.isRaining()) && beeReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
             return false;
         } else {
             compoundTag.remove("Passengers");
             compoundTag.remove("Leash");
             compoundTag.removeUUID("UUID");
             Optional<BlockPos> optional = Optional.empty();
-            BlockState blockState = this.getBlockState();
             Direction direction = (Direction)blockState.getValue(BeehiveBlock.FACING);
             BlockPos blockPos2 = blockPos.relative(direction, 2);
             if (this.level.getBlockState(blockPos2).getCollisionShape(this.level, blockPos2).isEmpty()) {
@@ -235,13 +234,14 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
 
     private void tickOccupants() {
         Iterator<BeeData> iterator = this.stored.iterator();
+        BlockState blockState = this.getBlockState();
 
         while(iterator.hasNext()) {
             BeeData beeData = (BeeData)iterator.next();
             if (beeData.ticksInHive > beeData.minOccupationTicks) {
                 CompoundTag compoundTag = beeData.entityData;
                 BeeReleaseStatus beeReleaseStatus = compoundTag.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
-                if (this.releaseOccupant(compoundTag, (List)null, beeReleaseStatus)) {
+                if (this.releaseOccupant(blockState, compoundTag, (List)null, beeReleaseStatus)) {
                     iterator.remove();
                 }
             } else {

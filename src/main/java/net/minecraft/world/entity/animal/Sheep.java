@@ -57,7 +57,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Sheep extends Animal {
-    public static final EntityDataAccessor<Byte> DATA_WOOL_ID;
+    private static final EntityDataAccessor<Byte> DATA_WOOL_ID;
     private static final Map<DyeColor, ItemLike> ITEM_BY_DYE;
     private static final Map<DyeColor, float[]> COLORARRAY_BY_COLOR;
     private int eatAnimationTick;

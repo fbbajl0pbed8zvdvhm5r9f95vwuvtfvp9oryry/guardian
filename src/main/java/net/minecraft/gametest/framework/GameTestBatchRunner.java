@@ -1,11 +1,10 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.apache.logging.log4j.LogManager;
@@ -13,51 +12,34 @@ import org.apache.logging.log4j.Logger;
 
 public class GameTestBatchRunner {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List<GameTestBatch> batches;
     private final BlockPos startPos;
     private final ServerLevel level;
     private final GameTestTicker testTicker;
     private final List<GameTestInfo> allTestInfos = Lists.newArrayList();
-    private final Map<String, Collection<GameTestInfo>> testInfosPerBatch = Maps.newHashMap();
+    private final List<Pair<GameTestBatch, Collection<GameTestInfo>>> batches = Lists.newArrayList();
     private MultipleTestTracker currentBatchTracker;
     private int currentBatchIndex = 0;
     private BlockPos.MutableBlockPos nextTestPos;
     private int maxDepthOnThisRow = 0;
 
     public GameTestBatchRunner(Collection<GameTestBatch> collection, BlockPos blockPos, ServerLevel serverLevel, GameTestTicker gameTestTicker) {
-        this.batches = Lists.newArrayList((Iterable)collection);
         this.nextTestPos = new BlockPos.MutableBlockPos(blockPos);
         this.startPos = blockPos;
         this.level = serverLevel;
         this.testTicker = gameTestTicker;
-    }
-
-    private void spawnAllStructureBlocksAndShowBounds() {
-        this.batches.forEach((gameTestBatch) -> {
+        collection.forEach((gameTestBatch) -> {
             Collection<GameTestInfo> collection = Lists.newArrayList();
             Collection<TestFunction> collection2 = gameTestBatch.getTestFunctions();
-            Iterator var4 = collection2.iterator();
+            Iterator var5 = collection2.iterator();
 
-            while(var4.hasNext()) {
-                TestFunction testFunction = (TestFunction)var4.next();
-                BlockPos blockPos = new BlockPos(this.nextTestPos);
-                StructureUtils.spawnStructure(testFunction.getStructureName(), blockPos, 2, this.level, true);
-                GameTestInfo gameTestInfo = new GameTestInfo(testFunction, blockPos, this.level);
+            while(var5.hasNext()) {
+                TestFunction testFunction = (TestFunction)var5.next();
+                GameTestInfo gameTestInfo = new GameTestInfo(testFunction, serverLevel);
                 collection.add(gameTestInfo);
                 this.allTestInfos.add(gameTestInfo);
-                this.testInfosPerBatch.put(gameTestBatch.getName(), collection);
-                BlockPos blockPos2 = gameTestInfo.getStructureSize();
-                int i = blockPos2 == null ? 1 : blockPos2.getX();
-                int j = blockPos2 == null ? 1 : blockPos2.getZ();
-                this.maxDepthOnThisRow = Math.max(this.maxDepthOnThisRow, j);
-                this.nextTestPos.move(i + 4, 0, 0);
-                if (this.allTestInfos.size() % 8 == 0) {
-                    this.nextTestPos.move(0, 0, this.maxDepthOnThisRow + 5);
-                    this.nextTestPos.setX(this.startPos.getX());
-                    this.maxDepthOnThisRow = 0;
-                }
             }
 
+            this.batches.add(Pair.of(gameTestBatch, collection));
         });
     }
 
@@ -66,7 +48,6 @@ public class GameTestBatchRunner {
     }
 
     public void start() {
-        this.spawnAllStructureBlocksAndShowBounds();
         this.runBatch(0);
     }
 
@@ -74,20 +55,17 @@ public class GameTestBatchRunner {
         this.currentBatchIndex = i;
         this.currentBatchTracker = new MultipleTestTracker();
         if (i < this.batches.size()) {
-            GameTestBatch gameTestBatch = (GameTestBatch)this.batches.get(this.currentBatchIndex);
+            Pair<GameTestBatch, Collection<GameTestInfo>> pair = (Pair)this.batches.get(this.currentBatchIndex);
+            GameTestBatch gameTestBatch = (GameTestBatch)pair.getFirst();
+            Collection<GameTestInfo> collection = (Collection)pair.getSecond();
+            this.createStructuresForBatch(collection);
             gameTestBatch.runBeforeBatchFunction(this.level);
-            this.spawnTestStructures(gameTestBatch);
             String string = gameTestBatch.getName();
-            Collection<GameTestInfo> collection = (Collection)this.testInfosPerBatch.get(string);
             LOGGER.info("Running test batch '" + string + "' (" + collection.size() + " tests)...");
             collection.forEach((gameTestInfo) -> {
                 this.currentBatchTracker.add(gameTestInfo);
                 this.currentBatchTracker.setListener(new GameTestListener() {
                     public void testStructureLoaded(GameTestInfo gameTestInfo) {
-                    }
-
-                    public void testPassed(GameTestInfo gameTestInfo) {
-                        GameTestBatchRunner.this.testCompleted(gameTestInfo);
                     }
 
                     public void testFailed(GameTestInfo gameTestInfo) {
@@ -106,11 +84,27 @@ public class GameTestBatchRunner {
 
     }
 
-    private void spawnTestStructures(GameTestBatch gameTestBatch) {
-        Collection<GameTestInfo> collection = (Collection)this.testInfosPerBatch.get(gameTestBatch.getName());
-        collection.forEach((gameTestInfo) -> {
-            gameTestInfo.spawnStructure(2);
-        });
+    private void createStructuresForBatch(Collection<GameTestInfo> collection) {
+        int i = 0;
+        Iterator var3 = collection.iterator();
+
+        while(var3.hasNext()) {
+            GameTestInfo gameTestInfo = (GameTestInfo)var3.next();
+            BlockPos blockPos = new BlockPos(this.nextTestPos);
+            gameTestInfo.assignPosition(blockPos);
+            StructureUtils.spawnStructure(gameTestInfo.getStructureName(), blockPos, 2, this.level, true);
+            BlockPos blockPos2 = gameTestInfo.getStructureSize();
+            int j = blockPos2 == null ? 1 : blockPos2.getX();
+            int k = blockPos2 == null ? 1 : blockPos2.getZ();
+            this.maxDepthOnThisRow = Math.max(this.maxDepthOnThisRow, k);
+            this.nextTestPos.move(j + 4, 0, 0);
+            if (i++ % 8 == 0) {
+                this.nextTestPos.move(0, 0, this.maxDepthOnThisRow + 5);
+                this.nextTestPos.setX(this.startPos.getX());
+                this.maxDepthOnThisRow = 0;
+            }
+        }
+
     }
 }
 

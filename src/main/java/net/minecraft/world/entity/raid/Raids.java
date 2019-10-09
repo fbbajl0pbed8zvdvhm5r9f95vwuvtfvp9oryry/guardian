@@ -89,7 +89,7 @@ public class Raids extends SavedData {
                 BlockPos blockPos = new BlockPos(serverPlayer);
                 List<PoiRecord> list = (List)this.level.getPoiManager().getInRange(PoiType.ALL, blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED).collect(Collectors.toList());
                 int i = 0;
-                Vec3 vec3 = new Vec3(0.0, 0.0, 0.0);
+                Vec3 vec3 = Vec3.ZERO;
 
                 for(Iterator var8 = list.iterator(); var8.hasNext(); ++i) {
                     PoiRecord poiRecord = (PoiRecord)var8.next();

@@ -267,6 +267,11 @@ public class Zombie extends Monster {
                 zombie.setCustomNameVisible(this.isCustomNameVisible());
             }
 
+            if (this.isPersistenceRequired()) {
+                zombie.setPersistenceRequired();
+            }
+
+            zombie.setInvulnerable(this.isInvulnerable());
             this.level.addFreshEntity(zombie);
             this.remove();
         }
@@ -284,9 +289,9 @@ public class Zombie extends Monster {
             }
 
             if (livingEntity != null && this.level.getDifficulty() == Difficulty.HARD && (double)this.random.nextFloat() < this.getAttribute(SPAWN_REINFORCEMENTS_CHANCE).getValue() && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                int i = Mth.floor(this.x);
-                int j = Mth.floor(this.y);
-                int k = Mth.floor(this.z);
+                int i = Mth.floor(this.getX());
+                int j = Mth.floor(this.getY());
+                int k = Mth.floor(this.getZ());
                 Zombie zombie = new Zombie(this.level);
 
                 for(int l = 0; l < 50; ++l) {
@@ -411,6 +416,11 @@ public class Zombie extends Monster {
                 zombieVillager.setCustomNameVisible(villager.isCustomNameVisible());
             }
 
+            if (this.isPersistenceRequired()) {
+                zombieVillager.setPersistenceRequired();
+            }
+
+            zombieVillager.setInvulnerable(this.isInvulnerable());
             this.level.addFreshEntity(zombieVillager);
             this.level.levelEvent((Player)null, 1026, new BlockPos(this), 0);
         }
@@ -447,7 +457,7 @@ public class Zombie extends Monster {
                     }
                 } else if ((double)levelAccessor.getRandom().nextFloat() < 0.05) {
                     Chicken chicken2 = (Chicken)EntityType.CHICKEN.create(this.level);
-                    chicken2.moveTo(this.x, this.y, this.z, this.yRot, 0.0F);
+                    chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
                     chicken2.finalizeSpawn(levelAccessor, difficultyInstance, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
                     chicken2.setChickenJockey(true);
                     levelAccessor.addFreshEntity(chicken2);

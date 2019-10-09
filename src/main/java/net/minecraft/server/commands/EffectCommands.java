@@ -1,5 +1,6 @@
 package net.minecraft.server.commands;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -28,7 +29,9 @@ public class EffectCommands {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("effect").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.literal("clear").then(((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
+        })).then(((LiteralArgumentBuilder)Commands.literal("clear").executes((commandContext) -> {
+            return clearEffects((CommandSourceStack)commandContext.getSource(), ImmutableList.of(((CommandSourceStack)commandContext.getSource()).getEntityOrException()));
+        })).then(((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
             return clearEffects((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"));
         })).then(Commands.argument("effect", MobEffectArgument.effect()).executes((commandContext) -> {
             return clearEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), MobEffectArgument.getEffect(commandContext, "effect"));

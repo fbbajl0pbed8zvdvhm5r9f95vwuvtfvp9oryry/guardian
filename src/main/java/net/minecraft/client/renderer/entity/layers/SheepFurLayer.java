@@ -44,7 +44,7 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
                 y = hs[2];
             }
 
-            coloredModelCopyLayerRender(this.getParentModel(), this.model, SHEEP_FUR_LOCATION, poseStack, multiBufferSource, i, sheep, f, g, j, k, l, m, h, w, x, y);
+            coloredCutoutModelCopyLayerRender(this.getParentModel(), this.model, SHEEP_FUR_LOCATION, poseStack, multiBufferSource, i, sheep, f, g, j, k, l, m, h, w, x, y);
         }
     }
 }

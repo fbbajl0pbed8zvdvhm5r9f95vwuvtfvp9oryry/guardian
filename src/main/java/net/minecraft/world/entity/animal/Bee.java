@@ -59,6 +59,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
@@ -82,6 +83,7 @@ public class Bee extends Animal implements FlyingAnimal {
     private int numCropsGrownSincePollination;
     private BlockPos savedFlowerPos;
     private BlockPos hivePos;
+    private BeePollinateGoal beePollinateGoal;
 
     public Bee(EntityType<? extends Bee> entityType, Level level) {
         super(entityType, level);
@@ -104,7 +106,8 @@ public class Bee extends Animal implements FlyingAnimal {
         this.goalSelector.addGoal(1, new BeeEnterHiveGoal());
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, Ingredient.of(ItemTags.SMALL_FLOWERS), false));
-        this.goalSelector.addGoal(4, new BeePollinateGoal());
+        this.beePollinateGoal = new BeePollinateGoal();
+        this.goalSelector.addGoal(4, this.beePollinateGoal);
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.25));
         this.goalSelector.addGoal(5, new BeeGoToHiveGoal());
         this.goalSelector.addGoal(6, new BeeGoToKnownFlowerGoal());
@@ -185,7 +188,7 @@ public class Bee extends Animal implements FlyingAnimal {
         super.tick();
         if (this.hasNectar() && this.getCropsGrownSincePollination() < 10 && this.random.nextFloat() < 0.05F) {
             for(int i = 0; i < this.random.nextInt(2) + 1; ++i) {
-                this.spawnFluidParticle(this.level, this.x - 0.30000001192092896, this.x + 0.30000001192092896, this.z - 0.30000001192092896, this.z + 0.30000001192092896, this.y + (double)(this.getBbHeight() / 2.0F), ParticleTypes.FALLING_NECTAR);
+                this.spawnFluidParticle(this.level, this.getX() - 0.30000001192092896, this.getX() + 0.30000001192092896, this.getZ() - 0.30000001192092896, this.getZ() + 0.30000001192092896, this.getY(0.5), ParticleTypes.FALLING_NECTAR);
             }
         }
 
@@ -220,7 +223,7 @@ public class Bee extends Animal implements FlyingAnimal {
                 bl = ((BeehiveBlockEntity)blockEntity).isFireNearby();
             }
 
-            return !bl && (this.hasNectar() || !this.level.isDay() || this.level.isRainingAt(this.getCommandSenderBlockPosition()) || this.ticksSincePollination > 3600);
+            return !bl && (this.hasNectar() || !this.level.isDay() || this.level.isRaining() || this.ticksSincePollination > 3600);
         }
     }
 
@@ -314,7 +317,7 @@ public class Bee extends Animal implements FlyingAnimal {
                 --this.cannotEnterHiveTicks;
             }
 
-            if (this.isHovering() && !this.isPathFinding()) {
+            if (this.isHovering() && !this.isPathFinding() && !this.beePollinateGoal.isPollinating()) {
                 float f = this.random.nextBoolean() ? 2.0F : -2.0F;
                 Vec3 vec32;
                 if (this.hasSavedFlowerPos()) {
@@ -442,7 +445,8 @@ public class Bee extends Animal implements FlyingAnimal {
         return this.isBaby() ? entityDimensions.height * 0.5F : entityDimensions.height * 0.5F;
     }
 
-    public void causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g) {
+        return false;
     }
 
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
@@ -461,7 +465,7 @@ public class Bee extends Animal implements FlyingAnimal {
         BlockPos blockPos = this.getCommandSenderBlockPosition();
         if (this.level instanceof ServerLevel) {
             Optional<PoiRecord> optional = ((ServerLevel)this.level).getPoiManager().getInRange((poiType) -> {
-                return poiType == PoiType.BEE_HIVE || poiType == PoiType.BEE_NEST;
+                return poiType == PoiType.BEEHIVE || poiType == PoiType.BEE_NEST;
             }, blockPos, i, PoiManager.Occupancy.ANY).findFirst();
             return optional.map(PoiRecord::getPos);
         } else {
@@ -657,6 +661,7 @@ public class Bee extends Animal implements FlyingAnimal {
         };
         private int pollinateTicks = 0;
         private int lastSoundPlayedTick = 0;
+        private boolean pollinating;
 
         public BeePollinateGoal() {
             super(null);
@@ -683,11 +688,10 @@ public class Bee extends Animal implements FlyingAnimal {
         public boolean canBeeContinueToUse() {
             if (this.hasPollinatedLongEnough()) {
                 return Bee.this.random.nextFloat() < 0.2F;
-            } else if (Bee.this.tickCount % 20 == 0) {
-                Optional<BlockPos> optional = this.findNearbyFlower();
-                return optional.isPresent();
-            } else {
+            } else if (Bee.this.tickCount % 20 != 0) {
                 return true;
+            } else {
+                return Bee.this.level.isLoaded(Bee.this.savedFlowerPos) && Bee.this.level.getBlockState(Bee.this.savedFlowerPos).getBlock() instanceof FlowerBlock;
             }
         }
 
@@ -695,10 +699,15 @@ public class Bee extends Animal implements FlyingAnimal {
             return this.pollinateTicks > 400;
         }
 
+        public boolean isPollinating() {
+            return this.pollinating;
+        }
+
         public void start() {
             Bee.this.setHovering(true);
             this.pollinateTicks = 0;
             this.lastSoundPlayedTick = 0;
+            this.pollinating = true;
         }
 
         public void stop() {
@@ -707,15 +716,21 @@ public class Bee extends Animal implements FlyingAnimal {
                 Bee.this.setHasNectar(true);
             }
 
+            this.pollinating = false;
         }
 
         public void tick() {
-            ++this.pollinateTicks;
-            if (Bee.this.random.nextFloat() < 0.05F && this.pollinateTicks > this.lastSoundPlayedTick + 60) {
-                this.lastSoundPlayedTick = this.pollinateTicks;
-                Bee.this.playSound(SoundEvents.BEE_POLLINATE, 1.0F, 1.0F);
-            }
+            boolean bl = Bee.this.savedFlowerPos.closerThan(Bee.this.position(), 1.0);
+            if (!bl && Bee.this.getNavigation().isDone()) {
+                Bee.this.getNavigation().moveTo((double)Bee.this.savedFlowerPos.getX(), (double)Bee.this.savedFlowerPos.getY(), (double)Bee.this.savedFlowerPos.getZ(), 1.2000000476837158);
+            } else {
+                ++this.pollinateTicks;
+                if (Bee.this.random.nextFloat() < 0.05F && this.pollinateTicks > this.lastSoundPlayedTick + 60) {
+                    this.lastSoundPlayedTick = this.pollinateTicks;
+                    Bee.this.playSound(SoundEvents.BEE_POLLINATE, 1.0F, 1.0F);
+                }
 
+            }
         }
 
         private Optional<BlockPos> findNearbyFlower() {
@@ -822,21 +837,22 @@ public class Bee extends Animal implements FlyingAnimal {
             BlockPos blockPos = this.getTargetPos();
             boolean bl = blockPos.closerThan(Bee.this.position(), 8.0);
             if (Bee.this.getNavigation().isDone()) {
-                Vec3 vec3 = RandomPos.getPosTowards(Bee.this, 8, 6, new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ()), 0.3141592741012573);
-                if (vec3 == null) {
-                    vec3 = RandomPos.getPosTowards(Bee.this, 3, 3, new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ()));
+                Vec3 vec3 = new Vec3(blockPos);
+                Vec3 vec32 = RandomPos.getPosTowards(Bee.this, 8, 6, vec3, 0.3141592741012573);
+                if (vec32 == null) {
+                    vec32 = RandomPos.getPosTowards(Bee.this, 3, 3, vec3);
                 }
 
-                if (vec3 != null && !bl && Bee.this.level.getBlockState(new BlockPos(vec3)).getBlock() != Blocks.WATER) {
-                    vec3 = RandomPos.getPosTowards(Bee.this, 8, 6, new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ()));
+                if (vec32 != null && !bl && Bee.this.level.getBlockState(new BlockPos(vec32)).getBlock() != Blocks.WATER) {
+                    vec32 = RandomPos.getPosTowards(Bee.this, 8, 6, vec3);
                 }
 
-                if (vec3 == null) {
+                if (vec32 == null) {
                     this.stuck = true;
                     return;
                 }
 
-                Bee.this.getNavigation().moveTo(vec3.x, vec3.y, vec3.z, 1.0);
+                Bee.this.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, 1.0);
             }
 
         }

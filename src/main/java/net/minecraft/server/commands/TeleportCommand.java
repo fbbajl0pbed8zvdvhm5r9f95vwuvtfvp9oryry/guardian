@@ -63,7 +63,7 @@ public class TeleportCommand {
 
         while(var3.hasNext()) {
             Entity entity2 = (Entity)var3.next();
-            performTeleport(commandSourceStack, entity2, (ServerLevel)entity.level, entity.x, entity.y, entity.z, EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class), entity.yRot, entity.xRot, (LookAt)null);
+            performTeleport(commandSourceStack, entity2, (ServerLevel)entity.level, entity.getX(), entity.getY(), entity.getZ(), EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class), entity.yRot, entity.xRot, (LookAt)null);
         }
 
         if (collection.size() == 1) {

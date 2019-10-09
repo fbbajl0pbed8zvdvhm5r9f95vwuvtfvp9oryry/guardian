@@ -45,7 +45,7 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.disableTexture();
         RenderSystem.depthMask(false);
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.LINES);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         PoseStack poseStack = new PoseStack();
         Iterator var15 = this.shapes.iterator();
 

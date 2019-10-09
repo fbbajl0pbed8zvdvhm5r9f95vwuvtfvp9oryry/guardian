@@ -115,6 +115,8 @@ public class Options {
     public boolean touchscreen;
     public boolean fullscreen;
     public boolean bobView;
+    public boolean toggleCrouch;
+    public boolean toggleSprint;
     public final KeyMapping keyUp;
     public final KeyMapping keyLeft;
     public final KeyMapping keyDown;
@@ -200,8 +202,12 @@ public class Options {
         this.keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
         this.keyRight = new KeyMapping("key.right", 68, "key.categories.movement");
         this.keyJump = new KeyMapping("key.jump", 32, "key.categories.movement");
-        this.keyShift = new KeyMapping("key.sneak", 340, "key.categories.movement");
-        this.keySprint = new KeyMapping("key.sprint", 341, "key.categories.movement");
+        this.keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", () -> {
+            return this.toggleCrouch;
+        });
+        this.keySprint = new ToggleKeyMapping("key.sprint", 341, "key.categories.movement", () -> {
+            return this.toggleSprint;
+        });
         this.keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
         this.keySwapHands = new KeyMapping("key.swapHands", 70, "key.categories.inventory");
         this.keyDrop = new KeyMapping("key.drop", 81, "key.categories.inventory");
@@ -353,6 +359,14 @@ public class Options {
 
                     if ("bobView".equals(string2)) {
                         Option.VIEW_BOBBING.set(this, string3);
+                    }
+
+                    if ("toggleCrouch".equals(string2)) {
+                        this.toggleCrouch = "true".equals(string3);
+                    }
+
+                    if ("toggleSprint".equals(string2)) {
+                        this.toggleSprint = "true".equals(string3);
                     }
 
                     if ("mouseSensitivity".equals(string2)) {
@@ -621,6 +635,8 @@ public class Options {
                 printWriter.println("touchscreen:" + Option.TOUCHSCREEN.get(this));
                 printWriter.println("fullscreen:" + Option.USE_FULLSCREEN.get(this));
                 printWriter.println("bobView:" + Option.VIEW_BOBBING.get(this));
+                printWriter.println("toggleCrouch:" + this.toggleCrouch);
+                printWriter.println("toggleSprint:" + this.toggleSprint);
                 printWriter.println("mouseSensitivity:" + this.sensitivity);
                 printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
                 printWriter.println("gamma:" + this.gamma);

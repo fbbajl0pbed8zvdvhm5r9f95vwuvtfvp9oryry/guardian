@@ -5,9 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.Model;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -35,36 +36,29 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         poseStack.pushPose();
         float i = (float)enderDragon.getLatencyPos(7, h)[0];
         float j = (float)(enderDragon.getLatencyPos(5, h)[1] - enderDragon.getLatencyPos(10, h)[1]);
-        poseStack.mulPose(Vector3f.YP.rotation(-i, true));
-        poseStack.mulPose(Vector3f.XP.rotation(j * 10.0F, true));
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(-i));
+        poseStack.mulPose(Vector3f.XP.rotationDegrees(j * 10.0F));
         poseStack.translate(0.0, 0.0, 1.0);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         float k = 0.0625F;
         poseStack.translate(0.0, -1.5010000467300415, 0.0);
         boolean bl = enderDragon.hurtTime > 0;
         int l = enderDragon.getLightColor();
+        this.model.prepareMobModel(enderDragon, 0.0F, 0.0F, h);
         VertexConsumer vertexConsumer4;
         if (enderDragon.dragonDeathTime > 0) {
             float m = (float)enderDragon.dragonDeathTime / 200.0F;
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(DRAGON_EXPLODING_LOCATION, false, true, true, m, false, true));
-            OverlayTexture.setDefault(vertexConsumer);
-            this.model.render(poseStack, vertexConsumer, enderDragon, 0.0625F, h, l);
-            vertexConsumer.unsetDefaultOverlayCoords();
-            VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(DRAGON_LOCATION, false, true, true, 0.1F, true, true));
-            vertexConsumer2.defaultOverlayCoords(OverlayTexture.u(0.0F), OverlayTexture.v(bl));
-            this.model.render(poseStack, vertexConsumer2, enderDragon, 0.0625F, h, l);
-            vertexConsumer2.unsetDefaultOverlayCoords();
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityAlpha(DRAGON_EXPLODING_LOCATION, m));
+            this.model.renderToBuffer(poseStack, vertexConsumer, l, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F);
+            VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.entityDecal(DRAGON_LOCATION));
+            this.model.renderToBuffer(poseStack, vertexConsumer2, l, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F);
         } else {
-            vertexConsumer4 = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(DRAGON_LOCATION, false, true, true));
-            vertexConsumer4.defaultOverlayCoords(OverlayTexture.u(0.0F), OverlayTexture.v(bl));
-            this.model.render(poseStack, vertexConsumer4, enderDragon, 0.0625F, h, l);
-            vertexConsumer4.unsetDefaultOverlayCoords();
+            vertexConsumer4 = multiBufferSource.getBuffer(this.model.renderType(DRAGON_LOCATION));
+            this.model.renderToBuffer(poseStack, vertexConsumer4, l, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F);
         }
 
-        vertexConsumer4 = multiBufferSource.getBuffer(RenderType.EYES(DRAGON_EYES_LOCATION));
-        OverlayTexture.setDefault(vertexConsumer4);
-        this.model.render(poseStack, vertexConsumer4, enderDragon, 0.0625F, h, l);
-        vertexConsumer4.unsetDefaultOverlayCoords();
+        vertexConsumer4 = multiBufferSource.getBuffer(RenderType.eyes(DRAGON_EYES_LOCATION));
+        this.model.renderToBuffer(poseStack, vertexConsumer4, l, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F);
         float n;
         float o;
         if (enderDragon.dragonDeathTime > 0) {
@@ -75,17 +69,17 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             }
 
             Random random = new Random(432L);
-            VertexConsumer vertexConsumer5 = multiBufferSource.getBuffer(RenderType.LIGHTNING);
+            VertexConsumer vertexConsumer5 = multiBufferSource.getBuffer(RenderType.lightning());
             poseStack.pushPose();
             poseStack.translate(0.0, -1.0, -2.0);
 
             for(int p = 0; (float)p < (n + n * n) / 2.0F * 60.0F; ++p) {
-                poseStack.mulPose(Vector3f.XP.rotation(random.nextFloat() * 360.0F, true));
-                poseStack.mulPose(Vector3f.YP.rotation(random.nextFloat() * 360.0F, true));
-                poseStack.mulPose(Vector3f.ZP.rotation(random.nextFloat() * 360.0F, true));
-                poseStack.mulPose(Vector3f.XP.rotation(random.nextFloat() * 360.0F, true));
-                poseStack.mulPose(Vector3f.YP.rotation(random.nextFloat() * 360.0F, true));
-                poseStack.mulPose(Vector3f.ZP.rotation(random.nextFloat() * 360.0F + n * 90.0F, true));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(random.nextFloat() * 360.0F));
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(random.nextFloat() * 360.0F));
+                poseStack.mulPose(Vector3f.ZP.rotationDegrees(random.nextFloat() * 360.0F));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(random.nextFloat() * 360.0F));
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(random.nextFloat() * 360.0F));
+                poseStack.mulPose(Vector3f.ZP.rotationDegrees(random.nextFloat() * 360.0F + n * 90.0F));
                 float q = random.nextFloat() * 20.0F + 5.0F + o * 10.0F;
                 float r = random.nextFloat() * 2.0F + 1.0F + o * 2.0F;
                 Matrix4f matrix4f = poseStack.getPose();
@@ -107,9 +101,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         poseStack.popPose();
         if (enderDragon.nearestCrystal != null) {
             poseStack.pushPose();
-            n = (float)(enderDragon.nearestCrystal.x - Mth.lerp((double)h, enderDragon.xo, enderDragon.x));
-            o = (float)(enderDragon.nearestCrystal.y - Mth.lerp((double)h, enderDragon.yo, enderDragon.y));
-            float v = (float)(enderDragon.nearestCrystal.z - Mth.lerp((double)h, enderDragon.zo, enderDragon.z));
+            n = (float)(enderDragon.nearestCrystal.getX() - Mth.lerp((double)h, enderDragon.xo, enderDragon.getX()));
+            o = (float)(enderDragon.nearestCrystal.getY() - Mth.lerp((double)h, enderDragon.yo, enderDragon.getY()));
+            float v = (float)(enderDragon.nearestCrystal.getZ() - Mth.lerp((double)h, enderDragon.zo, enderDragon.getZ()));
             renderCrystalBeams(n, o + EndCrystalRenderer.getY(enderDragon.nearestCrystal, h), v, h, enderDragon.tickCount, poseStack, multiBufferSource, l);
             poseStack.popPose();
         }
@@ -139,10 +133,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         float m = Mth.sqrt(f * f + g * g + h * h);
         poseStack.pushPose();
         poseStack.translate(0.0, 2.0, 0.0);
-        poseStack.mulPose(Vector3f.YP.rotation((float)(-Math.atan2((double)h, (double)f)) - 1.5707964F, false));
-        poseStack.mulPose(Vector3f.XP.rotation((float)(-Math.atan2((double)l, (double)g)) - 1.5707964F, false));
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(CRYSTAL_BEAM_LOCATION, false, true, true));
-        OverlayTexture.setDefault(vertexConsumer);
+        poseStack.mulPose(Vector3f.YP.rotation((float)(-Math.atan2((double)h, (double)f)) - 1.5707964F));
+        poseStack.mulPose(Vector3f.XP.rotation((float)(-Math.atan2((double)l, (double)g)) - 1.5707964F));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySmoothCutout(CRYSTAL_BEAM_LOCATION));
         float n = 0.0F - ((float)j + i) * 0.01F;
         float o = Mth.sqrt(f * f + g * g + h * h) / 32.0F - ((float)j + i) * 0.01F;
         int p = true;
@@ -155,17 +148,16 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             float u = Mth.sin((float)(t % 8) * 6.2831855F / 8.0F) * 0.75F;
             float v = Mth.cos((float)(t % 8) * 6.2831855F / 8.0F) * 0.75F;
             float w = (float)(t % 8) / 8.0F;
-            vertexConsumer.vertex(matrix4f, q * 0.2F, r * 0.2F, 0.0F).color(0, 0, 0, 255).uv(s, n).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, q, r, m).color(255, 255, 255, 255).uv(s, o).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, u, v, m).color(255, 255, 255, 255).uv(w, o).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, u * 0.2F, v * 0.2F, 0.0F).color(0, 0, 0, 255).uv(w, n).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
+            vertexConsumer.vertex(matrix4f, q * 0.2F, r * 0.2F, 0.0F).color(0, 0, 0, 255).uv(s, n).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
+            vertexConsumer.vertex(matrix4f, q, r, m).color(255, 255, 255, 255).uv(s, o).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
+            vertexConsumer.vertex(matrix4f, u, v, m).color(255, 255, 255, 255).uv(w, o).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
+            vertexConsumer.vertex(matrix4f, u * 0.2F, v * 0.2F, 0.0F).color(0, 0, 0, 255).uv(w, n).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(k).normal(0.0F, 1.0F, 0.0F).endVertex();
             q = u;
             r = v;
             s = w;
         }
 
         poseStack.popPose();
-        vertexConsumer.unsetDefaultOverlayCoords();
     }
 
     public ResourceLocation getTextureLocation(EnderDragon enderDragon) {
@@ -173,7 +165,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DragonModel extends Model {
+    public static class DragonModel extends EntityModel<EnderDragon> {
         private final ModelPart head;
         private final ModelPart neck;
         private final ModelPart jaw;
@@ -186,8 +178,12 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         private final ModelPart frontFoot;
         private final ModelPart wing;
         private final ModelPart wingTip;
+        @Nullable
+        private EnderDragon entity;
+        private float a;
 
         public DragonModel(float f) {
+            super(RenderType::entityCutoutNoCull);
             this.texWidth = 256;
             this.texHeight = 256;
             float g = -16.0F;
@@ -246,93 +242,102 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.rearLegTip.addChild(this.rearFoot);
         }
 
-        public void render(PoseStack poseStack, VertexConsumer vertexConsumer, EnderDragon enderDragon, float f, float g, int i) {
-            poseStack.pushPose();
-            float h = Mth.lerp(g, enderDragon.oFlapTime, enderDragon.flapTime);
-            this.jaw.xRot = (float)(Math.sin((double)(h * 6.2831855F)) + 1.0) * 0.2F;
-            float j = (float)(Math.sin((double)(h * 6.2831855F - 1.0F)) + 1.0);
-            j = (j * j + j * 2.0F) * 0.05F;
-            poseStack.translate(0.0, (double)(j - 2.0F), -3.0);
-            poseStack.mulPose(Vector3f.XP.rotation(j * 2.0F, true));
-            float k = 0.0F;
-            float l = 20.0F;
-            float m = -12.0F;
-            float n = 1.5F;
-            double[] ds = enderDragon.getLatencyPos(6, g);
-            float o = Mth.rotWrap(enderDragon.getLatencyPos(5, g)[0] - enderDragon.getLatencyPos(10, g)[0]);
-            float p = Mth.rotWrap(enderDragon.getLatencyPos(5, g)[0] + (double)(o / 2.0F));
-            float q = h * 6.2831855F;
+        public void prepareMobModel(EnderDragon enderDragon, float f, float g, float h) {
+            this.entity = enderDragon;
+            this.a = h;
+        }
 
-            float u;
-            for(int r = 0; r < 5; ++r) {
-                double[] es = enderDragon.getLatencyPos(5 - r, g);
-                u = (float)Math.cos((double)((float)r * 0.45F + q)) * 0.15F;
+        public void setupAnim(EnderDragon enderDragon, float f, float g, float h, float i, float j, float k) {
+        }
+
+        public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+            float k = 0.0625F;
+            poseStack.pushPose();
+            float l = Mth.lerp(this.a, this.entity.oFlapTime, this.entity.flapTime);
+            this.jaw.xRot = (float)(Math.sin((double)(l * 6.2831855F)) + 1.0) * 0.2F;
+            float m = (float)(Math.sin((double)(l * 6.2831855F - 1.0F)) + 1.0);
+            m = (m * m + m * 2.0F) * 0.05F;
+            poseStack.translate(0.0, (double)(m - 2.0F), -3.0);
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(m * 2.0F));
+            float n = 0.0F;
+            float o = 20.0F;
+            float p = -12.0F;
+            float q = 1.5F;
+            double[] ds = this.entity.getLatencyPos(6, this.a);
+            float r = Mth.rotWrap(this.entity.getLatencyPos(5, this.a)[0] - this.entity.getLatencyPos(10, this.a)[0]);
+            float s = Mth.rotWrap(this.entity.getLatencyPos(5, this.a)[0] + (double)(r / 2.0F));
+            float t = l * 6.2831855F;
+
+            float x;
+            for(int u = 0; u < 5; ++u) {
+                double[] es = this.entity.getLatencyPos(5 - u, this.a);
+                x = (float)Math.cos((double)((float)u * 0.45F + t)) * 0.15F;
                 this.neck.yRot = Mth.rotWrap(es[0] - ds[0]) * 0.017453292F * 1.5F;
-                this.neck.xRot = u + enderDragon.getHeadPartYOffset(r, ds, es) * 0.017453292F * 1.5F * 5.0F;
-                this.neck.zRot = -Mth.rotWrap(es[0] - (double)p) * 0.017453292F * 1.5F;
-                this.neck.y = l;
-                this.neck.z = m;
-                this.neck.x = k;
-                l = (float)((double)l + Math.sin((double)this.neck.xRot) * 10.0);
-                m = (float)((double)m - Math.cos((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
-                k = (float)((double)k - Math.sin((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
-                this.neck.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
+                this.neck.xRot = x + this.entity.getHeadPartYOffset(u, ds, es) * 0.017453292F * 1.5F * 5.0F;
+                this.neck.zRot = -Mth.rotWrap(es[0] - (double)s) * 0.017453292F * 1.5F;
+                this.neck.y = o;
+                this.neck.z = p;
+                this.neck.x = n;
+                o = (float)((double)o + Math.sin((double)this.neck.xRot) * 10.0);
+                p = (float)((double)p - Math.cos((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
+                n = (float)((double)n - Math.sin((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
+                this.neck.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
             }
 
-            this.head.y = l;
-            this.head.z = m;
-            this.head.x = k;
-            double[] fs = enderDragon.getLatencyPos(0, g);
+            this.head.y = o;
+            this.head.z = p;
+            this.head.x = n;
+            double[] fs = this.entity.getLatencyPos(0, this.a);
             this.head.yRot = Mth.rotWrap(fs[0] - ds[0]) * 0.017453292F;
-            this.head.xRot = Mth.rotWrap((double)enderDragon.getHeadPartYOffset(6, ds, fs)) * 0.017453292F * 1.5F * 5.0F;
-            this.head.zRot = -Mth.rotWrap(fs[0] - (double)p) * 0.017453292F;
-            this.head.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
+            this.head.xRot = Mth.rotWrap((double)this.entity.getHeadPartYOffset(6, ds, fs)) * 0.017453292F * 1.5F * 5.0F;
+            this.head.zRot = -Mth.rotWrap(fs[0] - (double)s) * 0.017453292F;
+            this.head.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
             poseStack.pushPose();
             poseStack.translate(0.0, 1.0, 0.0);
-            poseStack.mulPose(Vector3f.ZP.rotation(-o * 1.5F, true));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(-r * 1.5F));
             poseStack.translate(0.0, -1.0, 0.0);
             this.body.zRot = 0.0F;
-            this.body.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
+            this.body.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
 
-            for(int t = 0; t < 2; ++t) {
-                u = h * 6.2831855F;
-                this.wing.xRot = 0.125F - (float)Math.cos((double)u) * 0.2F;
+            for(int w = 0; w < 2; ++w) {
+                x = l * 6.2831855F;
+                this.wing.xRot = 0.125F - (float)Math.cos((double)x) * 0.2F;
                 this.wing.yRot = 0.25F;
-                this.wing.zRot = (float)(Math.sin((double)u) + 0.125) * 0.8F;
-                this.wingTip.zRot = -((float)(Math.sin((double)(u + 2.0F)) + 0.5)) * 0.75F;
-                this.rearLeg.xRot = 1.0F + j * 0.1F;
-                this.rearLegTip.xRot = 0.5F + j * 0.1F;
-                this.rearFoot.xRot = 0.75F + j * 0.1F;
-                this.frontLeg.xRot = 1.3F + j * 0.1F;
-                this.frontLegTip.xRot = -0.5F - j * 0.1F;
-                this.frontFoot.xRot = 0.75F + j * 0.1F;
-                this.wing.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
-                this.frontLeg.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
-                this.rearLeg.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
+                this.wing.zRot = (float)(Math.sin((double)x) + 0.125) * 0.8F;
+                this.wingTip.zRot = -((float)(Math.sin((double)(x + 2.0F)) + 0.5)) * 0.75F;
+                this.rearLeg.xRot = 1.0F + m * 0.1F;
+                this.rearLegTip.xRot = 0.5F + m * 0.1F;
+                this.rearFoot.xRot = 0.75F + m * 0.1F;
+                this.frontLeg.xRot = 1.3F + m * 0.1F;
+                this.frontLegTip.xRot = -0.5F - m * 0.1F;
+                this.frontFoot.xRot = 0.75F + m * 0.1F;
+                this.wing.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
+                this.frontLeg.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
+                this.rearLeg.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
                 poseStack.scale(-1.0F, 1.0F, 1.0F);
             }
 
             poseStack.popPose();
-            float v = -((float)Math.sin((double)(h * 6.2831855F))) * 0.0F;
-            q = h * 6.2831855F;
-            l = 10.0F;
-            m = 60.0F;
-            k = 0.0F;
-            ds = enderDragon.getLatencyPos(11, g);
+            float y = -((float)Math.sin((double)(l * 6.2831855F))) * 0.0F;
+            t = l * 6.2831855F;
+            o = 10.0F;
+            p = 60.0F;
+            n = 0.0F;
+            ds = this.entity.getLatencyPos(11, this.a);
 
-            for(int w = 0; w < 12; ++w) {
-                fs = enderDragon.getLatencyPos(12 + w, g);
-                v = (float)((double)v + Math.sin((double)((float)w * 0.45F + q)) * 0.05000000074505806);
+            for(int z = 0; z < 12; ++z) {
+                fs = this.entity.getLatencyPos(12 + z, this.a);
+                y = (float)((double)y + Math.sin((double)((float)z * 0.45F + t)) * 0.05000000074505806);
                 this.neck.yRot = (Mth.rotWrap(fs[0] - ds[0]) * 1.5F + 180.0F) * 0.017453292F;
-                this.neck.xRot = v + (float)(fs[1] - ds[1]) * 0.017453292F * 1.5F * 5.0F;
-                this.neck.zRot = Mth.rotWrap(fs[0] - (double)p) * 0.017453292F * 1.5F;
-                this.neck.y = l;
-                this.neck.z = m;
-                this.neck.x = k;
-                l = (float)((double)l + Math.sin((double)this.neck.xRot) * 10.0);
-                m = (float)((double)m - Math.cos((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
-                k = (float)((double)k - Math.sin((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
-                this.neck.render(poseStack, vertexConsumer, f, i, (TextureAtlasSprite)null);
+                this.neck.xRot = y + (float)(fs[1] - ds[1]) * 0.017453292F * 1.5F * 5.0F;
+                this.neck.zRot = Mth.rotWrap(fs[0] - (double)s) * 0.017453292F * 1.5F;
+                this.neck.y = o;
+                this.neck.z = p;
+                this.neck.x = n;
+                o = (float)((double)o + Math.sin((double)this.neck.xRot) * 10.0);
+                p = (float)((double)p - Math.cos((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
+                n = (float)((double)n - Math.sin((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
+                this.neck.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null);
             }
 
             poseStack.popPose();

@@ -160,7 +160,7 @@ public class Font implements AutoCloseable {
                 if (resourceLocation != null) {
                     x = bl4 ? glyphInfo.getBoldOffset() : 0.0F;
                     y = bl ? glyphInfo.getShadowOffset() : 0.0F;
-                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bl2 ? RenderType.TEXT_SEE_THROUGH(resourceLocation) : RenderType.TEXT(resourceLocation));
+                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bl2 ? RenderType.textSeeThrough(resourceLocation) : RenderType.text(resourceLocation));
                     this.renderChar(bakedGlyph, bl4, bl5, x, o + y, g + y, matrix4f, vertexConsumer, p, q, r, s, k);
                 }
 
@@ -190,7 +190,7 @@ public class Font implements AutoCloseable {
             BakedGlyph bakedGlyph2 = this.fonts.whiteGlyph();
             ResourceLocation resourceLocation2 = bakedGlyph2.getTexture();
             if (resourceLocation2 != null) {
-                VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(bl2 ? RenderType.TEXT_SEE_THROUGH(resourceLocation2) : RenderType.TEXT(resourceLocation2));
+                VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(bl2 ? RenderType.textSeeThrough(resourceLocation2) : RenderType.text(resourceLocation2));
                 Iterator var43 = list.iterator();
 
                 while(var43.hasNext()) {

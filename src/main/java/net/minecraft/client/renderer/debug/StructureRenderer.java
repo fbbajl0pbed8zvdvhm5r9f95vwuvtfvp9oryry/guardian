@@ -44,7 +44,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.disableDepthTest();
         BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.LINES);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         Iterator var15;
         if (this.postMainBoxes.containsKey(dimensionType)) {
             var15 = ((Map)this.postMainBoxes.get(dimensionType)).values().iterator();

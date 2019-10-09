@@ -27,7 +27,7 @@ public class OutlineBufferSource implements MultiBufferSource {
         VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
         Optional<ResourceLocation> optional = renderType.outlineTexture();
         if (optional.isPresent()) {
-            VertexConsumer vertexConsumer2 = this.outlineBufferSource.getBuffer(RenderType.OUTLINE((ResourceLocation)optional.get()));
+            VertexConsumer vertexConsumer2 = this.outlineBufferSource.getBuffer(RenderType.outline((ResourceLocation)optional.get()));
             EntityOutlineGenerator entityOutlineGenerator = new EntityOutlineGenerator(vertexConsumer2, this.teamR, this.teamG, this.teamB, this.teamA);
             return new VertexMultiConsumer(ImmutableList.of(entityOutlineGenerator, vertexConsumer));
         } else {
@@ -61,12 +61,6 @@ public class OutlineBufferSource implements MultiBufferSource {
         }
 
         public void defaultColor(int i, int j, int k, int l) {
-        }
-
-        public void defaultOverlayCoords(int i, int j) {
-        }
-
-        public void unsetDefaultOverlayCoords() {
         }
 
         public VertexConsumer vertex(double d, double e, double f) {

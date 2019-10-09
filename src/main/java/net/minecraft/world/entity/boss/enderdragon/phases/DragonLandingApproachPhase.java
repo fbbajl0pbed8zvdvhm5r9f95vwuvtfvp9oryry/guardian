@@ -30,7 +30,7 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
     }
 
     public void doServerTick() {
-        double d = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.x, this.dragon.y, this.dragon.z);
+        double d = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
         if (d < 100.0 || d > 22500.0 || this.dragon.horizontalCollision || this.dragon.verticalCollision) {
             this.findNewTarget();
         }
@@ -49,7 +49,7 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
             Player player = this.dragon.level.getNearestPlayer(NEAR_EGG_TARGETING, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
             int k;
             if (player != null) {
-                Vec3 vec3 = (new Vec3(player.x, 0.0, player.z)).normalize();
+                Vec3 vec3 = (new Vec3(player.getX(), 0.0, player.getZ())).normalize();
                 k = this.dragon.findClosestNode(-vec3.x * 40.0, 105.0, -vec3.z * 40.0);
             } else {
                 k = this.dragon.findClosestNode(40.0, (double)blockPos.getY(), 0.0);

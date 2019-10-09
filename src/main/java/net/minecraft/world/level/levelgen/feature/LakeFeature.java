@@ -8,22 +8,22 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.material.Material;
 
-public class LakeFeature extends Feature<LakeConfiguration> {
+public class LakeFeature extends Feature<BlockStateConfiguration> {
     private static final BlockState AIR;
 
-    public LakeFeature(Function<Dynamic<?>, ? extends LakeConfiguration> function) {
+    public LakeFeature(Function<Dynamic<?>, ? extends BlockStateConfiguration> function) {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, LakeConfiguration lakeConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockStateConfiguration blockStateConfiguration) {
         while(blockPos.getY() > 5 && levelAccessor.isEmptyBlock(blockPos)) {
             blockPos = blockPos.below();
         }
@@ -76,7 +76,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                                     return false;
                                 }
 
-                                if (db < 4 && !material.isSolid() && levelAccessor.getBlockState(blockPos.offset(bb, db, cb)) != lakeConfiguration.state) {
+                                if (db < 4 && !material.isSolid() && levelAccessor.getBlockState(blockPos.offset(bb, db, cb)) != blockStateConfiguration.state) {
                                     return false;
                                 }
                             }
@@ -88,7 +88,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                     for(cb = 0; cb < 16; ++cb) {
                         for(db = 0; db < 8; ++db) {
                             if (bls[(bb * 16 + cb) * 8 + db]) {
-                                levelAccessor.setBlock(blockPos.offset(bb, db, cb), db >= 4 ? AIR : lakeConfiguration.state, 2);
+                                levelAccessor.setBlock(blockPos.offset(bb, db, cb), db >= 4 ? AIR : blockStateConfiguration.state, 2);
                             }
                         }
                     }
@@ -100,7 +100,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                         for(db = 4; db < 8; ++db) {
                             if (bls[(bb * 16 + cb) * 8 + db]) {
                                 blockPos3 = blockPos.offset(bb, db - 1, cb);
-                                if (Block.equalsDirt(levelAccessor.getBlockState(blockPos3).getBlock()) && levelAccessor.getBrightness(LightLayer.SKY, blockPos.offset(bb, db, cb)) > 0) {
+                                if (isDirt(levelAccessor.getBlockState(blockPos3).getBlock()) && levelAccessor.getBrightness(LightLayer.SKY, blockPos.offset(bb, db, cb)) > 0) {
                                     Biome biome = levelAccessor.getBiome(blockPos3);
                                     if (biome.getSurfaceBuilderConfig().getTopMaterial().getBlock() == Blocks.MYCELIUM) {
                                         levelAccessor.setBlock(blockPos3, Blocks.MYCELIUM.defaultBlockState(), 2);
@@ -113,7 +113,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                     }
                 }
 
-                if (lakeConfiguration.state.getMaterial() == Material.LAVA) {
+                if (blockStateConfiguration.state.getMaterial() == Material.LAVA) {
                     for(bb = 0; bb < 16; ++bb) {
                         for(cb = 0; cb < 16; ++cb) {
                             for(db = 0; db < 8; ++db) {
@@ -126,7 +126,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                     }
                 }
 
-                if (lakeConfiguration.state.getMaterial() == Material.WATER) {
+                if (blockStateConfiguration.state.getMaterial() == Material.WATER) {
                     for(bb = 0; bb < 16; ++bb) {
                         for(cb = 0; cb < 16; ++cb) {
                             int gb = true;

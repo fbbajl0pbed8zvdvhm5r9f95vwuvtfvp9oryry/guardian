@@ -196,7 +196,7 @@ public abstract class LivingEntity extends Entity {
         this.setHealth(this.getMaxHealth());
         this.blocksBuilding = true;
         this.rotA = (float)((Math.random() + 1.0) * 0.009999999776482582);
-        this.setPos(this.x, this.y, this.z);
+        this.refreshBoundingBox();
         this.timeOffs = (float)Math.random() * 12398.0F;
         this.yRot = (float)(Math.random() * 6.2831854820251465);
         this.yHeadRot = this.yRot;
@@ -248,7 +248,7 @@ public abstract class LivingEntity extends Entity {
             if (!blockState.isAir()) {
                 double e = Math.min((double)(0.2F + f / 15.0F), 2.5);
                 int i = (int)(150.0 * e);
-                ((ServerLevel)this.level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), this.x, this.y, this.z, i, 0.0, 0.0, 0.0, 0.15000000596046448);
+                ((ServerLevel)this.level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), this.getX(), this.getY(), this.getZ(), i, 0.0, 0.0, 0.0, 0.15000000596046448);
             }
         }
 
@@ -293,7 +293,7 @@ public abstract class LivingEntity extends Entity {
 
         boolean bl2 = bl && ((Player)this).abilities.invulnerable;
         if (this.isAlive()) {
-            if (this.isUnderLiquid(FluidTags.WATER) && this.level.getBlockState(new BlockPos(this.x, this.y + (double)this.getEyeHeight(), this.z)).getBlock() != Blocks.BUBBLE_COLUMN) {
+            if (this.isUnderLiquid(FluidTags.WATER) && this.level.getBlockState(new BlockPos(this.getX(), this.getEyeY(), this.getZ())).getBlock() != Blocks.BUBBLE_COLUMN) {
                 if (!this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && !bl2) {
                     this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
                     if (this.getAirSupply() == -20) {
@@ -304,7 +304,7 @@ public abstract class LivingEntity extends Entity {
                             float f = this.random.nextFloat() - this.random.nextFloat();
                             float g = this.random.nextFloat() - this.random.nextFloat();
                             float h = this.random.nextFloat() - this.random.nextFloat();
-                            this.level.addParticle(ParticleTypes.BUBBLE, this.x + (double)f, this.y + (double)g, this.z + (double)h, vec3.x, vec3.y, vec3.z);
+                            this.level.addParticle(ParticleTypes.BUBBLE, this.getX() + (double)f, this.getY() + (double)g, this.getZ() + (double)h, vec3.x, vec3.y, vec3.z);
                         }
 
                         this.hurt(DamageSource.DROWN, 2.0F);
@@ -400,7 +400,7 @@ public abstract class LivingEntity extends Entity {
                 while(k > 0) {
                     int j = ExperienceOrb.getExperienceValue(k);
                     k -= j;
-                    this.level.addFreshEntity(new ExperienceOrb(this.level, this.x, this.y, this.z, j));
+                    this.level.addFreshEntity(new ExperienceOrb(this.level, this.getX(), this.getY(), this.getZ(), j));
                 }
             }
 
@@ -410,7 +410,7 @@ public abstract class LivingEntity extends Entity {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.level.addParticle(ParticleTypes.POOF, this.x + (double)(this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double)this.getBbWidth(), this.y + (double)(this.random.nextFloat() * this.getBbHeight()), this.z + (double)(this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double)this.getBbWidth(), d, e, f);
+                this.level.addParticle(ParticleTypes.POOF, this.getRandomX(1.0), this.getRandomY(), this.getRandomZ(1.0), d, e, f);
             }
         }
 
@@ -622,7 +622,7 @@ public abstract class LivingEntity extends Entity {
                 double d = (double)(i >> 16 & 255) / 255.0;
                 double e = (double)(i >> 8 & 255) / 255.0;
                 double f = (double)(i >> 0 & 255) / 255.0;
-                this.level.addParticle(bl ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT, this.x + (this.random.nextDouble() - 0.5) * (double)this.getBbWidth(), this.y + this.random.nextDouble() * (double)this.getBbHeight(), this.z + (this.random.nextDouble() - 0.5) * (double)this.getBbWidth(), d, e, f);
+                this.level.addParticle(bl ? ParticleTypes.AMBIENT_ENTITY_EFFECT : ParticleTypes.ENTITY_EFFECT, this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), d, e, f);
             }
         }
 
@@ -925,10 +925,10 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 if (entity2 != null) {
-                    double i = entity2.x - this.x;
+                    double i = entity2.getX() - this.getX();
 
                     double j;
-                    for(j = entity2.z - this.z; i * i + j * j < 1.0E-4; j = (Math.random() - Math.random()) * 0.01) {
+                    for(j = entity2.getZ() - this.getZ(); i * i + j * j < 1.0E-4; j = (Math.random() - Math.random()) * 0.01) {
                         i = (Math.random() - Math.random()) * 0.01;
                     }
 
@@ -978,7 +978,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void blockedByShield(LivingEntity livingEntity) {
-        livingEntity.knockback(this, 0.5F, livingEntity.x - this.x, livingEntity.z - this.z);
+        livingEntity.knockback(this, 0.5F, livingEntity.getX() - this.getX(), livingEntity.getZ() - this.getZ());
     }
 
     private boolean checkTotemDeathProtection(DamageSource damageSource) {
@@ -1048,7 +1048,7 @@ public abstract class LivingEntity extends Entity {
             Vec3 vec3 = damageSource.getSourcePosition();
             if (vec3 != null) {
                 Vec3 vec32 = this.getViewVector(1.0F);
-                Vec3 vec33 = vec3.vectorTo(new Vec3(this.x, this.y, this.z)).normalize();
+                Vec3 vec33 = vec3.vectorTo(this.position()).normalize();
                 vec33 = new Vec3(vec33.x, 0.0, vec33.z);
                 if (vec33.dot(vec32) < 0.0) {
                     return true;
@@ -1082,7 +1082,7 @@ public abstract class LivingEntity extends Entity {
                 boolean bl = false;
                 if (livingEntity instanceof WitherBoss) {
                     if (this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+                        BlockPos blockPos = new BlockPos(this);
                         BlockState blockState = Blocks.WITHER_ROSE.defaultBlockState();
                         if (this.level.getBlockState(blockPos).isAir() && blockState.canSurvive(this.level, blockPos)) {
                             this.level.setBlock(blockPos, blockState, 3);
@@ -1091,7 +1091,7 @@ public abstract class LivingEntity extends Entity {
                     }
 
                     if (!bl) {
-                        ItemEntity itemEntity = new ItemEntity(this.level, this.x, this.y, this.z, new ItemStack(Items.WITHER_ROSE));
+                        ItemEntity itemEntity = new ItemEntity(this.level, this.getX(), this.getY(), this.getZ(), new ItemStack(Items.WITHER_ROSE));
                         this.level.addFreshEntity(itemEntity);
                     }
                 }
@@ -1106,7 +1106,7 @@ public abstract class LivingEntity extends Entity {
     private void breakItem(ItemStack itemStack) {
         if (!itemStack.isEmpty()) {
             if (!this.isSilent()) {
-                this.level.playLocalSound(this.x, this.y, this.z, SoundEvents.ITEM_BREAK, this.getSoundSource(), 0.8F, 0.8F + this.level.random.nextFloat() * 0.4F, false);
+                this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ITEM_BREAK, this.getSoundSource(), 0.8F, 0.8F + this.level.random.nextFloat() * 0.4F, false);
             }
 
             this.spawnItemParticles(itemStack, 5);
@@ -1222,24 +1222,37 @@ public abstract class LivingEntity extends Entity {
         return !this.removed && this.getHealth() > 0.0F;
     }
 
-    public void causeFallDamage(float f, float g) {
-        super.causeFallDamage(f, g);
-        MobEffectInstance mobEffectInstance = this.getEffect(MobEffects.JUMP);
-        float h = mobEffectInstance == null ? 0.0F : (float)(mobEffectInstance.getAmplifier() + 1);
-        int i = Mth.ceil((f - 3.0F - h) * g);
+    public boolean causeFallDamage(float f, float g) {
+        boolean bl = super.causeFallDamage(f, g);
+        int i = this.calculateFallDamage(f, g);
         if (i > 0) {
             this.playSound(this.getFallDamageSound(i), 1.0F, 1.0F);
+            this.playBlockFallSound();
             this.hurt(DamageSource.FALL, (float)i);
-            int j = Mth.floor(this.x);
-            int k = Mth.floor(this.y - 0.20000000298023224);
-            int l = Mth.floor(this.z);
-            BlockState blockState = this.level.getBlockState(new BlockPos(j, k, l));
+            return true;
+        } else {
+            return bl;
+        }
+    }
+
+    protected int calculateFallDamage(float f, float g) {
+        MobEffectInstance mobEffectInstance = this.getEffect(MobEffects.JUMP);
+        float h = mobEffectInstance == null ? 0.0F : (float)(mobEffectInstance.getAmplifier() + 1);
+        return Mth.ceil((f - 3.0F - h) * g);
+    }
+
+    protected void playBlockFallSound() {
+        if (!this.isSilent()) {
+            int i = Mth.floor(this.getX());
+            int j = Mth.floor(this.getY() - 0.20000000298023224);
+            int k = Mth.floor(this.getZ());
+            BlockState blockState = this.level.getBlockState(new BlockPos(i, j, k));
             if (!blockState.isAir()) {
                 SoundType soundType = blockState.getSoundType();
                 this.playSound(soundType.getFallSound(), soundType.getVolume() * 0.5F, soundType.getPitch() * 0.75F);
             }
-        }
 
+        }
     }
 
     public int getArmorValue() {
@@ -1481,9 +1494,9 @@ public abstract class LivingEntity extends Entity {
                     float f = (this.random.nextFloat() - 0.5F) * 0.2F;
                     float g = (this.random.nextFloat() - 0.5F) * 0.2F;
                     float h = (this.random.nextFloat() - 0.5F) * 0.2F;
-                    double e = Mth.lerp(d, this.xo, this.x) + (this.random.nextDouble() - 0.5) * (double)this.getBbWidth() * 2.0;
-                    double k = Mth.lerp(d, this.yo, this.y) + this.random.nextDouble() * (double)this.getBbHeight();
-                    double l = Mth.lerp(d, this.zo, this.z) + (this.random.nextDouble() - 0.5) * (double)this.getBbWidth() * 2.0;
+                    double e = Mth.lerp(d, this.xo, this.getX()) + (this.random.nextDouble() - 0.5) * (double)this.getBbWidth() * 2.0;
+                    double k = Mth.lerp(d, this.yo, this.getY()) + this.random.nextDouble() * (double)this.getBbHeight();
+                    double l = Mth.lerp(d, this.zo, this.getZ()) + (this.random.nextDouble() - 0.5) * (double)this.getBbWidth() * 2.0;
                     this.level.addParticle(ParticleTypes.PORTAL, e, k, l, (double)f, (double)g, (double)h);
                 }
 
@@ -1638,15 +1651,15 @@ public abstract class LivingEntity extends Entity {
         double p;
         int r;
         if (!(entity instanceof Boat) && !(entity instanceof AbstractHorse)) {
-            double t = entity.x;
-            double u = entity.getBoundingBox().minY + (double)entity.getBbHeight();
-            double v = entity.z;
+            double t = entity.getX();
+            double u = entity.getY(1.0);
+            double v = entity.getZ();
             Direction direction = entity.getMotionDirection();
             if (direction != null && direction.getAxis() != Direction.Axis.Y) {
                 Direction direction2 = direction.getClockWise();
                 int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
-                w = Math.floor(this.x) + 0.5;
-                double x = Math.floor(this.z) + 0.5;
+                w = Math.floor(this.getX()) + 0.5;
+                double x = Math.floor(this.getZ()) + 0.5;
                 o = this.getBoundingBox().maxX - this.getBoundingBox().minX;
                 p = this.getBoundingBox().maxZ - this.getBoundingBox().minZ;
                 AABB aABB3 = new AABB(w - o / 2.0, entity.getBoundingBox().minY, x - p / 2.0, w + o / 2.0, Math.floor(entity.getBoundingBox().minY) + (double)this.getBbHeight(), x + p / 2.0);
@@ -1662,23 +1675,23 @@ public abstract class LivingEntity extends Entity {
                     AABB aABB4 = aABB3.move(ab, 0.0, bb);
                     BlockPos blockPos3;
                     if (this.level.noCollision(this, aABB4)) {
-                        blockPos3 = new BlockPos(cb, this.y, db);
+                        blockPos3 = new BlockPos(cb, this.getY(), db);
                         if (this.level.getBlockState(blockPos3).entityCanStandOn(this.level, blockPos3, this)) {
-                            this.teleportTo(cb, this.y + 1.0, db);
+                            this.teleportTo(cb, this.getY() + 1.0, db);
                             return;
                         }
 
-                        BlockPos blockPos2 = new BlockPos(cb, this.y - 1.0, db);
+                        BlockPos blockPos2 = new BlockPos(cb, this.getY() - 1.0, db);
                         if (this.level.getBlockState(blockPos2).entityCanStandOn(this.level, blockPos2, this) || this.level.getFluidState(blockPos2).is(FluidTags.WATER)) {
                             t = cb;
-                            u = this.y + 1.0;
+                            u = this.getY() + 1.0;
                             v = db;
                         }
                     } else {
-                        blockPos3 = new BlockPos(cb, this.y + 1.0, db);
+                        blockPos3 = new BlockPos(cb, this.getY() + 1.0, db);
                         if (this.level.noCollision(this, aABB4.move(0.0, 1.0, 0.0)) && this.level.getBlockState(blockPos3).entityCanStandOn(this.level, blockPos3, this)) {
                             t = cb;
-                            u = this.y + 2.0;
+                            u = this.getY() + 2.0;
                             v = db;
                         }
                     }
@@ -1706,10 +1719,10 @@ public abstract class LivingEntity extends Entity {
             float l = -Mth.sin(k);
             float m = -Mth.cos(k);
             w = Math.abs(l) > Math.abs(m) ? d / (double)Math.abs(l) : d / (double)Math.abs(m);
-            AABB aABB2 = this.getBoundingBox().move(-this.x, -this.y, -this.z);
+            AABB aABB2 = this.getBoundingBox().move(-this.getX(), -this.getY(), -this.getZ());
             ImmutableSet<Entity> immutableSet = ImmutableSet.of(this, entity);
-            o = this.x + (double)l * w;
-            p = this.z + (double)m * w;
+            o = this.getX() + (double)l * w;
+            p = this.getZ() + (double)m * w;
             double q = 0.001;
 
             for(r = 0; r < j; ++r) {
@@ -1722,7 +1735,7 @@ public abstract class LivingEntity extends Entity {
                 ++q;
             }
 
-            this.setPos(entity.x, entity.y + (double)this.getBbHeight() + 0.001, entity.z);
+            this.setPos(entity.getX(), entity.getY(1.0) + 0.001, entity.getZ());
         }
     }
 
@@ -1743,6 +1756,7 @@ public abstract class LivingEntity extends Entity {
             g = this.getJumpPower();
         }
 
+        g *= this.getJumpFactor();
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.x, (double)g, vec3.z);
         if (this.isSprinting()) {
@@ -1782,7 +1796,7 @@ public abstract class LivingEntity extends Entity {
             double j;
             if (!this.isInWater() || this instanceof Player && ((Player)this).abilities.flying) {
                 if (this.isInLava() && (!(this instanceof Player) || !((Player)this).abilities.flying)) {
-                    e = this.y;
+                    e = this.getY();
                     this.moveRelative(0.02F, vec3);
                     this.move(MoverType.SELF, this.getDeltaMovement());
                     this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
@@ -1791,7 +1805,7 @@ public abstract class LivingEntity extends Entity {
                     }
 
                     Vec3 vec35 = this.getDeltaMovement();
-                    if (this.horizontalCollision && this.isFree(vec35.x, vec35.y + 0.6000000238418579 - this.y + e, vec35.z)) {
+                    if (this.horizontalCollision && this.isFree(vec35.x, vec35.y + 0.6000000238418579 - this.getY() + e, vec35.z)) {
                         this.setDeltaMovement(vec35.x, 0.30000001192092896, vec35.z);
                     }
                 } else if (this.isFallFlying()) {
@@ -1839,7 +1853,7 @@ public abstract class LivingEntity extends Entity {
                         this.setSharedFlag(7, false);
                     }
                 } else {
-                    BlockPos blockPos = new BlockPos(this.x, this.getBoundingBox().minY - 1.0, this.z);
+                    BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
                     float v = this.level.getBlockState(blockPos).getBlock().getFriction();
                     f = this.onGround ? v * 0.91F : 0.91F;
                     this.moveRelative(this.getFrictionInfluencedSpeed(v), vec3);
@@ -1855,7 +1869,7 @@ public abstract class LivingEntity extends Entity {
                         x += (0.05 * (double)(this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec38.y) * 0.2;
                         this.fallDistance = 0.0F;
                     } else if (this.level.isClientSide && !this.level.hasChunkAt(blockPos)) {
-                        if (this.y > 0.0) {
+                        if (this.getY() > 0.0) {
                             x = -0.1;
                         } else {
                             x = 0.0;
@@ -1867,7 +1881,7 @@ public abstract class LivingEntity extends Entity {
                     this.setDeltaMovement(vec38.x * (double)f, x * 0.9800000190734863, vec38.z * (double)f);
                 }
             } else {
-                e = this.y;
+                e = this.getY();
                 f = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
                 g = 0.02F;
                 float h = (float)EnchantmentHelper.getDepthStrider(this);
@@ -1909,16 +1923,16 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 vec33 = this.getDeltaMovement();
-                if (this.horizontalCollision && this.isFree(vec33.x, vec33.y + 0.6000000238418579 - this.y + e, vec33.z)) {
+                if (this.horizontalCollision && this.isFree(vec33.x, vec33.y + 0.6000000238418579 - this.getY() + e, vec33.z)) {
                     this.setDeltaMovement(vec33.x, 0.30000001192092896, vec33.z);
                 }
             }
         }
 
         this.animationSpeedOld = this.animationSpeed;
-        d = this.x - this.xo;
-        double z = this.z - this.zo;
-        double ab = this instanceof FlyingAnimal ? this.y - this.yo : 0.0;
+        d = this.getX() - this.xo;
+        double z = this.getZ() - this.zo;
+        double ab = this instanceof FlyingAnimal ? this.getY() - this.yo : 0.0;
         g = Mth.sqrt(d * d + ab * ab + z * z) * 4.0F;
         if (g > 1.0F) {
             g = 1.0F;
@@ -2046,8 +2060,8 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.aiStep();
-        double d = this.x - this.xo;
-        double e = this.z - this.zo;
+        double d = this.getX() - this.xo;
+        double e = this.getZ() - this.zo;
         float f = (float)(d * d + e * e);
         float g = this.yBodyRot;
         float h = 0.0F;
@@ -2157,13 +2171,13 @@ public abstract class LivingEntity extends Entity {
 
         if (this.isControlledByLocalInstance()) {
             this.lerpSteps = 0;
-            this.setPacketCoordinates(this.x, this.y, this.z);
+            this.setPacketCoordinates(this.getX(), this.getY(), this.getZ());
         }
 
         if (this.lerpSteps > 0) {
-            double d = this.x + (this.lerpX - this.x) / (double)this.lerpSteps;
-            double e = this.y + (this.lerpY - this.y) / (double)this.lerpSteps;
-            double f = this.z + (this.lerpZ - this.z) / (double)this.lerpSteps;
+            double d = this.getX() + (this.lerpX - this.getX()) / (double)this.lerpSteps;
+            double e = this.getY() + (this.lerpY - this.getY()) / (double)this.lerpSteps;
+            double f = this.getZ() + (this.lerpZ - this.getZ()) / (double)this.lerpSteps;
             double g = Mth.wrapDegrees(this.lerpYRot - (double)this.yRot);
             this.yRot = (float)((double)this.yRot + g / (double)this.lerpSteps);
             this.xRot = (float)((double)this.xRot + (this.lerpXRot - (double)this.xRot) / (double)this.lerpSteps);
@@ -2380,8 +2394,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean canSee(Entity entity) {
-        Vec3 vec3 = new Vec3(this.x, this.y + (double)this.getEyeHeight(), this.z);
-        Vec3 vec32 = new Vec3(entity.x, entity.y + (double)entity.getEyeHeight(), entity.z);
+        Vec3 vec3 = new Vec3(this.getX(), this.getEyeY(), this.getZ());
+        Vec3 vec32 = new Vec3(entity.getX(), entity.getEyeY(), entity.getZ());
         return this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 
@@ -2569,7 +2583,7 @@ public abstract class LivingEntity extends Entity {
             Vec3 vec32 = new Vec3(((double)this.random.nextFloat() - 0.5) * 0.3, d, 0.6);
             vec32 = vec32.xRot(-this.xRot * 0.017453292F);
             vec32 = vec32.yRot(-this.yRot * 0.017453292F);
-            vec32 = vec32.add(this.x, this.y + (double)this.getEyeHeight(), this.z);
+            vec32 = vec32.add(this.getX(), this.getEyeY(), this.getZ());
             this.level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemStack), vec32.x, vec32.y, vec32.z, vec3.x, vec3.y + 0.05, vec3.z);
         }
 
@@ -2646,14 +2660,12 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
-        double g = this.x;
-        double h = this.y;
-        double i = this.z;
-        this.x = d;
-        this.y = e;
-        this.z = f;
+        double g = this.getX();
+        double h = this.getY();
+        double i = this.getZ();
+        double j = e;
         boolean bl2 = false;
-        BlockPos blockPos = new BlockPos(this);
+        BlockPos blockPos = new BlockPos(d, e, f);
         Level level = this.level;
         if (level.hasChunkAt(blockPos)) {
             boolean bl3 = false;
@@ -2664,13 +2676,13 @@ public abstract class LivingEntity extends Entity {
                 if (blockState.getMaterial().blocksMotion()) {
                     bl3 = true;
                 } else {
-                    --this.y;
+                    --j;
                     blockPos = blockPos2;
                 }
             }
 
             if (bl3) {
-                this.teleportTo(this.x, this.y, this.z);
+                this.teleportTo(d, j, f);
                 if (level.noCollision(this) && !level.containsAnyLiquid(this.getBoundingBox())) {
                     bl2 = true;
                 }
@@ -2810,7 +2822,7 @@ public abstract class LivingEntity extends Entity {
 
     public ItemStack eat(Level level, ItemStack itemStack) {
         if (itemStack.isEdible()) {
-            level.playSound((Player)null, this.x, this.y, this.z, this.getEatingSound(itemStack), SoundSource.NEUTRAL, 1.0F, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+            level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), this.getEatingSound(itemStack), SoundSource.NEUTRAL, 1.0F, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
             this.addEatEffect(itemStack, level, this);
             if (this instanceof Player && !((Player)this).abilities.instabuild) {
                 itemStack.shrink(1);

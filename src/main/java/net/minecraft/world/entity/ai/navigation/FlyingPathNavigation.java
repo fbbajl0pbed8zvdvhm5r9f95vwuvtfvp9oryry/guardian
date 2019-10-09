@@ -27,7 +27,7 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     protected Vec3 getTempMobPos() {
-        return new Vec3(this.mob.x, this.mob.y, this.mob.z);
+        return this.mob.position();
     }
 
     public Path createPath(Entity entity, int i) {
@@ -46,7 +46,7 @@ public class FlyingPathNavigation extends PathNavigation {
                 this.updatePath();
             } else if (this.path != null && this.path.getIndex() < this.path.getSize()) {
                 vec32 = this.path.getPos(this.mob, this.path.getIndex());
-                if (Mth.floor(this.mob.x) == Mth.floor(vec32.x) && Mth.floor(this.mob.y) == Mth.floor(vec32.y) && Mth.floor(this.mob.z) == Mth.floor(vec32.z)) {
+                if (Mth.floor(this.mob.getX()) == Mth.floor(vec32.x) && Mth.floor(this.mob.getY()) == Mth.floor(vec32.y) && Mth.floor(this.mob.getZ()) == Mth.floor(vec32.z)) {
                     this.path.setIndex(this.path.getIndex() + 1);
                 }
             }

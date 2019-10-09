@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.player;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -174,17 +173,14 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         PlayerModel<AbstractClientPlayer> playerModel = (PlayerModel)this.getModel();
         this.setModelProperties(abstractClientPlayer);
         int i = abstractClientPlayer.getLightColor();
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(abstractClientPlayer.getSkinTextureLocation()));
-        OverlayTexture.setDefault(vertexConsumer);
         playerModel.attackTime = 0.0F;
         playerModel.crouching = false;
         playerModel.swimAmount = 0.0F;
         playerModel.setupAnim((LivingEntity)abstractClientPlayer, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
         modelPart.xRot = 0.0F;
-        modelPart.render(poseStack, vertexConsumer, 0.0625F, i, (TextureAtlasSprite)null);
+        modelPart.render(poseStack, multiBufferSource.getBuffer(RenderType.entitySolid(abstractClientPlayer.getSkinTextureLocation())), 0.0625F, i, OverlayTexture.NO_OVERLAY, (TextureAtlasSprite)null);
         modelPart2.xRot = 0.0F;
-        modelPart2.render(poseStack, vertexConsumer, 0.0625F, i, (TextureAtlasSprite)null);
-        vertexConsumer.unsetDefaultOverlayCoords();
+        modelPart2.render(poseStack, multiBufferSource.getBuffer(RenderType.entityTranslucent(abstractClientPlayer.getSkinTextureLocation())), 0.0625F, i, OverlayTexture.NO_OVERLAY, (TextureAtlasSprite)null);
     }
 
     protected void setupRotations(AbstractClientPlayer abstractClientPlayer, PoseStack poseStack, float f, float g, float h) {
@@ -196,7 +192,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             n = (float)abstractClientPlayer.getFallFlyingTicks() + h;
             k = Mth.clamp(n * n / 100.0F, 0.0F, 1.0F);
             if (!abstractClientPlayer.isAutoSpinAttack()) {
-                poseStack.mulPose(Vector3f.XP.rotation(k * (-90.0F - abstractClientPlayer.xRot), true));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(k * (-90.0F - abstractClientPlayer.xRot)));
             }
 
             Vec3 vec3 = abstractClientPlayer.getViewVector(h);
@@ -206,13 +202,13 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (d > 0.0 && e > 0.0) {
                 double l = (vec32.x * vec3.x + vec32.z * vec3.z) / (Math.sqrt(d) * Math.sqrt(e));
                 double m = vec32.x * vec3.z - vec32.z * vec3.x;
-                poseStack.mulPose(Vector3f.YP.rotation((float)(Math.signum(m) * Math.acos(l)), false));
+                poseStack.mulPose(Vector3f.YP.rotation((float)(Math.signum(m) * Math.acos(l))));
             }
         } else if (i > 0.0F) {
             super.setupRotations(abstractClientPlayer, poseStack, f, g, h);
             n = abstractClientPlayer.isInWater() ? -90.0F - abstractClientPlayer.xRot : -90.0F;
             k = Mth.lerp(i, 0.0F, n);
-            poseStack.mulPose(Vector3f.XP.rotation(k, true));
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(k));
             if (abstractClientPlayer.isVisuallySwimming()) {
                 poseStack.translate(0.0, -1.0, 0.30000001192092896);
             }

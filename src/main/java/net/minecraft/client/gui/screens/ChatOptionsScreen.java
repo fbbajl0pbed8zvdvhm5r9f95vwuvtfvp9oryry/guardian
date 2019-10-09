@@ -11,16 +11,12 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
-public class ChatOptionsScreen extends Screen {
+public class ChatOptionsScreen extends OptionsSubScreen {
     private static final Option[] CHAT_OPTIONS;
-    private final Screen lastScreen;
-    private final Options options;
     private AbstractWidget narratorButton;
 
     public ChatOptionsScreen(Screen screen, Options options) {
-        super(new TranslatableComponent("options.chat.title", new Object[0]));
-        this.lastScreen = screen;
-        this.options = options;
+        super(screen, options, new TranslatableComponent("options.chat.title", new Object[0]));
     }
 
     protected void init() {
@@ -44,10 +40,6 @@ public class ChatOptionsScreen extends Screen {
         this.addButton(new Button(this.width / 2 - 100, this.height / 6 + 24 * (i + 1) / 2, 200, 20, I18n.get("gui.done"), (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
-    }
-
-    public void removed() {
-        this.minecraft.options.save();
     }
 
     public void render(int i, int j, float f) {

@@ -37,27 +37,27 @@ public class RandomPos {
 
     @Nullable
     public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        Vec3 vec32 = vec3.subtract(pathfinderMob.x, pathfinderMob.y, pathfinderMob.z);
+        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
         return generateRandomPos(pathfinderMob, i, j, vec32);
     }
 
     @Nullable
     public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, double d) {
-        Vec3 vec32 = vec3.subtract(pathfinderMob.x, pathfinderMob.y, pathfinderMob.z);
+        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
         pathfinderMob.getClass();
         return generateRandomPos(pathfinderMob, i, j, vec32, true, d, pathfinderMob::getWalkTargetValue);
     }
 
     @Nullable
     public static Vec3 getLandPosAvoid(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        Vec3 vec32 = (new Vec3(pathfinderMob.x, pathfinderMob.y, pathfinderMob.z)).subtract(vec3);
+        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
         pathfinderMob.getClass();
         return generateRandomPos(pathfinderMob, i, j, vec32, false, 1.5707963705062866, pathfinderMob::getWalkTargetValue);
     }
 
     @Nullable
     public static Vec3 getPosAvoid(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        Vec3 vec32 = (new Vec3(pathfinderMob.x, pathfinderMob.y, pathfinderMob.z)).subtract(vec3);
+        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
         return generateRandomPos(pathfinderMob, i, j, vec32);
     }
 
@@ -105,20 +105,20 @@ public class RandomPos {
                 BlockPos blockPos4;
                 if (pathfinderMob.hasRestriction() && i > 1) {
                     blockPos4 = pathfinderMob.getRestrictCenter();
-                    if (pathfinderMob.x > (double)blockPos4.getX()) {
+                    if (pathfinderMob.getX() > (double)blockPos4.getX()) {
                         o -= random.nextInt(i / 2);
                     } else {
                         o += random.nextInt(i / 2);
                     }
 
-                    if (pathfinderMob.z > (double)blockPos4.getZ()) {
+                    if (pathfinderMob.getZ() > (double)blockPos4.getZ()) {
                         q -= random.nextInt(i / 2);
                     } else {
                         q += random.nextInt(i / 2);
                     }
                 }
 
-                blockPos4 = new BlockPos((double)o + pathfinderMob.x, (double)p + pathfinderMob.y, (double)q + pathfinderMob.z);
+                blockPos4 = new BlockPos((double)o + pathfinderMob.getX(), (double)p + pathfinderMob.getY(), (double)q + pathfinderMob.getZ());
                 if ((!bl5 || pathfinderMob.isWithinRestriction(blockPos4)) && (!bl3 || pathNavigation.isStableDestination(blockPos4))) {
                     if (bl2) {
                         blockPos4 = moveAboveSolid(blockPos4, random.nextInt(l + 1) + m, pathfinderMob.level.getMaxBuildHeight(), predicate);

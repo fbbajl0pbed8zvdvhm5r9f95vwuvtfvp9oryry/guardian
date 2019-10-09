@@ -54,6 +54,7 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.WitherSkullBlock;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
@@ -321,7 +322,7 @@ public interface DispenseItemBehavior {
                 BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
                 PrimedTnt primedTnt = new PrimedTnt(level, (double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5, (LivingEntity)null);
                 level.addFreshEntity(primedTnt);
-                level.playSound((Player)null, primedTnt.x, primedTnt.y, primedTnt.z, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound((Player)null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
                 itemStack.shrink(1);
                 return itemStack;
             }
@@ -411,7 +412,7 @@ public interface DispenseItemBehavior {
                 BlockState blockState = levelAccessor.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (block.is(BlockTags.BEEHIVES) && (Integer)blockState.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
-                    ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetState(levelAccessor.getLevel(), blockState, blockPos, (Player)null);
+                    ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetState(levelAccessor.getLevel(), blockState, blockPos, (Player)null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                     return this.takeLiquid(blockSource, itemStack, new ItemStack(Items.HONEY_BOTTLE));
                 } else {
                     return levelAccessor.getFluidState(blockPos).is(FluidTags.WATER) ? this.takeLiquid(blockSource, itemStack, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)) : itemStack;
@@ -450,7 +451,7 @@ public interface DispenseItemBehavior {
                                 }
 
                                 BeehiveBlock.dropHoneycomb(level, blockPos);
-                                ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetState(level, blockState, blockPos, (Player)null);
+                                ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetState(level, blockState, blockPos, (Player)null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                                 this.success = true;
                             }
                         }

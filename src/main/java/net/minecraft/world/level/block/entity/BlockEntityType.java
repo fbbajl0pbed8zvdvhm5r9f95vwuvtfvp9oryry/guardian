@@ -128,7 +128,7 @@ public class BlockEntityType<T extends BlockEntity> {
         BELL = register("bell", BlockEntityType.Builder.of(BellBlockEntity::new, Blocks.BELL));
         JIGSAW = register("jigsaw", BlockEntityType.Builder.of(JigsawBlockEntity::new, Blocks.JIGSAW));
         CAMPFIRE = register("campfire", BlockEntityType.Builder.of(CampfireBlockEntity::new, Blocks.CAMPFIRE));
-        BEEHIVE = register("beehive", BlockEntityType.Builder.of(BeehiveBlockEntity::new, Blocks.BEE_NEST, Blocks.BEE_HIVE));
+        BEEHIVE = register("beehive", BlockEntityType.Builder.of(BeehiveBlockEntity::new, Blocks.BEE_NEST, Blocks.BEEHIVE));
     }
 
     public static final class Builder<T extends BlockEntity> {

@@ -15,7 +15,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -44,13 +43,9 @@ import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.DecoratedFeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.DecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.FlowerFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
 import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilderConfiguration;
@@ -80,8 +75,8 @@ public abstract class Biome {
     protected final BiomeCategory biomeCategory;
     protected final Precipitation precipitation;
     protected final Map<GenerationStep.Carving, List<ConfiguredWorldCarver<?>>> carvers = Maps.newHashMap();
-    protected final Map<GenerationStep.Decoration, List<ConfiguredFeature<?>>> features = Maps.newHashMap();
-    protected final List<ConfiguredFeature<?>> flowerFeatures = Lists.newArrayList();
+    protected final Map<GenerationStep.Decoration, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
+    protected final List<ConfiguredFeature<?, ?>> flowerFeatures = Lists.newArrayList();
     protected final Map<StructureFeature<?>, FeatureConfiguration> validFeatureStarts = Maps.newHashMap();
     private final Map<MobCategory, List<SpawnerData>> spawners = Maps.newHashMap();
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
@@ -102,11 +97,6 @@ public abstract class Biome {
 
     public static <C extends CarverConfiguration> ConfiguredWorldCarver<C> makeCarver(WorldCarver<C> worldCarver, C carverConfiguration) {
         return new ConfiguredWorldCarver(worldCarver, carverConfiguration);
-    }
-
-    public static <F extends FeatureConfiguration, D extends DecoratorConfiguration> ConfiguredFeature<?> makeComposite(Feature<F> feature, F featureConfiguration, FeatureDecorator<D> featureDecorator, D decoratorConfiguration) {
-        Feature<DecoratedFeatureConfiguration> feature2 = feature instanceof FlowerFeature ? Feature.DECORATED_FLOWER : Feature.DECORATED;
-        return new ConfiguredFeature(feature2, new DecoratedFeatureConfiguration(feature, featureConfiguration, featureDecorator, decoratorConfiguration));
     }
 
     protected Biome(BiomeBuilder biomeBuilder) {
@@ -242,7 +232,7 @@ public abstract class Biome {
         }
     }
 
-    public void addFeature(GenerationStep.Decoration decoration, ConfiguredFeature<?> configuredFeature) {
+    public void addFeature(GenerationStep.Decoration decoration, ConfiguredFeature<?, ?> configuredFeature) {
         if (configuredFeature.feature == Feature.DECORATED_FLOWER) {
             this.flowerFeatures.add(configuredFeature);
         }
@@ -262,8 +252,8 @@ public abstract class Biome {
         });
     }
 
-    public <C extends FeatureConfiguration> void addStructureStart(StructureFeature<C> structureFeature, C featureConfiguration) {
-        this.validFeatureStarts.put(structureFeature, featureConfiguration);
+    public <C extends FeatureConfiguration> void addStructureStart(ConfiguredFeature<C, ? extends StructureFeature<C>> configuredFeature) {
+        this.validFeatureStarts.put(configuredFeature.feature, configuredFeature.config);
     }
 
     public <C extends FeatureConfiguration> boolean isValidStart(StructureFeature<C> structureFeature) {
@@ -275,11 +265,11 @@ public abstract class Biome {
         return (FeatureConfiguration)this.validFeatureStarts.get(structureFeature);
     }
 
-    public List<ConfiguredFeature<?>> getFlowerFeatures() {
+    public List<ConfiguredFeature<?, ?>> getFlowerFeatures() {
         return this.flowerFeatures;
     }
 
-    public List<ConfiguredFeature<?>> getFeaturesForStep(GenerationStep.Decoration decoration) {
+    public List<ConfiguredFeature<?, ?>> getFeaturesForStep(GenerationStep.Decoration decoration) {
         return (List)this.features.get(decoration);
     }
 
@@ -287,16 +277,16 @@ public abstract class Biome {
         int i = 0;
 
         for(Iterator var9 = ((List)this.features.get(decoration)).iterator(); var9.hasNext(); ++i) {
-            ConfiguredFeature<?> configuredFeature = (ConfiguredFeature)var9.next();
+            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var9.next();
             worldgenRandom.setFeatureSeed(l, i, decoration.ordinal());
 
             try {
                 configuredFeature.place(levelAccessor, chunkGenerator, worldgenRandom, blockPos);
             } catch (Exception var13) {
                 CrashReport crashReport = CrashReport.forThrowable(var13, "Feature placement");
-                CrashReportCategory var10000 = crashReport.addCategory("Feature").setDetail("Id", (Object)Registry.FEATURE.getKey(configuredFeature.feature));
-                Feature var10002 = configuredFeature.feature;
-                var10000.setDetail("Description", var10002::toString);
+                crashReport.addCategory("Feature").setDetail("Id", (Object)Registry.FEATURE.getKey(configuredFeature.feature)).setDetail("Description", () -> {
+                    return configuredFeature.feature.toString();
+                });
                 throw new ReportedException(crashReport);
             }
         }

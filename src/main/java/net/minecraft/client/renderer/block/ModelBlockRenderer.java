@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
@@ -40,22 +41,22 @@ public class ModelBlockRenderer {
         this.blockColors = blockColors;
     }
 
-    public boolean tesselateBlock(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l) {
+    public boolean tesselateBlock(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = Minecraft.useAmbientOcclusion() && blockState.getLightEmission() == 0 && bakedModel.useAmbientOcclusion();
         Vec3 vec3 = blockState.getOffset(blockAndBiomeGetter, blockPos);
         poseStack.pushPose();
         poseStack.translate((double)(blockPos.getX() & 15) + vec3.x, (double)(blockPos.getY() & 15) + vec3.y, (double)(blockPos.getZ() & 15) + vec3.z);
 
-        boolean var13;
+        boolean var14;
         try {
             if (!bl2) {
-                var13 = this.tesselateWithoutAO(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l);
-                return var13;
+                var14 = this.tesselateWithoutAO(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
+                return var14;
             }
 
-            var13 = this.tesselateWithAO(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l);
-        } catch (Throwable var19) {
-            CrashReport crashReport = CrashReport.forThrowable(var19, "Tesselating block model");
+            var14 = this.tesselateWithAO(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
+        } catch (Throwable var20) {
+            CrashReport crashReport = CrashReport.forThrowable(var20, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
             CrashReportCategory.populateBlockDetails(crashReportCategory, blockPos, blockState);
             crashReportCategory.setDetail("Using AO", (Object)bl2);
@@ -64,23 +65,23 @@ public class ModelBlockRenderer {
             poseStack.popPose();
         }
 
-        return var13;
+        return var14;
     }
 
-    public boolean tesselateWithAO(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l) {
+    public boolean tesselateWithAO(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = false;
         float[] fs = new float[Direction.values().length * 2];
         BitSet bitSet = new BitSet(3);
         AmbientOcclusionFace ambientOcclusionFace = new AmbientOcclusionFace();
-        Direction[] var15 = Direction.values();
-        int var16 = var15.length;
+        Direction[] var16 = Direction.values();
+        int var17 = var16.length;
 
-        for(int var17 = 0; var17 < var16; ++var17) {
-            Direction direction = var15[var17];
+        for(int var18 = 0; var18 < var17; ++var18) {
+            Direction direction = var16[var18];
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndBiomeGetter, blockPos, direction))) {
-                this.renderModelFaceAO(blockAndBiomeGetter, blockState, blockPos, poseStack, vertexConsumer, list, fs, bitSet, ambientOcclusionFace);
+                this.renderModelFaceAO(blockAndBiomeGetter, blockState, blockPos, poseStack, vertexConsumer, list, fs, bitSet, ambientOcclusionFace, i);
                 bl2 = true;
             }
         }
@@ -88,26 +89,26 @@ public class ModelBlockRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, (Direction)null, random);
         if (!list2.isEmpty()) {
-            this.renderModelFaceAO(blockAndBiomeGetter, blockState, blockPos, poseStack, vertexConsumer, list2, fs, bitSet, ambientOcclusionFace);
+            this.renderModelFaceAO(blockAndBiomeGetter, blockState, blockPos, poseStack, vertexConsumer, list2, fs, bitSet, ambientOcclusionFace, i);
             bl2 = true;
         }
 
         return bl2;
     }
 
-    public boolean tesselateWithoutAO(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l) {
+    public boolean tesselateWithoutAO(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = false;
         BitSet bitSet = new BitSet(3);
-        Direction[] var13 = Direction.values();
-        int var14 = var13.length;
+        Direction[] var14 = Direction.values();
+        int var15 = var14.length;
 
-        for(int var15 = 0; var15 < var14; ++var15) {
-            Direction direction = var13[var15];
+        for(int var16 = 0; var16 < var15; ++var16) {
+            Direction direction = var14[var16];
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndBiomeGetter, blockPos, direction))) {
-                int i = blockAndBiomeGetter.getLightColor(blockState, blockPos.relative(direction));
-                this.renderModelFaceFlat(blockAndBiomeGetter, blockState, blockPos, i, false, poseStack, vertexConsumer, list, bitSet);
+                int j = blockAndBiomeGetter.getLightColor(blockState, blockPos.relative(direction));
+                this.renderModelFaceFlat(blockAndBiomeGetter, blockState, blockPos, j, i, false, poseStack, vertexConsumer, list, bitSet);
                 bl2 = true;
             }
         }
@@ -115,41 +116,41 @@ public class ModelBlockRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, (Direction)null, random);
         if (!list2.isEmpty()) {
-            this.renderModelFaceFlat(blockAndBiomeGetter, blockState, blockPos, -1, true, poseStack, vertexConsumer, list2, bitSet);
+            this.renderModelFaceFlat(blockAndBiomeGetter, blockState, blockPos, -1, i, true, poseStack, vertexConsumer, list2, bitSet);
             bl2 = true;
         }
 
         return bl2;
     }
 
-    private void renderModelFaceAO(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, float[] fs, BitSet bitSet, AmbientOcclusionFace ambientOcclusionFace) {
-        Iterator var10 = list.iterator();
+    private void renderModelFaceAO(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, float[] fs, BitSet bitSet, AmbientOcclusionFace ambientOcclusionFace, int i) {
+        Iterator var11 = list.iterator();
 
-        while(var10.hasNext()) {
-            BakedQuad bakedQuad = (BakedQuad)var10.next();
+        while(var11.hasNext()) {
+            BakedQuad bakedQuad = (BakedQuad)var11.next();
             this.calculateShape(blockAndBiomeGetter, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getDirection(), fs, bitSet);
             ambientOcclusionFace.calculate(blockAndBiomeGetter, blockState, blockPos, bakedQuad.getDirection(), fs, bitSet);
-            this.putQuadData(blockAndBiomeGetter, blockState, blockPos, vertexConsumer, poseStack.getPose(), bakedQuad, ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[1], ambientOcclusionFace.brightness[2], ambientOcclusionFace.brightness[3], ambientOcclusionFace.lightmap[0], ambientOcclusionFace.lightmap[1], ambientOcclusionFace.lightmap[2], ambientOcclusionFace.lightmap[3]);
+            this.putQuadData(blockAndBiomeGetter, blockState, blockPos, vertexConsumer, poseStack.getPose(), poseStack.getNormal(), bakedQuad, ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[1], ambientOcclusionFace.brightness[2], ambientOcclusionFace.brightness[3], ambientOcclusionFace.lightmap[0], ambientOcclusionFace.lightmap[1], ambientOcclusionFace.lightmap[2], ambientOcclusionFace.lightmap[3], i);
         }
 
     }
 
-    private void putQuadData(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, VertexConsumer vertexConsumer, Matrix4f matrix4f, BakedQuad bakedQuad, float f, float g, float h, float i, int j, int k, int l, int m) {
-        float r;
+    private void putQuadData(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, BakedQuad bakedQuad, float f, float g, float h, float i, int j, int k, int l, int m, int n) {
         float s;
         float t;
+        float u;
         if (bakedQuad.isTinted()) {
-            int n = this.blockColors.getColor(blockState, blockAndBiomeGetter, blockPos, bakedQuad.getTintIndex());
-            r = (float)(n >> 16 & 255) / 255.0F;
-            s = (float)(n >> 8 & 255) / 255.0F;
-            t = (float)(n & 255) / 255.0F;
+            int o = this.blockColors.getColor(blockState, blockAndBiomeGetter, blockPos, bakedQuad.getTintIndex());
+            s = (float)(o >> 16 & 255) / 255.0F;
+            t = (float)(o >> 8 & 255) / 255.0F;
+            u = (float)(o & 255) / 255.0F;
         } else {
-            r = 1.0F;
             s = 1.0F;
             t = 1.0F;
+            u = 1.0F;
         }
 
-        vertexConsumer.putBulkData(matrix4f, bakedQuad, new float[]{f, g, h, i}, r, s, t, new int[]{j, k, l, m}, true);
+        vertexConsumer.putBulkData(matrix4f, matrix3f, bakedQuad, new float[]{f, g, h, i}, s, t, u, new int[]{j, k, l, m}, n, true);
     }
 
     private void calculateShape(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, int[] is, Direction direction, @Nullable float[] fs, BitSet bitSet) {
@@ -220,10 +221,10 @@ public class ModelBlockRenderer {
 
     }
 
-    private void renderModelFaceFlat(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, int i, boolean bl, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, BitSet bitSet) {
+    private void renderModelFaceFlat(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, int i, int j, boolean bl, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, BitSet bitSet) {
         BakedQuad bakedQuad;
-        for(Iterator var10 = list.iterator(); var10.hasNext(); this.putQuadData(blockAndBiomeGetter, blockState, blockPos, vertexConsumer, poseStack.getPose(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i)) {
-            bakedQuad = (BakedQuad)var10.next();
+        for(Iterator var11 = list.iterator(); var11.hasNext(); this.putQuadData(blockAndBiomeGetter, blockState, blockPos, vertexConsumer, poseStack.getPose(), poseStack.getNormal(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i, j)) {
+            bakedQuad = (BakedQuad)var11.next();
             if (bl) {
                 this.calculateShape(blockAndBiomeGetter, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getDirection(), (float[])null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.relative(bakedQuad.getDirection()) : blockPos;
@@ -233,37 +234,37 @@ public class ModelBlockRenderer {
 
     }
 
-    public void renderModel(Matrix4f matrix4f, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i) {
+    public void renderModel(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j) {
         Random random = new Random();
         long l = 42L;
-        Direction[] var12 = Direction.values();
-        int var13 = var12.length;
+        Direction[] var14 = Direction.values();
+        int var15 = var14.length;
 
-        for(int var14 = 0; var14 < var13; ++var14) {
-            Direction direction = var12[var14];
+        for(int var16 = 0; var16 < var15; ++var16) {
+            Direction direction = var14[var16];
             random.setSeed(42L);
-            renderQuadList(matrix4f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, direction, random), i);
+            renderQuadList(matrix4f, matrix3f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, direction, random), i, j);
         }
 
         random.setSeed(42L);
-        renderQuadList(matrix4f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, (Direction)null, random), i);
+        renderQuadList(matrix4f, matrix3f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, (Direction)null, random), i, j);
     }
 
-    private static void renderQuadList(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, List<BakedQuad> list, int i) {
+    private static void renderQuadList(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, float f, float g, float h, List<BakedQuad> list, int i, int j) {
         BakedQuad bakedQuad;
-        float m;
         float n;
         float o;
-        for(Iterator var7 = list.iterator(); var7.hasNext(); vertexConsumer.putBulkData(matrix4f, bakedQuad, m, n, o, i)) {
-            bakedQuad = (BakedQuad)var7.next();
+        float p;
+        for(Iterator var9 = list.iterator(); var9.hasNext(); vertexConsumer.putBulkData(matrix4f, matrix3f, bakedQuad, n, o, p, i, j)) {
+            bakedQuad = (BakedQuad)var9.next();
             if (bakedQuad.isTinted()) {
-                m = Mth.clamp(f, 0.0F, 1.0F);
-                n = Mth.clamp(g, 0.0F, 1.0F);
-                o = Mth.clamp(h, 0.0F, 1.0F);
+                n = Mth.clamp(f, 0.0F, 1.0F);
+                o = Mth.clamp(g, 0.0F, 1.0F);
+                p = Mth.clamp(h, 0.0F, 1.0F);
             } else {
-                m = 1.0F;
                 n = 1.0F;
                 o = 1.0F;
+                p = 1.0F;
             }
         }
 

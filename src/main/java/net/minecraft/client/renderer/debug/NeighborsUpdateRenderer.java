@@ -60,7 +60,7 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
         Set<BlockPos> set = Sets.newHashSet();
         Map<BlockPos, Integer> map = Maps.newHashMap();
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.LINES);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         Iterator<Map.Entry<Long, Map<BlockPos, Integer>>> iterator = this.lastUpdate.entrySet().iterator();
 
         while(true) {

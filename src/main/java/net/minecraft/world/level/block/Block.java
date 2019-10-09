@@ -90,6 +90,8 @@ public class Block implements ItemLike {
     protected final Material material;
     protected final MaterialColor materialColor;
     private final float friction;
+    private final float speedFactor;
+    private final float jumpFactor;
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultBlockState;
     protected final boolean hasCollision;
@@ -129,7 +131,7 @@ public class Block implements ItemLike {
         while(var6.hasNext()) {
             Entity entity = (Entity)var6.next();
             double d = Shapes.collide(Direction.Axis.Y, entity.getBoundingBox().move(0.0, 1.0, 0.0), Stream.of(voxelShape), -1.0);
-            entity.teleportTo(entity.x, entity.y + 1.0 + d, entity.z);
+            entity.teleportTo(entity.getX(), entity.getY() + 1.0 + d, entity.getZ());
         }
 
         return blockState2;
@@ -263,6 +265,8 @@ public class Block implements ItemLike {
         this.destroySpeed = properties.destroyTime;
         this.isTicking = properties.isTicking;
         this.friction = properties.friction;
+        this.speedFactor = properties.speedFactor;
+        this.jumpFactor = properties.jumpFactor;
         this.dynamicShape = properties.dynamicShape;
         this.drops = properties.drops;
         this.canOcclude = properties.canOcclude;
@@ -710,6 +714,14 @@ public class Block implements ItemLike {
         return this.friction;
     }
 
+    public float getSpeedFactor() {
+        return this.speedFactor;
+    }
+
+    public float getJumpFactor() {
+        return this.jumpFactor;
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
@@ -794,14 +806,6 @@ public class Block implements ItemLike {
     public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
     }
 
-    public static boolean equalsStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-    }
-
-    public static boolean equalsDirt(Block block) {
-        return block == Blocks.DIRT || block == Blocks.COARSE_DIRT || block == Blocks.PODZOL;
-    }
-
     static {
         UPDATE_SHAPE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
         SHAPE_FULL_BLOCK_CACHE = CacheBuilder.newBuilder().maximumSize(512L).weakKeys().build(new CacheLoader<VoxelShape, Boolean>() {
@@ -837,6 +841,8 @@ public class Block implements ItemLike {
         private float destroyTime;
         private boolean isTicking;
         private float friction;
+        private float speedFactor;
+        private float jumpFactor;
         private ResourceLocation drops;
         private boolean canOcclude;
         private boolean dynamicShape;
@@ -844,6 +850,8 @@ public class Block implements ItemLike {
         private Properties(Material material, MaterialColor materialColor) {
             this.soundType = SoundType.STONE;
             this.friction = 0.6F;
+            this.speedFactor = 1.0F;
+            this.jumpFactor = 1.0F;
             this.canOcclude = true;
             this.material = material;
             this.materialColor = materialColor;
@@ -872,6 +880,7 @@ public class Block implements ItemLike {
             properties.materialColor = block.materialColor;
             properties.soundType = block.soundType;
             properties.friction = block.getFriction();
+            properties.speedFactor = block.getSpeedFactor();
             properties.dynamicShape = block.dynamicShape;
             properties.canOcclude = block.canOcclude;
             return properties;
@@ -890,6 +899,16 @@ public class Block implements ItemLike {
 
         public Properties friction(float f) {
             this.friction = f;
+            return this;
+        }
+
+        public Properties speedFactor(float f) {
+            this.speedFactor = f;
+            return this;
+        }
+
+        public Properties jumpFactor(float f) {
+            this.jumpFactor = f;
             return this;
         }
 

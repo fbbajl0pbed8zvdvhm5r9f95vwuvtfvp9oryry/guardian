@@ -79,7 +79,7 @@ public class KeyboardHandler {
                     }
 
                     this.debugFeedbackTranslated("debug.copy_location.message");
-                    this.setClipboard(String.format(Locale.ROOT, "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f", DimensionType.getName(this.minecraft.player.level.dimension.getType()), this.minecraft.player.x, this.minecraft.player.y, this.minecraft.player.z, this.minecraft.player.yRot, this.minecraft.player.xRot));
+                    this.setClipboard(String.format(Locale.ROOT, "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f", DimensionType.getName(this.minecraft.player.level.dimension.getType()), this.minecraft.player.getX(), this.minecraft.player.getY(), this.minecraft.player.getZ(), this.minecraft.player.yRot, this.minecraft.player.xRot));
                     return true;
                 case 68:
                     if (this.minecraft.gui != null) {
@@ -159,21 +159,20 @@ public class KeyboardHandler {
     private void copyRecreateCommand(boolean bl, boolean bl2) {
         HitResult hitResult = this.minecraft.hitResult;
         if (hitResult != null) {
-            CompoundTag compoundTag2;
             switch (hitResult.getType()) {
                 case BLOCK:
                     BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
                     BlockState blockState = this.minecraft.player.level.getBlockState(blockPos);
                     if (bl) {
                         if (bl2) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, (compoundTag) -> {
-                                this.copyCreateBlockCommand(blockState, blockPos, compoundTag);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, (compoundTagx) -> {
+                                this.copyCreateBlockCommand(blockState, blockPos, compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
                             BlockEntity blockEntity = this.minecraft.player.level.getBlockEntity(blockPos);
-                            compoundTag2 = blockEntity != null ? blockEntity.save(new CompoundTag()) : null;
-                            this.copyCreateBlockCommand(blockState, blockPos, compoundTag2);
+                            CompoundTag compoundTag = blockEntity != null ? blockEntity.save(new CompoundTag()) : null;
+                            this.copyCreateBlockCommand(blockState, blockPos, compoundTag);
                             this.debugFeedbackTranslated("debug.inspect.client.block");
                         }
                     } else {
@@ -184,20 +183,19 @@ public class KeyboardHandler {
                 case ENTITY:
                     Entity entity = ((EntityHitResult)hitResult).getEntity();
                     ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(entity.getType());
-                    Vec3 vec3 = new Vec3(entity.x, entity.y, entity.z);
                     if (bl) {
                         if (bl2) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), (compoundTag) -> {
-                                this.copyCreateEntityCommand(resourceLocation, vec3, compoundTag);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), (compoundTagx) -> {
+                                this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.entity");
                             });
                         } else {
-                            compoundTag2 = entity.saveWithoutId(new CompoundTag());
-                            this.copyCreateEntityCommand(resourceLocation, vec3, compoundTag2);
+                            CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
+                            this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTag2);
                             this.debugFeedbackTranslated("debug.inspect.client.entity");
                         }
                     } else {
-                        this.copyCreateEntityCommand(resourceLocation, vec3, (CompoundTag)null);
+                        this.copyCreateEntityCommand(resourceLocation, entity.position(), (CompoundTag)null);
                         this.debugFeedbackTranslated("debug.inspect.client.entity");
                     }
             }

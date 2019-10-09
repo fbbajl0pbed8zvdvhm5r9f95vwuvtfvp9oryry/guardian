@@ -22,9 +22,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.end.TheEndDimension;
-import net.minecraft.world.level.levelgen.feature.EndGatewayConfiguration;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.LogManager;
@@ -179,7 +179,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
         if (this.exitPortal == null) {
             this.exitPortal = new BlockPos(vec32.x + 0.5, 75.0, vec32.z + 0.5);
             LOGGER.debug((String)"Failed to find suitable block, settling on {}", (Object)this.exitPortal);
-            Feature.END_ISLAND.place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(this.exitPortal.asLong()), this.exitPortal, FeatureConfiguration.NONE);
+            Feature.END_ISLAND.configured(FeatureConfiguration.NONE).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(this.exitPortal.asLong()), this.exitPortal);
         } else {
             LOGGER.debug((String)"Found block at {}", (Object)this.exitPortal);
         }
@@ -257,7 +257,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
     }
 
     private void createExitPortal(ServerLevel serverLevel, BlockPos blockPos) {
-        Feature.END_GATEWAY.place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), blockPos, EndGatewayConfiguration.knownExit(this.getBlockPos(), false));
+        Feature.END_GATEWAY.configured(EndGatewayConfiguration.knownExit(this.getBlockPos(), false)).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), blockPos);
     }
 
     @Environment(EnvType.CLIENT)

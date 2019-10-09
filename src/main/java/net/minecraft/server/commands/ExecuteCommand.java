@@ -117,7 +117,7 @@ public class ExecuteCommand {
 
             return list;
         })))).then(((LiteralArgumentBuilder)Commands.literal("store").then(wrapStores(literalCommandNode, Commands.literal("result"), true))).then(wrapStores(literalCommandNode, Commands.literal("success"), false)))).then(((LiteralArgumentBuilder)Commands.literal("positioned").then(Commands.argument("pos", Vec3Argument.vec3()).redirect(literalCommandNode, (commandContext) -> {
-            return ((CommandSourceStack)commandContext.getSource()).withPosition(Vec3Argument.getVec3(commandContext, "pos"));
+            return ((CommandSourceStack)commandContext.getSource()).withPosition(Vec3Argument.getVec3(commandContext, "pos")).withAnchor(EntityAnchorArgument.Anchor.FEET);
         }))).then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, (commandContext) -> {
             List<CommandSourceStack> list = Lists.newArrayList();
             Iterator var2 = EntityArgument.getOptionalEntities(commandContext, "targets").iterator();

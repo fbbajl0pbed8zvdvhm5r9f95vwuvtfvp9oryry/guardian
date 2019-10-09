@@ -10,8 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 
 public enum DragonRespawnAnimation {
     START {
@@ -67,7 +67,7 @@ public enum DragonRespawnAnimation {
 
                         serverLevel.explode((Entity)null, (double)((float)endSpike.getCenterX() + 0.5F), (double)endSpike.getHeight(), (double)((float)endSpike.getCenterZ() + 0.5F), 5.0F, Explosion.BlockInteraction.DESTROY);
                         SpikeConfiguration spikeConfiguration = new SpikeConfiguration(true, ImmutableList.of(endSpike), new BlockPos(0, 128, 0));
-                        Feature.END_SPIKE.place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), new BlockPos(endSpike.getCenterX(), 45, endSpike.getCenterZ()), spikeConfiguration);
+                        Feature.END_SPIKE.configured(spikeConfiguration).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), new BlockPos(endSpike.getCenterX(), 45, endSpike.getCenterZ()));
                     }
                 } else if (bl) {
                     endDragonFight.setRespawnStage(SUMMONING_DRAGON);
@@ -88,7 +88,7 @@ public enum DragonRespawnAnimation {
                 while(var6.hasNext()) {
                     endCrystal2 = (EndCrystal)var6.next();
                     endCrystal2.setBeamTarget((BlockPos)null);
-                    serverLevel.explode(endCrystal2, endCrystal2.x, endCrystal2.y, endCrystal2.z, 6.0F, Explosion.BlockInteraction.NONE);
+                    serverLevel.explode(endCrystal2, endCrystal2.getX(), endCrystal2.getY(), endCrystal2.getZ(), 6.0F, Explosion.BlockInteraction.NONE);
                     endCrystal2.remove();
                 }
             } else if (i >= 80) {

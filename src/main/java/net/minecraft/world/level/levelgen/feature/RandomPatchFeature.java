@@ -1,0 +1,46 @@
+package net.minecraft.world.level.levelgen.feature;
+
+import com.mojang.datafixers.Dynamic;
+import java.util.Random;
+import java.util.function.Function;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+
+public class RandomPatchFeature extends Feature<RandomPatchConfiguration> {
+    public RandomPatchFeature(Function<Dynamic<?>, ? extends RandomPatchConfiguration> function) {
+        super(function);
+    }
+
+    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, RandomPatchConfiguration randomPatchConfiguration) {
+        BlockState blockState = randomPatchConfiguration.stateProvider.getState(random, blockPos);
+        BlockPos blockPos3;
+        if (randomPatchConfiguration.project) {
+            blockPos3 = levelAccessor.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, blockPos);
+        } else {
+            blockPos3 = blockPos;
+        }
+
+        int i = 0;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for(int j = 0; j < randomPatchConfiguration.tries; ++j) {
+            mutableBlockPos.set((Vec3i)blockPos3).move(random.nextInt(randomPatchConfiguration.xspread + 1) - random.nextInt(randomPatchConfiguration.xspread + 1), random.nextInt(randomPatchConfiguration.yspread + 1) - random.nextInt(randomPatchConfiguration.yspread + 1), random.nextInt(randomPatchConfiguration.zspread + 1) - random.nextInt(randomPatchConfiguration.zspread + 1));
+            BlockPos blockPos4 = mutableBlockPos.below();
+            BlockState blockState2 = levelAccessor.getBlockState(blockPos4);
+            if ((levelAccessor.isEmptyBlock(mutableBlockPos) || randomPatchConfiguration.canReplace && levelAccessor.getBlockState(mutableBlockPos).getMaterial().isReplaceable()) && blockState.canSurvive(levelAccessor, mutableBlockPos) && (randomPatchConfiguration.whitelist.isEmpty() || randomPatchConfiguration.whitelist.contains(blockState2.getBlock())) && !randomPatchConfiguration.blacklist.contains(blockState2) && (!randomPatchConfiguration.needWater || levelAccessor.getFluidState(blockPos4.west()).is(FluidTags.WATER) || levelAccessor.getFluidState(blockPos4.east()).is(FluidTags.WATER) || levelAccessor.getFluidState(blockPos4.north()).is(FluidTags.WATER) || levelAccessor.getFluidState(blockPos4.south()).is(FluidTags.WATER))) {
+                randomPatchConfiguration.blockPlacer.place(levelAccessor, mutableBlockPos, blockState, random);
+                ++i;
+            }
+        }
+
+        return i > 0;
+    }
+}
+

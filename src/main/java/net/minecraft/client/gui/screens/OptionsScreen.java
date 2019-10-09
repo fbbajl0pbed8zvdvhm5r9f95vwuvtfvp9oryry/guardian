@@ -71,7 +71,7 @@ public class OptionsScreen extends Screen {
         }
 
         this.addButton(new Button(this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.get("options.skinCustomisation"), (button) -> {
-            this.minecraft.setScreen(new SkinCustomizationScreen(this));
+            this.minecraft.setScreen(new SkinCustomizationScreen(this, this.options));
         }));
         this.addButton(new Button(this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, I18n.get("options.sounds"), (button) -> {
             this.minecraft.setScreen(new SoundOptionsScreen(this, this.options));
@@ -89,7 +89,7 @@ public class OptionsScreen extends Screen {
             this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
         }));
         this.addButton(new Button(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.get("options.resourcepack"), (button) -> {
-            this.minecraft.setScreen(new ResourcePackSelectScreen(this));
+            this.minecraft.setScreen(new ResourcePackSelectScreen(this, this.options));
         }));
         this.addButton(new Button(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.get("options.accessibility.title"), (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));

@@ -57,7 +57,7 @@ public class GiveCommand {
                             itemEntity.makeFakeItem();
                         }
 
-                        serverPlayer.level.playSound((Player)null, serverPlayer.x, serverPlayer.y, serverPlayer.z, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                        serverPlayer.level.playSound((Player)null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
                         serverPlayer.inventoryMenu.broadcastChanges();
                     } else {
                         itemEntity = serverPlayer.drop(itemStack, false);

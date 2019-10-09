@@ -7,9 +7,9 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockBlobConfiguration;
 
 public class BlockBlobFeature extends Feature<BlockBlobConfiguration> {
     public BlockBlobFeature(Function<Dynamic<?>, ? extends BlockBlobConfiguration> function) {
@@ -18,15 +18,15 @@ public class BlockBlobFeature extends Feature<BlockBlobConfiguration> {
 
     public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockBlobConfiguration blockBlobConfiguration) {
         while(true) {
-            label50: {
+            label48: {
                 if (blockPos.getY() > 3) {
                     if (levelAccessor.isEmptyBlock(blockPos.below())) {
-                        break label50;
+                        break label48;
                     }
 
                     Block block = levelAccessor.getBlockState(blockPos.below()).getBlock();
-                    if (block != Blocks.GRASS_BLOCK && !Block.equalsDirt(block) && !Block.equalsStone(block)) {
-                        break label50;
+                    if (!isDirt(block) && !isStone(block)) {
+                        break label48;
                     }
                 }
 

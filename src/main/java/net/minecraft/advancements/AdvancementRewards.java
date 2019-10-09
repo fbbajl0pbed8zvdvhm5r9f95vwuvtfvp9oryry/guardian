@@ -56,7 +56,7 @@ public class AdvancementRewards {
             while(var8.hasNext()) {
                 ItemStack itemStack = (ItemStack)var8.next();
                 if (serverPlayer.addItem(itemStack)) {
-                    serverPlayer.level.playSound((Player)null, serverPlayer.x, serverPlayer.y, serverPlayer.z, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                    serverPlayer.level.playSound((Player)null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
                     bl = true;
                 } else {
                     ItemEntity itemEntity = serverPlayer.drop(itemStack, false);

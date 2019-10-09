@@ -10,17 +10,17 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-public class ChanceHeightmapDecorator extends FeatureDecorator<DecoratorChance> {
-    public ChanceHeightmapDecorator(Function<Dynamic<?>, ? extends DecoratorChance> function) {
+public class ChanceHeightmapDecorator extends FeatureDecorator<ChanceDecoratorConfiguration> {
+    public ChanceHeightmapDecorator(Function<Dynamic<?>, ? extends ChanceDecoratorConfiguration> function) {
         super(function);
     }
 
-    public Stream<BlockPos> getPositions(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, DecoratorChance decoratorChance, BlockPos blockPos) {
-        if (random.nextFloat() < 1.0F / (float)decoratorChance.chance) {
-            int i = random.nextInt(16);
-            int j = random.nextInt(16);
-            BlockPos blockPos2 = levelAccessor.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos.offset(i, 0, j));
-            return Stream.of(blockPos2);
+    public Stream<BlockPos> getPositions(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, ChanceDecoratorConfiguration chanceDecoratorConfiguration, BlockPos blockPos) {
+        if (random.nextFloat() < 1.0F / (float)chanceDecoratorConfiguration.chance) {
+            int i = random.nextInt(16) + blockPos.getX();
+            int j = random.nextInt(16) + blockPos.getZ();
+            int k = levelAccessor.getHeight(Heightmap.Types.MOTION_BLOCKING, i, j);
+            return Stream.of(new BlockPos(i, k, j));
         } else {
             return Stream.empty();
         }

@@ -250,8 +250,8 @@ public class Dolphin extends WaterAnimal {
                 float h = 1.2F - this.random.nextFloat() * 0.7F;
 
                 for(int i = 0; i < 2; ++i) {
-                    this.level.addParticle(ParticleTypes.DOLPHIN, this.x - vec3.x * (double)h + (double)f, this.y - vec3.y, this.z - vec3.z * (double)h + (double)g, 0.0, 0.0, 0.0);
-                    this.level.addParticle(ParticleTypes.DOLPHIN, this.x - vec3.x * (double)h - (double)f, this.y - vec3.y, this.z - vec3.z * (double)h - (double)g, 0.0, 0.0, 0.0);
+                    this.level.addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3.x * (double)h + (double)f, this.getY() - vec3.y, this.getZ() - vec3.z * (double)h + (double)g, 0.0, 0.0, 0.0);
+                    this.level.addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3.x * (double)h - (double)f, this.getY() - vec3.y, this.getZ() - vec3.z * (double)h - (double)g, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -274,7 +274,7 @@ public class Dolphin extends WaterAnimal {
             double d = this.random.nextGaussian() * 0.01;
             double e = this.random.nextGaussian() * 0.01;
             double f = this.random.nextGaussian() * 0.01;
-            this.level.addParticle(particleOptions, this.x + (double)(this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double)this.getBbWidth(), this.y + 0.20000000298023224 + (double)(this.random.nextFloat() * this.getBbHeight()), this.z + (double)(this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double)this.getBbWidth(), d, e, f);
+            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.2, this.getRandomZ(1.0), d, e, f);
         }
 
     }
@@ -375,7 +375,7 @@ public class Dolphin extends WaterAnimal {
 
         public boolean canContinueToUse() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            return !(new BlockPos((double)blockPos.getX(), this.dolphin.y, (double)blockPos.getZ())).closerThan(this.dolphin.position(), 4.0) && !this.stuck && this.dolphin.getAirSupply() >= 100;
+            return !(new BlockPos((double)blockPos.getX(), this.dolphin.getY(), (double)blockPos.getZ())).closerThan(this.dolphin.position(), 4.0) && !this.stuck && this.dolphin.getAirSupply() >= 100;
         }
 
         public void start() {
@@ -404,35 +404,35 @@ public class Dolphin extends WaterAnimal {
 
         public void stop() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            if ((new BlockPos((double)blockPos.getX(), this.dolphin.y, (double)blockPos.getZ())).closerThan(this.dolphin.position(), 4.0) || this.stuck) {
+            if ((new BlockPos((double)blockPos.getX(), this.dolphin.getY(), (double)blockPos.getZ())).closerThan(this.dolphin.position(), 4.0) || this.stuck) {
                 this.dolphin.setGotFish(false);
             }
 
         }
 
         public void tick() {
-            BlockPos blockPos = this.dolphin.getTreasurePos();
             Level level = this.dolphin.level;
             if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
-                Vec3 vec3 = RandomPos.getPosTowards(this.dolphin, 16, 1, new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ()), 0.39269909262657166);
-                if (vec3 == null) {
-                    vec3 = RandomPos.getPosTowards(this.dolphin, 8, 4, new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ()));
+                Vec3 vec3 = new Vec3(this.dolphin.getTreasurePos());
+                Vec3 vec32 = RandomPos.getPosTowards(this.dolphin, 16, 1, vec3, 0.39269909262657166);
+                if (vec32 == null) {
+                    vec32 = RandomPos.getPosTowards(this.dolphin, 8, 4, vec3);
                 }
 
-                if (vec3 != null) {
-                    BlockPos blockPos2 = new BlockPos(vec3);
-                    if (!level.getFluidState(blockPos2).is(FluidTags.WATER) || !level.getBlockState(blockPos2).isPathfindable(level, blockPos2, PathComputationType.WATER)) {
-                        vec3 = RandomPos.getPosTowards(this.dolphin, 8, 5, new Vec3((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ()));
+                if (vec32 != null) {
+                    BlockPos blockPos = new BlockPos(vec32);
+                    if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
+                        vec32 = RandomPos.getPosTowards(this.dolphin, 8, 5, vec3);
                     }
                 }
 
-                if (vec3 == null) {
+                if (vec32 == null) {
                     this.stuck = true;
                     return;
                 }
 
-                this.dolphin.getLookControl().setLookAt(vec3.x, vec3.y, vec3.z, (float)(this.dolphin.getMaxHeadYRot() + 20), (float)this.dolphin.getMaxHeadXRot());
-                this.dolphin.getNavigation().moveTo(vec3.x, vec3.y, vec3.z, 1.3);
+                this.dolphin.getLookControl().setLookAt(vec32.x, vec32.y, vec32.z, (float)(this.dolphin.getMaxHeadYRot() + 20), (float)this.dolphin.getMaxHeadXRot());
+                this.dolphin.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, 1.3);
                 if (level.random.nextInt(80) == 0) {
                     level.broadcastEntityEvent(this.dolphin, (byte)38);
                 }
@@ -534,8 +534,8 @@ public class Dolphin extends WaterAnimal {
 
         private void drop(ItemStack itemStack) {
             if (!itemStack.isEmpty()) {
-                double d = Dolphin.this.y - 0.30000001192092896 + (double)Dolphin.this.getEyeHeight();
-                ItemEntity itemEntity = new ItemEntity(Dolphin.this.level, Dolphin.this.x, d, Dolphin.this.z, itemStack);
+                double d = Dolphin.this.getEyeY() - 0.30000001192092896;
+                ItemEntity itemEntity = new ItemEntity(Dolphin.this.level, Dolphin.this.getX(), d, Dolphin.this.getZ(), itemStack);
                 itemEntity.setPickUpDelay(40);
                 itemEntity.setThrower(Dolphin.this.getUUID());
                 float f = 0.3F;
@@ -561,9 +561,9 @@ public class Dolphin extends WaterAnimal {
             }
 
             if (this.operation == MoveControl.Operation.MOVE_TO && !this.dolphin.getNavigation().isDone()) {
-                double d = this.wantedX - this.dolphin.x;
-                double e = this.wantedY - this.dolphin.y;
-                double f = this.wantedZ - this.dolphin.z;
+                double d = this.wantedX - this.dolphin.getX();
+                double e = this.wantedY - this.dolphin.getY();
+                double f = this.wantedZ - this.dolphin.getZ();
                 double g = d * d + e * e + f * f;
                 if (g < 2.500000277905201E-7) {
                     this.mob.setZza(0.0F);

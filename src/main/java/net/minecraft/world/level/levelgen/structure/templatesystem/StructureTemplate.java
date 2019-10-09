@@ -126,7 +126,7 @@ public class StructureTemplate {
         BlockPos blockPos4;
         for(Iterator var5 = list.iterator(); var5.hasNext(); this.entityInfoList.add(new StructureEntityInfo(vec3, blockPos4, compoundTag))) {
             Entity entity = (Entity)var5.next();
-            vec3 = new Vec3(entity.x - (double)blockPos.getX(), entity.y - (double)blockPos.getY(), entity.z - (double)blockPos.getZ());
+            vec3 = new Vec3(entity.getX() - (double)blockPos.getX(), entity.getY() - (double)blockPos.getY(), entity.getZ() - (double)blockPos.getZ());
             compoundTag = new CompoundTag();
             entity.save(compoundTag);
             if (entity instanceof Painting) {

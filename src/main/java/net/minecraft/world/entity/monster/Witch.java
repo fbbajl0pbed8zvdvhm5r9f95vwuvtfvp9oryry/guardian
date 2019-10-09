@@ -146,7 +146,7 @@ public class Witch extends Raider implements RangedAttackMob {
                     this.setItemSlot(EquipmentSlot.MAINHAND, PotionUtils.setPotion(new ItemStack(Items.POTION), potion));
                     this.usingTime = this.getMainHandItem().getUseDuration();
                     this.setUsingItem(true);
-                    this.level.playSound((Player)null, this.x, this.y, this.z, SoundEvents.WITCH_DRINK, this.getSoundSource(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
+                    this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.WITCH_DRINK, this.getSoundSource(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
                     AttributeInstance attributeInstance = this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
                     attributeInstance.removeModifier(SPEED_MODIFIER_DRINKING);
                     attributeInstance.addModifier(SPEED_MODIFIER_DRINKING);
@@ -169,7 +169,7 @@ public class Witch extends Raider implements RangedAttackMob {
     public void handleEntityEvent(byte b) {
         if (b == 15) {
             for(int i = 0; i < this.random.nextInt(35) + 10; ++i) {
-                this.level.addParticle(ParticleTypes.WITCH, this.x + this.random.nextGaussian() * 0.12999999523162842, this.getBoundingBox().maxY + 0.5 + this.random.nextGaussian() * 0.12999999523162842, this.z + this.random.nextGaussian() * 0.12999999523162842, 0.0, 0.0, 0.0);
+                this.level.addParticle(ParticleTypes.WITCH, this.getX() + this.random.nextGaussian() * 0.12999999523162842, this.getBoundingBox().maxY + 0.5 + this.random.nextGaussian() * 0.12999999523162842, this.getZ() + this.random.nextGaussian() * 0.12999999523162842, 0.0, 0.0, 0.0);
             }
         } else {
             super.handleEntityEvent(b);
@@ -193,9 +193,9 @@ public class Witch extends Raider implements RangedAttackMob {
     public void performRangedAttack(LivingEntity livingEntity, float f) {
         if (!this.isDrinkingPotion()) {
             Vec3 vec3 = livingEntity.getDeltaMovement();
-            double d = livingEntity.x + vec3.x - this.x;
-            double e = livingEntity.y + (double)livingEntity.getEyeHeight() - 1.100000023841858 - this.y;
-            double g = livingEntity.z + vec3.z - this.z;
+            double d = livingEntity.getX() + vec3.x - this.getX();
+            double e = livingEntity.getEyeY() - 1.100000023841858 - this.getY();
+            double g = livingEntity.getZ() + vec3.z - this.getZ();
             float h = Mth.sqrt(d * d + g * g);
             Potion potion = Potions.HARMING;
             if (livingEntity instanceof Raider) {
@@ -218,7 +218,7 @@ public class Witch extends Raider implements RangedAttackMob {
             thrownPotion.setItem(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
             thrownPotion.xRot -= -20.0F;
             thrownPotion.shoot(d, e + (double)(h * 0.2F), g, 0.75F, 8.0F);
-            this.level.playSound((Player)null, this.x, this.y, this.z, SoundEvents.WITCH_THROW, this.getSoundSource(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
+            this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.WITCH_THROW, this.getSoundSource(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
             this.level.addFreshEntity(thrownPotion);
         }
     }

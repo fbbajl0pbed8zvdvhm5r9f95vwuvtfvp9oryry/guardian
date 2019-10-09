@@ -75,7 +75,7 @@ public class BowItem extends ProjectileWeaponItem {
                         level.addFreshEntity(abstractArrow);
                     }
 
-                    level.playSound((Player)null, player.x, player.y, player.z, SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F);
+                    level.playSound((Player)null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F);
                     if (!bl2 && !player.abilities.instabuild) {
                         itemStack2.shrink(1);
                         if (itemStack2.isEmpty()) {

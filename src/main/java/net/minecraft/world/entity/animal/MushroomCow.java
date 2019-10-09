@@ -98,23 +98,29 @@ public class MushroomCow extends Cow {
             this.playSound(soundEvent2, 1.0F, 1.0F);
             return true;
         } else {
-            int k;
+            int i;
             if (itemStack.getItem() == Items.SHEARS && this.getAge() >= 0) {
-                this.level.addParticle(ParticleTypes.EXPLOSION, this.x, this.y + (double)(this.getBbHeight() / 2.0F), this.z, 0.0, 0.0, 0.0);
+                this.level.addParticle(ParticleTypes.EXPLOSION, this.getX(), this.getY(0.5), this.getZ(), 0.0, 0.0, 0.0);
                 if (!this.level.isClientSide) {
                     this.remove();
                     Cow cow = (Cow)EntityType.COW.create(this.level);
-                    cow.moveTo(this.x, this.y, this.z, this.yRot, this.xRot);
+                    cow.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
                     cow.setHealth(this.getHealth());
                     cow.yBodyRot = this.yBodyRot;
                     if (this.hasCustomName()) {
                         cow.setCustomName(this.getCustomName());
+                        cow.setCustomNameVisible(this.isCustomNameVisible());
                     }
 
+                    if (this.isPersistenceRequired()) {
+                        cow.setPersistenceRequired();
+                    }
+
+                    cow.setInvulnerable(this.isInvulnerable());
                     this.level.addFreshEntity(cow);
 
-                    for(k = 0; k < 5; ++k) {
-                        this.level.addFreshEntity(new ItemEntity(this.level, this.x, this.y + (double)this.getBbHeight(), this.z, new ItemStack(this.getMushroomType().blockState.getBlock())));
+                    for(i = 0; i < 5; ++i) {
+                        this.level.addFreshEntity(new ItemEntity(this.level, this.getX(), this.getY(1.0), this.getZ(), new ItemStack(this.getMushroomType().blockState.getBlock())));
                     }
 
                     itemStack.hurtAndBreak(1, player, (playerx) -> {
@@ -128,7 +134,7 @@ public class MushroomCow extends Cow {
                 if (this.getMushroomType() == MushroomCow.MushroomType.BROWN && itemStack.getItem().is(ItemTags.SMALL_FLOWERS)) {
                     if (this.effect != null) {
                         for(int j = 0; j < 2; ++j) {
-                            this.level.addParticle(ParticleTypes.SMOKE, this.x + (double)(this.random.nextFloat() / 2.0F), this.y + (double)(this.getBbHeight() / 2.0F), this.z + (double)(this.random.nextFloat() / 2.0F), 0.0, (double)(this.random.nextFloat() / 5.0F), 0.0);
+                            this.level.addParticle(ParticleTypes.SMOKE, this.getX() + (double)(this.random.nextFloat() / 2.0F), this.getY(0.5), this.getZ() + (double)(this.random.nextFloat() / 2.0F), 0.0, (double)(this.random.nextFloat() / 5.0F), 0.0);
                         }
                     } else {
                         Pair<MobEffect, Integer> pair = this.getEffectFromItemStack(itemStack);
@@ -136,8 +142,8 @@ public class MushroomCow extends Cow {
                             itemStack.shrink(1);
                         }
 
-                        for(k = 0; k < 4; ++k) {
-                            this.level.addParticle(ParticleTypes.EFFECT, this.x + (double)(this.random.nextFloat() / 2.0F), this.y + (double)(this.getBbHeight() / 2.0F), this.z + (double)(this.random.nextFloat() / 2.0F), 0.0, (double)(this.random.nextFloat() / 5.0F), 0.0);
+                        for(i = 0; i < 4; ++i) {
+                            this.level.addParticle(ParticleTypes.EFFECT, this.getX() + (double)(this.random.nextFloat() / 2.0F), this.getY(0.5), this.getZ() + (double)(this.random.nextFloat() / 2.0F), 0.0, (double)(this.random.nextFloat() / 5.0F), 0.0);
                         }
 
                         this.effect = (MobEffect)pair.getLeft();

@@ -38,7 +38,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
             RenderSystem.pushMatrix();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            Vec3 vec3 = new Vec3(this.minecraft.player.x, this.minecraft.player.y + (double)this.minecraft.player.getEyeHeight(), this.minecraft.player.z);
+            Vec3 vec3 = new Vec3(this.minecraft.player.getX(), this.minecraft.player.getEyeY(), this.minecraft.player.getZ());
             Vec3 vec32 = (new Vec3(0.0, 0.0, -1.0)).xRot(-this.minecraft.player.xRot * 0.017453292F).yRot(-this.minecraft.player.yRot * 0.017453292F);
             Vec3 vec33 = (new Vec3(0.0, 1.0, 0.0)).xRot(-this.minecraft.player.xRot * 0.017453292F).yRot(-this.minecraft.player.yRot * 0.017453292F);
             Vec3 vec34 = vec32.cross(vec33);

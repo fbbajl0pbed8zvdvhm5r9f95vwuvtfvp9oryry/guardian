@@ -10,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
-import net.minecraft.util.Mth;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.system.MemoryStack;
@@ -33,10 +32,6 @@ public interface VertexConsumer {
 
     void endVertex();
 
-    void defaultOverlayCoords(int var1, int var2);
-
-    void unsetDefaultOverlayCoords();
-
     default VertexConsumer color(float f, float g, float h, float i) {
         return this.color((int)(f * 255.0F), (int)(g * 255.0F), (int)(h * 255.0F), (int)(i * 255.0F));
     }
@@ -45,27 +40,21 @@ public interface VertexConsumer {
         return this.uv2(i & '\uffff', i >> 16 & '\uffff');
     }
 
-    default void putBulkData(Matrix4f matrix4f, BakedQuad bakedQuad, float f, float g, float h, int i) {
-        this.putBulkData(matrix4f, bakedQuad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, g, h, new int[]{i, i, i, i}, false);
+    default VertexConsumer overlayCoords(int i) {
+        return this.overlayCoords(i & '\uffff', i >> 16 & '\uffff');
     }
 
-    default void putBulkData(Matrix4f matrix4f, BakedQuad bakedQuad, float[] fs, float f, float g, float h, int[] is, boolean bl) {
+    default void putBulkData(Matrix4f matrix4f, Matrix3f matrix3f, BakedQuad bakedQuad, float f, float g, float h, int i, int j) {
+        this.putBulkData(matrix4f, matrix3f, bakedQuad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, g, h, new int[]{i, i, i, i}, j, false);
+    }
+
+    default void putBulkData(Matrix4f matrix4f, Matrix3f matrix3f, BakedQuad bakedQuad, float[] fs, float f, float g, float h, int[] is, int i, boolean bl) {
         int[] js = bakedQuad.getVertices();
         Vec3i vec3i = bakedQuad.getDirection().getNormal();
         Vector3f vector3f = new Vector3f((float)vec3i.getX(), (float)vec3i.getY(), (float)vec3i.getZ());
-        Matrix3f matrix3f = new Matrix3f(matrix4f);
-        matrix3f.transpose();
-        float i = matrix3f.adjugateAndDet();
-        if (i < 1.0E-5F) {
-            LOGGER.warn("Could not invert matrix while baking vertex: " + matrix4f);
-        } else {
-            float j = matrix3f.determinant();
-            matrix3f.mul(Mth.fastInvCubeRoot(j));
-        }
-
         vector3f.transform(matrix3f);
-        int k = true;
-        int l = js.length / 8;
+        int j = true;
+        int k = js.length / 8;
         MemoryStack memoryStack = MemoryStack.stackPush();
         Throwable var17 = null;
 
@@ -73,36 +62,37 @@ public interface VertexConsumer {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for(int m = 0; m < l; ++m) {
+            for(int l = 0; l < k; ++l) {
                 intBuffer.clear();
-                intBuffer.put(js, m * 8, 8);
-                float n = byteBuffer.getFloat(0);
-                float o = byteBuffer.getFloat(4);
-                float p = byteBuffer.getFloat(8);
+                intBuffer.put(js, l * 8, 8);
+                float m = byteBuffer.getFloat(0);
+                float n = byteBuffer.getFloat(4);
+                float o = byteBuffer.getFloat(8);
                 byte e;
+                byte s;
                 byte t;
-                byte u;
-                int v;
+                int u;
                 if (bl) {
-                    v = byteBuffer.get(12) & 255;
-                    int r = byteBuffer.get(13) & 255;
-                    int s = byteBuffer.get(14) & 255;
-                    e = (byte)((int)((float)v * fs[m] * f));
-                    t = (byte)((int)((float)r * fs[m] * g));
-                    u = (byte)((int)((float)s * fs[m] * h));
+                    u = byteBuffer.get(12) & 255;
+                    int q = byteBuffer.get(13) & 255;
+                    int r = byteBuffer.get(14) & 255;
+                    e = (byte)((int)((float)u * fs[l] * f));
+                    s = (byte)((int)((float)q * fs[l] * g));
+                    t = (byte)((int)((float)r * fs[l] * h));
                 } else {
-                    e = (byte)((int)(255.0F * fs[m] * f));
-                    t = (byte)((int)(255.0F * fs[m] * g));
-                    u = (byte)((int)(255.0F * fs[m] * h));
+                    e = (byte)((int)(255.0F * fs[l] * f));
+                    s = (byte)((int)(255.0F * fs[l] * g));
+                    t = (byte)((int)(255.0F * fs[l] * h));
                 }
 
-                v = is[m];
-                float w = byteBuffer.getFloat(16);
-                float x = byteBuffer.getFloat(20);
-                this.vertex(matrix4f, n, o, p);
-                this.color(e, t, u, 255);
-                this.uv(w, x);
-                this.uv2(v);
+                u = is[l];
+                float v = byteBuffer.getFloat(16);
+                float w = byteBuffer.getFloat(20);
+                this.vertex(matrix4f, m, n, o);
+                this.color(e, s, t, 255);
+                this.uv(v, w);
+                this.overlayCoords(i);
+                this.uv2(u);
                 this.normal(vector3f.x(), vector3f.y(), vector3f.z());
                 this.endVertex();
             }

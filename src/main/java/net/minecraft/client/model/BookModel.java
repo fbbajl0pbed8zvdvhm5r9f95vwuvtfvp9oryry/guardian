@@ -4,9 +4,11 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
 
@@ -22,15 +24,20 @@ public class BookModel extends Model {
     private final List<ModelPart> parts;
 
     public BookModel() {
+        super(RenderType::entitySolid);
         this.parts = ImmutableList.of(this.leftLid, this.rightLid, this.seam, this.leftPages, this.rightPages, this.flipPage1, this.flipPage2);
         this.leftLid.setPos(0.0F, 0.0F, -1.0F);
         this.rightLid.setPos(0.0F, 0.0F, 1.0F);
         this.seam.yRot = 1.5707964F;
     }
 
-    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, float f, int i, TextureAtlasSprite textureAtlasSprite) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+        this.render(poseStack, vertexConsumer, i, j, f, g, h, (TextureAtlasSprite)null);
+    }
+
+    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, @Nullable TextureAtlasSprite textureAtlasSprite) {
         this.parts.forEach((modelPart) -> {
-            modelPart.render(poseStack, vertexConsumer, f, i, textureAtlasSprite);
+            modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite, f, g, h);
         });
     }
 

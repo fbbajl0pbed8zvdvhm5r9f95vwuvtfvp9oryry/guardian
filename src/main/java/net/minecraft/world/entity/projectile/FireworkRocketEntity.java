@@ -80,7 +80,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
     }
 
     public FireworkRocketEntity(Level level, ItemStack itemStack, LivingEntity livingEntity) {
-        this(level, livingEntity.x, livingEntity.y, livingEntity.z, itemStack);
+        this(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), itemStack);
         this.entityData.set(DATA_ATTACHED_TO_TARGET, OptionalInt.of(livingEntity.getId()));
         this.attachedToEntity = livingEntity;
     }
@@ -113,7 +113,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
                     this.attachedToEntity.setDeltaMovement(vec32.add(vec3.x * 0.1 + (vec3.x * 1.5 - vec32.x) * 0.5, vec3.y * 0.1 + (vec3.y * 1.5 - vec32.y) * 0.5, vec3.z * 0.1 + (vec3.z * 1.5 - vec32.z) * 0.5));
                 }
 
-                this.setPos(this.attachedToEntity.x, this.attachedToEntity.y, this.attachedToEntity.z);
+                this.setPos(this.attachedToEntity.getX(), this.attachedToEntity.getY(), this.attachedToEntity.getZ());
                 this.setDeltaMovement(this.attachedToEntity.getDeltaMovement());
             }
         } else {
@@ -154,12 +154,12 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
         this.xRot = Mth.lerp(0.2F, this.xRotO, this.xRot);
         this.yRot = Mth.lerp(0.2F, this.yRotO, this.yRot);
         if (this.life == 0 && !this.isSilent()) {
-            this.level.playSound((Player)null, this.x, this.y, this.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3.0F, 1.0F);
+            this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3.0F, 1.0F);
         }
 
         ++this.life;
         if (this.level.isClientSide && this.life % 2 < 2) {
-            this.level.addParticle(ParticleTypes.FIREWORK, this.x, this.y - 0.3, this.z, this.random.nextGaussian() * 0.05, -this.getDeltaMovement().y * 0.5, this.random.nextGaussian() * 0.05);
+            this.level.addParticle(ParticleTypes.FIREWORK, this.getX(), this.getY() - 0.3, this.getZ(), this.random.nextGaussian() * 0.05, -this.getDeltaMovement().y * 0.5, this.random.nextGaussian() * 0.05);
         }
 
         if (!this.level.isClientSide && this.life > this.lifetime) {
@@ -228,7 +228,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
             }
 
             double d = 5.0;
-            Vec3 vec3 = new Vec3(this.x, this.y, this.z);
+            Vec3 vec3 = this.position();
             List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5.0));
             Iterator var9 = list.iterator();
 
@@ -247,7 +247,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
                 boolean bl = false;
 
                 for(int i = 0; i < 2; ++i) {
-                    Vec3 vec32 = new Vec3(livingEntity.x, livingEntity.y + (double)livingEntity.getBbHeight() * 0.5 * (double)i, livingEntity.z);
+                    Vec3 vec32 = new Vec3(livingEntity.getX(), livingEntity.getY(0.5 * (double)i), livingEntity.getZ());
                     HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                     if (hitResult.getType() == HitResult.Type.MISS) {
                         bl = true;
@@ -276,13 +276,13 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
         if (b == 17 && this.level.isClientSide) {
             if (!this.hasExplosion()) {
                 for(int i = 0; i < this.random.nextInt(3) + 2; ++i) {
-                    this.level.addParticle(ParticleTypes.POOF, this.x, this.y, this.z, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
+                    this.level.addParticle(ParticleTypes.POOF, this.getX(), this.getY(), this.getZ(), this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
                 }
             } else {
                 ItemStack itemStack = (ItemStack)this.entityData.get(DATA_ID_FIREWORKS_ITEM);
                 CompoundTag compoundTag = itemStack.isEmpty() ? null : itemStack.getTagElement("Fireworks");
                 Vec3 vec3 = this.getDeltaMovement();
-                this.level.createFireworks(this.x, this.y, this.z, vec3.x, vec3.y, vec3.z, compoundTag);
+                this.level.createFireworks(this.getX(), this.getY(), this.getZ(), vec3.x, vec3.y, vec3.z, compoundTag);
             }
         }
 

@@ -8,19 +8,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureConfiguration;
 
-public class RandomSelectorFeature extends Feature<RandomFeatureConfig> {
-    public RandomSelectorFeature(Function<Dynamic<?>, ? extends RandomFeatureConfig> function) {
+public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
+    public RandomSelectorFeature(Function<Dynamic<?>, ? extends RandomFeatureConfiguration> function) {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, RandomFeatureConfig randomFeatureConfig) {
-        Iterator var6 = randomFeatureConfig.features.iterator();
+    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, RandomFeatureConfiguration randomFeatureConfiguration) {
+        Iterator var6 = randomFeatureConfiguration.features.iterator();
 
         WeightedConfiguredFeature weightedConfiguredFeature;
         do {
             if (!var6.hasNext()) {
-                return randomFeatureConfig.defaultFeature.place(levelAccessor, chunkGenerator, random, blockPos);
+                return randomFeatureConfiguration.defaultFeature.place(levelAccessor, chunkGenerator, random, blockPos);
             }
 
             weightedConfiguredFeature = (WeightedConfiguredFeature)var6.next();
