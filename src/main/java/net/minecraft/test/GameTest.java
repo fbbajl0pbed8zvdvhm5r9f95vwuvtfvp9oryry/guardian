@@ -1,67 +1,105 @@
 package net.minecraft.test;
 
+import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.Object2LongMap.Entry;
 import java.util.Collection;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.class_4516;
+import net.minecraft.class_4693;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.SystemUtil;
 import net.minecraft.util.math.BlockPos;
 
 public class GameTest {
     private final TestFunction testFunction;
-    private final BlockPos pos;
+    private BlockPos pos;
     private final ServerWorld world;
     private final Collection<TestListener> listeners = Lists.newArrayList();
-    private int ticksLeft;
-    private Runnable tickAction;
-    private Map<Runnable, Long> field_20691 = Maps.newHashMap();
+    private final int ticksLeft;
+    private final Collection<class_4693> field_21452 = Lists.newCopyOnWriteArrayList();
+    private Object2LongMap<Runnable> field_21453 = new Object2LongOpenHashMap<>();
+    private long field_21454;
+    private long field_21455;
     private boolean started = false;
-    private long startTime = -1L;
+    private final Stopwatch field_21456 = Stopwatch.createUnstarted();
     private boolean completed = false;
-    private long completionTime = -1L;
     @Nullable
     private Throwable throwable;
 
-    public GameTest(TestFunction testFunction, BlockPos blockPos, ServerWorld serverWorld) {
+    public GameTest(TestFunction testFunction, ServerWorld serverWorld) {
         this.testFunction = testFunction;
-        this.pos = blockPos;
         this.world = serverWorld;
         this.ticksLeft = testFunction.getTickLimit();
     }
 
+    public GameTest(TestFunction testFunction, BlockPos blockPos, ServerWorld serverWorld) {
+        this(testFunction, serverWorld);
+        this.method_23635(blockPos);
+    }
+
+    void method_23635(BlockPos blockPos) {
+        this.pos = blockPos;
+    }
+
+    void method_23634() {
+        this.field_21454 = this.world.getTime() + 1L + this.testFunction.method_23649();
+        this.field_21456.start();
+    }
+
     public void tick() {
         if (!this.isCompleted()) {
-            Iterator<Entry<Runnable, Long>> iterator = this.field_20691.entrySet().iterator();
+            this.field_21455 = this.world.getTime() - this.field_21454;
+            if (this.field_21455 >= 0L) {
+                if (this.field_21455 == 0L) {
+                    this.method_23639();
+                }
 
-            while (iterator.hasNext()) {
-                Entry<Runnable, Long> entry = iterator.next();
-                if (entry.getValue() <= this.world.getTime()) {
-                    try {
-                        entry.getKey().run();
-                    } catch (Exception exception) {
-                        this.fail(exception);
+                ObjectIterator<Entry<Runnable>> objectIterator = this.field_21453.object2LongEntrySet().iterator();
+
+                while (objectIterator.hasNext()) {
+                    Entry<Runnable> entry = objectIterator.next();
+                    if (entry.getLongValue() <= this.field_21455) {
+                        try {
+                            entry.getKey().run();
+                        } catch (Exception exception) {
+                            this.fail(exception);
+                        }
+
+                        objectIterator.remove();
                     }
-
-                    iterator.remove();
                 }
-            }
 
-            this.ticksLeft--;
-            if (this.ticksLeft <= 0) {
-                if (this.tickAction == null) {
-                    this.fail(new TickLimitExceededException("Didn't succeed or fail within " + this.testFunction.getTickLimit() + " ticks"));
+                if (this.field_21455 > this.ticksLeft) {
+                    if (this.field_21452.isEmpty()) {
+                        this.fail(new TickLimitExceededException("Didn't succeed or fail within " + this.testFunction.getTickLimit() + " ticks"));
+                    } else {
+                        this.field_21452.forEach(lvt1 -> lvt1.method_23644(this.field_21455));
+                        if (this.throwable == null) {
+                            this.fail(new TickLimitExceededException("No sequences finished"));
+                        }
+                    }
                 } else {
-                    this.finish();
+                    this.field_21452.forEach(lvt1 -> lvt1.method_23643(this.field_21455));
                 }
-            } else if (this.tickAction != null) {
-                this.step();
             }
+        }
+    }
+
+    private void method_23639() {
+        if (this.started) {
+            throw new IllegalStateException("Test already started");
+        }
+
+        this.started = true;
+
+        try {
+            this.testFunction.method_22297(new class_4516(this));
+        } catch (Exception exception) {
+            this.fail(exception);
         }
     }
 
@@ -71,20 +109,6 @@ public class GameTest {
 
     public BlockPos getPos() {
         return this.pos;
-    }
-
-    public void init(int i) {
-        try {
-            StructureBlockBlockEntity structureBlockBlockEntity = StructureTestUtil.method_22250(
-                this.testFunction.getStructureName(), this.pos, i, this.world, false
-            );
-            structureBlockBlockEntity.setStructureName(this.getStructureName());
-            StructureTestUtil.placeStartButton(this.pos.add(1, 0, -1), this.world);
-            this.listeners.forEach(testListener -> testListener.onStarted(this));
-            this.testFunction.method_22297(new class_4516(this));
-        } catch (RuntimeException runtimeException) {
-            this.fail(runtimeException);
-        }
     }
 
     @Nullable
@@ -118,19 +142,16 @@ public class GameTest {
         return this.completed;
     }
 
-    public void pass() {
-        this.completed = true;
-        this.completionTime = SystemUtil.getMeasuringTimeMs();
-        this.throwable = null;
-        this.tickAction = null;
-        this.listeners.forEach(testListener -> testListener.onPassed(this));
+    private void method_23640() {
+        if (!this.completed) {
+            this.completed = true;
+            this.field_21456.stop();
+        }
     }
 
     public void fail(Throwable throwable) {
-        this.completed = true;
-        this.completionTime = SystemUtil.getMeasuringTimeMs();
+        this.method_23640();
         this.throwable = throwable;
-        this.tickAction = null;
         this.listeners.forEach(testListener -> testListener.onFailed(this));
     }
 
@@ -148,27 +169,13 @@ public class GameTest {
         this.listeners.add(testListener);
     }
 
-    private void finish() {
-        try {
-            this.tickAction.run();
-            this.pass();
-        } catch (Exception exception) {
-            this.fail(exception);
-        }
-    }
-
-    private void step() {
-        try {
-            this.tickAction.run();
-            this.pass();
-        } catch (Exception var2) {
-        }
-    }
-
-    public void start(int i) {
-        StructureTestUtil.method_22250(this.testFunction.getStructureName(), this.pos, i, this.world, false);
-        this.started = true;
-        this.startTime = SystemUtil.getMeasuringTimeMs();
+    public void init(int i) {
+        StructureBlockBlockEntity structureBlockBlockEntity = StructureTestUtil.method_22250(
+            this.testFunction.getStructureName(), this.pos, i, this.world, false
+        );
+        structureBlockBlockEntity.setStructureName(this.getStructureName());
+        StructureTestUtil.placeStartButton(this.pos.add(1, 0, -1), this.world);
+        this.listeners.forEach(testListener -> testListener.onStarted(this));
     }
 
     public boolean isRequired() {
@@ -177,6 +184,10 @@ public class GameTest {
 
     public boolean isOptional() {
         return !this.testFunction.isRequired();
+    }
+
+    public String method_23638() {
+        return this.testFunction.getStructureName();
     }
 }
 

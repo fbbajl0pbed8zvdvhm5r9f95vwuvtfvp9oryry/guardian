@@ -23,10 +23,12 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringNbtReader;
@@ -39,6 +41,7 @@ import net.minecraft.util.SystemUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.math.MatrixStack;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -174,10 +177,19 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             this.fillGradient(m + o + 2, n - 3 + 1, m + o + 3, n + p + 3 - 1, 1347420415, 1344798847);
             this.fillGradient(m - 3, n - 3, m + o + 3, n - 3 + 1, 1347420415, 1347420415);
             this.fillGradient(m - 3, n + p + 2, m + o + 3, n + p + 3, 1344798847, 1344798847);
+            MatrixStack matrixStack = new MatrixStack();
+            LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = LayeredVertexConsumerStorage.method_22991(
+                Tessellator.getInstance().getBufferBuilder()
+            );
+            matrixStack.translate(0.0, 0.0, this.itemRenderer.zOffset);
+            Matrix4f matrix4f = matrixStack.peek();
 
             for (int t = 0; t < list.size(); t++) {
                 String string2 = list.get(t);
-                this.font.drawWithShadow(string2, m, n, -1);
+                if (string2 != null) {
+                    this.font.method_22942(string2, m, n, -1, true, matrix4f, layeredVertexConsumerStorage, false, 0, 15728880);
+                }
+
                 if (t == 0) {
                     n += 2;
                 }
@@ -185,6 +197,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 n += 10;
             }
 
+            layeredVertexConsumerStorage.method_22993();
             this.setBlitOffset(0);
             this.itemRenderer.zOffset = 0.0F;
             RenderSystem.enableDepthTest();
@@ -286,6 +299,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 this.insertText(clickEvent.getValue(), true);
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 this.sendMessage(clickEvent.getValue(), false);
+            } else if (clickEvent.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
+                this.minecraft.keyboard.setClipboard(clickEvent.getValue());
             } else {
                 LOGGER.error("Don't know how to handle {}", clickEvent);
             }

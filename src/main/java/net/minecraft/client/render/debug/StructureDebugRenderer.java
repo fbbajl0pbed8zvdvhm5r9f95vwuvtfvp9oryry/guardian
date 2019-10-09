@@ -47,7 +47,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = LayeredVertexConsumerStorage.method_22991(
             Tessellator.getInstance().getBufferBuilder()
         );
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.LINES);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getLines());
         if (this.field_4626.containsKey(dimensionType)) {
             for (BlockBox blockBox : this.field_4626.get(dimensionType).values()) {
                 if (blockPos.isWithinDistance(blockBox.method_22874(), 500.0)) {

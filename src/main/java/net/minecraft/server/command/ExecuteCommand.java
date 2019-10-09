@@ -140,7 +140,9 @@ public class ExecuteCommand {
                             CommandManager.argument("pos", Vec3ArgumentType.vec3())
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> commandContext.getSource().withPosition(Vec3ArgumentType.getVec3(commandContext, "pos"))
+                                    commandContext -> commandContext.getSource()
+                                        .withPosition(Vec3ArgumentType.getVec3(commandContext, "pos"))
+                                        .withEntityAnchor(EntityAnchorArgumentType.EntityAnchor.FEET)
                                 )
                         )
                         .then(

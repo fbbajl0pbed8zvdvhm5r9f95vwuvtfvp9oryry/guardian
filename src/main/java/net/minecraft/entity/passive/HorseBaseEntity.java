@@ -223,9 +223,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.world
                 .playSound(
                     null,
-                    this.x,
-                    this.y,
-                    this.z,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
                     SoundEvents.ENTITY_HORSE_EAT,
                     this.getSoundCategory(),
                     1.0F,
@@ -235,36 +235,30 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     @Override
-    public void handleFallDamage(float f, float g) {
+    public boolean handleFallDamage(float f, float g) {
         if (f > 1.0F) {
             this.playSound(SoundEvents.ENTITY_HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int i = MathHelper.ceil((f * 0.5F - 3.0F) * g);
-        if (i > 0) {
-            this.damage(DamageSource.FALL, i);
-            if (this.hasPassengers()) {
-                for (Entity entity : this.getPassengersDeep()) {
-                    entity.damage(DamageSource.FALL, i);
-                }
-            }
+        int i = this.method_23329(f, g);
+        if (i <= 0) {
+            return false;
+        }
 
-            BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.prevYaw, this.z));
-            if (!blockState.isAir() && !this.isSilent()) {
-                BlockSoundGroup blockSoundGroup = blockState.getSoundGroup();
-                this.world
-                    .playSound(
-                        null,
-                        this.x,
-                        this.y,
-                        this.z,
-                        blockSoundGroup.getStepSound(),
-                        this.getSoundCategory(),
-                        blockSoundGroup.getVolume() * 0.5F,
-                        blockSoundGroup.getPitch() * 0.75F
-                    );
+        this.damage(DamageSource.FALL, i);
+        if (this.hasPassengers()) {
+            for (Entity entity : this.getPassengersDeep()) {
+                entity.damage(DamageSource.FALL, i);
             }
         }
+
+        this.method_23328();
+        return true;
+    }
+
+    @Override
+    protected int method_23329(float f, float g) {
+        return MathHelper.ceil((f * 0.5F - 3.0F) * g);
     }
 
     protected int getInventorySize() {
@@ -455,16 +449,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         }
 
         if (this.isBaby() && i > 0) {
-            this.world
-                .addParticle(
-                    ParticleTypes.HAPPY_VILLAGER,
-                    this.x + this.random.nextFloat() * this.getWidth() * 2.0F - this.getWidth(),
-                    this.y + 0.5 + this.random.nextFloat() * this.getHeight(),
-                    this.z + this.random.nextFloat() * this.getWidth() * 2.0F - this.getWidth(),
-                    0.0,
-                    0.0,
-                    0.0
-                );
+            this.world.addParticle(ParticleTypes.HAPPY_VILLAGER, this.method_23322(1.0), this.method_23319() + 0.5, this.method_23325(1.0), 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
                 this.growUp(i);
             }
@@ -556,7 +541,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     protected void walkToParent() {
         if (this.isBred() && this.isBaby() && !this.isEatingGrass()) {
             LivingEntity livingEntity = this.world
-                .getClosestEntity(HorseBaseEntity.class, PARENT_HORSE_PREDICATE, this, this.x, this.y, this.z, this.getBoundingBox().expand(16.0));
+                .getClosestEntity(
+                    HorseBaseEntity.class, PARENT_HORSE_PREDICATE, this, this.getX(), this.getY(), this.getZ(), this.getBoundingBox().expand(16.0)
+                );
             if (livingEntity != null && this.squaredDistanceTo(livingEntity) > 4.0) {
                 this.navigation.findPathTo(livingEntity, 0);
             }
@@ -743,8 +730,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
                 }
 
                 this.lastLimbDistance = this.limbDistance;
-                double k = this.x - this.prevX;
-                double l = this.z - this.prevZ;
+                double k = this.getX() - this.prevX;
+                double l = this.getZ() - this.prevZ;
                 float m = MathHelper.sqrt(k * k + l * l) * 4.0F;
                 if (m > 1.0F) {
                     m = 1.0F;
@@ -910,7 +897,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
             float h = 0.7F * this.lastAngryAnimationProgress;
             float i = 0.15F * this.lastAngryAnimationProgress;
-            entity.setPosition(this.x + h * f, this.y + this.getMountedHeightOffset() + entity.getHeightOffset() + i, this.z - h * g);
+            entity.setPosition(this.getX() + h * f, this.getY() + this.getMountedHeightOffset() + entity.getHeightOffset() + i, this.getZ() - h * g);
             if (entity instanceof LivingEntity) {
                 ((LivingEntity)entity).bodyYaw = this.bodyYaw;
             }
@@ -925,16 +912,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.world
-                .addParticle(
-                    particleEffect,
-                    this.x + this.random.nextFloat() * this.getWidth() * 2.0F - this.getWidth(),
-                    this.y + 0.5 + this.random.nextFloat() * this.getHeight(),
-                    this.z + this.random.nextFloat() * this.getWidth() * 2.0F - this.getWidth(),
-                    d,
-                    e,
-                    f
-                );
+            this.world.addParticle(particleEffect, this.method_23322(1.0), this.method_23319() + 0.5, this.method_23325(1.0), d, e, f);
         }
     }
 

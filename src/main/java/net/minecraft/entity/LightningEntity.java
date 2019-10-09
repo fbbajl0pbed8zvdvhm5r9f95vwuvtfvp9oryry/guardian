@@ -57,9 +57,9 @@ public class LightningEntity extends Entity {
             this.world
                 .playSound(
                     null,
-                    this.x,
-                    this.y,
-                    this.z,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
                     SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER,
                     SoundCategory.WEATHER,
                     10000.0F,
@@ -67,7 +67,14 @@ public class LightningEntity extends Entity {
                 );
             this.world
                 .playSound(
-                    null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, SoundCategory.WEATHER, 2.0F, 0.5F + this.random.nextFloat() * 0.2F
+                    null,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT,
+                    SoundCategory.WEATHER,
+                    2.0F,
+                    0.5F + this.random.nextFloat() * 0.2F
                 );
         }
 
@@ -89,7 +96,11 @@ public class LightningEntity extends Entity {
             } else if (!this.cosmetic) {
                 double d = 3.0;
                 List<Entity> list = this.world
-                    .getEntities(this, new Box(this.x - 3.0, this.y - 3.0, this.z - 3.0, this.x + 3.0, this.y + 6.0 + 3.0, this.z + 3.0), Entity::isAlive);
+                    .getEntities(
+                        this,
+                        new Box(this.getX() - 3.0, this.getY() - 3.0, this.getZ() - 3.0, this.getX() + 3.0, this.getY() + 6.0 + 3.0, this.getZ() + 3.0),
+                        Entity::isAlive
+                    );
 
                 for (Entity entity : list) {
                     entity.onStruckByLightning(this);

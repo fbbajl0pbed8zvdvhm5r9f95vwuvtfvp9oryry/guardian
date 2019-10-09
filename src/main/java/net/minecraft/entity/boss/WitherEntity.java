@@ -143,13 +143,13 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             Entity entity = this.world.getEntityById(this.getTrackedEntityId(0));
             if (entity != null) {
                 double d = vec3d.y;
-                if (this.y < entity.y || !this.shouldRenderOverlay() && this.y < entity.y + 5.0) {
+                if (this.getY() < entity.getY() || !this.shouldRenderOverlay() && this.getY() < entity.getY() + 5.0) {
                     d = Math.max(0.0, d);
                     d += 0.3 - d * 0.6F;
                 }
 
                 vec3d = new Vec3d(vec3d.x, d, vec3d.z);
-                Vec3d vec3d2 = new Vec3d(entity.x - this.x, 0.0, entity.z - this.z);
+                Vec3d vec3d2 = new Vec3d(entity.getX() - this.getX(), 0.0, entity.getZ() - this.getZ());
                 if (squaredHorizontalLength(vec3d2) > 9.0) {
                     Vec3d vec3d3 = vec3d2.normalize();
                     vec3d = vec3d.add(vec3d3.x * 0.3 - vec3d.x * 0.6, 0.0, vec3d3.z * 0.3 - vec3d.z * 0.6);
@@ -180,9 +180,9 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                 double e = this.getHeadX(j + 1);
                 double f = this.getHeadY(j + 1);
                 double g = this.getHeadZ(j + 1);
-                double h = entity2.x - e;
-                double l = entity2.y + entity2.getStandingEyeHeight() - f;
-                double m = entity2.z - g;
+                double h = entity2.getX() - e;
+                double l = entity2.method_23320() - f;
+                double m = entity2.getZ() - g;
                 double n = MathHelper.sqrt(h * h + m * m);
                 float o = (float)(MathHelper.atan2(m, h) * 180.0F / (float)Math.PI) - 90.0F;
                 float p = (float)(-(MathHelper.atan2(l, n) * 180.0F / (float)Math.PI));
@@ -228,9 +228,9 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                 this.world
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
-                        this.x + this.random.nextGaussian(),
-                        this.y + this.random.nextFloat() * 3.3F,
-                        this.z + this.random.nextGaussian(),
+                        this.getX() + this.random.nextGaussian(),
+                        this.getY() + this.random.nextFloat() * 3.3F,
+                        this.getZ() + this.random.nextGaussian(),
                         0.7F,
                         0.7F,
                         0.9F
@@ -247,7 +247,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                 Explosion.DestructionType destructionType = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
                     ? Explosion.DestructionType.DESTROY
                     : Explosion.DestructionType.NONE;
-                this.world.createExplosion(this, this.x, this.y + this.getStandingEyeHeight(), this.z, 7.0F, false, destructionType);
+                this.world.createExplosion(this, this.getX(), this.method_23320(), this.getZ(), 7.0F, false, destructionType);
                 this.world.playGlobalEvent(1023, new BlockPos(this), 0);
             }
 
@@ -264,9 +264,9 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                     if ((this.world.getDifficulty() == Difficulty.NORMAL || this.world.getDifficulty() == Difficulty.HARD) && this.field_7092[j - 1]++ > 15) {
                         float f = 10.0F;
                         float g = 5.0F;
-                        double d = MathHelper.nextDouble(this.random, this.x - 10.0, this.x + 10.0);
-                        double e = MathHelper.nextDouble(this.random, this.y - 5.0, this.y + 5.0);
-                        double h = MathHelper.nextDouble(this.random, this.z - 10.0, this.z + 10.0);
+                        double d = MathHelper.nextDouble(this.random, this.getX() - 10.0, this.getX() + 10.0);
+                        double e = MathHelper.nextDouble(this.random, this.getY() - 5.0, this.getY() + 5.0);
+                        double h = MathHelper.nextDouble(this.random, this.getZ() - 10.0, this.getZ() + 10.0);
                         this.method_6877(j + 1, d, e, h, true);
                         this.field_7092[j - 1] = 0;
                     }
@@ -315,9 +315,9 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             if (this.field_7082 > 0) {
                 this.field_7082--;
                 if (this.field_7082 == 0 && this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)) {
-                    int m = MathHelper.floor(this.y);
-                    int n = MathHelper.floor(this.x);
-                    int o = MathHelper.floor(this.z);
+                    int m = MathHelper.floor(this.getY());
+                    int n = MathHelper.floor(this.getX());
+                    int o = MathHelper.floor(this.getZ());
                     boolean bl = false;
 
                     for (int p = -1; p <= 1; p++) {
@@ -376,26 +376,26 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
     private double getHeadX(int i) {
         if (i <= 0) {
-            return this.x;
+            return this.getX();
         }
 
         float f = (this.bodyYaw + 180 * (i - 1)) * (float) (Math.PI / 180.0);
         float g = MathHelper.cos(f);
-        return this.x + g * 1.3;
+        return this.getX() + g * 1.3;
     }
 
     private double getHeadY(int i) {
-        return i <= 0 ? this.y + 3.0 : this.y + 2.2;
+        return i <= 0 ? this.getY() + 3.0 : this.getY() + 2.2;
     }
 
     private double getHeadZ(int i) {
         if (i <= 0) {
-            return this.z;
+            return this.getZ();
         }
 
         float f = (this.bodyYaw + 180 * (i - 1)) * (float) (Math.PI / 180.0);
         float g = MathHelper.sin(f);
-        return this.z + g * 1.3;
+        return this.getZ() + g * 1.3;
     }
 
     private float getNextAngle(float f, float g, float h) {
@@ -413,7 +413,11 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
     private void method_6878(int i, LivingEntity livingEntity) {
         this.method_6877(
-            i, livingEntity.x, livingEntity.y + livingEntity.getStandingEyeHeight() * 0.5, livingEntity.z, i == 0 && this.random.nextFloat() < 0.001F
+            i,
+            livingEntity.getX(),
+            livingEntity.getY() + livingEntity.getStandingEyeHeight() * 0.5,
+            livingEntity.getZ(),
+            i == 0 && this.random.nextFloat() < 0.001F
         );
     }
 
@@ -430,9 +434,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             witherSkullEntity.setCharged(true);
         }
 
-        witherSkullEntity.y = h;
-        witherSkullEntity.x = g;
-        witherSkullEntity.z = j;
+        witherSkullEntity.setPos(g, h, j);
         this.world.spawnEntity(witherSkullEntity);
     }
 
@@ -499,7 +501,8 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
     }
 
     @Override
-    public void handleFallDamage(float f, float g) {
+    public boolean handleFallDamage(float f, float g) {
+        return false;
     }
 
     @Override

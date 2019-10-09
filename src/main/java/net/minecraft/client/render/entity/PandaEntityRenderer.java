@@ -46,39 +46,39 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
                 float n = 90 * j / 7.0F;
                 float o = this.method_4086(m, n, j, h, 8.0F);
                 matrixStack.translate(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-o, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-o));
             } else if (i < 16) {
                 float p = (i - 8.0F) / 7.0F;
                 float q = 90.0F + 90.0F * p;
                 float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
                 float s = this.method_4086(q, r, j, h, 16.0F);
                 matrixStack.translate(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-s, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-s));
             } else if (i < 24.0F) {
                 float t = (i - 16.0F) / 7.0F;
                 float u = 180.0F + 90.0F * t;
                 float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
                 float w = this.method_4086(u, v, j, h, 24.0F);
                 matrixStack.translate(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-w, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-w));
             } else if (i < 32) {
                 float x = (i - 24.0F) / 7.0F;
                 float y = 270.0F + 90.0F * x;
                 float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
                 float ab = this.method_4086(y, z, j, h, 32.0F);
                 matrixStack.translate(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-ab, true));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-ab));
             }
         }
 
         float bb = pandaEntity.getScaredAnimationProgress(h);
         if (bb > 0.0F) {
             matrixStack.translate(0.0, 0.8F * bb, 0.0);
-            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F), true));
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F)));
             matrixStack.translate(0.0, -1.0F * bb, 0.0);
             if (pandaEntity.method_6524()) {
                 float cb = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
-                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(cb, true));
+                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(cb));
                 if (pandaEntity.isBaby()) {
                     matrixStack.translate(0.0, 0.8F, 0.55F);
                 }
@@ -89,7 +89,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         if (db > 0.0F) {
             float eb = pandaEntity.isBaby() ? 0.5F : 1.3F;
             matrixStack.translate(0.0, eb * db, 0.0);
-            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F), true));
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F)));
         }
     }
 

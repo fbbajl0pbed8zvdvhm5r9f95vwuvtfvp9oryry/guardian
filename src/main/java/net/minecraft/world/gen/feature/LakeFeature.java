@@ -3,7 +3,6 @@ package net.minecraft.world.gen.feature;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -16,15 +15,15 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
-public class LakeFeature extends Feature<LakeFeatureConfig> {
+public class LakeFeature extends Feature<BushFeatureConfig> {
     private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.getDefaultState();
 
-    public LakeFeature(Function<Dynamic<?>, ? extends LakeFeatureConfig> function) {
+    public LakeFeature(Function<Dynamic<?>, ? extends BushFeatureConfig> function) {
         super(function);
     }
 
     public boolean method_13471(
-        IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, LakeFeatureConfig lakeFeatureConfig
+        IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, BushFeatureConfig bushFeatureConfig
     ) {
         while (blockPos.getY() > 5 && iWorld.isAir(blockPos)) {
             blockPos = blockPos.method_10074();
@@ -84,7 +83,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && iWorld.getBlockState(blockPos.add(s, u, t)) != lakeFeatureConfig.state) {
+                        if (u < 4 && !material.isSolid() && iWorld.getBlockState(blockPos.add(s, u, t)) != bushFeatureConfig.state) {
                             return false;
                         }
                     }
@@ -96,7 +95,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        iWorld.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeFeatureConfig.state, 2);
+                        iWorld.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : bushFeatureConfig.state, 2);
                     }
                 }
             }
@@ -107,7 +106,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (Block.isNaturalDirt(iWorld.getBlockState(blockPos2).getBlock()) && iWorld.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
+                        if (method_23396(iWorld.getBlockState(blockPos2).getBlock()) && iWorld.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = iWorld.getBiome(blockPos2);
                             if (biome.getSurfaceConfig().getTopMaterial().getBlock() == Blocks.MYCELIUM) {
                                 iWorld.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
@@ -120,7 +119,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
             }
         }
 
-        if (lakeFeatureConfig.state.getMaterial() == Material.LAVA) {
+        if (bushFeatureConfig.state.getMaterial() == Material.LAVA) {
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -141,7 +140,7 @@ public class LakeFeature extends Feature<LakeFeatureConfig> {
             }
         }
 
-        if (lakeFeatureConfig.state.getMaterial() == Material.WATER) {
+        if (bushFeatureConfig.state.getMaterial() == Material.WATER) {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;

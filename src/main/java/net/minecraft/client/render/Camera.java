@@ -38,9 +38,9 @@ public class Camera {
         this.inverseView = bl2;
         this.setRotation(entity.getYaw(f), entity.getPitch(f));
         this.setPos(
-            MathHelper.lerp(f, entity.prevX, entity.x),
-            MathHelper.lerp(f, entity.prevY, entity.y) + MathHelper.lerp(f, this.lastCameraY, this.cameraY),
-            MathHelper.lerp(f, entity.prevZ, entity.z)
+            MathHelper.lerp(f, entity.prevX, entity.getX()),
+            MathHelper.lerp(f, entity.prevY, entity.getY()) + MathHelper.lerp(f, this.lastCameraY, this.cameraY),
+            MathHelper.lerp(f, entity.prevZ, entity.getZ())
         );
         if (bl) {
             if (bl2) {

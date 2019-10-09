@@ -106,7 +106,7 @@ public abstract class EntityNavigation {
             return null;
         }
 
-        if (this.entity.y < 0.0) {
+        if (this.entity.getY() < 0.0) {
             return null;
         }
 
@@ -213,9 +213,9 @@ public abstract class EntityNavigation {
         Vec3d vec3d = this.getPos();
         this.field_6683 = this.entity.getWidth() > 0.75F ? this.entity.getWidth() / 2.0F : 0.75F - this.entity.getWidth() / 2.0F;
         Vec3d vec3d2 = this.currentPath.getCurrentPosition();
-        if (Math.abs(this.entity.x - (vec3d2.x + 0.5)) < this.field_6683
-            && Math.abs(this.entity.z - (vec3d2.z + 0.5)) < this.field_6683
-            && Math.abs(this.entity.y - vec3d2.y) < 1.0) {
+        if (Math.abs(this.entity.getX() - (vec3d2.x + 0.5)) < this.field_6683
+            && Math.abs(this.entity.getZ() - (vec3d2.z + 0.5)) < this.field_6683
+            && Math.abs(this.entity.getY() - vec3d2.y) < 1.0) {
             this.currentPath.setCurrentNodeIndex(this.currentPath.getCurrentNodeIndex() + 1);
         }
 
@@ -308,7 +308,7 @@ public abstract class EntityNavigation {
     public void method_18053(BlockPos blockPos) {
         if (this.currentPath != null && !this.currentPath.isFinished() && this.currentPath.getLength() != 0) {
             PathNode pathNode = this.currentPath.getEnd();
-            Vec3d vec3d = new Vec3d((pathNode.x + this.entity.x) / 2.0, (pathNode.y + this.entity.y) / 2.0, (pathNode.z + this.entity.z) / 2.0);
+            Vec3d vec3d = new Vec3d((pathNode.x + this.entity.getX()) / 2.0, (pathNode.y + this.entity.getY()) / 2.0, (pathNode.z + this.entity.getZ()) / 2.0);
             if (blockPos.isWithinDistance(vec3d, this.currentPath.getLength() - this.currentPath.getCurrentNodeIndex())) {
                 this.recalculatePath();
             }

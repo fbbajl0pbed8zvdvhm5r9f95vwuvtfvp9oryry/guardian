@@ -135,8 +135,8 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        int i = pathNode.x - MathHelper.floor(livingEntity.x);
-        int j = pathNode.z - MathHelper.floor(livingEntity.z);
+        int i = pathNode.x - MathHelper.floor(livingEntity.getX());
+        int j = pathNode.z - MathHelper.floor(livingEntity.getZ());
         return i * i + j * j <= 2.25;
     }
 

@@ -2,18 +2,18 @@ package net.minecraft.block.sapling;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.world.gen.feature.AbstractTreeFeature;
-import net.minecraft.world.gen.feature.DefaultFeatureConfig;
-import net.minecraft.world.gen.feature.LargeOakTreeFeature;
-import net.minecraft.world.gen.feature.OakTreeFeature;
+import net.minecraft.class_4640;
+import net.minecraft.world.biome.DefaultBiomeFeatures;
+import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.Feature;
 
 public class OakSaplingGenerator extends SaplingGenerator {
     @Nullable
     @Override
-    protected AbstractTreeFeature<DefaultFeatureConfig> createTreeFeature(Random random) {
+    protected ConfiguredFeature<class_4640, ?> createTreeFeature(Random random) {
         return random.nextInt(10) == 0
-            ? new LargeOakTreeFeature(DefaultFeatureConfig::deserialize, true)
-            : new OakTreeFeature(DefaultFeatureConfig::deserialize, true);
+            ? Feature.FANCY_TREE.method_23397(DefaultBiomeFeatures.field_21190)
+            : Feature.NORMAL_TREE.method_23397(DefaultBiomeFeatures.field_21126);
     }
 }
 

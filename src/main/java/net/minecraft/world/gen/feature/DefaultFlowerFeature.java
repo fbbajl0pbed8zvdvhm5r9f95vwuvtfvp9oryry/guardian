@@ -3,18 +3,35 @@ package net.minecraft.world.gen.feature;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
+import net.minecraft.class_4624;
+import net.minecraft.class_4638;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IWorld;
 
-public class DefaultFlowerFeature extends FlowerFeature {
-    public DefaultFlowerFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
+public class DefaultFlowerFeature extends class_4624<class_4638> {
+    public DefaultFlowerFeature(Function<Dynamic<?>, ? extends class_4638> function) {
         super(function);
     }
 
-    @Override
-    public BlockState getFlowerToPlace(Random random, BlockPos blockPos) {
-        return random.nextFloat() > 0.6666667F ? Blocks.DANDELION.getDefaultState() : Blocks.POPPY.getDefaultState();
+    public boolean method_23390(IWorld iWorld, BlockPos blockPos, class_4638 featureConfig) {
+        return !featureConfig.field_21240.contains(iWorld.getBlockState(blockPos));
+    }
+
+    public int method_23391(class_4638 featureConfig) {
+        return featureConfig.field_21241;
+    }
+
+    public BlockPos method_23392(Random random, BlockPos blockPos, class_4638 featureConfig) {
+        return blockPos.add(
+            random.nextInt(featureConfig.field_21242) - random.nextInt(featureConfig.field_21242),
+            random.nextInt(featureConfig.field_21243) - random.nextInt(featureConfig.field_21243),
+            random.nextInt(featureConfig.field_21244) - random.nextInt(featureConfig.field_21244)
+        );
+    }
+
+    public BlockState method_23393(Random random, BlockPos blockPos, class_4638 featureConfig) {
+        return featureConfig.field_21237.method_23455(random, blockPos);
     }
 }
 

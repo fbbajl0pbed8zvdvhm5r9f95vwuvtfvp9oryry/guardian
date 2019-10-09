@@ -33,7 +33,7 @@ public class GoToEntityTargetGoal extends Goal {
             return false;
         }
 
-        Vec3d vec3d = TargetFinder.findTargetTowards(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
+        Vec3d vec3d = TargetFinder.findTargetTowards(this.mob, 16, 7, this.target.getPos());
         if (vec3d == null) {
             return false;
         }

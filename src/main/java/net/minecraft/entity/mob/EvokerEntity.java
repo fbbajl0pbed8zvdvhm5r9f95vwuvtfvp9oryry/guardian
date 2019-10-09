@@ -159,24 +159,24 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
         @Override
         protected void castSpell() {
             LivingEntity livingEntity = EvokerEntity.this.getTarget();
-            double d = Math.min(livingEntity.y, EvokerEntity.this.y);
-            double e = Math.max(livingEntity.y, EvokerEntity.this.y) + 1.0;
-            float f = (float)MathHelper.atan2(livingEntity.z - EvokerEntity.this.z, livingEntity.x - EvokerEntity.this.x);
+            double d = Math.min(livingEntity.getY(), EvokerEntity.this.getY());
+            double e = Math.max(livingEntity.getY(), EvokerEntity.this.getY()) + 1.0;
+            float f = (float)MathHelper.atan2(livingEntity.getZ() - EvokerEntity.this.getZ(), livingEntity.getX() - EvokerEntity.this.getX());
             if (EvokerEntity.this.squaredDistanceTo(livingEntity) < 9.0) {
                 for (int i = 0; i < 5; i++) {
                     float g = f + i * (float) Math.PI * 0.4F;
-                    this.conjureFangs(EvokerEntity.this.x + MathHelper.cos(g) * 1.5, EvokerEntity.this.z + MathHelper.sin(g) * 1.5, d, e, g, 0);
+                    this.conjureFangs(EvokerEntity.this.getX() + MathHelper.cos(g) * 1.5, EvokerEntity.this.getZ() + MathHelper.sin(g) * 1.5, d, e, g, 0);
                 }
 
                 for (int j = 0; j < 8; j++) {
                     float h = f + j * (float) Math.PI * 2.0F / 8.0F + (float) (Math.PI * 2.0 / 5.0);
-                    this.conjureFangs(EvokerEntity.this.x + MathHelper.cos(h) * 2.5, EvokerEntity.this.z + MathHelper.sin(h) * 2.5, d, e, h, 3);
+                    this.conjureFangs(EvokerEntity.this.getX() + MathHelper.cos(h) * 2.5, EvokerEntity.this.getZ() + MathHelper.sin(h) * 2.5, d, e, h, 3);
                 }
             } else {
                 for (int k = 0; k < 16; k++) {
                     double l = 1.25 * (k + 1);
                     int m = 1 * k;
-                    this.conjureFangs(EvokerEntity.this.x + MathHelper.cos(f) * l, EvokerEntity.this.z + MathHelper.sin(f) * l, d, e, f, m);
+                    this.conjureFangs(EvokerEntity.this.getX() + MathHelper.cos(f) * l, EvokerEntity.this.getZ() + MathHelper.sin(f) * l, d, e, f, m);
                 }
             }
         }

@@ -44,13 +44,9 @@ import net.minecraft.world.gen.carver.CarverConfig;
 import net.minecraft.world.gen.carver.ConfiguredCarver;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
-import net.minecraft.world.gen.decorator.Decorator;
-import net.minecraft.world.gen.decorator.DecoratorConfig;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
-import net.minecraft.world.gen.feature.DecoratedFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FeatureConfig;
-import net.minecraft.world.gen.feature.FlowerFeature;
 import net.minecraft.world.gen.feature.StructureFeature;
 import net.minecraft.world.gen.surfacebuilder.ConfiguredSurfaceBuilder;
 import net.minecraft.world.gen.surfacebuilder.SurfaceBuilder;
@@ -78,8 +74,8 @@ public abstract class Biome {
     protected final Biome.Category category;
     protected final Biome.Precipitation precipitation;
     protected final Map<GenerationStep.Carver, List<ConfiguredCarver<?>>> carvers = Maps.newHashMap();
-    protected final Map<GenerationStep.Feature, List<ConfiguredFeature<?>>> features = Maps.newHashMap();
-    protected final List<ConfiguredFeature<?>> flowerFeatures = Lists.newArrayList();
+    protected final Map<GenerationStep.Feature, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
+    protected final List<ConfiguredFeature<?, ?>> flowerFeatures = Lists.newArrayList();
     protected final Map<StructureFeature<?>, FeatureConfig> structureFeatures = Maps.newHashMap();
     private final Map<EntityCategory, List<Biome.SpawnEntry>> spawns = Maps.newHashMap();
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> SystemUtil.get(() -> {
@@ -99,13 +95,6 @@ public abstract class Biome {
 
     public static <C extends CarverConfig> ConfiguredCarver<C> configureCarver(Carver<C> carver, C carverConfig) {
         return new ConfiguredCarver<>(carver, carverConfig);
-    }
-
-    public static <F extends FeatureConfig, D extends DecoratorConfig> ConfiguredFeature<?> configureFeature(
-        Feature<F> feature, F featureConfig, Decorator<D> decorator, D decoratorConfig
-    ) {
-        Feature<DecoratedFeatureConfig> feature2 = feature instanceof FlowerFeature ? Feature.DECORATED_FLOWER : Feature.DECORATED;
-        return new ConfiguredFeature<>(feature2, new DecoratedFeatureConfig(feature, featureConfig, decorator, decoratorConfig));
     }
 
     protected Biome(Biome.Settings settings) {
@@ -243,7 +232,7 @@ public abstract class Biome {
         return false;
     }
 
-    public void addFeature(GenerationStep.Feature feature, ConfiguredFeature<?> configuredFeature) {
+    public void addFeature(GenerationStep.Feature feature, ConfiguredFeature<?, ?> configuredFeature) {
         if (configuredFeature.feature == Feature.DECORATED_FLOWER) {
             this.flowerFeatures.add(configuredFeature);
         }
@@ -259,8 +248,8 @@ public abstract class Biome {
         return this.carvers.computeIfAbsent(carver, carverx -> Lists.newArrayList());
     }
 
-    public <C extends FeatureConfig> void addStructureFeature(StructureFeature<C> structureFeature, C featureConfig) {
-        this.structureFeatures.put(structureFeature, featureConfig);
+    public <C extends FeatureConfig> void addStructureFeature(ConfiguredFeature<C, ? extends StructureFeature<C>> configuredFeature) {
+        this.structureFeatures.put((StructureFeature<?>)configuredFeature.feature, configuredFeature.config);
     }
 
     public <C extends FeatureConfig> boolean hasStructureFeature(StructureFeature<C> structureFeature) {
@@ -272,11 +261,11 @@ public abstract class Biome {
         return (C)this.structureFeatures.get(structureFeature);
     }
 
-    public List<ConfiguredFeature<?>> getFlowerFeatures() {
+    public List<ConfiguredFeature<?, ?>> getFlowerFeatures() {
         return this.flowerFeatures;
     }
 
-    public List<ConfiguredFeature<?>> getFeaturesForStep(GenerationStep.Feature feature) {
+    public List<ConfiguredFeature<?, ?>> getFeaturesForStep(GenerationStep.Feature feature) {
         return this.features.get(feature);
     }
 
@@ -290,7 +279,7 @@ public abstract class Biome {
     ) {
         int i = 0;
 
-        for (ConfiguredFeature<?> configuredFeature : this.features.get(feature)) {
+        for (ConfiguredFeature<?, ?> configuredFeature : this.features.get(feature)) {
             chunkRandom.setFeatureSeed(l, i, feature.ordinal());
 
             try {
@@ -299,7 +288,7 @@ public abstract class Biome {
                 CrashReport crashReport = CrashReport.create(exception, "Feature placement");
                 crashReport.addElement("Feature")
                     .add("Id", Registry.FEATURE.getId(configuredFeature.feature))
-                    .add("Description", configuredFeature.feature::toString);
+                    .add("Description", () -> configuredFeature.feature.toString());
                 throw new CrashException(crashReport);
             }
 

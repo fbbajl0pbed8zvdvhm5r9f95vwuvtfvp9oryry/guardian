@@ -23,6 +23,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.Texts;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.text.Text;
@@ -49,18 +50,21 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         float g,
         MatrixStack matrixStack,
         LayeredVertexConsumerStorage layeredVertexConsumerStorage,
-        int i
+        int i,
+        int j
     ) {
         BlockState blockState = signBlockEntity.getCachedState();
         matrixStack.push();
         float h = 0.6666667F;
         if (blockState.getBlock() instanceof SignBlock) {
             matrixStack.translate(0.5, 0.5, 0.5);
-            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(-(blockState.get(SignBlock.ROTATION) * 360 / 16.0F), true));
+            float k = -(blockState.get(SignBlock.ROTATION) * 360 / 16.0F);
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(k));
             this.field_20991.visible = true;
         } else {
             matrixStack.translate(0.5, 0.5, 0.5);
-            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(-blockState.get(WallSignBlock.FACING).asRotation(), true));
+            float l = -blockState.get(WallSignBlock.FACING).asRotation();
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(l));
             matrixStack.translate(0.0, -0.3125, -0.4375);
             this.field_20991.visible = false;
         }
@@ -68,47 +72,47 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         Sprite sprite = this.getSprite(this.getModelTexture(blockState.getBlock()));
         matrixStack.push();
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.SOLID);
-        this.field_20990.render(matrixStack, vertexConsumer, 0.0625F, i, sprite);
-        this.field_20991.render(matrixStack, vertexConsumer, 0.0625F, i, sprite);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEX));
+        this.field_20990.render(matrixStack, vertexConsumer, 0.0625F, i, j, sprite);
+        this.field_20991.render(matrixStack, vertexConsumer, 0.0625F, i, j, sprite);
         matrixStack.pop();
         TextRenderer textRenderer = this.field_20989.getFontRenderer();
-        float j = 0.010416667F;
+        float m = 0.010416667F;
         matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
         matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
-        int k = signBlockEntity.getTextColor().getSignColor();
+        int n = signBlockEntity.getTextColor().getSignColor();
 
-        for (int l = 0; l < 4; l++) {
-            String string = signBlockEntity.getTextBeingEditedOnRow(l, text -> {
+        for (int o = 0; o < 4; o++) {
+            String string = signBlockEntity.getTextBeingEditedOnRow(o, text -> {
                 List<Text> list = Texts.wrapLines(text, 90, textRenderer, false, true);
                 return list.isEmpty() ? "" : list.get(0).asFormattedString();
             });
             if (string != null) {
-                float m = -textRenderer.getStringWidth(string) / 2;
+                float p = -textRenderer.getStringWidth(string) / 2;
                 textRenderer.method_22942(
-                    string, m, l * 10 - signBlockEntity.text.length * 5, k, false, matrixStack.peek(), layeredVertexConsumerStorage, false, 0, i
+                    string, p, o * 10 - signBlockEntity.text.length * 5, n, false, matrixStack.peek(), layeredVertexConsumerStorage, false, 0, i
                 );
-                if (l == signBlockEntity.getCurrentRow() && signBlockEntity.getSelectionStart() >= 0) {
-                    int n = textRenderer.getStringWidth(string.substring(0, Math.max(Math.min(signBlockEntity.getSelectionStart(), string.length()), 0)));
-                    int o = textRenderer.isRightToLeft() ? -1 : 1;
-                    int p = (n - textRenderer.getStringWidth(string) / 2) * o;
-                    int q = l * 10 - signBlockEntity.text.length * 5;
+                if (o == signBlockEntity.getCurrentRow() && signBlockEntity.getSelectionStart() >= 0) {
+                    int q = textRenderer.getStringWidth(string.substring(0, Math.max(Math.min(signBlockEntity.getSelectionStart(), string.length()), 0)));
+                    int r = textRenderer.isRightToLeft() ? -1 : 1;
+                    int s = (q - textRenderer.getStringWidth(string) / 2) * r;
+                    int t = o * 10 - signBlockEntity.text.length * 5;
                     if (signBlockEntity.isCaretVisible()) {
                         if (signBlockEntity.getSelectionStart() < string.length()) {
-                            DrawableHelper.fill(p, q - 1, p + 1, q + 9, 0xFF000000 | k);
+                            DrawableHelper.fill(s, t - 1, s + 1, t + 9, 0xFF000000 | n);
                         } else {
-                            textRenderer.method_22942("_", p, q, k, false, matrixStack.peek(), layeredVertexConsumerStorage, false, 0, i);
+                            textRenderer.method_22942("_", s, t, n, false, matrixStack.peek(), layeredVertexConsumerStorage, false, 0, i);
                         }
                     }
 
                     if (signBlockEntity.getSelectionEnd() != signBlockEntity.getSelectionStart()) {
-                        int r = Math.min(signBlockEntity.getSelectionStart(), signBlockEntity.getSelectionEnd());
-                        int s = Math.max(signBlockEntity.getSelectionStart(), signBlockEntity.getSelectionEnd());
-                        int t = (textRenderer.getStringWidth(string.substring(0, r)) - textRenderer.getStringWidth(string) / 2) * o;
-                        int u = (textRenderer.getStringWidth(string.substring(0, s)) - textRenderer.getStringWidth(string) / 2) * o;
+                        int u = Math.min(signBlockEntity.getSelectionStart(), signBlockEntity.getSelectionEnd());
+                        int v = Math.max(signBlockEntity.getSelectionStart(), signBlockEntity.getSelectionEnd());
+                        int w = (textRenderer.getStringWidth(string.substring(0, u)) - textRenderer.getStringWidth(string) / 2) * r;
+                        int x = (textRenderer.getStringWidth(string.substring(0, v)) - textRenderer.getStringWidth(string) / 2) * r;
                         RenderSystem.pushMatrix();
                         RenderSystem.multMatrix(matrixStack.peek());
-                        this.method_16210(Math.min(t, u), q, Math.max(t, u), q + 9);
+                        this.method_16210(Math.min(w, x), t, Math.max(w, x), t + 9);
                         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                         RenderSystem.popMatrix();
                     }

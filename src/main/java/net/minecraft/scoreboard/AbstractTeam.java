@@ -25,12 +25,13 @@ public abstract class AbstractTeam {
 
     public abstract boolean isFriendlyFireAllowed();
 
-    public abstract Formatting getColor();
+    public abstract Collection<String> getPlayerList();
 
     @Environment(EnvType.CLIENT)
     public abstract AbstractTeam.VisibilityRule getNameTagVisibilityRule();
 
-    public abstract Collection<String> getPlayerList();
+    @Environment(EnvType.CLIENT)
+    public abstract Formatting getColor();
 
     public abstract AbstractTeam.VisibilityRule getDeathMessageVisibilityRule();
 

@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelTransformation;
@@ -65,7 +66,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         float m = bakedModel.getTransformation().getTransformation(ModelTransformation.Type.GROUND).scale.getY();
         matrixStack.translate(0.0, l + 0.25F * m, 0.0);
         float n = (itemEntity.getAge() + h) / 20.0F + itemEntity.hoverHeight;
-        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(n, false));
+        matrixStack.multiply(Vector3f.POSITIVE_Y.method_23626(n));
         float o = bakedModel.getTransformation().ground.scale.getX();
         float p = bakedModel.getTransformation().ground.scale.getY();
         float q = bakedModel.getTransformation().ground.scale.getZ();
@@ -99,6 +100,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                     matrixStack,
                     layeredVertexConsumerStorage,
                     itemEntity.getLightmapCoordinates(),
+                    OverlayTexture.field_21444,
                     bakedModel
                 );
             matrixStack.pop();

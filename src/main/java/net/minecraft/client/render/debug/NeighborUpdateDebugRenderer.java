@@ -63,7 +63,7 @@ public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
         LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = LayeredVertexConsumerStorage.method_22991(
             Tessellator.getInstance().getBufferBuilder()
         );
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.LINES);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getLines());
         Iterator<Entry<Long, Map<BlockPos, Integer>>> iterator = this.field_4623.entrySet().iterator();
 
         while (iterator.hasNext()) {

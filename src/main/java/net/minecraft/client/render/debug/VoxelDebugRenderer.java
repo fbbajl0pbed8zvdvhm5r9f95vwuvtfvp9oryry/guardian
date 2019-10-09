@@ -50,7 +50,7 @@ public class VoxelDebugRenderer implements DebugRenderer.Renderer {
         LayeredVertexConsumerStorage.class_4598 layeredVertexConsumerStorage = LayeredVertexConsumerStorage.method_22991(
             Tessellator.getInstance().getBufferBuilder()
         );
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.LINES);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getLines());
         MatrixStack matrixStack = new MatrixStack();
 
         for (VoxelShape voxelShape : this.field_4542) {

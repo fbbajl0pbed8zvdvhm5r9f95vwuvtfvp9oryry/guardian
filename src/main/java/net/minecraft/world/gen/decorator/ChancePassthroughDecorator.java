@@ -6,13 +6,13 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 
-public class ChancePassthroughDecorator extends SimpleDecorator<ChanceDecoratorConfig> {
-    public ChancePassthroughDecorator(Function<Dynamic<?>, ? extends ChanceDecoratorConfig> function) {
+public class ChancePassthroughDecorator extends SimpleDecorator<LakeDecoratorConfig> {
+    public ChancePassthroughDecorator(Function<Dynamic<?>, ? extends LakeDecoratorConfig> function) {
         super(function);
     }
 
-    public Stream<BlockPos> method_14347(Random random, ChanceDecoratorConfig chanceDecoratorConfig, BlockPos blockPos) {
-        return random.nextFloat() < 1.0F / chanceDecoratorConfig.chance ? Stream.of(blockPos) : Stream.empty();
+    public Stream<BlockPos> method_14347(Random random, LakeDecoratorConfig lakeDecoratorConfig, BlockPos blockPos) {
+        return random.nextFloat() < 1.0F / lakeDecoratorConfig.chance ? Stream.of(blockPos) : Stream.empty();
     }
 }
 

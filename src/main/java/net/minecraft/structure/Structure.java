@@ -108,7 +108,7 @@ public class Structure {
         this.entities.clear();
 
         for (Entity entity : list) {
-            Vec3d vec3d = new Vec3d(entity.x - blockPos.getX(), entity.y - blockPos.getY(), entity.z - blockPos.getZ());
+            Vec3d vec3d = new Vec3d(entity.getX() - blockPos.getX(), entity.getY() - blockPos.getY(), entity.getZ() - blockPos.getZ());
             CompoundTag compoundTag = new CompoundTag();
             entity.saveToTag(compoundTag);
             BlockPos blockPos3;

@@ -32,9 +32,9 @@ public class class_4603 {
             PlayerEntity playerEntity = minecraftClient.player;
 
             for (int i = 0; i < 8; i++) {
-                double d = playerEntity.x + ((i >> 0) % 2 - 0.5F) * playerEntity.getWidth() * 0.8F;
-                double e = playerEntity.y + ((i >> 1) % 2 - 0.5F) * 0.1F;
-                double f = playerEntity.z + ((i >> 2) % 2 - 0.5F) * playerEntity.getWidth() * 0.8F;
+                double d = playerEntity.getX() + ((i >> 0) % 2 - 0.5F) * playerEntity.getWidth() * 0.8F;
+                double e = playerEntity.getY() + ((i >> 1) % 2 - 0.5F) * 0.1F;
+                double f = playerEntity.getZ() + ((i >> 2) % 2 - 0.5F) * playerEntity.getWidth() * 0.8F;
                 BlockPos blockPos = new BlockPos(d, e + playerEntity.getStandingEyeHeight(), f);
                 BlockState blockState2 = minecraftClient.world.getBlockState(blockPos);
                 if (blockState2.canSuffocate(minecraftClient.world, blockPos)) {
@@ -130,7 +130,7 @@ public class class_4603 {
             float o = 0.5F;
             float p = -0.5F;
             matrixStack.translate(-(i * 2 - 1) * 0.24F, -0.3F, 0.0);
-            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion((i * 2 - 1) * 10.0F, true));
+            matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion((i * 2 - 1) * 10.0F));
             Matrix4f matrix4f = matrixStack.peek();
             bufferBuilder.begin(7, VertexFormats.field_20887);
             bufferBuilder.vertex(matrix4f, -0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).texture(h, k).next();

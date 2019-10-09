@@ -56,7 +56,7 @@ public class SleepTask extends Task<LivingEntity> {
 
         BlockPos blockPos = optional.get().getPos();
         return livingEntity.getBrain().hasActivity(Activity.REST)
-            && livingEntity.y > blockPos.getY() + 0.4
+            && livingEntity.getY() > blockPos.getY() + 0.4
             && blockPos.isWithinDistance(livingEntity.getPos(), 1.14);
     }
 

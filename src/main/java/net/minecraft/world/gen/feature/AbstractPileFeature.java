@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
+import net.minecraft.class_4634;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -11,17 +12,13 @@ import net.minecraft.world.IWorld;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
-public abstract class AbstractPileFeature extends Feature<DefaultFeatureConfig> {
-    public AbstractPileFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
+public class AbstractPileFeature extends Feature<class_4634> {
+    public AbstractPileFeature(Function<Dynamic<?>, ? extends class_4634> function) {
         super(function);
     }
 
     public boolean method_16709(
-        IWorld iWorld,
-        ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        DefaultFeatureConfig defaultFeatureConfig
+        IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, class_4634 featureConfig
     ) {
         if (blockPos.getY() < 5) {
             return false;
@@ -34,9 +31,9 @@ public abstract class AbstractPileFeature extends Feature<DefaultFeatureConfig> 
             int k = blockPos.getX() - blockPos2.getX();
             int l = blockPos.getZ() - blockPos2.getZ();
             if (k * k + l * l <= random.nextFloat() * 10.0F - random.nextFloat() * 6.0F) {
-                this.addPileBlock(iWorld, blockPos2, random);
+                this.addPileBlock(iWorld, blockPos2, random, featureConfig);
             } else if (random.nextFloat() < 0.031) {
-                this.addPileBlock(iWorld, blockPos2, random);
+                this.addPileBlock(iWorld, blockPos2, random, featureConfig);
             }
         }
 
@@ -49,12 +46,10 @@ public abstract class AbstractPileFeature extends Feature<DefaultFeatureConfig> 
         return blockState.getBlock() == Blocks.GRASS_PATH ? random.nextBoolean() : blockState.isSideSolidFullSquare(iWorld, blockPos2, Direction.UP);
     }
 
-    private void addPileBlock(IWorld iWorld, BlockPos blockPos, Random random) {
+    private void addPileBlock(IWorld iWorld, BlockPos blockPos, Random random, class_4634 featureConfig) {
         if (iWorld.isAir(blockPos) && this.canPlacePileBlock(iWorld, blockPos, random)) {
-            iWorld.setBlockState(blockPos, this.getPileBlockState(iWorld), 4);
+            iWorld.setBlockState(blockPos, featureConfig.field_21229.method_23455(random, blockPos), 4);
         }
     }
-
-    protected abstract BlockState getPileBlockState(IWorld iWorld);
 }
 

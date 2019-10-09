@@ -74,9 +74,9 @@ public class FollowMobGoal extends Goal {
             this.mob.getLookControl().lookAt(this.target, 10.0F, this.mob.getLookPitchSpeed());
             if (--this.field_6431 <= 0) {
                 this.field_6431 = 10;
-                double d = this.mob.x - this.target.x;
-                double e = this.mob.y - this.target.y;
-                double f = this.mob.z - this.target.z;
+                double d = this.mob.getX() - this.target.getX();
+                double e = this.mob.getY() - this.target.getY();
+                double f = this.mob.getZ() - this.target.getZ();
                 double g = d * d + e * e + f * f;
                 if (!(g <= this.minDistance * this.minDistance)) {
                     this.navigation.startMovingTo(this.target, this.speed);
@@ -84,10 +84,10 @@ public class FollowMobGoal extends Goal {
                     this.navigation.stop();
                     LookControl lookControl = this.target.getLookControl();
                     if (g <= this.minDistance
-                        || lookControl.getLookX() == this.mob.x && lookControl.getLookY() == this.mob.y && lookControl.getLookZ() == this.mob.z) {
-                        double h = this.target.x - this.mob.x;
-                        double i = this.target.z - this.mob.z;
-                        this.navigation.startMovingTo(this.mob.x - h, this.mob.y, this.mob.z - i, this.speed);
+                        || lookControl.getLookX() == this.mob.getX() && lookControl.getLookY() == this.mob.getY() && lookControl.getLookZ() == this.mob.getZ()) {
+                        double h = this.target.getX() - this.mob.getX();
+                        double i = this.target.getZ() - this.mob.getZ();
+                        this.navigation.startMovingTo(this.mob.getX() - h, this.mob.getY(), this.mob.getZ() - i, this.speed);
                     }
                 }
             }

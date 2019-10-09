@@ -7,6 +7,7 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.item.ItemDynamicRenderer;
@@ -48,7 +49,8 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
             BakedModel bakedModel = this.models.getModel(blockState);
             long l = blockState.getRenderingSeed(blockPos);
-            this.renderer.tesselate(blockRenderView, bakedModel, blockState, blockPos, matrixStack, vertexConsumer, true, this.random, l);
+            this.renderer
+                .tesselate(blockRenderView, bakedModel, blockState, blockPos, matrixStack, vertexConsumer, true, this.random, l, OverlayTexture.field_21444);
         }
     }
 
@@ -75,7 +77,8 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
                         vertexConsumer,
                         bl,
                         random,
-                        blockState.getRenderingSeed(blockPos)
+                        blockState.getRenderingSeed(blockPos),
+                        OverlayTexture.field_21444
                     );
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block in world");
@@ -104,35 +107,37 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         return this.models.getModel(blockState);
     }
 
-    public void renderDynamic(BlockState blockState, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int i, int j, int k) {
+    public void renderDynamic(BlockState blockState, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int i, int j) {
         BlockRenderType blockRenderType = blockState.getRenderType();
         if (blockRenderType != BlockRenderType.INVISIBLE) {
             switch (blockRenderType) {
                 case MODEL:
                     BakedModel bakedModel = this.getModel(blockState);
                     matrixStack.push();
-                    matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(90.0F, true));
-                    int l = this.field_20987.getColorMultiplier(blockState, null, null, 0);
-                    float f = (l >> 16 & 0xFF) / 255.0F;
-                    float g = (l >> 8 & 0xFF) / 255.0F;
-                    float h = (l & 0xFF) / 255.0F;
+                    matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(90.0F));
+                    int k = this.field_20987.getColorMultiplier(blockState, null, null, 0);
+                    float f = (k >> 16 & 0xFF) / 255.0F;
+                    float g = (k >> 8 & 0xFF) / 255.0F;
+                    float h = (k & 0xFF) / 255.0F;
                     this.renderer
                         .render(
                             matrixStack.peek(),
-                            layeredVertexConsumerStorage.getBuffer(RenderLayer.method_22715(blockState)),
+                            matrixStack.method_23478(),
+                            layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23575(blockState)),
                             blockState,
                             bakedModel,
                             f,
                             g,
                             h,
-                            i
+                            i,
+                            j
                         );
                     matrixStack.pop();
                     break;
                 case ENTITYBLOCK_ANIMATED:
                     matrixStack.push();
-                    matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(90.0F, true));
-                    ItemDynamicRenderer.INSTANCE.render(new ItemStack(blockState.getBlock()), matrixStack, layeredVertexConsumerStorage, i);
+                    matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(90.0F));
+                    ItemDynamicRenderer.INSTANCE.render(new ItemStack(blockState.getBlock()), matrixStack, layeredVertexConsumerStorage, i, j);
                     matrixStack.pop();
             }
         }

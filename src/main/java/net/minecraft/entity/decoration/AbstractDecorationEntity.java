@@ -65,9 +65,7 @@ public abstract class AbstractDecorationEntity extends Entity {
             Direction direction = this.facing.rotateYCounterclockwise();
             d += h * direction.getOffsetX();
             f += h * direction.getOffsetZ();
-            this.x = d;
-            this.y = e;
-            this.z = f;
+            this.setPos(d, e, f);
             double j = this.getWidthPixels();
             double k = this.getHeightPixels();
             double l = this.getWidthPixels();
@@ -197,7 +195,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     @Override
     public ItemEntity dropStack(ItemStack itemStack, float f) {
         ItemEntity itemEntity = new ItemEntity(
-            this.world, this.x + this.facing.getOffsetX() * 0.15F, this.y + f, this.z + this.facing.getOffsetZ() * 0.15F, itemStack
+            this.world, this.getX() + this.facing.getOffsetX() * 0.15F, this.getY() + f, this.getZ() + this.facing.getOffsetZ() * 0.15F, itemStack
         );
         itemEntity.setToDefaultPickupDelay();
         this.world.spawnEntity(itemEntity);

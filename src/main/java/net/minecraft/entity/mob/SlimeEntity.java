@@ -59,7 +59,8 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.goalSelector.add(2, new SlimeEntity.class_1622(this));
         this.goalSelector.add(3, new SlimeEntity.class_1626(this));
         this.goalSelector.add(5, new SlimeEntity.class_1624(this));
-        this.targetSelector.add(1, new FollowTargetGoal<>(this, PlayerEntity.class, 10, true, false, livingEntity -> Math.abs(livingEntity.y - this.y) <= 4.0));
+        this.targetSelector
+            .add(1, new FollowTargetGoal<>(this, PlayerEntity.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0));
         this.targetSelector.add(3, new FollowTargetGoal<>(this, IronGolemEntity.class, true));
     }
 
@@ -77,7 +78,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected void setSize(int i, boolean bl) {
         this.dataTracker.set(SLIME_SIZE, i);
-        this.setPosition(this.x, this.y, this.z);
+        this.method_23311();
         this.calculateDimensions();
         this.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(i * i);
         this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0.2F + 0.1F * i);
@@ -137,11 +138,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float g = this.random.nextFloat() * 0.5F + 0.5F;
                 float h = MathHelper.sin(f) * i * 0.5F * g;
                 float k = MathHelper.cos(f) * i * 0.5F * g;
-                World var10000 = this.world;
-                ParticleEffect var10001 = this.getParticles();
-                double var10002 = this.x + h;
-                double var10004 = this.z + k;
-                var10000.addParticle(var10001, var10002, this.getBoundingBox().minY, var10004, 0.0, 0.0, 0.0);
+                this.world.addParticle(this.getParticles(), this.getX() + h, this.getY(), this.getZ() + k, 0.0, 0.0, 0.0);
             }
 
             this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
@@ -164,9 +161,9 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void calculateDimensions() {
-        double d = this.x;
-        double e = this.y;
-        double f = this.z;
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
         super.calculateDimensions();
         this.setPosition(d, e, f);
     }
@@ -208,8 +205,9 @@ public class SlimeEntity extends MobEntity implements Monster {
                     slimeEntity.setPersistent();
                 }
 
+                slimeEntity.setInvulnerable(this.isInvulnerable());
                 slimeEntity.setSize(i / 2, true);
-                slimeEntity.setPositionAndAngles(this.x + f, this.y + 0.5, this.z + g, this.random.nextFloat() * 360.0F, 0.0F);
+                slimeEntity.setPositionAndAngles(this.getX() + f, this.getY() + 0.5, this.getZ() + g, this.random.nextFloat() * 360.0F, 0.0F);
                 this.world.spawnEntity(slimeEntity);
             }
         }

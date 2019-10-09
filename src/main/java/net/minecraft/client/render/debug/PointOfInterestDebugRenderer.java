@@ -256,7 +256,7 @@ public class PointOfInterestDebugRenderer implements DebugRenderer.Renderer {
 
     private boolean method_23147(PointOfInterestDebugRenderer.class_4232 lvt1) {
         PlayerEntity playerEntity = this.field_18786.player;
-        BlockPos blockPos = new BlockPos(playerEntity.x, lvt1.field_18926.getY(), playerEntity.z);
+        BlockPos blockPos = new BlockPos(playerEntity.getX(), lvt1.field_18926.getY(), playerEntity.getZ());
         BlockPos blockPos2 = new BlockPos(lvt1.field_18926);
         return blockPos.isWithinDistance(blockPos2, 30.0);
     }

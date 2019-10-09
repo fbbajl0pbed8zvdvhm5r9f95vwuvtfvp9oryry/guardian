@@ -268,7 +268,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             double e = 0.5 - MathHelper.sin((0.5F + this.field_7339) * (float) Math.PI) * 0.5;
             Direction direction4 = this.getAttachedFace().getOpposite();
             this.setBoundingBox(
-                new Box(this.x - 0.5, this.y, this.z - 0.5, this.x + 0.5, this.y + 1.0, this.z + 0.5)
+                new Box(this.getX() - 0.5, this.getY(), this.getZ() - 0.5, this.getX() + 0.5, this.getY() + 1.0, this.getZ() + 0.5)
                     .stretch(direction4.getOffsetX() * d, direction4.getOffsetY() * d, direction4.getOffsetZ() * d)
             );
             double h = d - e;

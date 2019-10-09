@@ -3,9 +3,12 @@ package net.minecraft.nbt;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
+import it.unimi.dsi.fastutil.bytes.ByteSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.text.LiteralText;
@@ -46,6 +49,7 @@ public class ListTag extends AbstractListTag<Tag> {
             return "TAG_List";
         }
     };
+    private static final ByteSet field_21461 = new ByteOpenHashSet(Arrays.asList((byte)1, (byte)2, (byte)3, (byte)4, (byte)5, (byte)6));
     private final List<Tag> value;
     private byte type;
 
@@ -282,27 +286,45 @@ public class ListTag extends AbstractListTag<Tag> {
             return new LiteralText("[]");
         }
 
-        Text text = new LiteralText("[");
-        if (!string.isEmpty()) {
-            text.append("\n");
-        }
+        if (field_21461.contains(this.type) && this.size() <= 8) {
+            String string2 = ", ";
+            Text text = new LiteralText("[");
 
-        for (int j = 0; j < this.value.size(); j++) {
-            Text text2 = new LiteralText(Strings.repeat(string, i + 1));
-            text2.append(this.value.get(j).toText(string, i + 1));
-            if (j != this.value.size() - 1) {
-                text2.append(String.valueOf(',')).append(string.isEmpty() ? " " : "\n");
+            for (int j = 0; j < this.value.size(); j++) {
+                if (j != 0) {
+                    text.append(", ");
+                }
+
+                text.append(this.value.get(j).toText());
             }
 
-            text.append(text2);
-        }
+            text.append("]");
+            return text;
+        } else {
+            Text text2 = new LiteralText("[");
+            if (!string.isEmpty()) {
+                text2.append("\n");
+            }
 
-        if (!string.isEmpty()) {
-            text.append("\n").append(Strings.repeat(string, i));
-        }
+            String string3 = String.valueOf(',');
 
-        text.append("]");
-        return text;
+            for (int k = 0; k < this.value.size(); k++) {
+                Text text3 = new LiteralText(Strings.repeat(string, i + 1));
+                text3.append(this.value.get(k).toText(string, i + 1));
+                if (k != this.value.size() - 1) {
+                    text3.append(string3).append(string.isEmpty() ? " " : "\n");
+                }
+
+                text2.append(text3);
+            }
+
+            if (!string.isEmpty()) {
+                text2.append("\n").append(Strings.repeat(string, i));
+            }
+
+            text2.append("]");
+            return text2;
+        }
     }
 
     public int getElementType() {

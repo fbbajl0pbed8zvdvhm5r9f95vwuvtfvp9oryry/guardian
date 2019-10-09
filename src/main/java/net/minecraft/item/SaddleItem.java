@@ -19,7 +19,9 @@ public class SaddleItem extends Item {
             if (pigEntity.isAlive() && !pigEntity.isSaddled() && !pigEntity.isBaby()) {
                 pigEntity.setSaddled(true);
                 pigEntity.world
-                    .playSound(playerEntity, pigEntity.x, pigEntity.y, pigEntity.z, SoundEvents.ENTITY_PIG_SADDLE, SoundCategory.NEUTRAL, 0.5F, 1.0F);
+                    .playSound(
+                        playerEntity, pigEntity.getX(), pigEntity.getY(), pigEntity.getZ(), SoundEvents.ENTITY_PIG_SADDLE, SoundCategory.NEUTRAL, 0.5F, 1.0F
+                    );
                 itemStack.decrement(1);
             }
 

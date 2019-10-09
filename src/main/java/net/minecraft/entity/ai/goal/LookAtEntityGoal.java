@@ -50,7 +50,7 @@ public class LookAtEntityGoal extends Goal {
         }
 
         if (this.targetType == PlayerEntity.class) {
-            this.target = this.mob.world.getClosestPlayer(this.targetPredicate, this.mob, this.mob.x, this.mob.y + this.mob.getStandingEyeHeight(), this.mob.z);
+            this.target = this.mob.world.getClosestPlayer(this.targetPredicate, this.mob, this.mob.getX(), this.mob.method_23320(), this.mob.getZ());
         } else {
             this.target = this.mob
                 .world
@@ -58,9 +58,9 @@ public class LookAtEntityGoal extends Goal {
                     this.targetType,
                     this.targetPredicate,
                     this.mob,
-                    this.mob.x,
-                    this.mob.y + this.mob.getStandingEyeHeight(),
-                    this.mob.z,
+                    this.mob.getX(),
+                    this.mob.method_23320(),
+                    this.mob.getZ(),
                     this.mob.getBoundingBox().expand(this.range, 3.0, this.range)
                 );
         }
@@ -89,7 +89,7 @@ public class LookAtEntityGoal extends Goal {
 
     @Override
     public void tick() {
-        this.mob.getLookControl().lookAt(this.target.x, this.target.y + this.target.getStandingEyeHeight(), this.target.z);
+        this.mob.getLookControl().lookAt(this.target.getX(), this.target.method_23320(), this.target.getZ());
         this.lookTime--;
     }
 }

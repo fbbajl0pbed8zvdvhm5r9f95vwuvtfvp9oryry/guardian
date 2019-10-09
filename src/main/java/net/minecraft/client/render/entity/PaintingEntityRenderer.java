@@ -37,12 +37,11 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         LayeredVertexConsumerStorage layeredVertexConsumerStorage
     ) {
         matrixStack.push();
-        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F - g, true));
+        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F - g));
         PaintingMotive paintingMotive = paintingEntity.motive;
         float i = 0.0625F;
         matrixStack.scale(0.0625F, 0.0625F, 0.0625F);
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.method_23017(this.method_4077(paintingEntity)));
-        OverlayTexture.clearDefaultOverlay(vertexConsumer);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntitySolid(this.method_4077(paintingEntity)));
         PaintingManager paintingManager = MinecraftClient.getInstance().getPaintingManager();
         this.method_4074(
             matrixStack.peek(),
@@ -53,7 +52,6 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
             paintingManager.getPaintingSprite(paintingMotive),
             paintingManager.getBackSprite()
         );
-        vertexConsumer.clearDefaultOverlay();
         matrixStack.pop();
         super.render(paintingEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
     }
@@ -89,24 +87,24 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                 float bb = f + y * 16;
                 float cb = g + (z + 1) * 16;
                 float db = g + z * 16;
-                int eb = MathHelper.floor(paintingEntity.x);
-                int fb = MathHelper.floor(paintingEntity.y + (cb + db) / 2.0F / 16.0F);
-                int gb = MathHelper.floor(paintingEntity.z);
+                int eb = MathHelper.floor(paintingEntity.getX());
+                int fb = MathHelper.floor(paintingEntity.getY() + (cb + db) / 2.0F / 16.0F);
+                int gb = MathHelper.floor(paintingEntity.getZ());
                 Direction direction = paintingEntity.getHorizontalFacing();
                 if (direction == Direction.NORTH) {
-                    eb = MathHelper.floor(paintingEntity.x + (ab + bb) / 2.0F / 16.0F);
+                    eb = MathHelper.floor(paintingEntity.getX() + (ab + bb) / 2.0F / 16.0F);
                 }
 
                 if (direction == Direction.WEST) {
-                    gb = MathHelper.floor(paintingEntity.z - (ab + bb) / 2.0F / 16.0F);
+                    gb = MathHelper.floor(paintingEntity.getZ() - (ab + bb) / 2.0F / 16.0F);
                 }
 
                 if (direction == Direction.SOUTH) {
-                    eb = MathHelper.floor(paintingEntity.x - (ab + bb) / 2.0F / 16.0F);
+                    eb = MathHelper.floor(paintingEntity.getX() - (ab + bb) / 2.0F / 16.0F);
                 }
 
                 if (direction == Direction.EAST) {
-                    gb = MathHelper.floor(paintingEntity.z + (ab + bb) / 2.0F / 16.0F);
+                    gb = MathHelper.floor(paintingEntity.getZ() + (ab + bb) / 2.0F / 16.0F);
                 }
 
                 int hb = paintingEntity.world.getLightmapCoordinates(new BlockPos(eb, fb, gb));
@@ -143,7 +141,13 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
     }
 
     private void method_23188(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, float j, int k, int l, int m, int n) {
-        vertexConsumer.vertex(matrix4f, f, g, j).color(255, 255, 255, 255).texture(h, i).light(n).normal(k, l, m).next();
+        vertexConsumer.vertex(matrix4f, f, g, j)
+            .color(255, 255, 255, 255)
+            .texture(h, i)
+            .defaultOverlay(OverlayTexture.field_21444)
+            .light(n)
+            .normal(k, l, m)
+            .next();
     }
 }
 

@@ -46,7 +46,7 @@ public class EndCityFeature extends StructureFeature<DefaultFeatureConfig> {
             return false;
         }
 
-        if (!chunkGenerator.hasStructure(biome, Feature.END_CITY)) {
+        if (!chunkGenerator.hasStructure(biome, this)) {
             return false;
         }
 

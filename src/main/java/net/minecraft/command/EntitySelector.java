@@ -148,7 +148,7 @@ public class EntitySelector {
 
     private void appendEntitiesFromWorld(List<Entity> list, ServerWorld serverWorld, Vec3d vec3d, Predicate<Entity> predicate) {
         if (this.box != null) {
-            list.addAll(serverWorld.getEntities(this.type, this.box.offset(vec3d), predicate));
+            list.addAll(serverWorld.getEntities((EntityType<? extends Entity>)this.type, this.box.offset(vec3d), predicate));
         } else {
             list.addAll(serverWorld.getEntities(this.type, predicate));
         }

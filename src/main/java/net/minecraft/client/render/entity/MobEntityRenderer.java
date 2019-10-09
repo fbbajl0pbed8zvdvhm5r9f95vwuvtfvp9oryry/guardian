@@ -59,21 +59,21 @@ public abstract class MobEntityRenderer<T extends MobEntity, M extends EntityMod
         }
 
         double j = Math.cos(e);
-        double k = MathHelper.lerp(f, entity.prevX, entity.x) - g * 0.7 - h * 0.5 * j;
-        double l = MathHelper.lerp(f, entity.prevY + entity.getStandingEyeHeight() * 0.7, entity.y + entity.getStandingEyeHeight() * 0.7) - i * 0.5 - 0.25;
-        double m = MathHelper.lerp(f, entity.prevZ, entity.z) - h * 0.7 + g * 0.5 * j;
+        double k = MathHelper.lerp(f, entity.prevX, entity.getX()) - g * 0.7 - h * 0.5 * j;
+        double l = MathHelper.lerp(f, entity.prevY + entity.getStandingEyeHeight() * 0.7, entity.getY() + entity.getStandingEyeHeight() * 0.7) - i * 0.5 - 0.25;
+        double m = MathHelper.lerp(f, entity.prevZ, entity.getZ()) - h * 0.7 + g * 0.5 * j;
         double n = MathHelper.lerp(f, mobEntity.bodyYaw, mobEntity.prevBodyYaw) * (float) (Math.PI / 180.0) + (Math.PI / 2);
         g = Math.cos(n) * mobEntity.getWidth() * 0.4;
         h = Math.sin(n) * mobEntity.getWidth() * 0.4;
-        double o = MathHelper.lerp(f, mobEntity.prevX, mobEntity.x) + g;
-        double p = MathHelper.lerp(f, mobEntity.prevY, mobEntity.y);
-        double q = MathHelper.lerp(f, mobEntity.prevZ, mobEntity.z) + h;
+        double o = MathHelper.lerp(f, mobEntity.prevX, mobEntity.getX()) + g;
+        double p = MathHelper.lerp(f, mobEntity.prevY, mobEntity.getY());
+        double q = MathHelper.lerp(f, mobEntity.prevZ, mobEntity.getZ()) + h;
         matrixStack.translate(g, -(1.6 - mobEntity.getHeight()) * 0.5, h);
         float r = (float)(k - o);
         float s = (float)(l - p);
         float t = (float)(m - q);
         float u = 0.025F;
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.LEASH);
+        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getLeash());
         Matrix4f matrix4f = matrixStack.peek();
         float v = MathHelper.fastInverseSqrt(r * r + t * t) * 0.025F / 2.0F;
         float w = t * v;

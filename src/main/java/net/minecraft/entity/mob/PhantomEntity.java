@@ -113,9 +113,9 @@ public class PhantomEntity extends FlyingEntity implements Monster {
             if (f > 0.0F && g <= 0.0F) {
                 this.world
                     .playSound(
-                        this.x,
-                        this.y,
-                        this.z,
+                        this.getX(),
+                        this.getY(),
+                        this.getZ(),
                         SoundEvents.ENTITY_PHANTOM_FLAP,
                         this.getSoundCategory(),
                         0.95F + this.random.nextFloat() * 0.05F,
@@ -128,8 +128,8 @@ public class PhantomEntity extends FlyingEntity implements Monster {
             float h = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
             float j = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
             float k = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
-            this.world.addParticle(ParticleTypes.MYCELIUM, this.x + h, this.y + k, this.z + j, 0.0, 0.0, 0.0);
-            this.world.addParticle(ParticleTypes.MYCELIUM, this.x - h, this.y + k, this.z - j, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.MYCELIUM, this.getX() + h, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.MYCELIUM, this.getX() - h, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
         }
 
         if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
@@ -273,12 +273,12 @@ public class PhantomEntity extends FlyingEntity implements Monster {
                 this.method_7103();
             }
 
-            if (PhantomEntity.this.field_7314.y < PhantomEntity.this.y && !PhantomEntity.this.world.isAir(new BlockPos(PhantomEntity.this).down(1))) {
+            if (PhantomEntity.this.field_7314.y < PhantomEntity.this.getY() && !PhantomEntity.this.world.isAir(new BlockPos(PhantomEntity.this).down(1))) {
                 this.field_7326 = Math.max(1.0F, this.field_7326);
                 this.method_7103();
             }
 
-            if (PhantomEntity.this.field_7314.y > PhantomEntity.this.y && !PhantomEntity.this.world.isAir(new BlockPos(PhantomEntity.this).up(1))) {
+            if (PhantomEntity.this.field_7314.y > PhantomEntity.this.getY() && !PhantomEntity.this.world.isAir(new BlockPos(PhantomEntity.this).up(1))) {
                 this.field_7326 = Math.min(-1.0F, this.field_7326);
                 this.method_7103();
             }
@@ -313,7 +313,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
             List<PlayerEntity> list = PhantomEntity.this.world
                 .getPlayers(this.PLAYERS_IN_RANGE_PREDICATE, PhantomEntity.this, PhantomEntity.this.getBoundingBox().expand(16.0, 64.0, 16.0));
             if (!list.isEmpty()) {
-                list.sort((playerEntityx, playerEntity2) -> playerEntityx.y > playerEntity2.y ? -1 : 1);
+                list.sort((playerEntityx, playerEntity2) -> playerEntityx.getY() > playerEntity2.getY() ? -1 : 1);
 
                 for (PlayerEntity playerEntity : list) {
                     if (PhantomEntity.this.isTarget(playerEntity, TargetPredicate.DEFAULT)) {
@@ -339,7 +339,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
         }
 
         protected boolean method_7104() {
-            return PhantomEntity.this.field_7314.squaredDistanceTo(PhantomEntity.this.x, PhantomEntity.this.y, PhantomEntity.this.z) < 4.0;
+            return PhantomEntity.this.field_7314.squaredDistanceTo(PhantomEntity.this.getX(), PhantomEntity.this.getY(), PhantomEntity.this.getZ()) < 4.0;
         }
     }
 
@@ -379,9 +379,9 @@ public class PhantomEntity extends FlyingEntity implements Monster {
                 this.field_7331 = 0.1F;
             }
 
-            float f = (float)(PhantomEntity.this.field_7314.x - PhantomEntity.this.x);
-            float g = (float)(PhantomEntity.this.field_7314.y - PhantomEntity.this.y);
-            float h = (float)(PhantomEntity.this.field_7314.z - PhantomEntity.this.z);
+            float f = (float)(PhantomEntity.this.field_7314.x - PhantomEntity.this.getX());
+            float g = (float)(PhantomEntity.this.field_7314.y - PhantomEntity.this.getY());
+            float h = (float)(PhantomEntity.this.field_7314.z - PhantomEntity.this.getZ());
             double d = MathHelper.sqrt(f * f + h * h);
             double e = 1.0 - MathHelper.abs(g * 0.7F) / d;
             f = (float)(f * e);
@@ -521,7 +521,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
         @Override
         public void tick() {
             LivingEntity livingEntity = PhantomEntity.this.getTarget();
-            PhantomEntity.this.field_7314 = new Vec3d(livingEntity.x, livingEntity.y + livingEntity.getHeight() * 0.5, livingEntity.z);
+            PhantomEntity.this.field_7314 = new Vec3d(livingEntity.getX(), livingEntity.method_23323(0.5), livingEntity.getZ());
             if (PhantomEntity.this.getBoundingBox().expand(0.2F).intersects(livingEntity.getBoundingBox())) {
                 PhantomEntity.this.tryAttack(livingEntity);
                 PhantomEntity.this.movementType = PhantomEntity.PhantomMovementType.CIRCLE;

@@ -3,49 +3,53 @@ package net.minecraft.world.gen.feature;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.block.Block;
+import net.minecraft.class_4642;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IWorld;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
-public class SpringFeature extends Feature<SpringFeatureConfig> {
-    public SpringFeature(Function<Dynamic<?>, ? extends SpringFeatureConfig> function) {
+public class SpringFeature extends Feature<class_4642> {
+    public SpringFeature(Function<Dynamic<?>, ? extends class_4642> function) {
         super(function);
     }
 
     public boolean method_13979(
-        IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, SpringFeatureConfig springFeatureConfig
+        IWorld iWorld, ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator, Random random, BlockPos blockPos, class_4642 featureConfig
     ) {
-        if (!Block.isNaturalStone(iWorld.getBlockState(blockPos.up()).getBlock())) {
+        if (!featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.up()).getBlock())) {
             return false;
         }
 
-        if (!Block.isNaturalStone(iWorld.getBlockState(blockPos.method_10074()).getBlock())) {
+        if (featureConfig.field_21284 && !featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.method_10074()).getBlock())) {
             return false;
         }
 
         BlockState blockState = iWorld.getBlockState(blockPos);
-        if (!blockState.isAir() && !Block.isNaturalStone(blockState.getBlock())) {
+        if (!blockState.isAir() && !featureConfig.field_21287.contains(blockState.getBlock())) {
             return false;
         }
 
         int i = 0;
         int j = 0;
-        if (Block.isNaturalStone(iWorld.getBlockState(blockPos.west()).getBlock())) {
+        if (featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.west()).getBlock())) {
             j++;
         }
 
-        if (Block.isNaturalStone(iWorld.getBlockState(blockPos.east()).getBlock())) {
+        if (featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.east()).getBlock())) {
             j++;
         }
 
-        if (Block.isNaturalStone(iWorld.getBlockState(blockPos.north()).getBlock())) {
+        if (featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.north()).getBlock())) {
             j++;
         }
 
-        if (Block.isNaturalStone(iWorld.getBlockState(blockPos.south()).getBlock())) {
+        if (featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.south()).getBlock())) {
+            j++;
+        }
+
+        if (featureConfig.field_21287.contains(iWorld.getBlockState(blockPos.method_10074()).getBlock())) {
             j++;
         }
 
@@ -66,9 +70,13 @@ public class SpringFeature extends Feature<SpringFeatureConfig> {
             k++;
         }
 
-        if (j == 3 && k == 1) {
-            iWorld.setBlockState(blockPos, springFeatureConfig.state.getBlockState(), 2);
-            iWorld.getFluidTickScheduler().schedule(blockPos, springFeatureConfig.state.getFluid(), 0);
+        if (iWorld.isAir(blockPos.method_10074())) {
+            k++;
+        }
+
+        if (j == featureConfig.field_21285 && k == featureConfig.field_21286) {
+            iWorld.setBlockState(blockPos, featureConfig.field_21283.getBlockState(), 2);
+            iWorld.getFluidTickScheduler().schedule(blockPos, featureConfig.field_21283.getFluid(), 0);
             i++;
         }
 

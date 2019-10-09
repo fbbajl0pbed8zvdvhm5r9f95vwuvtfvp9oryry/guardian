@@ -48,25 +48,25 @@ public class TargetFinder {
 
     @Nullable
     public static Vec3d findTargetTowards(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d) {
-        Vec3d vec3d2 = vec3d.subtract(mobEntityWithAi.x, mobEntityWithAi.y, mobEntityWithAi.z);
+        Vec3d vec3d2 = vec3d.subtract(mobEntityWithAi.getX(), mobEntityWithAi.getY(), mobEntityWithAi.getZ());
         return findTarget(mobEntityWithAi, i, j, vec3d2);
     }
 
     @Nullable
     public static Vec3d findTargetTowards(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d, double d) {
-        Vec3d vec3d2 = vec3d.subtract(mobEntityWithAi.x, mobEntityWithAi.y, mobEntityWithAi.z);
+        Vec3d vec3d2 = vec3d.subtract(mobEntityWithAi.getX(), mobEntityWithAi.getY(), mobEntityWithAi.getZ());
         return method_21758(mobEntityWithAi, i, j, vec3d2, true, d, mobEntityWithAi::getPathfindingFavor);
     }
 
     @Nullable
     public static Vec3d findGroundTargetAwayFrom(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d) {
-        Vec3d vec3d2 = new Vec3d(mobEntityWithAi.x, mobEntityWithAi.y, mobEntityWithAi.z).subtract(vec3d);
+        Vec3d vec3d2 = mobEntityWithAi.getPos().subtract(vec3d);
         return method_21758(mobEntityWithAi, i, j, vec3d2, false, (float) (Math.PI / 2), mobEntityWithAi::getPathfindingFavor);
     }
 
     @Nullable
     public static Vec3d findTargetAwayFrom(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d) {
-        Vec3d vec3d2 = new Vec3d(mobEntityWithAi.x, mobEntityWithAi.y, mobEntityWithAi.z).subtract(vec3d);
+        Vec3d vec3d2 = mobEntityWithAi.getPos().subtract(vec3d);
         return findTarget(mobEntityWithAi, i, j, vec3d2);
     }
 
@@ -138,20 +138,20 @@ public class TargetFinder {
                 int q = blockPos2.getZ();
                 if (mobEntityWithAi.hasPositionTarget() && i > 1) {
                     BlockPos blockPos3 = mobEntityWithAi.getPositionTarget();
-                    if (mobEntityWithAi.x > blockPos3.getX()) {
+                    if (mobEntityWithAi.getX() > blockPos3.getX()) {
                         o -= random.nextInt(i / 2);
                     } else {
                         o += random.nextInt(i / 2);
                     }
 
-                    if (mobEntityWithAi.z > blockPos3.getZ()) {
+                    if (mobEntityWithAi.getZ() > blockPos3.getZ()) {
                         q -= random.nextInt(i / 2);
                     } else {
                         q += random.nextInt(i / 2);
                     }
                 }
 
-                BlockPos blockPos4 = new BlockPos(o + mobEntityWithAi.x, p + mobEntityWithAi.y, q + mobEntityWithAi.z);
+                BlockPos blockPos4 = new BlockPos(o + mobEntityWithAi.getX(), p + mobEntityWithAi.getY(), q + mobEntityWithAi.getZ());
                 if ((!bl4 || mobEntityWithAi.isInWalkTargetRange(blockPos4)) && (!bl3 || entityNavigation.isValidPosition(blockPos4))) {
                     if (bl2) {
                         blockPos4 = method_21761(blockPos4, random.nextInt(l + 1) + m, mobEntityWithAi.world.getHeight(), predicate);

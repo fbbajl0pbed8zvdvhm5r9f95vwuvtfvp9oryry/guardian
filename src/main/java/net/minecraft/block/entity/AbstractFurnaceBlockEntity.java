@@ -465,7 +465,8 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         while (i > 0) {
             int k = ExperienceOrbEntity.roundToOrbSize(i);
             i -= k;
-            playerEntity.world.spawnEntity(new ExperienceOrbEntity(playerEntity.world, playerEntity.x, playerEntity.y + 0.5, playerEntity.z + 0.5, k));
+            playerEntity.world
+                .spawnEntity(new ExperienceOrbEntity(playerEntity.world, playerEntity.getX(), playerEntity.getY() + 0.5, playerEntity.getZ() + 0.5, k));
         }
     }
 

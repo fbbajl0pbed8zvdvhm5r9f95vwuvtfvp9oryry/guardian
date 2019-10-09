@@ -147,9 +147,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 if (g <= -0.3F && f >= -0.3F) {
                     this.world
                         .playSound(
-                            this.x,
-                            this.y,
-                            this.z,
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
                             SoundEvents.ENTITY_ENDER_DRAGON_FLAP,
                             this.getSoundCategory(),
                             5.0F,
@@ -161,9 +161,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 if (!this.phaseManager.getCurrent().method_6848() && --this.field_7018 < 0) {
                     this.world
                         .playSound(
-                            this.x,
-                            this.y,
-                            this.z,
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
                             SoundEvents.ENTITY_ENDER_DRAGON_GROWL,
                             this.getSoundCategory(),
                             2.5F,
@@ -180,7 +180,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
             float i = (this.random.nextFloat() - 0.5F) * 4.0F;
             float j = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle(ParticleTypes.EXPLOSION, this.x + h, this.y + 2.0 + i, this.z + j, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, this.getX() + h, this.getY() + 2.0 + i, this.getZ() + j, 0.0, 0.0, 0.0);
         } else {
             this.method_6830();
             Vec3d vec3d = this.getVelocity();
@@ -201,7 +201,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 if (this.field_7010 < 0) {
                     for (int l = 0; l < this.field_7026.length; l++) {
                         this.field_7026[l][0] = this.yaw;
-                        this.field_7026[l][1] = this.y;
+                        this.field_7026[l][1] = this.getY();
                     }
                 }
 
@@ -210,12 +210,12 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 }
 
                 this.field_7026[this.field_7010][0] = this.yaw;
-                this.field_7026[this.field_7010][1] = this.y;
+                this.field_7026[this.field_7010][1] = this.getY();
                 if (this.world.isClient) {
                     if (this.bodyTrackingIncrements > 0) {
-                        double d = this.x + (this.serverX - this.x) / this.bodyTrackingIncrements;
-                        double e = this.y + (this.serverY - this.y) / this.bodyTrackingIncrements;
-                        double m = this.z + (this.serverZ - this.z) / this.bodyTrackingIncrements;
+                        double d = this.getX() + (this.serverX - this.getX()) / this.bodyTrackingIncrements;
+                        double e = this.getY() + (this.serverY - this.getY()) / this.bodyTrackingIncrements;
+                        double m = this.getZ() + (this.serverZ - this.getZ()) / this.bodyTrackingIncrements;
                         double n = MathHelper.wrapDegrees(this.serverYaw - this.yaw);
                         this.yaw = (float)(this.yaw + n / this.bodyTrackingIncrements);
                         this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
@@ -235,9 +235,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
                     Vec3d vec3d2 = phase.getTarget();
                     if (vec3d2 != null) {
-                        double o = vec3d2.x - this.x;
-                        double p = vec3d2.y - this.y;
-                        double q = vec3d2.z - this.z;
+                        double o = vec3d2.x - this.getX();
+                        double p = vec3d2.y - this.getY();
+                        double q = vec3d2.z - this.getZ();
                         double r = o * o + p * p + q * q;
                         float s = phase.method_6846();
                         double t = MathHelper.sqrt(o * o + q * q);
@@ -248,7 +248,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                         this.setVelocity(this.getVelocity().add(0.0, p * 0.01, 0.0));
                         this.yaw = MathHelper.wrapDegrees(this.yaw);
                         double u = MathHelper.clamp(MathHelper.wrapDegrees(180.0 - MathHelper.atan2(o, q) * 180.0F / (float)Math.PI - this.yaw), -50.0, 50.0);
-                        Vec3d vec3d3 = vec3d2.subtract(this.x, this.y, this.z).normalize();
+                        Vec3d vec3d3 = vec3d2.subtract(this.getX(), this.getY(), this.getZ()).normalize();
                         Vec3d vec3d4 = new Vec3d(
                                 MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)),
                                 this.getVelocity().y,
@@ -278,7 +278,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 Vec3d[] vec3ds = new Vec3d[this.parts.length];
 
                 for (int z = 0; z < this.parts.length; z++) {
-                    vec3ds[z] = new Vec3d(this.parts[z].x, this.parts[z].y, this.parts[z].z);
+                    vec3ds[z] = new Vec3d(this.parts[z].getX(), this.parts[z].getY(), this.parts[z].getZ());
                 }
 
                 float ab = (float)(this.method_6817(5, 1.0F)[1] - this.method_6817(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
@@ -363,10 +363,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     private void method_22863(EnderDragonPart enderDragonPart, double d, double e, double f) {
-        enderDragonPart.x = this.x + d;
-        enderDragonPart.y = this.y + e;
-        enderDragonPart.z = this.z + f;
-        enderDragonPart.setPosition(enderDragonPart.x, enderDragonPart.y, enderDragonPart.z);
+        enderDragonPart.setPosition(this.getX() + d, this.getY() + e, this.getZ() + f);
     }
 
     private float method_6820() {
@@ -411,8 +408,8 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
         for (Entity entity : list) {
             if (entity instanceof LivingEntity) {
-                double f = entity.x - d;
-                double g = entity.z - e;
+                double f = entity.getX() - d;
+                double g = entity.getZ() - e;
                 double h = f * f + g * g;
                 entity.addVelocity(f / h * 4.0, 0.2F, g / h * 4.0);
                 if (!this.phaseManager.getCurrent().method_6848() && ((LivingEntity)entity).getLastAttackedTime() < entity.age - 2) {
@@ -534,7 +531,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             float f = (this.random.nextFloat() - 0.5F) * 8.0F;
             float g = (this.random.nextFloat() - 0.5F) * 4.0F;
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
         }
 
         boolean bl = this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
@@ -573,7 +570,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         while (i > 0) {
             int j = ExperienceOrbEntity.roundToOrbSize(i);
             i -= j;
-            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, j));
+            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.getX(), this.getY(), this.getZ(), j));
         }
     }
 
@@ -630,7 +627,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             this.field_7025[23] = 8257536;
         }
 
-        return this.method_6822(this.x, this.y, this.z);
+        return this.method_6822(this.getX(), this.getY(), this.getZ());
     }
 
     public int method_6822(double d, double e, double f) {

@@ -75,7 +75,7 @@ public class CompassItem extends Item {
             @Environment(EnvType.CLIENT)
             private double getAngleToSpawn(IWorld iWorld, Entity entity) {
                 BlockPos blockPos = iWorld.getSpawnPos();
-                return Math.atan2(blockPos.getZ() - entity.z, blockPos.getX() - entity.x);
+                return Math.atan2(blockPos.getZ() - entity.getZ(), blockPos.getX() - entity.getX());
             }
         });
     }
