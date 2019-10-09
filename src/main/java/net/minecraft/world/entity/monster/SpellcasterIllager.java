@@ -85,8 +85,8 @@ public abstract class SpellcasterIllager extends AbstractIllager {
             float g = this.yBodyRot * (float) (Math.PI / 180.0) + Mth.cos(this.tickCount * 0.6662F) * 0.25F;
             float h = Mth.cos(g);
             float i = Mth.sin(g);
-            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.x + h * 0.6, this.y + 1.8, this.z + i * 0.6, d, e, f);
-            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.x - h * 0.6, this.y + 1.8, this.z - i * 0.6, d, e, f);
+            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() + h * 0.6, this.getY() + 1.8, this.getZ() + i * 0.6, d, e, f);
+            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() - h * 0.6, this.getY() + 1.8, this.getZ() - i * 0.6, d, e, f);
         }
     }
 

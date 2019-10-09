@@ -77,9 +77,9 @@ public class BowItem extends ProjectileWeaponItem {
 
                     level.playSound(
                         null,
-                        player.x,
-                        player.y,
-                        player.z,
+                        player.getX(),
+                        player.getY(),
+                        player.getZ(),
                         SoundEvents.ARROW_SHOOT,
                         SoundSource.PLAYERS,
                         1.0F,

@@ -80,28 +80,29 @@ public class ItemFrame extends HangingEntity {
     protected void recalculateBoundingBox() {
         if (this.direction != null) {
             double d = 0.46875;
-            this.x = this.pos.getX() + 0.5 - this.direction.getStepX() * 0.46875;
-            this.y = this.pos.getY() + 0.5 - this.direction.getStepY() * 0.46875;
-            this.z = this.pos.getZ() + 0.5 - this.direction.getStepZ() * 0.46875;
-            double e = this.getWidth();
-            double f = this.getHeight();
-            double g = this.getWidth();
+            double e = this.pos.getX() + 0.5 - this.direction.getStepX() * 0.46875;
+            double f = this.pos.getY() + 0.5 - this.direction.getStepY() * 0.46875;
+            double g = this.pos.getZ() + 0.5 - this.direction.getStepZ() * 0.46875;
+            this.setPosRaw(e, f, g);
+            double h = this.getWidth();
+            double i = this.getHeight();
+            double j = this.getWidth();
             Direction.Axis axis = this.direction.getAxis();
             switch (axis) {
                 case X:
-                    e = 1.0;
+                    h = 1.0;
                     break;
                 case Y:
-                    f = 1.0;
+                    i = 1.0;
                     break;
                 case Z:
-                    g = 1.0;
+                    j = 1.0;
             }
 
-            e /= 32.0;
-            f /= 32.0;
-            g /= 32.0;
-            this.setBoundingBox(new AABB(this.x - e, this.y - f, this.z - g, this.x + e, this.y + f, this.z + g));
+            h /= 32.0;
+            i /= 32.0;
+            j /= 32.0;
+            this.setBoundingBox(new AABB(e - h, f - i, g - j, e + h, f + i, g + j));
         }
     }
 

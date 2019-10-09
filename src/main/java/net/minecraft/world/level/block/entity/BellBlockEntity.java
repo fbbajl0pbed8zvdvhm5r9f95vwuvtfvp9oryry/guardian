@@ -136,11 +136,11 @@ public class BellBlockEntity extends BlockEntity implements TickableBlockEntity 
                     livingEntity -> {
                         float f = 1.0F;
                         float g = Mth.sqrt(
-                            (livingEntity.x - blockPos.getX()) * (livingEntity.x - blockPos.getX())
-                                + (livingEntity.z - blockPos.getZ()) * (livingEntity.z - blockPos.getZ())
+                            (livingEntity.getX() - blockPos.getX()) * (livingEntity.getX() - blockPos.getX())
+                                + (livingEntity.getZ() - blockPos.getZ()) * (livingEntity.getZ() - blockPos.getZ())
                         );
-                        double d = blockPos.getX() + 0.5F + 1.0F / g * (livingEntity.x - blockPos.getX());
-                        double e = blockPos.getZ() + 0.5F + 1.0F / g * (livingEntity.z - blockPos.getZ());
+                        double d = blockPos.getX() + 0.5F + 1.0F / g * (livingEntity.getX() - blockPos.getX());
+                        double e = blockPos.getZ() + 0.5F + 1.0F / g * (livingEntity.getZ() - blockPos.getZ());
                         int j = Mth.clamp((i - 21) / -2, 3, 15);
 
                         for (int k = 0; k < j; k++) {

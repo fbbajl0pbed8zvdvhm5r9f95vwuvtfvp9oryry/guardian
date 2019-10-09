@@ -65,9 +65,7 @@ public abstract class HangingEntity extends Entity {
             Direction direction = this.direction.getCounterClockWise();
             d += h * direction.getStepX();
             f += h * direction.getStepZ();
-            this.x = d;
-            this.y = e;
-            this.z = f;
+            this.setPosRaw(d, e, f);
             double j = this.getWidth();
             double k = this.getHeight();
             double l = this.getWidth();
@@ -197,7 +195,7 @@ public abstract class HangingEntity extends Entity {
     @Override
     public ItemEntity spawnAtLocation(ItemStack itemStack, float f) {
         ItemEntity itemEntity = new ItemEntity(
-            this.level, this.x + this.direction.getStepX() * 0.15F, this.y + f, this.z + this.direction.getStepZ() * 0.15F, itemStack
+            this.level, this.getX() + this.direction.getStepX() * 0.15F, this.getY() + f, this.getZ() + this.direction.getStepZ() * 0.15F, itemStack
         );
         itemEntity.setDefaultPickUpDelay();
         this.level.addFreshEntity(itemEntity);

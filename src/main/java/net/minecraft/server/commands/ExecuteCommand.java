@@ -140,7 +140,10 @@ public class ExecuteCommand {
                         .then(
                             Commands.argument("pos", Vec3Argument.vec3())
                                 .redirect(
-                                    literalCommandNode, commandContext -> commandContext.getSource().withPosition(Vec3Argument.getVec3(commandContext, "pos"))
+                                    literalCommandNode,
+                                    commandContext -> commandContext.getSource()
+                                        .withPosition(Vec3Argument.getVec3(commandContext, "pos"))
+                                        .withAnchor(EntityAnchorArgument.Anchor.FEET)
                                 )
                         )
                         .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {

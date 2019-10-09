@@ -136,8 +136,8 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        int i = node.x - Mth.floor(livingEntity.x);
-        int j = node.z - Mth.floor(livingEntity.z);
+        int i = node.x - Mth.floor(livingEntity.getX());
+        int j = node.z - Mth.floor(livingEntity.getZ());
         return i * i + j * j <= 2.25;
     }
 

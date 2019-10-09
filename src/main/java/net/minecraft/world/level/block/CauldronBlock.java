@@ -59,7 +59,7 @@ public class CauldronBlock extends Block {
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
         int i = blockState.getValue(LEVEL);
         float f = blockPos.getY() + (6.0F + 3 * i) / 16.0F;
-        if (!level.isClientSide && entity.isOnFire() && i > 0 && entity.getBoundingBox().minY <= f) {
+        if (!level.isClientSide && entity.isOnFire() && i > 0 && entity.getY() <= f) {
             entity.clearFire();
             this.setWaterLevel(level, blockPos, blockState, i - 1);
         }

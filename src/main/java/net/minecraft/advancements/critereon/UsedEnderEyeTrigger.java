@@ -20,8 +20,8 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrig
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos) {
-        double d = serverPlayer.x - blockPos.getX();
-        double e = serverPlayer.z - blockPos.getZ();
+        double d = serverPlayer.getX() - blockPos.getX();
+        double e = serverPlayer.getZ() - blockPos.getZ();
         double f = d * d + e * e;
         this.trigger(serverPlayer.getAdvancements(), triggerInstance -> triggerInstance.matches(f));
     }

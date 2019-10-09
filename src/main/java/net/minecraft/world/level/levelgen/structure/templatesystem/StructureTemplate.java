@@ -107,7 +107,7 @@ public class StructureTemplate {
         this.entityInfoList.clear();
 
         for (Entity entity : list) {
-            Vec3 vec3 = new Vec3(entity.x - blockPos.getX(), entity.y - blockPos.getY(), entity.z - blockPos.getZ());
+            Vec3 vec3 = new Vec3(entity.getX() - blockPos.getX(), entity.getY() - blockPos.getY(), entity.getZ() - blockPos.getZ());
             CompoundTag compoundTag = new CompoundTag();
             entity.save(compoundTag);
             BlockPos blockPos3;

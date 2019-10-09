@@ -22,7 +22,7 @@ public class WolfCollarLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
     ) {
         if (wolf.isTame() && !wolf.isInvisible()) {
             float[] fs = wolf.getCollarColor().getTextureDiffuseColors();
-            renderColoredModel(this.getParentModel(), WOLF_COLLAR_LOCATION, poseStack, multiBufferSource, i, wolf, fs[0], fs[1], fs[2]);
+            renderColoredCutoutModel(this.getParentModel(), WOLF_COLLAR_LOCATION, poseStack, multiBufferSource, i, wolf, fs[0], fs[1], fs[2]);
         }
     }
 }

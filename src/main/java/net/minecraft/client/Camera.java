@@ -39,9 +39,9 @@ public class Camera {
         this.mirror = bl2;
         this.setRotation(entity.getViewYRot(f), entity.getViewXRot(f));
         this.setPosition(
-            Mth.lerp(f, entity.xo, entity.x),
-            Mth.lerp(f, entity.yo, entity.y) + Mth.lerp(f, this.eyeHeightOld, this.eyeHeight),
-            Mth.lerp(f, entity.zo, entity.z)
+            Mth.lerp(f, entity.xo, entity.getX()),
+            Mth.lerp(f, entity.yo, entity.getY()) + Mth.lerp(f, this.eyeHeightOld, this.eyeHeight),
+            Mth.lerp(f, entity.zo, entity.getZ())
         );
         if (bl) {
             if (bl2) {

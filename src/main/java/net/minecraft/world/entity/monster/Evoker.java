@@ -160,24 +160,24 @@ public class Evoker extends SpellcasterIllager {
         @Override
         protected void performSpellCasting() {
             LivingEntity livingEntity = Evoker.this.getTarget();
-            double d = Math.min(livingEntity.y, Evoker.this.y);
-            double e = Math.max(livingEntity.y, Evoker.this.y) + 1.0;
-            float f = (float)Mth.atan2(livingEntity.z - Evoker.this.z, livingEntity.x - Evoker.this.x);
+            double d = Math.min(livingEntity.getY(), Evoker.this.getY());
+            double e = Math.max(livingEntity.getY(), Evoker.this.getY()) + 1.0;
+            float f = (float)Mth.atan2(livingEntity.getZ() - Evoker.this.getZ(), livingEntity.getX() - Evoker.this.getX());
             if (Evoker.this.distanceToSqr(livingEntity) < 9.0) {
                 for (int i = 0; i < 5; i++) {
                     float g = f + i * (float) Math.PI * 0.4F;
-                    this.createSpellEntity(Evoker.this.x + Mth.cos(g) * 1.5, Evoker.this.z + Mth.sin(g) * 1.5, d, e, g, 0);
+                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(g) * 1.5, Evoker.this.getZ() + Mth.sin(g) * 1.5, d, e, g, 0);
                 }
 
                 for (int j = 0; j < 8; j++) {
                     float h = f + j * (float) Math.PI * 2.0F / 8.0F + (float) (Math.PI * 2.0 / 5.0);
-                    this.createSpellEntity(Evoker.this.x + Mth.cos(h) * 2.5, Evoker.this.z + Mth.sin(h) * 2.5, d, e, h, 3);
+                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(h) * 2.5, Evoker.this.getZ() + Mth.sin(h) * 2.5, d, e, h, 3);
                 }
             } else {
                 for (int k = 0; k < 16; k++) {
                     double l = 1.25 * (k + 1);
                     int m = 1 * k;
-                    this.createSpellEntity(Evoker.this.x + Mth.cos(f) * l, Evoker.this.z + Mth.sin(f) * l, d, e, f, m);
+                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(f) * l, Evoker.this.getZ() + Mth.sin(f) * l, d, e, f, m);
                 }
             }
         }

@@ -401,7 +401,7 @@ public class Panda extends Animal {
                 double d = -this.random.nextFloat() * 0.6 - 0.3;
                 Vec3 vec32 = new Vec3((this.random.nextFloat() - 0.5) * 0.8, d, 1.0 + (this.random.nextFloat() - 0.5) * 0.4);
                 vec32 = vec32.yRot(-this.yBodyRot * (float) (Math.PI / 180.0));
-                vec32 = vec32.add(this.x, this.y + this.getEyeHeight() + 1.0, this.z);
+                vec32 = vec32.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
                 this.level
                     .addParticle(
                         new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)),
@@ -484,9 +484,9 @@ public class Panda extends Animal {
         this.level
             .addParticle(
                 ParticleTypes.SNEEZE,
-                this.x - (this.getBbWidth() + 1.0F) * 0.5 * Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0)),
-                this.y + this.getEyeHeight() - 0.1F,
-                this.z + (this.getBbWidth() + 1.0F) * 0.5 * Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0)),
+                this.getX() - (this.getBbWidth() + 1.0F) * 0.5 * Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0)),
+                this.getEyeY() - 0.1F,
+                this.getZ() + (this.getBbWidth() + 1.0F) * 0.5 * Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0)),
                 vec3.x,
                 0.0,
                 vec3.z

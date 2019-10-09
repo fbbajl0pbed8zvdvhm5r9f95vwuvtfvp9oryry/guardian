@@ -169,10 +169,13 @@ public class Boat extends Entity {
             }
         }
 
-        this.level.addParticle(ParticleTypes.SPLASH, this.x + this.random.nextFloat(), this.y + 0.7, this.z + this.random.nextFloat(), 0.0, 0.0, 0.0);
+        this.level
+            .addParticle(ParticleTypes.SPLASH, this.getX() + this.random.nextFloat(), this.getY() + 0.7, this.getZ() + this.random.nextFloat(), 0.0, 0.0, 0.0);
         if (this.random.nextInt(20) == 0) {
             this.level
-                .playLocalSound(this.x, this.y, this.z, this.getSwimSplashSound(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false);
+                .playLocalSound(
+                    this.getX(), this.getY(), this.getZ(), this.getSwimSplashSound(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
+                );
         }
     }
 
@@ -287,7 +290,16 @@ public class Boat extends Entity {
                         double d = i == 1 ? -vec3.z : vec3.z;
                         double e = i == 1 ? vec3.x : -vec3.x;
                         this.level
-                            .playSound(null, this.x + d, this.y, this.z + e, soundEvent, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
+                            .playSound(
+                                null,
+                                this.getX() + d,
+                                this.getY(),
+                                this.getZ() + e,
+                                soundEvent,
+                                this.getSoundSource(),
+                                1.0F,
+                                0.8F + 0.4F * this.random.nextFloat()
+                            );
                     }
                 }
 
@@ -376,13 +388,13 @@ public class Boat extends Entity {
     private void tickLerp() {
         if (this.isControlledByLocalInstance()) {
             this.lerpSteps = 0;
-            this.setPacketCoordinates(this.x, this.y, this.z);
+            this.setPacketCoordinates(this.getX(), this.getY(), this.getZ());
         }
 
         if (this.lerpSteps > 0) {
-            double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
-            double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
-            double f = this.z + (this.lerpZ - this.z) / this.lerpSteps;
+            double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
+            double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
+            double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
             double g = Mth.wrapDegrees(this.lerpYRot - this.yRot);
             this.yRot = (float)(this.yRot + g / this.lerpSteps);
             this.xRot = (float)(this.xRot + (this.lerpXRot - this.xRot) / this.lerpSteps);
@@ -571,14 +583,14 @@ public class Boat extends Entity {
         double f = 0.0;
         this.invFriction = 0.05F;
         if (this.oldStatus == Boat.Status.IN_AIR && this.status != Boat.Status.IN_AIR && this.status != Boat.Status.ON_LAND) {
-            this.waterLevel = this.getBoundingBox().minY + this.getBbHeight();
-            this.setPos(this.x, this.getWaterLevelAbove() - this.getBbHeight() + 0.101, this.z);
+            this.waterLevel = this.getY(1.0);
+            this.setPos(this.getX(), this.getWaterLevelAbove() - this.getBbHeight() + 0.101, this.getZ());
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.0, 1.0));
             this.lastYd = 0.0;
             this.status = Boat.Status.IN_WATER;
         } else {
             if (this.status == Boat.Status.IN_WATER) {
-                f = (this.waterLevel - this.getBoundingBox().minY) / this.getBbHeight();
+                f = (this.waterLevel - this.getY()) / this.getBbHeight();
                 this.invFriction = 0.9F;
             } else if (this.status == Boat.Status.UNDER_FLOWING_WATER) {
                 e = -7.0E-4;
@@ -655,7 +667,7 @@ public class Boat extends Entity {
             }
 
             Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.yRot * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
-            entity.setPos(this.x + vec3.x, this.y + g, this.z + vec3.z);
+            entity.setPos(this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
             entity.yRot = entity.yRot + this.deltaRotation;
             entity.setYHeadRot(entity.getYHeadRot() + this.deltaRotation);
             this.clampRotation(entity);

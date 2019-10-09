@@ -79,7 +79,7 @@ public class EnderEyeItem extends Item {
                 .getGenerator()
                 .findNearestMapFeature(level, "Stronghold", new BlockPos(player), 100, false);
             if (blockPos != null) {
-                EyeOfEnder eyeOfEnder = new EyeOfEnder(level, player.x, player.y + player.getBbHeight() / 2.0F, player.z);
+                EyeOfEnder eyeOfEnder = new EyeOfEnder(level, player.getX(), player.getY(0.5), player.getZ());
                 eyeOfEnder.setItem(itemStack);
                 eyeOfEnder.signalTo(blockPos);
                 level.addFreshEntity(eyeOfEnder);
@@ -88,7 +88,14 @@ public class EnderEyeItem extends Item {
                 }
 
                 level.playSound(
-                    null, player.x, player.y, player.z, SoundEvents.ENDER_EYE_LAUNCH, SoundSource.NEUTRAL, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    SoundEvents.ENDER_EYE_LAUNCH,
+                    SoundSource.NEUTRAL,
+                    0.5F,
+                    0.4F / (random.nextFloat() * 0.4F + 0.8F)
                 );
                 level.levelEvent(null, 1003, new BlockPos(player), 0);
                 if (!player.abilities.instabuild) {
