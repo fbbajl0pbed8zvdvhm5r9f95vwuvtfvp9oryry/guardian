@@ -213,16 +213,16 @@ public abstract class AbstractMinecart extends Entity {
             this.setDamage(this.getDamage() - 1.0F);
         }
 
-        if (this.y < -64.0) {
+        if (this.getY() < -64.0) {
             this.outOfWorld();
         }
 
         this.handleNetherPortal();
         if (this.level.isClientSide) {
             if (this.lSteps > 0) {
-                double d = this.x + (this.lx - this.x) / this.lSteps;
-                double e = this.y + (this.ly - this.y) / this.lSteps;
-                double f = this.z + (this.lz - this.z) / this.lSteps;
+                double d = this.getX() + (this.lx - this.getX()) / this.lSteps;
+                double e = this.getY() + (this.ly - this.getY()) / this.lSteps;
+                double f = this.getZ() + (this.lz - this.getZ()) / this.lSteps;
                 double g = Mth.wrapDegrees(this.lyr - this.yRot);
                 this.yRot = (float)(this.yRot + g / this.lSteps);
                 this.xRot = (float)(this.xRot + (this.lxr - this.xRot) / this.lSteps);
@@ -230,7 +230,7 @@ public abstract class AbstractMinecart extends Entity {
                 this.setPos(d, e, f);
                 this.setRot(this.yRot, this.xRot);
             } else {
-                this.setPos(this.x, this.y, this.z);
+                this.refreshBoundingBox();
                 this.setRot(this.yRot, this.xRot);
             }
         } else {
@@ -238,9 +238,9 @@ public abstract class AbstractMinecart extends Entity {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
             }
 
-            int i = Mth.floor(this.x);
-            int j = Mth.floor(this.y);
-            int k = Mth.floor(this.z);
+            int i = Mth.floor(this.getX());
+            int j = Mth.floor(this.getY());
+            int k = Mth.floor(this.getZ());
             if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
                 j--;
             }
@@ -258,8 +258,8 @@ public abstract class AbstractMinecart extends Entity {
 
             this.checkInsideBlocks();
             this.xRot = 0.0F;
-            double h = this.xo - this.x;
-            double l = this.zo - this.z;
+            double h = this.xo - this.getX();
+            double l = this.zo - this.getZ();
             if (h * h + l * l > 0.001) {
                 this.yRot = (float)(Mth.atan2(l, h) * 180.0 / Math.PI);
                 if (this.flipped) {
@@ -325,8 +325,11 @@ public abstract class AbstractMinecart extends Entity {
 
     protected void moveAlongTrack(BlockPos blockPos, BlockState blockState) {
         this.fallDistance = 0.0F;
-        Vec3 vec3 = this.getPos(this.x, this.y, this.z);
-        this.y = blockPos.getY();
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
+        Vec3 vec3 = this.getPos(d, e, f);
+        e = blockPos.getY();
         boolean bl = false;
         boolean bl2 = false;
         BaseRailBlock baseRailBlock = (BaseRailBlock)blockState.getBlock();
@@ -335,131 +338,131 @@ public abstract class AbstractMinecart extends Entity {
             bl2 = !bl;
         }
 
-        double d = 0.0078125;
+        double g = 0.0078125;
         Vec3 vec32 = this.getDeltaMovement();
         RailShape railShape = blockState.getValue(baseRailBlock.getShapeProperty());
         switch (railShape) {
             case ASCENDING_EAST:
                 this.setDeltaMovement(vec32.add(-0.0078125, 0.0, 0.0));
-                this.y++;
+                e++;
                 break;
             case ASCENDING_WEST:
                 this.setDeltaMovement(vec32.add(0.0078125, 0.0, 0.0));
-                this.y++;
+                e++;
                 break;
             case ASCENDING_NORTH:
                 this.setDeltaMovement(vec32.add(0.0, 0.0, 0.0078125));
-                this.y++;
+                e++;
                 break;
             case ASCENDING_SOUTH:
                 this.setDeltaMovement(vec32.add(0.0, 0.0, -0.0078125));
-                this.y++;
+                e++;
         }
 
         vec32 = this.getDeltaMovement();
         Pair<Vec3i, Vec3i> pair = exits(railShape);
         Vec3i vec3i = pair.getFirst();
         Vec3i vec3i2 = pair.getSecond();
-        double e = vec3i2.getX() - vec3i.getX();
-        double f = vec3i2.getZ() - vec3i.getZ();
-        double g = Math.sqrt(e * e + f * f);
-        double h = vec32.x * e + vec32.z * f;
-        if (h < 0.0) {
-            e = -e;
-            f = -f;
+        double h = vec3i2.getX() - vec3i.getX();
+        double i = vec3i2.getZ() - vec3i.getZ();
+        double j = Math.sqrt(h * h + i * i);
+        double k = vec32.x * h + vec32.z * i;
+        if (k < 0.0) {
+            h = -h;
+            i = -i;
         }
 
-        double i = Math.min(2.0, Math.sqrt(getHorizontalDistanceSqr(vec32)));
-        vec32 = new Vec3(i * e / g, vec32.y, i * f / g);
+        double l = Math.min(2.0, Math.sqrt(getHorizontalDistanceSqr(vec32)));
+        vec32 = new Vec3(l * h / j, vec32.y, l * i / j);
         this.setDeltaMovement(vec32);
         Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (entity instanceof Player) {
             Vec3 vec33 = entity.getDeltaMovement();
-            double j = getHorizontalDistanceSqr(vec33);
-            double k = getHorizontalDistanceSqr(this.getDeltaMovement());
-            if (j > 1.0E-4 && k < 0.01) {
+            double m = getHorizontalDistanceSqr(vec33);
+            double n = getHorizontalDistanceSqr(this.getDeltaMovement());
+            if (m > 1.0E-4 && n < 0.01) {
                 this.setDeltaMovement(this.getDeltaMovement().add(vec33.x * 0.1, 0.0, vec33.z * 0.1));
                 bl2 = false;
             }
         }
 
         if (bl2) {
-            double l = Math.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement()));
-            if (l < 0.03) {
+            double o = Math.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement()));
+            if (o < 0.03) {
                 this.setDeltaMovement(Vec3.ZERO);
             } else {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.5, 0.0, 0.5));
             }
         }
 
-        double m = blockPos.getX() + 0.5 + vec3i.getX() * 0.5;
-        double n = blockPos.getZ() + 0.5 + vec3i.getZ() * 0.5;
-        double o = blockPos.getX() + 0.5 + vec3i2.getX() * 0.5;
-        double p = blockPos.getZ() + 0.5 + vec3i2.getZ() * 0.5;
-        e = o - m;
-        f = p - n;
-        double q;
-        if (e == 0.0) {
-            this.x = blockPos.getX() + 0.5;
-            q = this.z - blockPos.getZ();
-        } else if (f == 0.0) {
-            this.z = blockPos.getZ() + 0.5;
-            q = this.x - blockPos.getX();
+        double p = blockPos.getX() + 0.5 + vec3i.getX() * 0.5;
+        double q = blockPos.getZ() + 0.5 + vec3i.getZ() * 0.5;
+        double r = blockPos.getX() + 0.5 + vec3i2.getX() * 0.5;
+        double s = blockPos.getZ() + 0.5 + vec3i2.getZ() * 0.5;
+        h = r - p;
+        i = s - q;
+        double t;
+        if (h == 0.0) {
+            t = f - blockPos.getZ();
+        } else if (i == 0.0) {
+            t = d - blockPos.getX();
         } else {
-            double s = this.x - m;
-            double t = this.z - n;
-            q = (s * e + t * f) * 2.0;
+            double v = d - p;
+            double w = f - q;
+            t = (v * h + w * i) * 2.0;
         }
 
-        this.x = m + e * q;
-        this.z = n + f * q;
-        this.setPos(this.x, this.y, this.z);
-        double v = this.isVehicle() ? 0.75 : 1.0;
-        double w = this.getMaxSpeed();
+        d = p + h * t;
+        f = q + i * t;
+        this.setPos(d, e, f);
+        double y = this.isVehicle() ? 0.75 : 1.0;
+        double z = this.getMaxSpeed();
         vec32 = this.getDeltaMovement();
-        this.move(MoverType.SELF, new Vec3(Mth.clamp(v * vec32.x, -w, w), 0.0, Mth.clamp(v * vec32.z, -w, w)));
-        if (vec3i.getY() != 0 && Mth.floor(this.x) - blockPos.getX() == vec3i.getX() && Mth.floor(this.z) - blockPos.getZ() == vec3i.getZ()) {
-            this.setPos(this.x, this.y + vec3i.getY(), this.z);
-        } else if (vec3i2.getY() != 0 && Mth.floor(this.x) - blockPos.getX() == vec3i2.getX() && Mth.floor(this.z) - blockPos.getZ() == vec3i2.getZ()) {
-            this.setPos(this.x, this.y + vec3i2.getY(), this.z);
+        this.move(MoverType.SELF, new Vec3(Mth.clamp(y * vec32.x, -z, z), 0.0, Mth.clamp(y * vec32.z, -z, z)));
+        if (vec3i.getY() != 0 && Mth.floor(this.getX()) - blockPos.getX() == vec3i.getX() && Mth.floor(this.getZ()) - blockPos.getZ() == vec3i.getZ()) {
+            this.setPos(this.getX(), this.getY() + vec3i.getY(), this.getZ());
+        } else if (vec3i2.getY() != 0 && Mth.floor(this.getX()) - blockPos.getX() == vec3i2.getX() && Mth.floor(this.getZ()) - blockPos.getZ() == vec3i2.getZ()
+            )
+         {
+            this.setPos(this.getX(), this.getY() + vec3i2.getY(), this.getZ());
         }
 
         this.applyNaturalSlowdown();
-        Vec3 vec34 = this.getPos(this.x, this.y, this.z);
+        Vec3 vec34 = this.getPos(this.getX(), this.getY(), this.getZ());
         if (vec34 != null && vec3 != null) {
-            double x = (vec3.y - vec34.y) * 0.05;
+            double ab = (vec3.y - vec34.y) * 0.05;
             Vec3 vec35 = this.getDeltaMovement();
-            double y = Math.sqrt(getHorizontalDistanceSqr(vec35));
-            if (y > 0.0) {
-                this.setDeltaMovement(vec35.multiply((y + x) / y, 1.0, (y + x) / y));
+            double bb = Math.sqrt(getHorizontalDistanceSqr(vec35));
+            if (bb > 0.0) {
+                this.setDeltaMovement(vec35.multiply((bb + ab) / bb, 1.0, (bb + ab) / bb));
             }
 
-            this.setPos(this.x, vec34.y, this.z);
+            this.setPos(this.getX(), vec34.y, this.getZ());
         }
 
-        int z = Mth.floor(this.x);
-        int ab = Mth.floor(this.z);
-        if (z != blockPos.getX() || ab != blockPos.getZ()) {
+        int cb = Mth.floor(this.getX());
+        int db = Mth.floor(this.getZ());
+        if (cb != blockPos.getX() || db != blockPos.getZ()) {
             Vec3 vec36 = this.getDeltaMovement();
-            double bb = Math.sqrt(getHorizontalDistanceSqr(vec36));
-            this.setDeltaMovement(bb * (z - blockPos.getX()), vec36.y, bb * (ab - blockPos.getZ()));
+            double eb = Math.sqrt(getHorizontalDistanceSqr(vec36));
+            this.setDeltaMovement(eb * (cb - blockPos.getX()), vec36.y, eb * (db - blockPos.getZ()));
         }
 
         if (bl) {
             Vec3 vec37 = this.getDeltaMovement();
-            double cb = Math.sqrt(getHorizontalDistanceSqr(vec37));
-            if (cb > 0.01) {
-                double db = 0.06;
-                this.setDeltaMovement(vec37.add(vec37.x / cb * 0.06, 0.0, vec37.z / cb * 0.06));
+            double fb = Math.sqrt(getHorizontalDistanceSqr(vec37));
+            if (fb > 0.01) {
+                double gb = 0.06;
+                this.setDeltaMovement(vec37.add(vec37.x / fb * 0.06, 0.0, vec37.z / fb * 0.06));
             } else {
                 Vec3 vec38 = this.getDeltaMovement();
-                double eb = vec38.x;
-                double fb = vec38.z;
+                double hb = vec38.x;
+                double ib = vec38.z;
                 if (railShape == RailShape.EAST_WEST) {
                     if (this.isRedstoneConductor(blockPos.west())) {
-                        eb = 0.02;
+                        hb = 0.02;
                     } else if (this.isRedstoneConductor(blockPos.east())) {
-                        eb = -0.02;
+                        hb = -0.02;
                     }
                 } else {
                     if (railShape != RailShape.NORTH_SOUTH) {
@@ -467,13 +470,13 @@ public abstract class AbstractMinecart extends Entity {
                     }
 
                     if (this.isRedstoneConductor(blockPos.north())) {
-                        fb = 0.02;
+                        ib = 0.02;
                     } else if (this.isRedstoneConductor(blockPos.south())) {
-                        fb = -0.02;
+                        ib = -0.02;
                     }
                 }
 
-                this.setDeltaMovement(eb, vec38.y, fb);
+                this.setDeltaMovement(hb, vec38.y, ib);
             }
         }
     }
@@ -606,8 +609,8 @@ public abstract class AbstractMinecart extends Entity {
         if (!this.level.isClientSide) {
             if (!entity.noPhysics && !this.noPhysics) {
                 if (!this.hasPassenger(entity)) {
-                    double d = entity.x - this.x;
-                    double e = entity.z - this.z;
+                    double d = entity.getX() - this.getX();
+                    double e = entity.getZ() - this.getZ();
                     double f = d * d + e * e;
                     if (f >= 1.0E-4F) {
                         f = Mth.sqrt(f);
@@ -627,8 +630,8 @@ public abstract class AbstractMinecart extends Entity {
                         d *= 0.5;
                         e *= 0.5;
                         if (entity instanceof AbstractMinecart) {
-                            double h = entity.x - this.x;
-                            double i = entity.z - this.z;
+                            double h = entity.getX() - this.getX();
+                            double i = entity.getZ() - this.getZ();
                             Vec3 vec3 = new Vec3(h, 0.0, i).normalize();
                             Vec3 vec32 = new Vec3(Mth.cos(this.yRot * (float) (Math.PI / 180.0)), 0.0, Mth.sin(this.yRot * (float) (Math.PI / 180.0)))
                                 .normalize();

@@ -55,16 +55,16 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
                 this.avoidClass,
                 this.avoidEntityTargeting,
                 this.mob,
-                this.mob.x,
-                this.mob.y,
-                this.mob.z,
+                this.mob.getX(),
+                this.mob.getY(),
+                this.mob.getZ(),
                 this.mob.getBoundingBox().inflate(this.maxDist, 3.0, this.maxDist)
             );
         if (this.toAvoid == null) {
             return false;
         }
 
-        Vec3 vec3 = RandomPos.getPosAvoid(this.mob, 16, 7, new Vec3(this.toAvoid.x, this.toAvoid.y, this.toAvoid.z));
+        Vec3 vec3 = RandomPos.getPosAvoid(this.mob, 16, 7, this.toAvoid.position());
         if (vec3 == null) {
             return false;
         }

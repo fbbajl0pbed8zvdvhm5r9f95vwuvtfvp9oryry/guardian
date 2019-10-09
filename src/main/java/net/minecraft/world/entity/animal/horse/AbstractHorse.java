@@ -227,9 +227,9 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             this.level
                 .playSound(
                     null,
-                    this.x,
-                    this.y,
-                    this.z,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
                     SoundEvents.HORSE_EAT,
                     this.getSoundSource(),
                     1.0F,
@@ -239,36 +239,30 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public void causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g) {
         if (f > 1.0F) {
             this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
 
-        int i = Mth.ceil((f * 0.5F - 3.0F) * g);
-        if (i > 0) {
-            this.hurt(DamageSource.FALL, i);
-            if (this.isVehicle()) {
-                for (Entity entity : this.getIndirectPassengers()) {
-                    entity.hurt(DamageSource.FALL, i);
-                }
-            }
+        int i = this.calculateFallDamage(f, g);
+        if (i <= 0) {
+            return false;
+        }
 
-            BlockState blockState = this.level.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.yRotO, this.z));
-            if (!blockState.isAir() && !this.isSilent()) {
-                SoundType soundType = blockState.getSoundType();
-                this.level
-                    .playSound(
-                        null,
-                        this.x,
-                        this.y,
-                        this.z,
-                        soundType.getStepSound(),
-                        this.getSoundSource(),
-                        soundType.getVolume() * 0.5F,
-                        soundType.getPitch() * 0.75F
-                    );
+        this.hurt(DamageSource.FALL, i);
+        if (this.isVehicle()) {
+            for (Entity entity : this.getIndirectPassengers()) {
+                entity.hurt(DamageSource.FALL, i);
             }
         }
+
+        this.playBlockFallSound();
+        return true;
+    }
+
+    @Override
+    protected int calculateFallDamage(float f, float g) {
+        return Mth.ceil((f * 0.5F - 3.0F) * g);
     }
 
     protected int getInventorySize() {
@@ -459,16 +453,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
 
         if (this.isBaby() && i > 0) {
-            this.level
-                .addParticle(
-                    ParticleTypes.HAPPY_VILLAGER,
-                    this.x + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(),
-                    this.y + 0.5 + this.random.nextFloat() * this.getBbHeight(),
-                    this.z + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(),
-                    0.0,
-                    0.0,
-                    0.0
-                );
+            this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
             if (!this.level.isClientSide) {
                 this.ageUp(i);
             }
@@ -560,7 +545,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     protected void followMommy() {
         if (this.isBred() && this.isBaby() && !this.isEating()) {
             LivingEntity livingEntity = this.level
-                .getNearestEntity(AbstractHorse.class, MOMMY_TARGETING, this, this.x, this.y, this.z, this.getBoundingBox().inflate(16.0));
+                .getNearestEntity(AbstractHorse.class, MOMMY_TARGETING, this, this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(16.0));
             if (livingEntity != null && this.distanceToSqr(livingEntity) > 4.0) {
                 this.navigation.createPath(livingEntity, 0);
             }
@@ -743,8 +728,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 }
 
                 this.animationSpeedOld = this.animationSpeed;
-                double k = this.x - this.xo;
-                double l = this.z - this.zo;
+                double k = this.getX() - this.xo;
+                double l = this.getZ() - this.zo;
                 float m = Mth.sqrt(k * k + l * l) * 4.0F;
                 if (m > 1.0F) {
                     m = 1.0F;
@@ -908,7 +893,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             float g = Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0));
             float h = 0.7F * this.standAnimO;
             float i = 0.15F * this.standAnimO;
-            entity.setPos(this.x + h * f, this.y + this.getRideHeight() + entity.getRidingHeight() + i, this.z - h * g);
+            entity.setPos(this.getX() + h * f, this.getY() + this.getRideHeight() + entity.getRidingHeight() + i, this.getZ() - h * g);
             if (entity instanceof LivingEntity) {
                 ((LivingEntity)entity).yBodyRot = this.yBodyRot;
             }
@@ -923,16 +908,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.level
-                .addParticle(
-                    particleOptions,
-                    this.x + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(),
-                    this.y + 0.5 + this.random.nextFloat() * this.getBbHeight(),
-                    this.z + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(),
-                    d,
-                    e,
-                    f
-                );
+            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
         }
     }
 

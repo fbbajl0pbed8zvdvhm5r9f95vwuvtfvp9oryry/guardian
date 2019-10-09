@@ -45,8 +45,8 @@ public class WallClimberNavigation extends GroundPathNavigation {
             if (this.pathToPosition != null) {
                 if (!this.pathToPosition.closerThan(this.mob.position(), this.mob.getBbWidth())
                     && (
-                        !(this.mob.y > this.pathToPosition.getY())
-                            || !new BlockPos(this.pathToPosition.getX(), this.mob.y, this.pathToPosition.getZ())
+                        !(this.mob.getY() > this.pathToPosition.getY())
+                            || !new BlockPos(this.pathToPosition.getX(), this.mob.getY(), this.pathToPosition.getZ())
                                 .closerThan(this.mob.position(), this.mob.getBbWidth())
                     )) {
                     this.mob

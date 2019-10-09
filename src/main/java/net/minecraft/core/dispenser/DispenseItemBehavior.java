@@ -48,6 +48,7 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.WitherSkullBlock;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
@@ -332,7 +333,7 @@ public interface DispenseItemBehavior {
                 BlockPos blockPos = blockSource.getPos().relative(blockSource.getBlockState().getValue(DispenserBlock.FACING));
                 PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 level.addFreshEntity(primedTnt);
-                level.playSound(null, primedTnt.x, primedTnt.y, primedTnt.z, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
                 itemStack.shrink(1);
                 return itemStack;
             }
@@ -434,7 +435,8 @@ public interface DispenseItemBehavior {
                     BlockState blockState = levelAccessor.getBlockState(blockPos);
                     Block block = blockState.getBlock();
                     if (block.is(BlockTags.BEEHIVES) && blockState.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
-                        ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetState(levelAccessor.getLevel(), blockState, blockPos, null);
+                        ((BeehiveBlock)blockState.getBlock())
+                            .releaseBeesAndResetState(levelAccessor.getLevel(), blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                         return this.takeLiquid(blockSource, itemStack, new ItemStack(Items.HONEY_BOTTLE));
                     } else {
                         return levelAccessor.getFluidState(blockPos).is(FluidTags.WATER)
@@ -444,46 +446,50 @@ public interface DispenseItemBehavior {
                 }
             }
         );
-        DispenserBlock.registerBehavior(Items.SHEARS.asItem(), new OptionalDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                Level level = blockSource.getLevel();
-                if (!level.isClientSide()) {
-                    this.success = false;
-                    BlockPos blockPos = blockSource.getPos().relative(blockSource.getBlockState().getValue(DispenserBlock.FACING));
+        DispenserBlock.registerBehavior(
+            Items.SHEARS.asItem(),
+            new OptionalDispenseItemBehavior() {
+                @Override
+                protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
+                    Level level = blockSource.getLevel();
+                    if (!level.isClientSide()) {
+                        this.success = false;
+                        BlockPos blockPos = blockSource.getPos().relative(blockSource.getBlockState().getValue(DispenserBlock.FACING));
 
-                    for (Sheep sheep : level.getEntitiesOfClass(Sheep.class, new AABB(blockPos))) {
-                        if (sheep.isAlive() && !sheep.isSheared() && !sheep.isBaby()) {
-                            sheep.shear();
-                            if (itemStack.hurt(1, level.random, null)) {
-                                itemStack.setCount(0);
-                            }
-
-                            this.success = true;
-                            break;
-                        }
-                    }
-
-                    if (!this.success) {
-                        BlockState blockState = level.getBlockState(blockPos);
-                        if (blockState.is(BlockTags.BEEHIVES)) {
-                            int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
-                            if (i >= 5) {
+                        for (Sheep sheep : level.getEntitiesOfClass(Sheep.class, new AABB(blockPos))) {
+                            if (sheep.isAlive() && !sheep.isSheared() && !sheep.isBaby()) {
+                                sheep.shear();
                                 if (itemStack.hurt(1, level.random, null)) {
                                     itemStack.setCount(0);
                                 }
 
-                                BeehiveBlock.dropHoneycomb(level, blockPos);
-                                ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetState(level, blockState, blockPos, null);
                                 this.success = true;
+                                break;
+                            }
+                        }
+
+                        if (!this.success) {
+                            BlockState blockState = level.getBlockState(blockPos);
+                            if (blockState.is(BlockTags.BEEHIVES)) {
+                                int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
+                                if (i >= 5) {
+                                    if (itemStack.hurt(1, level.random, null)) {
+                                        itemStack.setCount(0);
+                                    }
+
+                                    BeehiveBlock.dropHoneycomb(level, blockPos);
+                                    ((BeehiveBlock)blockState.getBlock())
+                                        .releaseBeesAndResetState(level, blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                                    this.success = true;
+                                }
                             }
                         }
                     }
-                }
 
-                return itemStack;
+                    return itemStack;
+                }
             }
-        });
+        );
     }
 }
 

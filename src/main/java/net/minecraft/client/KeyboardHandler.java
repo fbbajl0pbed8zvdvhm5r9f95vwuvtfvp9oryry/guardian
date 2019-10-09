@@ -100,9 +100,9 @@ public class KeyboardHandler {
                         Locale.ROOT,
                         "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
                         DimensionType.getName(this.minecraft.player.level.dimension.getType()),
-                        this.minecraft.player.x,
-                        this.minecraft.player.y,
-                        this.minecraft.player.z,
+                        this.minecraft.player.getX(),
+                        this.minecraft.player.getY(),
+                        this.minecraft.player.getZ(),
                         this.minecraft.player.yRot,
                         this.minecraft.player.xRot
                     )
@@ -199,8 +199,8 @@ public class KeyboardHandler {
                     BlockState blockState = this.minecraft.player.level.getBlockState(blockPos);
                     if (bl) {
                         if (bl2) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, compoundTag -> {
-                                this.copyCreateBlockCommand(blockState, blockPos, compoundTag);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, compoundTagx -> {
+                                this.copyCreateBlockCommand(blockState, blockPos, compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
@@ -217,20 +217,19 @@ public class KeyboardHandler {
                 case ENTITY:
                     Entity entity = ((EntityHitResult)hitResult).getEntity();
                     ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(entity.getType());
-                    Vec3 vec3 = new Vec3(entity.x, entity.y, entity.z);
                     if (bl) {
                         if (bl2) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), compoundTag -> {
-                                this.copyCreateEntityCommand(resourceLocation, vec3, compoundTag);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), compoundTagx -> {
+                                this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.entity");
                             });
                         } else {
                             CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
-                            this.copyCreateEntityCommand(resourceLocation, vec3, compoundTag2);
+                            this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTag2);
                             this.debugFeedbackTranslated("debug.inspect.client.entity");
                         }
                     } else {
-                        this.copyCreateEntityCommand(resourceLocation, vec3, null);
+                        this.copyCreateEntityCommand(resourceLocation, entity.position(), null);
                         this.debugFeedbackTranslated("debug.inspect.client.entity");
                     }
             }

@@ -180,9 +180,9 @@ public class Explosion {
             if (!entity.ignoreExplosion()) {
                 double z = Mth.sqrt(entity.distanceToSqr(new Vec3(this.x, this.y, this.z))) / r;
                 if (z <= 1.0) {
-                    double ab = entity.x - this.x;
-                    double bb = entity.y + entity.getEyeHeight() - this.y;
-                    double cb = entity.z - this.z;
+                    double ab = entity.getX() - this.x;
+                    double bb = entity.getEyeY() - this.y;
+                    double cb = entity.getZ() - this.z;
                     double db = Mth.sqrt(ab * ab + bb * bb + cb * cb);
                     if (db != 0.0) {
                         ab /= db;

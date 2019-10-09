@@ -32,9 +32,9 @@ public class ScreenEffectRenderer {
             Player player = minecraft.player;
 
             for (int i = 0; i < 8; i++) {
-                double d = player.x + ((i >> 0) % 2 - 0.5F) * player.getBbWidth() * 0.8F;
-                double e = player.y + ((i >> 1) % 2 - 0.5F) * 0.1F;
-                double f = player.z + ((i >> 2) % 2 - 0.5F) * player.getBbWidth() * 0.8F;
+                double d = player.getX() + ((i >> 0) % 2 - 0.5F) * player.getBbWidth() * 0.8F;
+                double e = player.getY() + ((i >> 1) % 2 - 0.5F) * 0.1F;
+                double f = player.getZ() + ((i >> 2) % 2 - 0.5F) * player.getBbWidth() * 0.8F;
                 BlockPos blockPos = new BlockPos(d, e + player.getEyeHeight(), f);
                 BlockState blockState2 = minecraft.level.getBlockState(blockPos);
                 if (blockState2.isViewBlocking(minecraft.level, blockPos)) {
@@ -130,7 +130,7 @@ public class ScreenEffectRenderer {
             float o = 0.5F;
             float p = -0.5F;
             poseStack.translate(-(i * 2 - 1) * 0.24F, -0.3F, 0.0);
-            poseStack.mulPose(Vector3f.YP.rotation((i * 2 - 1) * 10.0F, true));
+            poseStack.mulPose(Vector3f.YP.rotationDegrees((i * 2 - 1) * 10.0F));
             Matrix4f matrix4f = poseStack.getPose();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR_TEX);
             bufferBuilder.vertex(matrix4f, -0.5F, -0.5F, -0.5F).color(1.0F, 1.0F, 1.0F, 0.9F).uv(h, k).endVertex();

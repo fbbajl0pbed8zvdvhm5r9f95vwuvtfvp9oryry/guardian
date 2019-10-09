@@ -223,16 +223,7 @@ public abstract class AbstractVillager extends AgableMob implements Npc, Merchan
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.level
-                .addParticle(
-                    particleOptions,
-                    this.x + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(),
-                    this.y + 1.0 + this.random.nextFloat() * this.getBbHeight(),
-                    this.z + this.random.nextFloat() * this.getBbWidth() * 2.0F - this.getBbWidth(),
-                    d,
-                    e,
-                    f
-                );
+            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
         }
     }
 

@@ -53,7 +53,9 @@ public class SleepInBed extends Behavior<LivingEntity> {
         }
 
         BlockPos blockPos = optional.get().pos();
-        return livingEntity.getBrain().isActive(Activity.REST) && livingEntity.y > blockPos.getY() + 0.4 && blockPos.closerThan(livingEntity.position(), 1.14);
+        return livingEntity.getBrain().isActive(Activity.REST)
+            && livingEntity.getY() > blockPos.getY() + 0.4
+            && blockPos.closerThan(livingEntity.position(), 1.14);
     }
 
     @Override

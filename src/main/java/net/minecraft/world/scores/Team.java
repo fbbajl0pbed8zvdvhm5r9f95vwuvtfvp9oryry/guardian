@@ -25,12 +25,13 @@ public abstract class Team {
 
     public abstract boolean isAllowFriendlyFire();
 
-    public abstract ChatFormatting getColor();
+    public abstract Collection<String> getPlayers();
 
     @Environment(EnvType.CLIENT)
     public abstract Team.Visibility getNameTagVisibility();
 
-    public abstract Collection<String> getPlayers();
+    @Environment(EnvType.CLIENT)
+    public abstract ChatFormatting getColor();
 
     public abstract Team.Visibility getDeathMessageVisibility();
 

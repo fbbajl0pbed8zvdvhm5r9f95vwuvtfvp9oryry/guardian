@@ -469,7 +469,7 @@ public abstract class AbstractFurnaceBlockEntity
         while (i > 0) {
             int k = ExperienceOrb.getExperienceValue(i);
             i -= k;
-            player.level.addFreshEntity(new ExperienceOrb(player.level, player.x, player.y + 0.5, player.z + 0.5, k));
+            player.level.addFreshEntity(new ExperienceOrb(player.level, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, k));
         }
     }
 

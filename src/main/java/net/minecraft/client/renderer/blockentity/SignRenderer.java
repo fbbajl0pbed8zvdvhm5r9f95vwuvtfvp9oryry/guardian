@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.network.chat.Component;
@@ -41,17 +42,21 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         this.stick.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 14.0F, 2.0F, 0.0F);
     }
 
-    public void render(SignBlockEntity signBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void render(
+        SignBlockEntity signBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j
+    ) {
         BlockState blockState = signBlockEntity.getBlockState();
         poseStack.pushPose();
         float h = 0.6666667F;
         if (blockState.getBlock() instanceof StandingSignBlock) {
             poseStack.translate(0.5, 0.5, 0.5);
-            poseStack.mulPose(Vector3f.YP.rotation(-(blockState.getValue(StandingSignBlock.ROTATION) * 360 / 16.0F), true));
+            float k = -(blockState.getValue(StandingSignBlock.ROTATION) * 360 / 16.0F);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
             this.stick.visible = true;
         } else {
             poseStack.translate(0.5, 0.5, 0.5);
-            poseStack.mulPose(Vector3f.YP.rotation(-blockState.getValue(WallSignBlock.FACING).toYRot(), true));
+            float l = -blockState.getValue(WallSignBlock.FACING).toYRot();
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(l));
             poseStack.translate(0.0, -0.3125, -0.4375);
             this.stick.visible = false;
         }
@@ -59,45 +64,45 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         TextureAtlasSprite textureAtlasSprite = this.getSprite(this.getTexture(blockState.getBlock()));
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.SOLID);
-        this.sign.render(poseStack, vertexConsumer, 0.0625F, i, textureAtlasSprite);
-        this.stick.render(poseStack, vertexConsumer, 0.0625F, i, textureAtlasSprite);
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
+        this.sign.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
+        this.stick.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
         poseStack.popPose();
         Font font = this.renderer.getFont();
-        float j = 0.010416667F;
+        float m = 0.010416667F;
         poseStack.translate(0.0, 0.33333334F, 0.046666667F);
         poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
-        int k = signBlockEntity.getColor().getTextColor();
+        int n = signBlockEntity.getColor().getTextColor();
 
-        for (int l = 0; l < 4; l++) {
-            String string = signBlockEntity.getRenderMessage(l, component -> {
+        for (int o = 0; o < 4; o++) {
+            String string = signBlockEntity.getRenderMessage(o, component -> {
                 List<Component> list = ComponentRenderUtils.wrapComponents(component, 90, font, false, true);
                 return list.isEmpty() ? "" : list.get(0).getColoredString();
             });
             if (string != null) {
-                float m = -font.width(string) / 2;
-                font.drawInBatch(string, m, l * 10 - signBlockEntity.messages.length * 5, k, false, poseStack.getPose(), multiBufferSource, false, 0, i);
-                if (l == signBlockEntity.getSelectedLine() && signBlockEntity.getCursorPos() >= 0) {
-                    int n = font.width(string.substring(0, Math.max(Math.min(signBlockEntity.getCursorPos(), string.length()), 0)));
-                    int o = font.isBidirectional() ? -1 : 1;
-                    int p = (n - font.width(string) / 2) * o;
-                    int q = l * 10 - signBlockEntity.messages.length * 5;
+                float p = -font.width(string) / 2;
+                font.drawInBatch(string, p, o * 10 - signBlockEntity.messages.length * 5, n, false, poseStack.getPose(), multiBufferSource, false, 0, i);
+                if (o == signBlockEntity.getSelectedLine() && signBlockEntity.getCursorPos() >= 0) {
+                    int q = font.width(string.substring(0, Math.max(Math.min(signBlockEntity.getCursorPos(), string.length()), 0)));
+                    int r = font.isBidirectional() ? -1 : 1;
+                    int s = (q - font.width(string) / 2) * r;
+                    int t = o * 10 - signBlockEntity.messages.length * 5;
                     if (signBlockEntity.isShowCursor()) {
                         if (signBlockEntity.getCursorPos() < string.length()) {
-                            GuiComponent.fill(p, q - 1, p + 1, q + 9, 0xFF000000 | k);
+                            GuiComponent.fill(s, t - 1, s + 1, t + 9, 0xFF000000 | n);
                         } else {
-                            font.drawInBatch("_", p, q, k, false, poseStack.getPose(), multiBufferSource, false, 0, i);
+                            font.drawInBatch("_", s, t, n, false, poseStack.getPose(), multiBufferSource, false, 0, i);
                         }
                     }
 
                     if (signBlockEntity.getSelectionPos() != signBlockEntity.getCursorPos()) {
-                        int r = Math.min(signBlockEntity.getCursorPos(), signBlockEntity.getSelectionPos());
-                        int s = Math.max(signBlockEntity.getCursorPos(), signBlockEntity.getSelectionPos());
-                        int t = (font.width(string.substring(0, r)) - font.width(string) / 2) * o;
-                        int u = (font.width(string.substring(0, s)) - font.width(string) / 2) * o;
+                        int u = Math.min(signBlockEntity.getCursorPos(), signBlockEntity.getSelectionPos());
+                        int v = Math.max(signBlockEntity.getCursorPos(), signBlockEntity.getSelectionPos());
+                        int w = (font.width(string.substring(0, u)) - font.width(string) / 2) * r;
+                        int x = (font.width(string.substring(0, v)) - font.width(string) / 2) * r;
                         RenderSystem.pushMatrix();
                         RenderSystem.multMatrix(poseStack.getPose());
-                        this.renderHighlight(Math.min(t, u), q, Math.max(t, u), q + 9);
+                        this.renderHighlight(Math.min(w, x), t, Math.max(w, x), t + 9);
                         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                         RenderSystem.popMatrix();
                     }

@@ -23,16 +23,16 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
     }
 
     public void render(
-        BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i
+        BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j
     ) {
         long l = beaconBlockEntity.getLevel().getGameTime();
         List<BeaconBlockEntity.BeaconBeamSection> list = beaconBlockEntity.getBeamSections();
-        int j = 0;
+        int k = 0;
 
-        for (int k = 0; k < list.size(); k++) {
-            BeaconBlockEntity.BeaconBeamSection beaconBeamSection = list.get(k);
-            renderBeaconBeam(poseStack, multiBufferSource, g, l, j, k == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
-            j += beaconBeamSection.getHeight();
+        for (int m = 0; m < list.size(); m++) {
+            BeaconBlockEntity.BeaconBeamSection beaconBeamSection = list.get(m);
+            renderBeaconBeam(poseStack, multiBufferSource, g, l, k, m == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
+            k += beaconBeamSection.getHeight();
         }
     }
 
@@ -63,7 +63,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         float r = fs[1];
         float s = fs[2];
         poseStack.pushPose();
-        poseStack.mulPose(Vector3f.YP.rotation(n * 2.25F - 45.0F, true));
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(n * 2.25F - 45.0F));
         float t = 0.0F;
         float u = h;
         float v = h;
@@ -76,10 +76,28 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         float cb = 1.0F;
         float db = -1.0F + p;
         float eb = j * g * (0.5F / h) + db;
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.NEW_ENTITY(resourceLocation));
-        OverlayTexture.setDefault(vertexConsumer);
-        renderPart(poseStack, vertexConsumer, q, r, s, 1.0F, i, m, 0.0F, u, v, 0.0F, x, 0.0F, 0.0F, ab, 0.0F, 1.0F, eb, db);
-        vertexConsumer.unsetDefaultOverlayCoords();
+        renderPart(
+            poseStack,
+            multiBufferSource.getBuffer(RenderType.entitySolid(resourceLocation)),
+            q,
+            r,
+            s,
+            1.0F,
+            i,
+            m,
+            0.0F,
+            u,
+            v,
+            0.0F,
+            x,
+            0.0F,
+            0.0F,
+            ab,
+            0.0F,
+            1.0F,
+            eb,
+            db
+        );
         poseStack.popPose();
         t = -k;
         u = -k;
@@ -93,7 +111,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         cb = 1.0F;
         db = -1.0F + p;
         eb = j * g + db;
-        renderPart(poseStack, multiBufferSource.getBuffer(RenderType.BEACON_BEAM), q, r, s, 0.125F, i, m, t, u, v, w, x, y, z, ab, 0.0F, 1.0F, eb, db);
+        renderPart(poseStack, multiBufferSource.getBuffer(RenderType.beaconBeam()), q, r, s, 0.125F, i, m, t, u, v, w, x, y, z, ab, 0.0F, 1.0F, eb, db);
         poseStack.popPose();
     }
 
@@ -153,7 +171,13 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
     private static void addVertex(
         Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j, float k, float l, float m, float n
     ) {
-        vertexConsumer.vertex(matrix4f, k, j, l).color(f, g, h, i).uv(m, n).uv2(15728880).normal(0.0F, 1.0F, 0.0F).endVertex();
+        vertexConsumer.vertex(matrix4f, k, j, l)
+            .color(f, g, h, i)
+            .uv(m, n)
+            .overlayCoords(OverlayTexture.NO_OVERLAY)
+            .uv2(15728880)
+            .normal(0.0F, 1.0F, 0.0F)
+            .endVertex();
     }
 
     public boolean shouldRenderOffScreen(BeaconBlockEntity beaconBlockEntity) {

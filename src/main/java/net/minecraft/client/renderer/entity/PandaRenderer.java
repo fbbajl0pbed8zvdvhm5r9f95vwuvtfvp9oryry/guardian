@@ -46,39 +46,39 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
                 float n = 90 * j / 7.0F;
                 float o = this.getAngle(m, n, j, h, 8.0F);
                 poseStack.translate(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
-                poseStack.mulPose(Vector3f.XP.rotation(-o, true));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(-o));
             } else if (i < 16) {
                 float p = (i - 8.0F) / 7.0F;
                 float q = 90.0F + 90.0F * p;
                 float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
                 float s = this.getAngle(q, r, j, h, 16.0F);
                 poseStack.translate(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
-                poseStack.mulPose(Vector3f.XP.rotation(-s, true));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(-s));
             } else if (i < 24.0F) {
                 float t = (i - 16.0F) / 7.0F;
                 float u = 180.0F + 90.0F * t;
                 float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
                 float w = this.getAngle(u, v, j, h, 24.0F);
                 poseStack.translate(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
-                poseStack.mulPose(Vector3f.XP.rotation(-w, true));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(-w));
             } else if (i < 32) {
                 float x = (i - 24.0F) / 7.0F;
                 float y = 270.0F + 90.0F * x;
                 float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
                 float ab = this.getAngle(y, z, j, h, 32.0F);
                 poseStack.translate(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
-                poseStack.mulPose(Vector3f.XP.rotation(-ab, true));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(-ab));
             }
         }
 
         float bb = panda.getSitAmount(h);
         if (bb > 0.0F) {
             poseStack.translate(0.0, 0.8F * bb, 0.0);
-            poseStack.mulPose(Vector3f.XP.rotation(Mth.lerp(bb, panda.xRot, panda.xRot + 90.0F), true));
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(bb, panda.xRot, panda.xRot + 90.0F)));
             poseStack.translate(0.0, -1.0F * bb, 0.0);
             if (panda.isScared()) {
                 float cb = (float)(Math.cos(panda.tickCount * 1.25) * Math.PI * 0.05F);
-                poseStack.mulPose(Vector3f.YP.rotation(cb, true));
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(cb));
                 if (panda.isBaby()) {
                     poseStack.translate(0.0, 0.8F, 0.55F);
                 }
@@ -89,7 +89,7 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         if (db > 0.0F) {
             float eb = panda.isBaby() ? 0.5F : 1.3F;
             poseStack.translate(0.0, eb * db, 0.0);
-            poseStack.mulPose(Vector3f.XP.rotation(Mth.lerp(db, panda.xRot, panda.xRot + 180.0F), true));
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(db, panda.xRot, panda.xRot + 180.0F)));
         }
     }
 

@@ -72,13 +72,13 @@ public class HarvestFarmland extends Behavior<Villager> {
             }
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(villager.x, villager.y, villager.z);
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(villager);
         this.validFarmlandAroundVillager.clear();
 
         for (int k = -1; k <= 1; k++) {
             for (int l = -1; l <= 1; l++) {
                 for (int m = -1; m <= 1; m++) {
-                    mutableBlockPos.set(villager.x + k, villager.y + l, villager.z + m);
+                    mutableBlockPos.set(villager.getX() + k, villager.getY() + l, villager.getZ() + m);
                     if (this.validPos(mutableBlockPos, serverLevel)) {
                         this.validFarmlandAroundVillager.add(new BlockPos(mutableBlockPos));
                     }

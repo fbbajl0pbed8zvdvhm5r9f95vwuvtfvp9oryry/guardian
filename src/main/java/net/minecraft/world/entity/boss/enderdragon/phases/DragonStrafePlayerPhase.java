@@ -31,16 +31,16 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
         } else {
             if (this.currentPath != null && this.currentPath.isDone()) {
-                double d = this.attackTarget.x;
-                double e = this.attackTarget.z;
-                double f = d - this.dragon.x;
-                double g = e - this.dragon.z;
+                double d = this.attackTarget.getX();
+                double e = this.attackTarget.getZ();
+                double f = d - this.dragon.getX();
+                double g = e - this.dragon.getZ();
                 double h = Mth.sqrt(f * f + g * g);
                 double i = Math.min(0.4F + h / 80.0 - 1.0, 10.0);
-                this.targetLocation = new Vec3(d, this.attackTarget.y + i, e);
+                this.targetLocation = new Vec3(d, this.attackTarget.getY() + i, e);
             }
 
-            double j = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.x, this.dragon.y, this.dragon.z);
+            double j = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
             if (j < 100.0 || j > 22500.0) {
                 this.findNewTarget();
             }
@@ -49,7 +49,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
             if (this.attackTarget.distanceToSqr(this.dragon) < 4096.0) {
                 if (this.dragon.canSee(this.attackTarget)) {
                     this.fireballCharge++;
-                    Vec3 vec3 = new Vec3(this.attackTarget.x - this.dragon.x, 0.0, this.attackTarget.z - this.dragon.z).normalize();
+                    Vec3 vec3 = new Vec3(this.attackTarget.getX() - this.dragon.getX(), 0.0, this.attackTarget.getZ() - this.dragon.getZ()).normalize();
                     Vec3 vec32 = new Vec3(Mth.sin(this.dragon.yRot * (float) (Math.PI / 180.0)), 0.0, -Mth.cos(this.dragon.yRot * (float) (Math.PI / 180.0)))
                         .normalize();
                     float l = (float)vec32.dot(vec3);
@@ -58,12 +58,12 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                     if (this.fireballCharge >= 5 && m >= 0.0F && m < 10.0F) {
                         double n = 1.0;
                         Vec3 vec33 = this.dragon.getViewVector(1.0F);
-                        double o = this.dragon.head.x - vec33.x * 1.0;
-                        double p = this.dragon.head.y + this.dragon.head.getBbHeight() / 2.0F + 0.5;
-                        double q = this.dragon.head.z - vec33.z * 1.0;
-                        double r = this.attackTarget.x - o;
-                        double s = this.attackTarget.y + this.attackTarget.getBbHeight() / 2.0F - (p + this.dragon.head.getBbHeight() / 2.0F);
-                        double t = this.attackTarget.z - q;
+                        double o = this.dragon.head.getX() - vec33.x * 1.0;
+                        double p = this.dragon.head.getY(0.5) + 0.5;
+                        double q = this.dragon.head.getZ() - vec33.z * 1.0;
+                        double r = this.attackTarget.getX() - o;
+                        double s = this.attackTarget.getY(0.5) - p;
+                        double t = this.attackTarget.getZ() - q;
                         this.dragon.level.levelEvent(null, 1017, new BlockPos(this.dragon), 0);
                         DragonFireball dragonFireball = new DragonFireball(this.dragon.level, this.dragon, r, s, t);
                         dragonFireball.moveTo(o, p, q, 0.0F, 0.0F);
@@ -148,14 +148,14 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
     public void setTarget(LivingEntity livingEntity) {
         this.attackTarget = livingEntity;
         int i = this.dragon.findClosestNode();
-        int j = this.dragon.findClosestNode(this.attackTarget.x, this.attackTarget.y, this.attackTarget.z);
-        int k = Mth.floor(this.attackTarget.x);
-        int l = Mth.floor(this.attackTarget.z);
-        double d = k - this.dragon.x;
-        double e = l - this.dragon.z;
+        int j = this.dragon.findClosestNode(this.attackTarget.getX(), this.attackTarget.getY(), this.attackTarget.getZ());
+        int k = Mth.floor(this.attackTarget.getX());
+        int l = Mth.floor(this.attackTarget.getZ());
+        double d = k - this.dragon.getX();
+        double e = l - this.dragon.getZ();
         double f = Mth.sqrt(d * d + e * e);
         double g = Math.min(0.4F + f / 80.0 - 1.0, 10.0);
-        int m = Mth.floor(this.attackTarget.y + g);
+        int m = Mth.floor(this.attackTarget.getY() + g);
         Node node = new Node(k, m, l);
         this.currentPath = this.dragon.findPath(i, j, node);
         if (this.currentPath != null) {

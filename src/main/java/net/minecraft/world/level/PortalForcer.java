@@ -78,9 +78,9 @@ public class PortalForcer {
     public boolean createPortal(Entity entity) {
         int i = 16;
         double d = -1.0;
-        int j = Mth.floor(entity.x);
-        int k = Mth.floor(entity.y);
-        int l = Mth.floor(entity.z);
+        int j = Mth.floor(entity.getX());
+        int k = Mth.floor(entity.getY());
+        int l = Mth.floor(entity.getZ());
         int m = j;
         int n = k;
         int o = l;
@@ -89,10 +89,10 @@ public class PortalForcer {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int r = j - 16; r <= j + 16; r++) {
-            double e = r + 0.5 - entity.x;
+            double e = r + 0.5 - entity.getX();
 
             for (int s = l - 16; s <= l + 16; s++) {
-                double f = s + 0.5 - entity.z;
+                double f = s + 0.5 - entity.getZ();
 
                 label279:
                 for (int t = this.level.getHeight() - 1; t >= 0; t--) {
@@ -124,7 +124,7 @@ public class PortalForcer {
                                 }
                             }
 
-                            double g = t + 0.5 - entity.y;
+                            double g = t + 0.5 - entity.getY();
                             double h = e * e + g * g + f * f;
                             if (d < 0.0 || h < d) {
                                 d = h;
@@ -141,10 +141,10 @@ public class PortalForcer {
 
         if (d < 0.0) {
             for (int db = j - 16; db <= j + 16; db++) {
-                double eb = db + 0.5 - entity.x;
+                double eb = db + 0.5 - entity.getX();
 
                 for (int fb = l - 16; fb <= l + 16; fb++) {
-                    double gb = fb + 0.5 - entity.z;
+                    double gb = fb + 0.5 - entity.getZ();
 
                     label216:
                     for (int hb = this.level.getHeight() - 1; hb >= 0; hb--) {
@@ -170,7 +170,7 @@ public class PortalForcer {
                                     }
                                 }
 
-                                double qb = hb + 0.5 - entity.y;
+                                double qb = hb + 0.5 - entity.getY();
                                 double rb = eb * eb + qb * qb + gb * gb;
                                 if (d < 0.0 || rb < d) {
                                     d = rb;

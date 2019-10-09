@@ -13,6 +13,7 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.EntityBlockRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -48,7 +49,10 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             BakedModel bakedModel = this.blockModelShaper.getBlockModel(blockState);
             long l = blockState.getSeed(blockPos);
-            this.modelRenderer.tesselateBlock(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, true, this.random, l);
+            this.modelRenderer
+                .tesselateBlock(
+                    blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, true, this.random, l, OverlayTexture.NO_OVERLAY
+                );
         }
     }
 
@@ -75,7 +79,8 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
                         vertexConsumer,
                         bl,
                         random,
-                        blockState.getSeed(blockPos)
+                        blockState.getSeed(blockPos),
+                        OverlayTexture.NO_OVERLAY
                     );
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block in world");
@@ -104,28 +109,37 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         return this.blockModelShaper.getBlockModel(blockState);
     }
 
-    public void renderSingleBlock(BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, int k) {
+    public void renderSingleBlock(BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         RenderShape renderShape = blockState.getRenderShape();
         if (renderShape != RenderShape.INVISIBLE) {
             switch (renderShape) {
                 case MODEL:
                     BakedModel bakedModel = this.getBlockModel(blockState);
                     poseStack.pushPose();
-                    poseStack.mulPose(Vector3f.YP.rotation(90.0F, true));
-                    int l = this.blockColors.getColor(blockState, null, null, 0);
-                    float f = (l >> 16 & 0xFF) / 255.0F;
-                    float g = (l >> 8 & 0xFF) / 255.0F;
-                    float h = (l & 0xFF) / 255.0F;
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+                    int k = this.blockColors.getColor(blockState, null, null, 0);
+                    float f = (k >> 16 & 0xFF) / 255.0F;
+                    float g = (k >> 8 & 0xFF) / 255.0F;
+                    float h = (k & 0xFF) / 255.0F;
                     this.modelRenderer
                         .renderModel(
-                            poseStack.getPose(), multiBufferSource.getBuffer(RenderType.getRenderLayer(blockState)), blockState, bakedModel, f, g, h, i
+                            poseStack.getPose(),
+                            poseStack.getNormal(),
+                            multiBufferSource.getBuffer(RenderType.getRenderType(blockState)),
+                            blockState,
+                            bakedModel,
+                            f,
+                            g,
+                            h,
+                            i,
+                            j
                         );
                     poseStack.popPose();
                     break;
                 case ENTITYBLOCK_ANIMATED:
                     poseStack.pushPose();
-                    poseStack.mulPose(Vector3f.YP.rotation(90.0F, true));
-                    EntityBlockRenderer.instance.renderByItem(new ItemStack(blockState.getBlock()), poseStack, multiBufferSource, i);
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+                    EntityBlockRenderer.instance.renderByItem(new ItemStack(blockState.getBlock()), poseStack, multiBufferSource, i, j);
                     poseStack.popPose();
             }
         }

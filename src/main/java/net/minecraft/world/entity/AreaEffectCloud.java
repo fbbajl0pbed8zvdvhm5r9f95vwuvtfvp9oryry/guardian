@@ -78,9 +78,9 @@ public class AreaEffectCloud extends Entity {
 
     @Override
     public void refreshDimensions() {
-        double d = this.x;
-        double e = this.y;
-        double f = this.z;
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
         super.refreshDimensions();
         this.setPos(d, e, f);
     }
@@ -163,9 +163,10 @@ public class AreaEffectCloud extends Entity {
                             int m = l >> 16 & 0xFF;
                             int n = l >> 8 & 0xFF;
                             int o = l & 0xFF;
-                            this.level.addAlwaysVisibleParticle(particleOptions, this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
+                            this.level
+                                .addAlwaysVisibleParticle(particleOptions, this.getX() + j, this.getY(), this.getZ() + k, m / 255.0F, n / 255.0F, o / 255.0F);
                         } else {
-                            this.level.addAlwaysVisibleParticle(particleOptions, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0);
+                            this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + j, this.getY(), this.getZ() + k, 0.0, 0.0, 0.0);
                         }
                     }
                 }
@@ -182,14 +183,14 @@ public class AreaEffectCloud extends Entity {
                         int w = v >> 16 & 0xFF;
                         int x = v >> 8 & 0xFF;
                         int y = v & 0xFF;
-                        this.level.addAlwaysVisibleParticle(particleOptions, this.x + t, this.y, this.z + u, w / 255.0F, x / 255.0F, y / 255.0F);
+                        this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + t, this.getY(), this.getZ() + u, w / 255.0F, x / 255.0F, y / 255.0F);
                     } else {
                         this.level
                             .addAlwaysVisibleParticle(
                                 particleOptions,
-                                this.x + t,
-                                this.y,
-                                this.z + u,
+                                this.getX() + t,
+                                this.getY(),
+                                this.getZ() + u,
                                 (0.5 - this.random.nextDouble()) * 0.15,
                                 0.01F,
                                 (0.5 - this.random.nextDouble()) * 0.15
@@ -254,8 +255,8 @@ public class AreaEffectCloud extends Entity {
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.victims.containsKey(livingEntity) && livingEntity.isAffectedByPotions()) {
-                                double d = livingEntity.x - this.x;
-                                double e = livingEntity.z - this.z;
+                                double d = livingEntity.getX() - this.getX();
+                                double e = livingEntity.getZ() - this.getZ();
                                 double z = d * d + e * e;
                                 if (z <= f * f) {
                                     this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);

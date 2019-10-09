@@ -148,7 +148,7 @@ public class EntitySelector {
 
     private void addEntities(List<Entity> list, ServerLevel serverLevel, Vec3 vec3, Predicate<Entity> predicate) {
         if (this.aabb != null) {
-            list.addAll(serverLevel.getEntities(this.type, this.aabb.move(vec3), predicate));
+            list.addAll(serverLevel.getEntities((EntityType<? extends Entity>)this.type, this.aabb.move(vec3), predicate));
         } else {
             list.addAll(serverLevel.getEntities(this.type, predicate));
         }

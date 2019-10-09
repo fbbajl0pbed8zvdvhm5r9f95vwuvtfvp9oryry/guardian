@@ -146,14 +146,28 @@ public class EnderDragon extends Mob implements Enemy {
                 if (g <= -0.3F && f >= -0.3F) {
                     this.level
                         .playLocalSound(
-                            this.x, this.y, this.z, SoundEvents.ENDER_DRAGON_FLAP, this.getSoundSource(), 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
+                            SoundEvents.ENDER_DRAGON_FLAP,
+                            this.getSoundSource(),
+                            5.0F,
+                            0.8F + this.random.nextFloat() * 0.3F,
+                            false
                         );
                 }
 
                 if (!this.phaseManager.getCurrentPhase().isSitting() && --this.growlTime < 0) {
                     this.level
                         .playLocalSound(
-                            this.x, this.y, this.z, SoundEvents.ENDER_DRAGON_GROWL, this.getSoundSource(), 2.5F, 0.8F + this.random.nextFloat() * 0.3F, false
+                            this.getX(),
+                            this.getY(),
+                            this.getZ(),
+                            SoundEvents.ENDER_DRAGON_GROWL,
+                            this.getSoundSource(),
+                            2.5F,
+                            0.8F + this.random.nextFloat() * 0.3F,
+                            false
                         );
                     this.growlTime = 200 + this.random.nextInt(200);
                 }
@@ -165,7 +179,7 @@ public class EnderDragon extends Mob implements Enemy {
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
             float i = (this.random.nextFloat() - 0.5F) * 4.0F;
             float j = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.level.addParticle(ParticleTypes.EXPLOSION, this.x + h, this.y + 2.0 + i, this.z + j, 0.0, 0.0, 0.0);
+            this.level.addParticle(ParticleTypes.EXPLOSION, this.getX() + h, this.getY() + 2.0 + i, this.getZ() + j, 0.0, 0.0, 0.0);
         } else {
             this.checkCrystals();
             Vec3 vec3 = this.getDeltaMovement();
@@ -186,7 +200,7 @@ public class EnderDragon extends Mob implements Enemy {
                 if (this.posPointer < 0) {
                     for (int l = 0; l < this.positions.length; l++) {
                         this.positions[l][0] = this.yRot;
-                        this.positions[l][1] = this.y;
+                        this.positions[l][1] = this.getY();
                     }
                 }
 
@@ -195,12 +209,12 @@ public class EnderDragon extends Mob implements Enemy {
                 }
 
                 this.positions[this.posPointer][0] = this.yRot;
-                this.positions[this.posPointer][1] = this.y;
+                this.positions[this.posPointer][1] = this.getY();
                 if (this.level.isClientSide) {
                     if (this.lerpSteps > 0) {
-                        double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
-                        double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
-                        double m = this.z + (this.lerpZ - this.z) / this.lerpSteps;
+                        double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
+                        double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
+                        double m = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
                         double n = Mth.wrapDegrees(this.lerpYRot - this.yRot);
                         this.yRot = (float)(this.yRot + n / this.lerpSteps);
                         this.xRot = (float)(this.xRot + (this.lerpXRot - this.xRot) / this.lerpSteps);
@@ -220,9 +234,9 @@ public class EnderDragon extends Mob implements Enemy {
 
                     Vec3 vec32 = dragonPhaseInstance.getFlyTargetLocation();
                     if (vec32 != null) {
-                        double o = vec32.x - this.x;
-                        double p = vec32.y - this.y;
-                        double q = vec32.z - this.z;
+                        double o = vec32.x - this.getX();
+                        double p = vec32.y - this.getY();
+                        double q = vec32.z - this.getZ();
                         double r = o * o + p * p + q * q;
                         float s = dragonPhaseInstance.getFlySpeed();
                         double t = Mth.sqrt(o * o + q * q);
@@ -233,7 +247,7 @@ public class EnderDragon extends Mob implements Enemy {
                         this.setDeltaMovement(this.getDeltaMovement().add(0.0, p * 0.01, 0.0));
                         this.yRot = Mth.wrapDegrees(this.yRot);
                         double u = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(o, q) * 180.0F / (float)Math.PI - this.yRot), -50.0, 50.0);
-                        Vec3 vec33 = vec32.subtract(this.x, this.y, this.z).normalize();
+                        Vec3 vec33 = vec32.subtract(this.getX(), this.getY(), this.getZ()).normalize();
                         Vec3 vec34 = new Vec3(
                                 Mth.sin(this.yRot * (float) (Math.PI / 180.0)), this.getDeltaMovement().y, -Mth.cos(this.yRot * (float) (Math.PI / 180.0))
                             )
@@ -261,7 +275,7 @@ public class EnderDragon extends Mob implements Enemy {
                 Vec3[] vec3s = new Vec3[this.subEntities.length];
 
                 for (int z = 0; z < this.subEntities.length; z++) {
-                    vec3s[z] = new Vec3(this.subEntities[z].x, this.subEntities[z].y, this.subEntities[z].z);
+                    vec3s[z] = new Vec3(this.subEntities[z].getX(), this.subEntities[z].getY(), this.subEntities[z].getZ());
                 }
 
                 float ab = (float)(this.getLatencyPos(5, 1.0F)[1] - this.getLatencyPos(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
@@ -338,10 +352,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     private void tickPart(EnderDragonPart enderDragonPart, double d, double e, double f) {
-        enderDragonPart.x = this.x + d;
-        enderDragonPart.y = this.y + e;
-        enderDragonPart.z = this.z + f;
-        enderDragonPart.setPos(enderDragonPart.x, enderDragonPart.y, enderDragonPart.z);
+        enderDragonPart.setPos(this.getX() + d, this.getY() + e, this.getZ() + f);
     }
 
     private float getHeadYOffset() {
@@ -386,8 +397,8 @@ public class EnderDragon extends Mob implements Enemy {
 
         for (Entity entity : list) {
             if (entity instanceof LivingEntity) {
-                double f = entity.x - d;
-                double g = entity.z - e;
+                double f = entity.getX() - d;
+                double g = entity.getZ() - e;
                 double h = f * f + g * g;
                 entity.push(f / h * 4.0, 0.2F, g / h * 4.0);
                 if (!this.phaseManager.getCurrentPhase().isSitting() && ((LivingEntity)entity).getLastHurtByMobTimestamp() < entity.tickCount - 2) {
@@ -509,7 +520,7 @@ public class EnderDragon extends Mob implements Enemy {
             float f = (this.random.nextFloat() - 0.5F) * 8.0F;
             float g = (this.random.nextFloat() - 0.5F) * 4.0F;
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
+            this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
         }
 
         boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
@@ -548,7 +559,7 @@ public class EnderDragon extends Mob implements Enemy {
         while (i > 0) {
             int j = ExperienceOrb.getExperienceValue(i);
             i -= j;
-            this.level.addFreshEntity(new ExperienceOrb(this.level, this.x, this.y, this.z, j));
+            this.level.addFreshEntity(new ExperienceOrb(this.level, this.getX(), this.getY(), this.getZ(), j));
         }
     }
 
@@ -605,7 +616,7 @@ public class EnderDragon extends Mob implements Enemy {
             this.nodeAdjacency[23] = 8257536;
         }
 
-        return this.findClosestNode(this.x, this.y, this.z);
+        return this.findClosestNode(this.getX(), this.getY(), this.getZ());
     }
 
     public int findClosestNode(double d, double e, double f) {
