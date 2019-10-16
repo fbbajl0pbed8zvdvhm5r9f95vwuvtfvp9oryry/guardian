@@ -36,6 +36,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -195,7 +196,7 @@ public abstract class LivingEntity extends Entity {
         this.setHealth(this.getMaxHealth());
         this.blocksBuilding = true;
         this.rotA = (float)((Math.random() + 1.0) * 0.01F);
-        this.refreshBoundingBox();
+        this.reapplyPosition();
         this.timeOffs = (float)Math.random() * 12398.0F;
         this.yRot = (float)(Math.random() * (float) (Math.PI * 2));
         this.yHeadRot = this.yRot;
@@ -1405,16 +1406,29 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void swing(InteractionHand interactionHand) {
+        this.swing(interactionHand, false);
+    }
+
+    public void swing(InteractionHand interactionHand, boolean bl) {
         if (!this.swinging || this.swingTime >= this.getCurrentSwingDuration() / 2 || this.swingTime < 0) {
             this.swingTime = -1;
             this.swinging = true;
             this.swingingArm = interactionHand;
             if (this.level instanceof ServerLevel) {
-                ((ServerLevel)this.level)
-                    .getChunkSource()
-                    .broadcast(this, new ClientboundAnimatePacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3));
+                ClientboundAnimatePacket clientboundAnimatePacket = new ClientboundAnimatePacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3);
+                ServerChunkCache serverChunkCache = ((ServerLevel)this.level).getChunkSource();
+                if (bl) {
+                    serverChunkCache.broadcastAndSend(this, clientboundAnimatePacket);
+                } else {
+                    serverChunkCache.broadcast(this, clientboundAnimatePacket);
+                }
             }
         }
+    }
+
+    @Override
+    protected void outOfWorld() {
+        this.hurt(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1543,11 +1557,6 @@ public abstract class LivingEntity extends Entity {
             case 52:
                 this.breakItem(this.getItemBySlot(EquipmentSlot.FEET));
         }
-    }
-
-    @Override
-    protected void outOfWorld() {
-        this.hurt(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateSwingTime() {
@@ -1768,42 +1777,39 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    protected float getJumpPower() {
+        return 0.42F * this.getBlockJumpFactor();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowName() {
         return this.isCustomNameVisible();
     }
 
-    protected float getJumpPower() {
-        return 0.42F;
-    }
-
     protected void jumpFromGround() {
-        float f;
+        float f = this.getJumpPower();
         if (this.hasEffect(MobEffects.JUMP)) {
-            f = this.getJumpPower() + 0.1F * (this.getEffect(MobEffects.JUMP).getAmplifier() + 1);
-        } else {
-            f = this.getJumpPower();
+            f += 0.1F * (this.getEffect(MobEffects.JUMP).getAmplifier() + 1);
         }
 
-        f *= this.getJumpFactor();
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.x, f, vec3.z);
         if (this.isSprinting()) {
-            float h = this.yRot * (float) (Math.PI / 180.0);
-            this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(h) * 0.2F, 0.0, Mth.cos(h) * 0.2F));
+            float g = this.yRot * (float) (Math.PI / 180.0);
+            this.setDeltaMovement(this.getDeltaMovement().add(-Mth.sin(g) * 0.2F, 0.0, Mth.cos(g) * 0.2F));
         }
 
         this.hasImpulse = true;
     }
 
+    protected void jumpInLiquid(Tag<Fluid> tag) {
+        this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.04F, 0.0));
+    }
+
     @Environment(EnvType.CLIENT)
     protected void goDownInWater() {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04F, 0.0));
-    }
-
-    protected void jumpInLiquid(Tag<Fluid> tag) {
-        this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.04F, 0.0));
     }
 
     protected float getWaterSlowDown() {
@@ -2384,10 +2390,6 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -2404,6 +2406,10 @@ public abstract class LivingEntity extends Entity {
     public void lerpHeadTo(float f, int i) {
         this.lyHeadRot = f;
         this.lerpHeadSteps = i;
+    }
+
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
     }
 
     public void take(Entity entity, int i) {
@@ -2425,10 +2431,6 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.yHeadRot : Mth.lerp(f, this.yHeadRotO, this.yHeadRot);
     }
 
-    public boolean isEffectiveAi() {
-        return !this.level.isClientSide;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnim(float f) {
         float g = this.attackAnim - this.oAttackAnim;
@@ -2437,6 +2439,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.oAttackAnim + g * f;
+    }
+
+    public boolean isEffectiveAi() {
+        return !this.level.isClientSide;
     }
 
     @Override
@@ -2681,6 +2687,11 @@ public abstract class LivingEntity extends Entity {
         return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFallFlyingTicks() {
+        return this.fallFlyTicks;
+    }
+
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
         double g = this.getX();
         double h = this.getY();
@@ -2727,11 +2738,6 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFallFlyingTicks() {
-        return this.fallFlyTicks;
-    }
-
     public boolean isAffectedByPotions() {
         return true;
     }
@@ -2740,12 +2746,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
-    }
-
     public boolean canTakeItem(ItemStack itemStack) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 
     @Override
@@ -2815,16 +2821,16 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPos();
     }
 
-    @Override
-    public boolean isInWall() {
-        return !this.isSleeping() && super.isInWall();
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getBedOrientation() {
         BlockPos blockPos = this.getSleepingPos().orElse(null);
         return blockPos != null ? BedBlock.getBedOrientation(this.level, blockPos) : null;
+    }
+
+    @Override
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
     }
 
     @Override

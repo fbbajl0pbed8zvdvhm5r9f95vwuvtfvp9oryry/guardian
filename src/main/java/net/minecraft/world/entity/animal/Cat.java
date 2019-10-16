@@ -54,6 +54,7 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -388,53 +389,62 @@ public class Cat extends TamableAnimal {
     public boolean mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
+        if (itemStack.getItem() instanceof SpawnEggItem) {
+            return super.mobInteract(player, interactionHand);
+        }
+
+        if (this.level.isClientSide) {
+            return this.isTame() && this.isOwnedBy(player) || this.isFood(itemStack);
+        }
+
         if (this.isTame()) {
             if (this.isOwnedBy(player)) {
-                if (item instanceof DyeItem) {
-                    DyeColor dyeColor = ((DyeItem)item).getDyeColor();
-                    if (dyeColor != this.getCollarColor()) {
-                        this.setCollarColor(dyeColor);
-                        if (!player.abilities.instabuild) {
-                            itemStack.shrink(1);
-                        }
-
-                        this.setPersistenceRequired();
-                        return true;
-                    }
-                } else if (this.isFood(itemStack)) {
-                    if (this.getHealth() < this.getMaxHealth() && item.isEdible()) {
+                if (!(item instanceof DyeItem)) {
+                    if (item.isEdible() && this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
                         this.usePlayerItem(player, itemStack);
                         this.heal(item.getFoodProperties().getNutrition());
                         return true;
                     }
-                } else if (!this.level.isClientSide) {
-                    this.sitGoal.wantToSit(!this.isSitting());
+
+                    boolean bl = super.mobInteract(player, interactionHand);
+                    if (!bl || this.isBaby()) {
+                        this.sitGoal.wantToSit(!this.isSitting());
+                    }
+
+                    return bl;
+                }
+
+                DyeColor dyeColor = ((DyeItem)item).getDyeColor();
+                if (dyeColor != this.getCollarColor()) {
+                    this.setCollarColor(dyeColor);
+                    if (!player.abilities.instabuild) {
+                        itemStack.shrink(1);
+                    }
+
+                    this.setPersistenceRequired();
+                    return true;
                 }
             }
         } else if (this.isFood(itemStack)) {
             this.usePlayerItem(player, itemStack);
-            if (!this.level.isClientSide) {
-                if (this.random.nextInt(3) == 0) {
-                    this.tame(player);
-                    this.spawnTamingParticles(true);
-                    this.sitGoal.wantToSit(true);
-                    this.level.broadcastEntityEvent(this, (byte)7);
-                } else {
-                    this.spawnTamingParticles(false);
-                    this.level.broadcastEntityEvent(this, (byte)6);
-                }
+            if (this.random.nextInt(3) == 0) {
+                this.tame(player);
+                this.sitGoal.wantToSit(true);
+                this.level.broadcastEntityEvent(this, (byte)7);
+            } else {
+                this.level.broadcastEntityEvent(this, (byte)6);
             }
 
             this.setPersistenceRequired();
             return true;
         }
 
-        boolean bl = super.mobInteract(player, interactionHand);
-        if (bl) {
+        boolean bl2 = super.mobInteract(player, interactionHand);
+        if (bl2) {
             this.setPersistenceRequired();
         }
 
-        return bl;
+        return bl2;
     }
 
     @Override

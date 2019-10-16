@@ -33,7 +33,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     public void render(int i) {
-        if (this.minecraft.options.chatVisibility != ChatVisiblity.HIDDEN) {
+        if (this.isChatVisible()) {
             int j = this.getLinesPerPage();
             int k = this.trimmedMessages.size();
             if (k > 0) {
@@ -92,6 +92,10 @@ public class ChatComponent extends GuiComponent {
                 RenderSystem.popMatrix();
             }
         }
+    }
+
+    private boolean isChatVisible() {
+        return this.minecraft.options.chatVisibility != ChatVisiblity.HIDDEN;
     }
 
     private static double getTimeFactor(int i) {
@@ -190,34 +194,34 @@ public class ChatComponent extends GuiComponent {
 
     @Nullable
     public Component getClickedComponentAt(double d, double e) {
-        if (!this.isChatFocused()) {
-            return null;
-        }
+        if (this.isChatFocused() && !this.minecraft.options.hideGui && this.isChatVisible()) {
+            double f = this.getScale();
+            double g = d - 2.0;
+            double h = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
+            g = Mth.floor(g / f);
+            h = Mth.floor(h / f);
+            if (!(g < 0.0) && !(h < 0.0)) {
+                int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
+                if (g <= Mth.floor(this.getWidth() / this.getScale()) && h < 9 * i + i) {
+                    int j = (int)(h / 9.0 + this.chatScrollbarPos);
+                    if (j >= 0 && j < this.trimmedMessages.size()) {
+                        GuiMessage guiMessage = this.trimmedMessages.get(j);
+                        int k = 0;
 
-        double f = this.getScale();
-        double g = d - 2.0;
-        double h = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
-        g = Mth.floor(g / f);
-        h = Mth.floor(h / f);
-        if (!(g < 0.0) && !(h < 0.0)) {
-            int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
-            if (g <= Mth.floor(this.getWidth() / this.getScale()) && h < 9 * i + i) {
-                int j = (int)(h / 9.0 + this.chatScrollbarPos);
-                if (j >= 0 && j < this.trimmedMessages.size()) {
-                    GuiMessage guiMessage = this.trimmedMessages.get(j);
-                    int k = 0;
-
-                    for (Component component : guiMessage.getMessage()) {
-                        if (component instanceof TextComponent) {
-                            k += this.minecraft.font.width(ComponentRenderUtils.stripColor(((TextComponent)component).getText(), false));
-                            if (k > g) {
-                                return component;
+                        for (Component component : guiMessage.getMessage()) {
+                            if (component instanceof TextComponent) {
+                                k += this.minecraft.font.width(ComponentRenderUtils.stripColor(((TextComponent)component).getText(), false));
+                                if (k > g) {
+                                    return component;
+                                }
                             }
                         }
                     }
-                }
 
-                return null;
+                    return null;
+                } else {
+                    return null;
+                }
             } else {
                 return null;
             }

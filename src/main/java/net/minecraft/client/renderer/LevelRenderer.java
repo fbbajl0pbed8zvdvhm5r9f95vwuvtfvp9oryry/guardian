@@ -643,7 +643,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
             this.needsUpdate = true;
             this.generateClouds = true;
-            RenderType.setFancy(this.minecraft.options.fancyGraphics);
+            ItemBlockRenderTypes.setFancy(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.renderDistance;
             if (this.viewArea != null) {
                 this.viewArea.releaseAllBuffers();
@@ -1062,11 +1062,11 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
             double q = blockPos3.getY() - e;
             double r = blockPos3.getZ() - g;
             if (!(p * p + q * q + r * r > 1024.0)) {
-                poseStack.pushPose();
-                poseStack.translate((blockPos3.getX() & -16) - d, (blockPos3.getY() & -16) - e, (blockPos3.getZ() & -16) - g);
                 SortedSet<BlockDestructionProgress> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
                     int s = sortedSet2.last().getProgress();
+                    poseStack.pushPose();
+                    poseStack.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - g);
                     VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(
                         this.renderBuffers.effectBufferSource().getBuffer(RenderType.crumbling(s)), poseStack.getPose()
                     );
@@ -1091,6 +1091,8 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
             }
         }
 
+        bufferSource.endBatch(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+        bufferSource.endBatch(RenderType.entityNoOutline(TextureAtlas.LOCATION_BLOCKS));
         bufferSource.endBatch();
         this.renderBuffers.effectBufferSource().endBatch();
         RenderSystem.pushMatrix();

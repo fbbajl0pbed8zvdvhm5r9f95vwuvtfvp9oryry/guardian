@@ -710,13 +710,9 @@ public class Boat extends Entity {
     public boolean interact(Player player, InteractionHand interactionHand) {
         if (player.isSecondaryUseActive()) {
             return false;
+        } else {
+            return !this.level.isClientSide && this.outOfControlTicks < 60.0F ? player.startRiding(this) : false;
         }
-
-        if (!this.level.isClientSide && this.outOfControlTicks < 60.0F) {
-            player.startRiding(this);
-        }
-
-        return true;
     }
 
     @Override
