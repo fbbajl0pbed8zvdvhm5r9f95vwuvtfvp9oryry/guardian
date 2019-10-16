@@ -60,7 +60,7 @@ public class HoneyBlock extends HalfTransparentBlock {
             return false;
         }
 
-        if (entity.getDeltaMovement().y >= 0.0) {
+        if (entity.getDeltaMovement().y >= -0.04) {
             return false;
         }
 

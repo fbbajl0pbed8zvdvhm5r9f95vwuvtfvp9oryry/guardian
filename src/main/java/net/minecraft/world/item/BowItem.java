@@ -122,12 +122,12 @@ public class BowItem extends ProjectileWeaponItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         boolean bl = !player.getProjectile(itemStack).isEmpty();
-        if (player.abilities.instabuild || bl) {
-            player.startUsingItem(interactionHand);
-            return InteractionResultHolder.successNoSwing(itemStack);
-        } else {
-            return bl ? InteractionResultHolder.pass(itemStack) : InteractionResultHolder.fail(itemStack);
+        if (!player.abilities.instabuild && !bl) {
+            return InteractionResultHolder.fail(itemStack);
         }
+
+        player.startUsingItem(interactionHand);
+        return InteractionResultHolder.consume(itemStack);
     }
 
     @Override

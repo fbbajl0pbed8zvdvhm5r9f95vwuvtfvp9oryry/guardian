@@ -51,8 +51,7 @@ public class ModelBlockRenderer {
     ) {
         boolean bl2 = Minecraft.useAmbientOcclusion() && blockState.getLightEmission() == 0 && bakedModel.useAmbientOcclusion();
         Vec3 vec3 = blockState.getOffset(blockAndBiomeGetter, blockPos);
-        poseStack.pushPose();
-        poseStack.translate((blockPos.getX() & 15) + vec3.x, (blockPos.getY() & 15) + vec3.y, (blockPos.getZ() & 15) + vec3.z);
+        poseStack.translate(vec3.x, vec3.y, vec3.z);
 
         try {
             return bl2
@@ -64,8 +63,6 @@ public class ModelBlockRenderer {
             CrashReportCategory.populateBlockDetails(crashReportCategory, blockPos, blockState);
             crashReportCategory.setDetail("Using AO", bl2);
             throw new ReportedException(crashReport);
-        } finally {
-            poseStack.popPose();
         }
     }
 

@@ -119,7 +119,7 @@ public class TridentItem extends Item {
         }
 
         player.startUsingItem(interactionHand);
-        return InteractionResultHolder.successNoSwing(itemStack);
+        return InteractionResultHolder.consume(itemStack);
     }
 
     @Override
