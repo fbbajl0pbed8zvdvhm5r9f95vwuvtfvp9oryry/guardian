@@ -124,8 +124,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             var10000.draw(":(", var10002, (float)(var10003 - 9), -1);
         } else {
             RenderSystem.pushMatrix();
-            RenderSystem.translatef((float)(k + 9), (float)(l + 18), -400.0F);
-            RenderSystem.enableDepthTest();
+            RenderSystem.translatef((float)(k + 9), (float)(l + 18), 0.0F);
             advancementTab.drawContents();
             RenderSystem.popMatrix();
             RenderSystem.depthFunc(515);

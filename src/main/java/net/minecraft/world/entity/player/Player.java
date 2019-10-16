@@ -575,7 +575,7 @@ public abstract class Player extends LivingEntity {
 
     public void die(DamageSource damageSource) {
         super.die(damageSource);
-        this.setPos(this.getX(), this.getY(), this.getZ());
+        this.reapplyPosition();
         if (!this.isSpectator()) {
             this.dropAllDeathLoot(damageSource);
         }
@@ -1544,6 +1544,27 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    public boolean tryToStartFallFlying() {
+        if (!this.onGround && !this.isFallFlying() && !this.isInWater()) {
+            ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
+            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isFlyEnabled(itemStack)) {
+                this.startFallFlying();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void startFallFlying() {
+        this.setSharedFlag(7, true);
+    }
+
+    public void stopFallFlying() {
+        this.setSharedFlag(7, true);
+        this.setSharedFlag(7, false);
+    }
+
     protected void doWaterSplashEffect() {
         if (!this.isSpectator()) {
             super.doWaterSplashEffect();
@@ -1677,13 +1698,13 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
-    protected boolean isMovementNoisy() {
-        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowName() {
         return true;
+    }
+
+    protected boolean isMovementNoisy() {
+        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     public void onUpdateAbilities() {
@@ -1853,11 +1874,6 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
-    }
-
     public boolean setSlot(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
             this.inventory.setItem(i, itemStack);
@@ -1907,8 +1923,9 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    public HumanoidArm getMainArm() {
-        return (Byte)this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1919,6 +1936,10 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    public HumanoidArm getMainArm() {
+        return (Byte)this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     public void setMainArm(HumanoidArm humanoidArm) {

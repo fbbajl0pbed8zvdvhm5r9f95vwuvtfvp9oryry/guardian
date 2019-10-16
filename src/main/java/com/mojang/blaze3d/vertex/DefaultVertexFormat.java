@@ -19,6 +19,7 @@ public class DefaultVertexFormat {
     public static final VertexFormat PARTICLE;
     public static final VertexFormat POSITION;
     public static final VertexFormat POSITION_COLOR;
+    public static final VertexFormat POSITION_COLOR_LIGHTMAP;
     public static final VertexFormat POSITION_TEX;
     public static final VertexFormat POSITION_COLOR_TEX;
     @Deprecated
@@ -42,6 +43,7 @@ public class DefaultVertexFormat {
         PARTICLE = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV2).build());
         POSITION = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).build());
         POSITION_COLOR = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).build());
+        POSITION_COLOR_LIGHTMAP = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV2).build());
         POSITION_TEX = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).build());
         POSITION_COLOR_TEX = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_COLOR).add((Object)ELEMENT_UV0).build());
         POSITION_TEX_COLOR = new VertexFormat(ImmutableList.builder().add((Object)ELEMENT_POSITION).add((Object)ELEMENT_UV0).add((Object)ELEMENT_COLOR).build());

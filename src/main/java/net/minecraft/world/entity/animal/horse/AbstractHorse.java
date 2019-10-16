@@ -666,7 +666,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 double k;
                 double l;
                 if (this.playerJumpPendingScale > 0.0F && !this.isJumping() && this.onGround) {
-                    k = this.getCustomJump() * (double)this.playerJumpPendingScale;
+                    k = this.getCustomJump() * (double)this.playerJumpPendingScale * (double)this.getBlockJumpFactor();
                     if (this.hasEffect(MobEffects.JUMP)) {
                         l = k + (double)((float)(this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.1F);
                     } else {

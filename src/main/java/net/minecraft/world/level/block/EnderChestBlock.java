@@ -9,6 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
@@ -55,15 +56,15 @@ public class EnderChestBlock extends BaseEntityBlock implements SimpleWaterlogge
         return (BlockState)((BlockState)this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite())).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
     }
 
-    public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         PlayerEnderChestContainer playerEnderChestContainer = player.getEnderChestInventory();
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (playerEnderChestContainer != null && blockEntity instanceof EnderChestBlockEntity) {
             BlockPos blockPos2 = blockPos.above();
             if (level.getBlockState(blockPos2).isRedstoneConductor(level, blockPos2)) {
-                return true;
+                return InteractionResult.SUCCESS;
             } else if (level.isClientSide) {
-                return true;
+                return InteractionResult.SUCCESS;
             } else {
                 EnderChestBlockEntity enderChestBlockEntity = (EnderChestBlockEntity)blockEntity;
                 playerEnderChestContainer.setActiveChest(enderChestBlockEntity);
@@ -71,10 +72,10 @@ public class EnderChestBlock extends BaseEntityBlock implements SimpleWaterlogge
                     return ChestMenu.threeRows(i, inventory, playerEnderChestContainer);
                 }, CONTAINER_TITLE));
                 player.awardStat(Stats.OPEN_ENDERCHEST);
-                return true;
+                return InteractionResult.SUCCESS;
             }
         } else {
-            return true;
+            return InteractionResult.SUCCESS;
         }
     }
 

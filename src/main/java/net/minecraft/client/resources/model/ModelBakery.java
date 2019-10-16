@@ -310,9 +310,9 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label97: {
+                label98: {
                     try {
-                        label112: {
+                        label107: {
                             List list3;
                             try {
                                 var25 = true;
@@ -350,7 +350,7 @@ public class ModelBakery {
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label112;
+                                break label107;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -393,7 +393,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label97;
+                            break label98;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;
@@ -562,41 +562,42 @@ public class ModelBakery {
         Reader reader = null;
         Resource resource = null;
 
-        BlockModel blockModel;
+        BlockModel var11;
         try {
             String string = resourceLocation.getPath();
+            BlockModel blockModel;
             if ("builtin/generated".equals(string)) {
                 blockModel = GENERATION_MARKER;
                 return blockModel;
             }
 
-            if (!"builtin/entity".equals(string)) {
-                if (string.startsWith("builtin/")) {
-                    String string2 = string.substring("builtin/".length());
-                    String string3 = (String)BUILTIN_MODELS.get(string2);
-                    if (string3 == null) {
-                        throw new FileNotFoundException(resourceLocation.toString());
-                    }
-
-                    reader = new StringReader(string3);
-                } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                }
-
-                blockModel = BlockModel.fromStream((Reader)reader);
-                blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+            if ("builtin/entity".equals(string)) {
+                blockModel = BLOCK_ENTITY_MARKER;
+                return blockModel;
             }
 
-            blockModel = BLOCK_ENTITY_MARKER;
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = (String)BUILTIN_MODELS.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(resourceLocation.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
+                reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            }
+
+            blockModel = BlockModel.fromStream((Reader)reader);
+            blockModel.name = resourceLocation.toString();
+            var11 = blockModel;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
         }
 
-        return blockModel;
+        return var11;
     }
 
     public Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {
@@ -619,12 +620,15 @@ public class ModelBakery {
             hashSet.add(FIRE_1);
             hashSet.add(BellRenderer.BELL_RESOURCE_LOCATION);
             hashSet.addAll(Arrays.asList(BedRenderer.TEXTURES));
-            hashSet.add(ChestRenderer.CHEST_LARGE_TRAP_LOCATION);
-            hashSet.add(ChestRenderer.CHEST_LARGE_XMAS_LOCATION);
-            hashSet.add(ChestRenderer.CHEST_LARGE_LOCATION);
             hashSet.add(ChestRenderer.CHEST_TRAP_LOCATION);
+            hashSet.add(ChestRenderer.CHEST_TRAP_LOCATION_LEFT);
+            hashSet.add(ChestRenderer.CHEST_TRAP_LOCATION_RIGHT);
             hashSet.add(ChestRenderer.CHEST_XMAS_LOCATION);
+            hashSet.add(ChestRenderer.CHEST_XMAS_LOCATION_LEFT);
+            hashSet.add(ChestRenderer.CHEST_XMAS_LOCATION_RIGHT);
             hashSet.add(ChestRenderer.CHEST_LOCATION);
+            hashSet.add(ChestRenderer.CHEST_LOCATION_LEFT);
+            hashSet.add(ChestRenderer.CHEST_LOCATION_RIGHT);
             hashSet.add(ChestRenderer.ENDER_CHEST_LOCATION);
             hashSet.add(ConduitRenderer.SHELL_TEXTURE);
             hashSet.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);

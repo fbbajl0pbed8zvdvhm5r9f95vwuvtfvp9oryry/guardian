@@ -75,7 +75,7 @@ public class BreakingTextureGenerator extends DefaultedVertexConsumer {
                 k = vector4f.y();
         }
 
-        this.delegate.vertex((double)this.x, (double)this.y, (double)this.z).color(this.r, this.g, this.b, this.a).uv(j, k).overlayCoords(this.overlayU, this.overlayV).uv2(this.lightCoords).normal(this.nx, this.ny, this.nz).endVertex();
+        this.delegate.vertex((double)this.x, (double)this.y, (double)this.z).color(this.r, this.g, this.b, this.a).uv(j, -k).overlayCoords(this.overlayU, this.overlayV).uv2(this.lightCoords).normal(this.nx, this.ny, this.nz).endVertex();
         this.resetState();
     }
 

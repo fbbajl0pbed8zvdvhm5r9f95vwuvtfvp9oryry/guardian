@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -27,9 +28,9 @@ public class BeaconBlock extends BaseEntityBlock implements BeaconBeamBlock {
         return new BeaconBlockEntity();
     }
 
-    public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (level.isClientSide) {
-            return true;
+            return InteractionResult.SUCCESS;
         } else {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
             if (blockEntity instanceof BeaconBlockEntity) {
@@ -37,7 +38,7 @@ public class BeaconBlock extends BaseEntityBlock implements BeaconBeamBlock {
                 player.awardStat(Stats.INTERACT_WITH_BEACON);
             }
 
-            return true;
+            return InteractionResult.SUCCESS;
         }
     }
 

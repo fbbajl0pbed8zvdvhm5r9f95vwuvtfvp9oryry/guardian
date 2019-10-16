@@ -39,10 +39,6 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
         if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
             poseStack.pushPose();
-            if (livingEntity.isCrouching()) {
-                poseStack.translate(0.0, 0.20000000298023224, 0.0);
-            }
-
             boolean bl = livingEntity instanceof Villager || livingEntity instanceof ZombieVillager;
             float q;
             if (livingEntity.isBaby() && !(livingEntity instanceof Villager)) {

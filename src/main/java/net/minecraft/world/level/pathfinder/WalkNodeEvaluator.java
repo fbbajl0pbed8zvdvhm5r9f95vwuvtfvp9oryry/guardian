@@ -399,8 +399,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 } else if (block != Blocks.FIRE && block != Blocks.LAVA) {
                                     if (block == Blocks.SWEET_BERRY_BUSH) {
                                         blockPathTypes = BlockPathTypes.DANGER_OTHER;
-                                    } else if (block == Blocks.HONEY_BLOCK) {
-                                        blockPathTypes = BlockPathTypes.STICKY_HONEY;
                                     }
                                 } else {
                                     blockPathTypes = BlockPathTypes.DANGER_FIRE;

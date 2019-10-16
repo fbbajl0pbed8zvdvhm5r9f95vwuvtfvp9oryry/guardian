@@ -507,12 +507,12 @@ public class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class SwirlTexturingStateShard extends TexturingStateShard {
+    public static final class OffsetTexturingStateShard extends TexturingStateShard {
         private final float uOffset;
         private final float vOffset;
 
-        public SwirlTexturingStateShard(float f, float g) {
-            super("swirl_texturing", () -> {
+        public OffsetTexturingStateShard(float f, float g) {
+            super("offset_texturing", () -> {
                 RenderSystem.matrixMode(5890);
                 RenderSystem.pushMatrix();
                 RenderSystem.loadIdentity();
@@ -531,8 +531,8 @@ public class RenderStateShard {
             if (this == object) {
                 return true;
             } else if (object != null && this.getClass() == object.getClass()) {
-                SwirlTexturingStateShard swirlTexturingStateShard = (SwirlTexturingStateShard)object;
-                return Float.compare(swirlTexturingStateShard.uOffset, this.uOffset) == 0 && Float.compare(swirlTexturingStateShard.vOffset, this.vOffset) == 0;
+                OffsetTexturingStateShard offsetTexturingStateShard = (OffsetTexturingStateShard)object;
+                return Float.compare(offsetTexturingStateShard.uOffset, this.uOffset) == 0 && Float.compare(offsetTexturingStateShard.vOffset, this.vOffset) == 0;
             } else {
                 return false;
             }

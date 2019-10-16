@@ -396,9 +396,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     }
 
                     if (r > -1.7976931348623157E308) {
-                        if (fluidState.is(FluidTags.LAVA) || blockState.getBlock() == Blocks.MAGMA_BLOCK || blockState.getBlock() == Blocks.CAMPFIRE && (Boolean)blockState.getValue(CampfireBlock.LIT)) {
-                            this.minecraft.level.addParticle(ParticleTypes.SMOKE, (double)blockPos2.getX() + h, (double)((float)blockPos2.getY() + 0.1F) - s, (double)blockPos2.getZ() + m, 0.0, 0.0, 0.0);
-                        } else {
+                        if (!fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA_BLOCK && (blockState.getBlock() != Blocks.CAMPFIRE || !(Boolean)blockState.getValue(CampfireBlock.LIT))) {
                             ++j;
                             if (random.nextInt(j) == 0) {
                                 d = (double)blockPos3.getX() + h;
@@ -407,6 +405,8 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                             }
 
                             this.minecraft.level.addParticle(ParticleTypes.RAIN, (double)blockPos3.getX() + h, (double)((float)blockPos3.getY() + 0.1F) + r, (double)blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                        } else {
+                            this.minecraft.level.addParticle(ParticleTypes.SMOKE, (double)blockPos2.getX() + h, (double)((float)blockPos2.getY() + 0.1F) - s, (double)blockPos2.getZ() + m, 0.0, 0.0, 0.0);
                         }
                     }
                 }
@@ -623,7 +623,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
             this.needsUpdate = true;
             this.generateClouds = true;
-            RenderType.setFancy(this.minecraft.options.fancyGraphics);
+            ItemBlockRenderTypes.setFancy(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.renderDistance;
             if (this.viewArea != null) {
                 this.viewArea.releaseAllBuffers();
@@ -994,11 +994,11 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                             double q = (double)blockPos3.getY() - e;
                                             double r = (double)blockPos3.getZ() - g;
                                             if (!(p * p + q * q + r * r > 1024.0)) {
-                                                poseStack.pushPose();
-                                                poseStack.translate((double)(blockPos3.getX() & -16) - d, (double)(blockPos3.getY() & -16) - e, (double)(blockPos3.getZ() & -16) - g);
                                                 SortedSet<BlockDestructionProgress> sortedSet2 = (SortedSet)entry.getValue();
                                                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
                                                     int s = ((BlockDestructionProgress)sortedSet2.last()).getProgress();
+                                                    poseStack.pushPose();
+                                                    poseStack.translate((double)blockPos3.getX() - d, (double)blockPos3.getY() - e, (double)blockPos3.getZ() - g);
                                                     VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(this.renderBuffers.effectBufferSource().getBuffer(RenderType.crumbling(s)), poseStack.getPose());
                                                     this.minecraft.getBlockRenderer().renderBreakingTexture(this.level.getBlockState(blockPos3), blockPos3, this.level, poseStack, vertexConsumer2);
                                                     poseStack.popPose();
@@ -1019,6 +1019,8 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                             }
                                         }
 
+                                        bufferSource.endBatch(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
+                                        bufferSource.endBatch(RenderType.entityNoOutline(TextureAtlas.LOCATION_BLOCKS));
                                         bufferSource.endBatch();
                                         this.renderBuffers.effectBufferSource().endBatch();
                                         RenderSystem.pushMatrix();

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -75,15 +76,15 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return blockState.getBlock() instanceof BedBlock ? (Direction)blockState.getValue(FACING) : null;
     }
 
-    public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (level.isClientSide) {
-            return true;
+            return InteractionResult.CONSUME;
         } else {
             if (blockState.getValue(PART) != BedPart.HEAD) {
                 blockPos = blockPos.relative((Direction)blockState.getValue(FACING));
                 blockState = level.getBlockState(blockPos);
                 if (blockState.getBlock() != this) {
-                    return true;
+                    return InteractionResult.CONSUME;
                 }
             }
 
@@ -93,7 +94,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                         player.displayClientMessage(new TranslatableComponent("block.minecraft.bed.occupied", new Object[0]), true);
                     }
 
-                    return true;
+                    return InteractionResult.SUCCESS;
                 } else {
                     player.startSleepInBed(blockPos).ifLeft((bedSleepingProblem) -> {
                         if (bedSleepingProblem != null) {
@@ -101,7 +102,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                         }
 
                     });
-                    return true;
+                    return InteractionResult.SUCCESS;
                 }
             } else {
                 level.removeBlock(blockPos, false);
@@ -111,7 +112,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 }
 
                 level.explode((Entity)null, DamageSource.netherBedExplosion(), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
-                return true;
+                return InteractionResult.SUCCESS;
             }
         }
     }

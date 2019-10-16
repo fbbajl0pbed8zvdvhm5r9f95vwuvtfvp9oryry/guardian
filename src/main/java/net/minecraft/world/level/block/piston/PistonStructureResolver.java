@@ -51,7 +51,7 @@ public class PistonStructureResolver {
         } else {
             for(int i = 0; i < this.toPush.size(); ++i) {
                 BlockPos blockPos = (BlockPos)this.toPush.get(i);
-                if (this.isSticky(this.level.getBlockState(blockPos).getBlock()) && !this.addBranchingBlocks(blockPos)) {
+                if (isSticky(this.level.getBlockState(blockPos).getBlock()) && !this.addBranchingBlocks(blockPos)) {
                     return false;
                 }
             }
@@ -60,8 +60,18 @@ public class PistonStructureResolver {
         }
     }
 
-    private boolean isSticky(Block block) {
+    private static boolean isSticky(Block block) {
         return block == Blocks.SLIME_BLOCK || block == Blocks.HONEY_BLOCK;
+    }
+
+    private static boolean canStickToEachOther(Block block, Block block2) {
+        if (block == Blocks.HONEY_BLOCK && block2 == Blocks.SLIME_BLOCK) {
+            return false;
+        } else if (block == Blocks.SLIME_BLOCK && block2 == Blocks.HONEY_BLOCK) {
+            return false;
+        } else {
+            return isSticky(block) || isSticky(block2);
+        }
     }
 
     private boolean addBlockLine(BlockPos blockPos, Direction direction) {
@@ -80,11 +90,12 @@ public class PistonStructureResolver {
             if (i + this.toPush.size() > 12) {
                 return false;
             } else {
-                while(this.isSticky(block)) {
+                while(isSticky(block)) {
                     BlockPos blockPos2 = blockPos.relative(this.pushDirection.getOpposite(), i);
+                    Block block2 = block;
                     blockState = this.level.getBlockState(blockPos2);
                     block = blockState.getBlock();
-                    if (blockState.isAir() || !PistonBaseBlock.isPushable(blockState, this.level, blockPos2, this.pushDirection, false, this.pushDirection.getOpposite()) || blockPos2.equals(this.pistonPos)) {
+                    if (blockState.isAir() || !canStickToEachOther(block2, block) || !PistonBaseBlock.isPushable(blockState, this.level, blockPos2, this.pushDirection, false, this.pushDirection.getOpposite()) || blockPos2.equals(this.pistonPos)) {
                         break;
                     }
 
@@ -112,7 +123,7 @@ public class PistonStructureResolver {
 
                         for(int n = 0; n <= m + j; ++n) {
                             BlockPos blockPos4 = (BlockPos)this.toPush.get(n);
-                            if (this.isSticky(this.level.getBlockState(blockPos4).getBlock()) && !this.addBranchingBlocks(blockPos4)) {
+                            if (isSticky(this.level.getBlockState(blockPos4).getBlock()) && !this.addBranchingBlocks(blockPos4)) {
                                 return false;
                             }
                         }
@@ -160,13 +171,18 @@ public class PistonStructureResolver {
     }
 
     private boolean addBranchingBlocks(BlockPos blockPos) {
-        Direction[] var2 = Direction.values();
-        int var3 = var2.length;
+        BlockState blockState = this.level.getBlockState(blockPos);
+        Direction[] var3 = Direction.values();
+        int var4 = var3.length;
 
-        for(int var4 = 0; var4 < var3; ++var4) {
-            Direction direction = var2[var4];
-            if (direction.getAxis() != this.pushDirection.getAxis() && !this.addBlockLine(blockPos.relative(direction), direction)) {
-                return false;
+        for(int var5 = 0; var5 < var4; ++var5) {
+            Direction direction = var3[var5];
+            if (direction.getAxis() != this.pushDirection.getAxis()) {
+                BlockPos blockPos2 = blockPos.relative(direction);
+                BlockState blockState2 = this.level.getBlockState(blockPos2);
+                if (canStickToEachOther(blockState2.getBlock(), blockState.getBlock()) && !this.addBlockLine(blockPos2, direction)) {
+                    return false;
+                }
             }
         }
 

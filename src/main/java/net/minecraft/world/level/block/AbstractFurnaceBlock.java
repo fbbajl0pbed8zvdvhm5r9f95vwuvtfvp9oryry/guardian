@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,12 +33,13 @@ public abstract class AbstractFurnaceBlock extends BaseEntityBlock {
         return (Boolean)blockState.getValue(LIT) ? super.getLightEmission(blockState) : 0;
     }
 
-    public boolean use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        if (!level.isClientSide) {
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        } else {
             this.openContainer(level, blockPos, player);
+            return InteractionResult.SUCCESS;
         }
-
-        return true;
     }
 
     protected abstract void openContainer(Level var1, BlockPos var2, Player var3);

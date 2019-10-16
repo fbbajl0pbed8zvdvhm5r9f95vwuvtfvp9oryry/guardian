@@ -111,10 +111,10 @@ public class BowItem extends ProjectileWeaponItem {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         boolean bl = !player.getProjectile(itemStack).isEmpty();
         if (!player.abilities.instabuild && !bl) {
-            return bl ? InteractionResultHolder.pass(itemStack) : InteractionResultHolder.fail(itemStack);
+            return InteractionResultHolder.fail(itemStack);
         } else {
             player.startUsingItem(interactionHand);
-            return InteractionResultHolder.successNoSwing(itemStack);
+            return InteractionResultHolder.consume(itemStack);
         }
     }
 

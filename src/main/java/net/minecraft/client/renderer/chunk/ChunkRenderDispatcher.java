@@ -30,6 +30,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ChunkBufferBuilderPack;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -593,7 +594,7 @@ public class ChunkRenderDispatcher {
                         RenderType renderType2;
                         BufferBuilder bufferBuilder2;
                         if (!fluidState.isEmpty()) {
-                            renderType2 = RenderType.getRenderLayer(fluidState);
+                            renderType2 = ItemBlockRenderTypes.getRenderLayer(fluidState);
                             bufferBuilder2 = chunkBufferBuilderPack.builder(renderType2);
                             if (compiledChunk.hasLayer.add(renderType2)) {
                                 RenderChunk.this.beginLayer(bufferBuilder2);
@@ -606,16 +607,20 @@ public class ChunkRenderDispatcher {
                         }
 
                         if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
-                            renderType2 = RenderType.getChunkRenderType(blockState);
+                            renderType2 = ItemBlockRenderTypes.getChunkRenderType(blockState);
                             bufferBuilder2 = chunkBufferBuilderPack.builder(renderType2);
                             if (compiledChunk.hasLayer.add(renderType2)) {
                                 RenderChunk.this.beginLayer(bufferBuilder2);
                             }
 
+                            poseStack.pushPose();
+                            poseStack.translate((double)(blockPos3.getX() & 15), (double)(blockPos3.getY() & 15), (double)(blockPos3.getZ() & 15));
                             if (blockRenderDispatcher.renderBatched(blockState, blockPos3, renderChunkRegion, poseStack, bufferBuilder2, true, random)) {
                                 compiledChunk.isCompletelyEmpty = false;
                                 compiledChunk.hasBlocks.add(renderType2);
                             }
+
+                            poseStack.popPose();
                         }
                     }
 

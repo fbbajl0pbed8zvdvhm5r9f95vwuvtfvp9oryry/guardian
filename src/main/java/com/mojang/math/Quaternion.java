@@ -160,10 +160,5 @@ public final class Quaternion {
         }
 
     }
-
-    @Environment(EnvType.CLIENT)
-    public Quaternion copy() {
-        return new Quaternion((float[])this.values.clone());
-    }
 }
 

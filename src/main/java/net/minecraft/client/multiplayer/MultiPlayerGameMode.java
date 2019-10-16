@@ -258,7 +258,6 @@ public class MultiPlayerGameMode {
     public InteractionResult useItemOn(LocalPlayer localPlayer, MultiPlayerLevel multiPlayerLevel, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         this.ensureHasSentCarriedItem();
         BlockPos blockPos = blockHitResult.getBlockPos();
-        Vec3 vec3 = blockHitResult.getLocation();
         if (!this.minecraft.level.getWorldBorder().isWithinBounds(blockPos)) {
             return InteractionResult.FAIL;
         } else {
@@ -269,40 +268,43 @@ public class MultiPlayerGameMode {
             } else {
                 boolean bl = !localPlayer.getMainHandItem().isEmpty() || !localPlayer.getOffhandItem().isEmpty();
                 boolean bl2 = localPlayer.isSecondaryUseActive() && bl;
-                if (!bl2 && multiPlayerLevel.getBlockState(blockPos).use(multiPlayerLevel, localPlayer, interactionHand, blockHitResult)) {
-                    this.connection.send((Packet)(new ServerboundUseItemOnPacket(interactionHand, blockHitResult)));
-                    return InteractionResult.SUCCESS;
-                } else {
-                    this.connection.send((Packet)(new ServerboundUseItemOnPacket(interactionHand, blockHitResult)));
-                    if (!itemStack.isEmpty() && !localPlayer.getCooldowns().isOnCooldown(itemStack.getItem())) {
-                        UseOnContext useOnContext = new UseOnContext(localPlayer, interactionHand, blockHitResult);
-                        InteractionResult interactionResult2;
-                        if (this.localPlayerMode.isCreative()) {
-                            int i = itemStack.getCount();
-                            interactionResult2 = itemStack.useOn(useOnContext);
-                            itemStack.setCount(i);
-                        } else {
-                            interactionResult2 = itemStack.useOn(useOnContext);
-                        }
-
-                        return interactionResult2;
-                    } else {
-                        return InteractionResult.PASS;
+                InteractionResult interactionResult3;
+                if (!bl2) {
+                    interactionResult3 = multiPlayerLevel.getBlockState(blockPos).use(multiPlayerLevel, localPlayer, interactionHand, blockHitResult);
+                    if (interactionResult3.consumesAction()) {
+                        this.connection.send((Packet)(new ServerboundUseItemOnPacket(interactionHand, blockHitResult)));
+                        return interactionResult3;
                     }
+                }
+
+                this.connection.send((Packet)(new ServerboundUseItemOnPacket(interactionHand, blockHitResult)));
+                if (!itemStack.isEmpty() && !localPlayer.getCooldowns().isOnCooldown(itemStack.getItem())) {
+                    UseOnContext useOnContext = new UseOnContext(localPlayer, interactionHand, blockHitResult);
+                    if (this.localPlayerMode.isCreative()) {
+                        int i = itemStack.getCount();
+                        interactionResult3 = itemStack.useOn(useOnContext);
+                        itemStack.setCount(i);
+                    } else {
+                        interactionResult3 = itemStack.useOn(useOnContext);
+                    }
+
+                    return interactionResult3;
+                } else {
+                    return InteractionResult.PASS;
                 }
             }
         }
     }
 
-    public InteractionResultHolder<ItemStack> useItem(Player player, Level level, InteractionHand interactionHand) {
+    public InteractionResult useItem(Player player, Level level, InteractionHand interactionHand) {
         if (this.localPlayerMode == GameType.SPECTATOR) {
-            return InteractionResultHolder.pass((Object)null);
+            return InteractionResult.PASS;
         } else {
             this.ensureHasSentCarriedItem();
             this.connection.send((Packet)(new ServerboundUseItemPacket(interactionHand)));
             ItemStack itemStack = player.getItemInHand(interactionHand);
             if (player.getCooldowns().isOnCooldown(itemStack.getItem())) {
-                return InteractionResultHolder.pass(itemStack);
+                return InteractionResult.PASS;
             } else {
                 int i = itemStack.getCount();
                 InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.use(level, player, interactionHand);
@@ -311,7 +313,7 @@ public class MultiPlayerGameMode {
                     player.setItemInHand(interactionHand, itemStack2);
                 }
 
-                return interactionResultHolder;
+                return interactionResultHolder.getResult();
             }
         }
     }

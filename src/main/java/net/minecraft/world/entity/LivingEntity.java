@@ -37,6 +37,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -196,7 +197,7 @@ public abstract class LivingEntity extends Entity {
         this.setHealth(this.getMaxHealth());
         this.blocksBuilding = true;
         this.rotA = (float)((Math.random() + 1.0) * 0.009999999776482582);
-        this.refreshBoundingBox();
+        this.reapplyPosition();
         this.timeOffs = (float)Math.random() * 12398.0F;
         this.yRot = (float)(Math.random() * 6.2831854820251465);
         this.yHeadRot = this.yRot;
@@ -1381,15 +1382,29 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void swing(InteractionHand interactionHand) {
+        this.swing(interactionHand, false);
+    }
+
+    public void swing(InteractionHand interactionHand, boolean bl) {
         if (!this.swinging || this.swingTime >= this.getCurrentSwingDuration() / 2 || this.swingTime < 0) {
             this.swingTime = -1;
             this.swinging = true;
             this.swingingArm = interactionHand;
             if (this.level instanceof ServerLevel) {
-                ((ServerLevel)this.level).getChunkSource().broadcast(this, new ClientboundAnimatePacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3));
+                ClientboundAnimatePacket clientboundAnimatePacket = new ClientboundAnimatePacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3);
+                ServerChunkCache serverChunkCache = ((ServerLevel)this.level).getChunkSource();
+                if (bl) {
+                    serverChunkCache.broadcastAndSend(this, clientboundAnimatePacket);
+                } else {
+                    serverChunkCache.broadcast(this, clientboundAnimatePacket);
+                }
             }
         }
 
+    }
+
+    protected void outOfWorld() {
+        this.hurt(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1520,10 +1535,6 @@ public abstract class LivingEntity extends Entity {
                 this.breakItem(this.getItemBySlot(EquipmentSlot.FEET));
         }
 
-    }
-
-    protected void outOfWorld() {
-        this.hurt(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateSwingTime() {
@@ -1739,41 +1750,38 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    protected float getJumpPower() {
+        return 0.42F * this.getBlockJumpFactor();
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowName() {
         return this.isCustomNameVisible();
     }
 
-    protected float getJumpPower() {
-        return 0.42F;
-    }
-
     protected void jumpFromGround() {
-        float g;
+        float f = this.getJumpPower();
         if (this.hasEffect(MobEffects.JUMP)) {
-            g = this.getJumpPower() + 0.1F * (float)(this.getEffect(MobEffects.JUMP).getAmplifier() + 1);
-        } else {
-            g = this.getJumpPower();
+            f += 0.1F * (float)(this.getEffect(MobEffects.JUMP).getAmplifier() + 1);
         }
 
-        g *= this.getJumpFactor();
         Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x, (double)g, vec3.z);
+        this.setDeltaMovement(vec3.x, (double)f, vec3.z);
         if (this.isSprinting()) {
-            float h = this.yRot * 0.017453292F;
-            this.setDeltaMovement(this.getDeltaMovement().add((double)(-Mth.sin(h) * 0.2F), 0.0, (double)(Mth.cos(h) * 0.2F)));
+            float g = this.yRot * 0.017453292F;
+            this.setDeltaMovement(this.getDeltaMovement().add((double)(-Mth.sin(g) * 0.2F), 0.0, (double)(Mth.cos(g) * 0.2F)));
         }
 
         this.hasImpulse = true;
     }
 
+    protected void jumpInLiquid(net.minecraft.tags.Tag<Fluid> tag) {
+        this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.03999999910593033, 0.0));
+    }
+
     @Environment(EnvType.CLIENT)
     protected void goDownInWater() {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.03999999910593033, 0.0));
-    }
-
-    protected void jumpInLiquid(net.minecraft.tags.Tag<Fluid> tag) {
-        this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.03999999910593033, 0.0));
     }
 
     protected float getWaterSlowDown() {
@@ -2366,10 +2374,6 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.lerpX = d;
@@ -2384,6 +2388,10 @@ public abstract class LivingEntity extends Entity {
     public void lerpHeadTo(float f, int i) {
         this.lyHeadRot = (double)f;
         this.lerpHeadSteps = i;
+    }
+
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
     }
 
     public void take(Entity entity, int i) {
@@ -2403,10 +2411,6 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.yHeadRot : Mth.lerp(f, this.yHeadRotO, this.yHeadRot);
     }
 
-    public boolean isEffectiveAi() {
-        return !this.level.isClientSide;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnim(float f) {
         float g = this.attackAnim - this.oAttackAnim;
@@ -2415,6 +2419,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.oAttackAnim + g * f;
+    }
+
+    public boolean isEffectiveAi() {
+        return !this.level.isClientSide;
     }
 
     public boolean isPickable() {
@@ -2659,6 +2667,11 @@ public abstract class LivingEntity extends Entity {
         return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFallFlyingTicks() {
+        return this.fallFlyTicks;
+    }
+
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
         double g = this.getX();
         double h = this.getY();
@@ -2705,11 +2718,6 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFallFlyingTicks() {
-        return this.fallFlyTicks;
-    }
-
     public boolean isAffectedByPotions() {
         return true;
     }
@@ -2718,12 +2726,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
-    }
-
     public boolean canTakeItem(ItemStack itemStack) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 
     public Packet<?> getAddEntityPacket() {
@@ -2797,15 +2805,15 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPos();
     }
 
-    public boolean isInWall() {
-        return !this.isSleeping() && super.isInWall();
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getBedOrientation() {
         BlockPos blockPos = (BlockPos)this.getSleepingPos().orElse((Object)null);
         return blockPos != null ? BedBlock.getBedOrientation(this.level, blockPos) : null;
+    }
+
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
     }
 
     protected final float getEyeHeight(Pose pose, EntityDimensions entityDimensions) {

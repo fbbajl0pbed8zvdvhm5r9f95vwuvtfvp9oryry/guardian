@@ -170,9 +170,11 @@ public class Sheep extends Animal {
                     playerx.broadcastBreakEvent(interactionHand);
                 });
             }
-        }
 
-        return super.mobInteract(player, interactionHand);
+            return true;
+        } else {
+            return super.mobInteract(player, interactionHand);
+        }
     }
 
     @Environment(EnvType.CLIENT)

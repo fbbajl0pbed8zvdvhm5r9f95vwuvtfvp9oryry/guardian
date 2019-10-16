@@ -11,8 +11,8 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.EntityBlockRenderer;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
@@ -94,7 +94,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
                     float f = (float)(k >> 16 & 255) / 255.0F;
                     float g = (float)(k >> 8 & 255) / 255.0F;
                     float h = (float)(k & 255) / 255.0F;
-                    this.modelRenderer.renderModel(poseStack.getPose(), poseStack.getNormal(), multiBufferSource.getBuffer(RenderType.getRenderType(blockState)), blockState, bakedModel, f, g, h, i, j);
+                    this.modelRenderer.renderModel(poseStack.getPose(), poseStack.getNormal(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockState, bakedModel, f, g, h, i, j);
                     poseStack.popPose();
                     break;
                 case ENTITYBLOCK_ANIMATED:
