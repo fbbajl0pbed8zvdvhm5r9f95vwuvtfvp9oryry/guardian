@@ -4,15 +4,14 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.class_4636;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.TestableWorld;
 
-public class DarkOakTreeFeature extends AbstractTreeFeature<class_4636> {
-    public DarkOakTreeFeature(Function<Dynamic<?>, ? extends class_4636> function) {
+public class DarkOakTreeFeature extends AbstractTreeFeature<MegaTreeFeatureConfig> {
+    public DarkOakTreeFeature(Function<Dynamic<?>, ? extends MegaTreeFeatureConfig> function) {
         super(function);
     }
 
@@ -23,9 +22,9 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<class_4636> {
         Set<BlockPos> set,
         Set<BlockPos> set2,
         BlockBox blockBox,
-        class_4636 featureConfig
+        MegaTreeFeatureConfig megaTreeFeatureConfig
     ) {
-        int i = random.nextInt(3) + random.nextInt(2) + featureConfig.field_21291;
+        int i = random.nextInt(3) + random.nextInt(2) + megaTreeFeatureConfig.baseHeight;
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -60,41 +59,41 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<class_4636> {
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 if (isAirOrLeaves(modifiableTestableWorld, blockPos3)) {
-                    this.method_23382(modifiableTestableWorld, random, blockPos3, set, blockBox, featureConfig);
-                    this.method_23382(modifiableTestableWorld, random, blockPos3.east(), set, blockBox, featureConfig);
-                    this.method_23382(modifiableTestableWorld, random, blockPos3.south(), set, blockBox, featureConfig);
-                    this.method_23382(modifiableTestableWorld, random, blockPos3.east().south(), set, blockBox, featureConfig);
+                    this.method_23382(modifiableTestableWorld, random, blockPos3, set, blockBox, megaTreeFeatureConfig);
+                    this.method_23382(modifiableTestableWorld, random, blockPos3.east(), set, blockBox, megaTreeFeatureConfig);
+                    this.method_23382(modifiableTestableWorld, random, blockPos3.south(), set, blockBox, megaTreeFeatureConfig);
+                    this.method_23382(modifiableTestableWorld, random, blockPos3.east().south(), set, blockBox, megaTreeFeatureConfig);
                 }
             }
 
             for (int t = -2; t <= 0; t++) {
                 for (int u = -2; u <= 0; u++) {
                     int v = -1;
-                    this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + v, p + u), set2, blockBox, featureConfig);
-                    this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + v, p + u), set2, blockBox, featureConfig);
-                    this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + v, 1 + p - u), set2, blockBox, featureConfig);
-                    this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + v, 1 + p - u), set2, blockBox, featureConfig);
+                    this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + v, p + u), set2, blockBox, megaTreeFeatureConfig);
+                    this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + v, p + u), set2, blockBox, megaTreeFeatureConfig);
+                    this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + v, 1 + p - u), set2, blockBox, megaTreeFeatureConfig);
+                    this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + v, 1 + p - u), set2, blockBox, megaTreeFeatureConfig);
                     if ((t > -2 || u > -1) && (t != -1 || u != -2)) {
                         int var31 = 1;
-                        this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + var31, p + u), set2, blockBox, featureConfig);
-                        this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + var31, p + u), set2, blockBox, featureConfig);
-                        this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + var31, 1 + p - u), set2, blockBox, featureConfig);
-                        this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + var31, 1 + p - u), set2, blockBox, featureConfig);
+                        this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + var31, p + u), set2, blockBox, megaTreeFeatureConfig);
+                        this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + var31, p + u), set2, blockBox, megaTreeFeatureConfig);
+                        this.method_23383(modifiableTestableWorld, random, new BlockPos(o + t, q + var31, 1 + p - u), set2, blockBox, megaTreeFeatureConfig);
+                        this.method_23383(modifiableTestableWorld, random, new BlockPos(1 + o - t, q + var31, 1 + p - u), set2, blockBox, megaTreeFeatureConfig);
                     }
                 }
             }
 
             if (random.nextBoolean()) {
-                this.method_23383(modifiableTestableWorld, random, new BlockPos(o, q + 2, p), set2, blockBox, featureConfig);
-                this.method_23383(modifiableTestableWorld, random, new BlockPos(o + 1, q + 2, p), set2, blockBox, featureConfig);
-                this.method_23383(modifiableTestableWorld, random, new BlockPos(o + 1, q + 2, p + 1), set2, blockBox, featureConfig);
-                this.method_23383(modifiableTestableWorld, random, new BlockPos(o, q + 2, p + 1), set2, blockBox, featureConfig);
+                this.method_23383(modifiableTestableWorld, random, new BlockPos(o, q + 2, p), set2, blockBox, megaTreeFeatureConfig);
+                this.method_23383(modifiableTestableWorld, random, new BlockPos(o + 1, q + 2, p), set2, blockBox, megaTreeFeatureConfig);
+                this.method_23383(modifiableTestableWorld, random, new BlockPos(o + 1, q + 2, p + 1), set2, blockBox, megaTreeFeatureConfig);
+                this.method_23383(modifiableTestableWorld, random, new BlockPos(o, q + 2, p + 1), set2, blockBox, megaTreeFeatureConfig);
             }
 
             for (int w = -3; w <= 4; w++) {
                 for (int x = -3; x <= 4; x++) {
                     if ((w != -3 || x != -3) && (w != -3 || x != 4) && (w != 4 || x != -3) && (w != 4 || x != 4) && (Math.abs(w) < 3 || Math.abs(x) < 3)) {
-                        this.method_23383(modifiableTestableWorld, random, new BlockPos(o + w, q, p + x), set2, blockBox, featureConfig);
+                        this.method_23383(modifiableTestableWorld, random, new BlockPos(o + w, q, p + x), set2, blockBox, megaTreeFeatureConfig);
                     }
                 }
             }
@@ -105,12 +104,14 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<class_4636> {
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.method_23382(modifiableTestableWorld, random, new BlockPos(j + y, q - bb - 1, l + z), set, blockBox, featureConfig);
+                            this.method_23382(modifiableTestableWorld, random, new BlockPos(j + y, q - bb - 1, l + z), set, blockBox, megaTreeFeatureConfig);
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {
                             for (int db = -1; db <= 1; db++) {
-                                this.method_23383(modifiableTestableWorld, random, new BlockPos(o + y + cb, q, p + z + db), set2, blockBox, featureConfig);
+                                this.method_23383(
+                                    modifiableTestableWorld, random, new BlockPos(o + y + cb, q, p + z + db), set2, blockBox, megaTreeFeatureConfig
+                                );
                             }
                         }
 
@@ -118,7 +119,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<class_4636> {
                             for (int fb = -2; fb <= 2; fb++) {
                                 if (Math.abs(eb) != 2 || Math.abs(fb) != 2) {
                                     this.method_23383(
-                                        modifiableTestableWorld, random, new BlockPos(o + y + eb, q - 1, p + z + fb), set2, blockBox, featureConfig
+                                        modifiableTestableWorld, random, new BlockPos(o + y + eb, q - 1, p + z + fb), set2, blockBox, megaTreeFeatureConfig
                                     );
                                 }
                             }

@@ -4,15 +4,13 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.class_4636;
-import net.minecraft.class_4643;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ModifiableTestableWorld;
 
-public class MegaJungleTreeFeature extends MegaTreeFeature<class_4636> {
-    public MegaJungleTreeFeature(Function<Dynamic<?>, ? extends class_4636> function) {
+public class MegaJungleTreeFeature extends MegaTreeFeature<MegaTreeFeatureConfig> {
+    public MegaJungleTreeFeature(Function<Dynamic<?>, ? extends MegaTreeFeatureConfig> function) {
         super(function);
     }
 
@@ -23,14 +21,14 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<class_4636> {
         Set<BlockPos> set,
         Set<BlockPos> set2,
         BlockBox blockBox,
-        class_4636 featureConfig
+        MegaTreeFeatureConfig megaTreeFeatureConfig
     ) {
-        int i = this.getHeight(random, featureConfig);
+        int i = this.getHeight(random, megaTreeFeatureConfig);
         if (!this.checkTreeFitsAndReplaceGround(modifiableTestableWorld, blockPos, i)) {
             return false;
         }
 
-        this.makeLeaves(modifiableTestableWorld, random, blockPos.up(i), 2, set2, blockBox, featureConfig);
+        this.makeLeaves(modifiableTestableWorld, random, blockPos.up(i), 2, set2, blockBox, megaTreeFeatureConfig);
 
         for (int j = blockPos.getY() + i - 2 - random.nextInt(4); j > blockPos.getY() + i / 2; j -= 2 + random.nextInt(4)) {
             float f = random.nextFloat() * (float) (Math.PI * 2);
@@ -41,7 +39,7 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<class_4636> {
                 k = blockPos.getX() + (int)(1.5F + MathHelper.cos(f) * m);
                 l = blockPos.getZ() + (int)(1.5F + MathHelper.sin(f) * m);
                 BlockPos blockPos2 = new BlockPos(k, j - 3 + m / 2, l);
-                this.method_23382(modifiableTestableWorld, random, blockPos2, set, blockBox, featureConfig);
+                this.method_23382(modifiableTestableWorld, random, blockPos2, set, blockBox, megaTreeFeatureConfig);
             }
 
             int n = 1 + random.nextInt(2);
@@ -49,11 +47,11 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<class_4636> {
 
             for (int p = o - n; p <= o; p++) {
                 int q = p - o;
-                this.makeRoundLeafLayer(modifiableTestableWorld, random, new BlockPos(k, p, l), 1 - q, set2, blockBox, featureConfig);
+                this.makeRoundLeafLayer(modifiableTestableWorld, random, new BlockPos(k, p, l), 1 - q, set2, blockBox, megaTreeFeatureConfig);
             }
         }
 
-        this.method_23400(modifiableTestableWorld, random, blockPos, i, set, blockBox, featureConfig);
+        this.method_23400(modifiableTestableWorld, random, blockPos, i, set, blockBox, megaTreeFeatureConfig);
         return true;
     }
 
@@ -64,12 +62,12 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<class_4636> {
         int i,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4643 featureConfig
+        AbstractTreeFeatureConfig abstractTreeFeatureConfig
     ) {
         int j = 2;
 
         for (int k = -2; k <= 0; k++) {
-            this.makeSquaredLeafLayer(modifiableTestableWorld, random, blockPos.up(k), i + 1 - k, set, blockBox, featureConfig);
+            this.makeSquaredLeafLayer(modifiableTestableWorld, random, blockPos.up(k), i + 1 - k, set, blockBox, abstractTreeFeatureConfig);
         }
     }
 }

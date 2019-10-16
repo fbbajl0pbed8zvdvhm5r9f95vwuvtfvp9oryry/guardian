@@ -1,0 +1,343 @@
+package net.minecraft.client.util.math;
+
+import com.mojang.datafixers.util.Pair;
+import java.util.Arrays;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Quaternion;
+import org.apache.commons.lang3.tuple.Triple;
+
+@Environment(EnvType.CLIENT)
+public final class Matrix3f {
+    private static final float THREE_PLUS_TWO_SQRT_TWO = 3.0F + 2.0F * (float)Math.sqrt(2.0);
+    private static final float COS_PI_EIGHTH = (float)Math.cos(Math.PI / 8);
+    private static final float SIN_PI_EIGHTH = (float)Math.sin(Math.PI / 8);
+    private static final float SQRT_ONE_HALF = 1.0F / (float)Math.sqrt(2.0);
+    private final float[] components;
+
+    public Matrix3f() {
+        this(new float[9]);
+    }
+
+    private Matrix3f(float[] fs) {
+        this.components = fs;
+    }
+
+    public Matrix3f(Quaternion quaternion) {
+        this();
+        float f = quaternion.getB();
+        float g = quaternion.getC();
+        float h = quaternion.getD();
+        float i = quaternion.getA();
+        float j = 2.0F * f * f;
+        float k = 2.0F * g * g;
+        float l = 2.0F * h * h;
+        this.set(0, 0, 1.0F - k - l);
+        this.set(1, 1, 1.0F - l - j);
+        this.set(2, 2, 1.0F - j - k);
+        float m = f * g;
+        float n = g * h;
+        float o = h * f;
+        float p = f * i;
+        float q = g * i;
+        float r = h * i;
+        this.set(1, 0, 2.0F * (m + r));
+        this.set(0, 1, 2.0F * (m - r));
+        this.set(2, 0, 2.0F * (o - q));
+        this.set(0, 2, 2.0F * (o + q));
+        this.set(2, 1, 2.0F * (n + p));
+        this.set(1, 2, 2.0F * (n - p));
+    }
+
+    public Matrix3f(Matrix3f matrix3f, boolean bl) {
+        this(matrix3f.components, true);
+    }
+
+    public Matrix3f(Matrix4f matrix4f) {
+        this();
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                this.components[j + i * 3] = matrix4f.get(j, i);
+            }
+        }
+    }
+
+    public Matrix3f(float[] fs, boolean bl) {
+        this(bl ? new float[9] : Arrays.copyOf(fs, fs.length));
+        if (bl) {
+            for (int i = 0; i < 3; i++) {
+                for (int j = 0; j < 3; j++) {
+                    this.components[j + i * 3] = fs[i + j * 3];
+                }
+            }
+        }
+    }
+
+    public Matrix3f(Matrix3f matrix3f) {
+        this(Arrays.copyOf(matrix3f.components, 9));
+    }
+
+    private static Pair<Float, Float> method_22849(float f, float g, float h) {
+        float i = 2.0F * (f - h);
+        float j = g;
+        if (THREE_PLUS_TWO_SQRT_TWO * j * j < i * i) {
+            float k = MathHelper.fastInverseSqrt(j * j + i * i);
+            return Pair.of(k * j, k * i);
+        } else {
+            return Pair.of(SIN_PI_EIGHTH, COS_PI_EIGHTH);
+        }
+    }
+
+    private static Pair<Float, Float> method_22848(float f, float g) {
+        float h = (float)Math.hypot(f, g);
+        float i = h > 1.0E-6F ? g : 0.0F;
+        float j = Math.abs(f) + Math.max(h, 1.0E-6F);
+        if (f < 0.0F) {
+            float k = i;
+            i = j;
+            j = k;
+        }
+
+        float l = MathHelper.fastInverseSqrt(j * j + i * i);
+        j *= l;
+        i *= l;
+        return Pair.of(i, j);
+    }
+
+    private static Quaternion method_22857(Matrix3f matrix3f) {
+        Matrix3f matrix3f2 = new Matrix3f();
+        Quaternion quaternion = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+        if (matrix3f.get(0, 1) * matrix3f.get(0, 1) + matrix3f.get(1, 0) * matrix3f.get(1, 0) > 1.0E-6F) {
+            Pair<Float, Float> pair = method_22849(matrix3f.get(0, 0), 0.5F * (matrix3f.get(0, 1) + matrix3f.get(1, 0)), matrix3f.get(1, 1));
+            Float float_ = pair.getFirst();
+            Float float_2 = pair.getSecond();
+            Quaternion quaternion2 = new Quaternion(0.0F, 0.0F, float_, float_2);
+            float f = float_2 * float_2 - float_ * float_;
+            float g = -2.0F * float_ * float_2;
+            float h = float_2 * float_2 + float_ * float_;
+            quaternion.hamiltonProduct(quaternion2);
+            matrix3f2.loadIdentity();
+            matrix3f2.set(0, 0, f);
+            matrix3f2.set(1, 1, f);
+            matrix3f2.set(1, 0, -g);
+            matrix3f2.set(0, 1, g);
+            matrix3f2.set(2, 2, h);
+            matrix3f.multiply(matrix3f2);
+            matrix3f2.transpose();
+            matrix3f2.multiply(matrix3f);
+            matrix3f.load(matrix3f2);
+        }
+
+        if (matrix3f.get(0, 2) * matrix3f.get(0, 2) + matrix3f.get(2, 0) * matrix3f.get(2, 0) > 1.0E-6F) {
+            Pair<Float, Float> pair2 = method_22849(matrix3f.get(0, 0), 0.5F * (matrix3f.get(0, 2) + matrix3f.get(2, 0)), matrix3f.get(2, 2));
+            float i = -pair2.getFirst();
+            Float float_3 = pair2.getSecond();
+            Quaternion quaternion3 = new Quaternion(0.0F, i, 0.0F, float_3);
+            float j = float_3 * float_3 - i * i;
+            float k = -2.0F * i * float_3;
+            float l = float_3 * float_3 + i * i;
+            quaternion.hamiltonProduct(quaternion3);
+            matrix3f2.loadIdentity();
+            matrix3f2.set(0, 0, j);
+            matrix3f2.set(2, 2, j);
+            matrix3f2.set(2, 0, k);
+            matrix3f2.set(0, 2, -k);
+            matrix3f2.set(1, 1, l);
+            matrix3f.multiply(matrix3f2);
+            matrix3f2.transpose();
+            matrix3f2.multiply(matrix3f);
+            matrix3f.load(matrix3f2);
+        }
+
+        if (matrix3f.get(1, 2) * matrix3f.get(1, 2) + matrix3f.get(2, 1) * matrix3f.get(2, 1) > 1.0E-6F) {
+            Pair<Float, Float> pair3 = method_22849(matrix3f.get(1, 1), 0.5F * (matrix3f.get(1, 2) + matrix3f.get(2, 1)), matrix3f.get(2, 2));
+            Float float_4 = pair3.getFirst();
+            Float float_5 = pair3.getSecond();
+            Quaternion quaternion4 = new Quaternion(float_4, 0.0F, 0.0F, float_5);
+            float m = float_5 * float_5 - float_4 * float_4;
+            float n = -2.0F * float_4 * float_5;
+            float o = float_5 * float_5 + float_4 * float_4;
+            quaternion.hamiltonProduct(quaternion4);
+            matrix3f2.loadIdentity();
+            matrix3f2.set(1, 1, m);
+            matrix3f2.set(2, 2, m);
+            matrix3f2.set(2, 1, -n);
+            matrix3f2.set(1, 2, n);
+            matrix3f2.set(0, 0, o);
+            matrix3f.multiply(matrix3f2);
+            matrix3f2.transpose();
+            matrix3f2.multiply(matrix3f);
+            matrix3f.load(matrix3f2);
+        }
+
+        return quaternion;
+    }
+
+    public void transpose() {
+        this.transpose(0, 1);
+        this.transpose(0, 2);
+        this.transpose(1, 2);
+    }
+
+    private void transpose(int i, int j) {
+        float f = this.components[i + 3 * j];
+        this.components[i + 3 * j] = this.components[j + 3 * i];
+        this.components[j + 3 * i] = f;
+    }
+
+    public Triple<Quaternion, Vector3f, Quaternion> method_22853() {
+        Quaternion quaternion = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+        Quaternion quaternion2 = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+        Matrix3f matrix3f = new Matrix3f(this, true);
+        matrix3f.multiply(this);
+
+        for (int i = 0; i < 5; i++) {
+            quaternion2.hamiltonProduct(method_22857(matrix3f));
+        }
+
+        quaternion2.normalize();
+        Matrix3f matrix3f2 = new Matrix3f(this);
+        matrix3f2.multiply(new Matrix3f(quaternion2));
+        float f = 1.0F;
+        Pair<Float, Float> pair = method_22848(matrix3f2.get(0, 0), matrix3f2.get(1, 0));
+        Float float_ = pair.getFirst();
+        Float float_2 = pair.getSecond();
+        float g = float_2 * float_2 - float_ * float_;
+        float h = -2.0F * float_ * float_2;
+        float j = float_2 * float_2 + float_ * float_;
+        Quaternion quaternion3 = new Quaternion(0.0F, 0.0F, float_, float_2);
+        quaternion.hamiltonProduct(quaternion3);
+        Matrix3f matrix3f3 = new Matrix3f();
+        matrix3f3.loadIdentity();
+        matrix3f3.set(0, 0, g);
+        matrix3f3.set(1, 1, g);
+        matrix3f3.set(1, 0, h);
+        matrix3f3.set(0, 1, -h);
+        matrix3f3.set(2, 2, j);
+        f *= j;
+        matrix3f3.multiply(matrix3f2);
+        pair = method_22848(matrix3f3.get(0, 0), matrix3f3.get(2, 0));
+        float k = -pair.getFirst();
+        Float float_3 = pair.getSecond();
+        float l = float_3 * float_3 - k * k;
+        float m = -2.0F * k * float_3;
+        float n = float_3 * float_3 + k * k;
+        Quaternion quaternion4 = new Quaternion(0.0F, k, 0.0F, float_3);
+        quaternion.hamiltonProduct(quaternion4);
+        Matrix3f matrix3f4 = new Matrix3f();
+        matrix3f4.loadIdentity();
+        matrix3f4.set(0, 0, l);
+        matrix3f4.set(2, 2, l);
+        matrix3f4.set(2, 0, -m);
+        matrix3f4.set(0, 2, m);
+        matrix3f4.set(1, 1, n);
+        f *= n;
+        matrix3f4.multiply(matrix3f3);
+        pair = method_22848(matrix3f4.get(1, 1), matrix3f4.get(2, 1));
+        Float float_4 = pair.getFirst();
+        Float float_5 = pair.getSecond();
+        float o = float_5 * float_5 - float_4 * float_4;
+        float p = -2.0F * float_4 * float_5;
+        float q = float_5 * float_5 + float_4 * float_4;
+        Quaternion quaternion5 = new Quaternion(float_4, 0.0F, 0.0F, float_5);
+        quaternion.hamiltonProduct(quaternion5);
+        Matrix3f matrix3f5 = new Matrix3f();
+        matrix3f5.loadIdentity();
+        matrix3f5.set(1, 1, o);
+        matrix3f5.set(2, 2, o);
+        matrix3f5.set(2, 1, p);
+        matrix3f5.set(1, 2, -p);
+        matrix3f5.set(0, 0, q);
+        f *= q;
+        matrix3f5.multiply(matrix3f4);
+        f = 1.0F / f;
+        quaternion.scale((float)Math.sqrt(f));
+        Vector3f vector3f = new Vector3f(matrix3f5.get(0, 0) * f, matrix3f5.get(1, 1) * f, matrix3f5.get(2, 2) * f);
+        return Triple.of(quaternion, vector3f, quaternion2);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            Matrix3f matrix3f = (Matrix3f)object;
+            return Arrays.equals(this.components, matrix3f.components);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Arrays.hashCode(this.components);
+    }
+
+    public void load(Matrix3f matrix3f) {
+        System.arraycopy(matrix3f.components, 0, this.components, 0, 9);
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append("Matrix3f:\n");
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                stringBuilder.append(this.components[i + j * 3]);
+                if (j != 2) {
+                    stringBuilder.append(" ");
+                }
+            }
+
+            stringBuilder.append("\n");
+        }
+
+        return stringBuilder.toString();
+    }
+
+    public void loadIdentity() {
+        this.components[0] = 1.0F;
+        this.components[1] = 0.0F;
+        this.components[2] = 0.0F;
+        this.components[3] = 0.0F;
+        this.components[4] = 1.0F;
+        this.components[5] = 0.0F;
+        this.components[6] = 0.0F;
+        this.components[7] = 0.0F;
+        this.components[8] = 1.0F;
+    }
+
+    public float get(int i, int j) {
+        return this.components[3 * j + i];
+    }
+
+    public void set(int i, int j, float f) {
+        this.components[3 * j + i] = f;
+    }
+
+    public void multiply(Matrix3f matrix3f) {
+        float[] fs = Arrays.copyOf(this.components, 9);
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                this.components[i + j * 3] = 0.0F;
+
+                for (int k = 0; k < 3; k++) {
+                    this.components[i + j * 3] = this.components[i + j * 3] + fs[i + k * 3] * matrix3f.components[k + j * 3];
+                }
+            }
+        }
+    }
+
+    public void multiply(Quaternion quaternion) {
+        this.multiply(new Matrix3f(quaternion));
+    }
+
+    public Matrix3f copy() {
+        return new Matrix3f((float[])this.components.clone());
+    }
+}
+

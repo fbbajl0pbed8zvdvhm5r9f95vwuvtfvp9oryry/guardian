@@ -4,14 +4,13 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.class_4643;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ModifiableTestableWorld;
 
-public class JungleGroundBushFeature extends AbstractTreeFeature<class_4643> {
-    public JungleGroundBushFeature(Function<Dynamic<?>, ? extends class_4643> function) {
+public class JungleGroundBushFeature extends AbstractTreeFeature<AbstractTreeFeatureConfig> {
+    public JungleGroundBushFeature(Function<Dynamic<?>, ? extends AbstractTreeFeatureConfig> function) {
         super(function);
     }
 
@@ -23,12 +22,12 @@ public class JungleGroundBushFeature extends AbstractTreeFeature<class_4643> {
         Set<BlockPos> set,
         Set<BlockPos> set2,
         BlockBox blockBox,
-        class_4643 featureConfig
+        AbstractTreeFeatureConfig abstractTreeFeatureConfig
     ) {
         blockPos = modifiableTestableWorld.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos).method_10074();
         if (isNaturalDirtOrGrass(modifiableTestableWorld, blockPos)) {
             blockPos = blockPos.up();
-            this.method_23382(modifiableTestableWorld, random, blockPos, set, blockBox, featureConfig);
+            this.method_23382(modifiableTestableWorld, random, blockPos, set, blockBox, abstractTreeFeatureConfig);
 
             for (int i = 0; i <= 2; i++) {
                 int j = 2 - i;
@@ -42,7 +41,7 @@ public class JungleGroundBushFeature extends AbstractTreeFeature<class_4643> {
                                 new BlockPos(k + blockPos.getX(), i + blockPos.getY(), l + blockPos.getZ()),
                                 set2,
                                 blockBox,
-                                featureConfig
+                                abstractTreeFeatureConfig
                             );
                         }
                     }

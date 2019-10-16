@@ -61,25 +61,25 @@ public class VertexFormat {
         return this.elements.hashCode();
     }
 
-    public void method_22649(long l) {
+    public void startDrawing(long l) {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this.method_22649(l));
+            RenderSystem.recordRenderCall(() -> this.startDrawing(l));
         } else {
             int i = this.getVertexSize();
             List<VertexFormatElement> list = this.getElements();
 
             for (int j = 0; j < list.size(); j++) {
-                list.get(j).method_22652(l + this.offsets.getInt(j), i);
+                list.get(j).startDrawing(l + this.offsets.getInt(j), i);
             }
         }
     }
 
-    public void method_22651() {
+    public void endDrawing() {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(this::method_22651);
+            RenderSystem.recordRenderCall(this::endDrawing);
         } else {
             for (VertexFormatElement vertexFormatElement : this.getElements()) {
-                vertexFormatElement.method_22653();
+                vertexFormatElement.endDrawing();
             }
         }
     }

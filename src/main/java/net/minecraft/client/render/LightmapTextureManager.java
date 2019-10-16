@@ -32,7 +32,7 @@ public class LightmapTextureManager implements AutoCloseable {
 
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
-                this.image.setPixelRGBA(j, i, -1);
+                this.image.setPixelRgba(j, i, -1);
             }
         }
 
@@ -155,7 +155,7 @@ public class LightmapTextureManager implements AutoCloseable {
                         int gb = (int)(w * 255.0F);
                         int hb = (int)(x * 255.0F);
                         int ib = (int)(y * 255.0F);
-                        this.image.setPixelRGBA(n, m, 0xFF000000 | ib << 16 | hb << 8 | gb);
+                        this.image.setPixelRgba(n, m, 0xFF000000 | ib << 16 | hb << 8 | gb);
                     }
                 }
 
@@ -168,6 +168,18 @@ public class LightmapTextureManager implements AutoCloseable {
 
     private float method_23284(World world, int i) {
         return world.dimension.getLightLevelToBrightness()[i];
+    }
+
+    public static int method_23687(int i, int j) {
+        return i | j << 16;
+    }
+
+    public static int method_23686(int i) {
+        return i & 65535;
+    }
+
+    public static int method_23688(int i) {
+        return i >> 16 & 65535;
     }
 }
 

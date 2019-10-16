@@ -56,17 +56,17 @@ public class Session {
         LEGACY("legacy"),
         MOJANG("mojang");
 
-        private static final Map<String, Session.AccountType> field_1989 = Arrays.stream(values())
-            .collect(Collectors.toMap(accountType -> accountType.field_1986, Function.identity()));
-        private final String field_1986;
+        private static final Map<String, Session.AccountType> BY_NAME = Arrays.stream(values())
+            .collect(Collectors.toMap(accountType -> accountType.name, Function.identity()));
+        private final String name;
 
         AccountType(String string) {
-            this.field_1986 = string;
+            this.name = string;
         }
 
         @Nullable
         public static Session.AccountType byName(String string) {
-            return field_1989.get(string.toLowerCase(Locale.ROOT));
+            return BY_NAME.get(string.toLowerCase(Locale.ROOT));
         }
     }
 }

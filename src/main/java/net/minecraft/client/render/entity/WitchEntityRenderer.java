@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.entity.feature.WitchHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.WitchEntityModel;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class WitchEntityRenderer extends MobEntityRenderer<WitchEntity, WitchEntityModel<WitchEntity>> {
@@ -28,7 +28,7 @@ public class WitchEntityRenderer extends MobEntityRenderer<WitchEntity, WitchEnt
         MatrixStack matrixStack,
         LayeredVertexConsumerStorage layeredVertexConsumerStorage
     ) {
-        this.model.method_2840(!witchEntity.getMainHandStack().isEmpty());
+        this.model.setLiftingNose(!witchEntity.getMainHandStack().isEmpty());
         super.method_4072(witchEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
     }
 

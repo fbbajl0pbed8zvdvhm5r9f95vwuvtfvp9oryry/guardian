@@ -7,7 +7,6 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.class_4640;
 import net.minecraft.block.LogBlock;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -15,8 +14,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ModifiableTestableWorld;
 
-public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
-    public LargeOakTreeFeature(Function<Dynamic<?>, ? extends class_4640> function) {
+public class LargeOakTreeFeature extends AbstractTreeFeature<NormalTreeFeatureConfig> {
+    public LargeOakTreeFeature(Function<Dynamic<?>, ? extends NormalTreeFeatureConfig> function) {
         super(function);
     }
 
@@ -27,14 +26,14 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         float f,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         int i = (int)(f + 0.618);
 
         for (int j = -i; j <= i; j++) {
             for (int k = -i; k <= i; k++) {
                 if (Math.pow(Math.abs(j) + 0.5, 2.0) + Math.pow(Math.abs(k) + 0.5, 2.0) <= f * f) {
-                    this.method_23383(modifiableTestableWorld, random, blockPos.add(j, 0, k), set, blockBox, featureConfig);
+                    this.method_23383(modifiableTestableWorld, random, blockPos.add(j, 0, k), set, blockBox, normalTreeFeatureConfig);
                 }
             }
         }
@@ -66,10 +65,15 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
     }
 
     private void makeLeaves(
-        ModifiableTestableWorld modifiableTestableWorld, Random random, BlockPos blockPos, Set<BlockPos> set, BlockBox blockBox, class_4640 featureConfig
+        ModifiableTestableWorld modifiableTestableWorld,
+        Random random,
+        BlockPos blockPos,
+        Set<BlockPos> set,
+        BlockBox blockBox,
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         for (int i = 0; i < 5; i++) {
-            this.makeLeafLayer(modifiableTestableWorld, random, blockPos.up(i), this.getLeafRadiusForLayer(i), set, blockBox, featureConfig);
+            this.makeLeafLayer(modifiableTestableWorld, random, blockPos.up(i), this.getLeafRadiusForLayer(i), set, blockBox, normalTreeFeatureConfig);
         }
     }
 
@@ -81,7 +85,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         boolean bl,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         if (!bl && Objects.equals(blockPos, blockPos2)) {
             return -1;
@@ -99,7 +103,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
                 this.setBlockState(
                     modifiableTestableWorld,
                     blockPos4,
-                    featureConfig.field_21288.method_23455(random, blockPos4).with(LogBlock.AXIS, this.getLogAxis(blockPos, blockPos4)),
+                    normalTreeFeatureConfig.trunkProvider.getBlockState(random, blockPos4).with(LogBlock.AXIS, this.getLogAxis(blockPos, blockPos4)),
                     blockBox
                 );
                 set.add(blockPos4);
@@ -146,11 +150,11 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         List<LargeOakTreeFeature.BranchPosition> list,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         for (LargeOakTreeFeature.BranchPosition branchPosition : list) {
             if (this.isHighEnough(i, branchPosition.getEndY() - blockPos.getY())) {
-                this.makeLeaves(modifiableTestableWorld, random, branchPosition, set, blockBox, featureConfig);
+                this.makeLeaves(modifiableTestableWorld, random, branchPosition, set, blockBox, normalTreeFeatureConfig);
             }
         }
     }
@@ -166,9 +170,9 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         int i,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
-        this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos, blockPos.up(i), true, set, blockBox, featureConfig);
+        this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos, blockPos.up(i), true, set, blockBox, normalTreeFeatureConfig);
     }
 
     private void makeBranches(
@@ -179,13 +183,13 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         List<LargeOakTreeFeature.BranchPosition> list,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         for (LargeOakTreeFeature.BranchPosition branchPosition : list) {
             int j = branchPosition.getEndY();
             BlockPos blockPos2 = new BlockPos(blockPos.getX(), j, blockPos.getZ());
             if (!blockPos2.equals(branchPosition) && this.isHighEnough(i, j - blockPos.getY())) {
-                this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos2, branchPosition, true, set, blockBox, featureConfig);
+                this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos2, branchPosition, true, set, blockBox, normalTreeFeatureConfig);
             }
         }
     }
@@ -197,10 +201,10 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         Set<BlockPos> set,
         Set<BlockPos> set2,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         Random random2 = new Random(random.nextLong());
-        int i = this.getTreeHeight(modifiableTestableWorld, random, blockPos, 5 + random2.nextInt(12), set, blockBox, featureConfig);
+        int i = this.getTreeHeight(modifiableTestableWorld, random, blockPos, 5 + random2.nextInt(12), set, blockBox, normalTreeFeatureConfig);
         if (i == -1) {
             return false;
         }
@@ -233,13 +237,13 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
                     double p = g * Math.cos(h) + 0.5;
                     BlockPos blockPos2 = blockPos.add(o, m - 1, p);
                     BlockPos blockPos3 = blockPos2.up(5);
-                    if (this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos2, blockPos3, false, set, blockBox, featureConfig) == -1) {
+                    if (this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos2, blockPos3, false, set, blockBox, normalTreeFeatureConfig) == -1) {
                         int q = blockPos.getX() - blockPos2.getX();
                         int r = blockPos.getZ() - blockPos2.getZ();
                         double s = blockPos2.getY() - Math.sqrt(q * q + r * r) * 0.381;
                         int t = s > l ? l : (int)s;
                         BlockPos blockPos4 = new BlockPos(blockPos.getX(), t, blockPos.getZ());
-                        if (this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos4, blockPos2, false, set, blockBox, featureConfig) == -1) {
+                        if (this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos4, blockPos2, false, set, blockBox, normalTreeFeatureConfig) == -1) {
                             list.add(new LargeOakTreeFeature.BranchPosition(blockPos2, blockPos4.getY()));
                         }
                     }
@@ -247,9 +251,9 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
             }
         }
 
-        this.makeLeaves(modifiableTestableWorld, random, i, blockPos, list, set2, blockBox, featureConfig);
-        this.makeTrunk(modifiableTestableWorld, random, blockPos, j, set, blockBox, featureConfig);
-        this.makeBranches(modifiableTestableWorld, random, i, blockPos, list, set, blockBox, featureConfig);
+        this.makeLeaves(modifiableTestableWorld, random, i, blockPos, list, set2, blockBox, normalTreeFeatureConfig);
+        this.makeTrunk(modifiableTestableWorld, random, blockPos, j, set, blockBox, normalTreeFeatureConfig);
+        this.makeBranches(modifiableTestableWorld, random, i, blockPos, list, set, blockBox, normalTreeFeatureConfig);
         return true;
     }
 
@@ -260,12 +264,12 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<class_4640> {
         int i,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         if (!isDirtOrGrass(modifiableTestableWorld, blockPos.method_10074())) {
             return -1;
         } else {
-            int j = this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos, blockPos.up(i - 1), false, set, blockBox, featureConfig);
+            int j = this.makeOrCheckBranch(modifiableTestableWorld, random, blockPos, blockPos.up(i - 1), false, set, blockBox, normalTreeFeatureConfig);
             if (j == -1) {
                 return i;
             } else {

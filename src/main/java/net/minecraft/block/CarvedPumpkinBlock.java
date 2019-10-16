@@ -66,7 +66,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             world.spawnEntity(snowGolemEntity);
 
             for (ServerPlayerEntity serverPlayerEntity : world.getNonSpectatingEntities(ServerPlayerEntity.class, snowGolemEntity.getBoundingBox().expand(5.0))) {
-                Criterions.SUMMONED_ENTITY.handle(serverPlayerEntity, snowGolemEntity);
+                Criterions.SUMMONED_ENTITY.trigger(serverPlayerEntity, snowGolemEntity);
             }
 
             for (int j = 0; j < this.getSnowGolemPattern().getHeight(); j++) {
@@ -93,7 +93,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 for (ServerPlayerEntity serverPlayerEntity2 : world.getNonSpectatingEntities(
                     ServerPlayerEntity.class, ironGolemEntity.getBoundingBox().expand(5.0)
                 )) {
-                    Criterions.SUMMONED_ENTITY.handle(serverPlayerEntity2, ironGolemEntity);
+                    Criterions.SUMMONED_ENTITY.trigger(serverPlayerEntity2, ironGolemEntity);
                 }
 
                 for (int m = 0; m < this.getIronGolemPattern().getWidth(); m++) {

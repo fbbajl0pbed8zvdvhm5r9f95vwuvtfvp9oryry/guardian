@@ -4,14 +4,13 @@ import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.class_4636;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ModifiableTestableWorld;
 
-public class MegaPineTreeFeature extends MegaTreeFeature<class_4636> {
-    public MegaPineTreeFeature(Function<Dynamic<?>, ? extends class_4636> function) {
+public class MegaPineTreeFeature extends MegaTreeFeature<MegaTreeFeatureConfig> {
+    public MegaPineTreeFeature(Function<Dynamic<?>, ? extends MegaTreeFeatureConfig> function) {
         super(function);
     }
 
@@ -22,15 +21,15 @@ public class MegaPineTreeFeature extends MegaTreeFeature<class_4636> {
         Set<BlockPos> set,
         Set<BlockPos> set2,
         BlockBox blockBox,
-        class_4636 featureConfig
+        MegaTreeFeatureConfig megaTreeFeatureConfig
     ) {
-        int i = this.getHeight(random, featureConfig);
+        int i = this.getHeight(random, megaTreeFeatureConfig);
         if (!this.checkTreeFitsAndReplaceGround(modifiableTestableWorld, blockPos, i)) {
             return false;
         }
 
-        this.makeTopLeaves(modifiableTestableWorld, random, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, set2, blockBox, featureConfig);
-        this.method_23400(modifiableTestableWorld, random, blockPos, i, set, blockBox, featureConfig);
+        this.makeTopLeaves(modifiableTestableWorld, random, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, set2, blockBox, megaTreeFeatureConfig);
+        this.method_23400(modifiableTestableWorld, random, blockPos, i, set, blockBox, megaTreeFeatureConfig);
         return true;
     }
 
@@ -43,16 +42,16 @@ public class MegaPineTreeFeature extends MegaTreeFeature<class_4636> {
         int l,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4636 featureConfig
+        MegaTreeFeatureConfig megaTreeFeatureConfig
     ) {
-        int m = random.nextInt(5) + featureConfig.field_21291;
+        int m = random.nextInt(5) + megaTreeFeatureConfig.baseHeight;
         int n = 0;
 
         for (int o = k - m; o <= k; o++) {
             int p = k - o;
             int q = l + MathHelper.floor((float)p / m * 3.5F);
             this.makeSquaredLeafLayer(
-                modifiableTestableWorld, random, new BlockPos(i, o, j), q + (p > 0 && q == n && (o & 1) == 0 ? 1 : 0), set, blockBox, featureConfig
+                modifiableTestableWorld, random, new BlockPos(i, o, j), q + (p > 0 && q == n && (o & 1) == 0 ? 1 : 0), set, blockBox, megaTreeFeatureConfig
             );
             n = q;
         }

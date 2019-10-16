@@ -590,7 +590,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void onDeath(DamageSource damageSource) {
         super.onDeath(damageSource);
-        this.setPosition(this.getX(), this.getY(), this.getZ());
+        this.method_23311();
         if (!this.isSpectator()) {
             this.drop(damageSource);
         }
@@ -1617,6 +1617,27 @@ public abstract class PlayerEntity extends LivingEntity {
         return super.handleFallDamage(f, g);
     }
 
+    public boolean method_23668() {
+        if (!this.onGround && !this.isFallFlying() && !this.isInsideWater()) {
+            ItemStack itemStack = this.getEquippedStack(EquipmentSlot.CHEST);
+            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isUsable(itemStack)) {
+                this.method_23669();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void method_23669() {
+        this.setFlag(7, true);
+    }
+
+    public void method_23670() {
+        this.setFlag(7, true);
+        this.setFlag(7, false);
+    }
+
     @Override
     protected void onSwimmingStart() {
         if (!this.isSpectator()) {
@@ -1751,15 +1772,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
-    @Override
-    protected boolean canClimb() {
-        return !this.abilities.flying && (!this.onGround || !this.method_21751());
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderName() {
         return true;
+    }
+
+    @Override
+    protected boolean canClimb() {
+        return !this.abilities.flying && (!this.onGround || !this.method_21751());
     }
 
     public void sendAbilitiesUpdate() {
@@ -1939,11 +1960,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isSkinOverlayVisible(PlayerModelPart playerModelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_BIT_MASK) & playerModelPart.getBitFlag()) == playerModelPart.getBitFlag();
-    }
-
     @Override
     public boolean equip(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.main.size()) {
@@ -1998,9 +2014,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    @Environment(EnvType.CLIENT)
+    public boolean isSkinOverlayVisible(PlayerModelPart playerModelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_BIT_MASK) & playerModelPart.getBitFlag()) == playerModelPart.getBitFlag();
     }
 
     @Environment(EnvType.CLIENT)
@@ -2011,6 +2027,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {
@@ -2100,7 +2121,7 @@ public abstract class PlayerEntity extends LivingEntity {
             null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.5F, world.random.nextFloat() * 0.1F + 0.9F
         );
         if (this instanceof ServerPlayerEntity) {
-            Criterions.CONSUME_ITEM.handle((ServerPlayerEntity)this, itemStack);
+            Criterions.CONSUME_ITEM.trigger((ServerPlayerEntity)this, itemStack);
         }
 
         return super.eatFood(world, itemStack);

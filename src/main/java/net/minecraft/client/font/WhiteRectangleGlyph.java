@@ -18,7 +18,7 @@ public enum WhiteRectangleGlyph implements RenderableGlyph {
                     boolean bl = true;
                 }
 
-                nativeImage.setPixelRGBA(j, i, -1);
+                nativeImage.setPixelRgba(j, i, -1);
             }
         }
 

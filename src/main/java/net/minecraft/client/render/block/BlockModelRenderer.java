@@ -15,7 +15,9 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
+import net.minecraft.client.util.math.Matrix3f;
 import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.SystemUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -23,8 +25,6 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Matrix3f;
-import net.minecraft.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockRenderView;
 
@@ -53,8 +53,7 @@ public class BlockModelRenderer {
     ) {
         boolean bl2 = MinecraftClient.isAmbientOcclusionEnabled() && blockState.getLuminance() == 0 && bakedModel.useAmbientOcclusion();
         Vec3d vec3d = blockState.getOffsetPos(blockRenderView, blockPos);
-        matrixStack.push();
-        matrixStack.translate((blockPos.getX() & 15) + vec3d.x, (blockPos.getY() & 15) + vec3d.y, (blockPos.getZ() & 15) + vec3d.z);
+        matrixStack.translate(vec3d.x, vec3d.y, vec3d.z);
 
         try {
             return bl2
@@ -66,8 +65,6 @@ public class BlockModelRenderer {
             CrashReportSection.addBlockInfo(crashReportSection, blockPos, blockState);
             crashReportSection.add("Using AO", bl2);
             throw new CrashException(crashReport);
-        } finally {
-            matrixStack.pop();
         }
     }
 
@@ -163,7 +160,7 @@ public class BlockModelRenderer {
                 blockPos,
                 vertexConsumer,
                 matrixStack.peek(),
-                matrixStack.method_23478(),
+                matrixStack.peekNormal(),
                 bakedQuad,
                 ambientOcclusionCalculator.colorMultiplier[0],
                 ambientOcclusionCalculator.colorMultiplier[1],
@@ -305,7 +302,7 @@ public class BlockModelRenderer {
                 blockPos,
                 vertexConsumer,
                 matrixStack.peek(),
-                matrixStack.method_23478(),
+                matrixStack.peekNormal(),
                 bakedQuad,
                 1.0F,
                 1.0F,

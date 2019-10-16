@@ -9,9 +9,10 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.ModifiableTestableWorld;
+import net.minecraft.world.gen.feature.NormalTreeFeatureConfig;
 
-public class class_4627 extends class_4626<class_4640> {
-    public class_4627(Function<Dynamic<?>, ? extends class_4640> function) {
+public class class_4627 extends class_4626<NormalTreeFeatureConfig> {
+    public class_4627(Function<Dynamic<?>, ? extends NormalTreeFeatureConfig> function) {
         super(function);
     }
 
@@ -22,14 +23,16 @@ public class class_4627 extends class_4626<class_4640> {
         Set<BlockPos> set,
         Set<BlockPos> set2,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
-        int i = featureConfig.field_21291 + random.nextInt(featureConfig.field_21260 + 1) + random.nextInt(featureConfig.field_21261 + 1);
-        int j = featureConfig.field_21262 >= 0
-            ? featureConfig.field_21262 + random.nextInt(featureConfig.field_21263 + 1)
-            : i - (featureConfig.field_21266 + random.nextInt(featureConfig.field_21267 + 1));
-        int k = featureConfig.field_21259.method_23452(random, j, i, featureConfig);
-        Optional<BlockPos> optional = this.method_23378(modifiableTestableWorld, i, j, k, blockPos, featureConfig);
+        int i = normalTreeFeatureConfig.baseHeight
+            + random.nextInt(normalTreeFeatureConfig.heightRandA + 1)
+            + random.nextInt(normalTreeFeatureConfig.heightRandB + 1);
+        int j = normalTreeFeatureConfig.trunkHeight >= 0
+            ? normalTreeFeatureConfig.trunkHeight + random.nextInt(normalTreeFeatureConfig.trunkHeightRandom + 1)
+            : i - (normalTreeFeatureConfig.field_21266 + random.nextInt(normalTreeFeatureConfig.field_21267 + 1));
+        int k = normalTreeFeatureConfig.foliagePlacer.method_23452(random, j, i, normalTreeFeatureConfig);
+        Optional<BlockPos> optional = this.method_23378(modifiableTestableWorld, i, j, k, blockPos, normalTreeFeatureConfig);
         if (!optional.isPresent()) {
             return false;
         }
@@ -52,13 +55,13 @@ public class class_4627 extends class_4626<class_4640> {
                 m--;
             }
 
-            if (this.method_23382(modifiableTestableWorld, random, mutable.set(n, r, o), set, blockBox, featureConfig)) {
+            if (this.method_23382(modifiableTestableWorld, random, mutable.set(n, r, o), set, blockBox, normalTreeFeatureConfig)) {
                 p = r;
             }
         }
 
         BlockPos blockPos3 = new BlockPos(n, p, o);
-        featureConfig.field_21259.method_23448(modifiableTestableWorld, random, featureConfig, i, j, k + 1, blockPos3, set2);
+        normalTreeFeatureConfig.foliagePlacer.method_23448(modifiableTestableWorld, random, normalTreeFeatureConfig, i, j, k + 1, blockPos3, set2);
         n = blockPos2.getX();
         o = blockPos2.getZ();
         Direction direction2 = Direction.Type.HORIZONTAL.random(random);
@@ -72,7 +75,7 @@ public class class_4627 extends class_4626<class_4640> {
                     int v = blockPos2.getY() + u;
                     n += direction2.getOffsetX();
                     o += direction2.getOffsetZ();
-                    if (this.method_23382(modifiableTestableWorld, random, mutable.set(n, v, o), set, blockBox, featureConfig)) {
+                    if (this.method_23382(modifiableTestableWorld, random, mutable.set(n, v, o), set, blockBox, normalTreeFeatureConfig)) {
                         p = v;
                     }
                 }
@@ -82,7 +85,7 @@ public class class_4627 extends class_4626<class_4640> {
 
             if (p > 0) {
                 BlockPos blockPos4 = new BlockPos(n, p, o);
-                featureConfig.field_21259.method_23448(modifiableTestableWorld, random, featureConfig, i, j, k, blockPos4, set2);
+                normalTreeFeatureConfig.foliagePlacer.method_23448(modifiableTestableWorld, random, normalTreeFeatureConfig, i, j, k, blockPos4, set2);
             }
         }
 

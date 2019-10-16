@@ -210,7 +210,7 @@ public abstract class Entity implements Nameable, CommandOutput {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_22861() {
+    public int getTeamColorValue() {
         AbstractTeam abstractTeam = this.getScoreboardTeam();
         return abstractTeam != null && abstractTeam.getColor().getColorValue() != null ? abstractTeam.getColor().getColorValue() : 16777215;
     }
@@ -313,13 +313,13 @@ public abstract class Entity implements Nameable, CommandOutput {
 
     public void setPosition(double d, double e, double f) {
         this.setPos(d, e, f);
-        this.method_23311();
+        float g = this.dimensions.width / 2.0F;
+        float h = this.dimensions.height;
+        this.setBoundingBox(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 
     protected void method_23311() {
-        float f = this.dimensions.width / 2.0F;
-        float g = this.dimensions.height;
-        this.setBoundingBox(new Box(this.x - f, this.y, this.z - f, this.x + f, this.y + g, this.z + f));
+        this.setPosition(this.x, this.y, this.z);
     }
 
     @Environment(EnvType.CLIENT)
@@ -593,7 +593,7 @@ public abstract class Entity implements Nameable, CommandOutput {
     }
 
     protected BlockPos method_23314() {
-        return new BlockPos(this.x, this.getBoundingBox().minY - 0.5 - 1.0E-7, this.z);
+        return new BlockPos(this.x, this.getBoundingBox().minY - 0.5000001, this.z);
     }
 
     protected Vec3d adjustMovementForSneaking(Vec3d vec3d, MovementType movementType) {
@@ -1263,7 +1263,7 @@ public abstract class Entity implements Nameable, CommandOutput {
 
     public void updateKilledAdvancementCriterion(Entity entity, int i, DamageSource damageSource) {
         if (entity instanceof ServerPlayerEntity) {
-            Criterions.ENTITY_KILLED_PLAYER.handle((ServerPlayerEntity)entity, this, damageSource);
+            Criterions.ENTITY_KILLED_PLAYER.trigger((ServerPlayerEntity)entity, this, damageSource);
         }
     }
 
@@ -1430,7 +1430,7 @@ public abstract class Entity implements Nameable, CommandOutput {
 
                 this.readCustomDataFromTag(compoundTag);
                 if (this.shouldSetPositionOnLoad()) {
-                    this.setPosition(this.getX(), this.getY(), this.getZ());
+                    this.method_23311();
                 }
             } else {
                 throw new IllegalStateException("Entity has invalid rotation");

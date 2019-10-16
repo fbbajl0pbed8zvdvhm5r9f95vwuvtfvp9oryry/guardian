@@ -10,8 +10,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
+import net.minecraft.world.gen.feature.NormalTreeFeatureConfig;
 
-public abstract class class_4626<T extends class_4640> extends AbstractTreeFeature<T> {
+public abstract class class_4626<T extends NormalTreeFeatureConfig> extends AbstractTreeFeature<T> {
     public class_4626(Function<Dynamic<?>, ? extends T> function) {
         super(function);
     }
@@ -24,24 +25,26 @@ public abstract class class_4626<T extends class_4640> extends AbstractTreeFeatu
         int j,
         Set<BlockPos> set,
         BlockBox blockBox,
-        class_4640 featureConfig
+        NormalTreeFeatureConfig normalTreeFeatureConfig
     ) {
         for (int k = 0; k < i - j; k++) {
-            this.method_23382(modifiableTestableWorld, random, blockPos.up(k), set, blockBox, featureConfig);
+            this.method_23382(modifiableTestableWorld, random, blockPos.up(k), set, blockBox, normalTreeFeatureConfig);
         }
     }
 
-    public Optional<BlockPos> method_23378(ModifiableTestableWorld modifiableTestableWorld, int i, int j, int k, BlockPos blockPos, class_4640 featureConfig) {
+    public Optional<BlockPos> method_23378(
+        ModifiableTestableWorld modifiableTestableWorld, int i, int j, int k, BlockPos blockPos, NormalTreeFeatureConfig normalTreeFeatureConfig
+    ) {
         int l = modifiableTestableWorld.getTopPosition(Heightmap.Type.OCEAN_FLOOR, blockPos).getY();
         int m = modifiableTestableWorld.getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY();
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
-        if (m - l > featureConfig.field_21268) {
+        if (m - l > normalTreeFeatureConfig.field_21268) {
             return Optional.empty();
         }
 
         if (blockPos2.getY() >= 1 && blockPos2.getY() + i + 1 <= 256) {
             for (int n = 0; n <= i + 1; n++) {
-                int o = featureConfig.field_21259.method_23447(j, i, k, n);
+                int o = normalTreeFeatureConfig.foliagePlacer.method_23447(j, i, k, n);
                 BlockPos.Mutable mutable = new BlockPos.Mutable();
 
                 for (int p = -o; p <= o; p++) {
@@ -50,7 +53,8 @@ public abstract class class_4626<T extends class_4640> extends AbstractTreeFeatu
                     while (q <= o) {
                         if (n + blockPos2.getY() >= 0 && n + blockPos2.getY() < 256) {
                             mutable.set(p + blockPos2.getX(), n + blockPos2.getY(), q + blockPos2.getZ());
-                            if (canTreeReplace(modifiableTestableWorld, mutable) && (featureConfig.field_21269 || !isLeaves(modifiableTestableWorld, mutable))) {
+                            if (canTreeReplace(modifiableTestableWorld, mutable)
+                                && (normalTreeFeatureConfig.field_21269 || !isLeaves(modifiableTestableWorld, mutable))) {
                                 q++;
                                 continue;
                             }

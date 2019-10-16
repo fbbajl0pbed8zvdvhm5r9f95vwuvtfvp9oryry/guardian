@@ -98,7 +98,7 @@ public class Sprite {
             label71:
             for (int j = 0; j < this.images[0].getWidth(); j++) {
                 for (int k = 0; k < this.images[0].getHeight(); k++) {
-                    if (this.images[0].getPixelRGBA(j, k) >> 24 == 0) {
+                    if (this.images[0].getPixelRgba(j, k) >> 24 == 0) {
                         bl = true;
                         break label71;
                     }
@@ -116,14 +116,14 @@ public class Sprite {
 
                     for (int o = 0; o < m; o++) {
                         for (int p = 0; p < n; p++) {
-                            nativeImage2.setPixelRGBA(
+                            nativeImage2.setPixelRgba(
                                 o,
                                 p,
                                 blendPixels(
-                                    nativeImage.getPixelRGBA(o * 2 + 0, p * 2 + 0),
-                                    nativeImage.getPixelRGBA(o * 2 + 1, p * 2 + 0),
-                                    nativeImage.getPixelRGBA(o * 2 + 0, p * 2 + 1),
-                                    nativeImage.getPixelRGBA(o * 2 + 1, p * 2 + 1),
+                                    nativeImage.getPixelRgba(o * 2 + 0, p * 2 + 0),
+                                    nativeImage.getPixelRgba(o * 2 + 1, p * 2 + 0),
+                                    nativeImage.getPixelRgba(o * 2 + 0, p * 2 + 1),
+                                    nativeImage.getPixelRgba(o * 2 + 1, p * 2 + 1),
                                     bl
                                 )
                             );
@@ -329,7 +329,7 @@ public class Sprite {
                         int s = this.lerp(d, q >> 16 & 0xFF, r >> 16 & 0xFF);
                         int t = this.lerp(d, q >> 8 & 0xFF, r >> 8 & 0xFF);
                         int u = this.lerp(d, q & 0xFF, r & 0xFF);
-                        this.interpolatedImages[l].setPixelRGBA(p, o, q & 0xFF000000 | s << 16 | t << 8 | u);
+                        this.interpolatedImages[l].setPixelRgba(p, o, q & 0xFF000000 | s << 16 | t << 8 | u);
                     }
                 }
             }
@@ -483,11 +483,11 @@ public class Sprite {
     }
 
     private int getFramePixel(int i, int j, int k, int l) {
-        return this.images[j].getPixelRGBA(k + (this.frameXs[i] * this.width >> j), l + (this.frameYs[i] * this.height >> j));
+        return this.images[j].getPixelRgba(k + (this.frameXs[i] * this.width >> j), l + (this.frameYs[i] * this.height >> j));
     }
 
     public boolean isPixelTransparent(int i, int j, int k) {
-        return (this.images[0].getPixelRGBA(j + this.frameXs[i] * this.width, k + this.frameYs[i] * this.height) >> 24 & 0xFF) == 0;
+        return (this.images[0].getPixelRgba(j + this.frameXs[i] * this.width, k + this.frameYs[i] * this.height) >> 24 & 0xFF) == 0;
     }
 
     public void upload() {

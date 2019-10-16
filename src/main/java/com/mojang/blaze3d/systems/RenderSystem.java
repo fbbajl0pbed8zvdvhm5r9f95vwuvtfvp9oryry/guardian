@@ -201,9 +201,9 @@ public class RenderSystem {
         GlStateManager.disableBlend();
     }
 
-    public static void blendFunc(GlStateManager.class_4535 enum_, GlStateManager.class_4534 enum_2) {
+    public static void blendFunc(GlStateManager.SourceFactor sourceFactor, GlStateManager.DestFactor destFactor) {
         assertThread(RenderSystem::isOnGameThread);
-        GlStateManager.blendFunc(enum_.value, enum_2.value);
+        GlStateManager.blendFunc(sourceFactor.value, destFactor.value);
     }
 
     public static void blendFunc(int i, int j) {
@@ -212,10 +212,13 @@ public class RenderSystem {
     }
 
     public static void blendFuncSeparate(
-        GlStateManager.class_4535 enum_, GlStateManager.class_4534 enum_2, GlStateManager.class_4535 enum_3, GlStateManager.class_4534 enum_4
+        GlStateManager.SourceFactor sourceFactor,
+        GlStateManager.DestFactor destFactor,
+        GlStateManager.SourceFactor sourceFactor2,
+        GlStateManager.DestFactor destFactor2
     ) {
         assertThread(RenderSystem::isOnGameThread);
-        GlStateManager.blendFuncSeparate(enum_.value, enum_2.value, enum_3.value, enum_4.value);
+        GlStateManager.blendFuncSeparate(sourceFactor.value, destFactor.value, sourceFactor2.value, destFactor2.value);
     }
 
     public static void blendFuncSeparate(int i, int j, int k, int l) {
@@ -748,7 +751,10 @@ public class RenderSystem {
 
     public static void defaultBlendFunc() {
         blendFuncSeparate(
-            GlStateManager.class_4535.SRC_ALPHA, GlStateManager.class_4534.ONE_MINUS_SRC_ALPHA, GlStateManager.class_4535.ONE, GlStateManager.class_4534.ZERO
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
         );
     }
 

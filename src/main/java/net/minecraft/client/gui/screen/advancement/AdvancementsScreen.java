@@ -115,8 +115,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
             this.font.draw(":(", k + 9 + 117 - this.font.getStringWidth(":(") / 2, l + 18 + 113 - 9, -1);
         } else {
             RenderSystem.pushMatrix();
-            RenderSystem.translatef(k + 9, l + 18, -400.0F);
-            RenderSystem.enableDepthTest();
+            RenderSystem.translatef(k + 9, l + 18, 0.0F);
             advancementTab.render();
             RenderSystem.popMatrix();
             RenderSystem.depthFunc(515);

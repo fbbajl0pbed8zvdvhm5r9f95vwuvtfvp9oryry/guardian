@@ -59,7 +59,7 @@ public class HoneyBlock extends TransparentBlock {
             return false;
         }
 
-        if (entity.getVelocity().y >= 0.0) {
+        if (entity.getVelocity().y >= -0.04) {
             return false;
         }
 

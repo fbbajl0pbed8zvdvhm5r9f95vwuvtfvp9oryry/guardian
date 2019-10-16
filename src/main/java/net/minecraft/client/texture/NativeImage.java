@@ -174,7 +174,7 @@ public final class NativeImage implements AutoCloseable {
         return this.format;
     }
 
-    public int getPixelRGBA(int i, int j) {
+    public int getPixelRgba(int i, int j) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
         } else if (i <= this.width && j <= this.height) {
@@ -185,7 +185,7 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void setPixelRGBA(int i, int j, int k) {
+    public void setPixelRgba(int i, int j, int k) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
         }
@@ -214,7 +214,7 @@ public final class NativeImage implements AutoCloseable {
             throw new UnsupportedOperationException("Can only call blendPixel with RGBA format");
         }
 
-        int l = this.getPixelRGBA(i, j);
+        int l = this.getPixelRgba(i, j);
         float f = (k >> 24 & 0xFF) / 255.0F;
         float g = (k >> 16 & 0xFF) / 255.0F;
         float h = (k >> 8 & 0xFF) / 255.0F;
@@ -249,7 +249,7 @@ public final class NativeImage implements AutoCloseable {
         int y = (int)(u * 255.0F);
         int z = (int)(v * 255.0F);
         int ab = (int)(w * 255.0F);
-        this.setPixelRGBA(i, j, x << 24 | y << 16 | z << 8 | ab << 0);
+        this.setPixelRgba(i, j, x << 24 | y << 16 | z << 8 | ab << 0);
     }
 
     @Deprecated
@@ -263,7 +263,7 @@ public final class NativeImage implements AutoCloseable {
 
         for (int i = 0; i < this.getHeight(); i++) {
             for (int j = 0; j < this.getWidth(); j++) {
-                int k = this.getPixelRGBA(j, i);
+                int k = this.getPixelRgba(j, i);
                 int l = k >> 24 & 0xFF;
                 int m = k >> 16 & 0xFF;
                 int n = k >> 8 & 0xFF;
@@ -320,7 +320,7 @@ public final class NativeImage implements AutoCloseable {
         if (bl && this.format.hasAlphaChannel()) {
             for (int j = 0; j < this.getHeight(); j++) {
                 for (int k = 0; k < this.getWidth(); k++) {
-                    this.setPixelRGBA(k, j, this.getPixelRGBA(k, j) | 255 << this.format.getAlphaChannelOffset());
+                    this.setPixelRgba(k, j, this.getPixelRgba(k, j) | 255 << this.format.getAlphaChannelOffset());
                 }
             }
         }
@@ -399,7 +399,7 @@ public final class NativeImage implements AutoCloseable {
     public void fillRect(int i, int j, int k, int l, int m) {
         for (int n = j; n < j + l; n++) {
             for (int o = i; o < i + k; o++) {
-                this.setPixelRGBA(o, n, m);
+                this.setPixelRgba(o, n, m);
             }
         }
     }
@@ -409,8 +409,8 @@ public final class NativeImage implements AutoCloseable {
             for (int p = 0; p < m; p++) {
                 int q = bl ? m - 1 - p : p;
                 int r = bl2 ? n - 1 - o : o;
-                int s = this.getPixelRGBA(i + p, j + o);
-                this.setPixelRGBA(i + k + q, j + l + r, s);
+                int s = this.getPixelRgba(i + p, j + o);
+                this.setPixelRgba(i + k + q, j + l + r, s);
             }
         }
     }

@@ -33,7 +33,7 @@ public class ChatHud extends DrawableHelper {
     }
 
     public void render(int i) {
-        if (this.client.options.chatVisibility != ChatVisibility.HIDDEN) {
+        if (this.method_23677()) {
             int j = this.getVisibleLineCount();
             int k = this.visibleMessages.size();
             if (k > 0) {
@@ -92,6 +92,10 @@ public class ChatHud extends DrawableHelper {
                 RenderSystem.popMatrix();
             }
         }
+    }
+
+    private boolean method_23677() {
+        return this.client.options.chatVisibility != ChatVisibility.HIDDEN;
     }
 
     private static double getMessageOpacityMultiplier(int i) {
@@ -190,34 +194,34 @@ public class ChatHud extends DrawableHelper {
 
     @Nullable
     public Text getText(double d, double e) {
-        if (!this.isChatFocused()) {
-            return null;
-        }
+        if (this.isChatFocused() && !this.client.options.hudHidden && this.method_23677()) {
+            double f = this.getChatScale();
+            double g = d - 2.0;
+            double h = this.client.getWindow().getScaledHeight() - e - 40.0;
+            g = MathHelper.floor(g / f);
+            h = MathHelper.floor(h / f);
+            if (!(g < 0.0) && !(h < 0.0)) {
+                int i = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
+                if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < 9 * i + i) {
+                    int j = (int)(h / 9.0 + this.scrolledLines);
+                    if (j >= 0 && j < this.visibleMessages.size()) {
+                        ChatHudLine chatHudLine = this.visibleMessages.get(j);
+                        int k = 0;
 
-        double f = this.getChatScale();
-        double g = d - 2.0;
-        double h = this.client.getWindow().getScaledHeight() - e - 40.0;
-        g = MathHelper.floor(g / f);
-        h = MathHelper.floor(h / f);
-        if (!(g < 0.0) && !(h < 0.0)) {
-            int i = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
-            if (g <= MathHelper.floor(this.getWidth() / this.getChatScale()) && h < 9 * i + i) {
-                int j = (int)(h / 9.0 + this.scrolledLines);
-                if (j >= 0 && j < this.visibleMessages.size()) {
-                    ChatHudLine chatHudLine = this.visibleMessages.get(j);
-                    int k = 0;
-
-                    for (Text text : chatHudLine.getText()) {
-                        if (text instanceof LiteralText) {
-                            k += this.client.textRenderer.getStringWidth(Texts.getRenderChatMessage(((LiteralText)text).getRawString(), false));
-                            if (k > g) {
-                                return text;
+                        for (Text text : chatHudLine.getText()) {
+                            if (text instanceof LiteralText) {
+                                k += this.client.textRenderer.getStringWidth(Texts.getRenderChatMessage(((LiteralText)text).getRawString(), false));
+                                if (k > g) {
+                                    return text;
+                                }
                             }
                         }
                     }
-                }
 
-                return null;
+                    return null;
+                } else {
+                    return null;
+                }
             } else {
                 return null;
             }
