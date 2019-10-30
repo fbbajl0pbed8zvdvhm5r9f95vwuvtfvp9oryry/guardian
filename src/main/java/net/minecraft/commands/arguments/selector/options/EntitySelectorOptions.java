@@ -494,7 +494,11 @@ public class EntitySelectorOptions {
                             }
 
                             ServerLevel serverLevel = (ServerLevel)entity.level;
-                            LootItemCondition lootItemCondition = serverLevel.getServer().getPredicateManager().get(resourceLocation, LootItemCondition.FALSE);
+                            LootItemCondition lootItemCondition = serverLevel.getServer().getPredicateManager().get(resourceLocation);
+                            if (lootItemCondition == null) {
+                                return false;
+                            }
+
                             LootContext lootContext = new LootContext.Builder(serverLevel)
                                 .withParameter(LootContextParams.THIS_ENTITY, entity)
                                 .withParameter(LootContextParams.BLOCK_POS, new BlockPos(entity))
