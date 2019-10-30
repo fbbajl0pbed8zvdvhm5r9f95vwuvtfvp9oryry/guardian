@@ -31,6 +31,7 @@ public abstract class Particle {
     private AABB bb;
     protected boolean onGround;
     protected boolean hasPhysics;
+    private boolean stoppedByCollision;
     protected boolean removed;
     protected float bbWidth;
     protected float bbHeight;
@@ -163,9 +164,13 @@ public abstract class Particle {
     }
 
     public void move(double d, double e, double f) {
+        if (this.stoppedByCollision) {
+            e = 0.0;
+        }
+
         double g = d;
         double h = e;
-        if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
+        if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0) && !this.stoppedByCollision) {
             Vec3 vec3 = Entity.collideBoundingBoxHeuristically((Entity)null, new Vec3(d, e, f), this.getBoundingBox(), this.level, CollisionContext.empty(), new RewindableStream(Stream.empty()));
             d = vec3.x;
             e = vec3.y;
@@ -177,7 +182,11 @@ public abstract class Particle {
             this.setLocationFromBoundingbox();
         }
 
-        this.onGround = e != e && h < 0.0;
+        if (Math.abs(e) < 9.999999747378752E-6) {
+            this.stoppedByCollision = true;
+        }
+
+        this.onGround = h != e && h < 0.0;
         if (g != d) {
             this.xd = 0.0;
         }

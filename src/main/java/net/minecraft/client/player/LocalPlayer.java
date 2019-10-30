@@ -634,11 +634,12 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.setSprinting(true);
         }
 
+        boolean bl8;
         if (this.isSprinting()) {
-            boolean bl6 = !this.input.hasForwardImpulse() || !bl5;
-            boolean bl7 = bl6 || this.horizontalCollision || this.isInWater() && !this.isUnderWater();
+            bl8 = !this.input.hasForwardImpulse() || !bl5;
+            boolean bl7 = bl8 || this.horizontalCollision || this.isInWater() && !this.isUnderWater();
             if (this.isSwimming()) {
-                if (!this.onGround && !this.input.shiftKeyDown && bl6 || !this.isInWater()) {
+                if (!this.onGround && !this.input.shiftKeyDown && bl8 || !this.isInWater()) {
                     this.setSprinting(false);
                 }
             } else if (bl7) {
@@ -646,10 +647,12 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
+        bl8 = false;
         if (this.abilities.mayfly) {
             if (this.minecraft.gameMode.isAlwaysFlying()) {
                 if (!this.abilities.flying) {
                     this.abilities.flying = true;
+                    bl8 = true;
                     this.onUpdateAbilities();
                 }
             } else if (!bl && this.input.jumping && !bl4) {
@@ -657,13 +660,14 @@ public class LocalPlayer extends AbstractClientPlayer {
                     this.jumpTriggerTime = 7;
                 } else if (!this.isSwimming()) {
                     this.abilities.flying = !this.abilities.flying;
+                    bl8 = true;
                     this.onUpdateAbilities();
                     this.jumpTriggerTime = 0;
                 }
             }
         }
 
-        if (this.input.jumping && !bl && !this.abilities.flying) {
+        if (this.input.jumping && !bl8 && !bl && !this.abilities.flying) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
             if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
                 this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING)));

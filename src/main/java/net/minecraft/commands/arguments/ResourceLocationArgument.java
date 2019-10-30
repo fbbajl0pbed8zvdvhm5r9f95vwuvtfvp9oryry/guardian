@@ -13,17 +13,19 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.storage.loot.PredicateManager;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ResourceLocationArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_ID = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("argument.id.unknown", new Object[]{object});
-    });
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_ADVANCEMENT = new DynamicCommandExceptionType((object) -> {
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ADVANCEMENT = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("advancement.advancementNotFound", new Object[]{object});
     });
-    public static final DynamicCommandExceptionType ERROR_UNKNOWN_RECIPE = new DynamicCommandExceptionType((object) -> {
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_RECIPE = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("recipe.notFound", new Object[]{object});
+    });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType((object) -> {
+        return new TranslatableComponent("predicate.unknown", new Object[]{object});
     });
 
     public static ResourceLocationArgument id() {
@@ -46,6 +48,17 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         return (Recipe)recipeManager.byKey(resourceLocation).orElseThrow(() -> {
             return ERROR_UNKNOWN_RECIPE.create(resourceLocation);
         });
+    }
+
+    public static LootItemCondition getPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = (ResourceLocation)commandContext.getArgument(string, ResourceLocation.class);
+        PredicateManager predicateManager = ((CommandSourceStack)commandContext.getSource()).getServer().getPredicateManager();
+        LootItemCondition lootItemCondition = predicateManager.get(resourceLocation);
+        if (lootItemCondition == null) {
+            throw ERROR_UNKNOWN_PREDICATE.create(resourceLocation);
+        } else {
+            return lootItemCondition;
+        }
     }
 
     public static ResourceLocation getId(CommandContext<CommandSourceStack> commandContext, String string) {

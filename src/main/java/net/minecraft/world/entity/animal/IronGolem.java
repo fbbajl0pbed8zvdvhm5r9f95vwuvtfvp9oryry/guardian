@@ -1,5 +1,10 @@
 package net.minecraft.world.entity.animal;
 
+import com.google.common.collect.ImmutableList;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -165,14 +170,7 @@ public class IronGolem extends AbstractGolem {
     }
 
     public Crackiness getCrackiness() {
-        float f = this.getHealth();
-        if (f < 25.0F) {
-            return IronGolem.Crackiness.HIGH;
-        } else if (f < 50.0F) {
-            return IronGolem.Crackiness.MEDIUM;
-        } else {
-            return f < 75.0F ? IronGolem.Crackiness.LOW : IronGolem.Crackiness.NONE;
-        }
+        return IronGolem.Crackiness.byFraction(this.getHealth() / this.getMaxHealth());
     }
 
     @Environment(EnvType.CLIENT)
@@ -287,10 +285,34 @@ public class IronGolem extends AbstractGolem {
     }
 
     public static enum Crackiness {
-        NONE,
-        LOW,
-        MEDIUM,
-        HIGH;
+        NONE(1.0F),
+        LOW(0.75F),
+        MEDIUM(0.5F),
+        HIGH(0.25F);
+
+        private static final List<Crackiness> BY_DAMAGE = (List)Stream.of(values()).sorted(Comparator.comparingDouble((crackiness) -> {
+            return (double)crackiness.fraction;
+        })).collect(ImmutableList.toImmutableList());
+        private final float fraction;
+
+        private Crackiness(float f) {
+            this.fraction = f;
+        }
+
+        public static Crackiness byFraction(float f) {
+            Iterator var1 = BY_DAMAGE.iterator();
+
+            Crackiness crackiness;
+            do {
+                if (!var1.hasNext()) {
+                    return NONE;
+                }
+
+                crackiness = (Crackiness)var1.next();
+            } while(!(f < crackiness.fraction));
+
+            return crackiness;
+        }
     }
 }
 

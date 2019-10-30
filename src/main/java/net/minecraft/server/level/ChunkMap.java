@@ -343,6 +343,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             this.processUnloads(() -> {
                 return true;
             });
+            this.flushWorker();
             LOGGER.info((String)"ThreadedAnvilChunkStorage ({}): All chunks are saved", (Object)this.storageFolder.getName());
         } else {
             this.visibleChunkMap.values().stream().filter(ChunkHolder::wasAccessibleSinceLastSave).forEach((chunkHolder) -> {

@@ -102,6 +102,10 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             this.id = resourceLocation;
         }
 
+        public ResourceLocation getId() {
+            return this.id;
+        }
+
         public Component copy() {
             return new StorageNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.id);
         }

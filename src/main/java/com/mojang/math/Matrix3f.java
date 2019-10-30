@@ -109,7 +109,7 @@ public final class Matrix3f {
 
     private static Quaternion stepJacobi(Matrix3f matrix3f) {
         Matrix3f matrix3f2 = new Matrix3f();
-        Quaternion quaternion = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+        Quaternion quaternion = Quaternion.ONE.copy();
         Pair pair3;
         Float float_4;
         Float float_5;
@@ -196,8 +196,8 @@ public final class Matrix3f {
     }
 
     public Triple<Quaternion, Vector3f, Quaternion> svdDecompose() {
-        Quaternion quaternion = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
-        Quaternion quaternion2 = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+        Quaternion quaternion = Quaternion.ONE.copy();
+        Quaternion quaternion2 = Quaternion.ONE.copy();
         Matrix3f matrix3f = new Matrix3f(this, true);
         matrix3f.mul(this);
 
