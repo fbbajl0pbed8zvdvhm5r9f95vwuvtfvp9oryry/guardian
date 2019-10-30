@@ -20,13 +20,13 @@ public enum ToolMaterials implements ToolMaterial {
     private final int enchantability;
     private final Lazy<Ingredient> repairIngredient;
 
-    ToolMaterials(int i, int j, float f, float g, int k, Supplier<Ingredient> supplier) {
-        this.miningLevel = i;
-        this.itemDurability = j;
-        this.miningSpeed = f;
-        this.attackDamage = g;
-        this.enchantability = k;
-        this.repairIngredient = new Lazy<>(supplier);
+    ToolMaterials(int miningLevel, int itemDurability, float miningSpeed, float attackDamage, int enchantibility, Supplier<Ingredient> repairIngredient) {
+        this.miningLevel = miningLevel;
+        this.itemDurability = itemDurability;
+        this.miningSpeed = miningSpeed;
+        this.attackDamage = attackDamage;
+        this.enchantability = enchantibility;
+        this.repairIngredient = new Lazy<>(repairIngredient);
     }
 
     @Override

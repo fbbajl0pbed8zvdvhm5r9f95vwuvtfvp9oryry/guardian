@@ -25,16 +25,18 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
     public AdvancementUpdateS2CPacket() {
     }
 
-    public AdvancementUpdateS2CPacket(boolean bl, Collection<Advancement> collection, Set<Identifier> set, Map<Identifier, AdvancementProgress> map) {
-        this.clearCurrent = bl;
+    public AdvancementUpdateS2CPacket(
+        boolean clearCurrent, Collection<Advancement> toEarn, Set<Identifier> toRemove, Map<Identifier, AdvancementProgress> toSetProgress
+    ) {
+        this.clearCurrent = clearCurrent;
         this.toEarn = Maps.newHashMap();
 
-        for (Advancement advancement : collection) {
+        for (Advancement advancement : toEarn) {
             this.toEarn.put(advancement.getId(), advancement.createTask());
         }
 
-        this.toRemove = set;
-        this.toSetProgress = Maps.newHashMap(map);
+        this.toRemove = toRemove;
+        this.toSetProgress = Maps.newHashMap(toSetProgress);
     }
 
     public void method_11925(ClientPlayPacketListener clientPlayPacketListener) {
@@ -42,57 +44,57 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
     }
 
     @Override
-    public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.clearCurrent = packetByteBuf.readBoolean();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.clearCurrent = buf.readBoolean();
         this.toEarn = Maps.newHashMap();
         this.toRemove = Sets.newLinkedHashSet();
         this.toSetProgress = Maps.newHashMap();
-        int i = packetByteBuf.readVarInt();
+        int i = buf.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            Identifier identifier = packetByteBuf.readIdentifier();
-            Advancement.Task task = Advancement.Task.fromPacket(packetByteBuf);
+            Identifier identifier = buf.readIdentifier();
+            Advancement.Task task = Advancement.Task.fromPacket(buf);
             this.toEarn.put(identifier, task);
         }
 
-        i = packetByteBuf.readVarInt();
+        i = buf.readVarInt();
 
         for (int k = 0; k < i; k++) {
-            Identifier identifier2 = packetByteBuf.readIdentifier();
+            Identifier identifier2 = buf.readIdentifier();
             this.toRemove.add(identifier2);
         }
 
-        i = packetByteBuf.readVarInt();
+        i = buf.readVarInt();
 
         for (int l = 0; l < i; l++) {
-            Identifier identifier3 = packetByteBuf.readIdentifier();
-            this.toSetProgress.put(identifier3, AdvancementProgress.fromPacket(packetByteBuf));
+            Identifier identifier3 = buf.readIdentifier();
+            this.toSetProgress.put(identifier3, AdvancementProgress.fromPacket(buf));
         }
     }
 
     @Override
-    public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeBoolean(this.clearCurrent);
-        packetByteBuf.writeVarInt(this.toEarn.size());
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeBoolean(this.clearCurrent);
+        buf.writeVarInt(this.toEarn.size());
 
         for (Entry<Identifier, Advancement.Task> entry : this.toEarn.entrySet()) {
             Identifier identifier = entry.getKey();
             Advancement.Task task = entry.getValue();
-            packetByteBuf.writeIdentifier(identifier);
-            task.toPacket(packetByteBuf);
+            buf.writeIdentifier(identifier);
+            task.toPacket(buf);
         }
 
-        packetByteBuf.writeVarInt(this.toRemove.size());
+        buf.writeVarInt(this.toRemove.size());
 
         for (Identifier identifier2 : this.toRemove) {
-            packetByteBuf.writeIdentifier(identifier2);
+            buf.writeIdentifier(identifier2);
         }
 
-        packetByteBuf.writeVarInt(this.toSetProgress.size());
+        buf.writeVarInt(this.toSetProgress.size());
 
         for (Entry<Identifier, AdvancementProgress> entry2 : this.toSetProgress.entrySet()) {
-            packetByteBuf.writeIdentifier(entry2.getKey());
-            entry2.getValue().toPacket(packetByteBuf);
+            buf.writeIdentifier(entry2.getKey());
+            entry2.getValue().toPacket(buf);
         }
     }
 

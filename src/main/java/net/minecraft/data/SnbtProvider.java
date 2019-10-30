@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -23,22 +23,22 @@ import org.apache.logging.log4j.Logger;
 public class SnbtProvider implements DataProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator root;
-    private final List<SnbtProvider.class_4460> field_20309 = Lists.newArrayList();
+    private final List<SnbtProvider.Tweaker> write = Lists.newArrayList();
 
     public SnbtProvider(DataGenerator dataGenerator) {
         this.root = dataGenerator;
     }
 
-    public SnbtProvider method_21672(SnbtProvider.class_4460 lvt1) {
-        this.field_20309.add(lvt1);
+    public SnbtProvider addWriter(SnbtProvider.Tweaker tweaker) {
+        this.write.add(tweaker);
         return this;
     }
 
-    private CompoundTag method_21673(String string, CompoundTag compoundTag) {
+    private CompoundTag write(String string, CompoundTag compoundTag) {
         CompoundTag compoundTag2 = compoundTag;
 
-        for (SnbtProvider.class_4460 lvt5 : this.field_20309) {
-            compoundTag2 = lvt5.method_21674(string, compoundTag2);
+        for (SnbtProvider.Tweaker tweaker : this.write) {
+            compoundTag2 = tweaker.write(string, compoundTag2);
         }
 
         return compoundTag2;
@@ -47,19 +47,19 @@ public class SnbtProvider implements DataProvider {
     @Override
     public void run(DataCache dataCache) throws IOException {
         Path path = this.root.getOutput();
-        List<CompletableFuture<SnbtProvider.class_4511>> list = Lists.newArrayList();
+        List<CompletableFuture<SnbtProvider.CompressedData>> list = Lists.newArrayList();
 
         for (Path path2 : this.root.getInputs()) {
             Files.walk(path2)
                 .filter(pathx -> pathx.toString().endsWith(".snbt"))
                 .forEach(
                     path2x -> list.add(
-                        CompletableFuture.supplyAsync(() -> this.method_22144(path2x, this.method_10500(path2, path2x)), SystemUtil.getServerWorkerExecutor())
+                        CompletableFuture.supplyAsync(() -> this.toCompressedNbt(path2x, this.getFileName(path2, path2x)), Util.getServerWorkerExecutor())
                     )
                 );
         }
 
-        SystemUtil.thenCombine(list).join().stream().filter(Objects::nonNull).forEach(lvt3 -> this.method_10497(dataCache, lvt3, path));
+        Util.combine(list).join().stream().filter(Objects::nonNull).forEach(compressedData -> this.write(dataCache, compressedData, path));
     }
 
     @Override
@@ -67,62 +67,62 @@ public class SnbtProvider implements DataProvider {
         return "SNBT -> NBT";
     }
 
-    private String method_10500(Path path, Path path2) {
-        String string = path.relativize(path2).toString().replaceAll("\\\\", "/");
+    private String getFileName(Path root, Path file) {
+        String string = root.relativize(file).toString().replaceAll("\\\\", "/");
         return string.substring(0, string.length() - ".snbt".length());
     }
 
     @Nullable
-    private SnbtProvider.class_4511 method_22144(Path path, String string) {
+    private SnbtProvider.CompressedData toCompressedNbt(Path path, String name) {
         try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
-            String string2 = IOUtils.toString(bufferedReader);
+            String string = IOUtils.toString(bufferedReader);
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            NbtIo.writeCompressed(this.method_21673(string, StringNbtReader.parse(string2)), byteArrayOutputStream);
+            NbtIo.writeCompressed(this.write(name, StringNbtReader.parse(string)), byteArrayOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
-            String string3 = SHA1.hashBytes(bs).toString();
-            return new SnbtProvider.class_4511(string, bs, string3);
+            String string2 = SHA1.hashBytes(bs).toString();
+            return new SnbtProvider.CompressedData(name, bs, string2);
         } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", string, path, commandSyntaxException);
+            LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", name, path, commandSyntaxException);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", string, path, iOException);
+            LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", name, path, iOException);
         }
 
         return null;
     }
 
-    private void method_10497(DataCache dataCache, SnbtProvider.class_4511 lvt2, Path path) {
-        Path path2 = path.resolve(lvt2.field_20538 + ".nbt");
+    private void write(DataCache dataCache, SnbtProvider.CompressedData compressedData, Path path) {
+        Path path2 = path.resolve(compressedData.name + ".nbt");
 
         try {
-            if (!Objects.equals(dataCache.getOldSha1(path2), lvt2.field_20540) || !Files.exists(path2)) {
+            if (!Objects.equals(dataCache.getOldSha1(path2), compressedData.sha1) || !Files.exists(path2)) {
                 Files.createDirectories(path2.getParent());
 
                 try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                    outputStream.write(lvt2.field_20539);
+                    outputStream.write(compressedData.bytes);
                 }
             }
 
-            dataCache.updateSha1(path2, lvt2.field_20540);
+            dataCache.updateSha1(path2, compressedData.sha1);
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't write structure {} at {}", lvt2.field_20538, path2, iOException);
+            LOGGER.error("Couldn't write structure {} at {}", compressedData.name, path2, iOException);
+        }
+    }
+
+    static class CompressedData {
+        private final String name;
+        private final byte[] bytes;
+        private final String sha1;
+
+        public CompressedData(String string, byte[] bs, String string2) {
+            this.name = string;
+            this.bytes = bs;
+            this.sha1 = string2;
         }
     }
 
     @FunctionalInterface
-    public interface class_4460 {
-        CompoundTag method_21674(String string, CompoundTag compoundTag);
-    }
-
-    static class class_4511 {
-        private final String field_20538;
-        private final byte[] field_20539;
-        private final String field_20540;
-
-        public class_4511(String string, byte[] bs, String string2) {
-            this.field_20538 = string;
-            this.field_20539 = bs;
-            this.field_20540 = string2;
-        }
+    public interface Tweaker {
+        CompoundTag write(String name, CompoundTag nbt);
     }
 }
 

@@ -33,19 +33,19 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        BlockState blockState2 = world.getBlockState(blockPos.up());
-        if (blockState2.isAir()) {
-            entity.onBubbleColumnSurfaceCollision(blockState.get(DRAG));
+    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+        BlockState blockState = world.getBlockState(pos.up());
+        if (blockState.isAir()) {
+            entity.onBubbleColumnSurfaceCollision(state.get(DRAG));
             if (!world.isClient) {
                 ServerWorld serverWorld = (ServerWorld)world;
 
                 for (int i = 0; i < 2; i++) {
                     serverWorld.spawnParticles(
                         ParticleTypes.SPLASH,
-                        blockPos.getX() + world.random.nextFloat(),
-                        blockPos.getY() + 1,
-                        blockPos.getZ() + world.random.nextFloat(),
+                        pos.getX() + world.random.nextFloat(),
+                        pos.getY() + 1,
+                        pos.getZ() + world.random.nextFloat(),
                         1,
                         0.0,
                         0.0,
@@ -54,9 +54,9 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
                     );
                     serverWorld.spawnParticles(
                         ParticleTypes.BUBBLE,
-                        blockPos.getX() + world.random.nextFloat(),
-                        blockPos.getY() + 1,
-                        blockPos.getZ() + world.random.nextFloat(),
+                        pos.getX() + world.random.nextFloat(),
+                        pos.getY() + 1,
+                        pos.getZ() + world.random.nextFloat(),
                         1,
                         0.0,
                         0.01,
@@ -66,38 +66,38 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
                 }
             }
         } else {
-            entity.onBubbleColumnCollision(blockState.get(DRAG));
+            entity.onBubbleColumnCollision(state.get(DRAG));
         }
     }
 
     @Override
-    public void onBlockAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        update(world, blockPos.up(), calculateDrag(world, blockPos.method_10074()));
+    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean moved) {
+        update(world, pos.up(), calculateDrag(world, pos.method_10074()));
     }
 
     @Override
-    public void scheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
-        update(serverWorld, blockPos.up(), calculateDrag(serverWorld, blockPos));
+    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        update(world, pos.up(), calculateDrag(world, pos));
     }
 
     @Override
-    public FluidState getFluidState(BlockState blockState) {
+    public FluidState getFluidState(BlockState state) {
         return Fluids.WATER.getStill(false);
     }
 
-    public static void update(IWorld iWorld, BlockPos blockPos, boolean bl) {
-        if (isStillWater(iWorld, blockPos)) {
-            iWorld.setBlockState(blockPos, Blocks.BUBBLE_COLUMN.getDefaultState().with(DRAG, bl), 2);
+    public static void update(IWorld world, BlockPos pos, boolean drag) {
+        if (isStillWater(world, pos)) {
+            world.setBlockState(pos, Blocks.BUBBLE_COLUMN.getDefaultState().with(DRAG, drag), 2);
         }
     }
 
-    public static boolean isStillWater(IWorld iWorld, BlockPos blockPos) {
-        FluidState fluidState = iWorld.getFluidState(blockPos);
-        return iWorld.getBlockState(blockPos).getBlock() == Blocks.WATER && fluidState.getLevel() >= 8 && fluidState.isStill();
+    public static boolean isStillWater(IWorld world, BlockPos pos) {
+        FluidState fluidState = world.getFluidState(pos);
+        return world.getBlockState(pos).getBlock() == Blocks.WATER && fluidState.getLevel() >= 8 && fluidState.isStill();
     }
 
-    private static boolean calculateDrag(BlockView blockView, BlockPos blockPos) {
-        BlockState blockState = blockView.getBlockState(blockPos);
+    private static boolean calculateDrag(BlockView world, BlockPos pos) {
+        BlockState blockState = world.getBlockState(pos);
         Block block = blockState.getBlock();
         return block == Blocks.BUBBLE_COLUMN ? blockState.get(DRAG) : block != Blocks.SOUL_SAND;
     }
@@ -109,11 +109,11 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double f = blockPos.getZ();
-        if (blockState.get(DRAG)) {
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        double d = pos.getX();
+        double e = pos.getY();
+        double f = pos.getZ();
+        if (state.get(DRAG)) {
             world.addImportantParticle(ParticleTypes.CURRENT_DOWN, d + 0.5, e + 0.8, f, 0.0, 0.0, 0.0);
             if (random.nextInt(200) == 0) {
                 world.playSound(
@@ -146,36 +146,34 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(
-        BlockState blockState, Direction direction, BlockState blockState2, IWorld iWorld, BlockPos blockPos, BlockPos blockPos2
-    ) {
-        if (!blockState.canPlaceAt(iWorld, blockPos)) {
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction facing, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos) {
+        if (!state.canPlaceAt(world, pos)) {
             return Blocks.WATER.getDefaultState();
         }
 
-        if (direction == Direction.DOWN) {
-            iWorld.setBlockState(blockPos, Blocks.BUBBLE_COLUMN.getDefaultState().with(DRAG, calculateDrag(iWorld, blockPos2)), 2);
-        } else if (direction == Direction.UP && blockState2.getBlock() != Blocks.BUBBLE_COLUMN && isStillWater(iWorld, blockPos2)) {
-            iWorld.getBlockTickScheduler().schedule(blockPos, this, this.getTickRate(iWorld));
+        if (facing == Direction.DOWN) {
+            world.setBlockState(pos, Blocks.BUBBLE_COLUMN.getDefaultState().with(DRAG, calculateDrag(world, neighborPos)), 2);
+        } else if (facing == Direction.UP && neighborState.getBlock() != Blocks.BUBBLE_COLUMN && isStillWater(world, neighborPos)) {
+            world.getBlockTickScheduler().schedule(pos, this, this.getTickRate(world));
         }
 
-        iWorld.getFluidTickScheduler().schedule(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(iWorld));
-        return super.getStateForNeighborUpdate(blockState, direction, blockState2, iWorld, blockPos, blockPos2);
+        world.getFluidTickScheduler().schedule(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+        return super.getStateForNeighborUpdate(state, facing, neighborState, world, pos, neighborPos);
     }
 
     @Override
-    public boolean canPlaceAt(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos.method_10074()).getBlock();
+    public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
+        Block block = world.getBlockState(pos.method_10074()).getBlock();
         return block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA_BLOCK || block == Blocks.SOUL_SAND;
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
+    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext ePos) {
         return VoxelShapes.empty();
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState blockState) {
+    public BlockRenderType getRenderType(BlockState state) {
         return BlockRenderType.INVISIBLE;
     }
 
@@ -185,8 +183,8 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
     }
 
     @Override
-    public Fluid tryDrainFluid(IWorld iWorld, BlockPos blockPos, BlockState blockState) {
-        iWorld.setBlockState(blockPos, Blocks.AIR.getDefaultState(), 11);
+    public Fluid tryDrainFluid(IWorld world, BlockPos pos, BlockState state) {
+        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 11);
         return Fluids.WATER;
     }
 }

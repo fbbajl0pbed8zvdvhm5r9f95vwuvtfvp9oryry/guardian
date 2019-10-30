@@ -15,12 +15,12 @@ import net.minecraft.world.WorldView;
 public class WaterDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
 
-    public WaterDebugRenderer(MinecraftClient minecraftClient) {
-        this.client = minecraftClient;
+    public WaterDebugRenderer(MinecraftClient client) {
+        this.client = client;
     }
 
     @Override
-    public void method_23109(long l) {
+    public void render(long limitTime) {
         Camera camera = this.client.gameRenderer.getCamera();
         double d = camera.getPos().x;
         double e = camera.getPos().y;
@@ -37,7 +37,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.matches(FluidTags.WATER)) {
                 double g = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
-                DebugRenderer.method_23102(
+                DebugRenderer.drawBox(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, g, blockPos2.getZ() + 0.99F)
                         .offset(-d, -e, -f),
                     1.0F,
@@ -51,7 +51,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState2 = worldView.getFluidState(blockPos3);
             if (fluidState2.matches(FluidTags.WATER)) {
-                DebugRenderer.method_23105(
+                DebugRenderer.drawString(
                     String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(worldView, blockPos3),

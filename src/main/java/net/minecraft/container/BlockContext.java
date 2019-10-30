@@ -9,29 +9,29 @@ import net.minecraft.world.World;
 public interface BlockContext {
     BlockContext EMPTY = new BlockContext() {
         @Override
-        public <T> Optional<T> run(BiFunction<World, BlockPos, T> biFunction) {
+        public <T> Optional<T> run(BiFunction<World, BlockPos, T> function) {
             return Optional.empty();
         }
     };
 
-    static BlockContext create(final World world, final BlockPos blockPos) {
+    static BlockContext create(final World world2, final BlockPos world) {
         return new BlockContext() {
             @Override
-            public <T> Optional<T> run(BiFunction<World, BlockPos, T> biFunction) {
-                return Optional.of(biFunction.apply(world, blockPos));
+            public <T> Optional<T> run(BiFunction<World, BlockPos, T> function) {
+                return Optional.of(function.apply(world2, world));
             }
         };
     }
 
-    <T> Optional<T> run(BiFunction<World, BlockPos, T> biFunction);
+    <T> Optional<T> run(BiFunction<World, BlockPos, T> function);
 
-    default <T> T run(BiFunction<World, BlockPos, T> biFunction, T object) {
-        return this.run(biFunction).orElse(object);
+    default <T> T run(BiFunction<World, BlockPos, T> function, T defaultValue) {
+        return this.run(function).orElse(defaultValue);
     }
 
-    default void run(BiConsumer<World, BlockPos> biConsumer) {
+    default void run(BiConsumer<World, BlockPos> function) {
         this.run((world, blockPos) -> {
-            biConsumer.accept(world, blockPos);
+            function.accept(world, blockPos);
             return Optional.empty();
         });
     }

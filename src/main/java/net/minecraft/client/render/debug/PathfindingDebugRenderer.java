@@ -13,7 +13,7 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -25,29 +25,29 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
     private final Map<Integer, Float> field_4617 = Maps.newHashMap();
     private final Map<Integer, Long> pathTimes = Maps.newHashMap();
 
-    public PathfindingDebugRenderer(MinecraftClient minecraftClient) {
-        this.client = minecraftClient;
+    public PathfindingDebugRenderer(MinecraftClient client) {
+        this.client = client;
     }
 
-    public void addPath(int i, Path path, float f) {
-        this.paths.put(i, path);
-        this.pathTimes.put(i, SystemUtil.getMeasuringTimeMs());
-        this.field_4617.put(i, f);
+    public void addPath(int id, Path path, float f) {
+        this.paths.put(id, path);
+        this.pathTimes.put(id, Util.getMeasuringTimeMs());
+        this.field_4617.put(id, f);
     }
 
     @Override
-    public void method_23109(long l) {
+    public void render(long limitTime) {
         if (!this.paths.isEmpty()) {
-            long m = SystemUtil.getMeasuringTimeMs();
+            long l = Util.getMeasuringTimeMs();
 
             for (Integer integer : this.paths.keySet()) {
                 Path path = this.paths.get(integer);
                 float f = this.field_4617.get(integer);
-                method_23118(this.method_23120(), path, f, true, true);
+                drawPath(this.getCamera(), path, f, true, true);
             }
 
             for (Integer integer2 : this.pathTimes.keySet().toArray(new Integer[0])) {
-                if (m - this.pathTimes.get(integer2) > 20000L) {
+                if (l - this.pathTimes.get(integer2) > 20000L) {
                     this.paths.remove(integer2);
                     this.pathTimes.remove(integer2);
                 }
@@ -55,27 +55,27 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    public static void method_23118(Camera camera, Path path, float f, boolean bl, boolean bl2) {
+    public static void drawPath(Camera camera, Path path, float f, boolean bl, boolean bl2) {
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.color4f(0.0F, 1.0F, 0.0F, 0.75F);
         RenderSystem.disableTexture();
         RenderSystem.lineWidth(6.0F);
-        method_23121(camera, path, f, bl, bl2);
+        drawPathInternal(camera, path, f, bl, bl2);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         RenderSystem.popMatrix();
     }
 
-    private static void method_23121(Camera camera, Path path, float f, boolean bl, boolean bl2) {
-        method_23117(camera, path);
+    private static void drawPathInternal(Camera camera, Path path, float f, boolean bl, boolean bl2) {
+        drawPathLines(camera, path);
         double d = camera.getPos().x;
         double e = camera.getPos().y;
         double g = camera.getPos().z;
         BlockPos blockPos = path.getTarget();
-        if (method_23119(camera, blockPos) <= 40.0F) {
-            DebugRenderer.method_23102(
+        if (getManhattanDistance(camera, blockPos) <= 40.0F) {
+            DebugRenderer.drawBox(
                 new Box(
                         blockPos.getX() + 0.25F,
                         blockPos.getY() + 0.25F,
@@ -93,10 +93,10 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
             for (int i = 0; i < path.getLength(); i++) {
                 PathNode pathNode = path.getNode(i);
-                if (method_23119(camera, pathNode.method_22879()) <= 40.0F) {
+                if (getManhattanDistance(camera, pathNode.getPos()) <= 40.0F) {
                     float h = i == path.getCurrentNodeIndex() ? 1.0F : 0.0F;
                     float j = i == path.getCurrentNodeIndex() ? 0.0F : 1.0F;
-                    DebugRenderer.method_23102(
+                    DebugRenderer.drawBox(
                         new Box(
                                 pathNode.x + 0.5F - f,
                                 pathNode.y + 0.01F * i,
@@ -117,18 +117,18 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
         if (bl) {
             for (PathNode pathNode2 : path.method_22881()) {
-                if (method_23119(camera, pathNode2.method_22879()) <= 40.0F) {
-                    DebugRenderer.method_23105(String.format("%s", pathNode2.type), pathNode2.x + 0.5, pathNode2.y + 0.75, pathNode2.z + 0.5, -65536);
-                    DebugRenderer.method_23105(
+                if (getManhattanDistance(camera, pathNode2.getPos()) <= 40.0F) {
+                    DebugRenderer.drawString(String.format("%s", pathNode2.type), pathNode2.x + 0.5, pathNode2.y + 0.75, pathNode2.z + 0.5, -65536);
+                    DebugRenderer.drawString(
                         String.format(Locale.ROOT, "%.2f", pathNode2.penalty), pathNode2.x + 0.5, pathNode2.y + 0.25, pathNode2.z + 0.5, -65536
                     );
                 }
             }
 
             for (PathNode pathNode3 : path.method_22880()) {
-                if (method_23119(camera, pathNode3.method_22879()) <= 40.0F) {
-                    DebugRenderer.method_23105(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -16776961);
-                    DebugRenderer.method_23105(
+                if (getManhattanDistance(camera, pathNode3.getPos()) <= 40.0F) {
+                    DebugRenderer.drawString(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -16776961);
+                    DebugRenderer.drawString(
                         String.format(Locale.ROOT, "%.2f", pathNode3.penalty), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, -16776961
                     );
                 }
@@ -138,9 +138,9 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         if (bl2) {
             for (int k = 0; k < path.getLength(); k++) {
                 PathNode pathNode4 = path.getNode(k);
-                if (method_23119(camera, pathNode4.method_22879()) <= 40.0F) {
-                    DebugRenderer.method_23105(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1);
-                    DebugRenderer.method_23105(
+                if (getManhattanDistance(camera, pathNode4.getPos()) <= 40.0F) {
+                    DebugRenderer.drawString(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1);
+                    DebugRenderer.drawString(
                         String.format(Locale.ROOT, "%.2f", pathNode4.penalty), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, -1
                     );
                 }
@@ -148,9 +148,9 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    public static void method_23117(Camera camera, Path path) {
+    public static void drawPathLines(Camera camera, Path path) {
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         double d = camera.getPos().x;
         double e = camera.getPos().y;
         double f = camera.getPos().z;
@@ -158,7 +158,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
         for (int i = 0; i < path.getLength(); i++) {
             PathNode pathNode = path.getNode(i);
-            if (!(method_23119(camera, pathNode.method_22879()) > 40.0F)) {
+            if (!(getManhattanDistance(camera, pathNode.getPos()) > 40.0F)) {
                 float g = (float)i / path.getLength() * 0.33F;
                 int j = i == 0 ? 0 : MathHelper.hsvToRgb(g, 0.9F, 0.9F);
                 int k = j >> 16 & 0xFF;
@@ -171,13 +171,11 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         tessellator.draw();
     }
 
-    private static float method_23119(Camera camera, BlockPos blockPos) {
-        return (float)(
-            Math.abs(blockPos.getX() - camera.getPos().x) + Math.abs(blockPos.getY() - camera.getPos().y) + Math.abs(blockPos.getZ() - camera.getPos().z)
-        );
+    private static float getManhattanDistance(Camera camera, BlockPos pos) {
+        return (float)(Math.abs(pos.getX() - camera.getPos().x) + Math.abs(pos.getY() - camera.getPos().y) + Math.abs(pos.getZ() - camera.getPos().z));
     }
 
-    private Camera method_23120() {
+    private Camera getCamera() {
         return this.client.gameRenderer.getCamera();
     }
 }

@@ -132,24 +132,24 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
     }
 
     @Override
-    public void initSeed(long l) {
-        if (this.seed != l || this.layerBlocks == null) {
-            this.initLayerBlocks(l);
+    public void initSeed(long seed) {
+        if (this.seed != seed || this.layerBlocks == null) {
+            this.initLayerBlocks(seed);
         }
 
-        if (this.seed != l || this.field_15623 == null || this.field_15618 == null) {
-            ChunkRandom chunkRandom = new ChunkRandom(l);
+        if (this.seed != seed || this.field_15623 == null || this.field_15618 == null) {
+            ChunkRandom chunkRandom = new ChunkRandom(seed);
             this.field_15623 = new OctaveSimplexNoiseSampler(chunkRandom, 3, 0);
             this.field_15618 = new OctaveSimplexNoiseSampler(chunkRandom, 0, 0);
         }
 
-        this.seed = l;
+        this.seed = seed;
     }
 
-    protected void initLayerBlocks(long l) {
+    protected void initLayerBlocks(long seed) {
         this.layerBlocks = new BlockState[64];
         Arrays.fill(this.layerBlocks, TERACOTTA);
-        ChunkRandom chunkRandom = new ChunkRandom(l);
+        ChunkRandom chunkRandom = new ChunkRandom(seed);
         this.field_15619 = new OctaveSimplexNoiseSampler(chunkRandom, 0, 0);
 
         for (int i = 0; i < 64; i++) {
@@ -162,51 +162,51 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
         int j = chunkRandom.nextInt(4) + 2;
 
         for (int k = 0; k < j; k++) {
-            int m = chunkRandom.nextInt(3) + 1;
-            int n = chunkRandom.nextInt(64);
+            int l = chunkRandom.nextInt(3) + 1;
+            int m = chunkRandom.nextInt(64);
 
-            for (int o = 0; n + o < 64 && o < m; o++) {
-                this.layerBlocks[n + o] = YELLOW_TERACOTTA;
+            for (int n = 0; m + n < 64 && n < l; n++) {
+                this.layerBlocks[m + n] = YELLOW_TERACOTTA;
             }
         }
 
-        int p = chunkRandom.nextInt(4) + 2;
+        int o = chunkRandom.nextInt(4) + 2;
 
-        for (int q = 0; q < p; q++) {
-            int r = chunkRandom.nextInt(3) + 2;
-            int s = chunkRandom.nextInt(64);
+        for (int p = 0; p < o; p++) {
+            int q = chunkRandom.nextInt(3) + 2;
+            int r = chunkRandom.nextInt(64);
 
-            for (int t = 0; s + t < 64 && t < r; t++) {
-                this.layerBlocks[s + t] = BROWN_TERACOTTA;
+            for (int s = 0; r + s < 64 && s < q; s++) {
+                this.layerBlocks[r + s] = BROWN_TERACOTTA;
             }
         }
 
-        int u = chunkRandom.nextInt(4) + 2;
+        int t = chunkRandom.nextInt(4) + 2;
 
-        for (int v = 0; v < u; v++) {
-            int w = chunkRandom.nextInt(3) + 1;
-            int x = chunkRandom.nextInt(64);
+        for (int u = 0; u < t; u++) {
+            int v = chunkRandom.nextInt(3) + 1;
+            int w = chunkRandom.nextInt(64);
 
-            for (int y = 0; x + y < 64 && y < w; y++) {
-                this.layerBlocks[x + y] = RED_TERACOTTA;
+            for (int x = 0; w + x < 64 && x < v; x++) {
+                this.layerBlocks[w + x] = RED_TERACOTTA;
             }
         }
 
-        int z = chunkRandom.nextInt(3) + 3;
-        int ab = 0;
+        int y = chunkRandom.nextInt(3) + 3;
+        int z = 0;
 
-        for (int bb = 0; bb < z; bb++) {
-            int cb = 1;
-            ab += chunkRandom.nextInt(16) + 4;
+        for (int ab = 0; ab < y; ab++) {
+            int bb = 1;
+            z += chunkRandom.nextInt(16) + 4;
 
-            for (int db = 0; ab + db < 64 && db < 1; db++) {
-                this.layerBlocks[ab + db] = WHITE_TERACOTTA;
-                if (ab + db > 1 && chunkRandom.nextBoolean()) {
-                    this.layerBlocks[ab + db - 1] = LIGHT_GRAY_TERACOTTA;
+            for (int cb = 0; z + cb < 64 && cb < 1; cb++) {
+                this.layerBlocks[z + cb] = WHITE_TERACOTTA;
+                if (z + cb > 1 && chunkRandom.nextBoolean()) {
+                    this.layerBlocks[z + cb - 1] = LIGHT_GRAY_TERACOTTA;
                 }
 
-                if (ab + db < 63 && chunkRandom.nextBoolean()) {
-                    this.layerBlocks[ab + db + 1] = LIGHT_GRAY_TERACOTTA;
+                if (z + cb < 63 && chunkRandom.nextBoolean()) {
+                    this.layerBlocks[z + cb + 1] = LIGHT_GRAY_TERACOTTA;
                 }
             }
         }

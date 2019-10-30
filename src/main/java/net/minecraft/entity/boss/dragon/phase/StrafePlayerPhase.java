@@ -20,8 +20,8 @@ public class StrafePlayerPhase extends AbstractPhase {
     private LivingEntity field_7062;
     private boolean field_7058;
 
-    public StrafePlayerPhase(EnderDragonEntity enderDragonEntity) {
-        super(enderDragonEntity);
+    public StrafePlayerPhase(EnderDragonEntity dragon) {
+        super(dragon);
     }
 
     @Override
@@ -61,10 +61,10 @@ public class StrafePlayerPhase extends AbstractPhase {
                         double n = 1.0;
                         Vec3d vec3d3 = this.dragon.getRotationVec(1.0F);
                         double o = this.dragon.partHead.getX() - vec3d3.x * 1.0;
-                        double p = this.dragon.partHead.method_23323(0.5) + 0.5;
+                        double p = this.dragon.partHead.getHeightAt(0.5) + 0.5;
                         double q = this.dragon.partHead.getZ() - vec3d3.z * 1.0;
                         double r = this.field_7062.getX() - o;
-                        double s = this.field_7062.method_23323(0.5) - p;
+                        double s = this.field_7062.getHeightAt(0.5) - p;
                         double t = this.field_7062.getZ() - q;
                         this.dragon.world.playLevelEvent(null, 1017, new BlockPos(this.dragon), 0);
                         DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.world, this.dragon, r, s, t);

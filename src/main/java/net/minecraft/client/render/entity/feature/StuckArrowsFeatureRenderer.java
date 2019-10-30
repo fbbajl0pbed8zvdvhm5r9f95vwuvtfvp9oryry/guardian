@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.LayeredVertexConsumerStorage;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -23,21 +23,21 @@ public class StuckArrowsFeatureRenderer<T extends LivingEntity, M extends Player
     }
 
     @Override
-    protected int getThingCount(T livingEntity) {
-        return livingEntity.getStuckArrowCount();
+    protected int getThingCount(T entity) {
+        return entity.getStuckArrowCount();
     }
 
     @Override
     protected void renderThing(
-        MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, Entity entity, float f, float g, float h, float i
+        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, Entity entity, float z, float tickDelta, float f, float g
     ) {
-        float j = MathHelper.sqrt(f * f + h * h);
+        float h = MathHelper.sqrt(z * z + f * f);
         this.field_20528 = new ArrowEntity(entity.world, entity.getX(), entity.getY(), entity.getZ());
-        this.field_20528.yaw = (float)(Math.atan2(f, h) * 180.0F / (float)Math.PI);
-        this.field_20528.pitch = (float)(Math.atan2(g, j) * 180.0F / (float)Math.PI);
+        this.field_20528.yaw = (float)(Math.atan2(z, f) * 180.0F / (float)Math.PI);
+        this.field_20528.pitch = (float)(Math.atan2(tickDelta, h) * 180.0F / (float)Math.PI);
         this.field_20528.prevYaw = this.field_20528.yaw;
         this.field_20528.prevPitch = this.field_20528.pitch;
-        this.field_17153.render(this.field_20528, 0.0, 0.0, 0.0, 0.0F, i, matrixStack, layeredVertexConsumerStorage);
+        this.field_17153.render(this.field_20528, 0.0, 0.0, 0.0, 0.0F, g, matrixStack, vertexConsumerProvider);
     }
 }
 

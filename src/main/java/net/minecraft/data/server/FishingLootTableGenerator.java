@@ -20,7 +20,7 @@ import net.minecraft.loot.function.SetNbtLootFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.biome.Biomes;
 
 public class FishingLootTableGenerator implements Consumer<BiConsumer<Identifier, LootTable.Builder>> {
@@ -76,7 +76,7 @@ public class FishingLootTableGenerator implements Consumer<BiConsumer<Identifier
                                 .setWeight(10)
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water"))
                                     )
                                 )
                         )

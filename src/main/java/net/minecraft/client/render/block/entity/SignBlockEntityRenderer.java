@@ -16,10 +16,10 @@ import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.texture.Sprite;
@@ -49,7 +49,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         double f,
         float g,
         MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        VertexConsumerProvider vertexConsumerProvider,
         int i,
         int j
     ) {
@@ -72,11 +72,11 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         Sprite sprite = this.getSprite(this.getModelTexture(blockState.getBlock()));
         matrixStack.push();
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEX));
+        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEX));
         this.field_20990.render(matrixStack, vertexConsumer, 0.0625F, i, j, sprite);
         this.field_20991.render(matrixStack, vertexConsumer, 0.0625F, i, j, sprite);
         matrixStack.pop();
-        TextRenderer textRenderer = this.field_20989.getFontRenderer();
+        TextRenderer textRenderer = this.blockEntityRenderDispatcher.getTextRenderer();
         float m = 0.010416667F;
         matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
         matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
@@ -89,9 +89,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
             });
             if (string != null) {
                 float p = -textRenderer.getStringWidth(string) / 2;
-                textRenderer.method_22942(
-                    string, p, o * 10 - signBlockEntity.text.length * 5, n, false, matrixStack.peek(), layeredVertexConsumerStorage, false, 0, i
-                );
+                textRenderer.draw(string, p, o * 10 - signBlockEntity.text.length * 5, n, false, matrixStack.peekModel(), vertexConsumerProvider, false, 0, i);
                 if (o == signBlockEntity.getCurrentRow() && signBlockEntity.getSelectionStart() >= 0) {
                     int q = textRenderer.getStringWidth(string.substring(0, Math.max(Math.min(signBlockEntity.getSelectionStart(), string.length()), 0)));
                     int r = textRenderer.isRightToLeft() ? -1 : 1;
@@ -101,7 +99,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
                         if (signBlockEntity.getSelectionStart() < string.length()) {
                             DrawableHelper.fill(s, t - 1, s + 1, t + 9, 0xFF000000 | n);
                         } else {
-                            textRenderer.method_22942("_", s, t, n, false, matrixStack.peek(), layeredVertexConsumerStorage, false, 0, i);
+                            textRenderer.draw("_", s, t, n, false, matrixStack.peekModel(), vertexConsumerProvider, false, 0, i);
                         }
                     }
 
@@ -111,7 +109,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
                         int w = (textRenderer.getStringWidth(string.substring(0, u)) - textRenderer.getStringWidth(string) / 2) * r;
                         int x = (textRenderer.getStringWidth(string.substring(0, v)) - textRenderer.getStringWidth(string) / 2) * r;
                         RenderSystem.pushMatrix();
-                        RenderSystem.multMatrix(matrixStack.peek());
+                        RenderSystem.multMatrix(matrixStack.peekModel());
                         this.method_16210(Math.min(w, x), t, Math.max(w, x), t + 9);
                         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                         RenderSystem.popMatrix();
@@ -141,7 +139,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
 
     private void method_16210(int i, int j, int k, int l) {
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         RenderSystem.color4f(0.0F, 0.0F, 1.0F, 1.0F);
         RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();

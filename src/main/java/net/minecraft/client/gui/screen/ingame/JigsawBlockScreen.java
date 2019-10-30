@@ -20,9 +20,9 @@ public class JigsawBlockScreen extends Screen {
     private TextFieldWidget finalStateField;
     private ButtonWidget doneButton;
 
-    public JigsawBlockScreen(JigsawBlockEntity jigsawBlockEntity) {
+    public JigsawBlockScreen(JigsawBlockEntity jigsaw) {
         super(NarratorManager.EMPTY);
-        this.jigsaw = jigsawBlockEntity;
+        this.jigsaw = jigsaw;
     }
 
     @Override
@@ -87,11 +87,11 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public void resize(MinecraftClient minecraftClient, int i, int j) {
+    public void resize(MinecraftClient client, int width, int height) {
         String string = this.attachmentTypeField.getText();
         String string2 = this.targetPoolField.getText();
         String string3 = this.finalStateField.getText();
-        this.init(minecraftClient, i, j);
+        this.init(client, width, height);
         this.attachmentTypeField.setText(string);
         this.targetPoolField.setText(string2);
         this.finalStateField.setText(string3);
@@ -103,12 +103,12 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (super.keyPressed(i, j, k)) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
 
-        if (!this.doneButton.active || i != 257 && i != 335) {
+        if (!this.doneButton.active || keyCode != 257 && keyCode != 335) {
             return false;
         }
 
@@ -117,15 +117,15 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public void render(int i, int j, float f) {
+    public void render(int mouseX, int mouseY, float delta) {
         this.renderBackground();
         this.drawString(this.font, I18n.translate("jigsaw_block.target_pool"), this.width / 2 - 153, 30, 10526880);
-        this.targetPoolField.render(i, j, f);
+        this.targetPoolField.render(mouseX, mouseY, delta);
         this.drawString(this.font, I18n.translate("jigsaw_block.attachement_type"), this.width / 2 - 153, 70, 10526880);
-        this.attachmentTypeField.render(i, j, f);
+        this.attachmentTypeField.render(mouseX, mouseY, delta);
         this.drawString(this.font, I18n.translate("jigsaw_block.final_state"), this.width / 2 - 153, 110, 10526880);
-        this.finalStateField.render(i, j, f);
-        super.render(i, j, f);
+        this.finalStateField.render(mouseX, mouseY, delta);
+        super.render(mouseX, mouseY, delta);
     }
 }
 

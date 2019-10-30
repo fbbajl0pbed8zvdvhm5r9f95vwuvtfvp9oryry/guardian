@@ -21,67 +21,67 @@ public abstract class BillboardParticle extends Particle {
     }
 
     @Override
-    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float f, float g, float h, float i, float j, float k) {
-        float l = this.getSize(f);
-        float m = this.getMinU();
-        float n = this.getMaxU();
-        float o = this.getMinV();
-        float p = this.getMaxV();
-        float q = (float)(MathHelper.lerp(f, this.prevPosX, this.x) - cameraX);
-        float r = (float)(MathHelper.lerp(f, this.prevPosY, this.y) - cameraY);
-        float s = (float)(MathHelper.lerp(f, this.prevPosZ, this.z) - cameraZ);
-        int t = this.getColorMultiplier(f);
+    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta, float f, float g, float h, float i, float j) {
+        float k = this.getSize(tickDelta);
+        float l = this.getMinU();
+        float m = this.getMaxU();
+        float n = this.getMinV();
+        float o = this.getMaxV();
+        float p = (float)(MathHelper.lerp(tickDelta, this.prevPosX, this.x) - cameraX);
+        float q = (float)(MathHelper.lerp(tickDelta, this.prevPosY, this.y) - cameraY);
+        float r = (float)(MathHelper.lerp(tickDelta, this.prevPosZ, this.z) - cameraZ);
+        int s = this.getColorMultiplier(tickDelta);
         Vec3d[] vec3ds = new Vec3d[]{
-            new Vec3d(-g * l - j * l, -h * l, -i * l - k * l),
-            new Vec3d(-g * l + j * l, h * l, -i * l + k * l),
-            new Vec3d(g * l + j * l, h * l, i * l + k * l),
-            new Vec3d(g * l - j * l, -h * l, i * l - k * l)
+            new Vec3d(-f * k - i * k, -g * k, -h * k - j * k),
+            new Vec3d(-f * k + i * k, g * k, -h * k + j * k),
+            new Vec3d(f * k + i * k, g * k, h * k + j * k),
+            new Vec3d(f * k - i * k, -g * k, h * k - j * k)
         };
         if (this.angle != 0.0F) {
-            float u = MathHelper.lerp(f, this.prevAngle, this.angle);
-            float v = MathHelper.cos(u * 0.5F);
-            float w = (float)(MathHelper.sin(u * 0.5F) * camera.getHorizontalPlane().x);
-            float x = (float)(MathHelper.sin(u * 0.5F) * camera.getHorizontalPlane().y);
-            float y = (float)(MathHelper.sin(u * 0.5F) * camera.getHorizontalPlane().z);
-            Vec3d vec3d = new Vec3d(w, x, y);
+            float t = MathHelper.lerp(tickDelta, this.prevAngle, this.angle);
+            float u = MathHelper.cos(t * 0.5F);
+            float v = (float)(MathHelper.sin(t * 0.5F) * camera.getHorizontalPlane().x);
+            float w = (float)(MathHelper.sin(t * 0.5F) * camera.getHorizontalPlane().y);
+            float x = (float)(MathHelper.sin(t * 0.5F) * camera.getHorizontalPlane().z);
+            Vec3d vec3d = new Vec3d(v, w, x);
 
-            for (int z = 0; z < 4; z++) {
-                vec3ds[z] = vec3d.multiply(2.0 * vec3ds[z].dotProduct(vec3d))
-                    .add(vec3ds[z].multiply(v * v - vec3d.dotProduct(vec3d)))
-                    .add(vec3d.crossProduct(vec3ds[z]).multiply(2.0F * v));
+            for (int y = 0; y < 4; y++) {
+                vec3ds[y] = vec3d.multiply(2.0 * vec3ds[y].dotProduct(vec3d))
+                    .add(vec3ds[y].multiply(u * u - vec3d.dotProduct(vec3d)))
+                    .add(vec3d.crossProduct(vec3ds[y]).multiply(2.0F * u));
             }
         }
 
-        vertexConsumer.vertex(q + vec3ds[0].x, r + vec3ds[0].y, s + vec3ds[0].z)
-            .texture(n, p)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .light(t)
-            .next();
-        vertexConsumer.vertex(q + vec3ds[1].x, r + vec3ds[1].y, s + vec3ds[1].z)
-            .texture(n, o)
-            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .light(t)
-            .next();
-        vertexConsumer.vertex(q + vec3ds[2].x, r + vec3ds[2].y, s + vec3ds[2].z)
+        vertexConsumer.vertex(p + vec3ds[0].x, q + vec3ds[0].y, r + vec3ds[0].z)
             .texture(m, o)
             .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .light(t)
+            .light(s)
             .next();
-        vertexConsumer.vertex(q + vec3ds[3].x, r + vec3ds[3].y, s + vec3ds[3].z)
-            .texture(m, p)
+        vertexConsumer.vertex(p + vec3ds[1].x, q + vec3ds[1].y, r + vec3ds[1].z)
+            .texture(m, n)
             .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
-            .light(t)
+            .light(s)
+            .next();
+        vertexConsumer.vertex(p + vec3ds[2].x, q + vec3ds[2].y, r + vec3ds[2].z)
+            .texture(l, n)
+            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .light(s)
+            .next();
+        vertexConsumer.vertex(p + vec3ds[3].x, q + vec3ds[3].y, r + vec3ds[3].z)
+            .texture(l, o)
+            .color(this.colorRed, this.colorGreen, this.colorBlue, this.colorAlpha)
+            .light(s)
             .next();
     }
 
-    public float getSize(float f) {
+    public float getSize(float tickDelta) {
         return this.scale;
     }
 
     @Override
-    public Particle scale(float f) {
-        this.scale *= f;
-        return super.scale(f);
+    public Particle scale(float scale) {
+        this.scale *= scale;
+        return super.scale(scale);
     }
 
     protected abstract float getMinU();

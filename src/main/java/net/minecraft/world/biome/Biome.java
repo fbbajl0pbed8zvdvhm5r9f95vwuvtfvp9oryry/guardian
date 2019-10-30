@@ -25,7 +25,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.IdList;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -78,7 +78,7 @@ public abstract class Biome {
     protected final List<ConfiguredFeature<?, ?>> flowerFeatures = Lists.newArrayList();
     protected final Map<StructureFeature<?>, FeatureConfig> structureFeatures = Maps.newHashMap();
     private final Map<EntityCategory, List<Biome.SpawnEntry>> spawns = Maps.newHashMap();
-    private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> SystemUtil.get(() -> {
+    private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.create(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
             @Override
             protected void rehash(int i) {
@@ -93,8 +93,8 @@ public abstract class Biome {
         return PARENT_BIOME_ID_MAP.get(Registry.BIOME.getRawId(biome));
     }
 
-    public static <C extends CarverConfig> ConfiguredCarver<C> configureCarver(Carver<C> carver, C carverConfig) {
-        return new ConfiguredCarver<>(carver, carverConfig);
+    public static <C extends CarverConfig> ConfiguredCarver<C> configureCarver(Carver<C> carver, C config) {
+        return new ConfiguredCarver<>(carver, config);
     }
 
     protected Biome(Biome.Settings settings) {
@@ -135,14 +135,14 @@ public abstract class Biome {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getSkyColor(float f) {
-        f /= 3.0F;
-        f = MathHelper.clamp(f, -1.0F, 1.0F);
-        return MathHelper.hsvToRgb(0.62222224F - f * 0.05F, 0.5F + f * 0.1F, 1.0F);
+    public int getSkyColor(float temperature) {
+        temperature /= 3.0F;
+        temperature = MathHelper.clamp(temperature, -1.0F, 1.0F);
+        return MathHelper.hsvToRgb(0.62222224F - temperature * 0.05F, 0.5F + temperature * 0.1F, 1.0F);
     }
 
-    protected void addSpawn(EntityCategory entityCategory, Biome.SpawnEntry spawnEntry) {
-        this.spawns.get(entityCategory).add(spawnEntry);
+    protected void addSpawn(EntityCategory type, Biome.SpawnEntry spawnEntry) {
+        this.spawns.get(type).add(spawnEntry);
     }
 
     public List<Biome.SpawnEntry> getEntitySpawnList(EntityCategory entityCategory) {
@@ -191,23 +191,23 @@ public abstract class Biome {
         return this.canSetSnow(worldView, blockPos, true);
     }
 
-    public boolean canSetSnow(WorldView worldView, BlockPos blockPos, boolean bl) {
-        if (this.getTemperature(blockPos) >= 0.15F) {
+    public boolean canSetSnow(WorldView worldView, BlockPos pos, boolean bl) {
+        if (this.getTemperature(pos) >= 0.15F) {
             return false;
         }
 
-        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && worldView.getLightLevel(LightType.BLOCK, blockPos) < 10) {
-            BlockState blockState = worldView.getBlockState(blockPos);
-            FluidState fluidState = worldView.getFluidState(blockPos);
+        if (pos.getY() >= 0 && pos.getY() < 256 && worldView.getLightLevel(LightType.BLOCK, pos) < 10) {
+            BlockState blockState = worldView.getBlockState(pos);
+            FluidState fluidState = worldView.getFluidState(pos);
             if (fluidState.getFluid() == Fluids.WATER && blockState.getBlock() instanceof FluidBlock) {
                 if (!bl) {
                     return true;
                 }
 
-                boolean bl2 = worldView.isWater(blockPos.west())
-                    && worldView.isWater(blockPos.east())
-                    && worldView.isWater(blockPos.north())
-                    && worldView.isWater(blockPos.south());
+                boolean bl2 = worldView.isWater(pos.west())
+                    && worldView.isWater(pos.east())
+                    && worldView.isWater(pos.north())
+                    && worldView.isWater(pos.south());
                 if (!bl2) {
                     return true;
                 }
@@ -232,16 +232,16 @@ public abstract class Biome {
         return false;
     }
 
-    public void addFeature(GenerationStep.Feature feature, ConfiguredFeature<?, ?> configuredFeature) {
+    public void addFeature(GenerationStep.Feature step, ConfiguredFeature<?, ?> configuredFeature) {
         if (configuredFeature.feature == Feature.DECORATED_FLOWER) {
             this.flowerFeatures.add(configuredFeature);
         }
 
-        this.features.get(feature).add(configuredFeature);
+        this.features.get(step).add(configuredFeature);
     }
 
-    public <C extends CarverConfig> void addCarver(GenerationStep.Carver carver, ConfiguredCarver<C> configuredCarver) {
-        this.carvers.computeIfAbsent(carver, carverx -> Lists.newArrayList()).add(configuredCarver);
+    public <C extends CarverConfig> void addCarver(GenerationStep.Carver step, ConfiguredCarver<C> configuredCarver) {
+        this.carvers.computeIfAbsent(step, carver -> Lists.newArrayList()).add(configuredCarver);
     }
 
     public List<ConfiguredCarver<?>> getCarversForStep(GenerationStep.Carver carver) {
@@ -296,9 +296,11 @@ public abstract class Biome {
         }
     }
 
-    public void buildSurface(Random random, Chunk chunk, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
-        this.surfaceBuilder.initSeed(m);
-        this.surfaceBuilder.generate(random, chunk, this, i, j, k, d, blockState, blockState2, l, m);
+    public void buildSurface(
+        Random random, Chunk chunk, int x, int z, int worldHeight, double noise, BlockState defaultBlock, BlockState defaultFluid, int seaLevel, long seed
+    ) {
+        this.surfaceBuilder.initSeed(seed);
+        this.surfaceBuilder.generate(random, chunk, this, x, z, worldHeight, noise, defaultBlock, defaultFluid, seaLevel, seed);
     }
 
     @Environment(EnvType.CLIENT)
@@ -335,7 +337,7 @@ public abstract class Biome {
 
     public String getTranslationKey() {
         if (this.translationKey == null) {
-            this.translationKey = SystemUtil.createTranslationKey("biome", Registry.BIOME.getId(this));
+            this.translationKey = Util.createTranslationKey("biome", Registry.BIOME.getId(this));
         }
 
         return this.translationKey;
@@ -402,8 +404,8 @@ public abstract class Biome {
             .collect(Collectors.toMap(Biome.Category::getName, category -> (Biome.Category)category));
         private final String name;
 
-        Category(String string) {
-            this.name = string;
+        Category(String name) {
+            this.name = name;
         }
 
         public String getName() {
@@ -420,8 +422,8 @@ public abstract class Biome {
             .collect(Collectors.toMap(Biome.Precipitation::getName, precipitation -> (Biome.Precipitation)precipitation));
         private final String name;
 
-        Precipitation(String string) {
-            this.name = string;
+        Precipitation(String name) {
+            this.name = name;
         }
 
         public String getName() {
@@ -456,8 +458,8 @@ public abstract class Biome {
             return this;
         }
 
-        public Biome.Settings surfaceBuilder(ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder) {
-            this.surfaceBuilder = configuredSurfaceBuilder;
+        public Biome.Settings surfaceBuilder(ConfiguredSurfaceBuilder<?> surfaceBuilder) {
+            this.surfaceBuilder = surfaceBuilder;
             return this;
         }
 
@@ -471,38 +473,38 @@ public abstract class Biome {
             return this;
         }
 
-        public Biome.Settings depth(float f) {
-            this.depth = f;
+        public Biome.Settings depth(float depth) {
+            this.depth = depth;
             return this;
         }
 
-        public Biome.Settings scale(float f) {
-            this.scale = f;
+        public Biome.Settings scale(float scale) {
+            this.scale = scale;
             return this;
         }
 
-        public Biome.Settings temperature(float f) {
-            this.temperature = f;
+        public Biome.Settings temperature(float temperature) {
+            this.temperature = temperature;
             return this;
         }
 
-        public Biome.Settings downfall(float f) {
-            this.downfall = f;
+        public Biome.Settings downfall(float downfall) {
+            this.downfall = downfall;
             return this;
         }
 
-        public Biome.Settings waterColor(int i) {
-            this.waterColor = i;
+        public Biome.Settings waterColor(int waterColor) {
+            this.waterColor = waterColor;
             return this;
         }
 
-        public Biome.Settings waterFogColor(int i) {
-            this.waterFogColor = i;
+        public Biome.Settings waterFogColor(int waterFogColor) {
+            this.waterFogColor = waterFogColor;
             return this;
         }
 
-        public Biome.Settings parent(@Nullable String string) {
-            this.parent = string;
+        public Biome.Settings parent(@Nullable String parent) {
+            this.parent = parent;
             return this;
         }
 
@@ -539,11 +541,11 @@ public abstract class Biome {
         public final int minGroupSize;
         public final int maxGroupSize;
 
-        public SpawnEntry(EntityType<?> entityType, int i, int j, int k) {
-            super(i);
-            this.type = entityType;
-            this.minGroupSize = j;
-            this.maxGroupSize = k;
+        public SpawnEntry(EntityType<?> type, int weight, int minGroupSize, int maxGroupSize) {
+            super(weight);
+            this.type = type;
+            this.minGroupSize = minGroupSize;
+            this.maxGroupSize = maxGroupSize;
         }
 
         @Override
@@ -562,8 +564,8 @@ public abstract class Biome {
             .collect(Collectors.toMap(Biome.TemperatureGroup::getName, temperatureGroup -> (Biome.TemperatureGroup)temperatureGroup));
         private final String name;
 
-        TemperatureGroup(String string) {
-            this.name = string;
+        TemperatureGroup(String name) {
+            this.name = name;
         }
 
         public String getName() {

@@ -19,30 +19,26 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public void onBlockAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        world.getBlockTickScheduler().schedule(blockPos, this, this.getTickRate(world));
+    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean moved) {
+        world.getBlockTickScheduler().schedule(pos, this, this.getTickRate(world));
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(
-        BlockState blockState, Direction direction, BlockState blockState2, IWorld iWorld, BlockPos blockPos, BlockPos blockPos2
-    ) {
-        iWorld.getBlockTickScheduler().schedule(blockPos, this, this.getTickRate(iWorld));
-        return super.getStateForNeighborUpdate(blockState, direction, blockState2, iWorld, blockPos, blockPos2);
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction facing, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos) {
+        world.getBlockTickScheduler().schedule(pos, this, this.getTickRate(world));
+        return super.getStateForNeighborUpdate(state, facing, neighborState, world, pos, neighborPos);
     }
 
     @Override
-    public void scheduledTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
-        if (canFallThrough(serverWorld.getBlockState(blockPos.method_10074())) && blockPos.getY() >= 0) {
-            FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
-                serverWorld, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, serverWorld.getBlockState(blockPos)
-            );
+    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (canFallThrough(world.getBlockState(pos.method_10074())) && pos.getY() >= 0) {
+            FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.getBlockState(pos));
             this.configureFallingBlockEntity(fallingBlockEntity);
-            serverWorld.spawnEntity(fallingBlockEntity);
+            world.spawnEntity(fallingBlockEntity);
         }
     }
 
-    protected void configureFallingBlockEntity(FallingBlockEntity fallingBlockEntity) {
+    protected void configureFallingBlockEntity(FallingBlockEntity entity) {
     }
 
     @Override
@@ -50,34 +46,34 @@ public class FallingBlock extends Block {
         return 2;
     }
 
-    public static boolean canFallThrough(BlockState blockState) {
-        Block block = blockState.getBlock();
-        Material material = blockState.getMaterial();
-        return blockState.isAir() || block == Blocks.FIRE || material.isLiquid() || material.isReplaceable();
+    public static boolean canFallThrough(BlockState state) {
+        Block block = state.getBlock();
+        Material material = state.getMaterial();
+        return state.isAir() || block == Blocks.FIRE || material.isLiquid() || material.isReplaceable();
     }
 
-    public void onLanding(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+    public void onLanding(World world, BlockPos pos, BlockState fallingBlockState, BlockState currentStateInPos) {
     }
 
-    public void onDestroyedOnLanding(World world, BlockPos blockPos) {
+    public void onDestroyedOnLanding(World world, BlockPos pos) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(16) == 0) {
-            BlockPos blockPos2 = blockPos.method_10074();
-            if (canFallThrough(world.getBlockState(blockPos2))) {
-                double d = blockPos.getX() + random.nextFloat();
-                double e = blockPos.getY() - 0.05;
-                double f = blockPos.getZ() + random.nextFloat();
-                world.addParticle(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, blockState), d, e, f, 0.0, 0.0, 0.0);
+            BlockPos blockPos = pos.method_10074();
+            if (canFallThrough(world.getBlockState(blockPos))) {
+                double d = pos.getX() + random.nextFloat();
+                double e = pos.getY() - 0.05;
+                double f = pos.getZ() + random.nextFloat();
+                world.addParticle(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, state), d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(BlockState blockState) {
+    public int getColor(BlockState state) {
         return -16777216;
     }
 }

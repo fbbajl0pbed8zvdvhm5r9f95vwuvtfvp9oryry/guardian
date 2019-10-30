@@ -36,36 +36,36 @@ public class BlazeEntityModel<T extends Entity> extends CompositeEntityModel<T> 
     }
 
     @Override
-    public void setAngles(T entity, float f, float g, float h, float i, float j, float k) {
-        float l = h * (float) Math.PI * -0.1F;
+    public void setAngles(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch, float scale) {
+        float f = age * (float) Math.PI * -0.1F;
 
-        for (int m = 0; m < 4; m++) {
-            this.rods[m].pivotY = -2.0F + MathHelper.cos((m * 2 + h) * 0.25F);
-            this.rods[m].pivotX = MathHelper.cos(l) * 9.0F;
-            this.rods[m].pivotZ = MathHelper.sin(l) * 9.0F;
-            l += (float) (Math.PI / 2);
+        for (int i = 0; i < 4; i++) {
+            this.rods[i].pivotY = -2.0F + MathHelper.cos((i * 2 + age) * 0.25F);
+            this.rods[i].pivotX = MathHelper.cos(f) * 9.0F;
+            this.rods[i].pivotZ = MathHelper.sin(f) * 9.0F;
+            f += (float) (Math.PI / 2);
         }
 
-        l = (float) (Math.PI / 4) + h * (float) Math.PI * 0.03F;
+        f = (float) (Math.PI / 4) + age * (float) Math.PI * 0.03F;
 
-        for (int n = 4; n < 8; n++) {
-            this.rods[n].pivotY = 2.0F + MathHelper.cos((n * 2 + h) * 0.25F);
-            this.rods[n].pivotX = MathHelper.cos(l) * 7.0F;
-            this.rods[n].pivotZ = MathHelper.sin(l) * 7.0F;
-            l += (float) (Math.PI / 2);
+        for (int j = 4; j < 8; j++) {
+            this.rods[j].pivotY = 2.0F + MathHelper.cos((j * 2 + age) * 0.25F);
+            this.rods[j].pivotX = MathHelper.cos(f) * 7.0F;
+            this.rods[j].pivotZ = MathHelper.sin(f) * 7.0F;
+            f += (float) (Math.PI / 2);
         }
 
-        l = 0.47123894F + h * (float) Math.PI * -0.05F;
+        f = 0.47123894F + age * (float) Math.PI * -0.05F;
 
-        for (int o = 8; o < 12; o++) {
-            this.rods[o].pivotY = 11.0F + MathHelper.cos((o * 1.5F + h) * 0.5F);
-            this.rods[o].pivotX = MathHelper.cos(l) * 5.0F;
-            this.rods[o].pivotZ = MathHelper.sin(l) * 5.0F;
-            l += (float) (Math.PI / 2);
+        for (int k = 8; k < 12; k++) {
+            this.rods[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + age) * 0.5F);
+            this.rods[k].pivotX = MathHelper.cos(f) * 5.0F;
+            this.rods[k].pivotZ = MathHelper.sin(f) * 5.0F;
+            f += (float) (Math.PI / 2);
         }
 
-        this.head.yaw = i * (float) (Math.PI / 180.0);
-        this.head.pitch = j * (float) (Math.PI / 180.0);
+        this.head.yaw = headYaw * (float) (Math.PI / 180.0);
+        this.head.pitch = headPitch * (float) (Math.PI / 180.0);
     }
 }
 

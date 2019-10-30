@@ -22,13 +22,13 @@ public class EntityFlagsPredicate {
     private final Boolean isBaby;
 
     public EntityFlagsPredicate(
-        @Nullable Boolean boolean_, @Nullable Boolean boolean_2, @Nullable Boolean boolean_3, @Nullable Boolean boolean_4, @Nullable Boolean boolean_5
+        @Nullable Boolean isOnFire, @Nullable Boolean isSneaking, @Nullable Boolean isSprinting, @Nullable Boolean isSwimming, @Nullable Boolean boolean_
     ) {
-        this.isOnFire = boolean_;
-        this.isSneaking = boolean_2;
-        this.isSprinting = boolean_3;
-        this.isSwimming = boolean_4;
-        this.isBaby = boolean_5;
+        this.isOnFire = isOnFire;
+        this.isSneaking = isSneaking;
+        this.isSprinting = isSprinting;
+        this.isSwimming = isSwimming;
+        this.isBaby = boolean_;
     }
 
     public boolean test(Entity entity) {
@@ -46,13 +46,13 @@ public class EntityFlagsPredicate {
     }
 
     @Nullable
-    private static Boolean deserializeBoolean(JsonObject jsonObject, String string) {
-        return jsonObject.has(string) ? JsonHelper.getBoolean(jsonObject, string) : null;
+    private static Boolean deserializeBoolean(JsonObject json, String key) {
+        return json.has(key) ? JsonHelper.getBoolean(json, key) : null;
     }
 
-    public static EntityFlagsPredicate deserialize(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = JsonHelper.asObject(jsonElement, "entity flags");
+    public static EntityFlagsPredicate deserialize(@Nullable JsonElement element) {
+        if (element != null && !element.isJsonNull()) {
+            JsonObject jsonObject = JsonHelper.asObject(element, "entity flags");
             Boolean boolean_ = deserializeBoolean(jsonObject, "is_on_fire");
             Boolean boolean_2 = deserializeBoolean(jsonObject, "is_sneaking");
             Boolean boolean_3 = deserializeBoolean(jsonObject, "is_sprinting");
@@ -64,9 +64,9 @@ public class EntityFlagsPredicate {
         }
     }
 
-    private void serializeBoolean(JsonObject jsonObject, String string, @Nullable Boolean boolean_) {
+    private void serializeBoolean(JsonObject json, String key, @Nullable Boolean boolean_) {
         if (boolean_ != null) {
-            jsonObject.addProperty(string, boolean_);
+            json.addProperty(key, boolean_);
         }
     }
 

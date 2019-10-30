@@ -18,9 +18,9 @@ public enum CloudRenderMode {
     private final int value;
     private final String translationKey;
 
-    CloudRenderMode(int i, String string) {
-        this.value = i;
-        this.translationKey = string;
+    CloudRenderMode(int value, String translationKey) {
+        this.value = value;
+        this.translationKey = translationKey;
     }
 
     public int getValue() {
@@ -31,8 +31,8 @@ public enum CloudRenderMode {
         return this.translationKey;
     }
 
-    public static CloudRenderMode getOption(int i) {
-        return RENDER_MODES[MathHelper.floorMod(i, RENDER_MODES.length)];
+    public static CloudRenderMode getOption(int id) {
+        return RENDER_MODES[MathHelper.floorMod(id, RENDER_MODES.length)];
     }
 }
 

@@ -12,16 +12,17 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.tag.FluidTags;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 
 @Environment(EnvType.CLIENT)
 public class BackgroundRenderer {
-    private static final FloatBuffer blackColorBuffer = SystemUtil.consume(
+    private static final FloatBuffer blackColorBuffer = Util.create(
         GlAllocationUtils.allocateFloatBuffer(16), floatBuffer -> ((Buffer)floatBuffer.put(0.0F).put(0.0F).put(0.0F).put(1.0F)).flip()
     );
     private static final FloatBuffer colorBuffer = GlAllocationUtils.allocateFloatBuffer(16);
@@ -32,91 +33,91 @@ public class BackgroundRenderer {
     private int nextWaterFogColor = -1;
     private long lastWaterFogColorUpdateTime = -1L;
 
-    public void renderBackground(Camera camera, float f, World world, int i, float g) {
+    public void render(Camera camera, float tickDelta, World world, int viewDistance, float skyDarkness) {
         FluidState fluidState = camera.getSubmergedFluidState();
-        float u;
-        float v;
-        float w;
+        float r;
+        float s;
+        float t;
         if (fluidState.matches(FluidTags.WATER)) {
-            long l = SystemUtil.getMeasuringTimeMs();
-            int j = world.getBiome(new BlockPos(camera.getPos())).getWaterFogColor();
+            long l = Util.getMeasuringTimeMs();
+            int i = world.getBiome(new BlockPos(camera.getPos())).getWaterFogColor();
             if (this.lastWaterFogColorUpdateTime < 0L) {
-                this.waterFogColor = j;
-                this.nextWaterFogColor = j;
+                this.waterFogColor = i;
+                this.nextWaterFogColor = i;
                 this.lastWaterFogColorUpdateTime = l;
             }
 
-            int k = this.waterFogColor >> 16 & 0xFF;
-            int m = this.waterFogColor >> 8 & 0xFF;
-            int n = this.waterFogColor & 0xFF;
-            int o = this.nextWaterFogColor >> 16 & 0xFF;
-            int p = this.nextWaterFogColor >> 8 & 0xFF;
-            int q = this.nextWaterFogColor & 0xFF;
-            float h = MathHelper.clamp((float)(l - this.lastWaterFogColorUpdateTime) / 5000.0F, 0.0F, 1.0F);
-            float r = MathHelper.lerp(h, o, k);
-            float s = MathHelper.lerp(h, p, m);
-            float t = MathHelper.lerp(h, q, n);
-            u = r / 255.0F;
-            v = s / 255.0F;
-            w = t / 255.0F;
-            if (this.waterFogColor != j) {
-                this.waterFogColor = j;
-                this.nextWaterFogColor = MathHelper.floor(r) << 16 | MathHelper.floor(s) << 8 | MathHelper.floor(t);
+            int j = this.waterFogColor >> 16 & 0xFF;
+            int k = this.waterFogColor >> 8 & 0xFF;
+            int m = this.waterFogColor & 0xFF;
+            int n = this.nextWaterFogColor >> 16 & 0xFF;
+            int o = this.nextWaterFogColor >> 8 & 0xFF;
+            int p = this.nextWaterFogColor & 0xFF;
+            float f = MathHelper.clamp((float)(l - this.lastWaterFogColorUpdateTime) / 5000.0F, 0.0F, 1.0F);
+            float g = MathHelper.lerp(f, n, j);
+            float h = MathHelper.lerp(f, o, k);
+            float q = MathHelper.lerp(f, p, m);
+            r = g / 255.0F;
+            s = h / 255.0F;
+            t = q / 255.0F;
+            if (this.waterFogColor != i) {
+                this.waterFogColor = i;
+                this.nextWaterFogColor = MathHelper.floor(g) << 16 | MathHelper.floor(h) << 8 | MathHelper.floor(q);
                 this.lastWaterFogColorUpdateTime = l;
             }
         } else if (fluidState.matches(FluidTags.LAVA)) {
-            u = 0.6F;
-            v = 0.1F;
-            w = 0.0F;
+            r = 0.6F;
+            s = 0.1F;
+            t = 0.0F;
             this.lastWaterFogColorUpdateTime = -1L;
         } else {
-            float ab = 0.25F + 0.75F * i / 32.0F;
-            ab = 1.0F - (float)Math.pow(ab, 0.25);
-            net.minecraft.util.math.Vec3d vec3d = world.getSkyColor(camera.getBlockPos(), f);
-            float bb = (float)vec3d.x;
-            float cb = (float)vec3d.y;
-            float db = (float)vec3d.z;
-            net.minecraft.util.math.Vec3d vec3d2 = world.getFogColor(f);
-            u = (float)vec3d2.x;
-            v = (float)vec3d2.y;
-            w = (float)vec3d2.z;
-            if (i >= 4) {
-                double d = MathHelper.sin(world.getSkyAngleRadians(f)) > 0.0F ? -1.0 : 1.0;
-                net.minecraft.util.math.Vec3d vec3d3 = new net.minecraft.util.math.Vec3d(d, 0.0, 0.0);
-                float hb = (float)camera.getHorizontalPlane().dotProduct(vec3d3);
-                if (hb < 0.0F) {
-                    hb = 0.0F;
+            float x = 0.25F + 0.75F * viewDistance / 32.0F;
+            x = 1.0F - (float)Math.pow(x, 0.25);
+            Vec3d vec3d = world.getSkyColor(camera.getBlockPos(), tickDelta);
+            float y = (float)vec3d.x;
+            float z = (float)vec3d.y;
+            float ab = (float)vec3d.z;
+            Vec3d vec3d2 = world.getFogColor(tickDelta);
+            r = (float)vec3d2.x;
+            s = (float)vec3d2.y;
+            t = (float)vec3d2.z;
+            if (viewDistance >= 4) {
+                double d = MathHelper.sin(world.getSkyAngleRadians(tickDelta)) > 0.0F ? -1.0 : 1.0;
+                Vec3d vec3d3 = new Vec3d(d, 0.0, 0.0);
+                float eb = (float)camera.getHorizontalPlane().dotProduct(vec3d3);
+                if (eb < 0.0F) {
+                    eb = 0.0F;
                 }
 
-                if (hb > 0.0F) {
-                    float[] fs = world.dimension.getBackgroundColor(world.getSkyAngle(f), f);
+                if (eb > 0.0F) {
+                    float[] fs = world.dimension.getBackgroundColor(world.getSkyAngle(tickDelta), tickDelta);
                     if (fs != null) {
-                        hb *= fs[3];
-                        u = u * (1.0F - hb) + fs[0] * hb;
-                        v = v * (1.0F - hb) + fs[1] * hb;
-                        w = w * (1.0F - hb) + fs[2] * hb;
+                        eb *= fs[3];
+                        r = r * (1.0F - eb) + fs[0] * eb;
+                        s = s * (1.0F - eb) + fs[1] * eb;
+                        t = t * (1.0F - eb) + fs[2] * eb;
                     }
                 }
             }
 
-            u += (bb - u) * ab;
-            v += (cb - v) * ab;
-            w += (db - w) * ab;
-            float ib = world.getRainGradient(f);
-            if (ib > 0.0F) {
-                float jb = 1.0F - ib * 0.5F;
-                float kb = 1.0F - ib * 0.4F;
-                u *= jb;
-                v *= jb;
-                w *= kb;
+            r += (y - r) * x;
+            s += (z - s) * x;
+            t += (ab - t) * x;
+            float fb = world.getRainGradient(tickDelta);
+            if (fb > 0.0F) {
+                float gb = 1.0F - fb * 0.5F;
+                float hb = 1.0F - fb * 0.4F;
+                r *= gb;
+                s *= gb;
+                t *= hb;
             }
 
-            float lb = world.getThunderGradient(f);
-            if (lb > 0.0F) {
-                float mb = 1.0F - lb * 0.5F;
-                u *= mb;
-                v *= mb;
-                w *= mb;
+            float ib = world.getThunderGradient(tickDelta);
+            if (ib > 0.0F) {
+                float jb = 1.0F - ib * 0.5F;
+                r *= jb;
+                s *= jb;
+                t *= jb;
             }
 
             this.lastWaterFogColorUpdateTime = -1L;
@@ -124,9 +125,9 @@ public class BackgroundRenderer {
 
         double e = camera.getPos().y * world.dimension.getHorizonShadingRatio();
         if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int nb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
-            if (nb < 20) {
-                e *= 1.0F - nb / 20.0F;
+            int kb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
+            if (kb < 20) {
+                e *= 1.0F - kb / 20.0F;
             } else {
                 e = 0.0;
             }
@@ -138,66 +139,66 @@ public class BackgroundRenderer {
             }
 
             e *= e;
-            u = (float)(u * e);
-            v = (float)(v * e);
-            w = (float)(w * e);
+            r = (float)(r * e);
+            s = (float)(s * e);
+            t = (float)(t * e);
         }
 
-        if (g > 0.0F) {
-            u = u * (1.0F - g) + u * 0.7F * g;
-            v = v * (1.0F - g) + v * 0.6F * g;
-            w = w * (1.0F - g) + w * 0.6F * g;
+        if (skyDarkness > 0.0F) {
+            r = r * (1.0F - skyDarkness) + r * 0.7F * skyDarkness;
+            s = s * (1.0F - skyDarkness) + s * 0.6F * skyDarkness;
+            t = t * (1.0F - skyDarkness) + t * 0.6F * skyDarkness;
         }
 
         if (fluidState.matches(FluidTags.WATER)) {
-            float ob = 0.0F;
+            float lb = 0.0F;
             if (camera.getFocusedEntity() instanceof ClientPlayerEntity) {
                 ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)camera.getFocusedEntity();
-                ob = clientPlayerEntity.method_3140();
+                lb = clientPlayerEntity.method_3140();
             }
 
-            float pb = Math.min(1.0F / u, Math.min(1.0F / v, 1.0F / w));
-            u = u * (1.0F - ob) + u * pb * ob;
-            v = v * (1.0F - ob) + v * pb * ob;
-            w = w * (1.0F - ob) + w * pb * ob;
+            float mb = Math.min(1.0F / r, Math.min(1.0F / s, 1.0F / t));
+            r = r * (1.0F - lb) + r * mb * lb;
+            s = s * (1.0F - lb) + s * mb * lb;
+            t = t * (1.0F - lb) + t * mb * lb;
         } else if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            float qb = GameRenderer.getNightVisionStrength((LivingEntity)camera.getFocusedEntity(), f);
-            float rb = Math.min(1.0F / u, Math.min(1.0F / v, 1.0F / w));
-            u = u * (1.0F - qb) + u * rb * qb;
-            v = v * (1.0F - qb) + v * rb * qb;
-            w = w * (1.0F - qb) + w * rb * qb;
+            float nb = GameRenderer.getNightVisionStrength((LivingEntity)camera.getFocusedEntity(), tickDelta);
+            float ob = Math.min(1.0F / r, Math.min(1.0F / s, 1.0F / t));
+            r = r * (1.0F - nb) + r * ob * nb;
+            s = s * (1.0F - nb) + s * ob * nb;
+            t = t * (1.0F - nb) + t * ob * nb;
         }
 
-        RenderSystem.clearColor(u, v, w, 0.0F);
-        if (this.red != u || this.green != v || this.blue != w) {
+        RenderSystem.clearColor(r, s, t, 0.0F);
+        if (this.red != r || this.green != s || this.blue != t) {
             ((Buffer)colorBuffer).clear();
-            colorBuffer.put(u).put(v).put(w).put(1.0F);
+            colorBuffer.put(r).put(s).put(t).put(1.0F);
             ((Buffer)colorBuffer).flip();
-            this.red = u;
-            this.green = v;
-            this.blue = w;
+            this.red = r;
+            this.green = s;
+            this.blue = t;
         }
     }
 
-    public static void applyFog(Camera camera, BackgroundRenderer.FogType fogType, float f, boolean bl) {
+    public static void applyFog(Camera camera, BackgroundRenderer.FogType fogType, float viewDistance, boolean thickFog) {
         setFogBlack(false);
         RenderSystem.normal3f(0.0F, -1.0F, 0.0F);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         FluidState fluidState = camera.getSubmergedFluidState();
         if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            float g = 5.0F;
+            float f = 5.0F;
             int i = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
             if (i < 20) {
-                g = MathHelper.lerp(1.0F - i / 20.0F, 5.0F, f);
+                f = MathHelper.lerp(1.0F - i / 20.0F, 5.0F, viewDistance);
             }
 
             RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
             if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
                 RenderSystem.fogStart(0.0F);
-                RenderSystem.fogEnd(g * 0.8F);
+                RenderSystem.fogEnd(f * 0.8F);
             } else {
-                RenderSystem.fogStart(g * 0.25F);
-                RenderSystem.fogEnd(g);
+                RenderSystem.fogStart(f * 0.25F);
+                RenderSystem.fogEnd(f);
             }
 
             RenderSystem.setupNvFogDistance();
@@ -206,13 +207,13 @@ public class BackgroundRenderer {
             if (camera.getFocusedEntity() instanceof LivingEntity) {
                 if (camera.getFocusedEntity() instanceof ClientPlayerEntity) {
                     ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)camera.getFocusedEntity();
-                    float h = 0.05F - clientPlayerEntity.method_3140() * clientPlayerEntity.method_3140() * 0.03F;
+                    float g = 0.05F - clientPlayerEntity.method_3140() * clientPlayerEntity.method_3140() * 0.03F;
                     Biome biome = clientPlayerEntity.world.getBiome(new BlockPos(clientPlayerEntity));
                     if (biome == Biomes.SWAMP || biome == Biomes.SWAMP_HILLS) {
-                        h += 0.005F;
+                        g += 0.005F;
                     }
 
-                    RenderSystem.fogDensity(h);
+                    RenderSystem.fogDensity(g);
                 } else {
                     RenderSystem.fogDensity(0.05F);
                 }
@@ -226,21 +227,20 @@ public class BackgroundRenderer {
             RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
             if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
                 RenderSystem.fogStart(0.0F);
-                RenderSystem.fogEnd(f);
+                RenderSystem.fogEnd(viewDistance);
             } else {
-                RenderSystem.fogStart(f * 0.75F);
-                RenderSystem.fogEnd(f);
+                RenderSystem.fogStart(viewDistance * 0.75F);
+                RenderSystem.fogEnd(viewDistance);
             }
 
             RenderSystem.setupNvFogDistance();
-            if (bl) {
-                RenderSystem.fogStart(f * 0.05F);
-                RenderSystem.fogEnd(Math.min(f, 192.0F) * 0.5F);
+            if (thickFog) {
+                RenderSystem.fogStart(viewDistance * 0.05F);
+                RenderSystem.fogEnd(Math.min(viewDistance, 192.0F) * 0.5F);
             }
         }
 
         RenderSystem.enableFog();
-        RenderSystem.colorMaterial(1028, 4608);
     }
 
     public static void setFogBlack(boolean bl) {

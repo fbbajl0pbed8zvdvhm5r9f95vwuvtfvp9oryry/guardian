@@ -9,8 +9,8 @@ public enum BambooLeaves implements StringIdentifiable {
 
     private final String name;
 
-    BambooLeaves(String string) {
-        this.name = string;
+    BambooLeaves(String name) {
+        this.name = name;
     }
 
     @Override

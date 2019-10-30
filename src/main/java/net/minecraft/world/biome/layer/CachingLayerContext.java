@@ -12,12 +12,12 @@ public class CachingLayerContext implements LayerSampleContext<CachingLayerSampl
     private final long worldSeed;
     private long localSeed;
 
-    public CachingLayerContext(int i, long l, long m) {
-        this.worldSeed = addSalt(l, m);
-        this.noiseSampler = new PerlinNoiseSampler(new Random(l));
+    public CachingLayerContext(int cacheCapacity, long seed, long salt) {
+        this.worldSeed = addSalt(seed, salt);
+        this.noiseSampler = new PerlinNoiseSampler(new Random(seed));
         this.cache = new Long2IntLinkedOpenHashMap(16, 0.25F);
         this.cache.defaultReturnValue(Integer.MIN_VALUE);
-        this.cacheCapacity = i;
+        this.cacheCapacity = cacheCapacity;
     }
 
     public CachingLayerSampler method_15837(LayerOperator layerOperator) {
@@ -35,20 +35,20 @@ public class CachingLayerContext implements LayerSampleContext<CachingLayerSampl
     }
 
     @Override
-    public void initSeed(long l, long m) {
-        long n = this.worldSeed;
-        n = SeedMixer.mixSeed(n, l);
-        n = SeedMixer.mixSeed(n, m);
-        n = SeedMixer.mixSeed(n, l);
-        n = SeedMixer.mixSeed(n, m);
-        this.localSeed = n;
+    public void initSeed(long x, long y) {
+        long l = this.worldSeed;
+        l = SeedMixer.mixSeed(l, x);
+        l = SeedMixer.mixSeed(l, y);
+        l = SeedMixer.mixSeed(l, x);
+        l = SeedMixer.mixSeed(l, y);
+        this.localSeed = l;
     }
 
     @Override
-    public int nextInt(int i) {
-        int j = (int)Math.floorMod((long)(this.localSeed >> 24), (long)i);
+    public int nextInt(int bound) {
+        int i = (int)Math.floorMod((long)(this.localSeed >> 24), (long)bound);
         this.localSeed = SeedMixer.mixSeed(this.localSeed, this.worldSeed);
-        return j;
+        return i;
     }
 
     @Override
@@ -56,15 +56,15 @@ public class CachingLayerContext implements LayerSampleContext<CachingLayerSampl
         return this.noiseSampler;
     }
 
-    private static long addSalt(long l, long m) {
-        long n = m;
-        n = SeedMixer.mixSeed(n, m);
-        n = SeedMixer.mixSeed(n, m);
-        n = SeedMixer.mixSeed(n, m);
-        long o = l;
-        o = SeedMixer.mixSeed(o, n);
-        o = SeedMixer.mixSeed(o, n);
-        return SeedMixer.mixSeed(o, n);
+    private static long addSalt(long seed, long salt) {
+        long l = salt;
+        l = SeedMixer.mixSeed(l, salt);
+        l = SeedMixer.mixSeed(l, salt);
+        l = SeedMixer.mixSeed(l, salt);
+        long m = seed;
+        m = SeedMixer.mixSeed(m, l);
+        m = SeedMixer.mixSeed(m, l);
+        return SeedMixer.mixSeed(m, l);
     }
 }
 

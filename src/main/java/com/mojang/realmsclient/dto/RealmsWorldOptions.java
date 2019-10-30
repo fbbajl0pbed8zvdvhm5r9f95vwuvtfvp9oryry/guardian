@@ -37,27 +37,27 @@ public class RealmsWorldOptions extends ValueObject {
     private static final boolean adventureMapDefault = false;
 
     public RealmsWorldOptions(
-        Boolean boolean_,
-        Boolean boolean_2,
-        Boolean boolean_3,
-        Boolean boolean_4,
-        Integer integer,
-        Boolean boolean_5,
-        Integer integer2,
-        Integer integer3,
-        Boolean boolean_6,
-        String string
+        Boolean pvp,
+        Boolean spawnAnimals,
+        Boolean spawnMonsters,
+        Boolean spawnNPCs,
+        Integer spawnProtection,
+        Boolean commandBlocks,
+        Integer difficulty,
+        Integer gameMode,
+        Boolean forceGameMode,
+        String slotName
     ) {
-        this.pvp = boolean_;
-        this.spawnAnimals = boolean_2;
-        this.spawnMonsters = boolean_3;
-        this.spawnNPCs = boolean_4;
-        this.spawnProtection = integer;
-        this.commandBlocks = boolean_5;
-        this.difficulty = integer2;
-        this.gameMode = integer3;
-        this.forceGameMode = boolean_6;
-        this.slotName = string;
+        this.pvp = pvp;
+        this.spawnAnimals = spawnAnimals;
+        this.spawnMonsters = spawnMonsters;
+        this.spawnNPCs = spawnNPCs;
+        this.spawnProtection = spawnProtection;
+        this.commandBlocks = commandBlocks;
+        this.difficulty = difficulty;
+        this.gameMode = gameMode;
+        this.forceGameMode = forceGameMode;
+        this.slotName = slotName;
     }
 
     public static RealmsWorldOptions getDefaults() {
@@ -70,8 +70,8 @@ public class RealmsWorldOptions extends ValueObject {
         return realmsWorldOptions;
     }
 
-    public void setEmpty(boolean bl) {
-        this.empty = bl;
+    public void setEmpty(boolean empty) {
+        this.empty = empty;
     }
 
     public static RealmsWorldOptions parse(JsonObject jsonObject) {

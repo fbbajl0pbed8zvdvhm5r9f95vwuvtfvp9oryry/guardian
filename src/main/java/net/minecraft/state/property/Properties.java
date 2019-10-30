@@ -59,7 +59,7 @@ public class Properties {
     public static final DirectionProperty FACING = DirectionProperty.of(
         "facing", Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN
     );
-    public static final DirectionProperty HOPPER_FACING = DirectionProperty.of("facing", direction -> direction != Direction.UP);
+    public static final DirectionProperty HOPPER_FACING = DirectionProperty.of("facing", facing -> facing != Direction.UP);
     public static final DirectionProperty HORIZONTAL_FACING = DirectionProperty.of("facing", Direction.Type.HORIZONTAL);
     public static final EnumProperty<WallMountLocation> WALL_MOUNT_LOCATION = EnumProperty.of("face", WallMountLocation.class);
     public static final EnumProperty<Attachment> ATTACHMENT = EnumProperty.of("attachment", Attachment.class);
@@ -73,10 +73,7 @@ public class Properties {
     public static final EnumProperty<RailShape> STRAIGHT_RAIL_SHAPE = EnumProperty.of(
         "shape",
         RailShape.class,
-        railShape -> railShape != RailShape.NORTH_EAST
-            && railShape != RailShape.NORTH_WEST
-            && railShape != RailShape.SOUTH_EAST
-            && railShape != RailShape.SOUTH_WEST
+        shape -> shape != RailShape.NORTH_EAST && shape != RailShape.NORTH_WEST && shape != RailShape.SOUTH_EAST && shape != RailShape.SOUTH_WEST
     );
     public static final IntProperty AGE_1 = IntProperty.of("age", 0, 1);
     public static final IntProperty AGE_2 = IntProperty.of("age", 0, 2);

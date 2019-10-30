@@ -20,8 +20,8 @@ public enum SoundCategory {
     private static final Map<String, SoundCategory> NAME_MAP = Arrays.stream(values()).collect(Collectors.toMap(SoundCategory::getName, Function.identity()));
     private final String name;
 
-    SoundCategory(String string) {
-        this.name = string;
+    SoundCategory(String name) {
+        this.name = name;
     }
 
     public String getName() {

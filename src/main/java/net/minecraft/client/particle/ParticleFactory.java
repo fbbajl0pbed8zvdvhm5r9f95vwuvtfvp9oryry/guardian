@@ -9,6 +9,6 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public interface ParticleFactory<T extends ParticleEffect> {
     @Nullable
-    Particle createParticle(T particleEffect, World world, double d, double e, double f, double g, double h, double i);
+    Particle createParticle(T parameters, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
 }
 

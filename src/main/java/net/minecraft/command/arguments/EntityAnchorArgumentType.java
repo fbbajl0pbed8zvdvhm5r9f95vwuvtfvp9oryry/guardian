@@ -18,7 +18,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.command.CommandSource;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.Vec3d;
 
 public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgumentType.EntityAnchor> {
@@ -48,8 +48,8 @@ public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgume
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return CommandSource.suggestMatching(EntityAnchorArgumentType.EntityAnchor.anchors.keySet(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return CommandSource.suggestMatching(EntityAnchorArgumentType.EntityAnchor.anchors.keySet(), builder);
     }
 
     @Override
@@ -61,7 +61,7 @@ public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgume
         FEET("feet", (vec3d, entity) -> vec3d),
         EYES("eyes", (vec3d, entity) -> new Vec3d(vec3d.x, vec3d.y + entity.getStandingEyeHeight(), vec3d.z));
 
-        private static final Map<String, EntityAnchorArgumentType.EntityAnchor> anchors = SystemUtil.consume(Maps.newHashMap(), hashMap -> {
+        private static final Map<String, EntityAnchorArgumentType.EntityAnchor> anchors = Util.create(Maps.newHashMap(), hashMap -> {
             for (EntityAnchorArgumentType.EntityAnchor entityAnchor : values()) {
                 hashMap.put(entityAnchor.id, entityAnchor);
             }
@@ -69,14 +69,14 @@ public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgume
         private final String id;
         private final BiFunction<Vec3d, Entity, Vec3d> offset;
 
-        EntityAnchor(String string, BiFunction<Vec3d, Entity, Vec3d> biFunction) {
-            this.id = string;
-            this.offset = biFunction;
+        EntityAnchor(String id, BiFunction<Vec3d, Entity, Vec3d> offset) {
+            this.id = id;
+            this.offset = offset;
         }
 
         @Nullable
-        public static EntityAnchorArgumentType.EntityAnchor fromId(String string) {
-            return anchors.get(string);
+        public static EntityAnchorArgumentType.EntityAnchor fromId(String id) {
+            return anchors.get(id);
         }
 
         public Vec3d positionAt(Entity entity) {

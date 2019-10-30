@@ -13,7 +13,7 @@ import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.function.SetNbtLootFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 
 public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, LootTable.Builder>> {
     public void method_20187(BiConsumer<Identifier, LootTable.Builder> biConsumer) {
@@ -110,7 +110,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:swiftness"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:swiftness"))
                                     )
                                 )
                         )
@@ -119,7 +119,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:slowness"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:slowness"))
                                     )
                                 )
                         )
@@ -128,7 +128,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:strength"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:strength"))
                                     )
                                 )
                         )
@@ -137,7 +137,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:healing"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:healing"))
                                     )
                                 )
                         )
@@ -146,7 +146,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:harming"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:harming"))
                                     )
                                 )
                         )
@@ -155,7 +155,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:leaping"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:leaping"))
                                     )
                                 )
                         )
@@ -164,7 +164,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:regeneration"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:regeneration"))
                                     )
                                 )
                         )
@@ -173,7 +173,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:fire_resistance"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:fire_resistance"))
                                     )
                                 )
                         )
@@ -182,7 +182,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water_breathing"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water_breathing"))
                                     )
                                 )
                         )
@@ -191,7 +191,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:invisibility"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:invisibility"))
                                     )
                                 )
                         )
@@ -200,7 +200,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:night_vision"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:night_vision"))
                                     )
                                 )
                         )
@@ -209,7 +209,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:weakness"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:weakness"))
                                     )
                                 )
                         )
@@ -218,7 +218,7 @@ public class GiftLootTableGenerator implements Consumer<BiConsumer<Identifier, L
                                 .method_438(SetCountLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)))
                                 .method_438(
                                     SetNbtLootFunction.builder(
-                                        SystemUtil.consume(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:poison"))
+                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:poison"))
                                     )
                                 )
                         )

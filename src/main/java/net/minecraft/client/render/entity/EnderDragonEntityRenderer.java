@@ -5,10 +5,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.MatrixStack;
@@ -39,7 +39,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
         float g,
         float h,
         MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+        VertexConsumerProvider vertexConsumerProvider
     ) {
         matrixStack.push();
         float i = (float)enderDragonEntity.method_6817(7, h)[0];
@@ -55,16 +55,16 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
         this.field_21008.method_23620(enderDragonEntity, 0.0F, 0.0F, h);
         if (enderDragonEntity.field_7031 > 0) {
             float m = enderDragonEntity.field_7031 / 200.0F;
-            VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntityAlpha(EXPLOSION_TEX, m));
+            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityAlpha(EXPLOSION_TEX, m));
             this.field_21008.render(matrixStack, vertexConsumer, l, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F);
-            VertexConsumer vertexConsumer2 = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntityDecal(SKIN));
+            VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(RenderLayer.getEntityDecal(SKIN));
             this.field_21008.render(matrixStack, vertexConsumer2, l, OverlayTexture.packUv(0.0F, bl), 1.0F, 1.0F, 1.0F);
         } else {
-            VertexConsumer vertexConsumer3 = layeredVertexConsumerStorage.getBuffer(this.field_21008.getLayer(SKIN));
+            VertexConsumer vertexConsumer3 = vertexConsumerProvider.getBuffer(this.field_21008.getLayer(SKIN));
             this.field_21008.render(matrixStack, vertexConsumer3, l, OverlayTexture.packUv(0.0F, bl), 1.0F, 1.0F, 1.0F);
         }
 
-        VertexConsumer vertexConsumer4 = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEyes(EYES_TEX));
+        VertexConsumer vertexConsumer4 = vertexConsumerProvider.getBuffer(RenderLayer.getEyes(EYES_TEX));
         this.field_21008.render(matrixStack, vertexConsumer4, l, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F);
         if (enderDragonEntity.field_7031 > 0) {
             float n = (enderDragonEntity.field_7031 + h) / 200.0F;
@@ -74,7 +74,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
             }
 
             Random random = new Random(432L);
-            VertexConsumer vertexConsumer5 = layeredVertexConsumerStorage.getBuffer(RenderLayer.getLightning());
+            VertexConsumer vertexConsumer5 = vertexConsumerProvider.getBuffer(RenderLayer.getLightning());
             matrixStack.push();
             matrixStack.translate(0.0, -1.0, -2.0);
 
@@ -87,7 +87,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
                 matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(random.nextFloat() * 360.0F + n * 90.0F));
                 float q = random.nextFloat() * 20.0F + 5.0F + o * 10.0F;
                 float r = random.nextFloat() * 2.0F + 1.0F + o * 2.0F;
-                Matrix4f matrix4f = matrixStack.peek();
+                Matrix4f matrix4f = matrixStack.peekModel();
                 int s = (int)(255.0F * (1.0F - o));
                 method_23157(vertexConsumer5, matrix4f, s);
                 method_23156(vertexConsumer5, matrix4f, q, r);
@@ -116,13 +116,13 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
                 h,
                 enderDragonEntity.age,
                 matrixStack,
-                layeredVertexConsumerStorage,
+                vertexConsumerProvider,
                 l
             );
             matrixStack.pop();
         }
 
-        super.render(enderDragonEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
+        super.render(enderDragonEntity, d, e, f, g, h, matrixStack, vertexConsumerProvider);
     }
 
     private static void method_23157(VertexConsumer vertexConsumer, Matrix4f matrix4f, int i) {
@@ -143,7 +143,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
     }
 
     public static void renderCrystalBeam(
-        float f, float g, float h, float i, int j, MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int k
+        float f, float g, float h, float i, int j, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int k
     ) {
         float l = MathHelper.sqrt(f * f + h * h);
         float m = MathHelper.sqrt(f * f + g * g + h * h);
@@ -151,14 +151,14 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
         matrixStack.translate(0.0, 2.0, 0.0);
         matrixStack.multiply(Vector3f.POSITIVE_Y.method_23626((float)(-Math.atan2(h, f)) - (float) (Math.PI / 2)));
         matrixStack.multiply(Vector3f.POSITIVE_X.method_23626((float)(-Math.atan2(l, g)) - (float) (Math.PI / 2)));
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntitySmoothCutout(CRYSTAL_BEAM_TEX));
+        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySmoothCutout(CRYSTAL_BEAM_TEX));
         float n = 0.0F - (j + i) * 0.01F;
         float o = MathHelper.sqrt(f * f + g * g + h * h) / 32.0F - (j + i) * 0.01F;
         int p = 8;
         float q = 0.0F;
         float r = 0.75F;
         float s = 0.0F;
-        Matrix4f matrix4f = matrixStack.peek();
+        Matrix4f matrix4f = matrixStack.peekModel();
 
         for (int t = 1; t <= 8; t++) {
             float u = MathHelper.sin(t % 8 * (float) (Math.PI * 2) / 8.0F) * 0.75F;
@@ -167,28 +167,28 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
             vertexConsumer.vertex(matrix4f, q * 0.2F, r * 0.2F, 0.0F)
                 .color(0, 0, 0, 255)
                 .texture(s, n)
-                .defaultOverlay(OverlayTexture.DEFAULT_UV)
+                .overlay(OverlayTexture.DEFAULT_UV)
                 .light(k)
                 .normal(0.0F, 1.0F, 0.0F)
                 .next();
             vertexConsumer.vertex(matrix4f, q, r, m)
                 .color(255, 255, 255, 255)
                 .texture(s, o)
-                .defaultOverlay(OverlayTexture.DEFAULT_UV)
+                .overlay(OverlayTexture.DEFAULT_UV)
                 .light(k)
                 .normal(0.0F, 1.0F, 0.0F)
                 .next();
             vertexConsumer.vertex(matrix4f, u, v, m)
                 .color(255, 255, 255, 255)
                 .texture(w, o)
-                .defaultOverlay(OverlayTexture.DEFAULT_UV)
+                .overlay(OverlayTexture.DEFAULT_UV)
                 .light(k)
                 .normal(0.0F, 1.0F, 0.0F)
                 .next();
             vertexConsumer.vertex(matrix4f, u * 0.2F, v * 0.2F, 0.0F)
                 .color(0, 0, 0, 255)
                 .texture(w, n)
-                .defaultOverlay(OverlayTexture.DEFAULT_UV)
+                .overlay(OverlayTexture.DEFAULT_UV)
                 .light(k)
                 .normal(0.0F, 1.0F, 0.0F)
                 .next();
@@ -290,66 +290,66 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
         }
 
         @Override
-        public void render(MatrixStack matrixStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-            float k = 0.0625F;
+        public void render(MatrixStack matrixStack, VertexConsumer vertexConsumer, int i, int j, float r, float g, float b) {
+            float f = 0.0625F;
             matrixStack.push();
-            float l = MathHelper.lerp(this.field_21442, this.dragon.field_7019, this.dragon.field_7030);
-            this.jaw.pitch = (float)(Math.sin(l * (float) (Math.PI * 2)) + 1.0) * 0.2F;
-            float m = (float)(Math.sin(l * (float) (Math.PI * 2) - 1.0F) + 1.0);
-            m = (m * m + m * 2.0F) * 0.05F;
-            matrixStack.translate(0.0, m - 2.0F, -3.0);
-            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(m * 2.0F));
-            float n = 0.0F;
-            float o = 20.0F;
-            float p = -12.0F;
-            float q = 1.5F;
+            float h = MathHelper.lerp(this.field_21442, this.dragon.field_7019, this.dragon.field_7030);
+            this.jaw.pitch = (float)(Math.sin(h * (float) (Math.PI * 2)) + 1.0) * 0.2F;
+            float k = (float)(Math.sin(h * (float) (Math.PI * 2) - 1.0F) + 1.0);
+            k = (k * k + k * 2.0F) * 0.05F;
+            matrixStack.translate(0.0, k - 2.0F, -3.0);
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(k * 2.0F));
+            float l = 0.0F;
+            float m = 20.0F;
+            float n = -12.0F;
+            float o = 1.5F;
             double[] ds = this.dragon.method_6817(6, this.field_21442);
-            float r = MathHelper.method_22860(this.dragon.method_6817(5, this.field_21442)[0] - this.dragon.method_6817(10, this.field_21442)[0]);
-            float s = MathHelper.method_22860(this.dragon.method_6817(5, this.field_21442)[0] + r / 2.0F);
-            float t = l * (float) (Math.PI * 2);
+            float p = MathHelper.method_22860(this.dragon.method_6817(5, this.field_21442)[0] - this.dragon.method_6817(10, this.field_21442)[0]);
+            float q = MathHelper.method_22860(this.dragon.method_6817(5, this.field_21442)[0] + p / 2.0F);
+            float s = h * (float) (Math.PI * 2);
 
-            for (int u = 0; u < 5; u++) {
-                double[] es = this.dragon.method_6817(5 - u, this.field_21442);
-                float v = (float)Math.cos(u * 0.45F + t) * 0.15F;
+            for (int t = 0; t < 5; t++) {
+                double[] es = this.dragon.method_6817(5 - t, this.field_21442);
+                float u = (float)Math.cos(t * 0.45F + s) * 0.15F;
                 this.neck.yaw = MathHelper.method_22860(es[0] - ds[0]) * (float) (Math.PI / 180.0) * 1.5F;
-                this.neck.pitch = v + this.dragon.method_6823(u, ds, es) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-                this.neck.roll = -MathHelper.method_22860(es[0] - s) * (float) (Math.PI / 180.0) * 1.5F;
-                this.neck.pivotY = o;
-                this.neck.pivotZ = p;
-                this.neck.pivotX = n;
-                o = (float)(o + Math.sin(this.neck.pitch) * 10.0);
-                p = (float)(p - Math.cos(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
-                n = (float)(n - Math.sin(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
+                this.neck.pitch = u + this.dragon.method_6823(t, ds, es) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+                this.neck.roll = -MathHelper.method_22860(es[0] - q) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.pivotY = m;
+                this.neck.pivotZ = n;
+                this.neck.pivotX = l;
+                m = (float)(m + Math.sin(this.neck.pitch) * 10.0);
+                n = (float)(n - Math.cos(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
+                l = (float)(l - Math.sin(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
                 this.neck.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
             }
 
-            this.head.pivotY = o;
-            this.head.pivotZ = p;
-            this.head.pivotX = n;
+            this.head.pivotY = m;
+            this.head.pivotZ = n;
+            this.head.pivotX = l;
             double[] fs = this.dragon.method_6817(0, this.field_21442);
             this.head.yaw = MathHelper.method_22860(fs[0] - ds[0]) * (float) (Math.PI / 180.0);
             this.head.pitch = MathHelper.method_22860(this.dragon.method_6823(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-            this.head.roll = -MathHelper.method_22860(fs[0] - s) * (float) (Math.PI / 180.0);
+            this.head.roll = -MathHelper.method_22860(fs[0] - q) * (float) (Math.PI / 180.0);
             this.head.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
             matrixStack.push();
             matrixStack.translate(0.0, 1.0, 0.0);
-            matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(-r * 1.5F));
+            matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(-p * 1.5F));
             matrixStack.translate(0.0, -1.0, 0.0);
             this.body.roll = 0.0F;
             this.body.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
 
-            for (int w = 0; w < 2; w++) {
-                float x = l * (float) (Math.PI * 2);
-                this.wing.pitch = 0.125F - (float)Math.cos(x) * 0.2F;
+            for (int v = 0; v < 2; v++) {
+                float w = h * (float) (Math.PI * 2);
+                this.wing.pitch = 0.125F - (float)Math.cos(w) * 0.2F;
                 this.wing.yaw = 0.25F;
-                this.wing.roll = (float)(Math.sin(x) + 0.125) * 0.8F;
-                this.wingTip.roll = -((float)(Math.sin(x + 2.0F) + 0.5)) * 0.75F;
-                this.rearLeg.pitch = 1.0F + m * 0.1F;
-                this.rearLegTip.pitch = 0.5F + m * 0.1F;
-                this.rearFoot.pitch = 0.75F + m * 0.1F;
-                this.frontLeg.pitch = 1.3F + m * 0.1F;
-                this.frontLegTip.pitch = -0.5F - m * 0.1F;
-                this.frontFoot.pitch = 0.75F + m * 0.1F;
+                this.wing.roll = (float)(Math.sin(w) + 0.125) * 0.8F;
+                this.wingTip.roll = -((float)(Math.sin(w + 2.0F) + 0.5)) * 0.75F;
+                this.rearLeg.pitch = 1.0F + k * 0.1F;
+                this.rearLegTip.pitch = 0.5F + k * 0.1F;
+                this.rearFoot.pitch = 0.75F + k * 0.1F;
+                this.frontLeg.pitch = 1.3F + k * 0.1F;
+                this.frontLegTip.pitch = -0.5F - k * 0.1F;
+                this.frontFoot.pitch = 0.75F + k * 0.1F;
                 this.wing.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
                 this.frontLeg.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
                 this.rearLeg.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
@@ -357,25 +357,25 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
             }
 
             matrixStack.pop();
-            float y = -((float)Math.sin(l * (float) (Math.PI * 2))) * 0.0F;
-            t = l * (float) (Math.PI * 2);
-            o = 10.0F;
-            p = 60.0F;
-            n = 0.0F;
+            float x = -((float)Math.sin(h * (float) (Math.PI * 2))) * 0.0F;
+            s = h * (float) (Math.PI * 2);
+            m = 10.0F;
+            n = 60.0F;
+            l = 0.0F;
             ds = this.dragon.method_6817(11, this.field_21442);
 
-            for (int z = 0; z < 12; z++) {
-                fs = this.dragon.method_6817(12 + z, this.field_21442);
-                y = (float)(y + Math.sin(z * 0.45F + t) * 0.05F);
+            for (int y = 0; y < 12; y++) {
+                fs = this.dragon.method_6817(12 + y, this.field_21442);
+                x = (float)(x + Math.sin(y * 0.45F + s) * 0.05F);
                 this.neck.yaw = (MathHelper.method_22860(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
-                this.neck.pitch = y + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-                this.neck.roll = MathHelper.method_22860(fs[0] - s) * (float) (Math.PI / 180.0) * 1.5F;
-                this.neck.pivotY = o;
-                this.neck.pivotZ = p;
-                this.neck.pivotX = n;
-                o = (float)(o + Math.sin(this.neck.pitch) * 10.0);
-                p = (float)(p - Math.cos(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
-                n = (float)(n - Math.sin(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
+                this.neck.pitch = x + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+                this.neck.roll = MathHelper.method_22860(fs[0] - q) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.pivotY = m;
+                this.neck.pivotZ = n;
+                this.neck.pivotX = l;
+                m = (float)(m + Math.sin(this.neck.pitch) * 10.0);
+                n = (float)(n - Math.cos(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
+                l = (float)(l - Math.sin(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
                 this.neck.render(matrixStack, vertexConsumer, 0.0625F, i, j, null);
             }
 

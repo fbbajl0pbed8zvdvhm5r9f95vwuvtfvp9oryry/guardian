@@ -3,10 +3,10 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.MatrixStack;
@@ -48,24 +48,17 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         return false;
     }
 
-    private Vec3d fromLerpedPosition(LivingEntity livingEntity, double d, float f) {
-        double e = MathHelper.lerp(f, livingEntity.prevRenderX, livingEntity.getX());
-        double g = MathHelper.lerp(f, livingEntity.prevRenderY, livingEntity.getY()) + d;
-        double h = MathHelper.lerp(f, livingEntity.prevRenderZ, livingEntity.getZ());
-        return new Vec3d(e, g, h);
+    private Vec3d fromLerpedPosition(LivingEntity entity, double yOffset, float delta) {
+        double d = MathHelper.lerp(delta, entity.prevRenderX, entity.getX());
+        double e = MathHelper.lerp(delta, entity.prevRenderY, entity.getY()) + yOffset;
+        double f = MathHelper.lerp(delta, entity.prevRenderZ, entity.getZ());
+        return new Vec3d(d, e, f);
     }
 
     public void method_3977(
-        GuardianEntity guardianEntity,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+        GuardianEntity guardianEntity, double d, double e, double f, float g, float h, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider
     ) {
-        super.method_4072(guardianEntity, d, e, f, g, h, matrixStack, layeredVertexConsumerStorage);
+        super.method_4072(guardianEntity, d, e, f, g, h, matrixStack, vertexConsumerProvider);
         LivingEntity livingEntity = guardianEntity.getBeamTarget();
         if (livingEntity != null) {
             float i = guardianEntity.getBeamProgress(h);
@@ -112,8 +105,8 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             float pb = 0.4999F;
             float qb = -1.0F + k;
             float rb = m * 2.5F + qb;
-            VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getEntityCutoutNoCull(EXPLOSION_BEAM_TEX));
-            Matrix4f matrix4f = matrixStack.peek();
+            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCull(EXPLOSION_BEAM_TEX));
+            Matrix4f matrix4f = matrixStack.peekModel();
             method_23173(vertexConsumer, matrix4f, fb, nb, gb, s, t, u, 0.4999F, rb);
             method_23173(vertexConsumer, matrix4f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
             method_23173(vertexConsumer, matrix4f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
@@ -139,7 +132,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         vertexConsumer.vertex(matrix4f, f, g, h)
             .color(i, j, k, 255)
             .texture(l, m)
-            .defaultOverlay(OverlayTexture.DEFAULT_UV)
+            .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
             .normal(0.0F, 1.0F, 0.0F)
             .next();

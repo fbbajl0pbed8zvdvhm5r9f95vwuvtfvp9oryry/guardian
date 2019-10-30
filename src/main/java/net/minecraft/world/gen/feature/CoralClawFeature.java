@@ -12,13 +12,13 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.IWorld;
 
 public class CoralClawFeature extends CoralFeature {
-    public CoralClawFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
-        super(function);
+    public CoralClawFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> configFactory) {
+        super(configFactory);
     }
 
     @Override
-    protected boolean spawnCoral(IWorld iWorld, Random random, BlockPos blockPos, BlockState blockState) {
-        if (!this.spawnCoralPiece(iWorld, random, blockPos, blockState)) {
+    protected boolean spawnCoral(IWorld world, Random random, BlockPos pos, BlockState state) {
+        if (!this.spawnCoralPiece(world, random, pos, state)) {
             return false;
         }
 
@@ -28,7 +28,7 @@ public class CoralClawFeature extends CoralFeature {
         Collections.shuffle(list, random);
 
         for (Direction direction2 : list.subList(0, i)) {
-            BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
+            BlockPos.Mutable mutable = new BlockPos.Mutable(pos);
             int j = random.nextInt(2) + 1;
             mutable.setOffset(direction2);
             int k;
@@ -43,7 +43,7 @@ public class CoralClawFeature extends CoralFeature {
                 k = random.nextInt(3) + 3;
             }
 
-            for (int m = 0; m < j && this.spawnCoralPiece(iWorld, random, mutable, blockState); m++) {
+            for (int m = 0; m < j && this.spawnCoralPiece(world, random, mutable, state); m++) {
                 mutable.setOffset(direction3);
             }
 
@@ -52,7 +52,7 @@ public class CoralClawFeature extends CoralFeature {
 
             for (int n = 0; n < k; n++) {
                 mutable.setOffset(direction);
-                if (!this.spawnCoralPiece(iWorld, random, mutable, blockState)) {
+                if (!this.spawnCoralPiece(world, random, mutable, state)) {
                     break;
                 }
 

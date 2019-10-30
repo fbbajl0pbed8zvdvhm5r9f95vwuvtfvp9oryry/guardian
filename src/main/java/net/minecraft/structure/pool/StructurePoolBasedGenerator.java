@@ -32,17 +32,17 @@ public class StructurePoolBasedGenerator {
     public static final StructurePoolRegistry REGISTRY = new StructurePoolRegistry();
 
     public static void addPieces(
-        Identifier identifier,
-        int i,
+        Identifier startPoolId,
+        int size,
         StructurePoolBasedGenerator.PieceFactory pieceFactory,
         ChunkGenerator<?> chunkGenerator,
         StructureManager structureManager,
-        BlockPos blockPos,
-        List<StructurePiece> list,
+        BlockPos pos,
+        List<StructurePiece> pieces,
         Random random
     ) {
         StructureFeatures.initialize();
-        new StructurePoolBasedGenerator.class_4182(identifier, i, pieceFactory, chunkGenerator, structureManager, blockPos, list, random);
+        new StructurePoolBasedGenerator.StructurePoolGenerator(startPoolId, size, pieceFactory, chunkGenerator, structureManager, pos, pieces, random);
     }
 
     static {
@@ -51,56 +51,51 @@ public class StructurePoolBasedGenerator {
 
     public interface PieceFactory {
         PoolStructurePiece create(
-            StructureManager structureManager,
-            StructurePoolElement structurePoolElement,
-            BlockPos blockPos,
-            int i,
-            BlockRotation blockRotation,
-            BlockBox blockBox
+            StructureManager structureManager, StructurePoolElement poolElement, BlockPos pos, int i, BlockRotation rotation, BlockBox elementBounds
         );
     }
 
-    static final class class_4181 {
-        private final PoolStructurePiece field_18696;
-        private final AtomicReference<VoxelShape> field_18697;
-        private final int field_18698;
-        private final int field_18699;
+    static final class ShapedPoolStructurePiece {
+        private final PoolStructurePiece piece;
+        private final AtomicReference<VoxelShape> pieceShape;
+        private final int minY;
+        private final int currentSize;
 
-        private class_4181(PoolStructurePiece poolStructurePiece, AtomicReference<VoxelShape> atomicReference, int i, int j) {
-            this.field_18696 = poolStructurePiece;
-            this.field_18697 = atomicReference;
-            this.field_18698 = i;
-            this.field_18699 = j;
+        private ShapedPoolStructurePiece(PoolStructurePiece piece, AtomicReference<VoxelShape> pieceShape, int minY, int currentSize) {
+            this.piece = piece;
+            this.pieceShape = pieceShape;
+            this.minY = minY;
+            this.currentSize = currentSize;
         }
     }
 
-    static final class class_4182 {
-        private final int field_18700;
-        private final StructurePoolBasedGenerator.PieceFactory field_18701;
-        private final ChunkGenerator<?> field_18702;
-        private final StructureManager field_18703;
-        private final List<StructurePiece> field_18704;
-        private final Random field_18705;
-        private final Deque<StructurePoolBasedGenerator.class_4181> field_18706 = Queues.newArrayDeque();
+    static final class StructurePoolGenerator {
+        private final int maxSize;
+        private final StructurePoolBasedGenerator.PieceFactory pieceFactory;
+        private final ChunkGenerator<?> chunkGenerator;
+        private final StructureManager structureManager;
+        private final List<StructurePiece> children;
+        private final Random random;
+        private final Deque<StructurePoolBasedGenerator.ShapedPoolStructurePiece> structurePieces = Queues.newArrayDeque();
 
-        public class_4182(
-            Identifier identifier,
-            int i,
+        public StructurePoolGenerator(
+            Identifier startingPool,
+            int maxSize,
             StructurePoolBasedGenerator.PieceFactory pieceFactory,
             ChunkGenerator<?> chunkGenerator,
             StructureManager structureManager,
             BlockPos blockPos,
-            List<StructurePiece> list,
+            List<StructurePiece> children,
             Random random
         ) {
-            this.field_18700 = i;
-            this.field_18701 = pieceFactory;
-            this.field_18702 = chunkGenerator;
-            this.field_18703 = structureManager;
-            this.field_18704 = list;
-            this.field_18705 = random;
+            this.maxSize = maxSize;
+            this.pieceFactory = pieceFactory;
+            this.chunkGenerator = chunkGenerator;
+            this.structureManager = structureManager;
+            this.children = children;
+            this.random = random;
             BlockRotation blockRotation = BlockRotation.random(random);
-            StructurePool structurePool = StructurePoolBasedGenerator.REGISTRY.get(identifier);
+            StructurePool structurePool = StructurePoolBasedGenerator.REGISTRY.get(startingPool);
             StructurePoolElement structurePoolElement = structurePool.getRandomElement(random);
             PoolStructurePiece poolStructurePiece = pieceFactory.create(
                 structureManager,
@@ -111,91 +106,96 @@ public class StructurePoolBasedGenerator {
                 structurePoolElement.getBoundingBox(structureManager, blockPos, blockRotation)
             );
             BlockBox blockBox = poolStructurePiece.getBoundingBox();
-            int j = (blockBox.maxX + blockBox.minX) / 2;
-            int k = (blockBox.maxZ + blockBox.minZ) / 2;
-            int l = chunkGenerator.method_20402(j, k, Heightmap.Type.WORLD_SURFACE_WG);
-            poolStructurePiece.translate(0, l - (blockBox.minY + poolStructurePiece.getGroundLevelDelta()), 0);
-            list.add(poolStructurePiece);
-            if (i > 0) {
-                int m = 80;
-                Box box = new Box(j - 80, l - 80, k - 80, j + 80 + 1, l + 80 + 1, k + 80 + 1);
-                this.field_18706
+            int i = (blockBox.maxX + blockBox.minX) / 2;
+            int j = (blockBox.maxZ + blockBox.minZ) / 2;
+            int k = chunkGenerator.method_20402(i, j, Heightmap.Type.WORLD_SURFACE_WG);
+            poolStructurePiece.translate(0, k - (blockBox.minY + poolStructurePiece.getGroundLevelDelta()), 0);
+            children.add(poolStructurePiece);
+            if (maxSize > 0) {
+                int l = 80;
+                Box box = new Box(i - 80, k - 80, j - 80, i + 80 + 1, k + 80 + 1, j + 80 + 1);
+                this.structurePieces
                     .addLast(
-                        new StructurePoolBasedGenerator.class_4181(
+                        new StructurePoolBasedGenerator.ShapedPoolStructurePiece(
                             poolStructurePiece,
                             new AtomicReference<>(
                                 VoxelShapes.combineAndSimplify(VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST)
                             ),
-                            l + 80,
+                            k + 80,
                             0
                         )
                     );
 
-                while (!this.field_18706.isEmpty()) {
-                    StructurePoolBasedGenerator.class_4181 lvt19 = this.field_18706.removeFirst();
-                    this.method_19306(lvt19.field_18696, lvt19.field_18697, lvt19.field_18698, lvt19.field_18699);
+                while (!this.structurePieces.isEmpty()) {
+                    StructurePoolBasedGenerator.ShapedPoolStructurePiece shapedPoolStructurePiece = this.structurePieces.removeFirst();
+                    this.generatePiece(
+                        shapedPoolStructurePiece.piece,
+                        shapedPoolStructurePiece.pieceShape,
+                        shapedPoolStructurePiece.minY,
+                        shapedPoolStructurePiece.currentSize
+                    );
                 }
             }
         }
 
-        private void method_19306(PoolStructurePiece poolStructurePiece, AtomicReference<VoxelShape> atomicReference, int i, int j) {
-            StructurePoolElement structurePoolElement = poolStructurePiece.getPoolElement();
-            BlockPos blockPos = poolStructurePiece.getPos();
-            BlockRotation blockRotation = poolStructurePiece.getRotation();
+        private void generatePiece(PoolStructurePiece piece, AtomicReference<VoxelShape> pieceShape, int minY, int currentSize) {
+            StructurePoolElement structurePoolElement = piece.getPoolElement();
+            BlockPos blockPos = piece.getPos();
+            BlockRotation blockRotation = piece.getRotation();
             StructurePool.Projection projection = structurePoolElement.getProjection();
             boolean bl = projection == StructurePool.Projection.RIGID;
-            AtomicReference<VoxelShape> atomicReference2 = new AtomicReference<>();
-            BlockBox blockBox = poolStructurePiece.getBoundingBox();
-            int k = blockBox.minY;
+            AtomicReference<VoxelShape> atomicReference = new AtomicReference<>();
+            BlockBox blockBox = piece.getBoundingBox();
+            int i = blockBox.minY;
 
             label121:
             for (Structure.StructureBlockInfo structureBlockInfo : structurePoolElement.getStructureBlockInfos(
-                this.field_18703, blockPos, blockRotation, this.field_18705
+                this.structureManager, blockPos, blockRotation, this.random
             )) {
                 Direction direction = structureBlockInfo.state.get(JigsawBlock.FACING);
                 BlockPos blockPos2 = structureBlockInfo.pos;
                 BlockPos blockPos3 = blockPos2.offset(direction);
-                int l = blockPos2.getY() - k;
-                int m = -1;
+                int j = blockPos2.getY() - i;
+                int k = -1;
                 StructurePool structurePool = StructurePoolBasedGenerator.REGISTRY.get(new Identifier(structureBlockInfo.tag.getString("target_pool")));
                 StructurePool structurePool2 = StructurePoolBasedGenerator.REGISTRY.get(structurePool.getTerminatorsId());
                 if (structurePool != StructurePool.INVALID && (structurePool.getElementCount() != 0 || structurePool == StructurePool.EMPTY)) {
                     boolean bl2 = blockBox.contains(blockPos3);
-                    AtomicReference<VoxelShape> atomicReference3;
-                    int n;
+                    AtomicReference<VoxelShape> atomicReference2;
+                    int l;
                     if (bl2) {
-                        atomicReference3 = atomicReference2;
-                        n = k;
-                        if (atomicReference2.get() == null) {
-                            atomicReference2.set(VoxelShapes.cuboid(Box.from(blockBox)));
+                        atomicReference2 = atomicReference;
+                        l = i;
+                        if (atomicReference.get() == null) {
+                            atomicReference.set(VoxelShapes.cuboid(Box.from(blockBox)));
                         }
                     } else {
-                        atomicReference3 = atomicReference;
-                        n = i;
+                        atomicReference2 = pieceShape;
+                        l = minY;
                     }
 
                     List<StructurePoolElement> list = Lists.newArrayList();
-                    if (j != this.field_18700) {
-                        list.addAll(structurePool.getElementIndicesInRandomOrder(this.field_18705));
+                    if (currentSize != this.maxSize) {
+                        list.addAll(structurePool.getElementIndicesInRandomOrder(this.random));
                     }
 
-                    list.addAll(structurePool2.getElementIndicesInRandomOrder(this.field_18705));
+                    list.addAll(structurePool2.getElementIndicesInRandomOrder(this.random));
 
                     for (StructurePoolElement structurePoolElement2 : list) {
                         if (structurePoolElement2 == EmptyPoolElement.INSTANCE) {
                             break;
                         }
 
-                        for (BlockRotation blockRotation2 : BlockRotation.randomRotationOrder(this.field_18705)) {
+                        for (BlockRotation blockRotation2 : BlockRotation.randomRotationOrder(this.random)) {
                             List<Structure.StructureBlockInfo> list2 = structurePoolElement2.getStructureBlockInfos(
-                                this.field_18703, BlockPos.ORIGIN, blockRotation2, this.field_18705
+                                this.structureManager, BlockPos.ORIGIN, blockRotation2, this.random
                             );
-                            BlockBox blockBox2 = structurePoolElement2.getBoundingBox(this.field_18703, BlockPos.ORIGIN, blockRotation2);
-                            int p;
+                            BlockBox blockBox2 = structurePoolElement2.getBoundingBox(this.structureManager, BlockPos.ORIGIN, blockRotation2);
+                            int n;
                             if (blockBox2.getBlockCountY() > 16) {
-                                p = 0;
+                                n = 0;
                             } else {
-                                p = list2.stream().mapToInt(structureBlockInfox -> {
+                                n = list2.stream().mapToInt(structureBlockInfox -> {
                                     if (!blockBox2.contains(structureBlockInfox.pos.offset(structureBlockInfox.state.get(JigsawBlock.FACING)))) {
                                         return 0;
                                     }
@@ -203,7 +203,7 @@ public class StructurePoolBasedGenerator {
                                     Identifier identifier = new Identifier(structureBlockInfox.tag.getString("target_pool"));
                                     StructurePool structurePoolx = StructurePoolBasedGenerator.REGISTRY.get(identifier);
                                     StructurePool structurePool2x = StructurePoolBasedGenerator.REGISTRY.get(structurePoolx.getTerminatorsId());
-                                    return Math.max(structurePoolx.method_19309(this.field_18703), structurePool2x.method_19309(this.field_18703));
+                                    return Math.max(structurePoolx.method_19309(this.structureManager), structurePool2x.method_19309(this.structureManager));
                                 }).max().orElse(0);
                             }
 
@@ -213,66 +213,70 @@ public class StructurePoolBasedGenerator {
                                     BlockPos blockPos5 = new BlockPos(
                                         blockPos3.getX() - blockPos4.getX(), blockPos3.getY() - blockPos4.getY(), blockPos3.getZ() - blockPos4.getZ()
                                     );
-                                    BlockBox blockBox3 = structurePoolElement2.getBoundingBox(this.field_18703, blockPos5, blockRotation2);
-                                    int r = blockBox3.minY;
+                                    BlockBox blockBox3 = structurePoolElement2.getBoundingBox(this.structureManager, blockPos5, blockRotation2);
+                                    int p = blockBox3.minY;
                                     StructurePool.Projection projection2 = structurePoolElement2.getProjection();
                                     boolean bl3 = projection2 == StructurePool.Projection.RIGID;
-                                    int s = blockPos4.getY();
-                                    int t = l - s + structureBlockInfo.state.get(JigsawBlock.FACING).getOffsetY();
-                                    int u;
+                                    int q = blockPos4.getY();
+                                    int r = j - q + structureBlockInfo.state.get(JigsawBlock.FACING).getOffsetY();
+                                    int s;
                                     if (bl && bl3) {
-                                        u = k + t;
+                                        s = i + r;
                                     } else {
-                                        if (m == -1) {
-                                            m = this.field_18702.method_20402(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
+                                        if (k == -1) {
+                                            k = this.chunkGenerator.method_20402(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
                                         }
 
-                                        u = m - s;
+                                        s = k - q;
                                     }
 
-                                    int w = u - r;
-                                    BlockBox blockBox4 = blockBox3.translated(0, w, 0);
-                                    BlockPos blockPos6 = blockPos5.add(0, w, 0);
-                                    if (p > 0) {
-                                        int x = Math.max(p + 1, blockBox4.maxY - blockBox4.minY);
-                                        blockBox4.maxY = blockBox4.minY + x;
+                                    int u = s - p;
+                                    BlockBox blockBox4 = blockBox3.translated(0, u, 0);
+                                    BlockPos blockPos6 = blockPos5.add(0, u, 0);
+                                    if (n > 0) {
+                                        int v = Math.max(n + 1, blockBox4.maxY - blockBox4.minY);
+                                        blockBox4.maxY = blockBox4.minY + v;
                                     }
 
                                     if (!VoxelShapes.matchesAnywhere(
-                                        atomicReference3.get(), VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)), BooleanBiFunction.ONLY_SECOND
+                                        atomicReference2.get(), VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)), BooleanBiFunction.ONLY_SECOND
                                     )) {
-                                        atomicReference3.set(
-                                            VoxelShapes.combine(atomicReference3.get(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST)
+                                        atomicReference2.set(
+                                            VoxelShapes.combine(atomicReference2.get(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST)
                                         );
-                                        int y = poolStructurePiece.getGroundLevelDelta();
-                                        int z;
+                                        int w = piece.getGroundLevelDelta();
+                                        int x;
                                         if (bl3) {
-                                            z = y - t;
+                                            x = w - r;
                                         } else {
-                                            z = structurePoolElement2.method_19308();
+                                            x = structurePoolElement2.method_19308();
                                         }
 
-                                        PoolStructurePiece poolStructurePiece2 = this.field_18701
-                                            .create(this.field_18703, structurePoolElement2, blockPos6, z, blockRotation2, blockBox4);
-                                        int bb;
+                                        PoolStructurePiece poolStructurePiece = this.pieceFactory
+                                            .create(this.structureManager, structurePoolElement2, blockPos6, x, blockRotation2, blockBox4);
+                                        int z;
                                         if (bl) {
-                                            bb = k + l;
+                                            z = i + j;
                                         } else if (bl3) {
-                                            bb = u + s;
+                                            z = s + q;
                                         } else {
-                                            if (m == -1) {
-                                                m = this.field_18702.method_20402(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
+                                            if (k == -1) {
+                                                k = this.chunkGenerator.method_20402(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
                                             }
 
-                                            bb = m + t / 2;
+                                            z = k + r / 2;
                                         }
 
-                                        poolStructurePiece.addJunction(new JigsawJunction(blockPos3.getX(), bb - l + y, blockPos3.getZ(), t, projection2));
-                                        poolStructurePiece2.addJunction(new JigsawJunction(blockPos2.getX(), bb - s + z, blockPos2.getZ(), -t, projection));
-                                        this.field_18704.add(poolStructurePiece2);
-                                        if (j + 1 <= this.field_18700) {
-                                            this.field_18706
-                                                .addLast(new StructurePoolBasedGenerator.class_4181(poolStructurePiece2, atomicReference3, n, j + 1));
+                                        piece.addJunction(new JigsawJunction(blockPos3.getX(), z - j + w, blockPos3.getZ(), r, projection2));
+                                        poolStructurePiece.addJunction(new JigsawJunction(blockPos2.getX(), z - q + x, blockPos2.getZ(), -r, projection));
+                                        this.children.add(poolStructurePiece);
+                                        if (currentSize + 1 <= this.maxSize) {
+                                            this.structurePieces
+                                                .addLast(
+                                                    new StructurePoolBasedGenerator.ShapedPoolStructurePiece(
+                                                        poolStructurePiece, atomicReference2, l, currentSize + 1
+                                                    )
+                                                );
                                         }
                                         continue label121;
                                     }

@@ -28,27 +28,27 @@ public class TimerCallbackSerializer<C> {
         return (TimerCallback.Serializer<C, T>)this.serializersByClass.get(class_);
     }
 
-    public <T extends TimerCallback<C>> CompoundTag serialize(T timerCallback) {
-        TimerCallback.Serializer<C, T> serializer = this.getSerializer(timerCallback.getClass());
+    public <T extends TimerCallback<C>> CompoundTag serialize(T callback) {
+        TimerCallback.Serializer<C, T> serializer = this.getSerializer(callback.getClass());
         CompoundTag compoundTag = new CompoundTag();
-        serializer.serialize(compoundTag, timerCallback);
+        serializer.serialize(compoundTag, callback);
         compoundTag.putString("Type", serializer.getId().toString());
         return compoundTag;
     }
 
     @Nullable
-    public TimerCallback<C> deserialize(CompoundTag compoundTag) {
-        Identifier identifier = Identifier.tryParse(compoundTag.getString("Type"));
+    public TimerCallback<C> deserialize(CompoundTag tag) {
+        Identifier identifier = Identifier.tryParse(tag.getString("Type"));
         TimerCallback.Serializer<C, ?> serializer = this.serializersByType.get(identifier);
         if (serializer == null) {
-            LOGGER.error("Failed to deserialize timer callback: " + compoundTag);
+            LOGGER.error("Failed to deserialize timer callback: " + tag);
             return null;
         }
 
         try {
-            return serializer.deserialize(compoundTag);
+            return serializer.deserialize(tag);
         } catch (Exception exception) {
-            LOGGER.error("Failed to deserialize timer callback: " + compoundTag, exception);
+            LOGGER.error("Failed to deserialize timer callback: " + tag, exception);
             return null;
         }
     }

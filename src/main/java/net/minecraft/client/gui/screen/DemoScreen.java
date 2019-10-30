@@ -8,7 +8,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class DemoScreen extends Screen {
@@ -23,7 +23,7 @@ public class DemoScreen extends Screen {
         int i = -16;
         this.addButton(new ButtonWidget(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.buy"), buttonWidget -> {
             buttonWidget.active = false;
-            SystemUtil.getOperatingSystem().open("http://www.minecraft.net/store?source=demo");
+            Util.getOperatingSystem().open("http://www.minecraft.net/store?source=demo");
         }));
         this.addButton(new ButtonWidget(this.width / 2 + 2, this.height / 2 + 62 + -16, 114, 20, I18n.translate("demo.help.later"), buttonWidget -> {
             this.minecraft.openScreen(null);
@@ -42,12 +42,12 @@ public class DemoScreen extends Screen {
     }
 
     @Override
-    public void render(int i, int j, float f) {
+    public void render(int mouseX, int mouseY, float delta) {
         this.renderBackground();
-        int k = (this.width - 248) / 2 + 10;
-        int l = (this.height - 166) / 2 + 8;
-        this.font.draw(this.title.asFormattedString(), k, l, 2039583);
-        l += 12;
+        int i = (this.width - 248) / 2 + 10;
+        int j = (this.height - 166) / 2 + 8;
+        this.font.draw(this.title.asFormattedString(), i, j, 2039583);
+        j += 12;
         GameOptions gameOptions = this.minecraft.options;
         this.font
             .draw(
@@ -58,15 +58,15 @@ public class DemoScreen extends Screen {
                     gameOptions.keyBack.getLocalizedName(),
                     gameOptions.keyRight.getLocalizedName()
                 ),
-                k,
-                l,
+                i,
+                j,
                 5197647
             );
-        this.font.draw(I18n.translate("demo.help.movementMouse"), k, l + 12, 5197647);
-        this.font.draw(I18n.translate("demo.help.jump", gameOptions.keyJump.getLocalizedName()), k, l + 24, 5197647);
-        this.font.draw(I18n.translate("demo.help.inventory", gameOptions.keyInventory.getLocalizedName()), k, l + 36, 5197647);
-        this.font.drawStringBounded(I18n.translate("demo.help.fullWrapped"), k, l + 68, 218, 2039583);
-        super.render(i, j, f);
+        this.font.draw(I18n.translate("demo.help.movementMouse"), i, j + 12, 5197647);
+        this.font.draw(I18n.translate("demo.help.jump", gameOptions.keyJump.getLocalizedName()), i, j + 24, 5197647);
+        this.font.draw(I18n.translate("demo.help.inventory", gameOptions.keyInventory.getLocalizedName()), i, j + 36, 5197647);
+        this.font.drawTrimmed(I18n.translate("demo.help.fullWrapped"), i, j + 68, 218, 2039583);
+        super.render(mouseX, mouseY, delta);
     }
 }
 

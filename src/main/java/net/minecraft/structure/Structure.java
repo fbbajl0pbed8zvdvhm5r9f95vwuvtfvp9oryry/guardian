@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_3499$class_3500;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -27,7 +28,6 @@ import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Clearable;
-import net.minecraft.util.IdList;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -48,8 +48,8 @@ public class Structure {
         return this.size;
     }
 
-    public void setAuthor(String string) {
-        this.author = string;
+    public void setAuthor(String name) {
+        this.author = name;
     }
 
     public String getAuthor() {
@@ -81,7 +81,7 @@ public class Structure {
                         compoundTag.remove("y");
                         compoundTag.remove("z");
                         list2.add(new Structure.StructureBlockInfo(blockPos7, blockState, compoundTag));
-                    } else if (!blockState.isFullOpaque(world, blockPos6) && !blockState.method_21743(world, blockPos6)) {
+                    } else if (!blockState.isFullOpaque(world, blockPos6) && !blockState.isFullCube(world, blockPos6)) {
                         list3.add(new Structure.StructureBlockInfo(blockPos7, blockState, null));
                     } else {
                         list.add(new Structure.StructureBlockInfo(blockPos7, blockState, null));
@@ -326,25 +326,25 @@ public class Structure {
     }
 
     public static List<Structure.StructureBlockInfo> process(
-        IWorld iWorld, BlockPos blockPos, StructurePlacementData structurePlacementData, List<Structure.StructureBlockInfo> list
+        IWorld world, BlockPos pos, StructurePlacementData placementData, List<Structure.StructureBlockInfo> blockInfos
     ) {
-        List<Structure.StructureBlockInfo> list2 = Lists.newArrayList();
+        List<Structure.StructureBlockInfo> list = Lists.newArrayList();
 
-        for (Structure.StructureBlockInfo structureBlockInfo : list) {
-            BlockPos blockPos2 = method_15171(structurePlacementData, structureBlockInfo.pos).add(blockPos);
-            Structure.StructureBlockInfo structureBlockInfo2 = new Structure.StructureBlockInfo(blockPos2, structureBlockInfo.state, structureBlockInfo.tag);
-            Iterator<StructureProcessor> iterator = structurePlacementData.getProcessors().iterator();
+        for (Structure.StructureBlockInfo structureBlockInfo : blockInfos) {
+            BlockPos blockPos = method_15171(placementData, structureBlockInfo.pos).add(pos);
+            Structure.StructureBlockInfo structureBlockInfo2 = new Structure.StructureBlockInfo(blockPos, structureBlockInfo.state, structureBlockInfo.tag);
+            Iterator<StructureProcessor> iterator = placementData.getProcessors().iterator();
 
             while (structureBlockInfo2 != null && iterator.hasNext()) {
-                structureBlockInfo2 = iterator.next().process(iWorld, blockPos, structureBlockInfo, structureBlockInfo2, structurePlacementData);
+                structureBlockInfo2 = iterator.next().process(world, pos, structureBlockInfo, structureBlockInfo2, placementData);
             }
 
             if (structureBlockInfo2 != null) {
-                list2.add(structureBlockInfo2);
+                list.add(structureBlockInfo2);
             }
         }
 
-        return list2;
+        return list;
     }
 
     private void method_15179(
@@ -478,16 +478,16 @@ public class Structure {
         return blockPos2;
     }
 
-    public BlockBox calculateBoundingBox(StructurePlacementData structurePlacementData, BlockPos blockPos) {
-        BlockRotation blockRotation = structurePlacementData.getRotation();
-        BlockPos blockPos2 = structurePlacementData.getPosition();
-        BlockPos blockPos3 = this.method_15166(blockRotation);
-        BlockMirror blockMirror = structurePlacementData.getMirror();
-        int i = blockPos2.getX();
-        int j = blockPos2.getZ();
-        int k = blockPos3.getX() - 1;
-        int l = blockPos3.getY() - 1;
-        int m = blockPos3.getZ() - 1;
+    public BlockBox calculateBoundingBox(StructurePlacementData placementData, BlockPos pos) {
+        BlockRotation blockRotation = placementData.getRotation();
+        BlockPos blockPos = placementData.getPosition();
+        BlockPos blockPos2 = this.method_15166(blockRotation);
+        BlockMirror blockMirror = placementData.getMirror();
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        int k = blockPos2.getX() - 1;
+        int l = blockPos2.getY() - 1;
+        int m = blockPos2.getZ() - 1;
         BlockBox blockBox = new BlockBox(0, 0, 0, 0, 0, 0);
         switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
@@ -512,7 +512,7 @@ public class Structure {
             case NONE:
         }
 
-        blockBox.offset(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        blockBox.offset(pos.getX(), pos.getY(), pos.getZ());
         return blockBox;
     }
 
@@ -529,17 +529,17 @@ public class Structure {
         blockBox.offset(blockPos.getX(), 0, blockPos.getZ());
     }
 
-    public CompoundTag toTag(CompoundTag compoundTag) {
+    public CompoundTag toTag(CompoundTag tag) {
         if (this.blocks.isEmpty()) {
-            compoundTag.put("blocks", new ListTag());
-            compoundTag.put("palette", new ListTag());
+            tag.put("blocks", new ListTag());
+            tag.put("palette", new ListTag());
         } else {
-            List<Structure.class_3500> list = Lists.newArrayList();
-            Structure.class_3500 iterable = new Structure.class_3500();
+            List<class_3499$class_3500> list = Lists.newArrayList();
+            class_3499$class_3500 iterable = new class_3499$class_3500();
             list.add(iterable);
 
             for (int i = 1; i < this.blocks.size(); i++) {
-                list.add(new Structure.class_3500());
+                list.add(new class_3499$class_3500());
             }
 
             ListTag listTag = new ListTag();
@@ -547,23 +547,23 @@ public class Structure {
 
             for (int j = 0; j < list2.size(); j++) {
                 Structure.StructureBlockInfo structureBlockInfo = list2.get(j);
-                CompoundTag compoundTag2 = new CompoundTag();
-                compoundTag2.put("pos", this.createIntListTag(structureBlockInfo.pos.getX(), structureBlockInfo.pos.getY(), structureBlockInfo.pos.getZ()));
+                CompoundTag compoundTag = new CompoundTag();
+                compoundTag.put("pos", this.createIntListTag(structureBlockInfo.pos.getX(), structureBlockInfo.pos.getY(), structureBlockInfo.pos.getZ()));
                 int k = iterable.method_15187(structureBlockInfo.state);
-                compoundTag2.putInt("state", k);
+                compoundTag.putInt("state", k);
                 if (structureBlockInfo.tag != null) {
-                    compoundTag2.put("nbt", structureBlockInfo.tag);
+                    compoundTag.put("nbt", structureBlockInfo.tag);
                 }
 
-                listTag.add(compoundTag2);
+                listTag.add(compoundTag);
 
                 for (int l = 1; l < this.blocks.size(); l++) {
-                    Structure.class_3500 iterable2 = list.get(l);
+                    class_3499$class_3500 iterable2 = list.get(l);
                     iterable2.method_15186(this.blocks.get(l).get(j).state, k);
                 }
             }
 
-            compoundTag.put("blocks", listTag);
+            tag.put("blocks", listTag);
             if (list.size() == 1) {
                 ListTag listTag2 = new ListTag();
 
@@ -571,11 +571,11 @@ public class Structure {
                     listTag2.add(NbtHelper.fromBlockState(blockState));
                 }
 
-                compoundTag.put("palette", listTag2);
+                tag.put("palette", listTag2);
             } else {
                 ListTag listTag3 = new ListTag();
 
-                for (Structure.class_3500 iterable3 : list) {
+                for (class_3499$class_3500 iterable3 : list) {
                     ListTag listTag4 = new ListTag();
 
                     for (BlockState blockState2 : iterable3) {
@@ -585,65 +585,65 @@ public class Structure {
                     listTag3.add(listTag4);
                 }
 
-                compoundTag.put("palettes", listTag3);
+                tag.put("palettes", listTag3);
             }
         }
 
         ListTag listTag5 = new ListTag();
 
         for (Structure.StructureEntityInfo structureEntityInfo : this.entities) {
-            CompoundTag compoundTag3 = new CompoundTag();
-            compoundTag3.put("pos", this.createDoubleListTag(structureEntityInfo.pos.x, structureEntityInfo.pos.y, structureEntityInfo.pos.z));
-            compoundTag3.put(
+            CompoundTag compoundTag2 = new CompoundTag();
+            compoundTag2.put("pos", this.createDoubleListTag(structureEntityInfo.pos.x, structureEntityInfo.pos.y, structureEntityInfo.pos.z));
+            compoundTag2.put(
                 "blockPos",
                 this.createIntListTag(structureEntityInfo.blockPos.getX(), structureEntityInfo.blockPos.getY(), structureEntityInfo.blockPos.getZ())
             );
             if (structureEntityInfo.tag != null) {
-                compoundTag3.put("nbt", structureEntityInfo.tag);
+                compoundTag2.put("nbt", structureEntityInfo.tag);
             }
 
-            listTag5.add(compoundTag3);
+            listTag5.add(compoundTag2);
         }
 
-        compoundTag.put("entities", listTag5);
-        compoundTag.put("size", this.createIntListTag(this.size.getX(), this.size.getY(), this.size.getZ()));
-        compoundTag.putInt("DataVersion", SharedConstants.getGameVersion().getWorldVersion());
-        return compoundTag;
+        tag.put("entities", listTag5);
+        tag.put("size", this.createIntListTag(this.size.getX(), this.size.getY(), this.size.getZ()));
+        tag.putInt("DataVersion", SharedConstants.getGameVersion().getWorldVersion());
+        return tag;
     }
 
-    public void fromTag(CompoundTag compoundTag) {
+    public void fromTag(CompoundTag tag) {
         this.blocks.clear();
         this.entities.clear();
-        ListTag listTag = compoundTag.getList("size", 3);
+        ListTag listTag = tag.getList("size", 3);
         this.size = new BlockPos(listTag.getInt(0), listTag.getInt(1), listTag.getInt(2));
-        ListTag listTag2 = compoundTag.getList("blocks", 10);
-        if (compoundTag.contains("palettes", 9)) {
-            ListTag listTag3 = compoundTag.getList("palettes", 9);
+        ListTag listTag2 = tag.getList("blocks", 10);
+        if (tag.contains("palettes", 9)) {
+            ListTag listTag3 = tag.getList("palettes", 9);
 
             for (int i = 0; i < listTag3.size(); i++) {
                 this.method_15177(listTag3.getList(i), listTag2);
             }
         } else {
-            this.method_15177(compoundTag.getList("palette", 10), listTag2);
+            this.method_15177(tag.getList("palette", 10), listTag2);
         }
 
-        ListTag listTag4 = compoundTag.getList("entities", 10);
+        ListTag listTag4 = tag.getList("entities", 10);
 
         for (int j = 0; j < listTag4.size(); j++) {
-            CompoundTag compoundTag2 = listTag4.getCompound(j);
-            ListTag listTag5 = compoundTag2.getList("pos", 6);
+            CompoundTag compoundTag = listTag4.getCompound(j);
+            ListTag listTag5 = compoundTag.getList("pos", 6);
             Vec3d vec3d = new Vec3d(listTag5.getDouble(0), listTag5.getDouble(1), listTag5.getDouble(2));
-            ListTag listTag6 = compoundTag2.getList("blockPos", 3);
+            ListTag listTag6 = compoundTag.getList("blockPos", 3);
             BlockPos blockPos = new BlockPos(listTag6.getInt(0), listTag6.getInt(1), listTag6.getInt(2));
-            if (compoundTag2.contains("nbt")) {
-                CompoundTag compoundTag3 = compoundTag2.getCompound("nbt");
-                this.entities.add(new Structure.StructureEntityInfo(vec3d, blockPos, compoundTag3));
+            if (compoundTag.contains("nbt")) {
+                CompoundTag compoundTag2 = compoundTag.getCompound("nbt");
+                this.entities.add(new Structure.StructureEntityInfo(vec3d, blockPos, compoundTag2));
             }
         }
     }
 
     private void method_15177(ListTag listTag, ListTag listTag2) {
-        Structure.class_3500 iterable = new Structure.class_3500();
+        class_3499$class_3500 iterable = new class_3499$class_3500();
         List<Structure.StructureBlockInfo> list = Lists.newArrayList();
 
         for (int i = 0; i < listTag.size(); i++) {
@@ -694,10 +694,10 @@ public class Structure {
         public final BlockState state;
         public final CompoundTag tag;
 
-        public StructureBlockInfo(BlockPos blockPos, BlockState blockState, @Nullable CompoundTag compoundTag) {
-            this.pos = blockPos;
-            this.state = blockState;
-            this.tag = compoundTag;
+        public StructureBlockInfo(BlockPos pos, BlockState state, @Nullable CompoundTag tag) {
+            this.pos = pos;
+            this.state = state;
+            this.tag = tag;
         }
 
         @Override
@@ -711,44 +711,10 @@ public class Structure {
         public final BlockPos blockPos;
         public final CompoundTag tag;
 
-        public StructureEntityInfo(Vec3d vec3d, BlockPos blockPos, CompoundTag compoundTag) {
-            this.pos = vec3d;
+        public StructureEntityInfo(Vec3d pos, BlockPos blockPos, CompoundTag tag) {
+            this.pos = pos;
             this.blockPos = blockPos;
-            this.tag = compoundTag;
-        }
-    }
-
-    static class class_3500 implements Iterable<BlockState> {
-        public static final BlockState field_15590 = Blocks.AIR.getDefaultState();
-        private final IdList<BlockState> field_15591 = new IdList<>(16);
-        private int field_15592;
-
-        private class_3500() {
-        }
-
-        public int method_15187(BlockState blockState) {
-            int i = this.field_15591.getId(blockState);
-            if (i == -1) {
-                i = this.field_15592++;
-                this.field_15591.set(blockState, i);
-            }
-
-            return i;
-        }
-
-        @Nullable
-        public BlockState method_15185(int i) {
-            BlockState blockState = this.field_15591.get(i);
-            return blockState == null ? field_15590 : blockState;
-        }
-
-        @Override
-        public Iterator<BlockState> iterator() {
-            return this.field_15591.iterator();
-        }
-
-        public void method_15186(BlockState blockState, int i) {
-            this.field_15591.set(blockState, i);
+            this.tag = tag;
         }
     }
 }

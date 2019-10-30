@@ -15,33 +15,33 @@ public class InfestedBlock extends Block {
     private final Block regularBlock;
     private static final Map<Block, Block> REGULAR_TO_INFESTED = Maps.newIdentityHashMap();
 
-    public InfestedBlock(Block block, Block.Settings settings) {
+    public InfestedBlock(Block regularBlock, Block.Settings settings) {
         super(settings);
-        this.regularBlock = block;
-        REGULAR_TO_INFESTED.put(block, this);
+        this.regularBlock = regularBlock;
+        REGULAR_TO_INFESTED.put(regularBlock, this);
     }
 
     public Block getRegularBlock() {
         return this.regularBlock;
     }
 
-    public static boolean isInfestable(BlockState blockState) {
-        return REGULAR_TO_INFESTED.containsKey(blockState.getBlock());
+    public static boolean isInfestable(BlockState block) {
+        return REGULAR_TO_INFESTED.containsKey(block.getBlock());
     }
 
     @Override
-    public void onStacksDropped(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
-        super.onStacksDropped(blockState, world, blockPos, itemStack);
-        if (!world.isClient && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
+    public void onStacksDropped(BlockState state, World world, BlockPos pos, ItemStack stack) {
+        super.onStacksDropped(state, world, pos, stack);
+        if (!world.isClient && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, stack) == 0) {
             SilverfishEntity silverfishEntity = EntityType.SILVERFISH.create(world);
-            silverfishEntity.setPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+            silverfishEntity.setPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(silverfishEntity);
             silverfishEntity.playSpawnEffects();
         }
     }
 
-    public static BlockState fromRegularBlock(Block block) {
-        return REGULAR_TO_INFESTED.get(block).getDefaultState();
+    public static BlockState fromRegularBlock(Block regularBlock) {
+        return REGULAR_TO_INFESTED.get(regularBlock).getDefaultState();
     }
 }
 

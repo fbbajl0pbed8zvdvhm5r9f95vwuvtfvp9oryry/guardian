@@ -20,89 +20,88 @@ public class BiomeLayers {
     protected static final int DEEP_FROZEN_OCEAN_ID = Registry.BIOME.getRawId(Biomes.DEEP_FROZEN_OCEAN);
 
     private static <T extends LayerSampler, C extends LayerSampleContext<T>> LayerFactory<T> stack(
-        long l, ParentedLayer parentedLayer, LayerFactory<T> layerFactory, int i, LongFunction<C> longFunction
+        long seed, ParentedLayer layer, LayerFactory<T> parent, int count, LongFunction<C> contextProvider
     ) {
-        LayerFactory<T> layerFactory2 = layerFactory;
+        LayerFactory<T> layerFactory = parent;
 
-        for (int j = 0; j < i; j++) {
-            layerFactory2 = parentedLayer.create(longFunction.apply(l + j), layerFactory2);
+        for (int i = 0; i < count; i++) {
+            layerFactory = layer.create(contextProvider.apply(seed + i), layerFactory);
         }
 
-        return layerFactory2;
+        return layerFactory;
     }
 
     public static <T extends LayerSampler, C extends LayerSampleContext<T>> LayerFactory<T> build(
-        LevelGeneratorType levelGeneratorType, OverworldChunkGeneratorConfig overworldChunkGeneratorConfig, LongFunction<C> longFunction
+        LevelGeneratorType generatorType, OverworldChunkGeneratorConfig settings, LongFunction<C> contextProvider
     ) {
-        LayerFactory<T> layerFactory = ContinentLayer.INSTANCE.create(longFunction.apply(1L));
-        layerFactory = ScaleLayer.FUZZY.create(longFunction.apply(2000L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(1L), layerFactory);
-        layerFactory = ScaleLayer.NORMAL.create(longFunction.apply(2001L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(50L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(70L), layerFactory);
-        layerFactory = AddIslandLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
-        LayerFactory<T> layerFactory2 = OceanTemperatureLayer.INSTANCE.create(longFunction.apply(2L));
-        layerFactory2 = stack(2001L, ScaleLayer.NORMAL, layerFactory2, 6, longFunction);
-        layerFactory = AddColdClimatesLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(3L), layerFactory);
-        layerFactory = AddClimateLayers.AddTemperateBiomesLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
-        layerFactory = AddClimateLayers.AddCoolBiomesLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
-        layerFactory = AddClimateLayers.AddSpecialBiomesLayer.INSTANCE.create(longFunction.apply(3L), layerFactory);
-        layerFactory = ScaleLayer.NORMAL.create(longFunction.apply(2002L), layerFactory);
-        layerFactory = ScaleLayer.NORMAL.create(longFunction.apply(2003L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(4L), layerFactory);
-        layerFactory = AddMushroomIslandLayer.INSTANCE.create(longFunction.apply(5L), layerFactory);
-        layerFactory = AddDeepOceanLayer.INSTANCE.create(longFunction.apply(4L), layerFactory);
-        layerFactory = stack(1000L, ScaleLayer.NORMAL, layerFactory, 0, longFunction);
-        int i = levelGeneratorType == LevelGeneratorType.LARGE_BIOMES ? 6 : overworldChunkGeneratorConfig.getBiomeSize();
-        int j = overworldChunkGeneratorConfig.getRiverSize();
+        LayerFactory<T> layerFactory = ContinentLayer.INSTANCE.create(contextProvider.apply(1L));
+        layerFactory = ScaleLayer.FUZZY.create(contextProvider.apply(2000L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(1L), layerFactory);
+        layerFactory = ScaleLayer.NORMAL.create(contextProvider.apply(2001L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(50L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(70L), layerFactory);
+        layerFactory = AddIslandLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
+        LayerFactory<T> layerFactory2 = OceanTemperatureLayer.INSTANCE.create(contextProvider.apply(2L));
+        layerFactory2 = stack(2001L, ScaleLayer.NORMAL, layerFactory2, 6, contextProvider);
+        layerFactory = AddColdClimatesLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(3L), layerFactory);
+        layerFactory = AddClimateLayers.AddTemperateBiomesLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
+        layerFactory = AddClimateLayers.AddCoolBiomesLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
+        layerFactory = AddClimateLayers.AddSpecialBiomesLayer.INSTANCE.create(contextProvider.apply(3L), layerFactory);
+        layerFactory = ScaleLayer.NORMAL.create(contextProvider.apply(2002L), layerFactory);
+        layerFactory = ScaleLayer.NORMAL.create(contextProvider.apply(2003L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(4L), layerFactory);
+        layerFactory = AddMushroomIslandLayer.INSTANCE.create(contextProvider.apply(5L), layerFactory);
+        layerFactory = AddDeepOceanLayer.INSTANCE.create(contextProvider.apply(4L), layerFactory);
+        layerFactory = stack(1000L, ScaleLayer.NORMAL, layerFactory, 0, contextProvider);
+        int i = generatorType == LevelGeneratorType.LARGE_BIOMES ? 6 : settings.getBiomeSize();
+        int j = settings.getRiverSize();
         LayerFactory<T> layerFactory3 = layerFactory;
-        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 0, longFunction);
-        layerFactory3 = SimpleLandNoiseLayer.INSTANCE.create(longFunction.apply(100L), layerFactory3);
+        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 0, contextProvider);
+        layerFactory3 = SimpleLandNoiseLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory3);
         LayerFactory<T> layerFactory4 = layerFactory;
-        layerFactory4 = new SetBaseBiomesLayer(levelGeneratorType, overworldChunkGeneratorConfig.getForcedBiome())
-            .create(longFunction.apply(200L), layerFactory4);
-        layerFactory4 = AddBambooJungleLayer.INSTANCE.create(longFunction.apply(1001L), layerFactory4);
-        layerFactory4 = stack(1000L, ScaleLayer.NORMAL, layerFactory4, 2, longFunction);
-        layerFactory4 = EaseBiomeEdgeLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4);
+        layerFactory4 = new SetBaseBiomesLayer(generatorType, settings.getForcedBiome()).create(contextProvider.apply(200L), layerFactory4);
+        layerFactory4 = AddBambooJungleLayer.INSTANCE.create(contextProvider.apply(1001L), layerFactory4);
+        layerFactory4 = stack(1000L, ScaleLayer.NORMAL, layerFactory4, 2, contextProvider);
+        layerFactory4 = EaseBiomeEdgeLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
         LayerFactory<T> layerFactory5 = layerFactory3;
-        layerFactory5 = stack(1000L, ScaleLayer.NORMAL, layerFactory5, 2, longFunction);
-        layerFactory4 = AddHillsLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4, layerFactory5);
-        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 2, longFunction);
-        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, j, longFunction);
-        layerFactory3 = NoiseToRiverLayer.INSTANCE.create(longFunction.apply(1L), layerFactory3);
-        layerFactory3 = SmoothenShorelineLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory3);
-        layerFactory4 = AddSunflowerPlainsLayer.INSTANCE.create(longFunction.apply(1001L), layerFactory4);
+        layerFactory5 = stack(1000L, ScaleLayer.NORMAL, layerFactory5, 2, contextProvider);
+        layerFactory4 = AddHillsLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4, layerFactory5);
+        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 2, contextProvider);
+        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, j, contextProvider);
+        layerFactory3 = NoiseToRiverLayer.INSTANCE.create(contextProvider.apply(1L), layerFactory3);
+        layerFactory3 = SmoothenShorelineLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory3);
+        layerFactory4 = AddSunflowerPlainsLayer.INSTANCE.create(contextProvider.apply(1001L), layerFactory4);
 
         for (int k = 0; k < i; k++) {
-            layerFactory4 = ScaleLayer.NORMAL.create(longFunction.apply(1000 + k), layerFactory4);
+            layerFactory4 = ScaleLayer.NORMAL.create(contextProvider.apply(1000 + k), layerFactory4);
             if (k == 0) {
-                layerFactory4 = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(3L), layerFactory4);
+                layerFactory4 = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(3L), layerFactory4);
             }
 
             if (k == 1 || i == 1) {
-                layerFactory4 = AddEdgeBiomesLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4);
+                layerFactory4 = AddEdgeBiomesLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
             }
         }
 
-        layerFactory4 = SmoothenShorelineLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4);
-        layerFactory4 = AddRiversLayer.INSTANCE.create(longFunction.apply(100L), layerFactory4, layerFactory3);
-        return ApplyOceanTemperatureLayer.INSTANCE.create(longFunction.apply(100L), layerFactory4, layerFactory2);
+        layerFactory4 = SmoothenShorelineLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
+        layerFactory4 = AddRiversLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory3);
+        return ApplyOceanTemperatureLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory2);
     }
 
-    public static BiomeLayerSampler build(long l, LevelGeneratorType levelGeneratorType, OverworldChunkGeneratorConfig overworldChunkGeneratorConfig) {
+    public static BiomeLayerSampler build(long seed, LevelGeneratorType generatorType, OverworldChunkGeneratorConfig settings) {
         int i = 25;
-        LayerFactory<CachingLayerSampler> layerFactory = build(levelGeneratorType, overworldChunkGeneratorConfig, m -> new CachingLayerContext(25, l, m));
+        LayerFactory<CachingLayerSampler> layerFactory = build(generatorType, settings, m -> new CachingLayerContext(25, seed, m));
         return new BiomeLayerSampler(layerFactory);
     }
 
-    public static boolean areSimilar(int i, int j) {
-        if (i == j) {
+    public static boolean areSimilar(int id1, int id2) {
+        if (id1 == id2) {
             return true;
         } else {
-            Biome biome = Registry.BIOME.get(i);
-            Biome biome2 = Registry.BIOME.get(j);
+            Biome biome = Registry.BIOME.get(id1);
+            Biome biome2 = Registry.BIOME.get(id2);
             if (biome == null || biome2 == null) {
                 return false;
             } else if (biome != Biomes.WOODED_BADLANDS_PLATEAU && biome != Biomes.BADLANDS_PLATEAU) {
@@ -115,21 +114,21 @@ public class BiomeLayers {
         }
     }
 
-    protected static boolean isOcean(int i) {
-        return i == WARM_OCEAN_ID
-            || i == LUKEWARM_OCEAN_ID
-            || i == OCEAN_ID
-            || i == COLD_OCEAN_ID
-            || i == FROZEN_OCEAN_ID
-            || i == DEEP_WARM_OCEAN_ID
-            || i == DEEP_LUKEWARM_OCEAN_ID
-            || i == DEEP_OCEAN_ID
-            || i == DEEP_COLD_OCEAN_ID
-            || i == DEEP_FROZEN_OCEAN_ID;
+    protected static boolean isOcean(int id) {
+        return id == WARM_OCEAN_ID
+            || id == LUKEWARM_OCEAN_ID
+            || id == OCEAN_ID
+            || id == COLD_OCEAN_ID
+            || id == FROZEN_OCEAN_ID
+            || id == DEEP_WARM_OCEAN_ID
+            || id == DEEP_LUKEWARM_OCEAN_ID
+            || id == DEEP_OCEAN_ID
+            || id == DEEP_COLD_OCEAN_ID
+            || id == DEEP_FROZEN_OCEAN_ID;
     }
 
-    protected static boolean isShallowOcean(int i) {
-        return i == WARM_OCEAN_ID || i == LUKEWARM_OCEAN_ID || i == OCEAN_ID || i == COLD_OCEAN_ID || i == FROZEN_OCEAN_ID;
+    protected static boolean isShallowOcean(int id) {
+        return id == WARM_OCEAN_ID || id == LUKEWARM_OCEAN_ID || id == OCEAN_ID || id == COLD_OCEAN_ID || id == FROZEN_OCEAN_ID;
     }
 }
 

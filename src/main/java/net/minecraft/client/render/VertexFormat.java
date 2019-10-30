@@ -45,11 +45,11 @@ public class VertexFormat {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            VertexFormat vertexFormat = (VertexFormat)object;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            VertexFormat vertexFormat = (VertexFormat)o;
             return this.size != vertexFormat.size ? false : this.elements.equals(vertexFormat.elements);
         } else {
             return false;
@@ -61,15 +61,15 @@ public class VertexFormat {
         return this.elements.hashCode();
     }
 
-    public void startDrawing(long l) {
+    public void startDrawing(long pointer) {
         if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this.startDrawing(l));
+            RenderSystem.recordRenderCall(() -> this.startDrawing(pointer));
         } else {
             int i = this.getVertexSize();
             List<VertexFormatElement> list = this.getElements();
 
             for (int j = 0; j < list.size(); j++) {
-                list.get(j).startDrawing(l + this.offsets.getInt(j), i);
+                list.get(j).startDrawing(pointer + this.offsets.getInt(j), i);
             }
         }
     }

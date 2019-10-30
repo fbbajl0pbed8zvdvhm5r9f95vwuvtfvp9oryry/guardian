@@ -22,26 +22,26 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 
 public class NbtIo {
-    public static CompoundTag readCompressed(InputStream inputStream) throws IOException {
-        try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)))) {
+    public static CompoundTag readCompressed(InputStream stream) throws IOException {
+        try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
             return read(dataInputStream, PositionTracker.DEFAULT);
         }
     }
 
-    public static void writeCompressed(CompoundTag compoundTag, OutputStream outputStream) throws IOException {
-        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)))) {
-            write(compoundTag, dataOutputStream);
+    public static void writeCompressed(CompoundTag tag, OutputStream stream) throws IOException {
+        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(stream)))) {
+            write(tag, dataOutputStream);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static void safeWrite(CompoundTag compoundTag, File file) throws IOException {
+    public static void safeWrite(CompoundTag tag, File file) throws IOException {
         File file2 = new File(file.getAbsolutePath() + "_tmp");
         if (file2.exists()) {
             file2.delete();
         }
 
-        write(compoundTag, file2);
+        write(tag, file2);
         if (file.exists()) {
             file.delete();
         }
@@ -54,11 +54,11 @@ public class NbtIo {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void write(CompoundTag compoundTag, File file) throws IOException {
+    public static void write(CompoundTag tag, File file) throws IOException {
         DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
 
         try {
-            write(compoundTag, dataOutputStream);
+            write(tag, dataOutputStream);
         } finally {
             dataOutputStream.close();
         }
@@ -80,12 +80,12 @@ public class NbtIo {
         }
     }
 
-    public static CompoundTag read(DataInputStream dataInputStream) throws IOException {
-        return read(dataInputStream, PositionTracker.DEFAULT);
+    public static CompoundTag read(DataInputStream stream) throws IOException {
+        return read(stream, PositionTracker.DEFAULT);
     }
 
-    public static CompoundTag read(DataInput dataInput, PositionTracker positionTracker) throws IOException {
-        Tag tag = read(dataInput, 0, positionTracker);
+    public static CompoundTag read(DataInput input, PositionTracker trakcer) throws IOException {
+        Tag tag = read(input, 0, trakcer);
         if (tag instanceof CompoundTag) {
             return (CompoundTag)tag;
         } else {
@@ -93,28 +93,28 @@ public class NbtIo {
         }
     }
 
-    public static void write(CompoundTag compoundTag, DataOutput dataOutput) throws IOException {
-        write((Tag)compoundTag, dataOutput);
+    public static void write(CompoundTag tag, DataOutput output) throws IOException {
+        write((Tag)tag, output);
     }
 
-    private static void write(Tag tag, DataOutput dataOutput) throws IOException {
-        dataOutput.writeByte(tag.getType());
+    private static void write(Tag tag, DataOutput output) throws IOException {
+        output.writeByte(tag.getType());
         if (tag.getType() != 0) {
-            dataOutput.writeUTF("");
-            tag.write(dataOutput);
+            output.writeUTF("");
+            tag.write(output);
         }
     }
 
-    private static Tag read(DataInput dataInput, int i, PositionTracker positionTracker) throws IOException {
-        byte b = dataInput.readByte();
+    private static Tag read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        byte b = input.readByte();
         if (b == 0) {
             return EndTag.INSTANCE;
         }
 
-        dataInput.readUTF();
+        input.readUTF();
 
         try {
-            return TagReaders.of(b).read(dataInput, i, positionTracker);
+            return TagReaders.of(b).read(input, depth, tracker);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
             CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");

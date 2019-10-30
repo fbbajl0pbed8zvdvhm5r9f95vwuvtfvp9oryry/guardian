@@ -47,14 +47,14 @@ public enum Direction implements StringIdentifiable {
             throw new IllegalArgumentException("Duplicate keys");
         }, Long2ObjectOpenHashMap::new));
 
-    Direction(int i, int j, int k, String string, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i vec3i) {
-        this.id = i;
-        this.idHorizontal = k;
-        this.idOpposite = j;
-        this.name = string;
+    Direction(int id, int idOpposite, int idHorizontal, String name, Direction.AxisDirection direction, Direction.Axis axis, Vec3i vector) {
+        this.id = id;
+        this.idHorizontal = idHorizontal;
+        this.idOpposite = idOpposite;
+        this.name = name;
         this.axis = axis;
-        this.direction = axisDirection;
-        this.vector = vec3i;
+        this.direction = direction;
+        this.vector = vector;
     }
 
     public static Direction[] getEntityFacingOrder(Entity entity) {
@@ -107,18 +107,18 @@ public enum Direction implements StringIdentifiable {
             case DOWN:
                 return Vector3f.POSITIVE_X.getRotationQuaternion(180.0F);
             case UP:
-                return Vector3f.POSITIVE_Y.getRotationQuaternion(0.0F);
+                return Quaternion.IDENTITY.copy();
             case NORTH:
                 quaternion.hamiltonProduct(Vector3f.POSITIVE_Z.getRotationQuaternion(180.0F));
                 return quaternion;
             case SOUTH:
                 return quaternion;
             case WEST:
-                quaternion.hamiltonProduct(Vector3f.POSITIVE_Z.getRotationQuaternion(-90.0F));
+                quaternion.hamiltonProduct(Vector3f.POSITIVE_Z.getRotationQuaternion(90.0F));
                 return quaternion;
             case EAST:
             default:
-                quaternion.hamiltonProduct(Vector3f.POSITIVE_Z.getRotationQuaternion(90.0F));
+                quaternion.hamiltonProduct(Vector3f.POSITIVE_Z.getRotationQuaternion(-90.0F));
                 return quaternion;
         }
     }
@@ -189,38 +189,38 @@ public enum Direction implements StringIdentifiable {
         return this.axis;
     }
 
-    public static Direction byId(int i) {
-        return VALUES[MathHelper.abs(i % VALUES.length)];
+    public static Direction byId(int id) {
+        return VALUES[MathHelper.abs(id % VALUES.length)];
     }
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public static Direction byName(@Nullable String string) {
-        return string == null ? null : NAME_MAP.get(string.toLowerCase(Locale.ROOT));
+    public static Direction byName(@Nullable String name) {
+        return name == null ? null : NAME_MAP.get(name.toLowerCase(Locale.ROOT));
     }
 
-    public static Direction fromHorizontal(int i) {
-        return HORIZONTAL[MathHelper.abs(i % HORIZONTAL.length)];
+    public static Direction fromHorizontal(int value) {
+        return HORIZONTAL[MathHelper.abs(value % HORIZONTAL.length)];
     }
 
     @Nullable
-    public static Direction fromVector(int i, int j, int k) {
-        return VECTOR_TO_DIRECTION.get(BlockPos.asLong(i, j, k));
+    public static Direction fromVector(int x, int y, int z) {
+        return VECTOR_TO_DIRECTION.get(BlockPos.asLong(x, y, z));
     }
 
-    public static Direction fromRotation(double d) {
-        return fromHorizontal(MathHelper.floor(d / 90.0 + 0.5) & 3);
+    public static Direction fromRotation(double rotation) {
+        return fromHorizontal(MathHelper.floor(rotation / 90.0 + 0.5) & 3);
     }
 
-    public static Direction from(Direction.Axis axis, Direction.AxisDirection axisDirection) {
+    public static Direction from(Direction.Axis axis, Direction.AxisDirection direction) {
         switch (axis) {
             case X:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
+                return direction == Direction.AxisDirection.POSITIVE ? EAST : WEST;
             case Y:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
+                return direction == Direction.AxisDirection.POSITIVE ? UP : DOWN;
             case Z:
             default:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+                return direction == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
         }
     }
 
@@ -232,18 +232,18 @@ public enum Direction implements StringIdentifiable {
         return values()[random.nextInt(values().length)];
     }
 
-    public static Direction getFacing(double d, double e, double f) {
-        return getFacing((float)d, (float)e, (float)f);
+    public static Direction getFacing(double x, double d, double e) {
+        return getFacing((float)x, (float)d, (float)e);
     }
 
-    public static Direction getFacing(float f, float g, float h) {
+    public static Direction getFacing(float x, float y, float z) {
         Direction direction = NORTH;
-        float i = Float.MIN_VALUE;
+        float f = Float.MIN_VALUE;
 
         for (Direction direction2 : ALL) {
-            float j = f * direction2.vector.getX() + g * direction2.vector.getY() + h * direction2.vector.getZ();
-            if (j > i) {
-                i = j;
+            float g = x * direction2.vector.getX() + y * direction2.vector.getY() + z * direction2.vector.getZ();
+            if (g > f) {
+                f = g;
                 direction = direction2;
             }
         }
@@ -261,14 +261,14 @@ public enum Direction implements StringIdentifiable {
         return this.name;
     }
 
-    public static Direction get(Direction.AxisDirection axisDirection, Direction.Axis axis) {
-        for (Direction direction : values()) {
-            if (direction.getDirection() == axisDirection && direction.getAxis() == axis) {
-                return direction;
+    public static Direction get(Direction.AxisDirection direction, Direction.Axis axis) {
+        for (Direction direction2 : values()) {
+            if (direction2.getDirection() == direction && direction2.getAxis() == axis) {
+                return direction2;
             }
         }
 
-        throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
+        throw new IllegalArgumentException("No such direction: " + direction + " " + axis);
     }
 
     public Vec3i getVector() {
@@ -283,8 +283,8 @@ public enum Direction implements StringIdentifiable {
             }
 
             @Override
-            public double choose(double d, double e, double f) {
-                return d;
+            public double choose(double x, double y, double z) {
+                return x;
             }
         },
         Y("y") {
@@ -294,8 +294,8 @@ public enum Direction implements StringIdentifiable {
             }
 
             @Override
-            public double choose(double d, double e, double f) {
-                return e;
+            public double choose(double x, double y, double z) {
+                return y;
             }
         },
         Z("z") {
@@ -305,8 +305,8 @@ public enum Direction implements StringIdentifiable {
             }
 
             @Override
-            public double choose(double d, double e, double f) {
-                return f;
+            public double choose(double x, double y, double z) {
+                return z;
             }
         };
 
@@ -320,8 +320,8 @@ public enum Direction implements StringIdentifiable {
 
         @Nullable
         @Environment(EnvType.CLIENT)
-        public static Direction.Axis fromName(String string) {
-            return BY_NAME.get(string.toLowerCase(Locale.ROOT));
+        public static Direction.Axis fromName(String name) {
+            return BY_NAME.get(name.toLowerCase(Locale.ROOT));
         }
 
         public String getName() {
@@ -368,7 +368,7 @@ public enum Direction implements StringIdentifiable {
 
         public abstract int choose(int i, int j, int k);
 
-        public abstract double choose(double d, double e, double f);
+        public abstract double choose(double x, double y, double z);
     }
 
     public enum AxisDirection {

@@ -75,87 +75,87 @@ public class LightmapTextureManager implements AutoCloseable {
         RenderSystem.activeTexture(33984);
     }
 
-    public void update(float f) {
+    public void update(float delta) {
         if (this.isDirty) {
             this.client.getProfiler().push("lightTex");
             World world = this.client.world;
             if (world != null) {
-                float g = world.getAmbientLight(1.0F);
-                float h = g * 0.95F + 0.05F;
-                float i = this.client.player.method_3140();
-                float j;
+                float f = world.getAmbientLight(1.0F);
+                float g = f * 0.95F + 0.05F;
+                float h = this.client.player.method_3140();
+                float i;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    j = GameRenderer.getNightVisionStrength(this.client.player, f);
-                } else if (i > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
-                    j = i;
+                    i = GameRenderer.getNightVisionStrength(this.client.player, delta);
+                } else if (h > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
+                    i = h;
                 } else {
-                    j = 0.0F;
+                    i = 0.0F;
                 }
 
-                for (int m = 0; m < 16; m++) {
-                    for (int n = 0; n < 16; n++) {
-                        float o = this.method_23284(world, m) * h;
-                        float p = this.method_23284(world, n) * (this.prevFlicker * 0.1F + 1.5F);
+                for (int l = 0; l < 16; l++) {
+                    for (int m = 0; m < 16; m++) {
+                        float n = this.method_23284(world, l) * g;
+                        float o = this.method_23284(world, m) * (this.prevFlicker * 0.1F + 1.5F);
                         if (world.getTicksSinceLightning() > 0) {
-                            o = this.method_23284(world, m);
+                            n = this.method_23284(world, l);
                         }
 
-                        float q = o * (g * 0.65F + 0.35F);
-                        float r = o * (g * 0.65F + 0.35F);
+                        float p = n * (f * 0.65F + 0.35F);
+                        float q = n * (f * 0.65F + 0.35F);
+                        float r = n;
                         float s = o;
-                        float t = p;
-                        float u = p * ((p * 0.6F + 0.4F) * 0.6F + 0.4F);
-                        float v = p * (p * p * 0.6F + 0.4F);
+                        float t = o * ((o * 0.6F + 0.4F) * 0.6F + 0.4F);
+                        float u = o * (o * o * 0.6F + 0.4F);
+                        float v = p + s;
                         float w = q + t;
                         float x = r + u;
-                        float y = s + v;
+                        v = v * 0.96F + 0.03F;
                         w = w * 0.96F + 0.03F;
                         x = x * 0.96F + 0.03F;
-                        y = y * 0.96F + 0.03F;
-                        if (this.worldRenderer.getSkyDarkness(f) > 0.0F) {
-                            float z = this.worldRenderer.getSkyDarkness(f);
-                            w = w * (1.0F - z) + w * 0.7F * z;
-                            x = x * (1.0F - z) + x * 0.6F * z;
-                            y = y * (1.0F - z) + y * 0.6F * z;
+                        if (this.worldRenderer.getSkyDarkness(delta) > 0.0F) {
+                            float y = this.worldRenderer.getSkyDarkness(delta);
+                            v = v * (1.0F - y) + v * 0.7F * y;
+                            w = w * (1.0F - y) + w * 0.6F * y;
+                            x = x * (1.0F - y) + x * 0.6F * y;
                         }
 
                         if (world.dimension.getType() == DimensionType.THE_END) {
-                            w = 0.22F + t * 0.75F;
-                            x = 0.28F + u * 0.75F;
-                            y = 0.25F + v * 0.75F;
+                            v = 0.22F + s * 0.75F;
+                            w = 0.28F + t * 0.75F;
+                            x = 0.25F + u * 0.75F;
                         }
 
-                        if (j > 0.0F) {
-                            float ab = Math.min(1.0F / w, Math.min(1.0F / x, 1.0F / y));
-                            w = w * (1.0F - j) + w * ab * j;
-                            x = x * (1.0F - j) + x * ab * j;
-                            y = y * (1.0F - j) + y * ab * j;
+                        if (i > 0.0F) {
+                            float z = Math.min(1.0F / v, Math.min(1.0F / w, 1.0F / x));
+                            v = v * (1.0F - i) + v * z * i;
+                            w = w * (1.0F - i) + w * z * i;
+                            x = x * (1.0F - i) + x * z * i;
                         }
 
+                        v = MathHelper.clamp(v, 0.0F, 1.0F);
                         w = MathHelper.clamp(w, 0.0F, 1.0F);
                         x = MathHelper.clamp(x, 0.0F, 1.0F);
-                        y = MathHelper.clamp(y, 0.0F, 1.0F);
-                        float bb = (float)this.client.options.gamma;
+                        float ab = (float)this.client.options.gamma;
+                        float bb = 1.0F - v;
                         float cb = 1.0F - w;
                         float db = 1.0F - x;
-                        float eb = 1.0F - y;
+                        bb = 1.0F - bb * bb * bb * bb;
                         cb = 1.0F - cb * cb * cb * cb;
                         db = 1.0F - db * db * db * db;
-                        eb = 1.0F - eb * eb * eb * eb;
-                        w = w * (1.0F - bb) + cb * bb;
-                        x = x * (1.0F - bb) + db * bb;
-                        y = y * (1.0F - bb) + eb * bb;
+                        v = v * (1.0F - ab) + bb * ab;
+                        w = w * (1.0F - ab) + cb * ab;
+                        x = x * (1.0F - ab) + db * ab;
+                        v = v * 0.96F + 0.03F;
                         w = w * 0.96F + 0.03F;
                         x = x * 0.96F + 0.03F;
-                        y = y * 0.96F + 0.03F;
+                        v = MathHelper.clamp(v, 0.0F, 1.0F);
                         w = MathHelper.clamp(w, 0.0F, 1.0F);
                         x = MathHelper.clamp(x, 0.0F, 1.0F);
-                        y = MathHelper.clamp(y, 0.0F, 1.0F);
-                        int fb = 255;
+                        int eb = 255;
+                        int fb = (int)(v * 255.0F);
                         int gb = (int)(w * 255.0F);
                         int hb = (int)(x * 255.0F);
-                        int ib = (int)(y * 255.0F);
-                        this.image.setPixelRgba(n, m, 0xFF000000 | ib << 16 | hb << 8 | gb);
+                        this.image.setPixelRgba(m, l, 0xFF000000 | hb << 16 | gb << 8 | fb);
                     }
                 }
 

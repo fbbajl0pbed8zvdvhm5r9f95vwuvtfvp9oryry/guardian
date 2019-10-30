@@ -25,12 +25,9 @@ public class NetherTravelCriterion extends AbstractCriterion<NetherTravelCriteri
         return new NetherTravelCriterion.Conditions(locationPredicate, locationPredicate2, distancePredicate);
     }
 
-    public void trigger(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d) {
+    public void trigger(ServerPlayerEntity player, Vec3d enteredPos) {
         this.test(
-            serverPlayerEntity.getAdvancementManager(),
-            conditions -> conditions.matches(
-                serverPlayerEntity.getServerWorld(), vec3d, serverPlayerEntity.getX(), serverPlayerEntity.getY(), serverPlayerEntity.getZ()
-            )
+            player.getAdvancementManager(), conditions -> conditions.matches(player.getServerWorld(), enteredPos, player.getX(), player.getY(), player.getZ())
         );
     }
 
@@ -39,22 +36,24 @@ public class NetherTravelCriterion extends AbstractCriterion<NetherTravelCriteri
         private final LocationPredicate exitedPos;
         private final DistancePredicate distance;
 
-        public Conditions(LocationPredicate locationPredicate, LocationPredicate locationPredicate2, DistancePredicate distancePredicate) {
+        public Conditions(LocationPredicate entered, LocationPredicate exited, DistancePredicate distance) {
             super(NetherTravelCriterion.ID);
-            this.enteredPos = locationPredicate;
-            this.exitedPos = locationPredicate2;
-            this.distance = distancePredicate;
+            this.enteredPos = entered;
+            this.exitedPos = exited;
+            this.distance = distance;
         }
 
-        public static NetherTravelCriterion.Conditions distance(DistancePredicate distancePredicate) {
-            return new NetherTravelCriterion.Conditions(LocationPredicate.ANY, LocationPredicate.ANY, distancePredicate);
+        public static NetherTravelCriterion.Conditions distance(DistancePredicate distance) {
+            return new NetherTravelCriterion.Conditions(LocationPredicate.ANY, LocationPredicate.ANY, distance);
         }
 
-        public boolean matches(ServerWorld serverWorld, Vec3d vec3d, double d, double e, double f) {
-            if (!this.enteredPos.test(serverWorld, vec3d.x, vec3d.y, vec3d.z)) {
+        public boolean matches(ServerWorld world, Vec3d enteredPos, double exitedPosX, double exitedPosY, double exitedPosZ) {
+            if (!this.enteredPos.test(world, enteredPos.x, enteredPos.y, enteredPos.z)) {
                 return false;
             } else {
-                return !this.exitedPos.test(serverWorld, d, e, f) ? false : this.distance.test(vec3d.x, vec3d.y, vec3d.z, d, e, f);
+                return !this.exitedPos.test(world, exitedPosX, exitedPosY, exitedPosZ)
+                    ? false
+                    : this.distance.test(enteredPos.x, enteredPos.y, enteredPos.z, exitedPosX, exitedPosY, exitedPosZ);
             }
         }
 

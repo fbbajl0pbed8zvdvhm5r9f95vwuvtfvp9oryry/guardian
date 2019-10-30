@@ -21,10 +21,10 @@ public class Transformation {
     public final Vector3f translation;
     public final Vector3f scale;
 
-    public Transformation(Vector3f vector3f, Vector3f vector3f2, Vector3f vector3f3) {
-        this.rotation = new Vector3f(vector3f);
-        this.translation = new Vector3f(vector3f2);
-        this.scale = new Vector3f(vector3f3);
+    public Transformation(Vector3f rotation, Vector3f translation, Vector3f scale) {
+        this.rotation = new Vector3f(rotation);
+        this.translation = new Vector3f(translation);
+        this.scale = new Vector3f(scale);
     }
 
     public void method_23075(boolean bl, MatrixStack matrixStack) {
@@ -45,16 +45,16 @@ public class Transformation {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (this.getClass() != object.getClass()) {
+        if (this.getClass() != o.getClass()) {
             return false;
         }
 
-        Transformation transformation = (Transformation)object;
+        Transformation transformation = (Transformation)o;
         return this.rotation.equals(transformation.rotation) && this.scale.equals(transformation.scale) && this.translation.equals(transformation.translation);
     }
 
@@ -85,20 +85,20 @@ public class Transformation {
             return new Transformation(vector3f, vector3f2, vector3f3);
         }
 
-        private Vector3f parseVector3f(JsonObject jsonObject, String string, Vector3f vector3f) {
-            if (!jsonObject.has(string)) {
-                return vector3f;
+        private Vector3f parseVector3f(JsonObject json, String key, Vector3f default_) {
+            if (!json.has(key)) {
+                return default_;
             }
 
-            JsonArray jsonArray = JsonHelper.getArray(jsonObject, string);
+            JsonArray jsonArray = JsonHelper.getArray(json, key);
             if (jsonArray.size() != 3) {
-                throw new JsonParseException("Expected 3 " + string + " values, found: " + jsonArray.size());
+                throw new JsonParseException("Expected 3 " + key + " values, found: " + jsonArray.size());
             }
 
             float[] fs = new float[3];
 
             for (int i = 0; i < fs.length; i++) {
-                fs[i] = JsonHelper.asFloat(jsonArray.get(i), string + "[" + i + "]");
+                fs[i] = JsonHelper.asFloat(jsonArray.get(i), key + "[" + i + "]");
             }
 
             return new Vector3f(fs[0], fs[1], fs[2]);

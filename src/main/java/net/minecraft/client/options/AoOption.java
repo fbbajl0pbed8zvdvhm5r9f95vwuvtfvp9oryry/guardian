@@ -16,9 +16,9 @@ public enum AoOption {
     private final int value;
     private final String translationKey;
 
-    AoOption(int i, String string) {
-        this.value = i;
-        this.translationKey = string;
+    AoOption(int value, String translationKey) {
+        this.value = value;
+        this.translationKey = translationKey;
     }
 
     public int getValue() {

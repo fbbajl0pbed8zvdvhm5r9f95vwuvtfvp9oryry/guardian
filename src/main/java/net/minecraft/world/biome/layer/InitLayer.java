@@ -1,13 +1,13 @@
 package net.minecraft.world.biome.layer;
 
 public interface InitLayer {
-    default <R extends LayerSampler> LayerFactory<R> create(LayerSampleContext<R> layerSampleContext) {
-        return () -> layerSampleContext.createSampler((i, j) -> {
-            layerSampleContext.initSeed(i, j);
-            return this.sample(layerSampleContext, i, j);
+    default <R extends LayerSampler> LayerFactory<R> create(LayerSampleContext<R> context) {
+        return () -> context.createSampler((x, z) -> {
+            context.initSeed(x, z);
+            return this.sample(context, x, z);
         });
     }
 
-    int sample(LayerRandomnessSource layerRandomnessSource, int i, int j);
+    int sample(LayerRandomnessSource context, int x, int y);
 }
 

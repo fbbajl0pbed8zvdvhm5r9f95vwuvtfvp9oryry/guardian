@@ -14,12 +14,10 @@ public class MyceliumBlock extends SpreadableBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        super.randomDisplayTick(blockState, world, blockPos, random);
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        super.randomDisplayTick(state, world, pos, random);
         if (random.nextInt(10) == 0) {
-            world.addParticle(
-                ParticleTypes.MYCELIUM, blockPos.getX() + random.nextFloat(), blockPos.getY() + 1.1F, blockPos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0
-            );
+            world.addParticle(ParticleTypes.MYCELIUM, pos.getX() + random.nextFloat(), pos.getY() + 1.1F, pos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0);
         }
     }
 }

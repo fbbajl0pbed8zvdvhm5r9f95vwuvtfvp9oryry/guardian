@@ -40,19 +40,19 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onBlockAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState2.getBlock() != blockState.getBlock()) {
-            this.trySpawnEntity(world, blockPos);
+    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean moved) {
+        if (oldState.getBlock() != state.getBlock()) {
+            this.trySpawnEntity(world, pos);
         }
     }
 
-    public boolean canDispense(WorldView worldView, BlockPos blockPos) {
-        return this.getSnowGolemDispenserPattern().searchAround(worldView, blockPos) != null
-            || this.getIronGolemDispenserPattern().searchAround(worldView, blockPos) != null;
+    public boolean canDispense(WorldView worldView, BlockPos pos) {
+        return this.getSnowGolemDispenserPattern().searchAround(worldView, pos) != null
+            || this.getIronGolemDispenserPattern().searchAround(worldView, pos) != null;
     }
 
-    private void trySpawnEntity(World world, BlockPos blockPos) {
-        BlockPattern.Result result = this.getSnowGolemPattern().searchAround(world, blockPos);
+    private void trySpawnEntity(World world, BlockPos pos) {
+        BlockPattern.Result result = this.getSnowGolemPattern().searchAround(world, pos);
         if (result != null) {
             for (int i = 0; i < this.getSnowGolemPattern().getHeight(); i++) {
                 CachedBlockPosition cachedBlockPosition = result.translate(0, i, 0);
@@ -61,8 +61,8 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             }
 
             SnowGolemEntity snowGolemEntity = EntityType.SNOW_GOLEM.create(world);
-            BlockPos blockPos2 = result.translate(0, 2, 0).getBlockPos();
-            snowGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
+            BlockPos blockPos = result.translate(0, 2, 0).getBlockPos();
+            snowGolemEntity.setPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY() + 0.05, blockPos.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(snowGolemEntity);
 
             for (ServerPlayerEntity serverPlayerEntity : world.getNonSpectatingEntities(ServerPlayerEntity.class, snowGolemEntity.getBoundingBox().expand(5.0))) {
@@ -74,7 +74,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 world.updateNeighbors(cachedBlockPosition2.getBlockPos(), Blocks.AIR);
             }
         } else {
-            result = this.getIronGolemPattern().searchAround(world, blockPos);
+            result = this.getIronGolemPattern().searchAround(world, pos);
             if (result != null) {
                 for (int k = 0; k < this.getIronGolemPattern().getWidth(); k++) {
                     for (int l = 0; l < this.getIronGolemPattern().getHeight(); l++) {
@@ -84,10 +84,10 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                     }
                 }
 
-                BlockPos blockPos3 = result.translate(1, 2, 0).getBlockPos();
+                BlockPos blockPos2 = result.translate(1, 2, 0).getBlockPos();
                 IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.create(world);
                 ironGolemEntity.setPlayerCreated(true);
-                ironGolemEntity.setPositionAndAngles(blockPos3.getX() + 0.5, blockPos3.getY() + 0.05, blockPos3.getZ() + 0.5, 0.0F, 0.0F);
+                ironGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
                 world.spawnEntity(ironGolemEntity);
 
                 for (ServerPlayerEntity serverPlayerEntity2 : world.getNonSpectatingEntities(
@@ -107,8 +107,8 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        return this.getDefaultState().with(FACING, itemPlacementContext.getPlayerFacing().getOpposite());
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        return this.getDefaultState().with(FACING, ctx.getPlayerFacing().getOpposite());
     }
 
     @Override
@@ -165,7 +165,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean allowsSpawning(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityType<?> entityType) {
+    public boolean allowsSpawning(BlockState state, BlockView view, BlockPos pos, EntityType<?> type) {
         return true;
     }
 }

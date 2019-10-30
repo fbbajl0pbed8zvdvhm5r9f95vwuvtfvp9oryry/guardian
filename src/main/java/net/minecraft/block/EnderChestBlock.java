@@ -44,30 +44,28 @@ public class EnderChestBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
+    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext ePos) {
         return SHAPE;
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState blockState) {
+    public BlockRenderType getRenderType(BlockState state) {
         return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext itemPlacementContext) {
-        FluidState fluidState = itemPlacementContext.getWorld().getFluidState(itemPlacementContext.getBlockPos());
-        return this.getDefaultState()
-            .with(FACING, itemPlacementContext.getPlayerFacing().getOpposite())
-            .with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
+        return this.getDefaultState().with(FACING, ctx.getPlayerFacing().getOpposite()).with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
     @Override
-    public ActionResult onUse(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity, Hand hand, BlockHitResult blockHitResult) {
-        EnderChestInventory enderChestInventory = playerEntity.getEnderChestInventory();
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        EnderChestInventory enderChestInventory = player.getEnderChestInventory();
+        BlockEntity blockEntity = world.getBlockEntity(pos);
         if (enderChestInventory != null && blockEntity instanceof EnderChestBlockEntity) {
-            BlockPos blockPos2 = blockPos.up();
-            if (world.getBlockState(blockPos2).isSimpleFullBlock(world, blockPos2)) {
+            BlockPos blockPos = pos.up();
+            if (world.getBlockState(blockPos).isSimpleFullBlock(world, blockPos)) {
                 return ActionResult.SUCCESS;
             }
 
@@ -77,12 +75,12 @@ public class EnderChestBlock extends BlockWithEntity implements Waterloggable {
 
             EnderChestBlockEntity enderChestBlockEntity = (EnderChestBlockEntity)blockEntity;
             enderChestInventory.setCurrentBlockEntity(enderChestBlockEntity);
-            playerEntity.openContainer(
+            player.openContainer(
                 new ClientDummyContainerProvider(
-                    (i, playerInventory, playerEntityx) -> GenericContainer.createGeneric9x3(i, playerInventory, enderChestInventory), CONTAINER_NAME
+                    (i, playerInventory, playerEntity) -> GenericContainer.createGeneric9x3(i, playerInventory, enderChestInventory), CONTAINER_NAME
                 )
             );
-            playerEntity.incrementStat(Stats.OPEN_ENDERCHEST);
+            player.incrementStat(Stats.OPEN_ENDERCHEST);
             return ActionResult.SUCCESS;
         } else {
             return ActionResult.SUCCESS;
@@ -90,19 +88,19 @@ public class EnderChestBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView blockView) {
+    public BlockEntity createBlockEntity(BlockView view) {
         return new EnderChestBlockEntity();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         for (int i = 0; i < 3; i++) {
             int j = random.nextInt(2) * 2 - 1;
             int k = random.nextInt(2) * 2 - 1;
-            double d = blockPos.getX() + 0.5 + 0.25 * j;
-            double e = blockPos.getY() + random.nextFloat();
-            double f = blockPos.getZ() + 0.5 + 0.25 * k;
+            double d = pos.getX() + 0.5 + 0.25 * j;
+            double e = pos.getY() + random.nextFloat();
+            double f = pos.getZ() + 0.5 + 0.25 * k;
             double g = random.nextFloat() * j;
             double h = (random.nextFloat() - 0.5) * 0.125;
             double l = random.nextFloat() * k;
@@ -111,13 +109,13 @@ public class EnderChestBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.with(FACING, blockRotation.rotate(blockState.get(FACING)));
+    public BlockState rotate(BlockState state, BlockRotation rotation) {
+        return state.with(FACING, rotation.rotate(state.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        return blockState.rotate(blockMirror.getRotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState state, BlockMirror mirror) {
+        return state.rotate(mirror.getRotation(state.get(FACING)));
     }
 
     @Override
@@ -126,23 +124,21 @@ public class EnderChestBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    public FluidState getFluidState(BlockState blockState) {
-        return blockState.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(blockState);
+    public FluidState getFluidState(BlockState state) {
+        return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(
-        BlockState blockState, Direction direction, BlockState blockState2, IWorld iWorld, BlockPos blockPos, BlockPos blockPos2
-    ) {
-        if (blockState.get(WATERLOGGED)) {
-            iWorld.getFluidTickScheduler().schedule(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(iWorld));
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction facing, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos) {
+        if (state.get(WATERLOGGED)) {
+            world.getFluidTickScheduler().schedule(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
-        return super.getStateForNeighborUpdate(blockState, direction, blockState2, iWorld, blockPos, blockPos2);
+        return super.getStateForNeighborUpdate(state, facing, neighborState, world, pos, neighborPos);
     }
 
     @Override
-    public boolean canPlaceAtSide(BlockState blockState, BlockView blockView, BlockPos blockPos, BlockPlacementEnvironment blockPlacementEnvironment) {
+    public boolean canPlaceAtSide(BlockState world, BlockView view, BlockPos pos, BlockPlacementEnvironment env) {
         return false;
     }
 }

@@ -24,49 +24,49 @@ public class CraftingTableContainer extends CraftingContainer<CraftingInventory>
     private final BlockContext context;
     private final PlayerEntity player;
 
-    public CraftingTableContainer(int i, PlayerInventory playerInventory) {
-        this(i, playerInventory, BlockContext.EMPTY);
+    public CraftingTableContainer(int syncId, PlayerInventory playerInventory) {
+        this(syncId, playerInventory, BlockContext.EMPTY);
     }
 
-    public CraftingTableContainer(int i, PlayerInventory playerInventory, BlockContext blockContext) {
-        super(ContainerType.CRAFTING, i);
+    public CraftingTableContainer(int syncId, PlayerInventory playerInventory, BlockContext blockContext) {
+        super(ContainerType.CRAFTING, syncId);
         this.context = blockContext;
         this.player = playerInventory.player;
         this.addSlot(new CraftingResultSlot(playerInventory.player, this.craftingInv, this.resultInv, 0, 124, 35));
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 3; k++) {
-                this.addSlot(new Slot(this.craftingInv, k + j * 3, 30 + k * 18, 17 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                this.addSlot(new Slot(this.craftingInv, j + i * 3, 30 + j * 18, 17 + i * 18));
             }
         }
 
-        for (int l = 0; l < 3; l++) {
-            for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(playerInventory, m + l * 9 + 9, 8 + m * 18, 84 + l * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
             }
         }
 
-        for (int n = 0; n < 9; n++) {
-            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 142));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 142));
         }
     }
 
     protected static void updateResult(
-        int i, World world, PlayerEntity playerEntity, CraftingInventory craftingInventory, CraftingResultInventory craftingResultInventory
+        int syncId, World world, PlayerEntity player, CraftingInventory craftingInventory, CraftingResultInventory resultInventory
     ) {
         if (!world.isClient) {
-            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)player;
             ItemStack itemStack = ItemStack.EMPTY;
             Optional<CraftingRecipe> optional = world.getServer().getRecipeManager().getFirstMatch(RecipeType.CRAFTING, craftingInventory, world);
             if (optional.isPresent()) {
                 CraftingRecipe craftingRecipe = optional.get();
-                if (craftingResultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe)) {
+                if (resultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe)) {
                     itemStack = craftingRecipe.craft(craftingInventory);
                 }
             }
 
-            craftingResultInventory.setInvStack(0, itemStack);
-            serverPlayerEntity.networkHandler.sendPacket(new GuiSlotUpdateS2CPacket(i, 0, itemStack));
+            resultInventory.setInvStack(0, itemStack);
+            serverPlayerEntity.networkHandler.sendPacket(new GuiSlotUpdateS2CPacket(syncId, 0, itemStack));
         }
     }
 
@@ -92,33 +92,33 @@ public class CraftingTableContainer extends CraftingContainer<CraftingInventory>
     }
 
     @Override
-    public void close(PlayerEntity playerEntity) {
-        super.close(playerEntity);
-        this.context.run((world, blockPos) -> this.dropInventory(playerEntity, world, this.craftingInv));
+    public void close(PlayerEntity player) {
+        super.close(player);
+        this.context.run((world, blockPos) -> this.dropInventory(player, world, this.craftingInv));
     }
 
     @Override
-    public boolean canUse(PlayerEntity playerEntity) {
-        return canUse(this.context, playerEntity, Blocks.CRAFTING_TABLE);
+    public boolean canUse(PlayerEntity player) {
+        return canUse(this.context, player, Blocks.CRAFTING_TABLE);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity playerEntity, int i) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slotList.get(i);
+        Slot slot = this.slotList.get(invSlot);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
             itemStack = itemStack2.copy();
-            if (i == 0) {
-                this.context.run((world, blockPos) -> itemStack2.getItem().onCraft(itemStack2, world, playerEntity));
+            if (invSlot == 0) {
+                this.context.run((world, blockPos) -> itemStack2.getItem().onCraft(itemStack2, world, player));
                 if (!this.insertItem(itemStack2, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }
 
                 slot.onStackChanged(itemStack2, itemStack);
-            } else if (i >= 10 && i < 46) {
+            } else if (invSlot >= 10 && invSlot < 46) {
                 if (!this.insertItem(itemStack2, 1, 10, false)) {
-                    if (i < 37) {
+                    if (invSlot < 37) {
                         if (!this.insertItem(itemStack2, 37, 46, false)) {
                             return ItemStack.EMPTY;
                         }
@@ -140,9 +140,9 @@ public class CraftingTableContainer extends CraftingContainer<CraftingInventory>
                 return ItemStack.EMPTY;
             }
 
-            ItemStack itemStack3 = slot.onTakeItem(playerEntity, itemStack2);
-            if (i == 0) {
-                playerEntity.dropItem(itemStack3, false);
+            ItemStack itemStack3 = slot.onTakeItem(player, itemStack2);
+            if (invSlot == 0) {
+                player.dropItem(itemStack3, false);
             }
         }
 
@@ -150,8 +150,8 @@ public class CraftingTableContainer extends CraftingContainer<CraftingInventory>
     }
 
     @Override
-    public boolean canInsertIntoSlot(ItemStack itemStack, Slot slot) {
-        return slot.inventory != this.resultInv && super.canInsertIntoSlot(itemStack, slot);
+    public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
+        return slot.inventory != this.resultInv && super.canInsertIntoSlot(stack, slot);
     }
 
     @Override

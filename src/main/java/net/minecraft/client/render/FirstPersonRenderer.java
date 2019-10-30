@@ -37,10 +37,10 @@ public class FirstPersonRenderer {
     private final EntityRenderDispatcher renderManager;
     private final ItemRenderer itemRenderer;
 
-    public FirstPersonRenderer(MinecraftClient minecraftClient) {
-        this.client = minecraftClient;
-        this.renderManager = minecraftClient.getEntityRenderManager();
-        this.itemRenderer = minecraftClient.getItemRenderer();
+    public FirstPersonRenderer(MinecraftClient client) {
+        this.client = client;
+        this.renderManager = client.getEntityRenderManager();
+        this.itemRenderer = client.getItemRenderer();
     }
 
     public void renderItem(
@@ -49,7 +49,7 @@ public class FirstPersonRenderer {
         ModelTransformation.Type type,
         boolean bl,
         MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+        VertexConsumerProvider vertexConsumerProvider
     ) {
         if (!itemStack.isEmpty()) {
             this.itemRenderer
@@ -59,7 +59,7 @@ public class FirstPersonRenderer {
                     type,
                     bl,
                     matrixStack,
-                    layeredVertexConsumerStorage,
+                    vertexConsumerProvider,
                     livingEntity.world,
                     livingEntity.getLightmapCoordinates(),
                     OverlayTexture.DEFAULT_UV
@@ -73,7 +73,7 @@ public class FirstPersonRenderer {
         return -MathHelper.cos(g * (float) Math.PI) * 0.5F + 0.5F;
     }
 
-    private void renderArm(MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, Arm arm) {
+    private void renderArm(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, Arm arm) {
         this.client.getTextureManager().bindTexture(this.client.player.getSkinTexture());
         PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.renderManager.<AbstractClientPlayerEntity>getRenderer(this.client.player);
         matrixStack.push();
@@ -83,23 +83,23 @@ public class FirstPersonRenderer {
         matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(f * -41.0F));
         matrixStack.translate(f * 0.3F, -1.1F, 0.45F);
         if (arm == Arm.RIGHT) {
-            playerEntityRenderer.renderRightArm(matrixStack, layeredVertexConsumerStorage, this.client.player);
+            playerEntityRenderer.renderRightArm(matrixStack, vertexConsumerProvider, this.client.player);
         } else {
-            playerEntityRenderer.renderLeftArm(matrixStack, layeredVertexConsumerStorage, this.client.player);
+            playerEntityRenderer.renderLeftArm(matrixStack, vertexConsumerProvider, this.client.player);
         }
 
         matrixStack.pop();
     }
 
     private void renderMapInOneHand(
-        MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int i, float f, Arm arm, float g, ItemStack itemStack
+        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, float f, Arm arm, float g, ItemStack itemStack
     ) {
         float h = arm == Arm.RIGHT ? 1.0F : -1.0F;
         matrixStack.translate(h * 0.125F, -0.125, 0.0);
         if (!this.client.player.isInvisible()) {
             matrixStack.push();
             matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(h * 10.0F));
-            this.renderArmHoldingItem(matrixStack, layeredVertexConsumerStorage, f, g, arm);
+            this.renderArmHoldingItem(matrixStack, vertexConsumerProvider, f, g, arm);
             matrixStack.pop();
         }
 
@@ -113,11 +113,11 @@ public class FirstPersonRenderer {
         matrixStack.translate(h * l, m - 0.3F * k, n);
         matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(k * -45.0F));
         matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(h * k * -30.0F));
-        this.renderFirstPersonMap(matrixStack, layeredVertexConsumerStorage, i, itemStack);
+        this.renderFirstPersonMap(matrixStack, vertexConsumerProvider, i, itemStack);
         matrixStack.pop();
     }
 
-    private void renderMapInBothHands(MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int i, float f, float g, float h) {
+    private void renderMapInBothHands(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, float f, float g, float h) {
         float j = MathHelper.sqrt(h);
         float k = -0.2F * MathHelper.sin(h * (float) Math.PI);
         float l = -0.4F * MathHelper.sin(j * (float) Math.PI);
@@ -128,36 +128,36 @@ public class FirstPersonRenderer {
         if (!this.client.player.isInvisible()) {
             matrixStack.push();
             matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(90.0F));
-            this.renderArm(matrixStack, layeredVertexConsumerStorage, Arm.RIGHT);
-            this.renderArm(matrixStack, layeredVertexConsumerStorage, Arm.LEFT);
+            this.renderArm(matrixStack, vertexConsumerProvider, Arm.RIGHT);
+            this.renderArm(matrixStack, vertexConsumerProvider, Arm.LEFT);
             matrixStack.pop();
         }
 
         float n = MathHelper.sin(j * (float) Math.PI);
         matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(n * 20.0F));
         matrixStack.scale(2.0F, 2.0F, 2.0F);
-        this.renderFirstPersonMap(matrixStack, layeredVertexConsumerStorage, i, this.mainHand);
+        this.renderFirstPersonMap(matrixStack, vertexConsumerProvider, i, this.mainHand);
     }
 
-    private void renderFirstPersonMap(MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, int i, ItemStack itemStack) {
+    private void renderFirstPersonMap(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, ItemStack itemStack) {
         matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F));
         matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(180.0F));
         matrixStack.scale(0.38F, 0.38F, 0.38F);
         matrixStack.translate(-0.5, -0.5, 0.0);
         matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
-        VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(RenderLayer.getText(MapRenderer.field_21056));
-        Matrix4f matrix4f = matrixStack.peek();
+        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getText(MapRenderer.field_21056));
+        Matrix4f matrix4f = matrixStack.peekModel();
         vertexConsumer.vertex(matrix4f, -7.0F, 135.0F, 0.0F).color(255, 255, 255, 255).texture(0.0F, 1.0F).light(i).next();
         vertexConsumer.vertex(matrix4f, 135.0F, 135.0F, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).light(i).next();
         vertexConsumer.vertex(matrix4f, 135.0F, -7.0F, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).light(i).next();
         vertexConsumer.vertex(matrix4f, -7.0F, -7.0F, 0.0F).color(255, 255, 255, 255).texture(0.0F, 0.0F).light(i).next();
         MapState mapState = FilledMapItem.getOrCreateMapState(itemStack, this.client.world);
         if (mapState != null) {
-            this.client.gameRenderer.getMapRenderer().draw(matrixStack, layeredVertexConsumerStorage, mapState, false, i);
+            this.client.gameRenderer.getMapRenderer().draw(matrixStack, vertexConsumerProvider, mapState, false, i);
         }
     }
 
-    private void renderArmHoldingItem(MatrixStack matrixStack, LayeredVertexConsumerStorage layeredVertexConsumerStorage, float f, float g, Arm arm) {
+    private void renderArmHoldingItem(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, float f, float g, Arm arm) {
         boolean bl = arm != Arm.LEFT;
         float h = bl ? 1.0F : -1.0F;
         float i = MathHelper.sqrt(g);
@@ -180,9 +180,9 @@ public class FirstPersonRenderer {
         PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.renderManager
             .<AbstractClientPlayerEntity>getRenderer(abstractClientPlayerEntity);
         if (bl) {
-            playerEntityRenderer.renderRightArm(matrixStack, layeredVertexConsumerStorage, abstractClientPlayerEntity);
+            playerEntityRenderer.renderRightArm(matrixStack, vertexConsumerProvider, abstractClientPlayerEntity);
         } else {
-            playerEntityRenderer.renderLeftArm(matrixStack, layeredVertexConsumerStorage, abstractClientPlayerEntity);
+            playerEntityRenderer.renderLeftArm(matrixStack, vertexConsumerProvider, abstractClientPlayerEntity);
         }
     }
 
@@ -217,7 +217,7 @@ public class FirstPersonRenderer {
         matrixStack.translate(i * 0.56F, -0.52F + f * -0.6F, -0.72F);
     }
 
-    public void method_22976(float f, MatrixStack matrixStack, LayeredVertexConsumerStorage.Drawer drawer) {
+    public void method_22976(float f, MatrixStack matrixStack, VertexConsumerProvider.Immediate immediate) {
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         float g = clientPlayerEntity.getHandSwingProgress(f);
         Hand hand = MoreObjects.firstNonNull(clientPlayerEntity.preferredHand, Hand.MAIN_HAND);
@@ -258,180 +258,176 @@ public class FirstPersonRenderer {
         if (bl) {
             float k = hand == Hand.MAIN_HAND ? g : 0.0F;
             float l = 1.0F - MathHelper.lerp(f, this.prevEquipProgressMainHand, this.equipProgressMainHand);
-            this.renderFirstPersonItem(clientPlayerEntity, f, h, Hand.MAIN_HAND, k, this.mainHand, l, matrixStack, drawer);
+            this.renderFirstPersonItem(clientPlayerEntity, f, h, Hand.MAIN_HAND, k, this.mainHand, l, matrixStack, immediate);
         }
 
         if (bl2) {
             float m = hand == Hand.OFF_HAND ? g : 0.0F;
             float n = 1.0F - MathHelper.lerp(f, this.prevEquipProgressOffHand, this.equipProgressOffHand);
-            this.renderFirstPersonItem(clientPlayerEntity, f, h, Hand.OFF_HAND, m, this.offHand, n, matrixStack, drawer);
+            this.renderFirstPersonItem(clientPlayerEntity, f, h, Hand.OFF_HAND, m, this.offHand, n, matrixStack, immediate);
         }
 
-        drawer.draw();
+        immediate.draw();
     }
 
     private void renderFirstPersonItem(
-        AbstractClientPlayerEntity abstractClientPlayerEntity,
-        float f,
-        float g,
+        AbstractClientPlayerEntity player,
+        float tickDelta,
+        float pitch,
         Hand hand,
-        float h,
-        ItemStack itemStack,
-        float i,
+        float f,
+        ItemStack item,
+        float equipProgress,
         MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage
+        VertexConsumerProvider vertexConsumerProvider
     ) {
         boolean bl = hand == Hand.MAIN_HAND;
-        Arm arm = bl ? abstractClientPlayerEntity.getMainArm() : abstractClientPlayerEntity.getMainArm().getOpposite();
+        Arm arm = bl ? player.getMainArm() : player.getMainArm().getOpposite();
         matrixStack.push();
-        if (itemStack.isEmpty()) {
-            if (bl && !abstractClientPlayerEntity.isInvisible()) {
-                this.renderArmHoldingItem(matrixStack, layeredVertexConsumerStorage, i, h, arm);
+        if (item.isEmpty()) {
+            if (bl && !player.isInvisible()) {
+                this.renderArmHoldingItem(matrixStack, vertexConsumerProvider, equipProgress, f, arm);
             }
-        } else if (itemStack.getItem() == Items.FILLED_MAP) {
-            int j = abstractClientPlayerEntity.getLightmapCoordinates();
+        } else if (item.getItem() == Items.FILLED_MAP) {
+            int i = player.getLightmapCoordinates();
             if (bl && this.offHand.isEmpty()) {
-                this.renderMapInBothHands(matrixStack, layeredVertexConsumerStorage, j, g, i, h);
+                this.renderMapInBothHands(matrixStack, vertexConsumerProvider, i, pitch, equipProgress, f);
             } else {
-                this.renderMapInOneHand(matrixStack, layeredVertexConsumerStorage, j, i, arm, h, itemStack);
+                this.renderMapInOneHand(matrixStack, vertexConsumerProvider, i, equipProgress, arm, f, item);
             }
-        } else if (itemStack.getItem() == Items.CROSSBOW) {
-            boolean bl2 = CrossbowItem.isCharged(itemStack);
+        } else if (item.getItem() == Items.CROSSBOW) {
+            boolean bl2 = CrossbowItem.isCharged(item);
             boolean bl3 = arm == Arm.RIGHT;
-            int k = bl3 ? 1 : -1;
-            if (abstractClientPlayerEntity.isUsingItem()
-                && abstractClientPlayerEntity.getItemUseTimeLeft() > 0
-                && abstractClientPlayerEntity.getActiveHand() == hand) {
-                this.applyHandOffset(matrixStack, arm, i);
-                matrixStack.translate(k * -0.4785682F, -0.094387F, 0.05731531F);
+            int j = bl3 ? 1 : -1;
+            if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand) {
+                this.applyHandOffset(matrixStack, arm, equipProgress);
+                matrixStack.translate(j * -0.4785682F, -0.094387F, 0.05731531F);
                 matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-11.935F));
-                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(k * 65.3F));
-                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(k * -9.785F));
-                float l = itemStack.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - f + 1.0F);
-                float m = l / CrossbowItem.getPullTime(itemStack);
-                if (m > 1.0F) {
-                    m = 1.0F;
+                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(j * 65.3F));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(j * -9.785F));
+                float g = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
+                float h = g / CrossbowItem.getPullTime(item);
+                if (h > 1.0F) {
+                    h = 1.0F;
                 }
 
-                if (m > 0.1F) {
-                    float n = MathHelper.sin((l - 0.1F) * 1.3F);
-                    float o = m - 0.1F;
-                    float p = n * o;
-                    matrixStack.translate(p * 0.0F, p * 0.004F, p * 0.0F);
+                if (h > 0.1F) {
+                    float k = MathHelper.sin((g - 0.1F) * 1.3F);
+                    float l = h - 0.1F;
+                    float m = k * l;
+                    matrixStack.translate(m * 0.0F, m * 0.004F, m * 0.0F);
                 }
 
-                matrixStack.translate(m * 0.0F, m * 0.0F, m * 0.04F);
-                matrixStack.scale(1.0F, 1.0F, 1.0F + m * 0.2F);
-                matrixStack.multiply(Vector3f.NEGATIVE_Y.getRotationQuaternion(k * 45.0F));
+                matrixStack.translate(h * 0.0F, h * 0.0F, h * 0.04F);
+                matrixStack.scale(1.0F, 1.0F, 1.0F + h * 0.2F);
+                matrixStack.multiply(Vector3f.NEGATIVE_Y.getRotationQuaternion(j * 45.0F));
             } else {
-                float q = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-                float r = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
-                float s = -0.2F * MathHelper.sin(h * (float) Math.PI);
-                matrixStack.translate(k * q, r, s);
-                this.applyHandOffset(matrixStack, arm, i);
-                this.method_3217(matrixStack, arm, h);
-                if (bl2 && h < 0.001F) {
-                    matrixStack.translate(k * -0.641864F, 0.0, 0.0);
-                    matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(k * 10.0F));
+                float n = -0.4F * MathHelper.sin(MathHelper.sqrt(f) * (float) Math.PI);
+                float o = 0.2F * MathHelper.sin(MathHelper.sqrt(f) * (float) (Math.PI * 2));
+                float p = -0.2F * MathHelper.sin(f * (float) Math.PI);
+                matrixStack.translate(j * n, o, p);
+                this.applyHandOffset(matrixStack, arm, equipProgress);
+                this.method_3217(matrixStack, arm, f);
+                if (bl2 && f < 0.001F) {
+                    matrixStack.translate(j * -0.641864F, 0.0, 0.0);
+                    matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(j * 10.0F));
                 }
             }
 
             this.renderItem(
-                abstractClientPlayerEntity,
-                itemStack,
+                player,
+                item,
                 bl3 ? ModelTransformation.Type.FIRST_PERSON_RIGHT_HAND : ModelTransformation.Type.FIRST_PERSON_LEFT_HAND,
                 !bl3,
                 matrixStack,
-                layeredVertexConsumerStorage
+                vertexConsumerProvider
             );
         } else {
             boolean bl4 = arm == Arm.RIGHT;
-            if (abstractClientPlayerEntity.isUsingItem()
-                && abstractClientPlayerEntity.getItemUseTimeLeft() > 0
-                && abstractClientPlayerEntity.getActiveHand() == hand) {
-                int t = bl4 ? 1 : -1;
-                switch (itemStack.getUseAction()) {
+            if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand) {
+                int q = bl4 ? 1 : -1;
+                switch (item.getUseAction()) {
                     case NONE:
-                        this.applyHandOffset(matrixStack, arm, i);
+                        this.applyHandOffset(matrixStack, arm, equipProgress);
                         break;
                     case EAT:
                     case DRINK:
-                        this.applyEatOrDrinkTransformation(matrixStack, f, arm, itemStack);
-                        this.applyHandOffset(matrixStack, arm, i);
+                        this.applyEatOrDrinkTransformation(matrixStack, tickDelta, arm, item);
+                        this.applyHandOffset(matrixStack, arm, equipProgress);
                         break;
                     case BLOCK:
-                        this.applyHandOffset(matrixStack, arm, i);
+                        this.applyHandOffset(matrixStack, arm, equipProgress);
                         break;
                     case BOW:
-                        this.applyHandOffset(matrixStack, arm, i);
-                        matrixStack.translate(t * -0.2785682F, 0.18344387F, 0.15731531F);
+                        this.applyHandOffset(matrixStack, arm, equipProgress);
+                        matrixStack.translate(q * -0.2785682F, 0.18344387F, 0.15731531F);
                         matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-13.935F));
-                        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(t * 35.3F));
-                        matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(t * -9.785F));
-                        float u = itemStack.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - f + 1.0F);
-                        float v = u / 20.0F;
-                        v = (v * v + v * 2.0F) / 3.0F;
-                        if (v > 1.0F) {
-                            v = 1.0F;
+                        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(q * 35.3F));
+                        matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(q * -9.785F));
+                        float r = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
+                        float s = r / 20.0F;
+                        s = (s * s + s * 2.0F) / 3.0F;
+                        if (s > 1.0F) {
+                            s = 1.0F;
                         }
 
-                        if (v > 0.1F) {
-                            float w = MathHelper.sin((u - 0.1F) * 1.3F);
-                            float x = v - 0.1F;
-                            float y = w * x;
-                            matrixStack.translate(y * 0.0F, y * 0.004F, y * 0.0F);
+                        if (s > 0.1F) {
+                            float t = MathHelper.sin((r - 0.1F) * 1.3F);
+                            float u = s - 0.1F;
+                            float v = t * u;
+                            matrixStack.translate(v * 0.0F, v * 0.004F, v * 0.0F);
                         }
 
-                        matrixStack.translate(v * 0.0F, v * 0.0F, v * 0.04F);
-                        matrixStack.scale(1.0F, 1.0F, 1.0F + v * 0.2F);
-                        matrixStack.multiply(Vector3f.NEGATIVE_Y.getRotationQuaternion(t * 45.0F));
+                        matrixStack.translate(s * 0.0F, s * 0.0F, s * 0.04F);
+                        matrixStack.scale(1.0F, 1.0F, 1.0F + s * 0.2F);
+                        matrixStack.multiply(Vector3f.NEGATIVE_Y.getRotationQuaternion(q * 45.0F));
                         break;
                     case SPEAR:
-                        this.applyHandOffset(matrixStack, arm, i);
-                        matrixStack.translate(t * -0.5F, 0.7F, 0.1F);
+                        this.applyHandOffset(matrixStack, arm, equipProgress);
+                        matrixStack.translate(q * -0.5F, 0.7F, 0.1F);
                         matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-55.0F));
-                        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(t * 35.3F));
-                        matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(t * -9.785F));
-                        float z = itemStack.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - f + 1.0F);
-                        float ab = z / 10.0F;
-                        if (ab > 1.0F) {
-                            ab = 1.0F;
+                        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(q * 35.3F));
+                        matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(q * -9.785F));
+                        float w = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
+                        float x = w / 10.0F;
+                        if (x > 1.0F) {
+                            x = 1.0F;
                         }
 
-                        if (ab > 0.1F) {
-                            float bb = MathHelper.sin((z - 0.1F) * 1.3F);
-                            float cb = ab - 0.1F;
-                            float db = bb * cb;
-                            matrixStack.translate(db * 0.0F, db * 0.004F, db * 0.0F);
+                        if (x > 0.1F) {
+                            float y = MathHelper.sin((w - 0.1F) * 1.3F);
+                            float z = x - 0.1F;
+                            float ab = y * z;
+                            matrixStack.translate(ab * 0.0F, ab * 0.004F, ab * 0.0F);
                         }
 
-                        matrixStack.translate(0.0, 0.0, ab * 0.2F);
-                        matrixStack.scale(1.0F, 1.0F, 1.0F + ab * 0.2F);
-                        matrixStack.multiply(Vector3f.NEGATIVE_Y.getRotationQuaternion(t * 45.0F));
+                        matrixStack.translate(0.0, 0.0, x * 0.2F);
+                        matrixStack.scale(1.0F, 1.0F, 1.0F + x * 0.2F);
+                        matrixStack.multiply(Vector3f.NEGATIVE_Y.getRotationQuaternion(q * 45.0F));
                 }
-            } else if (abstractClientPlayerEntity.isUsingRiptide()) {
-                this.applyHandOffset(matrixStack, arm, i);
-                int eb = bl4 ? 1 : -1;
-                matrixStack.translate(eb * -0.4F, 0.8F, 0.3F);
-                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(eb * 65.0F));
-                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(eb * -85.0F));
+            } else if (player.isUsingRiptide()) {
+                this.applyHandOffset(matrixStack, arm, equipProgress);
+                int bb = bl4 ? 1 : -1;
+                matrixStack.translate(bb * -0.4F, 0.8F, 0.3F);
+                matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(bb * 65.0F));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(bb * -85.0F));
             } else {
-                float fb = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-                float gb = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
-                float hb = -0.2F * MathHelper.sin(h * (float) Math.PI);
-                int ib = bl4 ? 1 : -1;
-                matrixStack.translate(ib * fb, gb, hb);
-                this.applyHandOffset(matrixStack, arm, i);
-                this.method_3217(matrixStack, arm, h);
+                float cb = -0.4F * MathHelper.sin(MathHelper.sqrt(f) * (float) Math.PI);
+                float db = 0.2F * MathHelper.sin(MathHelper.sqrt(f) * (float) (Math.PI * 2));
+                float eb = -0.2F * MathHelper.sin(f * (float) Math.PI);
+                int fb = bl4 ? 1 : -1;
+                matrixStack.translate(fb * cb, db, eb);
+                this.applyHandOffset(matrixStack, arm, equipProgress);
+                this.method_3217(matrixStack, arm, f);
             }
 
             this.renderItem(
-                abstractClientPlayerEntity,
-                itemStack,
+                player,
+                item,
                 bl4 ? ModelTransformation.Type.FIRST_PERSON_RIGHT_HAND : ModelTransformation.Type.FIRST_PERSON_LEFT_HAND,
                 !bl4,
                 matrixStack,
-                layeredVertexConsumerStorage
+                vertexConsumerProvider
             );
         }
 

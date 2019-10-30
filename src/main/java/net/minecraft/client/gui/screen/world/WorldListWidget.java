@@ -35,7 +35,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.WorldSaveHandler;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
@@ -57,29 +57,29 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     private List<LevelSummary> levels;
 
     public WorldListWidget(
-        SelectWorldScreen selectWorldScreen,
-        MinecraftClient minecraftClient,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        Supplier<String> supplier,
-        @Nullable WorldListWidget worldListWidget
+        SelectWorldScreen parent,
+        MinecraftClient client,
+        int width,
+        int height,
+        int top,
+        int bottom,
+        int itemHeight,
+        Supplier<String> searchFilter,
+        @Nullable WorldListWidget list
     ) {
-        super(minecraftClient, i, j, k, l, m);
-        this.parent = selectWorldScreen;
-        if (worldListWidget != null) {
-            this.levels = worldListWidget.levels;
+        super(client, width, height, top, bottom, itemHeight);
+        this.parent = parent;
+        if (list != null) {
+            this.levels = list.levels;
         }
 
-        this.filter(supplier, false);
+        this.filter(searchFilter, false);
     }
 
-    public void filter(Supplier<String> supplier, boolean bl) {
+    public void filter(Supplier<String> filter, boolean load) {
         this.clearEntries();
         LevelStorage levelStorage = this.minecraft.getLevelStorage();
-        if (this.levels == null || bl) {
+        if (this.levels == null || load) {
             try {
                 this.levels = levelStorage.getLevelList();
             } catch (LevelStorageException levelStorageException) {
@@ -91,7 +91,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             Collections.sort(this.levels);
         }
 
-        String string = supplier.get().toLowerCase(Locale.ROOT);
+        String string = filter.get().toLowerCase(Locale.ROOT);
 
         for (LevelSummary levelSummary : this.levels) {
             if (levelSummary.getDisplayName().toLowerCase(Locale.ROOT).contains(string) || levelSummary.getName().toLowerCase(Locale.ROOT).contains(string)) {
@@ -140,8 +140,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     }
 
     @Override
-    protected void moveSelection(int i) {
-        super.moveSelection(i);
+    protected void moveSelection(int amount) {
+        super.moveSelection(amount);
         this.parent.worldSelected(true);
     }
 
@@ -164,12 +164,12 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         private final NativeImageBackedTexture icon;
         private long time;
 
-        public Entry(WorldListWidget worldListWidget2, LevelSummary levelSummary, LevelStorage levelStorage) {
-            this.screen = worldListWidget2.getParent();
-            this.level = levelSummary;
+        public Entry(WorldListWidget levelList, LevelSummary level, LevelStorage levelStorage) {
+            this.screen = levelList.getParent();
+            this.level = level;
             this.client = MinecraftClient.getInstance();
-            this.iconLocation = new Identifier("worlds/" + Hashing.sha1().hashUnencodedChars(levelSummary.getName()) + "/icon");
-            this.iconFile = levelStorage.resolveFile(levelSummary.getName(), "icon.png");
+            this.iconLocation = new Identifier("worlds/" + Hashing.sha1().hashUnencodedChars(level.getName()) + "/icon");
+            this.iconFile = levelStorage.resolveFile(level.getName(), "icon.png");
             if (!this.iconFile.isFile()) {
                 this.iconFile = null;
             }
@@ -178,11 +178,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void render(int index, int y, int x, int width, int height, int mouseX, int mouseY, boolean hovering, float delta) {
             String string = this.level.getDisplayName();
             String string2 = this.level.getName() + " (" + WorldListWidget.DATE_FORMAT.format(new Date(this.level.getLastPlayed())) + ")";
             if (StringUtils.isEmpty(string)) {
-                string = I18n.translate("selectWorld.world") + " " + (i + 1);
+                string = I18n.translate("selectWorld.world") + " " + (index + 1);
             }
 
             String string3 = "";
@@ -210,31 +210,31 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 }
             }
 
-            this.client.textRenderer.draw(string, k + 32 + 3, j + 1, 16777215);
-            this.client.textRenderer.draw(string2, k + 32 + 3, j + 9 + 3, 8421504);
-            this.client.textRenderer.draw(string3, k + 32 + 3, j + 9 + 9 + 3, 8421504);
+            this.client.textRenderer.draw(string, x + 32 + 3, y + 1, 16777215);
+            this.client.textRenderer.draw(string2, x + 32 + 3, y + 9 + 3, 8421504);
+            this.client.textRenderer.draw(string3, x + 32 + 3, y + 9 + 9 + 3, 8421504);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.client.getTextureManager().bindTexture(this.icon != null ? this.iconLocation : WorldListWidget.UNKNOWN_SERVER_LOCATION);
             RenderSystem.enableBlend();
-            DrawableHelper.blit(k, j, 0.0F, 0.0F, 32, 32, 32, 32);
+            DrawableHelper.blit(x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             RenderSystem.disableBlend();
-            if (this.client.options.touchscreen || bl) {
+            if (this.client.options.touchscreen || hovering) {
                 this.client.getTextureManager().bindTexture(WorldListWidget.WORLD_SELECTION_LOCATION);
-                DrawableHelper.fill(k, j, k + 32, j + 32, -1601138544);
+                DrawableHelper.fill(x, y, x + 32, y + 32, -1601138544);
                 RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                int p = n - k;
-                int q = p < 32 ? 32 : 0;
+                int i = mouseX - x;
+                int j = i < 32 ? 32 : 0;
                 if (this.level.isDifferentVersion()) {
-                    DrawableHelper.blit(k, j, 32.0F, q, 32, 32, 256, 256);
+                    DrawableHelper.blit(x, y, 32.0F, j, 32, 32, 256, 256);
                     if (this.level.isLegacyCustomizedWorld()) {
-                        DrawableHelper.blit(k, j, 96.0F, q, 32, 32, 256, 256);
-                        if (p < 32) {
+                        DrawableHelper.blit(x, y, 96.0F, j, 32, 32, 256, 256);
+                        if (i < 32) {
                             Text text = new TranslatableText("selectWorld.tooltip.unsupported", this.level.getVersion()).formatted(Formatting.RED);
                             this.screen.setTooltip(this.client.textRenderer.wrapStringToWidth(text.asFormattedString(), 175));
                         }
                     } else if (this.level.isFutureLevel()) {
-                        DrawableHelper.blit(k, j, 96.0F, q, 32, 32, 256, 256);
-                        if (p < 32) {
+                        DrawableHelper.blit(x, y, 96.0F, j, 32, 32, 256, 256);
+                        if (i < 32) {
                             this.screen
                                 .setTooltip(
                                     Formatting.RED
@@ -245,8 +245,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                                 );
                         }
                     } else if (!SharedConstants.getGameVersion().isStable()) {
-                        DrawableHelper.blit(k, j, 64.0F, q, 32, 32, 256, 256);
-                        if (p < 32) {
+                        DrawableHelper.blit(x, y, 64.0F, j, 32, 32, 256, 256);
+                        if (i < 32) {
                             this.screen
                                 .setTooltip(
                                     Formatting.GOLD
@@ -258,23 +258,23 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                         }
                     }
                 } else {
-                    DrawableHelper.blit(k, j, 0.0F, q, 32, 32, 256, 256);
+                    DrawableHelper.blit(x, y, 0.0F, j, 32, 32, 256, 256);
                 }
             }
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
             WorldListWidget.this.method_20157(this);
             this.screen.worldSelected(WorldListWidget.this.method_20159().isPresent());
-            if (d - WorldListWidget.this.getRowLeft() <= 32.0) {
+            if (mouseX - WorldListWidget.this.getRowLeft() <= 32.0) {
                 this.play();
                 return true;
-            } else if (SystemUtil.getMeasuringTimeMs() - this.time < 250L) {
+            } else if (Util.getMeasuringTimeMs() - this.time < 250L) {
                 this.play();
                 return true;
             } else {
-                this.time = SystemUtil.getMeasuringTimeMs();
+                this.time = Util.getMeasuringTimeMs();
                 return false;
             }
         }

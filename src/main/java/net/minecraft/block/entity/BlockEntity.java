@@ -27,8 +27,8 @@ public abstract class BlockEntity {
     private BlockState cachedState;
     private boolean invalid;
 
-    public BlockEntity(BlockEntityType<?> blockEntityType) {
-        this.type = blockEntityType;
+    public BlockEntity(BlockEntityType<?> type) {
+        this.type = type;
     }
 
     @Nullable
@@ -101,11 +101,11 @@ public abstract class BlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public double getSquaredDistance(double d, double e, double f) {
-        double g = this.pos.getX() + 0.5 - d;
-        double h = this.pos.getY() + 0.5 - e;
-        double i = this.pos.getZ() + 0.5 - f;
-        return g * g + h * h + i * i;
+    public double getSquaredDistance(double x, double y, double z) {
+        double d = this.pos.getX() + 0.5 - x;
+        double e = this.pos.getY() + 0.5 - y;
+        double f = this.pos.getZ() + 0.5 - z;
+        return d * d + e * e + f * f;
     }
 
     @Environment(EnvType.CLIENT)

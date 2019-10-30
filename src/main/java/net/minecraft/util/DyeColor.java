@@ -40,18 +40,18 @@ public enum DyeColor implements StringIdentifiable {
     private final int fireworkColor;
     private final int signColor;
 
-    DyeColor(int i, String string, int j, MaterialColor materialColor, int k, int l) {
-        this.id = i;
-        this.name = string;
-        this.color = j;
+    DyeColor(int woolId, String name, int color, MaterialColor materialColor, int i, int j) {
+        this.id = woolId;
+        this.name = name;
+        this.color = color;
         this.materialColor = materialColor;
-        this.signColor = l;
-        int m = (j & 0xFF0000) >> 16;
-        int n = (j & 0xFF00) >> 8;
-        int o = (j & 0xFF) >> 0;
-        this.colorSwapped = o << 16 | n << 8 | m << 0;
-        this.colorComponents = new float[]{m / 255.0F, n / 255.0F, o / 255.0F};
-        this.fireworkColor = k;
+        this.signColor = j;
+        int k = (color & 0xFF0000) >> 16;
+        int l = (color & 0xFF00) >> 8;
+        int m = (color & 0xFF) >> 0;
+        this.colorSwapped = m << 16 | l << 8 | k << 0;
+        this.colorComponents = new float[]{k / 255.0F, l / 255.0F, m / 255.0F};
+        this.fireworkColor = i;
     }
 
     public int getId() {
@@ -79,12 +79,12 @@ public enum DyeColor implements StringIdentifiable {
         return this.fireworkColor;
     }
 
-    public static DyeColor byId(int i) {
-        if (i < 0 || i >= VALUES.length) {
-            i = 0;
+    public static DyeColor byId(int id) {
+        if (id < 0 || id >= VALUES.length) {
+            id = 0;
         }
 
-        return VALUES[i];
+        return VALUES[id];
     }
 
     @Environment(EnvType.CLIENT)

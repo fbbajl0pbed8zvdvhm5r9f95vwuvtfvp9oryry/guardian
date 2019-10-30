@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.entity.EntityContext;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
@@ -20,7 +20,7 @@ public class ConnectedPlantBlock extends Block {
     public static final BooleanProperty WEST = Properties.WEST;
     public static final BooleanProperty UP = Properties.UP;
     public static final BooleanProperty DOWN = Properties.DOWN;
-    public static final Map<Direction, BooleanProperty> FACING_PROPERTIES = SystemUtil.consume(Maps.newEnumMap(Direction.class), enumMap -> {
+    public static final Map<Direction, BooleanProperty> FACING_PROPERTIES = Util.create(Maps.newEnumMap(Direction.class), enumMap -> {
         enumMap.put(Direction.NORTH, NORTH);
         enumMap.put(Direction.EAST, EAST);
         enumMap.put(Direction.SOUTH, SOUTH);
@@ -30,26 +30,26 @@ public class ConnectedPlantBlock extends Block {
     });
     protected final VoxelShape[] CONNECTIONS_TO_SHAPE;
 
-    protected ConnectedPlantBlock(float f, Block.Settings settings) {
+    protected ConnectedPlantBlock(float radius, Block.Settings settings) {
         super(settings);
-        this.CONNECTIONS_TO_SHAPE = this.generateFacingsToShapeMap(f);
+        this.CONNECTIONS_TO_SHAPE = this.generateFacingsToShapeMap(radius);
     }
 
-    private VoxelShape[] generateFacingsToShapeMap(float f) {
-        float g = 0.5F - f;
-        float h = 0.5F + f;
-        VoxelShape voxelShape = Block.createCuboidShape(g * 16.0F, g * 16.0F, g * 16.0F, h * 16.0F, h * 16.0F, h * 16.0F);
+    private VoxelShape[] generateFacingsToShapeMap(float radius) {
+        float f = 0.5F - radius;
+        float g = 0.5F + radius;
+        VoxelShape voxelShape = Block.createCuboidShape(f * 16.0F, f * 16.0F, f * 16.0F, g * 16.0F, g * 16.0F, g * 16.0F);
         VoxelShape[] voxelShapes = new VoxelShape[FACINGS.length];
 
         for (int i = 0; i < FACINGS.length; i++) {
             Direction direction = FACINGS[i];
             voxelShapes[i] = VoxelShapes.cuboid(
-                0.5 + Math.min(-f, direction.getOffsetX() * 0.5),
-                0.5 + Math.min(-f, direction.getOffsetY() * 0.5),
-                0.5 + Math.min(-f, direction.getOffsetZ() * 0.5),
-                0.5 + Math.max(f, direction.getOffsetX() * 0.5),
-                0.5 + Math.max(f, direction.getOffsetY() * 0.5),
-                0.5 + Math.max(f, direction.getOffsetZ() * 0.5)
+                0.5 + Math.min(-radius, direction.getOffsetX() * 0.5),
+                0.5 + Math.min(-radius, direction.getOffsetY() * 0.5),
+                0.5 + Math.min(-radius, direction.getOffsetZ() * 0.5),
+                0.5 + Math.max(radius, direction.getOffsetX() * 0.5),
+                0.5 + Math.max(radius, direction.getOffsetY() * 0.5),
+                0.5 + Math.max(radius, direction.getOffsetZ() * 0.5)
             );
         }
 
@@ -71,20 +71,20 @@ public class ConnectedPlantBlock extends Block {
     }
 
     @Override
-    public boolean isTranslucent(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    public boolean isTranslucent(BlockState state, BlockView view, BlockPos pos) {
         return false;
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, EntityContext entityContext) {
-        return this.CONNECTIONS_TO_SHAPE[this.getConnectionMask(blockState)];
+    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext ePos) {
+        return this.CONNECTIONS_TO_SHAPE[this.getConnectionMask(state)];
     }
 
-    protected int getConnectionMask(BlockState blockState) {
+    protected int getConnectionMask(BlockState state) {
         int i = 0;
 
         for (int j = 0; j < FACINGS.length; j++) {
-            if (blockState.get(FACING_PROPERTIES.get(FACINGS[j]))) {
+            if (state.get(FACING_PROPERTIES.get(FACINGS[j]))) {
                 i |= 1 << j;
             }
         }

@@ -14,17 +14,17 @@ public class HorseContainer extends Container {
     private final Inventory playerInv;
     private final HorseBaseEntity entity;
 
-    public HorseContainer(int i, PlayerInventory playerInventory, Inventory inventory, final HorseBaseEntity horseBaseEntity) {
-        super(null, i);
+    public HorseContainer(int syncId, PlayerInventory playerInventory, Inventory inventory, final HorseBaseEntity horseBaseEntity) {
+        super(null, syncId);
         this.playerInv = inventory;
         this.entity = horseBaseEntity;
-        int j = 3;
+        int i = 3;
         inventory.onInvOpen(playerInventory.player);
-        int k = -18;
+        int j = -18;
         this.addSlot(new Slot(inventory, 0, 8, 18) {
             @Override
-            public boolean canInsert(ItemStack itemStack) {
-                return itemStack.getItem() == Items.SADDLE && !this.hasStack() && horseBaseEntity.canBeSaddled();
+            public boolean canInsert(ItemStack stack) {
+                return stack.getItem() == Items.SADDLE && !this.hasStack() && horseBaseEntity.canBeSaddled();
             }
 
             @Environment(EnvType.CLIENT)
@@ -35,8 +35,8 @@ public class HorseContainer extends Container {
         });
         this.addSlot(new Slot(inventory, 1, 8, 36) {
             @Override
-            public boolean canInsert(ItemStack itemStack) {
-                return horseBaseEntity.canEquip(itemStack);
+            public boolean canInsert(ItemStack stack) {
+                return horseBaseEntity.canEquip(stack);
             }
 
             @Environment(EnvType.CLIENT)
@@ -51,39 +51,39 @@ public class HorseContainer extends Container {
             }
         });
         if (horseBaseEntity instanceof AbstractDonkeyEntity && ((AbstractDonkeyEntity)horseBaseEntity).hasChest()) {
-            for (int l = 0; l < 3; l++) {
-                for (int m = 0; m < ((AbstractDonkeyEntity)horseBaseEntity).method_6702(); m++) {
-                    this.addSlot(new Slot(inventory, 2 + m + l * ((AbstractDonkeyEntity)horseBaseEntity).method_6702(), 80 + m * 18, 18 + l * 18));
+            for (int k = 0; k < 3; k++) {
+                for (int l = 0; l < ((AbstractDonkeyEntity)horseBaseEntity).method_6702(); l++) {
+                    this.addSlot(new Slot(inventory, 2 + l + k * ((AbstractDonkeyEntity)horseBaseEntity).method_6702(), 80 + l * 18, 18 + k * 18));
                 }
             }
         }
 
-        for (int n = 0; n < 3; n++) {
-            for (int o = 0; o < 9; o++) {
-                this.addSlot(new Slot(playerInventory, o + n * 9 + 9, 8 + o * 18, 102 + n * 18 + -18));
+        for (int m = 0; m < 3; m++) {
+            for (int n = 0; n < 9; n++) {
+                this.addSlot(new Slot(playerInventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
             }
         }
 
-        for (int p = 0; p < 9; p++) {
-            this.addSlot(new Slot(playerInventory, p, 8 + p * 18, 142));
+        for (int o = 0; o < 9; o++) {
+            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
         }
     }
 
     @Override
-    public boolean canUse(PlayerEntity playerEntity) {
-        return this.playerInv.canPlayerUseInv(playerEntity) && this.entity.isAlive() && this.entity.distanceTo(playerEntity) < 8.0F;
+    public boolean canUse(PlayerEntity player) {
+        return this.playerInv.canPlayerUseInv(player) && this.entity.isAlive() && this.entity.distanceTo(player) < 8.0F;
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity playerEntity, int i) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slotList.get(i);
+        Slot slot = this.slotList.get(invSlot);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
             itemStack = itemStack2.copy();
-            int j = this.playerInv.getInvSize();
-            if (i < j) {
-                if (!this.insertItem(itemStack2, j, this.slotList.size(), true)) {
+            int i = this.playerInv.getInvSize();
+            if (invSlot < i) {
+                if (!this.insertItem(itemStack2, i, this.slotList.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else if (this.getSlot(1).canInsert(itemStack2) && !this.getSlot(1).hasStack()) {
@@ -94,20 +94,20 @@ public class HorseContainer extends Container {
                 if (!this.insertItem(itemStack2, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (j <= 2 || !this.insertItem(itemStack2, 2, j, false)) {
-                int k = j;
-                int l = k + 27;
-                int m = l;
-                int n = m + 9;
-                if (i >= m && i < n) {
-                    if (!this.insertItem(itemStack2, k, l, false)) {
+            } else if (i <= 2 || !this.insertItem(itemStack2, 2, i, false)) {
+                int j = i;
+                int k = j + 27;
+                int l = k;
+                int m = l + 9;
+                if (invSlot >= l && invSlot < m) {
+                    if (!this.insertItem(itemStack2, j, k, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (i >= k && i < l) {
-                    if (!this.insertItem(itemStack2, m, n, false)) {
+                } else if (invSlot >= j && invSlot < k) {
+                    if (!this.insertItem(itemStack2, l, m, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (!this.insertItem(itemStack2, m, l, false)) {
+                } else if (!this.insertItem(itemStack2, l, k, false)) {
                     return ItemStack.EMPTY;
                 }
 
@@ -125,9 +125,9 @@ public class HorseContainer extends Container {
     }
 
     @Override
-    public void close(PlayerEntity playerEntity) {
-        super.close(playerEntity);
-        this.playerInv.onInvClose(playerEntity);
+    public void close(PlayerEntity player) {
+        super.close(player);
+        this.playerInv.onInvClose(player);
     }
 }
 

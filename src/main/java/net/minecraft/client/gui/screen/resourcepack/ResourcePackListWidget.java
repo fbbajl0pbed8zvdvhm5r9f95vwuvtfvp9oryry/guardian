@@ -25,23 +25,23 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
     protected final MinecraftClient client;
     private final Text title;
 
-    public ResourcePackListWidget(MinecraftClient minecraftClient, int i, int j, Text text) {
-        super(minecraftClient, i, j, 32, j - 55 + 4, 36);
-        this.client = minecraftClient;
+    public ResourcePackListWidget(MinecraftClient client, int width, int height, Text title) {
+        super(client, width, height, 32, height - 55 + 4, 36);
+        this.client = client;
         this.centerListVertically = false;
         this.setRenderHeader(true, (int)(9.0F * 1.5F));
-        this.title = text;
+        this.title = title;
     }
 
     @Override
-    protected void renderHeader(int i, int j, Tessellator tessellator) {
+    protected void renderHeader(int x, int y, Tessellator tessellator) {
         Text text = new LiteralText("").append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
         this.client
             .textRenderer
             .draw(
                 text.asFormattedString(),
-                i + this.width / 2 - this.client.textRenderer.getStringWidth(text.asFormattedString()) / 2,
-                Math.min(this.top + 3, j),
+                x + this.width / 2 - this.client.textRenderer.getStringWidth(text.asFormattedString()) / 2,
+                Math.min(this.top + 3, y),
                 16777215
             );
     }
@@ -56,9 +56,9 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
         return this.right - 6;
     }
 
-    public void add(ResourcePackListWidget.ResourcePackEntry resourcePackEntry) {
-        this.addEntry(resourcePackEntry);
-        resourcePackEntry.resourcePackList = this;
+    public void add(ResourcePackListWidget.ResourcePackEntry entry) {
+        this.addEntry(entry);
+        entry.resourcePackList = this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,22 +68,16 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
         protected final ResourcePackOptionsScreen screen;
         private final ClientResourcePackProfile pack;
 
-        public ResourcePackEntry(
-            ResourcePackListWidget resourcePackListWidget,
-            ResourcePackOptionsScreen resourcePackOptionsScreen,
-            ClientResourcePackProfile clientResourcePackProfile
-        ) {
-            this.screen = resourcePackOptionsScreen;
+        public ResourcePackEntry(ResourcePackListWidget listWidget, ResourcePackOptionsScreen screen, ClientResourcePackProfile pack) {
+            this.screen = screen;
             this.client = MinecraftClient.getInstance();
-            this.pack = clientResourcePackProfile;
-            this.resourcePackList = resourcePackListWidget;
+            this.pack = pack;
+            this.resourcePackList = listWidget;
         }
 
-        public void enable(SelectedResourcePackListWidget selectedResourcePackListWidget) {
-            this.getPack()
-                .getInitialPosition()
-                .insert(selectedResourcePackListWidget.children(), this, ResourcePackListWidget.ResourcePackEntry::getPack, true);
-            this.resourcePackList = selectedResourcePackListWidget;
+        public void enable(SelectedResourcePackListWidget list) {
+            this.getPack().getInitialPosition().insert(list.children(), this, ResourcePackListWidget.ResourcePackEntry::getPack, true);
+            this.resourcePackList = list;
         }
 
         protected void drawIcon() {
@@ -107,72 +101,72 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
         }
 
         @Override
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void render(int index, int y, int x, int width, int height, int mouseX, int mouseY, boolean hovering, float delta) {
             ResourcePackCompatibility resourcePackCompatibility = this.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
                 RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                DrawableHelper.fill(k - 1, j - 1, k + l - 9, j + m + 1, -8978432);
+                DrawableHelper.fill(x - 1, y - 1, x + width - 9, y + height + 1, -8978432);
             }
 
             this.drawIcon();
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            DrawableHelper.blit(k, j, 0.0F, 0.0F, 32, 32, 32, 32);
+            DrawableHelper.blit(x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             String string = this.getDisplayName();
             String string2 = this.getDescription();
-            if (this.isMoveable() && (this.client.options.touchscreen || bl)) {
+            if (this.isMoveable() && (this.client.options.touchscreen || hovering)) {
                 this.client.getTextureManager().bindTexture(ResourcePackListWidget.RESOURCE_PACKS_LOCATION);
-                DrawableHelper.fill(k, j, k + 32, j + 32, -1601138544);
+                DrawableHelper.fill(x, y, x + 32, y + 32, -1601138544);
                 RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                int p = n - k;
-                int q = o - j;
+                int i = mouseX - x;
+                int j = mouseY - y;
                 if (!resourcePackCompatibility.isCompatible()) {
                     string = ResourcePackListWidget.INCOMPATIBLE.asFormattedString();
                     string2 = resourcePackCompatibility.getNotification().asFormattedString();
                 }
 
                 if (this.isSelectable()) {
-                    if (p < 32) {
-                        DrawableHelper.blit(k, j, 0.0F, 32.0F, 32, 32, 256, 256);
+                    if (i < 32) {
+                        DrawableHelper.blit(x, y, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        DrawableHelper.blit(k, j, 0.0F, 0.0F, 32, 32, 256, 256);
+                        DrawableHelper.blit(x, y, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 } else {
                     if (this.isRemovable()) {
-                        if (p < 16) {
-                            DrawableHelper.blit(k, j, 32.0F, 32.0F, 32, 32, 256, 256);
+                        if (i < 16) {
+                            DrawableHelper.blit(x, y, 32.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            DrawableHelper.blit(k, j, 32.0F, 0.0F, 32, 32, 256, 256);
+                            DrawableHelper.blit(x, y, 32.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.canMoveUp()) {
-                        if (p < 32 && p > 16 && q < 16) {
-                            DrawableHelper.blit(k, j, 96.0F, 32.0F, 32, 32, 256, 256);
+                        if (i < 32 && i > 16 && j < 16) {
+                            DrawableHelper.blit(x, y, 96.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            DrawableHelper.blit(k, j, 96.0F, 0.0F, 32, 32, 256, 256);
+                            DrawableHelper.blit(x, y, 96.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.canMoveDown()) {
-                        if (p < 32 && p > 16 && q > 16) {
-                            DrawableHelper.blit(k, j, 64.0F, 32.0F, 32, 32, 256, 256);
+                        if (i < 32 && i > 16 && j > 16) {
+                            DrawableHelper.blit(x, y, 64.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            DrawableHelper.blit(k, j, 64.0F, 0.0F, 32, 32, 256, 256);
+                            DrawableHelper.blit(x, y, 64.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
                 }
             }
 
-            int r = this.client.textRenderer.getStringWidth(string);
-            if (r > 157) {
+            int k = this.client.textRenderer.getStringWidth(string);
+            if (k > 157) {
                 string = this.client.textRenderer.trimToWidth(string, 157 - this.client.textRenderer.getStringWidth("...")) + "...";
             }
 
-            this.client.textRenderer.drawWithShadow(string, k + 32 + 2, j + 1, 16777215);
+            this.client.textRenderer.drawWithShadow(string, x + 32 + 2, y + 1, 16777215);
             List<String> list = this.client.textRenderer.wrapStringToWidthAsList(string2, 157);
 
-            for (int s = 0; s < 2 && s < list.size(); s++) {
-                this.client.textRenderer.drawWithShadow(list.get(s), k + 32 + 2, j + 12 + 10 * s, 8421504);
+            for (int l = 0; l < 2 && l < list.size(); l++) {
+                this.client.textRenderer.drawWithShadow(list.get(l), x + 32 + 2, y + 12 + 10 * l, 8421504);
             }
         }
 
@@ -201,10 +195,10 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            double f = d - this.resourcePackList.getRowLeft();
-            double g = e - this.resourcePackList.getRowTop(this.resourcePackList.children().indexOf(this));
-            if (this.isMoveable() && f <= 32.0) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            double d = mouseX - this.resourcePackList.getRowLeft();
+            double e = mouseY - this.resourcePackList.getRowTop(this.resourcePackList.children().indexOf(this));
+            if (this.isMoveable() && d <= 32.0) {
                 if (this.isSelectable()) {
                     this.getScreen().markDirty();
                     ResourcePackCompatibility resourcePackCompatibility = this.getCompatibility();
@@ -223,25 +217,25 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
                     return true;
                 }
 
-                if (f < 16.0 && this.isRemovable()) {
+                if (d < 16.0 && this.isRemovable()) {
                     this.getScreen().disable(this);
                     return true;
                 }
 
-                if (f > 16.0 && g < 16.0 && this.canMoveUp()) {
+                if (d > 16.0 && e < 16.0 && this.canMoveUp()) {
                     List<ResourcePackListWidget.ResourcePackEntry> list = this.resourcePackList.children();
-                    int j = list.indexOf(this);
+                    int i = list.indexOf(this);
                     list.remove(this);
-                    list.add(j - 1, this);
+                    list.add(i - 1, this);
                     this.getScreen().markDirty();
                     return true;
                 }
 
-                if (f > 16.0 && g > 16.0 && this.canMoveDown()) {
+                if (d > 16.0 && e > 16.0 && this.canMoveDown()) {
                     List<ResourcePackListWidget.ResourcePackEntry> list2 = this.resourcePackList.children();
-                    int k = list2.indexOf(this);
+                    int j = list2.indexOf(this);
                     list2.remove(this);
-                    list2.add(k + 1, this);
+                    list2.add(j + 1, this);
                     this.getScreen().markDirty();
                     return true;
                 }

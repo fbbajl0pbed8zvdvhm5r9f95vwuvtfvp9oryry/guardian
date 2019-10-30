@@ -2,9 +2,9 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.LayeredVertexConsumerStorage;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ParrotEntityRenderer;
 import net.minecraft.client.render.entity.model.ParrotEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -17,13 +17,13 @@ import net.minecraft.nbt.CompoundTag;
 public class ShoulderParrotFeatureRenderer<T extends PlayerEntity> extends FeatureRenderer<T, PlayerEntityModel<T>> {
     private final ParrotEntityModel model = new ParrotEntityModel();
 
-    public ShoulderParrotFeatureRenderer(FeatureRendererContext<T, PlayerEntityModel<T>> featureRendererContext) {
-        super(featureRendererContext);
+    public ShoulderParrotFeatureRenderer(FeatureRendererContext<T, PlayerEntityModel<T>> context) {
+        super(context);
     }
 
     public void method_4185(
         MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        VertexConsumerProvider vertexConsumerProvider,
         int i,
         T playerEntity,
         float f,
@@ -34,13 +34,13 @@ public class ShoulderParrotFeatureRenderer<T extends PlayerEntity> extends Featu
         float l,
         float m
     ) {
-        this.renderShoulderParrot(matrixStack, layeredVertexConsumerStorage, i, playerEntity, f, g, h, k, l, m, true);
-        this.renderShoulderParrot(matrixStack, layeredVertexConsumerStorage, i, playerEntity, f, g, h, k, l, m, false);
+        this.renderShoulderParrot(matrixStack, vertexConsumerProvider, i, playerEntity, f, g, h, k, l, m, true);
+        this.renderShoulderParrot(matrixStack, vertexConsumerProvider, i, playerEntity, f, g, h, k, l, m, false);
     }
 
     private void renderShoulderParrot(
         MatrixStack matrixStack,
-        LayeredVertexConsumerStorage layeredVertexConsumerStorage,
+        VertexConsumerProvider vertexConsumerProvider,
         int i,
         T playerEntity,
         float f,
@@ -52,19 +52,13 @@ public class ShoulderParrotFeatureRenderer<T extends PlayerEntity> extends Featu
         boolean bl
     ) {
         CompoundTag compoundTag = bl ? playerEntity.getShoulderEntityLeft() : playerEntity.getShoulderEntityRight();
-        EntityType.get(compoundTag.getString("id"))
-            .filter(entityType -> entityType == EntityType.PARROT)
-            .ifPresent(
-                entityType -> {
-                    matrixStack.push();
-                    matrixStack.translate(bl ? 0.4F : -0.4F, playerEntity.isInSneakingPose() ? -1.3F : -1.5, 0.0);
-                    VertexConsumer vertexConsumer = layeredVertexConsumerStorage.getBuffer(
-                        this.model.getLayer(ParrotEntityRenderer.SKINS[compoundTag.getInt("Variant")])
-                    );
-                    this.model.method_17106(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, f, g, j, k, l, playerEntity.age);
-                    matrixStack.pop();
-                }
-            );
+        EntityType.get(compoundTag.getString("id")).filter(entityType -> entityType == EntityType.PARROT).ifPresent(entityType -> {
+            matrixStack.push();
+            matrixStack.translate(bl ? 0.4F : -0.4F, playerEntity.isInSneakingPose() ? -1.3F : -1.5, 0.0);
+            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.model.getLayer(ParrotEntityRenderer.SKINS[compoundTag.getInt("Variant")]));
+            this.model.method_17106(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, f, g, j, k, l, playerEntity.age);
+            matrixStack.pop();
+        });
     }
 }
 

@@ -10,8 +10,8 @@ public enum Attachment implements StringIdentifiable {
 
     private final String name;
 
-    Attachment(String string) {
-        this.name = string;
+    Attachment(String name) {
+        this.name = name;
     }
 
     @Override

@@ -29,10 +29,10 @@ public class Untracker {
         }
     });
 
-    public static void untrack(long l) {
+    public static void untrack(long address) {
         if (ALLOCATOR_UNTRACK != null) {
             try {
-                ALLOCATOR_UNTRACK.invoke((long)l);
+                ALLOCATOR_UNTRACK.invoke((long)address);
             } catch (Throwable throwable) {
                 throw new RuntimeException(throwable);
             }

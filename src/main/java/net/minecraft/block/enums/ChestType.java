@@ -11,9 +11,9 @@ public enum ChestType implements StringIdentifiable {
     private final String name;
     private final int opposite;
 
-    ChestType(String string, int i) {
-        this.name = string;
-        this.opposite = i;
+    ChestType(String name, int opposite) {
+        this.name = name;
+        this.opposite = opposite;
     }
 
     @Override

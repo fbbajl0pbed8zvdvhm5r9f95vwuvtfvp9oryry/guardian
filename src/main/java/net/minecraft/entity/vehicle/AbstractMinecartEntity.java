@@ -30,7 +30,7 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.Packet;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.tag.BlockTags;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -48,15 +48,15 @@ public abstract class AbstractMinecartEntity extends Entity {
     private static final TrackedData<Integer> CUSTOM_BLOCK_OFFSET = DataTracker.registerData(AbstractMinecartEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> CUSTOM_BLOCK_PRESENT = DataTracker.registerData(AbstractMinecartEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private boolean field_7660;
-    private static final Map<RailShape, Pair<Vec3i, Vec3i>> field_7664 = SystemUtil.consume(Maps.newEnumMap(RailShape.class), enumMap -> {
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> field_7664 = Util.create(Maps.newEnumMap(RailShape.class), enumMap -> {
         Vec3i vec3i = Direction.WEST.getVector();
         Vec3i vec3i2 = Direction.EAST.getVector();
         Vec3i vec3i3 = Direction.NORTH.getVector();
         Vec3i vec3i4 = Direction.SOUTH.getVector();
-        Vec3i vec3i5 = vec3i.method_23228();
-        Vec3i vec3i6 = vec3i2.method_23228();
-        Vec3i vec3i7 = vec3i3.method_23228();
-        Vec3i vec3i8 = vec3i4.method_23228();
+        Vec3i vec3i5 = vec3i.down();
+        Vec3i vec3i6 = vec3i2.down();
+        Vec3i vec3i7 = vec3i3.down();
+        Vec3i vec3i8 = vec3i4.down();
         enumMap.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
         enumMap.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
         enumMap.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
@@ -81,33 +81,33 @@ public abstract class AbstractMinecartEntity extends Entity {
     @Environment(EnvType.CLIENT)
     private double clientZVelocity;
 
-    protected AbstractMinecartEntity(EntityType<?> entityType, World world) {
-        super(entityType, world);
+    protected AbstractMinecartEntity(EntityType<?> type, World world) {
+        super(type, world);
         this.inanimate = true;
     }
 
-    protected AbstractMinecartEntity(EntityType<?> entityType, World world, double d, double e, double f) {
-        this(entityType, world);
-        this.setPosition(d, e, f);
+    protected AbstractMinecartEntity(EntityType<?> type, World world, double x, double y, double z) {
+        this(type, world);
+        this.setPosition(x, y, z);
         this.setVelocity(Vec3d.ZERO);
-        this.prevX = d;
-        this.prevY = e;
-        this.prevZ = f;
+        this.prevX = x;
+        this.prevY = y;
+        this.prevZ = z;
     }
 
-    public static AbstractMinecartEntity create(World world, double d, double e, double f, AbstractMinecartEntity.Type type) {
+    public static AbstractMinecartEntity create(World world, double x, double y, double z, AbstractMinecartEntity.Type type) {
         if (type == AbstractMinecartEntity.Type.CHEST) {
-            return new ChestMinecartEntity(world, d, e, f);
+            return new ChestMinecartEntity(world, x, y, z);
         } else if (type == AbstractMinecartEntity.Type.FURNACE) {
-            return new FurnaceMinecartEntity(world, d, e, f);
+            return new FurnaceMinecartEntity(world, x, y, z);
         } else if (type == AbstractMinecartEntity.Type.TNT) {
-            return new TntMinecartEntity(world, d, e, f);
+            return new TntMinecartEntity(world, x, y, z);
         } else if (type == AbstractMinecartEntity.Type.SPAWNER) {
-            return new SpawnerMinecartEntity(world, d, e, f);
+            return new SpawnerMinecartEntity(world, x, y, z);
         } else if (type == AbstractMinecartEntity.Type.HOPPER) {
-            return new HopperMinecartEntity(world, d, e, f);
+            return new HopperMinecartEntity(world, x, y, z);
         } else {
-            return type == AbstractMinecartEntity.Type.COMMAND_BLOCK ? new CommandBlockMinecartEntity(world, d, e, f) : new MinecartEntity(world, d, e, f);
+            return type == AbstractMinecartEntity.Type.COMMAND_BLOCK ? new CommandBlockMinecartEntity(world, x, y, z) : new MinecartEntity(world, x, y, z);
         }
     }
 
@@ -128,8 +128,8 @@ public abstract class AbstractMinecartEntity extends Entity {
 
     @Nullable
     @Override
-    public Box getHardCollisionBox(Entity entity) {
-        return entity.isPushable() ? entity.getBoundingBox() : null;
+    public Box getHardCollisionBox(Entity collidingEntity) {
+        return collidingEntity.isPushable() ? collidingEntity.getBoundingBox() : null;
     }
 
     @Override
@@ -143,26 +143,26 @@ public abstract class AbstractMinecartEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource damageSource, float f) {
+    public boolean damage(DamageSource source, float amount) {
         if (this.world.isClient || this.removed) {
             return true;
         }
 
-        if (this.isInvulnerableTo(damageSource)) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
         this.setDamageWobbleSide(-this.getDamageWobbleSide());
         this.setDamageWobbleTicks(10);
         this.scheduleVelocityUpdate();
-        this.setDamageWobbleStrength(this.getDamageWobbleStrength() + f * 10.0F);
-        boolean bl = damageSource.getAttacker() instanceof PlayerEntity && ((PlayerEntity)damageSource.getAttacker()).abilities.creativeMode;
+        this.setDamageWobbleStrength(this.getDamageWobbleStrength() + amount * 10.0F);
+        boolean bl = source.getAttacker() instanceof PlayerEntity && ((PlayerEntity)source.getAttacker()).abilities.creativeMode;
         if (bl || this.getDamageWobbleStrength() > 40.0F) {
             this.removeAllPassengers();
             if (bl && !this.hasCustomName()) {
                 this.remove();
             } else {
-                this.dropItems(damageSource);
+                this.dropItems(source);
             }
         }
 
@@ -306,7 +306,7 @@ public abstract class AbstractMinecartEntity extends Entity {
         return 0.4;
     }
 
-    public void onActivatorRail(int i, int j, int k, boolean bl) {
+    public void onActivatorRail(int x, int y, int z, boolean powered) {
     }
 
     protected void moveOffRail() {
@@ -323,24 +323,24 @@ public abstract class AbstractMinecartEntity extends Entity {
         }
     }
 
-    protected void moveOnRail(BlockPos blockPos, BlockState blockState) {
+    protected void moveOnRail(BlockPos pos, BlockState state) {
         this.fallDistance = 0.0F;
         double d = this.getX();
         double e = this.getY();
         double f = this.getZ();
         Vec3d vec3d = this.method_7508(d, e, f);
-        e = blockPos.getY();
+        e = pos.getY();
         boolean bl = false;
         boolean bl2 = false;
-        AbstractRailBlock abstractRailBlock = (AbstractRailBlock)blockState.getBlock();
+        AbstractRailBlock abstractRailBlock = (AbstractRailBlock)state.getBlock();
         if (abstractRailBlock == Blocks.POWERED_RAIL) {
-            bl = blockState.get(PoweredRailBlock.POWERED);
+            bl = state.get(PoweredRailBlock.POWERED);
             bl2 = !bl;
         }
 
         double g = 0.0078125;
         Vec3d vec3d2 = this.getVelocity();
-        RailShape railShape = blockState.get(abstractRailBlock.getShapeProperty());
+        RailShape railShape = state.get(abstractRailBlock.getShapeProperty());
         switch (railShape) {
             case ASCENDING_EAST:
                 this.setVelocity(vec3d2.add(-0.0078125, 0.0, 0.0));
@@ -395,17 +395,17 @@ public abstract class AbstractMinecartEntity extends Entity {
             }
         }
 
-        double p = blockPos.getX() + 0.5 + vec3i.getX() * 0.5;
-        double q = blockPos.getZ() + 0.5 + vec3i.getZ() * 0.5;
-        double r = blockPos.getX() + 0.5 + vec3i2.getX() * 0.5;
-        double s = blockPos.getZ() + 0.5 + vec3i2.getZ() * 0.5;
+        double p = pos.getX() + 0.5 + vec3i.getX() * 0.5;
+        double q = pos.getZ() + 0.5 + vec3i.getZ() * 0.5;
+        double r = pos.getX() + 0.5 + vec3i2.getX() * 0.5;
+        double s = pos.getZ() + 0.5 + vec3i2.getZ() * 0.5;
         h = r - p;
         i = s - q;
         double t;
         if (h == 0.0) {
-            t = f - blockPos.getZ();
+            t = f - pos.getZ();
         } else if (i == 0.0) {
-            t = d - blockPos.getX();
+            t = d - pos.getX();
         } else {
             double v = d - p;
             double w = f - q;
@@ -419,13 +419,11 @@ public abstract class AbstractMinecartEntity extends Entity {
         double z = this.getMaxOffRailSpeed();
         vec3d2 = this.getVelocity();
         this.move(MovementType.SELF, new Vec3d(MathHelper.clamp(y * vec3d2.x, -z, z), 0.0, MathHelper.clamp(y * vec3d2.z, -z, z)));
-        if (vec3i.getY() != 0
-            && MathHelper.floor(this.getX()) - blockPos.getX() == vec3i.getX()
-            && MathHelper.floor(this.getZ()) - blockPos.getZ() == vec3i.getZ()) {
+        if (vec3i.getY() != 0 && MathHelper.floor(this.getX()) - pos.getX() == vec3i.getX() && MathHelper.floor(this.getZ()) - pos.getZ() == vec3i.getZ()) {
             this.setPosition(this.getX(), this.getY() + vec3i.getY(), this.getZ());
         } else if (vec3i2.getY() != 0
-            && MathHelper.floor(this.getX()) - blockPos.getX() == vec3i2.getX()
-            && MathHelper.floor(this.getZ()) - blockPos.getZ() == vec3i2.getZ()) {
+            && MathHelper.floor(this.getX()) - pos.getX() == vec3i2.getX()
+            && MathHelper.floor(this.getZ()) - pos.getZ() == vec3i2.getZ()) {
             this.setPosition(this.getX(), this.getY() + vec3i2.getY(), this.getZ());
         }
 
@@ -444,10 +442,10 @@ public abstract class AbstractMinecartEntity extends Entity {
 
         int cb = MathHelper.floor(this.getX());
         int db = MathHelper.floor(this.getZ());
-        if (cb != blockPos.getX() || db != blockPos.getZ()) {
+        if (cb != pos.getX() || db != pos.getZ()) {
             Vec3d vec3d6 = this.getVelocity();
             double eb = Math.sqrt(squaredHorizontalLength(vec3d6));
-            this.setVelocity(eb * (cb - blockPos.getX()), vec3d6.y, eb * (db - blockPos.getZ()));
+            this.setVelocity(eb * (cb - pos.getX()), vec3d6.y, eb * (db - pos.getZ()));
         }
 
         if (bl) {
@@ -461,9 +459,9 @@ public abstract class AbstractMinecartEntity extends Entity {
                 double hb = vec3d8.x;
                 double ib = vec3d8.z;
                 if (railShape == RailShape.EAST_WEST) {
-                    if (this.willHitBlockAt(blockPos.west())) {
+                    if (this.willHitBlockAt(pos.west())) {
                         hb = 0.02;
-                    } else if (this.willHitBlockAt(blockPos.east())) {
+                    } else if (this.willHitBlockAt(pos.east())) {
                         hb = -0.02;
                     }
                 } else {
@@ -471,9 +469,9 @@ public abstract class AbstractMinecartEntity extends Entity {
                         return;
                     }
 
-                    if (this.willHitBlockAt(blockPos.north())) {
+                    if (this.willHitBlockAt(pos.north())) {
                         ib = 0.02;
-                    } else if (this.willHitBlockAt(blockPos.south())) {
+                    } else if (this.willHitBlockAt(pos.south())) {
                         ib = -0.02;
                     }
                 }
@@ -483,8 +481,8 @@ public abstract class AbstractMinecartEntity extends Entity {
         }
     }
 
-    private boolean willHitBlockAt(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos).isSimpleFullBlock(this.world, blockPos);
+    private boolean willHitBlockAt(BlockPos pos) {
+        return this.world.getBlockState(pos).isSimpleFullBlock(this.world, pos);
     }
 
     protected void applySlowdown() {
@@ -583,10 +581,10 @@ public abstract class AbstractMinecartEntity extends Entity {
     }
 
     @Override
-    protected void readCustomDataFromTag(CompoundTag compoundTag) {
-        if (compoundTag.getBoolean("CustomDisplayTile")) {
-            this.setCustomBlock(NbtHelper.toBlockState(compoundTag.getCompound("DisplayState")));
-            this.setCustomBlockOffset(compoundTag.getInt("DisplayOffset"));
+    protected void readCustomDataFromTag(CompoundTag tag) {
+        if (tag.getBoolean("CustomDisplayTile")) {
+            this.setCustomBlock(NbtHelper.toBlockState(tag.getCompound("DisplayState")));
+            this.setCustomBlockOffset(tag.getInt("DisplayOffset"));
         }
     }
 
@@ -598,11 +596,11 @@ public abstract class AbstractMinecartEntity extends Entity {
     }
 
     @Override
-    protected void writeCustomDataToTag(CompoundTag compoundTag) {
+    protected void writeCustomDataToTag(CompoundTag tag) {
         if (this.hasCustomBlock()) {
-            compoundTag.putBoolean("CustomDisplayTile", true);
-            compoundTag.put("DisplayState", NbtHelper.fromBlockState(this.getContainedBlock()));
-            compoundTag.putInt("DisplayOffset", this.getBlockOffset());
+            tag.putBoolean("CustomDisplayTile", true);
+            tag.put("DisplayState", NbtHelper.fromBlockState(this.getContainedBlock()));
+            tag.putInt("DisplayOffset", this.getBlockOffset());
         }
     }
 
@@ -676,22 +674,22 @@ public abstract class AbstractMinecartEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void updateTrackedPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
-        this.clientX = d;
-        this.clientY = e;
-        this.clientZ = f;
-        this.clientYaw = g;
-        this.clientPitch = h;
-        this.clientInterpolationSteps = i + 2;
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+        this.clientX = x;
+        this.clientY = y;
+        this.clientZ = z;
+        this.clientYaw = yaw;
+        this.clientPitch = pitch;
+        this.clientInterpolationSteps = interpolationSteps + 2;
         this.setVelocity(this.clientXVelocity, this.clientYVelocity, this.clientZVelocity);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setVelocityClient(double d, double e, double f) {
-        this.clientXVelocity = d;
-        this.clientYVelocity = e;
-        this.clientZVelocity = f;
+    public void setVelocityClient(double x, double y, double z) {
+        this.clientXVelocity = x;
+        this.clientYVelocity = y;
+        this.clientZVelocity = z;
         this.setVelocity(this.clientXVelocity, this.clientYVelocity, this.clientZVelocity);
     }
 
@@ -703,16 +701,16 @@ public abstract class AbstractMinecartEntity extends Entity {
         return this.dataTracker.get(DAMAGE_WOBBLE_STRENGTH);
     }
 
-    public void setDamageWobbleTicks(int i) {
-        this.dataTracker.set(DAMAGE_WOBBLE_TICKS, i);
+    public void setDamageWobbleTicks(int wobbleTicks) {
+        this.dataTracker.set(DAMAGE_WOBBLE_TICKS, wobbleTicks);
     }
 
     public int getDamageWobbleTicks() {
         return this.dataTracker.get(DAMAGE_WOBBLE_TICKS);
     }
 
-    public void setDamageWobbleSide(int i) {
-        this.dataTracker.set(DAMAGE_WOBBLE_SIDE, i);
+    public void setDamageWobbleSide(int wobbleSide) {
+        this.dataTracker.set(DAMAGE_WOBBLE_SIDE, wobbleSide);
     }
 
     public int getDamageWobbleSide() {

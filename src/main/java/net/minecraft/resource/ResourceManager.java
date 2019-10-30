@@ -13,16 +13,16 @@ public interface ResourceManager {
     @Environment(EnvType.CLIENT)
     Set<String> getAllNamespaces();
 
-    Resource getResource(Identifier identifier) throws IOException;
+    Resource getResource(Identifier id) throws IOException;
 
-    List<Resource> getAllResources(Identifier identifier) throws IOException;
-
-    @Environment(EnvType.CLIENT)
-    boolean containsResource(Identifier identifier);
-
-    Collection<Identifier> findResources(String string, Predicate<String> predicate);
+    List<Resource> getAllResources(Identifier id) throws IOException;
 
     @Environment(EnvType.CLIENT)
-    void addPack(ResourcePack resourcePack);
+    boolean containsResource(Identifier id);
+
+    Collection<Identifier> findResources(String resourceType, Predicate<String> pathPredicate);
+
+    @Environment(EnvType.CLIENT)
+    void addPack(ResourcePack pack);
 }
 

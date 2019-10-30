@@ -22,7 +22,7 @@ import net.minecraft.scoreboard.Team;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.SystemUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
@@ -36,112 +36,112 @@ public class PlayerListHud extends DrawableHelper {
     private long showTime;
     private boolean visible;
 
-    public PlayerListHud(MinecraftClient minecraftClient, InGameHud inGameHud) {
-        this.client = minecraftClient;
+    public PlayerListHud(MinecraftClient client, InGameHud inGameHud) {
+        this.client = client;
         this.inGameHud = inGameHud;
     }
 
-    public Text getPlayerName(PlayerListEntry playerListEntry) {
-        return playerListEntry.getDisplayName() != null
-            ? playerListEntry.getDisplayName()
-            : Team.modifyText(playerListEntry.getScoreboardTeam(), new LiteralText(playerListEntry.getProfile().getName()));
+    public Text getPlayerName(PlayerListEntry playerEntry) {
+        return playerEntry.getDisplayName() != null
+            ? playerEntry.getDisplayName()
+            : Team.modifyText(playerEntry.getScoreboardTeam(), new LiteralText(playerEntry.getProfile().getName()));
     }
 
-    public void tick(boolean bl) {
-        if (bl && !this.visible) {
-            this.showTime = SystemUtil.getMeasuringTimeMs();
+    public void tick(boolean visible) {
+        if (visible && !this.visible) {
+            this.showTime = Util.getMeasuringTimeMs();
         }
 
-        this.visible = bl;
+        this.visible = visible;
     }
 
-    public void render(int i, Scoreboard scoreboard, @Nullable ScoreboardObjective scoreboardObjective) {
+    public void render(int width, Scoreboard scoreboard, @Nullable ScoreboardObjective playerListScoreboardObjective) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.player.networkHandler;
         List<PlayerListEntry> list = ENTRY_ORDERING.sortedCopy(clientPlayNetworkHandler.getPlayerList());
+        int i = 0;
         int j = 0;
-        int k = 0;
 
         for (PlayerListEntry playerListEntry : list) {
-            int l = this.client.textRenderer.getStringWidth(this.getPlayerName(playerListEntry).asFormattedString());
-            j = Math.max(j, l);
-            if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
-                l = this.client
+            int k = this.client.textRenderer.getStringWidth(this.getPlayerName(playerListEntry).asFormattedString());
+            i = Math.max(i, k);
+            if (playerListScoreboardObjective != null && playerListScoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
+                k = this.client
                     .textRenderer
-                    .getStringWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), scoreboardObjective).getScore());
-                k = Math.max(k, l);
+                    .getStringWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), playerListScoreboardObjective).getScore());
+                j = Math.max(j, k);
             }
         }
 
         list = list.subList(0, Math.min(list.size(), 80));
-        int m = list.size();
-        int n = m;
+        int l = list.size();
+        int m = l;
 
-        int o;
-        for (o = 1; n > 20; n = (m + o - 1) / o) {
-            o++;
+        int n;
+        for (n = 1; m > 20; m = (l + n - 1) / n) {
+            n++;
         }
 
         boolean bl = this.client.isInSingleplayer() || this.client.getNetworkHandler().getConnection().isEncrypted();
-        int p;
-        if (scoreboardObjective != null) {
-            if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
-                p = 90;
+        int o;
+        if (playerListScoreboardObjective != null) {
+            if (playerListScoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
+                o = 90;
             } else {
-                p = k;
+                o = j;
             }
         } else {
-            p = 0;
+            o = 0;
         }
 
-        int s = Math.min(o * ((bl ? 9 : 0) + j + p + 13), i - 50) / o;
-        int t = i / 2 - (s * o + (o - 1) * 5) / 2;
-        int u = 10;
-        int v = s * o + (o - 1) * 5;
+        int r = Math.min(n * ((bl ? 9 : 0) + i + o + 13), width - 50) / n;
+        int s = width / 2 - (r * n + (n - 1) * 5) / 2;
+        int t = 10;
+        int u = r * n + (n - 1) * 5;
         List<String> list2 = null;
         if (this.header != null) {
-            list2 = this.client.textRenderer.wrapStringToWidthAsList(this.header.asFormattedString(), i - 50);
+            list2 = this.client.textRenderer.wrapStringToWidthAsList(this.header.asFormattedString(), width - 50);
 
             for (String string : list2) {
-                v = Math.max(v, this.client.textRenderer.getStringWidth(string));
+                u = Math.max(u, this.client.textRenderer.getStringWidth(string));
             }
         }
 
         List<String> list3 = null;
         if (this.footer != null) {
-            list3 = this.client.textRenderer.wrapStringToWidthAsList(this.footer.asFormattedString(), i - 50);
+            list3 = this.client.textRenderer.wrapStringToWidthAsList(this.footer.asFormattedString(), width - 50);
 
             for (String string2 : list3) {
-                v = Math.max(v, this.client.textRenderer.getStringWidth(string2));
+                u = Math.max(u, this.client.textRenderer.getStringWidth(string2));
             }
         }
 
         if (list2 != null) {
-            fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
+            fill(width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + list2.size() * 9, Integer.MIN_VALUE);
 
             for (String string3 : list2) {
-                int w = this.client.textRenderer.getStringWidth(string3);
-                this.client.textRenderer.drawWithShadow(string3, i / 2 - w / 2, u, -1);
-                u += 9;
+                int v = this.client.textRenderer.getStringWidth(string3);
+                this.client.textRenderer.drawWithShadow(string3, width / 2 - v / 2, t, -1);
+                t += 9;
             }
 
-            u++;
+            t++;
         }
 
-        fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
-        int x = this.client.options.getTextBackgroundColor(553648127);
+        fill(width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + m * 9, Integer.MIN_VALUE);
+        int w = this.client.options.getTextBackgroundColor(553648127);
 
-        for (int y = 0; y < m; y++) {
-            int z = y / n;
-            int ab = y % n;
-            int bb = t + z * s + z * 5;
-            int cb = u + ab * 9;
-            fill(bb, cb, bb + s, cb + 8, x);
+        for (int x = 0; x < l; x++) {
+            int y = x / m;
+            int z = x % m;
+            int ab = s + y * r + y * 5;
+            int bb = t + z * 9;
+            fill(ab, bb, ab + r, bb + 8, w);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableAlphaTest();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            if (y < list.size()) {
-                PlayerListEntry playerListEntry2 = list.get(y);
+            if (x < list.size()) {
+                PlayerListEntry playerListEntry2 = list.get(x);
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
@@ -149,70 +149,70 @@ public class PlayerListHud extends DrawableHelper {
                         && playerEntity.isSkinOverlayVisible(PlayerModelPart.CAPE)
                         && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
                     this.client.getTextureManager().bindTexture(playerListEntry2.getSkinTexture());
-                    int db = 8 + (bl2 ? 8 : 0);
-                    int eb = 8 * (bl2 ? -1 : 1);
-                    DrawableHelper.blit(bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
+                    int cb = 8 + (bl2 ? 8 : 0);
+                    int db = 8 * (bl2 ? -1 : 1);
+                    DrawableHelper.blit(ab, bb, 8, 8, 8.0F, cb, 8, db, 64, 64);
                     if (playerEntity != null && playerEntity.isSkinOverlayVisible(PlayerModelPart.HAT)) {
-                        int fb = 8 + (bl2 ? 8 : 0);
-                        int gb = 8 * (bl2 ? -1 : 1);
-                        DrawableHelper.blit(bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
+                        int eb = 8 + (bl2 ? 8 : 0);
+                        int fb = 8 * (bl2 ? -1 : 1);
+                        DrawableHelper.blit(ab, bb, 8, 8, 40.0F, eb, 8, fb, 64, 64);
                     }
 
-                    bb += 9;
+                    ab += 9;
                 }
 
                 String string4 = this.getPlayerName(playerListEntry2).asFormattedString();
                 if (playerListEntry2.getGameMode() == GameMode.SPECTATOR) {
-                    this.client.textRenderer.drawWithShadow(Formatting.ITALIC + string4, bb, cb, -1862270977);
+                    this.client.textRenderer.drawWithShadow(Formatting.ITALIC + string4, ab, bb, -1862270977);
                 } else {
-                    this.client.textRenderer.drawWithShadow(string4, bb, cb, -1);
+                    this.client.textRenderer.drawWithShadow(string4, ab, bb, -1);
                 }
 
-                if (scoreboardObjective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
-                    int hb = bb + j + 1;
-                    int ib = hb + p;
-                    if (ib - hb > 5) {
-                        this.renderScoreboardObjective(scoreboardObjective, cb, gameProfile.getName(), hb, ib, playerListEntry2);
+                if (playerListScoreboardObjective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
+                    int gb = ab + i + 1;
+                    int hb = gb + o;
+                    if (hb - gb > 5) {
+                        this.renderScoreboardObjective(playerListScoreboardObjective, bb, gameProfile.getName(), gb, hb, playerListEntry2);
                     }
                 }
 
-                this.renderLatencyIcon(s, bb - (bl ? 9 : 0), cb, playerListEntry2);
+                this.renderLatencyIcon(r, ab - (bl ? 9 : 0), bb, playerListEntry2);
             }
         }
 
         if (list3 != null) {
-            u += n * 9 + 1;
-            fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
+            t += m * 9 + 1;
+            fill(width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + list3.size() * 9, Integer.MIN_VALUE);
 
             for (String string5 : list3) {
-                int jb = this.client.textRenderer.getStringWidth(string5);
-                this.client.textRenderer.drawWithShadow(string5, i / 2 - jb / 2, u, -1);
-                u += 9;
+                int ib = this.client.textRenderer.getStringWidth(string5);
+                this.client.textRenderer.drawWithShadow(string5, width / 2 - ib / 2, t, -1);
+                t += 9;
             }
         }
     }
 
-    protected void renderLatencyIcon(int i, int j, int k, PlayerListEntry playerListEntry) {
+    protected void renderLatencyIcon(int i, int j, int y, PlayerListEntry playerEntry) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(GUI_ICONS_LOCATION);
-        int l = 0;
-        int m;
-        if (playerListEntry.getLatency() < 0) {
-            m = 5;
-        } else if (playerListEntry.getLatency() < 150) {
-            m = 0;
-        } else if (playerListEntry.getLatency() < 300) {
-            m = 1;
-        } else if (playerListEntry.getLatency() < 600) {
-            m = 2;
-        } else if (playerListEntry.getLatency() < 1000) {
-            m = 3;
+        int k = 0;
+        int l;
+        if (playerEntry.getLatency() < 0) {
+            l = 5;
+        } else if (playerEntry.getLatency() < 150) {
+            l = 0;
+        } else if (playerEntry.getLatency() < 300) {
+            l = 1;
+        } else if (playerEntry.getLatency() < 600) {
+            l = 2;
+        } else if (playerEntry.getLatency() < 1000) {
+            l = 3;
         } else {
-            m = 4;
+            l = 4;
         }
 
         this.setBlitOffset(this.getBlitOffset() + 100);
-        this.blit(j + i - 11, k, 0, 176 + m * 8, 10, 8);
+        this.blit(j + i - 11, y, 0, 176 + l * 8, 10, 8);
         this.setBlitOffset(this.getBlitOffset() - 100);
     }
 
@@ -220,7 +220,7 @@ public class PlayerListHud extends DrawableHelper {
         int l = scoreboardObjective.getScoreboard().getPlayerScore(string, scoreboardObjective).getScore();
         if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
             this.client.getTextureManager().bindTexture(GUI_ICONS_LOCATION);
-            long m = SystemUtil.getMeasuringTimeMs();
+            long m = Util.getMeasuringTimeMs();
             if (this.showTime == playerListEntry.method_2976()) {
                 if (l < playerListEntry.method_2973()) {
                     playerListEntry.method_2978(m);
@@ -287,12 +287,12 @@ public class PlayerListHud extends DrawableHelper {
         }
     }
 
-    public void setFooter(@Nullable Text text) {
-        this.footer = text;
+    public void setFooter(@Nullable Text footer) {
+        this.footer = footer;
     }
 
-    public void setHeader(@Nullable Text text) {
-        this.header = text;
+    public void setHeader(@Nullable Text header) {
+        this.header = header;
     }
 
     public void clear() {

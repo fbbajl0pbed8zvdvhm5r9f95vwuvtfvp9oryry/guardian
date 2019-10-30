@@ -35,18 +35,18 @@ public class StructureManager implements SynchronousResourceReloadListener {
     private final MinecraftServer server;
     private final Path generatedPath;
 
-    public StructureManager(MinecraftServer minecraftServer, File file, DataFixer dataFixer) {
-        this.server = minecraftServer;
+    public StructureManager(MinecraftServer server, File worldDir, DataFixer dataFixer) {
+        this.server = server;
         this.dataFixer = dataFixer;
-        this.generatedPath = file.toPath().resolve("generated").normalize();
-        minecraftServer.getDataManager().registerListener(this);
+        this.generatedPath = worldDir.toPath().resolve("generated").normalize();
+        server.getDataManager().registerListener(this);
     }
 
-    public Structure getStructureOrBlank(Identifier identifier) {
-        Structure structure = this.getStructure(identifier);
+    public Structure getStructureOrBlank(Identifier id) {
+        Structure structure = this.getStructure(id);
         if (structure == null) {
             structure = new Structure();
-            this.structures.put(identifier, structure);
+            this.structures.put(id, structure);
         }
 
         return structure;
@@ -61,31 +61,31 @@ public class StructureManager implements SynchronousResourceReloadListener {
     }
 
     @Override
-    public void apply(ResourceManager resourceManager) {
+    public void apply(ResourceManager manager) {
         this.structures.clear();
     }
 
     @Nullable
-    private Structure loadStructureFromResource(Identifier identifier) {
-        Identifier identifier2 = new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt");
+    private Structure loadStructureFromResource(Identifier id) {
+        Identifier identifier = new Identifier(id.getNamespace(), "structures/" + id.getPath() + ".nbt");
 
-        try (Resource resource = this.server.getDataManager().getResource(identifier2)) {
+        try (Resource resource = this.server.getDataManager().getResource(identifier)) {
             return this.readStructure(resource.getInputStream());
         } catch (FileNotFoundException fileNotFoundException) {
             return null;
         } catch (Throwable throwable) {
-            LOGGER.error("Couldn't load structure {}: {}", identifier, throwable.toString());
+            LOGGER.error("Couldn't load structure {}: {}", id, throwable.toString());
             return null;
         }
     }
 
     @Nullable
-    private Structure loadStructureFromFile(Identifier identifier) {
+    private Structure loadStructureFromFile(Identifier id) {
         if (!this.generatedPath.toFile().isDirectory()) {
             return null;
         }
 
-        Path path = this.getAndCheckStructurePath(identifier, ".nbt");
+        Path path = this.getAndCheckStructurePath(id, ".nbt");
 
         try (InputStream inputStream = new FileInputStream(path.toFile())) {
             return this.readStructure(inputStream);
@@ -97,28 +97,28 @@ public class StructureManager implements SynchronousResourceReloadListener {
         }
     }
 
-    private Structure readStructure(InputStream inputStream) throws IOException {
-        CompoundTag compoundTag = NbtIo.readCompressed(inputStream);
+    private Structure readStructure(InputStream structureInputStream) throws IOException {
+        CompoundTag compoundTag = NbtIo.readCompressed(structureInputStream);
         return this.createStructure(compoundTag);
     }
 
-    public Structure createStructure(CompoundTag compoundTag) {
-        if (!compoundTag.contains("DataVersion", 99)) {
-            compoundTag.putInt("DataVersion", 500);
+    public Structure createStructure(CompoundTag tag) {
+        if (!tag.contains("DataVersion", 99)) {
+            tag.putInt("DataVersion", 500);
         }
 
         Structure structure = new Structure();
-        structure.fromTag(NbtHelper.update(this.dataFixer, DataFixTypes.STRUCTURE, compoundTag, compoundTag.getInt("DataVersion")));
+        structure.fromTag(NbtHelper.update(this.dataFixer, DataFixTypes.STRUCTURE, tag, tag.getInt("DataVersion")));
         return structure;
     }
 
-    public boolean saveStructure(Identifier identifier) {
-        Structure structure = this.structures.get(identifier);
+    public boolean saveStructure(Identifier id) {
+        Structure structure = this.structures.get(id);
         if (structure == null) {
             return false;
         }
 
-        Path path = this.getAndCheckStructurePath(identifier, ".nbt");
+        Path path = this.getAndCheckStructurePath(id, ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;
@@ -141,21 +141,21 @@ public class StructureManager implements SynchronousResourceReloadListener {
         }
     }
 
-    public Path getStructurePath(Identifier identifier, String string) {
+    public Path getStructurePath(Identifier id, String extension) {
         try {
-            Path path = this.generatedPath.resolve(identifier.getNamespace());
+            Path path = this.generatedPath.resolve(id.getNamespace());
             Path path2 = path.resolve("structures");
-            return FileNameUtil.getResourcePath(path2, identifier.getPath(), string);
+            return FileNameUtil.getResourcePath(path2, id.getPath(), extension);
         } catch (InvalidPathException invalidPathException) {
-            throw new InvalidIdentifierException("Invalid resource path: " + identifier, invalidPathException);
+            throw new InvalidIdentifierException("Invalid resource path: " + id, invalidPathException);
         }
     }
 
-    private Path getAndCheckStructurePath(Identifier identifier, String string) {
-        if (identifier.getPath().contains("//")) {
-            throw new InvalidIdentifierException("Invalid resource path: " + identifier);
+    private Path getAndCheckStructurePath(Identifier id, String extension) {
+        if (id.getPath().contains("//")) {
+            throw new InvalidIdentifierException("Invalid resource path: " + id);
         } else {
-            Path path = this.getStructurePath(identifier, string);
+            Path path = this.getStructurePath(id, extension);
             if (path.startsWith(this.generatedPath) && FileNameUtil.isNormal(path) && FileNameUtil.isAllowedName(path)) {
                 return path;
             } else {
@@ -164,8 +164,8 @@ public class StructureManager implements SynchronousResourceReloadListener {
         }
     }
 
-    public void unloadStructure(Identifier identifier) {
-        this.structures.remove(identifier);
+    public void unloadStructure(Identifier id) {
+        this.structures.remove(id);
     }
 }
 
