@@ -69,7 +69,7 @@ public class RenderStateShard {
         RenderSystem.disableBlend();
     });
     protected static final AlphaStateShard NO_ALPHA = new AlphaStateShard(0.0F);
-    protected static final AlphaStateShard DEFAULT_ALPHA = new AlphaStateShard(0.1F);
+    protected static final AlphaStateShard DEFAULT_ALPHA = new AlphaStateShard(0.003921569F);
     protected static final AlphaStateShard MIDWAY_ALPHA = new AlphaStateShard(0.5F);
     protected static final ShadeModelStateShard FLAT_SHADE = new ShadeModelStateShard(false);
     protected static final ShadeModelStateShard SMOOTH_SHADE = new ShadeModelStateShard(true);
@@ -207,17 +207,20 @@ public class RenderStateShard {
             RenderSystem.matrixMode(5888);
         });
         NO_FOG = new FogStateShard("no_fog", () -> {
-            RenderSystem.disableFog();
         }, () -> {
-            RenderSystem.enableFog();
         });
         FOG = new FogStateShard("fog", () -> {
+            FogRenderer.levelFogColor();
+            RenderSystem.enableFog();
         }, () -> {
+            RenderSystem.disableFog();
         });
         BLACK_FOG = new FogStateShard("black_fog", () -> {
-            FogRenderer.resetFogColor(true);
+            RenderSystem.fog(2918, 0.0F, 0.0F, 0.0F, 1.0F);
+            RenderSystem.enableFog();
         }, () -> {
-            FogRenderer.resetFogColor(false);
+            FogRenderer.levelFogColor();
+            RenderSystem.disableFog();
         });
         MAIN_TARGET = new OutputStateShard("main_target", () -> {
         }, () -> {

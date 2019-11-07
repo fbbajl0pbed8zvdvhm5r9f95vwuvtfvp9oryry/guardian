@@ -252,7 +252,10 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
                 }
             }
 
-            blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+            if (blockPathTypes == BlockPathTypes.WALKABLE) {
+                blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+            }
+
             return blockPathTypes;
         }
     }

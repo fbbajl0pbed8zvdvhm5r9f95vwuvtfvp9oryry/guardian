@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
 import java.util.List;
@@ -17,13 +18,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
@@ -44,11 +49,13 @@ import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.EmptyTickList;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.biome.Biome;
@@ -63,11 +70,12 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
 
 @Environment(EnvType.CLIENT)
-public class MultiPlayerLevel extends Level {
+public class ClientLevel extends Level {
     private final List<Entity> globalEntities = Lists.newArrayList();
     private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectOpenHashMap();
     private final ClientPacketListener connection;
@@ -77,14 +85,21 @@ public class MultiPlayerLevel extends Level {
     private int delayUntilNextMoodSound;
     private Scoreboard scoreboard;
     private final Map<String, MapItemSavedData> mapData;
+    private int skyFlashTime;
+    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches;
 
-    public MultiPlayerLevel(ClientPacketListener clientPacketListener, LevelSettings levelSettings, DimensionType dimensionType, int i, ProfilerFiller profilerFiller, LevelRenderer levelRenderer) {
+    public ClientLevel(ClientPacketListener clientPacketListener, LevelSettings levelSettings, DimensionType dimensionType, int i, ProfilerFiller profilerFiller, LevelRenderer levelRenderer) {
         super(new LevelData(levelSettings, "MpServer"), dimensionType, (level, dimension) -> {
-            return new ClientChunkCache((MultiPlayerLevel)level, i);
+            return new ClientChunkCache((ClientLevel)level, i);
         }, profilerFiller, true);
         this.delayUntilNextMoodSound = this.random.nextInt(12000);
         this.scoreboard = new Scoreboard();
         this.mapData = Maps.newHashMap();
+        this.tintCaches = (Object2ObjectArrayMap)Util.make(new Object2ObjectArrayMap(3), (object2ObjectArrayMap) -> {
+            object2ObjectArrayMap.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache());
+            object2ObjectArrayMap.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache());
+            object2ObjectArrayMap.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache());
+        });
         this.connection = clientPacketListener;
         this.levelRenderer = levelRenderer;
         this.setSpawnPos(new BlockPos(8, 64, 8));
@@ -226,6 +241,18 @@ public class MultiPlayerLevel extends Level {
     public void unload(LevelChunk levelChunk) {
         this.blockEntitiesToUnload.addAll(levelChunk.getBlockEntities().values());
         this.chunkSource.getLightEngine().enableLightSources(levelChunk.getPos(), false);
+    }
+
+    public void onChunkLoaded(int i, int j) {
+        this.tintCaches.forEach((colorResolver, blockTintCache) -> {
+            blockTintCache.invalidateForChunk(i, j);
+        });
+    }
+
+    public void clearTintCaches() {
+        this.tintCaches.forEach((colorResolver, blockTintCache) -> {
+            blockTintCache.invalidateAll();
+        });
     }
 
     public boolean hasChunk(int i, int j) {
@@ -564,6 +591,150 @@ public class MultiPlayerLevel extends Level {
 
     public Biome getUncachedNoiseBiome(int i, int j, int k) {
         return Biomes.PLAINS;
+    }
+
+    public float getSkyDarken(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (Mth.cos(g * 6.2831855F) * 2.0F + 0.2F);
+        h = Mth.clamp(h, 0.0F, 1.0F);
+        h = 1.0F - h;
+        h = (float)((double)h * (1.0 - (double)(this.getRainLevel(f) * 5.0F) / 16.0));
+        h = (float)((double)h * (1.0 - (double)(this.getThunderLevel(f) * 5.0F) / 16.0));
+        return h * 0.8F + 0.2F;
+    }
+
+    public Vec3 getSkyColor(BlockPos blockPos, float f) {
+        float g = this.getTimeOfDay(f);
+        float h = Mth.cos(g * 6.2831855F) * 2.0F + 0.5F;
+        h = Mth.clamp(h, 0.0F, 1.0F);
+        Biome biome = this.getBiome(blockPos);
+        int i = biome.getSkyColor();
+        float j = (float)(i >> 16 & 255) / 255.0F;
+        float k = (float)(i >> 8 & 255) / 255.0F;
+        float l = (float)(i & 255) / 255.0F;
+        j *= h;
+        k *= h;
+        l *= h;
+        float m = this.getRainLevel(f);
+        float p;
+        float s;
+        if (m > 0.0F) {
+            p = (j * 0.3F + k * 0.59F + l * 0.11F) * 0.6F;
+            s = 1.0F - m * 0.75F;
+            j = j * s + p * (1.0F - s);
+            k = k * s + p * (1.0F - s);
+            l = l * s + p * (1.0F - s);
+        }
+
+        p = this.getThunderLevel(f);
+        if (p > 0.0F) {
+            s = (j * 0.3F + k * 0.59F + l * 0.11F) * 0.2F;
+            float r = 1.0F - p * 0.75F;
+            j = j * r + s * (1.0F - r);
+            k = k * r + s * (1.0F - r);
+            l = l * r + s * (1.0F - r);
+        }
+
+        if (this.skyFlashTime > 0) {
+            s = (float)this.skyFlashTime - f;
+            if (s > 1.0F) {
+                s = 1.0F;
+            }
+
+            s *= 0.45F;
+            j = j * (1.0F - s) + 0.8F * s;
+            k = k * (1.0F - s) + 0.8F * s;
+            l = l * (1.0F - s) + 1.0F * s;
+        }
+
+        return new Vec3((double)j, (double)k, (double)l);
+    }
+
+    public Vec3 getCloudColor(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = Mth.cos(g * 6.2831855F) * 2.0F + 0.5F;
+        h = Mth.clamp(h, 0.0F, 1.0F);
+        float i = 1.0F;
+        float j = 1.0F;
+        float k = 1.0F;
+        float l = this.getRainLevel(f);
+        float o;
+        float p;
+        if (l > 0.0F) {
+            o = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
+            p = 1.0F - l * 0.95F;
+            i = i * p + o * (1.0F - p);
+            j = j * p + o * (1.0F - p);
+            k = k * p + o * (1.0F - p);
+        }
+
+        i *= h * 0.9F + 0.1F;
+        j *= h * 0.9F + 0.1F;
+        k *= h * 0.85F + 0.15F;
+        o = this.getThunderLevel(f);
+        if (o > 0.0F) {
+            p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            float q = 1.0F - o * 0.95F;
+            i = i * q + p * (1.0F - q);
+            j = j * q + p * (1.0F - q);
+            k = k * q + p * (1.0F - q);
+        }
+
+        return new Vec3((double)i, (double)j, (double)k);
+    }
+
+    public Vec3 getFogColor(float f) {
+        float g = this.getTimeOfDay(f);
+        return this.dimension.getFogColor(g, f);
+    }
+
+    public float getStarBrightness(float f) {
+        float g = this.getTimeOfDay(f);
+        float h = 1.0F - (Mth.cos(g * 6.2831855F) * 2.0F + 0.25F);
+        h = Mth.clamp(h, 0.0F, 1.0F);
+        return h * h * 0.5F;
+    }
+
+    public double getHorizonHeight() {
+        return this.levelData.getGeneratorType() == LevelType.FLAT ? 0.0 : 63.0;
+    }
+
+    public int getSkyFlashTime() {
+        return this.skyFlashTime;
+    }
+
+    public void setSkyFlashTime(int i) {
+        this.skyFlashTime = i;
+    }
+
+    public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
+        BlockTintCache blockTintCache = (BlockTintCache)this.tintCaches.get(colorResolver);
+        return blockTintCache.getColor(blockPos, () -> {
+            return this.calculateBlockTint(blockPos, colorResolver);
+        });
+    }
+
+    public int calculateBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
+        int i = Minecraft.getInstance().options.biomeBlendRadius;
+        if (i == 0) {
+            return colorResolver.getColor(this.getBiome(blockPos), (double)blockPos.getX(), (double)blockPos.getZ());
+        } else {
+            int j = (i * 2 + 1) * (i * 2 + 1);
+            int k = 0;
+            int l = 0;
+            int m = 0;
+            Cursor3D cursor3D = new Cursor3D(blockPos.getX() - i, blockPos.getY(), blockPos.getZ() - i, blockPos.getX() + i, blockPos.getY(), blockPos.getZ() + i);
+
+            int n;
+            for(BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(); cursor3D.advance(); m += n & 255) {
+                mutableBlockPos.set(cursor3D.nextX(), cursor3D.nextY(), cursor3D.nextZ());
+                n = colorResolver.getColor(this.getBiome(mutableBlockPos), (double)mutableBlockPos.getX(), (double)mutableBlockPos.getZ());
+                k += (n & 16711680) >> 16;
+                l += (n & '\uff00') >> 8;
+            }
+
+            return (k / j & 255) << 16 | (l / j & 255) << 8 | m / j & 255;
+        }
     }
 }
 

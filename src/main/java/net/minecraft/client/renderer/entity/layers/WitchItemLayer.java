@@ -17,19 +17,20 @@ public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T livingEntity, float f, float g, float h, float j, float k, float l, float m) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T livingEntity, float f, float g, float h, float j, float k, float l) {
         ItemStack itemStack = livingEntity.getMainHandItem();
         poseStack.pushPose();
         if (itemStack.getItem() == Items.POTION) {
-            ((WitchModel)this.getParentModel()).getHead().translateAndRotate(poseStack, 0.0625F);
-            ((WitchModel)this.getParentModel()).getNose().translateAndRotate(poseStack, 0.0625F);
-            poseStack.translate(0.0, 0.3125, -0.125);
+            ((WitchModel)this.getParentModel()).getHead().translateAndRotate(poseStack);
+            ((WitchModel)this.getParentModel()).getNose().translateAndRotate(poseStack);
+            poseStack.translate(0.0625, 0.25, 0.0);
             poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(165.0F));
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(140.0F));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(10.0F));
             poseStack.translate(0.0, -0.4000000059604645, 0.4000000059604645);
         }
 
-        super.render(poseStack, multiBufferSource, i, livingEntity, f, g, h, j, k, l, m);
+        super.render(poseStack, multiBufferSource, i, livingEntity, f, g, h, j, k, l);
         poseStack.popPose();
     }
 }

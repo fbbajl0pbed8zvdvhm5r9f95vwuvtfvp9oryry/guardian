@@ -3,12 +3,13 @@ package net.minecraft.client.renderer.debug;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -25,40 +26,36 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(long l) {
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        double d = camera.getPosition().x;
-        double e = camera.getPosition().y;
-        double f = camera.getPosition().z;
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         BlockGetter blockGetter = this.minecraft.player.level;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.lineWidth(2.0F);
         RenderSystem.disableTexture();
         RenderSystem.depthMask(false);
-        BlockPos blockPos = new BlockPos(camera.getPosition());
-        Iterator var12 = BlockPos.betweenClosed(blockPos.offset(-6, -6, -6), blockPos.offset(6, 6, 6)).iterator();
+        BlockPos blockPos = new BlockPos(d, e, f);
+        Iterator var13 = BlockPos.betweenClosed(blockPos.offset(-6, -6, -6), blockPos.offset(6, 6, 6)).iterator();
 
         while(true) {
             BlockPos blockPos2;
             BlockState blockState;
             do {
-                if (!var12.hasNext()) {
+                if (!var13.hasNext()) {
                     RenderSystem.depthMask(true);
                     RenderSystem.enableTexture();
                     RenderSystem.disableBlend();
                     return;
                 }
 
-                blockPos2 = (BlockPos)var12.next();
+                blockPos2 = (BlockPos)var13.next();
                 blockState = blockGetter.getBlockState(blockPos2);
             } while(blockState.getBlock() == Blocks.AIR);
 
             VoxelShape voxelShape = blockState.getShape(blockGetter, blockPos2);
-            Iterator var16 = voxelShape.toAabbs().iterator();
+            Iterator var17 = voxelShape.toAabbs().iterator();
 
-            while(var16.hasNext()) {
-                AABB aABB = (AABB)var16.next();
+            while(var17.hasNext()) {
+                AABB aABB = (AABB)var17.next();
                 AABB aABB2 = aABB.move(blockPos2).inflate(0.002).move(-d, -e, -f);
                 double g = aABB2.minX;
                 double h = aABB2.minY;

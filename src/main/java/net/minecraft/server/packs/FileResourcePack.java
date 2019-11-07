@@ -96,7 +96,7 @@ public class FileResourcePack extends AbstractResourcePack {
 
     }
 
-    public Collection<ResourceLocation> getResources(PackType packType, String string, int i, Predicate<String> predicate) {
+    public Collection<ResourceLocation> getResources(PackType packType, String string, String string2, int i, Predicate<String> predicate) {
         ZipFile zipFile2;
         try {
             zipFile2 = this.getOrCreateZipFile();
@@ -106,23 +106,18 @@ public class FileResourcePack extends AbstractResourcePack {
 
         Enumeration<? extends ZipEntry> enumeration = zipFile2.entries();
         List<ResourceLocation> list = Lists.newArrayList();
-        String string2 = packType.getDirectory() + "/";
+        String string3 = packType.getDirectory() + "/" + string + "/";
+        String string4 = string3 + string2 + "/";
 
         while(enumeration.hasMoreElements()) {
             ZipEntry zipEntry = (ZipEntry)enumeration.nextElement();
-            if (!zipEntry.isDirectory() && zipEntry.getName().startsWith(string2)) {
-                String string3 = zipEntry.getName().substring(string2.length());
-                if (!string3.endsWith(".mcmeta")) {
-                    int j = string3.indexOf(47);
-                    if (j >= 0) {
-                        String string4 = string3.substring(j + 1);
-                        if (string4.startsWith(string + "/")) {
-                            String[] strings = string4.substring(string.length() + 2).split("/");
-                            if (strings.length >= i + 1 && predicate.test(string4)) {
-                                String string5 = string3.substring(0, j);
-                                list.add(new ResourceLocation(string5, string4));
-                            }
-                        }
+            if (!zipEntry.isDirectory()) {
+                String string5 = zipEntry.getName();
+                if (!string5.endsWith(".mcmeta") && string5.startsWith(string4)) {
+                    String string6 = string5.substring(string3.length());
+                    String[] strings = string6.split("/");
+                    if (strings.length >= i + 1 && predicate.test(strings[strings.length - 1])) {
+                        list.add(new ResourceLocation(string, string6));
                     }
                 }
             }

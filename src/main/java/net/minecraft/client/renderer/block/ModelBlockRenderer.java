@@ -2,8 +2,6 @@ package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import java.util.BitSet;
@@ -19,13 +17,14 @@ import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.BlockAndBiomeGetter;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -41,13 +40,13 @@ public class ModelBlockRenderer {
         this.blockColors = blockColors;
     }
 
-    public boolean tesselateBlock(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
+    public boolean tesselateBlock(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = Minecraft.useAmbientOcclusion() && blockState.getLightEmission() == 0 && bakedModel.useAmbientOcclusion();
-        Vec3 vec3 = blockState.getOffset(blockAndBiomeGetter, blockPos);
+        Vec3 vec3 = blockState.getOffset(blockAndTintGetter, blockPos);
         poseStack.translate(vec3.x, vec3.y, vec3.z);
 
         try {
-            return bl2 ? this.tesselateWithAO(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i) : this.tesselateWithoutAO(blockAndBiomeGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
+            return bl2 ? this.tesselateWithAO(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i) : this.tesselateWithoutAO(blockAndTintGetter, bakedModel, blockState, blockPos, poseStack, vertexConsumer, bl, random, l, i);
         } catch (Throwable var17) {
             CrashReport crashReport = CrashReport.forThrowable(var17, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
@@ -57,7 +56,7 @@ public class ModelBlockRenderer {
         }
     }
 
-    public boolean tesselateWithAO(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
+    public boolean tesselateWithAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = false;
         float[] fs = new float[Direction.values().length * 2];
         BitSet bitSet = new BitSet(3);
@@ -69,8 +68,8 @@ public class ModelBlockRenderer {
             Direction direction = var16[var18];
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
-            if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndBiomeGetter, blockPos, direction))) {
-                this.renderModelFaceAO(blockAndBiomeGetter, blockState, blockPos, poseStack, vertexConsumer, list, fs, bitSet, ambientOcclusionFace, i);
+            if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndTintGetter, blockPos, direction))) {
+                this.renderModelFaceAO(blockAndTintGetter, blockState, blockPos, poseStack, vertexConsumer, list, fs, bitSet, ambientOcclusionFace, i);
                 bl2 = true;
             }
         }
@@ -78,14 +77,14 @@ public class ModelBlockRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, (Direction)null, random);
         if (!list2.isEmpty()) {
-            this.renderModelFaceAO(blockAndBiomeGetter, blockState, blockPos, poseStack, vertexConsumer, list2, fs, bitSet, ambientOcclusionFace, i);
+            this.renderModelFaceAO(blockAndTintGetter, blockState, blockPos, poseStack, vertexConsumer, list2, fs, bitSet, ambientOcclusionFace, i);
             bl2 = true;
         }
 
         return bl2;
     }
 
-    public boolean tesselateWithoutAO(BlockAndBiomeGetter blockAndBiomeGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
+    public boolean tesselateWithoutAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = false;
         BitSet bitSet = new BitSet(3);
         Direction[] var14 = Direction.values();
@@ -95,9 +94,9 @@ public class ModelBlockRenderer {
             Direction direction = var14[var16];
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
-            if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndBiomeGetter, blockPos, direction))) {
-                int j = blockAndBiomeGetter.getLightColor(blockState, blockPos.relative(direction));
-                this.renderModelFaceFlat(blockAndBiomeGetter, blockState, blockPos, j, i, false, poseStack, vertexConsumer, list, bitSet);
+            if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndTintGetter, blockPos, direction))) {
+                int j = LevelRenderer.getLightColor(blockAndTintGetter, blockState, blockPos.relative(direction));
+                this.renderModelFaceFlat(blockAndTintGetter, blockState, blockPos, j, i, false, poseStack, vertexConsumer, list, bitSet);
                 bl2 = true;
             }
         }
@@ -105,31 +104,31 @@ public class ModelBlockRenderer {
         random.setSeed(l);
         List<BakedQuad> list2 = bakedModel.getQuads(blockState, (Direction)null, random);
         if (!list2.isEmpty()) {
-            this.renderModelFaceFlat(blockAndBiomeGetter, blockState, blockPos, -1, i, true, poseStack, vertexConsumer, list2, bitSet);
+            this.renderModelFaceFlat(blockAndTintGetter, blockState, blockPos, -1, i, true, poseStack, vertexConsumer, list2, bitSet);
             bl2 = true;
         }
 
         return bl2;
     }
 
-    private void renderModelFaceAO(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, float[] fs, BitSet bitSet, AmbientOcclusionFace ambientOcclusionFace, int i) {
+    private void renderModelFaceAO(BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, float[] fs, BitSet bitSet, AmbientOcclusionFace ambientOcclusionFace, int i) {
         Iterator var11 = list.iterator();
 
         while(var11.hasNext()) {
             BakedQuad bakedQuad = (BakedQuad)var11.next();
-            this.calculateShape(blockAndBiomeGetter, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getDirection(), fs, bitSet);
-            ambientOcclusionFace.calculate(blockAndBiomeGetter, blockState, blockPos, bakedQuad.getDirection(), fs, bitSet);
-            this.putQuadData(blockAndBiomeGetter, blockState, blockPos, vertexConsumer, poseStack.getPose(), poseStack.getNormal(), bakedQuad, ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[1], ambientOcclusionFace.brightness[2], ambientOcclusionFace.brightness[3], ambientOcclusionFace.lightmap[0], ambientOcclusionFace.lightmap[1], ambientOcclusionFace.lightmap[2], ambientOcclusionFace.lightmap[3], i);
+            this.calculateShape(blockAndTintGetter, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getDirection(), fs, bitSet);
+            ambientOcclusionFace.calculate(blockAndTintGetter, blockState, blockPos, bakedQuad.getDirection(), fs, bitSet);
+            this.putQuadData(blockAndTintGetter, blockState, blockPos, vertexConsumer, poseStack.last(), bakedQuad, ambientOcclusionFace.brightness[0], ambientOcclusionFace.brightness[1], ambientOcclusionFace.brightness[2], ambientOcclusionFace.brightness[3], ambientOcclusionFace.lightmap[0], ambientOcclusionFace.lightmap[1], ambientOcclusionFace.lightmap[2], ambientOcclusionFace.lightmap[3], i);
         }
 
     }
 
-    private void putQuadData(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, BakedQuad bakedQuad, float f, float g, float h, float i, int j, int k, int l, int m, int n) {
+    private void putQuadData(BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos, VertexConsumer vertexConsumer, PoseStack.Pose pose, BakedQuad bakedQuad, float f, float g, float h, float i, int j, int k, int l, int m, int n) {
         float s;
         float t;
         float u;
         if (bakedQuad.isTinted()) {
-            int o = this.blockColors.getColor(blockState, blockAndBiomeGetter, blockPos, bakedQuad.getTintIndex());
+            int o = this.blockColors.getColor(blockState, blockAndTintGetter, blockPos, bakedQuad.getTintIndex());
             s = (float)(o >> 16 & 255) / 255.0F;
             t = (float)(o >> 8 & 255) / 255.0F;
             u = (float)(o & 255) / 255.0F;
@@ -139,10 +138,10 @@ public class ModelBlockRenderer {
             u = 1.0F;
         }
 
-        vertexConsumer.putBulkData(matrix4f, matrix3f, bakedQuad, new float[]{f, g, h, i}, s, t, u, new int[]{j, k, l, m}, n, true);
+        vertexConsumer.putBulkData(pose, bakedQuad, new float[]{f, g, h, i}, s, t, u, new int[]{j, k, l, m}, n, true);
     }
 
-    private void calculateShape(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, int[] is, Direction direction, @Nullable float[] fs, BitSet bitSet) {
+    private void calculateShape(BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos, int[] is, Direction direction, @Nullable float[] fs, BitSet bitSet) {
         float f = 32.0F;
         float g = 32.0F;
         float h = 32.0F;
@@ -185,67 +184,67 @@ public class ModelBlockRenderer {
         switch (direction) {
             case DOWN:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, g == j && (g < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndBiomeGetter, blockPos)));
+                bitSet.set(0, g == j && (g < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos)));
                 break;
             case UP:
                 bitSet.set(1, f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, g == j && (j > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndBiomeGetter, blockPos)));
+                bitSet.set(0, g == j && (j > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos)));
                 break;
             case NORTH:
                 bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                bitSet.set(0, h == k && (h < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndBiomeGetter, blockPos)));
+                bitSet.set(0, h == k && (h < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos)));
                 break;
             case SOUTH:
                 bitSet.set(1, f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F);
-                bitSet.set(0, h == k && (k > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndBiomeGetter, blockPos)));
+                bitSet.set(0, h == k && (k > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos)));
                 break;
             case WEST:
                 bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, f == i && (f < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndBiomeGetter, blockPos)));
+                bitSet.set(0, f == i && (f < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos)));
                 break;
             case EAST:
                 bitSet.set(1, g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F);
-                bitSet.set(0, f == i && (i > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndBiomeGetter, blockPos)));
+                bitSet.set(0, f == i && (i > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos)));
         }
 
     }
 
-    private void renderModelFaceFlat(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, int i, int j, boolean bl, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, BitSet bitSet) {
+    private void renderModelFaceFlat(BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos, int i, int j, boolean bl, PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, BitSet bitSet) {
         BakedQuad bakedQuad;
-        for(Iterator var11 = list.iterator(); var11.hasNext(); this.putQuadData(blockAndBiomeGetter, blockState, blockPos, vertexConsumer, poseStack.getPose(), poseStack.getNormal(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i, j)) {
+        for(Iterator var11 = list.iterator(); var11.hasNext(); this.putQuadData(blockAndTintGetter, blockState, blockPos, vertexConsumer, poseStack.last(), bakedQuad, 1.0F, 1.0F, 1.0F, 1.0F, i, i, i, i, j)) {
             bakedQuad = (BakedQuad)var11.next();
             if (bl) {
-                this.calculateShape(blockAndBiomeGetter, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getDirection(), (float[])null, bitSet);
+                this.calculateShape(blockAndTintGetter, blockState, blockPos, bakedQuad.getVertices(), bakedQuad.getDirection(), (float[])null, bitSet);
                 BlockPos blockPos2 = bitSet.get(0) ? blockPos.relative(bakedQuad.getDirection()) : blockPos;
-                i = blockAndBiomeGetter.getLightColor(blockState, blockPos2);
+                i = LevelRenderer.getLightColor(blockAndTintGetter, blockState, blockPos2);
             }
         }
 
     }
 
-    public void renderModel(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j) {
+    public void renderModel(PoseStack.Pose pose, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j) {
         Random random = new Random();
         long l = 42L;
-        Direction[] var14 = Direction.values();
-        int var15 = var14.length;
+        Direction[] var13 = Direction.values();
+        int var14 = var13.length;
 
-        for(int var16 = 0; var16 < var15; ++var16) {
-            Direction direction = var14[var16];
+        for(int var15 = 0; var15 < var14; ++var15) {
+            Direction direction = var13[var15];
             random.setSeed(42L);
-            renderQuadList(matrix4f, matrix3f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, direction, random), i, j);
+            renderQuadList(pose, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, direction, random), i, j);
         }
 
         random.setSeed(42L);
-        renderQuadList(matrix4f, matrix3f, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, (Direction)null, random), i, j);
+        renderQuadList(pose, vertexConsumer, f, g, h, bakedModel.getQuads(blockState, (Direction)null, random), i, j);
     }
 
-    private static void renderQuadList(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, float f, float g, float h, List<BakedQuad> list, int i, int j) {
+    private static void renderQuadList(PoseStack.Pose pose, VertexConsumer vertexConsumer, float f, float g, float h, List<BakedQuad> list, int i, int j) {
         BakedQuad bakedQuad;
         float n;
         float o;
         float p;
-        for(Iterator var9 = list.iterator(); var9.hasNext(); vertexConsumer.putBulkData(matrix4f, matrix3f, bakedQuad, n, o, p, i, j)) {
-            bakedQuad = (BakedQuad)var9.next();
+        for(Iterator var8 = list.iterator(); var8.hasNext(); vertexConsumer.putBulkData(pose, bakedQuad, n, o, p, i, j)) {
+            bakedQuad = (BakedQuad)var8.next();
             if (bakedQuad.isTinted()) {
                 n = Mth.clamp(f, 0.0F, 1.0F);
                 o = Mth.clamp(g, 0.0F, 1.0F);
@@ -335,35 +334,35 @@ public class ModelBlockRenderer {
         public AmbientOcclusionFace() {
         }
 
-        public void calculate(BlockAndBiomeGetter blockAndBiomeGetter, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
+        public void calculate(BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
             BlockPos blockPos2 = bitSet.get(0) ? blockPos.relative(direction) : blockPos;
             AdjacencyInfo adjacencyInfo = ModelBlockRenderer.AdjacencyInfo.fromFacing(direction);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             Cache cache = (Cache)ModelBlockRenderer.CACHE.get();
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]);
-            BlockState blockState2 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-            int i = cache.getLightColor(blockState2, blockAndBiomeGetter, mutableBlockPos);
-            float f = cache.getShadeBrightness(blockState2, blockAndBiomeGetter, mutableBlockPos);
+            BlockState blockState2 = blockAndTintGetter.getBlockState(mutableBlockPos);
+            int i = cache.getLightColor(blockState2, blockAndTintGetter, mutableBlockPos);
+            float f = cache.getShadeBrightness(blockState2, blockAndTintGetter, mutableBlockPos);
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]);
-            BlockState blockState3 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-            int j = cache.getLightColor(blockState3, blockAndBiomeGetter, mutableBlockPos);
-            float g = cache.getShadeBrightness(blockState3, blockAndBiomeGetter, mutableBlockPos);
+            BlockState blockState3 = blockAndTintGetter.getBlockState(mutableBlockPos);
+            int j = cache.getLightColor(blockState3, blockAndTintGetter, mutableBlockPos);
+            float g = cache.getShadeBrightness(blockState3, blockAndTintGetter, mutableBlockPos);
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[2]);
-            BlockState blockState4 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-            int k = cache.getLightColor(blockState4, blockAndBiomeGetter, mutableBlockPos);
-            float h = cache.getShadeBrightness(blockState4, blockAndBiomeGetter, mutableBlockPos);
+            BlockState blockState4 = blockAndTintGetter.getBlockState(mutableBlockPos);
+            int k = cache.getLightColor(blockState4, blockAndTintGetter, mutableBlockPos);
+            float h = cache.getShadeBrightness(blockState4, blockAndTintGetter, mutableBlockPos);
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[3]);
-            BlockState blockState5 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-            int l = cache.getLightColor(blockState5, blockAndBiomeGetter, mutableBlockPos);
-            float m = cache.getShadeBrightness(blockState5, blockAndBiomeGetter, mutableBlockPos);
+            BlockState blockState5 = blockAndTintGetter.getBlockState(mutableBlockPos);
+            int l = cache.getLightColor(blockState5, blockAndTintGetter, mutableBlockPos);
+            float m = cache.getShadeBrightness(blockState5, blockAndTintGetter, mutableBlockPos);
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]).move(direction);
-            boolean bl = blockAndBiomeGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndBiomeGetter, mutableBlockPos) == 0;
+            boolean bl = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]).move(direction);
-            boolean bl2 = blockAndBiomeGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndBiomeGetter, mutableBlockPos) == 0;
+            boolean bl2 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[2]).move(direction);
-            boolean bl3 = blockAndBiomeGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndBiomeGetter, mutableBlockPos) == 0;
+            boolean bl3 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
             mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[3]).move(direction);
-            boolean bl4 = blockAndBiomeGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndBiomeGetter, mutableBlockPos) == 0;
+            boolean bl4 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
             float p;
             int q;
             BlockState blockState9;
@@ -372,9 +371,9 @@ public class ModelBlockRenderer {
                 q = i;
             } else {
                 mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]).move(adjacencyInfo.corners[2]);
-                blockState9 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-                p = cache.getShadeBrightness(blockState9, blockAndBiomeGetter, mutableBlockPos);
-                q = cache.getLightColor(blockState9, blockAndBiomeGetter, mutableBlockPos);
+                blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                p = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
+                q = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
             }
 
             float t;
@@ -384,9 +383,9 @@ public class ModelBlockRenderer {
                 u = i;
             } else {
                 mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]).move(adjacencyInfo.corners[3]);
-                blockState9 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-                t = cache.getShadeBrightness(blockState9, blockAndBiomeGetter, mutableBlockPos);
-                u = cache.getLightColor(blockState9, blockAndBiomeGetter, mutableBlockPos);
+                blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                t = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
+                u = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
             }
 
             float x;
@@ -396,9 +395,9 @@ public class ModelBlockRenderer {
                 y = i;
             } else {
                 mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]).move(adjacencyInfo.corners[2]);
-                blockState9 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-                x = cache.getShadeBrightness(blockState9, blockAndBiomeGetter, mutableBlockPos);
-                y = cache.getLightColor(blockState9, blockAndBiomeGetter, mutableBlockPos);
+                blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                x = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
+                y = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
             }
 
             float bb;
@@ -408,19 +407,19 @@ public class ModelBlockRenderer {
                 cb = i;
             } else {
                 mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]).move(adjacencyInfo.corners[3]);
-                blockState9 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-                bb = cache.getShadeBrightness(blockState9, blockAndBiomeGetter, mutableBlockPos);
-                cb = cache.getLightColor(blockState9, blockAndBiomeGetter, mutableBlockPos);
+                blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                bb = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
+                cb = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
             }
 
-            int db = cache.getLightColor(blockState, blockAndBiomeGetter, blockPos);
+            int db = cache.getLightColor(blockState, blockAndTintGetter, blockPos);
             mutableBlockPos.set((Vec3i)blockPos).move(direction);
-            BlockState blockState10 = blockAndBiomeGetter.getBlockState(mutableBlockPos);
-            if (bitSet.get(0) || !blockState10.isSolidRender(blockAndBiomeGetter, mutableBlockPos)) {
-                db = cache.getLightColor(blockState10, blockAndBiomeGetter, mutableBlockPos);
+            BlockState blockState10 = blockAndTintGetter.getBlockState(mutableBlockPos);
+            if (bitSet.get(0) || !blockState10.isSolidRender(blockAndTintGetter, mutableBlockPos)) {
+                db = cache.getLightColor(blockState10, blockAndTintGetter, mutableBlockPos);
             }
 
-            float eb = bitSet.get(0) ? cache.getShadeBrightness(blockAndBiomeGetter.getBlockState(blockPos2), blockAndBiomeGetter, blockPos2) : cache.getShadeBrightness(blockAndBiomeGetter.getBlockState(blockPos), blockAndBiomeGetter, blockPos);
+            float eb = bitSet.get(0) ? cache.getShadeBrightness(blockAndTintGetter.getBlockState(blockPos2), blockAndTintGetter, blockPos2) : cache.getShadeBrightness(blockAndTintGetter.getBlockState(blockPos), blockAndTintGetter, blockPos);
             AmbientVertexRemap ambientVertexRemap = ModelBlockRenderer.AmbientVertexRemap.fromFacing(direction);
             float fb;
             float gb;
@@ -534,7 +533,7 @@ public class ModelBlockRenderer {
             this.brightnessCache.clear();
         }
 
-        public int getLightColor(BlockState blockState, BlockAndBiomeGetter blockAndBiomeGetter, BlockPos blockPos) {
+        public int getLightColor(BlockState blockState, BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
             long l = blockPos.asLong();
             int j;
             if (this.enabled) {
@@ -544,7 +543,7 @@ public class ModelBlockRenderer {
                 }
             }
 
-            j = blockAndBiomeGetter.getLightColor(blockState, blockPos);
+            j = LevelRenderer.getLightColor(blockAndTintGetter, blockState, blockPos);
             if (this.enabled) {
                 if (this.colorCache.size() == 100) {
                     this.colorCache.removeFirstInt();
@@ -556,7 +555,7 @@ public class ModelBlockRenderer {
             return j;
         }
 
-        public float getShadeBrightness(BlockState blockState, BlockAndBiomeGetter blockAndBiomeGetter, BlockPos blockPos) {
+        public float getShadeBrightness(BlockState blockState, BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
             long l = blockPos.asLong();
             float g;
             if (this.enabled) {
@@ -566,7 +565,7 @@ public class ModelBlockRenderer {
                 }
             }
 
-            g = blockState.getShadeBrightness(blockAndBiomeGetter, blockPos);
+            g = blockState.getShadeBrightness(blockAndTintGetter, blockPos);
             if (this.enabled) {
                 if (this.brightnessCache.size() == 100) {
                     this.brightnessCache.removeFirstFloat();

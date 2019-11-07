@@ -76,8 +76,8 @@ public class Blaze extends Monster {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getLightColor() {
-        return 15728880;
+    public int getBlockLightLevel() {
+        return 15;
     }
 
     public float getBrightness() {

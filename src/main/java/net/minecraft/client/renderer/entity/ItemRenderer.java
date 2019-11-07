@@ -10,8 +10,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -133,12 +131,11 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     private void renderQuadList(PoseStack poseStack, VertexConsumer vertexConsumer, List<BakedQuad> list, ItemStack itemStack, int i, int j) {
         boolean bl = !itemStack.isEmpty();
-        Matrix4f matrix4f = poseStack.getPose();
-        Matrix3f matrix3f = poseStack.getNormal();
-        Iterator var10 = list.iterator();
+        PoseStack.Pose pose = poseStack.last();
+        Iterator var9 = list.iterator();
 
-        while(var10.hasNext()) {
-            BakedQuad bakedQuad = (BakedQuad)var10.next();
+        while(var9.hasNext()) {
+            BakedQuad bakedQuad = (BakedQuad)var9.next();
             int k = -1;
             if (bl && bakedQuad.isTinted()) {
                 k = this.itemColors.getColor(itemStack, bakedQuad.getTintIndex());
@@ -147,7 +144,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             float f = (float)(k >> 16 & 255) / 255.0F;
             float g = (float)(k >> 8 & 255) / 255.0F;
             float h = (float)(k & 255) / 255.0F;
-            vertexConsumer.putBulkData(matrix4f, matrix3f, bakedQuad, f, g, h, i, j);
+            vertexConsumer.putBulkData(pose, bakedQuad, f, g, h, i, j);
         }
 
     }
@@ -251,7 +248,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 String string2 = string == null ? String.valueOf(itemStack.getCount()) : string;
                 poseStack.translate(0.0, 0.0, (double)(this.blitOffset + 200.0F));
                 MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-                font.drawInBatch(string2, (float)(i + 19 - 2 - font.width(string2)), (float)(j + 6 + 3), 16777215, true, poseStack.getPose(), bufferSource, false, 0, 15728880);
+                font.drawInBatch(string2, (float)(i + 19 - 2 - font.width(string2)), (float)(j + 6 + 3), 16777215, true, poseStack.last().pose(), bufferSource, false, 0, 15728880);
                 bufferSource.endBatch();
             }
 

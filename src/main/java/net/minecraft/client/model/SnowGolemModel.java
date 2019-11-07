@@ -35,20 +35,20 @@ public class SnowGolemModel<T extends Entity> extends ListModel<T> {
         this.piece2.setPos(0.0F, 24.0F, 0.0F);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
         this.piece1.yRot = i * 0.017453292F * 0.25F;
-        float l = Mth.sin(this.piece1.yRot);
-        float m = Mth.cos(this.piece1.yRot);
+        float k = Mth.sin(this.piece1.yRot);
+        float l = Mth.cos(this.piece1.yRot);
         this.arm1.zRot = 1.0F;
         this.arm2.zRot = -1.0F;
         this.arm1.yRot = 0.0F + this.piece1.yRot;
         this.arm2.yRot = 3.1415927F + this.piece1.yRot;
-        this.arm1.x = m * 5.0F;
-        this.arm1.z = -l * 5.0F;
-        this.arm2.x = -m * 5.0F;
-        this.arm2.z = l * 5.0F;
+        this.arm1.x = l * 5.0F;
+        this.arm1.z = -k * 5.0F;
+        this.arm2.x = -l * 5.0F;
+        this.arm2.z = k * 5.0F;
     }
 
     public Iterable<ModelPart> parts() {

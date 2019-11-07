@@ -55,22 +55,22 @@ public class SkeletonModel<T extends Mob & RangedAttackMob> extends HumanoidMode
         super.prepareMobModel((LivingEntity)mob, f, g, h);
     }
 
-    public void setupAnim(T mob, float f, float g, float h, float i, float j, float k) {
-        super.setupAnim((LivingEntity)mob, f, g, h, i, j, k);
+    public void setupAnim(T mob, float f, float g, float h, float i, float j) {
+        super.setupAnim((LivingEntity)mob, f, g, h, i, j);
         ItemStack itemStack = mob.getMainHandItem();
         if (mob.isAggressive() && (itemStack.isEmpty() || itemStack.getItem() != Items.BOW)) {
-            float l = Mth.sin(this.attackTime * 3.1415927F);
-            float m = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
+            float k = Mth.sin(this.attackTime * 3.1415927F);
+            float l = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
             this.rightArm.zRot = 0.0F;
             this.leftArm.zRot = 0.0F;
-            this.rightArm.yRot = -(0.1F - l * 0.6F);
-            this.leftArm.yRot = 0.1F - l * 0.6F;
+            this.rightArm.yRot = -(0.1F - k * 0.6F);
+            this.leftArm.yRot = 0.1F - k * 0.6F;
             this.rightArm.xRot = -1.5707964F;
             this.leftArm.xRot = -1.5707964F;
             ModelPart var10000 = this.rightArm;
-            var10000.xRot -= l * 1.2F - m * 0.4F;
+            var10000.xRot -= k * 1.2F - l * 0.4F;
             var10000 = this.leftArm;
-            var10000.xRot -= l * 1.2F - m * 0.4F;
+            var10000.xRot -= k * 1.2F - l * 0.4F;
             var10000 = this.rightArm;
             var10000.zRot += Mth.cos(h * 0.09F) * 0.05F + 0.05F;
             var10000 = this.leftArm;
@@ -83,12 +83,12 @@ public class SkeletonModel<T extends Mob & RangedAttackMob> extends HumanoidMode
 
     }
 
-    public void translateToHand(float f, HumanoidArm humanoidArm, PoseStack poseStack) {
-        float g = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+        float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         ModelPart modelPart = this.getArm(humanoidArm);
-        modelPart.x += g;
-        modelPart.translateAndRotate(poseStack, f);
-        modelPart.x -= g;
+        modelPart.x += f;
+        modelPart.translateAndRotate(poseStack);
+        modelPart.x -= f;
     }
 }
 

@@ -3,8 +3,7 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -12,7 +11,6 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -44,23 +42,13 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
         ((Map)map).put(blockPos, integer + 1);
     }
 
-    public void render(long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         long m = this.minecraft.level.getGameTime();
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        double d = camera.getPosition().x;
-        double e = camera.getPosition().y;
-        double f = camera.getPosition().z;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.lineWidth(2.0F);
-        RenderSystem.disableTexture();
-        RenderSystem.depthMask(false);
         int i = true;
         double g = 0.0025;
         Set<BlockPos> set = Sets.newHashSet();
         Map<BlockPos, Integer> map = Maps.newHashMap();
-        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
         Iterator<Map.Entry<Long, Map<BlockPos, Integer>>> iterator = this.lastUpdate.entrySet().iterator();
 
         while(true) {
@@ -88,7 +76,6 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
                 }
             }
 
-            bufferSource.endBatch();
             iterator = map.entrySet().iterator();
 
             while(iterator.hasNext()) {
@@ -98,9 +85,6 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
                 DebugRenderer.renderFloatingText(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
             }
 
-            RenderSystem.depthMask(true);
-            RenderSystem.enableTexture();
-            RenderSystem.disableBlend();
             return;
         }
     }

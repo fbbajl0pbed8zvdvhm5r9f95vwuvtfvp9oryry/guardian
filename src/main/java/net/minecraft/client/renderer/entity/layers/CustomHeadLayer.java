@@ -34,24 +34,24 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T livingEntity, float f, float g, float h, float j, float k, float l, float m) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T livingEntity, float f, float g, float h, float j, float k, float l) {
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
         if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
             poseStack.pushPose();
             boolean bl = livingEntity instanceof Villager || livingEntity instanceof ZombieVillager;
-            float q;
+            float p;
             if (livingEntity.isBaby() && !(livingEntity instanceof Villager)) {
-                q = 2.0F;
-                float o = 1.4F;
-                poseStack.translate(0.0, (double)(0.5F * m), 0.0);
+                p = 2.0F;
+                float n = 1.4F;
+                poseStack.translate(0.0, 0.03125, 0.0);
                 poseStack.scale(0.7F, 0.7F, 0.7F);
-                poseStack.translate(0.0, (double)(16.0F * m), 0.0);
+                poseStack.translate(0.0, 1.0, 0.0);
             }
 
-            ((HeadedModel)this.getParentModel()).getHead().translateAndRotate(poseStack, 0.0625F);
+            ((HeadedModel)this.getParentModel()).getHead().translateAndRotate(poseStack);
             if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof AbstractSkullBlock) {
-                q = 1.1875F;
+                p = 1.1875F;
                 poseStack.scale(1.1875F, -1.1875F, -1.1875F);
                 if (bl) {
                     poseStack.translate(0.0, 0.0625, 0.0);
@@ -74,7 +74,7 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                 poseStack.translate(-0.5, 0.0, -0.5);
                 SkullBlockRenderer.renderSkull((Direction)null, 180.0F, ((AbstractSkullBlock)((BlockItem)item).getBlock()).getType(), gameProfile, f, poseStack, multiBufferSource, i);
             } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
-                q = 0.625F;
+                p = 0.625F;
                 poseStack.translate(0.0, -0.25, 0.0);
                 poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
                 poseStack.scale(0.625F, -0.625F, -0.625F);
@@ -82,7 +82,7 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                     poseStack.translate(0.0, 0.1875, 0.0);
                 }
 
-                Minecraft.getInstance().getItemInHandRenderer().renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, multiBufferSource);
+                Minecraft.getInstance().getItemInHandRenderer().renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, multiBufferSource, i);
             }
 
             poseStack.popPose();

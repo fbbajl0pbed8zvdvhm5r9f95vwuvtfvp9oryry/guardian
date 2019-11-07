@@ -67,7 +67,7 @@ public class VillagerModel<T extends Entity> extends ListModel<T> implements Hea
         return ImmutableList.of(this.head, this.body, this.leg0, this.leg1, this.arms);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         boolean bl = false;
         if (entity instanceof AbstractVillager) {
             bl = ((AbstractVillager)entity).getUnhappyCounter() > 0;

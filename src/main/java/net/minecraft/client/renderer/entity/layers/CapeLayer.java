@@ -23,7 +23,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, AbstractClientPlayer abstractClientPlayer, float f, float g, float h, float j, float k, float l, float m) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, AbstractClientPlayer abstractClientPlayer, float f, float g, float h, float j, float k, float l) {
         if (abstractClientPlayer.isCapeLoaded() && !abstractClientPlayer.isInvisible() && abstractClientPlayer.isModelPartShown(PlayerModelPart.CAPE) && abstractClientPlayer.getCloakTextureLocation() != null) {
             ItemStack itemStack = abstractClientPlayer.getItemBySlot(EquipmentSlot.CHEST);
             if (itemStack.getItem() != Items.ELYTRA) {
@@ -31,31 +31,31 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 poseStack.translate(0.0, 0.0, 0.125);
                 double d = Mth.lerp((double)h, abstractClientPlayer.xCloakO, abstractClientPlayer.xCloak) - Mth.lerp((double)h, abstractClientPlayer.xo, abstractClientPlayer.getX());
                 double e = Mth.lerp((double)h, abstractClientPlayer.yCloakO, abstractClientPlayer.yCloak) - Mth.lerp((double)h, abstractClientPlayer.yo, abstractClientPlayer.getY());
-                double n = Mth.lerp((double)h, abstractClientPlayer.zCloakO, abstractClientPlayer.zCloak) - Mth.lerp((double)h, abstractClientPlayer.zo, abstractClientPlayer.getZ());
-                float o = abstractClientPlayer.yBodyRotO + (abstractClientPlayer.yBodyRot - abstractClientPlayer.yBodyRotO);
-                double p = (double)Mth.sin(o * 0.017453292F);
-                double q = (double)(-Mth.cos(o * 0.017453292F));
-                float r = (float)e * 10.0F;
-                r = Mth.clamp(r, -6.0F, 32.0F);
-                float s = (float)(d * p + n * q) * 100.0F;
-                s = Mth.clamp(s, 0.0F, 150.0F);
-                float t = (float)(d * q - n * p) * 100.0F;
-                t = Mth.clamp(t, -20.0F, 20.0F);
-                if (s < 0.0F) {
-                    s = 0.0F;
+                double m = Mth.lerp((double)h, abstractClientPlayer.zCloakO, abstractClientPlayer.zCloak) - Mth.lerp((double)h, abstractClientPlayer.zo, abstractClientPlayer.getZ());
+                float n = abstractClientPlayer.yBodyRotO + (abstractClientPlayer.yBodyRot - abstractClientPlayer.yBodyRotO);
+                double o = (double)Mth.sin(n * 0.017453292F);
+                double p = (double)(-Mth.cos(n * 0.017453292F));
+                float q = (float)e * 10.0F;
+                q = Mth.clamp(q, -6.0F, 32.0F);
+                float r = (float)(d * o + m * p) * 100.0F;
+                r = Mth.clamp(r, 0.0F, 150.0F);
+                float s = (float)(d * p - m * o) * 100.0F;
+                s = Mth.clamp(s, -20.0F, 20.0F);
+                if (r < 0.0F) {
+                    r = 0.0F;
                 }
 
-                float u = Mth.lerp(h, abstractClientPlayer.oBob, abstractClientPlayer.bob);
-                r += Mth.sin(Mth.lerp(h, abstractClientPlayer.walkDistO, abstractClientPlayer.walkDist) * 6.0F) * 32.0F * u;
+                float t = Mth.lerp(h, abstractClientPlayer.oBob, abstractClientPlayer.bob);
+                q += Mth.sin(Mth.lerp(h, abstractClientPlayer.walkDistO, abstractClientPlayer.walkDist) * 6.0F) * 32.0F * t;
                 if (abstractClientPlayer.isCrouching()) {
-                    r += 25.0F;
+                    q += 25.0F;
                 }
 
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(6.0F + s / 2.0F + r));
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(t / 2.0F));
-                poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - t / 2.0F));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(6.0F + r / 2.0F + q));
+                poseStack.mulPose(Vector3f.ZP.rotationDegrees(s / 2.0F));
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - s / 2.0F));
                 VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(abstractClientPlayer.getCloakTextureLocation()));
-                ((PlayerModel)this.getParentModel()).renderCloak(poseStack, vertexConsumer, 0.0625F, i, OverlayTexture.NO_OVERLAY);
+                ((PlayerModel)this.getParentModel()).renderCloak(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
                 poseStack.popPose();
             }
         }

@@ -52,9 +52,9 @@ public class BoatModel extends ListModel<Boat> {
         this.parts = builder.build();
     }
 
-    public void setupAnim(Boat boat, float f, float g, float h, float i, float j, float k) {
-        this.animatePaddle(boat, 0, k, f);
-        this.animatePaddle(boat, 1, k, f);
+    public void setupAnim(Boat boat, float f, float g, float h, float i, float j) {
+        this.animatePaddle(boat, 0, f);
+        this.animatePaddle(boat, 1, f);
     }
 
     public ImmutableList<ModelPart> parts() {
@@ -76,11 +76,11 @@ public class BoatModel extends ListModel<Boat> {
         return modelPart;
     }
 
-    protected void animatePaddle(Boat boat, int i, float f, float g) {
-        float h = boat.getRowingTime(i, g);
+    protected void animatePaddle(Boat boat, int i, float f) {
+        float g = boat.getRowingTime(i, f);
         ModelPart modelPart = this.paddles[i];
-        modelPart.xRot = (float)Mth.clampedLerp(-1.0471975803375244, -0.2617993950843811, (double)((Mth.sin(-h) + 1.0F) / 2.0F));
-        modelPart.yRot = (float)Mth.clampedLerp(-0.7853981852531433, 0.7853981852531433, (double)((Mth.sin(-h + 1.0F) + 1.0F) / 2.0F));
+        modelPart.xRot = (float)Mth.clampedLerp(-1.0471975803375244, -0.2617993950843811, (double)((Mth.sin(-g) + 1.0F) / 2.0F));
+        modelPart.yRot = (float)Mth.clampedLerp(-0.7853981852531433, 0.7853981852531433, (double)((Mth.sin(-g + 1.0F) + 1.0F) / 2.0F));
         if (i == 1) {
             modelPart.yRot = 3.1415927F - modelPart.yRot;
         }

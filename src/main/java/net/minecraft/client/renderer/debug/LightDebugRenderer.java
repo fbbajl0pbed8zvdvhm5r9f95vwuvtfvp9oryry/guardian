@@ -1,13 +1,14 @@
 package net.minecraft.client.renderer.debug;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -22,22 +23,21 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(long l) {
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         Level level = this.minecraft.level;
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
-        BlockPos blockPos = new BlockPos(camera.getPosition());
+        BlockPos blockPos = new BlockPos(d, e, f);
         LongSet longSet = new LongOpenHashSet();
-        Iterator var7 = BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10)).iterator();
+        Iterator var14 = BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10)).iterator();
 
-        while(var7.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var7.next();
+        while(var14.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var14.next();
             int i = level.getBrightness(LightLayer.SKY, blockPos2);
-            float f = (float)(15 - i) / 15.0F * 0.5F + 0.16F;
-            int j = Mth.hsvToRgb(f, 0.9F, 0.9F);
+            float g = (float)(15 - i) / 15.0F * 0.5F + 0.16F;
+            int j = Mth.hsvToRgb(g, 0.9F, 0.9F);
             long m = SectionPos.blockToSection(blockPos2.asLong());
             if (longSet.add(m)) {
                 DebugRenderer.renderFloatingText(level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(m)), (double)(SectionPos.x(m) * 16 + 8), (double)(SectionPos.y(m) * 16 + 8), (double)(SectionPos.z(m) * 16 + 8), 16711680, 0.3F);

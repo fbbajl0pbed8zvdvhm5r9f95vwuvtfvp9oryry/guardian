@@ -63,12 +63,8 @@ public class Ghast extends FlyingMob implements Enemy {
         return this.explosionPower;
     }
 
-    public void tick() {
-        super.tick();
-        if (!this.level.isClientSide && this.level.getDifficulty() == Difficulty.PEACEFUL) {
-            this.remove();
-        }
-
+    protected boolean shouldDespawnInPeaceful() {
+        return true;
     }
 
     public boolean hurt(DamageSource damageSource, float f) {

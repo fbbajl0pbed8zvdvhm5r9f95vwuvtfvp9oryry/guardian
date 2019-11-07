@@ -24,18 +24,18 @@ public class EvokerFangsModel<T extends Entity> extends ListModel<T> {
         this.lowerJaw.addBox(0.0F, 0.0F, 0.0F, 4.0F, 14.0F, 8.0F);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
-        float l = f * 2.0F;
-        if (l > 1.0F) {
-            l = 1.0F;
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
+        float k = f * 2.0F;
+        if (k > 1.0F) {
+            k = 1.0F;
         }
 
-        l = 1.0F - l * l * l;
-        this.upperJaw.zRot = 3.1415927F - l * 0.35F * 3.1415927F;
-        this.lowerJaw.zRot = 3.1415927F + l * 0.35F * 3.1415927F;
+        k = 1.0F - k * k * k;
+        this.upperJaw.zRot = 3.1415927F - k * 0.35F * 3.1415927F;
+        this.lowerJaw.zRot = 3.1415927F + k * 0.35F * 3.1415927F;
         this.lowerJaw.yRot = 3.1415927F;
-        float m = (f + Mth.sin(f * 2.7F)) * 0.6F * 12.0F;
-        this.upperJaw.y = 24.0F - m;
+        float l = (f + Mth.sin(f * 2.7F)) * 0.6F * 12.0F;
+        this.upperJaw.y = 24.0F - l;
         this.lowerJaw.y = this.upperJaw.y;
         this.base.y = this.upperJaw.y;
     }

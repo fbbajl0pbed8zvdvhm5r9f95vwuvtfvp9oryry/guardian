@@ -6,6 +6,7 @@ import com.mojang.math.Vector3f;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -21,12 +22,9 @@ import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.state.BlockState;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
-    private static final Logger LOGGER = LogManager.getLogger();
     private final ModelPart flag = new ModelPart(64, 64, 0, 0);
     private final ModelPart pole;
     private final ModelPart bar;
@@ -40,68 +38,69 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
         this.bar.addBox(-10.0F, -32.0F, -1.0F, 20.0F, 2.0F, 2.0F, 0.0F);
     }
 
-    public void render(BannerBlockEntity bannerBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        float h = 0.6666667F;
-        boolean bl = bannerBlockEntity.getLevel() == null;
-        poseStack.pushPose();
-        long m;
-        float k;
-        if (bl) {
-            m = 0L;
-            poseStack.translate(0.5, 0.5, f + 0.5);
-            this.pole.visible = !bannerBlockEntity.onlyRenderPattern();
-        } else {
-            m = bannerBlockEntity.getLevel().getGameTime();
-            BlockState blockState = bannerBlockEntity.getBlockState();
-            if (blockState.getBlock() instanceof BannerBlock) {
+    public void render(BannerBlockEntity bannerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        if (bannerBlockEntity.getPatterns() != null) {
+            float g = 0.6666667F;
+            boolean bl = bannerBlockEntity.getLevel() == null;
+            poseStack.pushPose();
+            long m;
+            if (bl) {
+                m = 0L;
                 poseStack.translate(0.5, 0.5, 0.5);
-                k = (float)(-(Integer)blockState.getValue(BannerBlock.ROTATION) * 360) / 16.0F;
-                poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
-                this.pole.visible = true;
+                this.pole.visible = !bannerBlockEntity.onlyRenderPattern();
             } else {
-                poseStack.translate(0.5, -0.1666666716337204, 0.5);
-                k = -((Direction)blockState.getValue(WallBannerBlock.FACING)).toYRot();
-                poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
-                poseStack.translate(0.0, -0.3125, -0.4375);
-                this.pole.visible = false;
+                m = bannerBlockEntity.getLevel().getGameTime();
+                BlockState blockState = bannerBlockEntity.getBlockState();
+                float h;
+                if (blockState.getBlock() instanceof BannerBlock) {
+                    poseStack.translate(0.5, 0.5, 0.5);
+                    h = (float)(-(Integer)blockState.getValue(BannerBlock.ROTATION) * 360) / 16.0F;
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+                    this.pole.visible = true;
+                } else {
+                    poseStack.translate(0.5, -0.1666666716337204, 0.5);
+                    h = -((Direction)blockState.getValue(WallBannerBlock.FACING)).toYRot();
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+                    poseStack.translate(0.0, -0.3125, -0.4375);
+                    this.pole.visible = false;
+                }
             }
-        }
 
-        TextureAtlasSprite textureAtlasSprite = this.getSprite(ModelBakery.BANNER_BASE);
-        poseStack.pushPose();
-        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        k = 0.0625F;
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
-        this.pole.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
-        this.bar.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
-        if (bannerBlockEntity.onlyRenderPattern()) {
-            this.flag.xRot = 0.0F;
-        } else {
-            BlockPos blockPos = bannerBlockEntity.getBlockPos();
-            float p = (float)((long)(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13) + m) + g;
-            this.flag.xRot = (-0.0125F + 0.01F * Mth.cos(p * 3.1415927F * 0.02F)) * 3.1415927F;
-        }
+            TextureAtlasSprite textureAtlasSprite = this.getSprite(ModelBakery.BANNER_BASE);
+            poseStack.pushPose();
+            poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
+            this.pole.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
+            this.bar.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
+            if (bannerBlockEntity.onlyRenderPattern()) {
+                this.flag.xRot = 0.0F;
+            } else {
+                BlockPos blockPos = bannerBlockEntity.getBlockPos();
+                float n = (float)((long)(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13) + m) + f;
+                this.flag.xRot = (-0.0125F + 0.01F * Mth.cos(n * 3.1415927F * 0.02F)) * 3.1415927F;
+            }
 
-        this.flag.y = -32.0F;
-        this.flag.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
+            this.flag.y = -32.0F;
+            this.flag.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
+            renderPatterns(bannerBlockEntity, poseStack, multiBufferSource, i, j, this.flag, true);
+            poseStack.popPose();
+            poseStack.popPose();
+        }
+    }
+
+    public static void renderPatterns(BannerBlockEntity bannerBlockEntity, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, ModelPart modelPart, boolean bl) {
         List<BannerPattern> list = bannerBlockEntity.getPatterns();
         List<DyeColor> list2 = bannerBlockEntity.getColors();
-        VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.entityNoOutline(TextureAtlas.LOCATION_BLOCKS));
-        if (list == null) {
-            LOGGER.error("patterns are null");
-        } else if (list2 == null) {
-            LOGGER.error("colors are null");
-        } else {
-            for(int q = 0; q < 17 && q < list.size() && q < list2.size(); ++q) {
-                BannerPattern bannerPattern = (BannerPattern)list.get(q);
-                DyeColor dyeColor = (DyeColor)list2.get(q);
-                float[] fs = dyeColor.getTextureDiffuseColors();
-                this.flag.render(poseStack, vertexConsumer2, 0.0625F, i, j, this.getSprite(bannerPattern.location()), fs[0], fs[1], fs[2]);
-            }
+        TextureAtlas textureAtlas = Minecraft.getInstance().getTextureAtlas();
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityNoOutline(TextureAtlas.LOCATION_BLOCKS));
+
+        for(int k = 0; k < 17 && k < list.size() && k < list2.size(); ++k) {
+            BannerPattern bannerPattern = (BannerPattern)list.get(k);
+            DyeColor dyeColor = (DyeColor)list2.get(k);
+            float[] fs = dyeColor.getTextureDiffuseColors();
+            modelPart.render(poseStack, vertexConsumer, i, j, textureAtlas.getSprite(bannerPattern.location(bl)), fs[0], fs[1], fs[2]);
         }
 
-        poseStack.popPose();
-        poseStack.popPose();
     }
 }
 

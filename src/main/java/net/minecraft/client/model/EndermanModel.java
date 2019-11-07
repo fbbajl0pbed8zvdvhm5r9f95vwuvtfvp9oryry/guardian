@@ -35,10 +35,10 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.leftLeg.setPos(2.0F, -2.0F, 0.0F);
     }
 
-    public void setupAnim(T livingEntity, float f, float g, float h, float i, float j, float k) {
-        super.setupAnim(livingEntity, f, g, h, i, j, k);
+    public void setupAnim(T livingEntity, float f, float g, float h, float i, float j) {
+        super.setupAnim(livingEntity, f, g, h, i, j);
         this.head.visible = true;
-        float l = -14.0F;
+        float k = -14.0F;
         this.body.xRot = 0.0F;
         this.body.y = -14.0F;
         this.body.z = -0.0F;
@@ -54,7 +54,7 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         var10000.xRot = (float)((double)var10000.xRot * 0.5);
         var10000 = this.leftLeg;
         var10000.xRot = (float)((double)var10000.xRot * 0.5);
-        float m = 0.4F;
+        float l = 0.4F;
         if (this.rightArm.xRot > 0.4F) {
             this.rightArm.xRot = 0.4F;
         }
@@ -108,14 +108,14 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.hat.xRot = this.head.xRot;
         this.hat.yRot = this.head.yRot;
         this.hat.zRot = this.head.zRot;
-        float o;
+        float n;
         if (this.creepy) {
-            o = 1.0F;
+            n = 1.0F;
             var10000 = this.head;
             var10000.y -= 5.0F;
         }
 
-        o = -14.0F;
+        n = -14.0F;
         this.rightArm.setPos(-5.0F, -12.0F, 0.0F);
         this.leftArm.setPos(5.0F, -12.0F, 0.0F);
     }

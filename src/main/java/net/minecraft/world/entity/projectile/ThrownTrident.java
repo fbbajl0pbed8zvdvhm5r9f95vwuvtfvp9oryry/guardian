@@ -27,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class ThrownTrident extends AbstractArrow {
     private static final EntityDataAccessor<Byte> ID_LOYALTY;
+    private static final EntityDataAccessor<Boolean> ID_FOIL;
     private ItemStack tridentItem;
     private boolean dealtDamage;
     public int clientSideReturnTridentTickCount;
@@ -41,6 +42,7 @@ public class ThrownTrident extends AbstractArrow {
         this.tridentItem = new ItemStack(Items.TRIDENT);
         this.tridentItem = itemStack.copy();
         this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(itemStack));
+        this.entityData.set(ID_FOIL, itemStack.hasFoil());
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,6 +54,7 @@ public class ThrownTrident extends AbstractArrow {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ID_LOYALTY, (byte)0);
+        this.entityData.define(ID_FOIL, false);
     }
 
     public void tick() {
@@ -100,6 +103,11 @@ public class ThrownTrident extends AbstractArrow {
 
     protected ItemStack getPickupItem() {
         return this.tridentItem.copy();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFoil() {
+        return (Boolean)this.entityData.get(ID_FOIL);
     }
 
     @Nullable
@@ -172,10 +180,10 @@ public class ThrownTrident extends AbstractArrow {
         compoundTag.putBoolean("DealtDamage", this.dealtDamage);
     }
 
-    protected void checkDespawn() {
+    public void tickDespawn() {
         int i = (Byte)this.entityData.get(ID_LOYALTY);
         if (this.pickup != AbstractArrow.Pickup.ALLOWED || i <= 0) {
-            super.checkDespawn();
+            super.tickDespawn();
         }
 
     }
@@ -191,6 +199,7 @@ public class ThrownTrident extends AbstractArrow {
 
     static {
         ID_LOYALTY = SynchedEntityData.defineId(ThrownTrident.class, EntityDataSerializers.BYTE);
+        ID_FOIL = SynchedEntityData.defineId(ThrownTrident.class, EntityDataSerializers.BOOLEAN);
     }
 }
 

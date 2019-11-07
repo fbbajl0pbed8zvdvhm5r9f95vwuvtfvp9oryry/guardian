@@ -317,20 +317,6 @@ public class Mth {
     }
 
     @Environment(EnvType.CLIENT)
-    public static int colorMultiply(int i, int j) {
-        int k = (i & 16711680) >> 16;
-        int l = (j & 16711680) >> 16;
-        int m = (i & '\uff00') >> 8;
-        int n = (j & '\uff00') >> 8;
-        int o = (i & 255) >> 0;
-        int p = (j & 255) >> 0;
-        int q = (int)((float)k * (float)l / 255.0F);
-        int r = (int)((float)m * (float)n / 255.0F);
-        int s = (int)((float)o * (float)p / 255.0F);
-        return i & -16777216 | q << 16 | r << 8 | s;
-    }
-
-    @Environment(EnvType.CLIENT)
     public static float frac(float f) {
         return f - (float)floor(f);
     }

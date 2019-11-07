@@ -255,7 +255,7 @@ public class MultiPlayerGameMode {
 
     }
 
-    public InteractionResult useItemOn(LocalPlayer localPlayer, MultiPlayerLevel multiPlayerLevel, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+    public InteractionResult useItemOn(LocalPlayer localPlayer, ClientLevel clientLevel, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         this.ensureHasSentCarriedItem();
         BlockPos blockPos = blockHitResult.getBlockPos();
         if (!this.minecraft.level.getWorldBorder().isWithinBounds(blockPos)) {
@@ -270,7 +270,7 @@ public class MultiPlayerGameMode {
                 boolean bl2 = localPlayer.isSecondaryUseActive() && bl;
                 InteractionResult interactionResult3;
                 if (!bl2) {
-                    interactionResult3 = multiPlayerLevel.getBlockState(blockPos).use(multiPlayerLevel, localPlayer, interactionHand, blockHitResult);
+                    interactionResult3 = clientLevel.getBlockState(blockPos).use(clientLevel, localPlayer, interactionHand, blockHitResult);
                     if (interactionResult3.consumesAction()) {
                         this.connection.send((Packet)(new ServerboundUseItemOnPacket(interactionHand, blockHitResult)));
                         return interactionResult3;
@@ -318,8 +318,8 @@ public class MultiPlayerGameMode {
         }
     }
 
-    public LocalPlayer createPlayer(MultiPlayerLevel multiPlayerLevel, StatsCounter statsCounter, ClientRecipeBook clientRecipeBook) {
-        return new LocalPlayer(this.minecraft, multiPlayerLevel, this.connection, statsCounter, clientRecipeBook);
+    public LocalPlayer createPlayer(ClientLevel clientLevel, StatsCounter statsCounter, ClientRecipeBook clientRecipeBook) {
+        return new LocalPlayer(this.minecraft, clientLevel, this.connection, statsCounter, clientRecipeBook);
     }
 
     public void attack(Player player, Entity entity) {
@@ -422,10 +422,10 @@ public class MultiPlayerGameMode {
         this.connection.send((Packet)(new ServerboundPlayerActionPacket(action, blockPos, direction)));
     }
 
-    public void handleBlockBreakAck(MultiPlayerLevel multiPlayerLevel, BlockPos blockPos, BlockState blockState, ServerboundPlayerActionPacket.Action action, boolean bl) {
+    public void handleBlockBreakAck(ClientLevel clientLevel, BlockPos blockPos, BlockState blockState, ServerboundPlayerActionPacket.Action action, boolean bl) {
         PosAndRot posAndRot = (PosAndRot)this.unAckedActions.remove(Pair.of(blockPos, action));
-        if (posAndRot == null || !bl || action != ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK && multiPlayerLevel.getBlockState(blockPos) != blockState) {
-            multiPlayerLevel.setKnownState(blockPos, blockState);
+        if (posAndRot == null || !bl || action != ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK && clientLevel.getBlockState(blockPos) != blockState) {
+            clientLevel.setKnownState(blockPos, blockState);
             if (posAndRot != null) {
                 Vec3 vec3 = posAndRot.pos();
                 this.minecraft.player.absMoveTo(vec3.x, vec3.y, vec3.z, posAndRot.yRot(), posAndRot.xRot());

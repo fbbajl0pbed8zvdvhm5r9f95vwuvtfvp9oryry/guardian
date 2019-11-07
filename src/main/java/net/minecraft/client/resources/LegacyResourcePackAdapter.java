@@ -911,7 +911,7 @@ public class LegacyResourcePackAdapter implements Pack {
         return this.source.getResource(packType, this.map(resourceLocation));
     }
 
-    public Collection<ResourceLocation> getResources(PackType packType, String string, int i, Predicate<String> predicate) {
+    public Collection<ResourceLocation> getResources(PackType packType, String string, String string2, int i, Predicate<String> predicate) {
         return Collections.emptyList();
     }
 

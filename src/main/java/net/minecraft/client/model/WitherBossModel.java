@@ -49,11 +49,11 @@ public class WitherBossModel<T extends WitherBoss> extends ListModel<T> {
         return this.parts;
     }
 
-    public void setupAnim(T witherBoss, float f, float g, float h, float i, float j, float k) {
-        float l = Mth.cos(h * 0.1F);
-        this.upperBodyParts[1].xRot = (0.065F + 0.05F * l) * 3.1415927F;
+    public void setupAnim(T witherBoss, float f, float g, float h, float i, float j) {
+        float k = Mth.cos(h * 0.1F);
+        this.upperBodyParts[1].xRot = (0.065F + 0.05F * k) * 3.1415927F;
         this.upperBodyParts[2].setPos(-2.0F, 6.9F + Mth.cos(this.upperBodyParts[1].xRot) * 10.0F, -0.5F + Mth.sin(this.upperBodyParts[1].xRot) * 10.0F);
-        this.upperBodyParts[2].xRot = (0.265F + 0.1F * l) * 3.1415927F;
+        this.upperBodyParts[2].xRot = (0.265F + 0.1F * k) * 3.1415927F;
         this.heads[0].yRot = i * 0.017453292F;
         this.heads[0].xRot = j * 0.017453292F;
     }

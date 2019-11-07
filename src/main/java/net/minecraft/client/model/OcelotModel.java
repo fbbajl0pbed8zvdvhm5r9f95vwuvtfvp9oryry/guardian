@@ -58,7 +58,7 @@ public class OcelotModel<T extends Entity> extends AgeableListModel<T> {
         return ImmutableList.of(this.body, this.backLegL, this.backLegR, this.frontLegL, this.frontLegR, this.tail1, this.tail2);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.head.xRot = j * 0.017453292F;
         this.head.yRot = i * 0.017453292F;
         if (this.state != 3) {

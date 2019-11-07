@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 public abstract class ListModel<E extends Entity> extends EntityModel<E> {
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
         this.parts().forEach((modelPart) -> {
-            modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+            modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
         });
     }
 

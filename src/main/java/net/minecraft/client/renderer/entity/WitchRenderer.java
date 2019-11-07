@@ -19,9 +19,9 @@ public class WitchRenderer extends MobRenderer<Witch, WitchModel<Witch>> {
         this.addLayer(new WitchItemLayer(this));
     }
 
-    public void render(Witch witch, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+    public void render(Witch witch, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         ((WitchModel)this.model).setHoldingItem(!witch.getMainHandItem().isEmpty());
-        super.render((Mob)witch, d, e, f, g, h, poseStack, multiBufferSource);
+        super.render((Mob)witch, f, g, poseStack, multiBufferSource, i);
     }
 
     public ResourceLocation getTextureLocation(Witch witch) {

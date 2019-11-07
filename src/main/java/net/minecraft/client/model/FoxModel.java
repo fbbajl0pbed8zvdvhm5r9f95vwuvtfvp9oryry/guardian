@@ -130,7 +130,7 @@ public class FoxModel<T extends Fox> extends AgeableListModel<T> {
         return ImmutableList.of(this.body, this.leg0, this.leg1, this.leg2, this.leg3);
     }
 
-    public void setupAnim(T fox, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T fox, float f, float g, float h, float i, float j) {
         if (!fox.isSleeping() && !fox.isFaceplanted() && !fox.isCrouching()) {
             this.head.xRot = j * 0.017453292F;
             this.head.yRot = i * 0.017453292F;
@@ -142,18 +142,18 @@ public class FoxModel<T extends Fox> extends AgeableListModel<T> {
             this.head.zRot = Mth.cos(h * 0.027F) / 22.0F;
         }
 
-        float m;
+        float l;
         if (fox.isCrouching()) {
-            m = Mth.cos(h) * 0.01F;
-            this.body.yRot = m;
-            this.leg0.zRot = m;
-            this.leg1.zRot = m;
-            this.leg2.zRot = m / 2.0F;
-            this.leg3.zRot = m / 2.0F;
+            l = Mth.cos(h) * 0.01F;
+            this.body.yRot = l;
+            this.leg0.zRot = l;
+            this.leg1.zRot = l;
+            this.leg2.zRot = l / 2.0F;
+            this.leg3.zRot = l / 2.0F;
         }
 
         if (fox.isFaceplanted()) {
-            m = 0.1F;
+            l = 0.1F;
             this.legMotionPos += 0.67F;
             this.leg0.xRot = Mth.cos(this.legMotionPos * 0.4662F) * 0.1F;
             this.leg1.xRot = Mth.cos(this.legMotionPos * 0.4662F + 3.1415927F) * 0.1F;

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
+import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -217,8 +218,8 @@ public class ChunkRenderDispatcher {
                 return false;
             }
         };
-        private final Set<RenderType> hasBlocks = Sets.newHashSet();
-        private final Set<RenderType> hasLayer = Sets.newHashSet();
+        private final Set<RenderType> hasBlocks = new ObjectArraySet();
+        private final Set<RenderType> hasLayer = new ObjectArraySet();
         private boolean isCompletelyEmpty = true;
         private final List<BlockEntity> renderableBlockEntities = Lists.newArrayList();
         private VisibilitySet visibilitySet = new VisibilitySet();

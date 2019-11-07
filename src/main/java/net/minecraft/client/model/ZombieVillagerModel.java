@@ -56,21 +56,21 @@ public class ZombieVillagerModel<T extends Zombie> extends HumanoidModel<T> impl
 
     }
 
-    public void setupAnim(T zombie, float f, float g, float h, float i, float j, float k) {
-        super.setupAnim((LivingEntity)zombie, f, g, h, i, j, k);
-        float l = Mth.sin(this.attackTime * 3.1415927F);
-        float m = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
+    public void setupAnim(T zombie, float f, float g, float h, float i, float j) {
+        super.setupAnim((LivingEntity)zombie, f, g, h, i, j);
+        float k = Mth.sin(this.attackTime * 3.1415927F);
+        float l = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
         this.rightArm.zRot = 0.0F;
         this.leftArm.zRot = 0.0F;
-        this.rightArm.yRot = -(0.1F - l * 0.6F);
-        this.leftArm.yRot = 0.1F - l * 0.6F;
-        float n = -3.1415927F / (zombie.isAggressive() ? 1.5F : 2.25F);
-        this.rightArm.xRot = n;
-        this.leftArm.xRot = n;
+        this.rightArm.yRot = -(0.1F - k * 0.6F);
+        this.leftArm.yRot = 0.1F - k * 0.6F;
+        float m = -3.1415927F / (zombie.isAggressive() ? 1.5F : 2.25F);
+        this.rightArm.xRot = m;
+        this.leftArm.xRot = m;
         ModelPart var10000 = this.rightArm;
-        var10000.xRot += l * 1.2F - m * 0.4F;
+        var10000.xRot += k * 1.2F - l * 0.4F;
         var10000 = this.leftArm;
-        var10000.xRot += l * 1.2F - m * 0.4F;
+        var10000.xRot += k * 1.2F - l * 0.4F;
         var10000 = this.rightArm;
         var10000.zRot += Mth.cos(h * 0.09F) * 0.05F + 0.05F;
         var10000 = this.leftArm;

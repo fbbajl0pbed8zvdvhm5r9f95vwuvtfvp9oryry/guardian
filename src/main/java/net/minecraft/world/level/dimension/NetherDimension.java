@@ -20,7 +20,7 @@ public class NetherDimension extends Dimension {
     private static final Vec3 NETHER_FOG_COLOR = new Vec3(0.20000000298023224, 0.029999999329447746, 0.029999999329447746);
 
     public NetherDimension(Level level, DimensionType dimensionType) {
-        super(level, dimensionType);
+        super(level, dimensionType, 0.1F);
         this.ultraWarm = true;
         this.hasCeiling = true;
     }
@@ -28,16 +28,6 @@ public class NetherDimension extends Dimension {
     @Environment(EnvType.CLIENT)
     public Vec3 getFogColor(float f, float g) {
         return NETHER_FOG_COLOR;
-    }
-
-    protected void updateLightRamp() {
-        float f = 0.1F;
-
-        for(int i = 0; i <= 15; ++i) {
-            float g = 1.0F - (float)i / 15.0F;
-            this.brightnessRamp[i] = (1.0F - g) / (g * 3.0F + 1.0F) * 0.9F + 0.1F;
-        }
-
     }
 
     public ChunkGenerator<?> createRandomLevelGenerator() {
@@ -69,6 +59,11 @@ public class NetherDimension extends Dimension {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isFoggyAt(int i, int j) {
+        return true;
+    }
+
     public WorldBorder createWorldBorder() {
         return new WorldBorder() {
             public double getCenterX() {
@@ -79,11 +74,6 @@ public class NetherDimension extends Dimension {
                 return super.getCenterZ() / 8.0;
             }
         };
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFoggyAt(int i, int j) {
-        return true;
     }
 
     public DimensionType getType() {

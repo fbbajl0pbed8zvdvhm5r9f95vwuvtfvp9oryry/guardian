@@ -5,27 +5,22 @@ import com.google.common.collect.Maps;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
-    private final Minecraft minecraft;
     private final Map<BlockPos, BlockPos> tunnelsList = Maps.newHashMap();
     private final Map<BlockPos, Float> thicknessMap = Maps.newHashMap();
     private final List<BlockPos> startPoses = Lists.newArrayList();
-
-    public CaveDebugRenderer(Minecraft minecraft) {
-        this.minecraft = minecraft;
-    }
 
     public void addTunnel(BlockPos blockPos, List<BlockPos> list, List<Float> list2) {
         for(int i = 0; i < list.size(); ++i) {
@@ -36,23 +31,19 @@ public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.startPoses.add(blockPos);
     }
 
-    public void render(long l) {
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        double d = camera.getPosition().x;
-        double e = camera.getPosition().y;
-        double f = camera.getPosition().z;
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
-        BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
+        BlockPos blockPos = new BlockPos(d, 0.0, f);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
-        Iterator var13 = this.tunnelsList.entrySet().iterator();
+        Iterator var14 = this.tunnelsList.entrySet().iterator();
 
-        while(var13.hasNext()) {
-            Map.Entry<BlockPos, BlockPos> entry = (Map.Entry)var13.next();
+        while(var14.hasNext()) {
+            Map.Entry<BlockPos, BlockPos> entry = (Map.Entry)var14.next();
             BlockPos blockPos2 = (BlockPos)entry.getKey();
             BlockPos blockPos3 = (BlockPos)entry.getValue();
             float g = (float)(blockPos3.getX() * 128 % 256) / 256.0F;
@@ -64,10 +55,10 @@ public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        var13 = this.startPoses.iterator();
+        var14 = this.startPoses.iterator();
 
-        while(var13.hasNext()) {
-            BlockPos blockPos4 = (BlockPos)var13.next();
+        while(var14.hasNext()) {
+            BlockPos blockPos4 = (BlockPos)var14.next();
             if (blockPos.closerThan(blockPos4, 160.0)) {
                 LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, (double)blockPos4.getX() - d, (double)blockPos4.getY() - e, (double)blockPos4.getZ() - f, (double)((float)blockPos4.getX() + 1.0F) - d, (double)((float)blockPos4.getY() + 1.0F) - e, (double)((float)blockPos4.getZ() + 1.0F) - f, 1.0F, 1.0F, 1.0F, 1.0F);
             }

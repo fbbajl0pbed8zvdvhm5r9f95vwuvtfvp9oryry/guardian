@@ -14,7 +14,7 @@ public class ArmorStandArmorModel extends HumanoidModel<ArmorStand> {
         super(f, 0.0F, i, j);
     }
 
-    public void setupAnim(ArmorStand armorStand, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(ArmorStand armorStand, float f, float g, float h, float i, float j) {
         this.head.xRot = 0.017453292F * armorStand.getHeadPose().getX();
         this.head.yRot = 0.017453292F * armorStand.getHeadPose().getY();
         this.head.zRot = 0.017453292F * armorStand.getHeadPose().getZ();

@@ -19,20 +19,20 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Fox fox, float f, float g, float h, float j, float k, float l, float m) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Fox fox, float f, float g, float h, float j, float k, float l) {
         boolean bl = fox.isSleeping();
         boolean bl2 = fox.isBaby();
         poseStack.pushPose();
-        float o;
+        float n;
         if (bl2) {
-            o = 0.75F;
+            n = 0.75F;
             poseStack.scale(0.75F, 0.75F, 0.75F);
-            poseStack.translate(0.0, (double)(8.0F * m), (double)(3.35F * m));
+            poseStack.translate(0.0, 0.5, 0.20937499403953552);
         }
 
         poseStack.translate((double)(((FoxModel)this.getParentModel()).head.x / 16.0F), (double)(((FoxModel)this.getParentModel()).head.y / 16.0F), (double)(((FoxModel)this.getParentModel()).head.z / 16.0F));
-        o = fox.getHeadRollAngle(h);
-        poseStack.mulPose(Vector3f.ZP.rotation(o));
+        n = fox.getHeadRollAngle(h);
+        poseStack.mulPose(Vector3f.ZP.rotation(n));
         poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
         poseStack.mulPose(Vector3f.XP.rotationDegrees(l));
         if (fox.isBaby()) {
@@ -53,7 +53,7 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
         }
 
         ItemStack itemStack = fox.getItemBySlot(EquipmentSlot.MAINHAND);
-        Minecraft.getInstance().getItemInHandRenderer().renderItem(fox, itemStack, ItemTransforms.TransformType.GROUND, false, poseStack, multiBufferSource);
+        Minecraft.getInstance().getItemInHandRenderer().renderItem(fox, itemStack, ItemTransforms.TransformType.GROUND, false, poseStack, multiBufferSource, i);
         poseStack.popPose();
     }
 }

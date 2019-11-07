@@ -45,7 +45,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             this.namespaces.add(string);
             fallbackResourceManager = (FallbackResourceManager)this.namespacedPacks.get(string);
             if (fallbackResourceManager == null) {
-                fallbackResourceManager = new FallbackResourceManager(this.type);
+                fallbackResourceManager = new FallbackResourceManager(this.type, string);
                 this.namespacedPacks.put(string, fallbackResourceManager);
             }
         }

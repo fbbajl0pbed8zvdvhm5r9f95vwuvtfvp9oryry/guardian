@@ -88,6 +88,15 @@ public class PotionItem extends Item {
         return PotionUtils.getPotion(itemStack).getName(this.getDescriptionId() + ".effect.");
     }
 
+    public boolean isFoil(ItemStack itemStack) {
+        return super.isFoil(itemStack) || !PotionUtils.getMobEffects(itemStack).isEmpty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
+        PotionUtils.addPotionTooltip(itemStack, list, 1.0F);
+    }
+
     public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
         if (this.allowdedIn(creativeModeTab)) {
             Iterator var3 = Registry.POTION.iterator();
@@ -100,16 +109,6 @@ public class PotionItem extends Item {
             }
         }
 
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
-        PotionUtils.addPotionTooltip(itemStack, list, 1.0F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFoil(ItemStack itemStack) {
-        return super.isFoil(itemStack) || !PotionUtils.getMobEffects(itemStack).isEmpty();
     }
 }
 

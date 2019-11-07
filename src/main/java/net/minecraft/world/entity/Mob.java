@@ -569,8 +569,14 @@ public abstract class Mob extends LivingEntity {
         return false;
     }
 
-    protected void checkDespawn() {
-        if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
+    public void checkDespawn() {
+        if (this.level.getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+            this.remove();
+        } else if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {
             Entity entity = this.level.getNearestPlayer(this, -1.0);
             if (entity != null) {
                 double d = entity.distanceToSqr((Entity)this);
@@ -592,9 +598,6 @@ public abstract class Mob extends LivingEntity {
 
     protected final void serverAiStep() {
         ++this.noActionTime;
-        this.level.getProfiler().push("checkDespawn");
-        this.checkDespawn();
-        this.level.getProfiler().pop();
         this.level.getProfiler().push("sensing");
         this.sensing.tick();
         this.level.getProfiler().pop();
@@ -1072,6 +1075,12 @@ public abstract class Mob extends LivingEntity {
 
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
+    }
+
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
@@ -1079,12 +1088,6 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {

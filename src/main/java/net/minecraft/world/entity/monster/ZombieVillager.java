@@ -24,6 +24,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -170,6 +172,24 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     private void finishConversion(ServerLevel serverLevel) {
         Villager villager = (Villager)EntityType.VILLAGER.create(serverLevel);
+        EquipmentSlot[] var3 = EquipmentSlot.values();
+        int var4 = var3.length;
+
+        for(int var5 = 0; var5 < var4; ++var5) {
+            EquipmentSlot equipmentSlot = var3[var5];
+            ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                if (EnchantmentHelper.hasBindingCurse(itemStack)) {
+                    villager.setSlot(equipmentSlot.getIndex() + 300, itemStack);
+                } else {
+                    double d = (double)this.getEquipmentDropChance(equipmentSlot);
+                    if (d > 1.0) {
+                        this.spawnAtLocation(itemStack);
+                    }
+                }
+            }
+        }
+
         villager.copyPosition(this);
         villager.setVillagerData(this.getVillagerData());
         if (this.gossips != null) {

@@ -50,7 +50,7 @@ public class CreeperModel<T extends Entity> extends ListModel<T> {
         return ImmutableList.of(this.head, this.body, this.leg0, this.leg1, this.leg2, this.leg3);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
         this.leg0.xRot = Mth.cos(f * 0.6662F) * 1.4F * g;

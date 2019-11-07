@@ -72,7 +72,7 @@ public class PufferfishMidModel<T extends Entity> extends ListModel<T> {
         return ImmutableList.of(this.cube, this.finBlue0, this.finBlue1, this.finTop0, this.finTop1, this.finSide0, this.finSide1, this.finSide2, this.finSide3, this.finBottom0, this.finBottom1);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.finBlue0.zRot = -0.2F + 0.4F * Mth.sin(h * 0.2F);
         this.finBlue1.zRot = 0.2F - 0.4F * Mth.sin(h * 0.2F);
     }

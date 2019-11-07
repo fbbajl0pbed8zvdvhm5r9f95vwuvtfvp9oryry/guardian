@@ -19,10 +19,10 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, EntityMo
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, TropicalFish tropicalFish, float f, float g, float h, float j, float k, float l, float m) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, TropicalFish tropicalFish, float f, float g, float h, float j, float k, float l) {
         EntityModel<TropicalFish> entityModel = tropicalFish.getBaseVariant() == 0 ? this.modelA : this.modelB;
         float[] fs = tropicalFish.getPatternColor();
-        coloredCutoutModelCopyLayerRender(this.getParentModel(), (EntityModel)entityModel, tropicalFish.getPatternTextureLocation(), poseStack, multiBufferSource, i, tropicalFish, f, g, j, k, l, m, h, fs[0], fs[1], fs[2]);
+        coloredCutoutModelCopyLayerRender(this.getParentModel(), (EntityModel)entityModel, tropicalFish.getPatternTextureLocation(), poseStack, multiBufferSource, i, tropicalFish, f, g, j, k, l, h, fs[0], fs[1], fs[2]);
     }
 }
 

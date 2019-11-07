@@ -33,7 +33,7 @@ public class TridentModel extends Model {
     }
 
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-        this.pole.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+        this.pole.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
     }
 }
 

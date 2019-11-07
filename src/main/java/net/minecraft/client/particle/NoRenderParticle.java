@@ -16,7 +16,7 @@ public class NoRenderParticle extends Particle {
         super(level, d, e, f, g, h, i);
     }
 
-    public final void render(VertexConsumer vertexConsumer, Camera camera, float f, float g, float h, float i, float j, float k) {
+    public final void render(VertexConsumer vertexConsumer, Camera camera, float f) {
     }
 
     public ParticleRenderType getRenderType() {

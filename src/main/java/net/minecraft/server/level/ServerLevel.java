@@ -347,7 +347,7 @@ public class ServerLevel extends Level {
             this.tickingEntities = true;
             ObjectIterator<Int2ObjectMap.Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
 
-            label168:
+            label174:
             while(true) {
                 Entity entity2;
                 while(true) {
@@ -360,7 +360,7 @@ public class ServerLevel extends Level {
 
                         profilerFiller.pop();
                         this.tickBlockEntities();
-                        break label168;
+                        break label174;
                     }
 
                     Int2ObjectMap.Entry<Entity> entry = (Int2ObjectMap.Entry)objectIterator.next();
@@ -374,6 +374,12 @@ public class ServerLevel extends Level {
                         entity2.remove();
                     }
 
+                    profilerFiller.push("checkDespawn");
+                    if (!entity2.removed) {
+                        entity2.checkDespawn();
+                    }
+
+                    profilerFiller.pop();
                     if (entity3 == null) {
                         break;
                     }
@@ -1401,8 +1407,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var150) {
-                        var168.addSuppressed(var150);
+                    } catch (Throwable var149) {
+                        var168.addSuppressed(var149);
                     }
                 } else {
                     writer2.close();
@@ -1425,8 +1431,8 @@ public class ServerLevel extends Level {
                 if (var171 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var151) {
-                        var171.addSuppressed(var151);
+                    } catch (Throwable var150) {
+                        var171.addSuppressed(var150);
                     }
                 } else {
                     writer3.close();
@@ -1449,8 +1455,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var152) {
-                        var7.addSuppressed(var152);
+                    } catch (Throwable var153) {
+                        var7.addSuppressed(var153);
                     }
                 } else {
                     writer4.close();
@@ -1473,8 +1479,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var149) {
-                        var8.addSuppressed(var149);
+                    } catch (Throwable var151) {
+                        var8.addSuppressed(var151);
                     }
                 } else {
                     writer5.close();
@@ -1497,8 +1503,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var153) {
-                        var9.addSuppressed(var153);
+                    } catch (Throwable var152) {
+                        var9.addSuppressed(var152);
                     }
                 } else {
                     writer6.close();

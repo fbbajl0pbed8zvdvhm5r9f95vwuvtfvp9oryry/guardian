@@ -45,7 +45,7 @@ public class QuadrupedModel<T extends Entity> extends AgeableListModel<T> {
         return ImmutableList.of(this.body, this.leg0, this.leg1, this.leg2, this.leg3);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.head.xRot = j * 0.017453292F;
         this.head.yRot = i * 0.017453292F;
         this.body.xRot = 1.5707964F;

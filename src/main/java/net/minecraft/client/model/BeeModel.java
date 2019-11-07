@@ -77,14 +77,14 @@ public class BeeModel<T extends Bee> extends AgeableListModel<T> {
         this.stinger.visible = !bee.hasStung();
     }
 
-    public void setupAnim(T bee, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T bee, float f, float g, float h, float i, float j) {
         this.rightWing.xRot = 0.0F;
         this.leftAntenna.xRot = 0.0F;
         this.rightAntenna.xRot = 0.0F;
         this.bone.xRot = 0.0F;
         this.bone.y = 19.0F;
         boolean bl = bee.onGround && bee.getDeltaMovement().lengthSqr() < 1.0E-7;
-        float m;
+        float l;
         if (bl) {
             this.rightWing.yRot = -0.2618F;
             this.rightWing.zRot = 0.0F;
@@ -95,9 +95,9 @@ public class BeeModel<T extends Bee> extends AgeableListModel<T> {
             this.midLeg.xRot = 0.0F;
             this.backLeg.xRot = 0.0F;
         } else {
-            m = h * 2.1F;
+            l = h * 2.1F;
             this.rightWing.yRot = 0.0F;
-            this.rightWing.zRot = Mth.cos(m) * 3.1415927F * 0.15F;
+            this.rightWing.zRot = Mth.cos(l) * 3.1415927F * 0.15F;
             this.leftWing.xRot = this.rightWing.xRot;
             this.leftWing.yRot = this.rightWing.yRot;
             this.leftWing.zRot = -this.rightWing.zRot;
@@ -114,12 +114,12 @@ public class BeeModel<T extends Bee> extends AgeableListModel<T> {
             this.bone.yRot = 0.0F;
             this.bone.zRot = 0.0F;
             if (!bl) {
-                m = Mth.cos(h * 0.18F);
-                this.bone.xRot = 0.1F + m * 3.1415927F * 0.025F;
-                this.leftAntenna.xRot = m * 3.1415927F * 0.03F;
-                this.rightAntenna.xRot = m * 3.1415927F * 0.03F;
-                this.frontLeg.xRot = -m * 3.1415927F * 0.1F + 0.3926991F;
-                this.backLeg.xRot = -m * 3.1415927F * 0.05F + 0.7853982F;
+                l = Mth.cos(h * 0.18F);
+                this.bone.xRot = 0.1F + l * 3.1415927F * 0.025F;
+                this.leftAntenna.xRot = l * 3.1415927F * 0.03F;
+                this.rightAntenna.xRot = l * 3.1415927F * 0.03F;
+                this.frontLeg.xRot = -l * 3.1415927F * 0.1F + 0.3926991F;
+                this.backLeg.xRot = -l * 3.1415927F * 0.05F + 0.7853982F;
                 this.bone.y = 19.0F - Mth.cos(h * 0.18F) * 0.9F;
             }
         }

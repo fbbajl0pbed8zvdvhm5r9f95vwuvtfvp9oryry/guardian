@@ -53,7 +53,7 @@ public class BatModel extends ListModel<Bat> {
         return ImmutableList.of(this.head, this.body);
     }
 
-    public void setupAnim(Bat bat, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(Bat bat, float f, float g, float h, float i, float j) {
         if (bat.isResting()) {
             this.head.xRot = j * 0.017453292F;
             this.head.yRot = 3.1415927F - i * 0.017453292F;

@@ -65,7 +65,7 @@ public class IllagerModel<T extends AbstractIllager> extends ListModel<T> implem
         return ImmutableList.of(this.head, this.body, this.leftLeg, this.rightLeg, this.arms, this.rightArm, this.leftArm);
     }
 
-    public void setupAnim(T abstractIllager, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T abstractIllager, float f, float g, float h, float i, float j) {
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
         this.arms.y = 3.0F;
@@ -100,10 +100,10 @@ public class IllagerModel<T extends AbstractIllager> extends ListModel<T> implem
         }
 
         AbstractIllager.IllagerArmPose illagerArmPose = abstractIllager.getArmPose();
-        float n;
+        float m;
         if (illagerArmPose == AbstractIllager.IllagerArmPose.ATTACKING) {
-            n = Mth.sin(this.attackTime * 3.1415927F);
-            float m = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
+            m = Mth.sin(this.attackTime * 3.1415927F);
+            float l = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
             this.rightArm.zRot = 0.0F;
             this.leftArm.zRot = 0.0F;
             this.rightArm.yRot = 0.15707964F;
@@ -113,16 +113,16 @@ public class IllagerModel<T extends AbstractIllager> extends ListModel<T> implem
                 this.rightArm.xRot = -1.8849558F + Mth.cos(h * 0.09F) * 0.15F;
                 this.leftArm.xRot = -0.0F + Mth.cos(h * 0.19F) * 0.5F;
                 var10000 = this.rightArm;
-                var10000.xRot += n * 2.2F - m * 0.4F;
+                var10000.xRot += m * 2.2F - l * 0.4F;
                 var10000 = this.leftArm;
-                var10000.xRot += n * 1.2F - m * 0.4F;
+                var10000.xRot += m * 1.2F - l * 0.4F;
             } else {
                 this.rightArm.xRot = -0.0F + Mth.cos(h * 0.19F) * 0.5F;
                 this.leftArm.xRot = -1.8849558F + Mth.cos(h * 0.09F) * 0.15F;
                 var10000 = this.rightArm;
-                var10000.xRot += n * 1.2F - m * 0.4F;
+                var10000.xRot += m * 1.2F - l * 0.4F;
                 var10000 = this.leftArm;
-                var10000.xRot += n * 2.2F - m * 0.4F;
+                var10000.xRot += m * 2.2F - l * 0.4F;
             }
 
             var10000 = this.rightArm;
@@ -159,9 +159,9 @@ public class IllagerModel<T extends AbstractIllager> extends ListModel<T> implem
             this.rightArm.yRot = -0.8F;
             this.rightArm.xRot = -0.97079635F;
             this.leftArm.xRot = -0.97079635F;
-            n = Mth.clamp(this.itemUseTicks, 0.0F, 25.0F);
-            this.leftArm.yRot = Mth.lerp(n / 25.0F, 0.4F, 0.85F);
-            this.leftArm.xRot = Mth.lerp(n / 25.0F, this.leftArm.xRot, -1.5707964F);
+            m = Mth.clamp(this.itemUseTicks, 0.0F, 25.0F);
+            this.leftArm.yRot = Mth.lerp(m / 25.0F, 0.4F, 0.85F);
+            this.leftArm.xRot = Mth.lerp(m / 25.0F, this.leftArm.xRot, -1.5707964F);
         } else if (illagerArmPose == AbstractIllager.IllagerArmPose.CELEBRATING) {
             this.rightArm.z = 0.0F;
             this.rightArm.x = -5.0F;
@@ -198,8 +198,8 @@ public class IllagerModel<T extends AbstractIllager> extends ListModel<T> implem
         return this.head;
     }
 
-    public void translateToHand(float f, HumanoidArm humanoidArm, PoseStack poseStack) {
-        this.getArm(humanoidArm).translateAndRotate(poseStack, 0.0625F);
+    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+        this.getArm(humanoidArm).translateAndRotate(poseStack);
     }
 }
 

@@ -5,9 +5,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndBiomeGetter;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 
 @Environment(EnvType.CLIENT)
-public class RenderChunkRegion implements BlockAndBiomeGetter {
+public class RenderChunkRegion implements BlockAndTintGetter {
     protected final int centerX;
     protected final int centerZ;
     protected final BlockPos start;
@@ -112,10 +112,6 @@ public class RenderChunkRegion implements BlockAndBiomeGetter {
         return this.level.getLightEngine();
     }
 
-    public BiomeManager getBiomeManager() {
-        return this.level.getBiomeManager();
-    }
-
     @Nullable
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         return this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
@@ -126,6 +122,10 @@ public class RenderChunkRegion implements BlockAndBiomeGetter {
         int i = (blockPos.getX() >> 4) - this.centerX;
         int j = (blockPos.getZ() >> 4) - this.centerZ;
         return this.chunks[i][j].getBlockEntity(blockPos, entityCreationType);
+    }
+
+    public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
+        return this.level.getBlockTint(blockPos, colorResolver);
     }
 }
 

@@ -113,24 +113,24 @@ public class HorseModel<T extends AbstractHorse> extends AgeableListModel<T> {
         modelPart.addChild(modelPart3);
     }
 
-    public void setupAnim(T abstractHorse, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T abstractHorse, float f, float g, float h, float i, float j) {
         boolean bl = abstractHorse.isSaddled();
         boolean bl2 = abstractHorse.isVehicle();
-        ModelPart[] var10 = this.saddleParts;
-        int var11 = var10.length;
+        ModelPart[] var9 = this.saddleParts;
+        int var10 = var9.length;
 
-        int var12;
+        int var11;
         ModelPart modelPart2;
-        for(var12 = 0; var12 < var11; ++var12) {
-            modelPart2 = var10[var12];
+        for(var11 = 0; var11 < var10; ++var11) {
+            modelPart2 = var9[var11];
             modelPart2.visible = bl;
         }
 
-        var10 = this.ridingParts;
-        var11 = var10.length;
+        var9 = this.ridingParts;
+        var10 = var9.length;
 
-        for(var12 = 0; var12 < var11; ++var12) {
-            modelPart2 = var10[var12];
+        for(var11 = 0; var11 < var10; ++var11) {
+            modelPart2 = var9[var11];
             modelPart2.visible = bl2 && bl;
         }
 

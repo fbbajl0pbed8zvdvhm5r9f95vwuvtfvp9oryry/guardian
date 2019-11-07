@@ -42,7 +42,13 @@ public class DefendVillageTargetGoal extends TargetGoal {
             }
         }
 
-        return this.potentialTarget != null;
+        if (this.potentialTarget == null) {
+            return false;
+        } else if (!(this.potentialTarget instanceof Player) || !this.potentialTarget.isSpectator() && !((Player)this.potentialTarget).isCreative()) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public void start() {

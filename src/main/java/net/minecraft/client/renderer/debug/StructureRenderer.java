@@ -1,8 +1,7 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Iterator;
 import java.util.List;
@@ -30,27 +29,18 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         LevelAccessor levelAccessor = this.minecraft.level;
         DimensionType dimensionType = levelAccessor.getDimension().getType();
-        double d = camera.getPosition().x;
-        double e = camera.getPosition().y;
-        double f = camera.getPosition().z;
-        RenderSystem.pushMatrix();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
-        RenderSystem.disableDepthTest();
         BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
-        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
-        Iterator var15;
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
+        Iterator var16;
         if (this.postMainBoxes.containsKey(dimensionType)) {
-            var15 = ((Map)this.postMainBoxes.get(dimensionType)).values().iterator();
+            var16 = ((Map)this.postMainBoxes.get(dimensionType)).values().iterator();
 
-            while(var15.hasNext()) {
-                BoundingBox boundingBox = (BoundingBox)var15.next();
+            while(var16.hasNext()) {
+                BoundingBox boundingBox = (BoundingBox)var16.next();
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
                     LevelRenderer.renderLineBox(vertexConsumer, (double)boundingBox.x0 - d, (double)boundingBox.y0 - e, (double)boundingBox.z0 - f, (double)(boundingBox.x1 + 1) - d, (double)(boundingBox.y1 + 1) - e, (double)(boundingBox.z1 + 1) - f, 1.0F, 1.0F, 1.0F, 1.0F);
                 }
@@ -58,10 +48,10 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (this.postPiecesBoxes.containsKey(dimensionType)) {
-            var15 = ((Map)this.postPiecesBoxes.get(dimensionType)).entrySet().iterator();
+            var16 = ((Map)this.postPiecesBoxes.get(dimensionType)).entrySet().iterator();
 
-            while(var15.hasNext()) {
-                Map.Entry<String, BoundingBox> entry = (Map.Entry)var15.next();
+            while(var16.hasNext()) {
+                Map.Entry<String, BoundingBox> entry = (Map.Entry)var16.next();
                 String string = (String)entry.getKey();
                 BoundingBox boundingBox2 = (BoundingBox)entry.getValue();
                 Boolean boolean_ = (Boolean)((Map)this.startPiecesMap.get(dimensionType)).get(string);
@@ -75,10 +65,6 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        bufferSource.endBatch();
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableTexture();
-        RenderSystem.popMatrix();
     }
 
     public void addBoundingBox(BoundingBox boundingBox, List<BoundingBox> list, List<Boolean> list2, DimensionType dimensionType) {

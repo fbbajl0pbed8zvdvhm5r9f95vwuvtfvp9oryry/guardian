@@ -232,10 +232,10 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
             } catch (RuntimeException var13) {
                 LOGGER.error((String)"Unable to parse metadata from {}", (Object)resourceLocation, (Object)var13);
                 var6 = false;
-                return var6;
             } catch (IOException var14) {
                 LOGGER.error((String)"Using missing texture, unable to load {}", (Object)resourceLocation, (Object)var14);
                 var6 = false;
+                return var6;
             } finally {
                 IOUtils.closeQuietly((Closeable)resource);
             }

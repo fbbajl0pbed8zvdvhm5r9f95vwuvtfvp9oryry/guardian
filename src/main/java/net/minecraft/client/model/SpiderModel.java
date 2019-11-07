@@ -63,10 +63,10 @@ public class SpiderModel<T extends Entity> extends ListModel<T> {
         return ImmutableList.of(this.head, this.body0, this.body1, this.leg0, this.leg1, this.leg2, this.leg3, this.leg4, this.leg5, this.leg6, this.leg7);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
-        float l = 0.7853982F;
+        float k = 0.7853982F;
         this.leg0.zRot = -0.7853982F;
         this.leg1.zRot = 0.7853982F;
         this.leg2.zRot = -0.58119464F;
@@ -75,8 +75,8 @@ public class SpiderModel<T extends Entity> extends ListModel<T> {
         this.leg5.zRot = 0.58119464F;
         this.leg6.zRot = -0.7853982F;
         this.leg7.zRot = 0.7853982F;
-        float m = -0.0F;
-        float n = 0.3926991F;
+        float l = -0.0F;
+        float m = 0.3926991F;
         this.leg0.yRot = 0.7853982F;
         this.leg1.yRot = -0.7853982F;
         this.leg2.yRot = 0.3926991F;
@@ -85,46 +85,46 @@ public class SpiderModel<T extends Entity> extends ListModel<T> {
         this.leg5.yRot = 0.3926991F;
         this.leg6.yRot = -0.7853982F;
         this.leg7.yRot = 0.7853982F;
-        float o = -(Mth.cos(f * 0.6662F * 2.0F + 0.0F) * 0.4F) * g;
-        float p = -(Mth.cos(f * 0.6662F * 2.0F + 3.1415927F) * 0.4F) * g;
-        float q = -(Mth.cos(f * 0.6662F * 2.0F + 1.5707964F) * 0.4F) * g;
-        float r = -(Mth.cos(f * 0.6662F * 2.0F + 4.712389F) * 0.4F) * g;
-        float s = Math.abs(Mth.sin(f * 0.6662F + 0.0F) * 0.4F) * g;
-        float t = Math.abs(Mth.sin(f * 0.6662F + 3.1415927F) * 0.4F) * g;
-        float u = Math.abs(Mth.sin(f * 0.6662F + 1.5707964F) * 0.4F) * g;
-        float v = Math.abs(Mth.sin(f * 0.6662F + 4.712389F) * 0.4F) * g;
+        float n = -(Mth.cos(f * 0.6662F * 2.0F + 0.0F) * 0.4F) * g;
+        float o = -(Mth.cos(f * 0.6662F * 2.0F + 3.1415927F) * 0.4F) * g;
+        float p = -(Mth.cos(f * 0.6662F * 2.0F + 1.5707964F) * 0.4F) * g;
+        float q = -(Mth.cos(f * 0.6662F * 2.0F + 4.712389F) * 0.4F) * g;
+        float r = Math.abs(Mth.sin(f * 0.6662F + 0.0F) * 0.4F) * g;
+        float s = Math.abs(Mth.sin(f * 0.6662F + 3.1415927F) * 0.4F) * g;
+        float t = Math.abs(Mth.sin(f * 0.6662F + 1.5707964F) * 0.4F) * g;
+        float u = Math.abs(Mth.sin(f * 0.6662F + 4.712389F) * 0.4F) * g;
         ModelPart var10000 = this.leg0;
+        var10000.yRot += n;
+        var10000 = this.leg1;
+        var10000.yRot += -n;
+        var10000 = this.leg2;
         var10000.yRot += o;
-        var10000 = this.leg1;
+        var10000 = this.leg3;
         var10000.yRot += -o;
-        var10000 = this.leg2;
+        var10000 = this.leg4;
         var10000.yRot += p;
-        var10000 = this.leg3;
+        var10000 = this.leg5;
         var10000.yRot += -p;
-        var10000 = this.leg4;
+        var10000 = this.leg6;
         var10000.yRot += q;
-        var10000 = this.leg5;
+        var10000 = this.leg7;
         var10000.yRot += -q;
-        var10000 = this.leg6;
-        var10000.yRot += r;
-        var10000 = this.leg7;
-        var10000.yRot += -r;
         var10000 = this.leg0;
-        var10000.zRot += s;
+        var10000.zRot += r;
         var10000 = this.leg1;
-        var10000.zRot += -s;
+        var10000.zRot += -r;
         var10000 = this.leg2;
-        var10000.zRot += t;
+        var10000.zRot += s;
         var10000 = this.leg3;
-        var10000.zRot += -t;
+        var10000.zRot += -s;
         var10000 = this.leg4;
-        var10000.zRot += u;
+        var10000.zRot += t;
         var10000 = this.leg5;
-        var10000.zRot += -u;
+        var10000.zRot += -t;
         var10000 = this.leg6;
-        var10000.zRot += v;
+        var10000.zRot += u;
         var10000 = this.leg7;
-        var10000.zRot += -v;
+        var10000.zRot += -u;
     }
 }
 

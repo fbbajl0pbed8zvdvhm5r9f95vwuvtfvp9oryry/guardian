@@ -20,31 +20,31 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Sheep sheep, float f, float g, float h, float j, float k, float l, float m) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Sheep sheep, float f, float g, float h, float j, float k, float l) {
         if (!sheep.isSheared() && !sheep.isInvisible()) {
+            float v;
             float w;
             float x;
-            float y;
             if (sheep.hasCustomName() && "jeb_".equals(sheep.getName().getContents())) {
-                int n = true;
-                int o = sheep.tickCount / 25 + sheep.getId();
-                int p = DyeColor.values().length;
-                int q = o % p;
-                int r = (o + 1) % p;
-                float s = ((float)(sheep.tickCount % 25) + h) / 25.0F;
-                float[] fs = Sheep.getColorArray(DyeColor.byId(q));
-                float[] gs = Sheep.getColorArray(DyeColor.byId(r));
-                w = fs[0] * (1.0F - s) + gs[0] * s;
-                x = fs[1] * (1.0F - s) + gs[1] * s;
-                y = fs[2] * (1.0F - s) + gs[2] * s;
+                int m = true;
+                int n = sheep.tickCount / 25 + sheep.getId();
+                int o = DyeColor.values().length;
+                int p = n % o;
+                int q = (n + 1) % o;
+                float r = ((float)(sheep.tickCount % 25) + h) / 25.0F;
+                float[] fs = Sheep.getColorArray(DyeColor.byId(p));
+                float[] gs = Sheep.getColorArray(DyeColor.byId(q));
+                v = fs[0] * (1.0F - r) + gs[0] * r;
+                w = fs[1] * (1.0F - r) + gs[1] * r;
+                x = fs[2] * (1.0F - r) + gs[2] * r;
             } else {
                 float[] hs = Sheep.getColorArray(sheep.getColor());
-                w = hs[0];
-                x = hs[1];
-                y = hs[2];
+                v = hs[0];
+                w = hs[1];
+                x = hs[2];
             }
 
-            coloredCutoutModelCopyLayerRender(this.getParentModel(), this.model, SHEEP_FUR_LOCATION, poseStack, multiBufferSource, i, sheep, f, g, j, k, l, m, h, w, x, y);
+            coloredCutoutModelCopyLayerRender(this.getParentModel(), this.model, SHEEP_FUR_LOCATION, poseStack, multiBufferSource, i, sheep, f, g, j, k, l, h, v, w, x);
         }
     }
 }

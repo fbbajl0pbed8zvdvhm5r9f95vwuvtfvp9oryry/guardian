@@ -20,7 +20,6 @@ public class EnchantedBookItem extends Item {
         super(properties);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isFoil(ItemStack itemStack) {
         return true;
     }

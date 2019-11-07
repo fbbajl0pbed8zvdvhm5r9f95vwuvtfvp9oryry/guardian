@@ -379,51 +379,52 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+        if (blockPathTypes == BlockPathTypes.WALKABLE) {
+            blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+        }
+
         return blockPathTypes;
     }
 
     public static BlockPathTypes checkNeighbourBlocks(BlockGetter blockGetter, int i, int j, int k, BlockPathTypes blockPathTypes) {
-        if (blockPathTypes == BlockPathTypes.WALKABLE) {
-            BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-            Throwable var6 = null;
+        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
+        Throwable var6 = null;
 
-            try {
-                for(int l = -1; l <= 1; ++l) {
-                    for(int m = -1; m <= 1; ++m) {
-                        for(int n = -1; n <= 1; ++n) {
-                            if (l != 0 || n != 0) {
-                                Block block = blockGetter.getBlockState(pooledMutableBlockPos.set(l + i, m + j, n + k)).getBlock();
-                                if (block == Blocks.CACTUS) {
-                                    blockPathTypes = BlockPathTypes.DANGER_CACTUS;
-                                } else if (block != Blocks.FIRE && block != Blocks.LAVA) {
-                                    if (block == Blocks.SWEET_BERRY_BUSH) {
-                                        blockPathTypes = BlockPathTypes.DANGER_OTHER;
-                                    }
-                                } else {
-                                    blockPathTypes = BlockPathTypes.DANGER_FIRE;
+        try {
+            for(int l = -1; l <= 1; ++l) {
+                for(int m = -1; m <= 1; ++m) {
+                    for(int n = -1; n <= 1; ++n) {
+                        if (l != 0 || n != 0) {
+                            Block block = blockGetter.getBlockState(pooledMutableBlockPos.set(l + i, m + j, n + k)).getBlock();
+                            if (block == Blocks.CACTUS) {
+                                blockPathTypes = BlockPathTypes.DANGER_CACTUS;
+                            } else if (block != Blocks.FIRE && block != Blocks.LAVA) {
+                                if (block == Blocks.SWEET_BERRY_BUSH) {
+                                    blockPathTypes = BlockPathTypes.DANGER_OTHER;
                                 }
+                            } else {
+                                blockPathTypes = BlockPathTypes.DANGER_FIRE;
                             }
                         }
                     }
                 }
-            } catch (Throwable var18) {
-                var6 = var18;
-                throw var18;
-            } finally {
-                if (pooledMutableBlockPos != null) {
-                    if (var6 != null) {
-                        try {
-                            pooledMutableBlockPos.close();
-                        } catch (Throwable var17) {
-                            var6.addSuppressed(var17);
-                        }
-                    } else {
-                        pooledMutableBlockPos.close();
-                    }
-                }
-
             }
+        } catch (Throwable var18) {
+            var6 = var18;
+            throw var18;
+        } finally {
+            if (pooledMutableBlockPos != null) {
+                if (var6 != null) {
+                    try {
+                        pooledMutableBlockPos.close();
+                    } catch (Throwable var17) {
+                        var6.addSuppressed(var17);
+                    }
+                } else {
+                    pooledMutableBlockPos.close();
+                }
+            }
+
         }
 
         return blockPathTypes;
@@ -445,6 +446,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.DAMAGE_OTHER;
             } else if (block == Blocks.HONEY_BLOCK) {
                 return BlockPathTypes.STICKY_HONEY;
+            } else if (block == Blocks.COCOA) {
+                return BlockPathTypes.COCOA;
             } else if (block instanceof DoorBlock && material == Material.WOOD && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
                 return BlockPathTypes.DOOR_WOOD_CLOSED;
             } else if (block instanceof DoorBlock && material == Material.METAL && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
@@ -455,9 +458,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                return BlockPathTypes.FENCE;
-            } else {
+            } else if (!block.is(BlockTags.FENCES) && !block.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
                 if (fluidState.is(FluidTags.WATER)) {
                     return BlockPathTypes.WATER;
@@ -466,6 +467,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 } else {
                     return blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
                 }
+            } else {
+                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

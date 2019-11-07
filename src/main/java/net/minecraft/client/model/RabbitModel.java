@@ -101,14 +101,14 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
             poseStack.scale(0.56666666F, 0.56666666F, 0.56666666F);
             poseStack.translate(0.0, 1.375, 0.125);
             ImmutableList.of(this.head, this.earLeft, this.earRight, this.nose).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.scale(0.4F, 0.4F, 0.4F);
             poseStack.translate(0.0, 2.25, 0.0);
             ImmutableList.of(this.rearFootLeft, this.rearFootRight, this.haunchLeft, this.haunchRight, this.body, this.frontLegLeft, this.frontLegRight, this.tail).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             poseStack.popPose();
         } else {
@@ -116,15 +116,15 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
             poseStack.scale(0.6F, 0.6F, 0.6F);
             poseStack.translate(0.0, 1.0, 0.0);
             ImmutableList.of(this.rearFootLeft, this.rearFootRight, this.haunchLeft, this.haunchRight, this.body, this.frontLegLeft, this.frontLegRight, this.head, this.earRight, this.earLeft, this.tail, this.nose).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             poseStack.popPose();
         }
 
     }
 
-    public void setupAnim(T rabbit, float f, float g, float h, float i, float j, float k) {
-        float l = h - (float)rabbit.tickCount;
+    public void setupAnim(T rabbit, float f, float g, float h, float i, float j) {
+        float k = h - (float)rabbit.tickCount;
         this.nose.xRot = j * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
         this.earRight.xRot = j * 0.017453292F;
@@ -133,7 +133,7 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
         this.head.yRot = i * 0.017453292F;
         this.earRight.yRot = this.nose.yRot - 0.2617994F;
         this.earLeft.yRot = this.nose.yRot + 0.2617994F;
-        this.jumpRotation = Mth.sin(rabbit.getJumpCompletion(l) * 3.1415927F);
+        this.jumpRotation = Mth.sin(rabbit.getJumpCompletion(k) * 3.1415927F);
         this.haunchLeft.xRot = (this.jumpRotation * 50.0F - 21.0F) * 0.017453292F;
         this.haunchRight.xRot = (this.jumpRotation * 50.0F - 21.0F) * 0.017453292F;
         this.rearFootLeft.xRot = this.jumpRotation * 50.0F * 0.017453292F;

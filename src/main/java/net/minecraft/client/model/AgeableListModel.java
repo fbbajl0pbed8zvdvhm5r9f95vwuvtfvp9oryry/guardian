@@ -53,7 +53,7 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
 
             poseStack.translate(0.0, (double)(this.yHeadOffset / 16.0F), (double)(this.zHeadOffset / 16.0F));
             this.headParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             poseStack.popPose();
             poseStack.pushPose();
@@ -61,15 +61,15 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
             poseStack.scale(l, l, l);
             poseStack.translate(0.0, (double)(this.bodyYOffset / 16.0F), 0.0);
             this.bodyParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             poseStack.popPose();
         } else {
             this.headParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             this.bodyParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
         }
 

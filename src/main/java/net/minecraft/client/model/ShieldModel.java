@@ -23,9 +23,17 @@ public class ShieldModel extends Model {
         this.handle.addBox(-1.0F, -3.0F, -1.0F, 2.0F, 6.0F, 6.0F, 0.0F);
     }
 
+    public ModelPart plate() {
+        return this.plate;
+    }
+
+    public ModelPart handle() {
+        return this.handle;
+    }
+
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-        this.plate.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
-        this.handle.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+        this.plate.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+        this.handle.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
     }
 }
 

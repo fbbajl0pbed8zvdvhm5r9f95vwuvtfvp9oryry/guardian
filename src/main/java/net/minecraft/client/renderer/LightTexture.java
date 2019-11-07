@@ -2,12 +2,13 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -18,8 +19,7 @@ public class LightTexture implements AutoCloseable {
     private final NativeImage lightPixels;
     private final ResourceLocation lightTextureLocation;
     private boolean updateLightTexture;
-    private float blockLightRed;
-    private float blockLightRedTotal;
+    private float blockLightRedFlicker;
     private final GameRenderer renderer;
     private final Minecraft minecraft;
 
@@ -44,9 +44,8 @@ public class LightTexture implements AutoCloseable {
     }
 
     public void tick() {
-        this.blockLightRedTotal = (float)((double)this.blockLightRedTotal + (Math.random() - Math.random()) * Math.random() * Math.random());
-        this.blockLightRedTotal = (float)((double)this.blockLightRedTotal * 0.9);
-        this.blockLightRed += this.blockLightRedTotal - this.blockLightRed;
+        this.blockLightRedFlicker = (float)((double)this.blockLightRedFlicker + (Math.random() - Math.random()) * Math.random() * Math.random() * 0.1);
+        this.blockLightRedFlicker = (float)((double)this.blockLightRedFlicker * 0.9);
         this.updateLightTexture = true;
     }
 
@@ -76,108 +75,101 @@ public class LightTexture implements AutoCloseable {
 
     public void updateLightTexture(float f) {
         if (this.updateLightTexture) {
+            this.updateLightTexture = false;
             this.minecraft.getProfiler().push("lightTex");
-            Level level = this.minecraft.level;
-            if (level != null) {
-                float g = level.getSkyDarken(1.0F);
-                float h = g * 0.95F + 0.05F;
-                float i = this.minecraft.player.getWaterVision();
-                float l;
-                if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    l = GameRenderer.getNightVisionScale(this.minecraft.player, f);
-                } else if (i > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
-                    l = i;
+            ClientLevel clientLevel = this.minecraft.level;
+            if (clientLevel != null) {
+                float g = clientLevel.getSkyDarken(1.0F);
+                float i;
+                if (clientLevel.getSkyFlashTime() > 0) {
+                    i = 1.0F;
                 } else {
-                    l = 0.0F;
+                    i = g * 0.95F + 0.05F;
                 }
 
-                for(int m = 0; m < 16; ++m) {
-                    for(int n = 0; n < 16; ++n) {
-                        float o = this.getBrightness(level, m) * h;
-                        float p = this.getBrightness(level, n) * (this.blockLightRed * 0.1F + 1.5F);
-                        if (level.getSkyFlashTime() > 0) {
-                            o = this.getBrightness(level, m);
+                float j = this.minecraft.player.getWaterVision();
+                float m;
+                if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
+                    m = GameRenderer.getNightVisionScale(this.minecraft.player, f);
+                } else if (j > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
+                    m = j;
+                } else {
+                    m = 0.0F;
+                }
+
+                Vector3f vector3f = new Vector3f(g, g, 1.0F);
+                vector3f.lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                float n = this.blockLightRedFlicker + 1.5F;
+                Vector3f vector3f2 = new Vector3f();
+
+                for(int o = 0; o < 16; ++o) {
+                    for(int p = 0; p < 16; ++p) {
+                        float q = this.getBrightness(clientLevel, o) * i;
+                        float r = this.getBrightness(clientLevel, p) * n;
+                        float t = r * ((r * 0.6F + 0.4F) * 0.6F + 0.4F);
+                        float u = r * (r * r * 0.6F + 0.4F);
+                        vector3f2.set(r, t, u);
+                        float x;
+                        Vector3f vector3f5;
+                        if (clientLevel.dimension.getType() == DimensionType.THE_END) {
+                            vector3f2.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
+                        } else {
+                            Vector3f vector3f3 = vector3f.copy();
+                            vector3f3.mul(q);
+                            vector3f2.add(vector3f3);
+                            vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+                            if (this.renderer.getDarkenWorldAmount(f) > 0.0F) {
+                                x = this.renderer.getDarkenWorldAmount(f);
+                                vector3f5 = vector3f2.copy();
+                                vector3f5.mul(0.7F, 0.6F, 0.6F);
+                                vector3f2.lerp(vector3f5, x);
+                            }
                         }
 
-                        float q = o * (g * 0.65F + 0.35F);
-                        float r = o * (g * 0.65F + 0.35F);
-                        float u = p * ((p * 0.6F + 0.4F) * 0.6F + 0.4F);
-                        float v = p * (p * p * 0.6F + 0.4F);
-                        float w = q + p;
-                        float x = r + u;
-                        float y = o + v;
-                        w = w * 0.96F + 0.03F;
-                        x = x * 0.96F + 0.03F;
-                        y = y * 0.96F + 0.03F;
-                        float bb;
-                        if (this.renderer.getDarkenWorldAmount(f) > 0.0F) {
-                            bb = this.renderer.getDarkenWorldAmount(f);
-                            w = w * (1.0F - bb) + w * 0.7F * bb;
-                            x = x * (1.0F - bb) + x * 0.6F * bb;
-                            y = y * (1.0F - bb) + y * 0.6F * bb;
+                        vector3f2.clamp(0.0F, 1.0F);
+                        float w;
+                        if (m > 0.0F) {
+                            w = Math.max(vector3f2.x(), Math.max(vector3f2.y(), vector3f2.z()));
+                            if (w < 1.0F) {
+                                x = 1.0F / w;
+                                vector3f5 = vector3f2.copy();
+                                vector3f5.mul(x);
+                                vector3f2.lerp(vector3f5, m);
+                            }
                         }
 
-                        if (level.dimension.getType() == DimensionType.THE_END) {
-                            w = 0.22F + p * 0.75F;
-                            x = 0.28F + u * 0.75F;
-                            y = 0.25F + v * 0.75F;
-                        }
-
-                        if (l > 0.0F) {
-                            bb = Math.min(1.0F / w, Math.min(1.0F / x, 1.0F / y));
-                            w = w * (1.0F - l) + w * bb * l;
-                            x = x * (1.0F - l) + x * bb * l;
-                            y = y * (1.0F - l) + y * bb * l;
-                        }
-
-                        w = Mth.clamp(w, 0.0F, 1.0F);
-                        x = Mth.clamp(x, 0.0F, 1.0F);
-                        y = Mth.clamp(y, 0.0F, 1.0F);
-                        bb = (float)this.minecraft.options.gamma;
-                        float cb = 1.0F - w;
-                        float db = 1.0F - x;
-                        float eb = 1.0F - y;
-                        cb = 1.0F - cb * cb * cb * cb;
-                        db = 1.0F - db * db * db * db;
-                        eb = 1.0F - eb * eb * eb * eb;
-                        w = w * (1.0F - bb) + cb * bb;
-                        x = x * (1.0F - bb) + db * bb;
-                        y = y * (1.0F - bb) + eb * bb;
-                        w = w * 0.96F + 0.03F;
-                        x = x * 0.96F + 0.03F;
-                        y = y * 0.96F + 0.03F;
-                        w = Mth.clamp(w, 0.0F, 1.0F);
-                        x = Mth.clamp(x, 0.0F, 1.0F);
-                        y = Mth.clamp(y, 0.0F, 1.0F);
-                        int fb = true;
-                        int gb = (int)(w * 255.0F);
-                        int hb = (int)(x * 255.0F);
-                        int ib = (int)(y * 255.0F);
-                        this.lightPixels.setPixelRGBA(n, m, -16777216 | ib << 16 | hb << 8 | gb);
+                        w = (float)this.minecraft.options.gamma;
+                        Vector3f vector3f6 = vector3f2.copy();
+                        vector3f6.map(this::notGamma);
+                        vector3f2.lerp(vector3f6, w);
+                        vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+                        vector3f2.clamp(0.0F, 1.0F);
+                        vector3f2.mul(255.0F);
+                        int z = true;
+                        int ab = (int)vector3f2.x();
+                        int bb = (int)vector3f2.y();
+                        int cb = (int)vector3f2.z();
+                        this.lightPixels.setPixelRGBA(p, o, -16777216 | cb << 16 | bb << 8 | ab);
                     }
                 }
 
                 this.lightTexture.upload();
-                this.updateLightTexture = false;
                 this.minecraft.getProfiler().pop();
             }
         }
     }
 
+    private float notGamma(float f) {
+        float g = 1.0F - f;
+        return 1.0F - g * g * g * g;
+    }
+
     private float getBrightness(Level level, int i) {
-        return level.dimension.getBrightnessRamp()[i];
+        return level.dimension.getBrightness(i);
     }
 
     public static int pack(int i, int j) {
-        return i | j << 16;
-    }
-
-    public static int block(int i) {
-        return i & '\uffff';
-    }
-
-    public static int sky(int i) {
-        return i >> 16 & '\uffff';
+        return i << 4 | j << 20;
     }
 }
 

@@ -22,7 +22,7 @@ public class LeashKnotModel<T extends Entity> extends ListModel<T> {
         return ImmutableList.of(this.knot);
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.knot.yRot = i * 0.017453292F;
         this.knot.xRot = j * 0.017453292F;
     }

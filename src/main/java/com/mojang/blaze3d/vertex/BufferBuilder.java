@@ -83,7 +83,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         for(int k = 0; k < is.length; is[k] = k++) {
         }
 
-        IntArrays.quickSort(is, (ix, jx) -> {
+        IntArrays.mergeSort(is, (ix, jx) -> {
             return Floats.compare(fs[jx], fs[ix]);
         });
         BitSet bitSet = new BitSet();

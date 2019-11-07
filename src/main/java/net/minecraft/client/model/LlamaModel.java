@@ -67,7 +67,7 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
         --this.leg3.z;
     }
 
-    public void setupAnim(T abstractChestedHorse, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(T abstractChestedHorse, float f, float g, float h, float i, float j) {
         this.head.xRot = j * 0.017453292F;
         this.head.yRot = i * 0.017453292F;
         this.body.xRot = 1.5707964F;
@@ -87,24 +87,24 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
             float l = 0.7F;
             poseStack.scale(0.71428573F, 0.64935064F, 0.7936508F);
             poseStack.translate(0.0, 1.3125, 0.2199999988079071);
-            this.head.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+            this.head.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             poseStack.popPose();
             poseStack.pushPose();
             float m = 1.1F;
             poseStack.scale(0.625F, 0.45454544F, 0.45454544F);
             poseStack.translate(0.0, 2.0625, 0.0);
-            this.body.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+            this.body.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
             poseStack.translate(0.0, 2.0625, 0.0);
             ImmutableList.of(this.leg0, this.leg1, this.leg2, this.leg3, this.chest1, this.chest2).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
             poseStack.popPose();
         } else {
             ImmutableList.of(this.head, this.body, this.leg0, this.leg1, this.leg2, this.leg3, this.chest1, this.chest2).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, 0.0625F, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
             });
         }
 

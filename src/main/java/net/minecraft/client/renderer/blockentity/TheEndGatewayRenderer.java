@@ -18,19 +18,19 @@ public class TheEndGatewayRenderer extends TheEndPortalRenderer<TheEndGatewayBlo
         super(blockEntityRenderDispatcher);
     }
 
-    public void render(TheEndGatewayBlockEntity theEndGatewayBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(TheEndGatewayBlockEntity theEndGatewayBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         if (theEndGatewayBlockEntity.isSpawning() || theEndGatewayBlockEntity.isCoolingDown()) {
-            float h = theEndGatewayBlockEntity.isSpawning() ? theEndGatewayBlockEntity.getSpawnPercent(g) : theEndGatewayBlockEntity.getCooldownPercent(g);
-            double k = theEndGatewayBlockEntity.isSpawning() ? 256.0 - e : 50.0;
-            h = Mth.sin(h * 3.1415927F);
-            int l = Mth.floor((double)h * k);
+            float g = theEndGatewayBlockEntity.isSpawning() ? theEndGatewayBlockEntity.getSpawnPercent(f) : theEndGatewayBlockEntity.getCooldownPercent(f);
+            double d = theEndGatewayBlockEntity.isSpawning() ? 256.0 : 50.0;
+            g = Mth.sin(g * 3.1415927F);
+            int k = Mth.floor((double)g * d);
             float[] fs = theEndGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA.getTextureDiffuseColors() : DyeColor.PURPLE.getTextureDiffuseColors();
-            long m = theEndGatewayBlockEntity.getLevel().getGameTime();
-            BeaconRenderer.renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, g, h, m, 0, l, fs, 0.15F, 0.175F);
-            BeaconRenderer.renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, g, h, m, 0, -l, fs, 0.15F, 0.175F);
+            long l = theEndGatewayBlockEntity.getLevel().getGameTime();
+            BeaconRenderer.renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, f, g, l, 0, k, fs, 0.15F, 0.175F);
+            BeaconRenderer.renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, f, g, l, 0, -k, fs, 0.15F, 0.175F);
         }
 
-        super.render((TheEndPortalBlockEntity)theEndGatewayBlockEntity, d, e, f, g, poseStack, multiBufferSource, i, j);
+        super.render((TheEndPortalBlockEntity)theEndGatewayBlockEntity, f, poseStack, multiBufferSource, i, j);
     }
 
     protected int getPasses(double d) {

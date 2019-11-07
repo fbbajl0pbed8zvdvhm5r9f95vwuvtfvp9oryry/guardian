@@ -70,15 +70,15 @@ public class RavagerModel extends ListModel<Ravager> {
         return ImmutableList.of(this.neck, this.body, this.leg0, this.leg1, this.leg2, this.leg3);
     }
 
-    public void setupAnim(Ravager ravager, float f, float g, float h, float i, float j, float k) {
+    public void setupAnim(Ravager ravager, float f, float g, float h, float i, float j) {
         this.head.xRot = j * 0.017453292F;
         this.head.yRot = i * 0.017453292F;
         this.body.xRot = 1.5707964F;
-        float l = 0.4F * g;
-        this.leg0.xRot = Mth.cos(f * 0.6662F) * l;
-        this.leg1.xRot = Mth.cos(f * 0.6662F + 3.1415927F) * l;
-        this.leg2.xRot = Mth.cos(f * 0.6662F + 3.1415927F) * l;
-        this.leg3.xRot = Mth.cos(f * 0.6662F) * l;
+        float k = 0.4F * g;
+        this.leg0.xRot = Mth.cos(f * 0.6662F) * k;
+        this.leg1.xRot = Mth.cos(f * 0.6662F + 3.1415927F) * k;
+        this.leg2.xRot = Mth.cos(f * 0.6662F + 3.1415927F) * k;
+        this.leg3.xRot = Mth.cos(f * 0.6662F) * k;
     }
 
     public void prepareMobModel(Ravager ravager, float f, float g, float h) {

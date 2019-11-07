@@ -39,12 +39,12 @@ public class SquidModel<T extends Entity> extends ListModel<T> {
         this.parts = builder.build();
     }
 
-    public void setupAnim(T entity, float f, float g, float h, float i, float j, float k) {
-        ModelPart[] var8 = this.tentacles;
-        int var9 = var8.length;
+    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
+        ModelPart[] var7 = this.tentacles;
+        int var8 = var7.length;
 
-        for(int var10 = 0; var10 < var9; ++var10) {
-            ModelPart modelPart = var8[var10];
+        for(int var9 = 0; var9 < var8; ++var9) {
+            ModelPart modelPart = var7[var9];
             modelPart.xRot = h;
         }
 

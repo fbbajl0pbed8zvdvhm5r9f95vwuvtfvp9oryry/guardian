@@ -9,6 +9,8 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 public class RandomPos {
@@ -36,16 +38,26 @@ public class RandomPos {
     }
 
     @Nullable
-    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
+    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, boolean bl) {
         Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
-        return generateRandomPos(pathfinderMob, i, j, vec32);
+        return generateRandomPos(pathfinderMob, i, j, vec32, bl);
+    }
+
+    @Nullable
+    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
+        return getPosTowards(pathfinderMob, i, j, vec3, true);
+    }
+
+    @Nullable
+    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, double d, boolean bl) {
+        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
+        pathfinderMob.getClass();
+        return generateRandomPos(pathfinderMob, i, j, vec32, bl, d, pathfinderMob::getWalkTargetValue);
     }
 
     @Nullable
     public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, double d) {
-        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
-        pathfinderMob.getClass();
-        return generateRandomPos(pathfinderMob, i, j, vec32, true, d, pathfinderMob::getWalkTargetValue);
+        return getPosTowards(pathfinderMob, i, j, vec3, d, true);
     }
 
     @Nullable
@@ -72,6 +84,12 @@ public class RandomPos {
     private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, @Nullable Vec3 vec3) {
         pathfinderMob.getClass();
         return generateRandomPos(pathfinderMob, i, j, vec3, true, 1.5707963705062866, pathfinderMob::getWalkTargetValue);
+    }
+
+    @Nullable
+    private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, @Nullable Vec3 vec3, boolean bl) {
+        pathfinderMob.getClass();
+        return generateRandomPos(pathfinderMob, i, j, vec3, bl, 1.5707963705062866, pathfinderMob::getWalkTargetValue);
     }
 
     @Nullable
@@ -125,11 +143,14 @@ public class RandomPos {
                     }
 
                     if (bl || !isWaterDestination(blockPos4, pathfinderMob)) {
-                        double f = toDoubleFunction.applyAsDouble(blockPos4);
-                        if (f > e) {
-                            e = f;
-                            blockPos = blockPos4;
-                            bl6 = true;
+                        BlockPathTypes blockPathTypes = WalkNodeEvaluator.getBlockPathTypeStatic(pathfinderMob.level, blockPos4.getX(), blockPos4.getY(), blockPos4.getZ());
+                        if (pathfinderMob.getPathfindingMalus(blockPathTypes) == 0.0F) {
+                            double f = toDoubleFunction.applyAsDouble(blockPos4);
+                            if (f > e) {
+                                e = f;
+                                blockPos = blockPos4;
+                                bl6 = true;
+                            }
                         }
                     }
                 }

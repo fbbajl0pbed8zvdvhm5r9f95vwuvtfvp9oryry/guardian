@@ -1,13 +1,14 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
@@ -23,23 +24,12 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.raidCenters = collection;
     }
 
-    public void render(long l) {
-        RenderSystem.pushMatrix();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
-        this.doRender();
-        RenderSystem.enableTexture();
-        RenderSystem.disableBlend();
-        RenderSystem.popMatrix();
-    }
-
-    private void doRender() {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         BlockPos blockPos = this.getCamera().getBlockPosition();
-        Iterator var2 = this.raidCenters.iterator();
+        Iterator var12 = this.raidCenters.iterator();
 
-        while(var2.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var2.next();
+        while(var12.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var12.next();
             if (blockPos.closerThan(blockPos2, 160.0)) {
                 highlightRaidCenter(blockPos2);
             }

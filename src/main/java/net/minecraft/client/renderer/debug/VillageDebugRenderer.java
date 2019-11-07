@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -16,12 +17,12 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.protocol.game.DebugVillagerNameGenerator;
+import net.minecraft.network.protocol.game.DebugMobNameGenerator;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import org.apache.logging.log4j.LogManager;
@@ -76,12 +77,12 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.brainDumpsPerEntity.put(brainDump.uuid, brainDump);
     }
 
-    public void render(long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
-        this.doRender();
+        this.doRender(d, e, f);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         RenderSystem.popMatrix();
@@ -91,8 +92,8 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     }
 
-    private void doRender() {
-        BlockPos blockPos = this.getCamera().getBlockPosition();
+    private void doRender(double d, double e, double f) {
+        BlockPos blockPos = new BlockPos(d, e, f);
         this.villageSections.forEach((sectionPos) -> {
             if (blockPos.closerThan(sectionPos.center(), 60.0)) {
                 highlightVillageSection(sectionPos);
@@ -101,14 +102,14 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         });
         this.brainDumpsPerEntity.values().forEach((brainDump) -> {
             if (this.isPlayerCloseEnoughToMob(brainDump)) {
-                this.renderVillagerInfo(brainDump);
+                this.renderVillagerInfo(brainDump, d, e, f);
             }
 
         });
-        Iterator var2 = this.pois.keySet().iterator();
+        Iterator var8 = this.pois.keySet().iterator();
 
-        while(var2.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var2.next();
+        while(var8.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var8.next();
             if (blockPos.closerThan(blockPos2, 30.0)) {
                 highlightPoi(blockPos2);
             }
@@ -138,11 +139,15 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     private static void highlightPoi(BlockPos blockPos) {
         float f = 0.05F;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         DebugRenderer.renderFilledBox(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
     }
 
     private void renderGhostPoi(BlockPos blockPos, List<String> list) {
         float f = 0.05F;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         DebugRenderer.renderFilledBox(blockPos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
         renderTextOverPos("" + list, blockPos, 0, -256);
         renderTextOverPos("Ghost POI", blockPos, 1, -65536);
@@ -162,14 +167,14 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         renderTextOverPoi(poiInfo.type, poiInfo, i, -1);
     }
 
-    private void renderPath(BrainDump brainDump) {
+    private void renderPath(BrainDump brainDump, double d, double e, double f) {
         if (brainDump.path != null) {
-            PathfindingRenderer.renderPath(this.getCamera(), brainDump.path, 0.5F, false, false);
+            PathfindingRenderer.renderPath(brainDump.path, 0.5F, false, false, d, e, f);
         }
 
     }
 
-    private void renderVillagerInfo(BrainDump brainDump) {
+    private void renderVillagerInfo(BrainDump brainDump, double d, double e, double f) {
         boolean bl = this.isVillagerSelected(brainDump);
         int i = 0;
         renderTextOverMob(brainDump.pos, i, brainDump.name, -1, 0.03F);
@@ -184,18 +189,18 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             ++i;
         }
 
-        Iterator var4;
+        Iterator var10;
         String string4;
         if (bl) {
-            for(var4 = brainDump.behaviors.iterator(); var4.hasNext(); ++i) {
-                string4 = (String)var4.next();
+            for(var10 = brainDump.behaviors.iterator(); var10.hasNext(); ++i) {
+                string4 = (String)var10.next();
                 renderTextOverMob(brainDump.pos, i, string4, -16711681, 0.02F);
             }
         }
 
         if (bl) {
-            for(var4 = brainDump.activities.iterator(); var4.hasNext(); ++i) {
-                string4 = (String)var4.next();
+            for(var10 = brainDump.activities.iterator(); var10.hasNext(); ++i) {
+                string4 = (String)var10.next();
                 renderTextOverMob(brainDump.pos, i, string4, -16711936, 0.02F);
             }
         }
@@ -206,8 +211,8 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl) {
-            for(var4 = brainDump.gossips.iterator(); var4.hasNext(); ++i) {
-                string4 = (String)var4.next();
+            for(var10 = brainDump.gossips.iterator(); var10.hasNext(); ++i) {
+                string4 = (String)var10.next();
                 if (string4.startsWith(brainDump.name)) {
                     renderTextOverMob(brainDump.pos, i, string4, -1, 0.02F);
                 } else {
@@ -217,14 +222,14 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl) {
-            for(var4 = Lists.reverse(brainDump.memories).iterator(); var4.hasNext(); ++i) {
-                string4 = (String)var4.next();
+            for(var10 = Lists.reverse(brainDump.memories).iterator(); var10.hasNext(); ++i) {
+                string4 = (String)var10.next();
                 renderTextOverMob(brainDump.pos, i, string4, -3355444, 0.02F);
             }
         }
 
         if (bl) {
-            this.renderPath(brainDump);
+            this.renderPath(brainDump, d, e, f);
         }
 
     }
@@ -254,12 +259,8 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         DebugRenderer.renderFloatingText(string, g, h, k, j, f, false, 0.5F, true);
     }
 
-    private Camera getCamera() {
-        return this.minecraft.gameRenderer.getMainCamera();
-    }
-
     private Set<String> getTicketHolderNames(PoiInfo poiInfo) {
-        return (Set)this.getTicketHolders(poiInfo.pos).stream().map(DebugVillagerNameGenerator::getVillagerName).collect(Collectors.toSet());
+        return (Set)this.getTicketHolders(poiInfo.pos).stream().map(DebugMobNameGenerator::getMobName).collect(Collectors.toSet());
     }
 
     private boolean isVillagerSelected(BrainDump brainDump) {

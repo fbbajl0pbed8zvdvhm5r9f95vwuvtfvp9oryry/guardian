@@ -126,7 +126,6 @@ public class WrittenBookItem extends Item {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isFoil(ItemStack itemStack) {
         return true;
     }

@@ -22,7 +22,7 @@ public final class TheEndBiome extends Biome {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getSkyColor(float f) {
+    public int getSkyColor() {
         return 0;
     }
 }

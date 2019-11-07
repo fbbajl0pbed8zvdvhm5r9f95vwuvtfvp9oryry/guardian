@@ -68,11 +68,6 @@ public enum DyeColor implements StringRepresentable {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getTextureDiffuseColorBGR() {
-        return this.textureDiffuseColorBGR;
-    }
-
     public float[] getTextureDiffuseColors() {
         return this.textureDiffuseColors;
     }
@@ -85,17 +80,17 @@ public enum DyeColor implements StringRepresentable {
         return this.fireworkColor;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getTextColor() {
+        return this.textColor;
+    }
+
     public static DyeColor byId(int i) {
         if (i < 0 || i >= BY_ID.length) {
             i = 0;
         }
 
         return BY_ID[i];
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getTextColor() {
-        return this.textColor;
     }
 
     public static DyeColor byName(String string, DyeColor dyeColor) {
@@ -112,14 +107,14 @@ public enum DyeColor implements StringRepresentable {
         return dyeColor;
     }
 
-    public String toString() {
-        return this.name;
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public static DyeColor byFireworkColor(int i) {
         return (DyeColor)BY_FIREWORK_COLOR.get(i);
+    }
+
+    public String toString() {
+        return this.name;
     }
 
     public String getSerializedName() {

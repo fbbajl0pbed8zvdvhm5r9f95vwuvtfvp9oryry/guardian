@@ -28,38 +28,38 @@ public class DirectAssetIndex extends AssetIndex {
         return new File(this.assetsDirectory, resourceLocation.toString().replace(':', '/'));
     }
 
-    public File getFile(String string) {
+    public File getRootFile(String string) {
         return new File(this.assetsDirectory, string);
     }
 
-    public Collection<String> getFiles(String string, int i, Predicate<String> predicate) {
-        Path path = this.assetsDirectory.toPath().resolve("minecraft/");
+    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
+        Path path = this.assetsDirectory.toPath().resolve(string2);
 
         try {
             Stream<Path> stream = Files.walk(path.resolve(string), i, new FileVisitOption[0]);
-            Throwable var6 = null;
+            Throwable var7 = null;
 
-            Collection var7;
+            Collection var8;
             try {
-                Stream var10000 = stream.filter((pathx) -> {
+                var8 = (Collection)stream.filter((pathx) -> {
                     return Files.isRegularFile(pathx, new LinkOption[0]);
                 }).filter((pathx) -> {
                     return !pathx.endsWith(".mcmeta");
-                });
-                path.getClass();
-                var7 = (Collection)var10000.map(path::relativize).map(Object::toString).map((stringx) -> {
-                    return stringx.replaceAll("\\\\", "/");
-                }).filter(predicate).collect(Collectors.toList());
-            } catch (Throwable var18) {
-                var6 = var18;
-                throw var18;
+                }).filter((pathx) -> {
+                    return predicate.test(pathx.getFileName().toString());
+                }).map((path2) -> {
+                    return new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/"));
+                }).collect(Collectors.toList());
+            } catch (Throwable var19) {
+                var7 = var19;
+                throw var19;
             } finally {
                 if (stream != null) {
-                    if (var6 != null) {
+                    if (var7 != null) {
                         try {
                             stream.close();
-                        } catch (Throwable var17) {
-                            var6.addSuppressed(var17);
+                        } catch (Throwable var18) {
+                            var7.addSuppressed(var18);
                         }
                     } else {
                         stream.close();
@@ -68,10 +68,10 @@ public class DirectAssetIndex extends AssetIndex {
 
             }
 
-            return var7;
-        } catch (NoSuchFileException var20) {
-        } catch (IOException var21) {
-            LOGGER.warn((String)"Unable to getFiles on {}", (Object)string, (Object)var21);
+            return var8;
+        } catch (NoSuchFileException var21) {
+        } catch (IOException var22) {
+            LOGGER.warn((String)"Unable to getFiles on {}", (Object)string, (Object)var22);
         }
 
         return Collections.emptyList();

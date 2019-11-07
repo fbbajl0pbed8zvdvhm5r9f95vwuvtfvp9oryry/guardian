@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import java.util.List;
@@ -22,14 +23,14 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         super(blockEntityRenderDispatcher);
     }
 
-    public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(BeaconBlockEntity beaconBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         long l = beaconBlockEntity.getLevel().getGameTime();
         List<BeaconBlockEntity.BeaconBeamSection> list = beaconBlockEntity.getBeamSections();
         int k = 0;
 
         for(int m = 0; m < list.size(); ++m) {
             BeaconBlockEntity.BeaconBeamSection beaconBeamSection = (BeaconBlockEntity.BeaconBeamSection)list.get(m);
-            renderBeaconBeam(poseStack, multiBufferSource, g, l, k, m == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
+            renderBeaconBeam(poseStack, multiBufferSource, f, l, k, m == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
             k += beaconBeamSection.getHeight();
         }
 
@@ -61,7 +62,7 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         float ob = 1.0F;
         float pb = -1.0F + p;
         float qb = (float)j * g * (0.5F / h) + pb;
-        renderPart(poseStack, multiBufferSource.getBuffer(RenderType.entitySolid(resourceLocation)), q, r, s, 1.0F, i, m, 0.0F, h, h, 0.0F, jb, 0.0F, 0.0F, ab, 0.0F, 1.0F, qb, pb);
+        renderPart(poseStack, multiBufferSource.getBuffer(RenderType.beaconBeam(resourceLocation, false)), q, r, s, 1.0F, i, m, 0.0F, h, h, 0.0F, jb, 0.0F, 0.0F, ab, 0.0F, 1.0F, qb, pb);
         poseStack.popPose();
         fb = -k;
         float gb = -k;
@@ -71,27 +72,29 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         ob = 1.0F;
         pb = -1.0F + p;
         qb = (float)j * g + pb;
-        renderPart(poseStack, multiBufferSource.getBuffer(RenderType.beaconBeam()), q, r, s, 0.125F, i, m, fb, gb, k, ib, jb, k, k, k, 0.0F, 1.0F, qb, pb);
+        renderPart(poseStack, multiBufferSource.getBuffer(RenderType.beaconBeam(resourceLocation, true)), q, r, s, 0.125F, i, m, fb, gb, k, ib, jb, k, k, k, 0.0F, 1.0F, qb, pb);
         poseStack.popPose();
     }
 
     private static void renderPart(PoseStack poseStack, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j, int k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u, float v, float w) {
-        Matrix4f matrix4f = poseStack.getPose();
-        renderQuad(matrix4f, vertexConsumer, f, g, h, i, j, k, l, m, n, o, t, u, v, w);
-        renderQuad(matrix4f, vertexConsumer, f, g, h, i, j, k, r, s, p, q, t, u, v, w);
-        renderQuad(matrix4f, vertexConsumer, f, g, h, i, j, k, n, o, r, s, t, u, v, w);
-        renderQuad(matrix4f, vertexConsumer, f, g, h, i, j, k, p, q, l, m, t, u, v, w);
+        PoseStack.Pose pose = poseStack.last();
+        Matrix4f matrix4f = pose.pose();
+        Matrix3f matrix3f = pose.normal();
+        renderQuad(matrix4f, matrix3f, vertexConsumer, f, g, h, i, j, k, l, m, n, o, t, u, v, w);
+        renderQuad(matrix4f, matrix3f, vertexConsumer, f, g, h, i, j, k, r, s, p, q, t, u, v, w);
+        renderQuad(matrix4f, matrix3f, vertexConsumer, f, g, h, i, j, k, n, o, r, s, t, u, v, w);
+        renderQuad(matrix4f, matrix3f, vertexConsumer, f, g, h, i, j, k, p, q, l, m, t, u, v, w);
     }
 
-    private static void renderQuad(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j, int k, float l, float m, float n, float o, float p, float q, float r, float s) {
-        addVertex(matrix4f, vertexConsumer, f, g, h, i, k, l, m, q, r);
-        addVertex(matrix4f, vertexConsumer, f, g, h, i, j, l, m, q, s);
-        addVertex(matrix4f, vertexConsumer, f, g, h, i, j, n, o, p, s);
-        addVertex(matrix4f, vertexConsumer, f, g, h, i, k, n, o, p, r);
+    private static void renderQuad(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j, int k, float l, float m, float n, float o, float p, float q, float r, float s) {
+        addVertex(matrix4f, matrix3f, vertexConsumer, f, g, h, i, k, l, m, q, r);
+        addVertex(matrix4f, matrix3f, vertexConsumer, f, g, h, i, j, l, m, q, s);
+        addVertex(matrix4f, matrix3f, vertexConsumer, f, g, h, i, j, n, o, p, s);
+        addVertex(matrix4f, matrix3f, vertexConsumer, f, g, h, i, k, n, o, p, r);
     }
 
-    private static void addVertex(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j, float k, float l, float m, float n) {
-        vertexConsumer.vertex(matrix4f, k, (float)j, l).color(f, g, h, i).uv(m, n).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(0.0F, 1.0F, 0.0F).endVertex();
+    private static void addVertex(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, float f, float g, float h, float i, int j, float k, float l, float m, float n) {
+        vertexConsumer.vertex(matrix4f, k, (float)j, l).color(f, g, h, i).uv(m, n).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(matrix3f, 0.0F, 1.0F, 0.0F).endVertex();
     }
 
     public boolean shouldRenderOffScreen(BeaconBlockEntity beaconBlockEntity) {

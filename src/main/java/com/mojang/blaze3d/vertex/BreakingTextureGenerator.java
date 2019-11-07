@@ -27,12 +27,12 @@ public class BreakingTextureGenerator extends DefaultedVertexConsumer {
     private float ny;
     private float nz;
 
-    public BreakingTextureGenerator(VertexConsumer vertexConsumer, Matrix4f matrix4f) {
+    public BreakingTextureGenerator(VertexConsumer vertexConsumer, PoseStack.Pose pose) {
         this.delegate = vertexConsumer;
-        this.cameraInversePose = matrix4f.copy();
+        this.cameraInversePose = pose.pose().copy();
         this.cameraInversePose.invert();
-        this.normalPose = new Matrix3f(matrix4f);
-        this.normalPose.transpose();
+        this.normalPose = pose.normal().copy();
+        this.normalPose.invert();
         this.resetState();
     }
 
@@ -58,24 +58,12 @@ public class BreakingTextureGenerator extends DefaultedVertexConsumer {
         Direction direction = Direction.getNearest(vector3f.x(), vector3f.y(), vector3f.z());
         Vector4f vector4f = new Vector4f(this.x, this.y, this.z, 1.0F);
         vector4f.transform(this.cameraInversePose);
-        float j;
-        float k;
-        switch (direction.getAxis()) {
-            case X:
-                j = vector4f.z();
-                k = vector4f.y();
-                break;
-            case Y:
-                j = vector4f.x();
-                k = vector4f.z();
-                break;
-            case Z:
-            default:
-                j = vector4f.x();
-                k = vector4f.y();
-        }
-
-        this.delegate.vertex((double)this.x, (double)this.y, (double)this.z).color(this.r, this.g, this.b, this.a).uv(j, -k).overlayCoords(this.overlayU, this.overlayV).uv2(this.lightCoords).normal(this.nx, this.ny, this.nz).endVertex();
+        vector4f.transform(Vector3f.YP.rotationDegrees(180.0F));
+        vector4f.transform(Vector3f.XP.rotationDegrees(-90.0F));
+        vector4f.transform(direction.getRotation());
+        float f = -vector4f.x();
+        float g = -vector4f.y();
+        this.delegate.vertex((double)this.x, (double)this.y, (double)this.z).color(this.r, this.g, this.b, this.a).uv(f, g).overlayCoords(this.overlayU, this.overlayV).uv2(this.lightCoords).normal(this.nx, this.ny, this.nz).endVertex();
         this.resetState();
     }
 
