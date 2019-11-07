@@ -27,11 +27,10 @@ public class VindicatorRenderer extends IllagerRenderer<Vindicator> {
                     float h,
                     float j,
                     float k,
-                    float l,
-                    float m
+                    float l
                 ) {
                     if (vindicator.isAggressive()) {
-                        super.render(poseStack, multiBufferSource, i, vindicator, f, g, h, j, k, l, m);
+                        super.render(poseStack, multiBufferSource, i, vindicator, f, g, h, j, k, l);
                     }
                 }
             }

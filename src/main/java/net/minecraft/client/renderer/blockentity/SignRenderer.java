@@ -1,20 +1,14 @@
 package net.minecraft.client.renderer.blockentity;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.ComponentRenderUtils;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -32,88 +26,57 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
-    private final ModelPart sign = new ModelPart(64, 32, 0, 0);
-    private final ModelPart stick;
+    private final SignRenderer.SignModel signModel = new SignRenderer.SignModel();
 
     public SignRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
         super(blockEntityRenderDispatcher);
-        this.sign.addBox(-12.0F, -14.0F, -1.0F, 24.0F, 12.0F, 2.0F, 0.0F);
-        this.stick = new ModelPart(64, 32, 0, 14);
-        this.stick.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 14.0F, 2.0F, 0.0F);
     }
 
-    public void render(
-        SignBlockEntity signBlockEntity, double d, double e, double f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j
-    ) {
+    public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         BlockState blockState = signBlockEntity.getBlockState();
         poseStack.pushPose();
-        float h = 0.6666667F;
+        float g = 0.6666667F;
         if (blockState.getBlock() instanceof StandingSignBlock) {
             poseStack.translate(0.5, 0.5, 0.5);
-            float k = -(blockState.getValue(StandingSignBlock.ROTATION) * 360 / 16.0F);
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
-            this.stick.visible = true;
+            float h = -(blockState.getValue(StandingSignBlock.ROTATION) * 360 / 16.0F);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+            this.signModel.stick.visible = true;
         } else {
             poseStack.translate(0.5, 0.5, 0.5);
-            float l = -blockState.getValue(WallSignBlock.FACING).toYRot();
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(l));
+            float k = -blockState.getValue(WallSignBlock.FACING).toYRot();
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(k));
             poseStack.translate(0.0, -0.3125, -0.4375);
-            this.stick.visible = false;
+            this.signModel.stick.visible = false;
         }
 
-        TextureAtlasSprite textureAtlasSprite = this.getSprite(this.getTexture(blockState.getBlock()));
+        TextureAtlasSprite textureAtlasSprite = this.getSprite(getTexture(blockState.getBlock()));
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
-        this.sign.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
-        this.stick.render(poseStack, vertexConsumer, 0.0625F, i, j, textureAtlasSprite);
+        this.signModel.sign.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
+        this.signModel.stick.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
         poseStack.popPose();
         Font font = this.renderer.getFont();
-        float m = 0.010416667F;
+        float l = 0.010416667F;
         poseStack.translate(0.0, 0.33333334F, 0.046666667F);
         poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
-        int n = signBlockEntity.getColor().getTextColor();
+        int m = signBlockEntity.getColor().getTextColor();
 
-        for (int o = 0; o < 4; o++) {
-            String string = signBlockEntity.getRenderMessage(o, component -> {
+        for (int n = 0; n < 4; n++) {
+            String string = signBlockEntity.getRenderMessage(n, component -> {
                 List<Component> list = ComponentRenderUtils.wrapComponents(component, 90, font, false, true);
                 return list.isEmpty() ? "" : list.get(0).getColoredString();
             });
             if (string != null) {
-                float p = -font.width(string) / 2;
-                font.drawInBatch(string, p, o * 10 - signBlockEntity.messages.length * 5, n, false, poseStack.getPose(), multiBufferSource, false, 0, i);
-                if (o == signBlockEntity.getSelectedLine() && signBlockEntity.getCursorPos() >= 0) {
-                    int q = font.width(string.substring(0, Math.max(Math.min(signBlockEntity.getCursorPos(), string.length()), 0)));
-                    int r = font.isBidirectional() ? -1 : 1;
-                    int s = (q - font.width(string) / 2) * r;
-                    int t = o * 10 - signBlockEntity.messages.length * 5;
-                    if (signBlockEntity.isShowCursor()) {
-                        if (signBlockEntity.getCursorPos() < string.length()) {
-                            GuiComponent.fill(s, t - 1, s + 1, t + 9, 0xFF000000 | n);
-                        } else {
-                            font.drawInBatch("_", s, t, n, false, poseStack.getPose(), multiBufferSource, false, 0, i);
-                        }
-                    }
-
-                    if (signBlockEntity.getSelectionPos() != signBlockEntity.getCursorPos()) {
-                        int u = Math.min(signBlockEntity.getCursorPos(), signBlockEntity.getSelectionPos());
-                        int v = Math.max(signBlockEntity.getCursorPos(), signBlockEntity.getSelectionPos());
-                        int w = (font.width(string.substring(0, u)) - font.width(string) / 2) * r;
-                        int x = (font.width(string.substring(0, v)) - font.width(string) / 2) * r;
-                        RenderSystem.pushMatrix();
-                        RenderSystem.multMatrix(poseStack.getPose());
-                        this.renderHighlight(Math.min(w, x), t, Math.max(w, x), t + 9);
-                        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                        RenderSystem.popMatrix();
-                    }
-                }
+                float o = -font.width(string) / 2;
+                font.drawInBatch(string, o, n * 10 - signBlockEntity.messages.length * 5, m, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
             }
         }
 
         poseStack.popPose();
     }
 
-    private ResourceLocation getTexture(Block block) {
+    public static ResourceLocation getTexture(Block block) {
         if (block == Blocks.OAK_SIGN || block == Blocks.OAK_WALL_SIGN) {
             return ModelBakery.OAK_SIGN_TEXTURE;
         } else if (block == Blocks.SPRUCE_SIGN || block == Blocks.SPRUCE_WALL_SIGN) {
@@ -129,22 +92,23 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         }
     }
 
-    private void renderHighlight(int i, int j, int k, int l) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.color4f(0.0F, 0.0F, 1.0F, 1.0F);
-        RenderSystem.disableTexture();
-        RenderSystem.enableColorLogicOp();
-        RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
-        bufferBuilder.vertex(i, l, 0.0).endVertex();
-        bufferBuilder.vertex(k, l, 0.0).endVertex();
-        bufferBuilder.vertex(k, j, 0.0).endVertex();
-        bufferBuilder.vertex(i, j, 0.0).endVertex();
-        bufferBuilder.end();
-        BufferUploader.end(bufferBuilder);
-        RenderSystem.disableColorLogicOp();
-        RenderSystem.enableTexture();
+    @Environment(EnvType.CLIENT)
+    public static final class SignModel extends Model {
+        public final ModelPart sign = new ModelPart(64, 32, 0, 0);
+        public final ModelPart stick;
+
+        public SignModel() {
+            super(RenderType::entityCutoutNoCull);
+            this.sign.addBox(-12.0F, -14.0F, -1.0F, 24.0F, 12.0F, 2.0F, 0.0F);
+            this.stick = new ModelPart(64, 32, 0, 14);
+            this.stick.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 14.0F, 2.0F, 0.0F);
+        }
+
+        @Override
+        public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+            this.sign.render(poseStack, vertexConsumer, i, j, null, f, g, h);
+            this.stick.render(poseStack, vertexConsumer, i, j, null, f, g, h);
+        }
     }
 }
 

@@ -59,7 +59,6 @@ import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -71,7 +70,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public final List<BlockEntity> tickableBlockEntities = Lists.newArrayList();
     protected final List<BlockEntity> pendingBlockEntities = Lists.newArrayList();
     protected final List<BlockEntity> blockEntitiesToUnload = Lists.newArrayList();
-    private final long cloudColor = 16777215L;
     private final Thread thread;
     private int skyDarken;
     protected int randValue = new Random().nextInt();
@@ -80,7 +78,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float rainLevel;
     protected float oThunderLevel;
     protected float thunderLevel;
-    private int skyFlashTime;
     public final Random random = new Random();
     public final Dimension dimension;
     protected final ChunkSource chunkSource;
@@ -394,64 +391,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getSkyDarken(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.2F);
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        h = 1.0F - h;
-        h = (float)(h * (1.0 - this.getRainLevel(f) * 5.0F / 16.0));
-        h = (float)(h * (1.0 - this.getThunderLevel(f) * 5.0F / 16.0));
-        return h * 0.8F + 0.2F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getSkyColor(BlockPos blockPos, float f) {
-        float g = this.getTimeOfDay(f);
-        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        Biome biome = this.getBiome(blockPos);
-        float i = biome.getTemperature(blockPos);
-        int j = biome.getSkyColor(i);
-        float k = (j >> 16 & 0xFF) / 255.0F;
-        float l = (j >> 8 & 0xFF) / 255.0F;
-        float m = (j & 0xFF) / 255.0F;
-        k *= h;
-        l *= h;
-        m *= h;
-        float n = this.getRainLevel(f);
-        if (n > 0.0F) {
-            float o = (k * 0.3F + l * 0.59F + m * 0.11F) * 0.6F;
-            float p = 1.0F - n * 0.75F;
-            k = k * p + o * (1.0F - p);
-            l = l * p + o * (1.0F - p);
-            m = m * p + o * (1.0F - p);
-        }
-
-        float q = this.getThunderLevel(f);
-        if (q > 0.0F) {
-            float r = (k * 0.3F + l * 0.59F + m * 0.11F) * 0.2F;
-            float s = 1.0F - q * 0.75F;
-            k = k * s + r * (1.0F - s);
-            l = l * s + r * (1.0F - s);
-            m = m * s + r * (1.0F - s);
-        }
-
-        if (this.skyFlashTime > 0) {
-            float t = this.skyFlashTime - f;
-            if (t > 1.0F) {
-                t = 1.0F;
-            }
-
-            t *= 0.45F;
-            k = k * (1.0F - t) + 0.8F * t;
-            l = l * (1.0F - t) + 0.8F * t;
-            m = m * (1.0F - t) + 1.0F * t;
-        }
-
-        return new Vec3(k, l, m);
-    }
-
     public float getSunAngle(float f) {
         float g = this.getTimeOfDay(f);
         return g * (float) (Math.PI * 2);
@@ -474,52 +413,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         return bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getCloudColor(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        float i = 1.0F;
-        float j = 1.0F;
-        float k = 1.0F;
-        float l = this.getRainLevel(f);
-        if (l > 0.0F) {
-            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
-            float n = 1.0F - l * 0.95F;
-            i = i * n + m * (1.0F - n);
-            j = j * n + m * (1.0F - n);
-            k = k * n + m * (1.0F - n);
-        }
-
-        i *= h * 0.9F + 0.1F;
-        j *= h * 0.9F + 0.1F;
-        k *= h * 0.85F + 0.15F;
-        float o = this.getThunderLevel(f);
-        if (o > 0.0F) {
-            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
-            float q = 1.0F - o * 0.95F;
-            i = i * q + p * (1.0F - q);
-            j = j * q + p * (1.0F - q);
-            k = k * q + p * (1.0F - q);
-        }
-
-        return new Vec3(i, j, k);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getFogColor(float f) {
-        float g = this.getTimeOfDay(f);
-        return this.dimension.getFogColor(g, f);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getStarBrightness(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        return h * h * 0.5F;
     }
 
     public void addAllPendingBlockEntities(Collection<BlockEntity> collection) {
@@ -1175,11 +1068,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.dimension.isHasCeiling() ? 128 : 256;
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.levelData.getGeneratorType() == LevelType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory fillReportDetails(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.setDetail("All players", () -> this.players().size() + " total; " + this.players());
@@ -1238,13 +1126,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.skyDarken;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getSkyFlashTime() {
-        return this.skyFlashTime;
-    }
-
     public void setSkyFlashTime(int i) {
-        this.skyFlashTime = i;
     }
 
     @Override

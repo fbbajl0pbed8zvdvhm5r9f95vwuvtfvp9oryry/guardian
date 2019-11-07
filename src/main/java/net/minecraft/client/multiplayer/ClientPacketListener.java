@@ -52,6 +52,7 @@ import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.renderer.debug.BeeDebugRenderer;
 import net.minecraft.client.renderer.debug.GoalSelectorDebugRenderer;
 import net.minecraft.client.renderer.debug.NeighborsUpdateRenderer;
 import net.minecraft.client.renderer.debug.VillageDebugRenderer;
@@ -304,7 +305,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private final GameProfile localGameProfile;
     private final Screen callbackScreen;
     private Minecraft minecraft;
-    private MultiPlayerLevel level;
+    private ClientLevel level;
     private boolean started;
     private final Map<UUID, PlayerInfo> playerInfoMap = Maps.newHashMap();
     private final ClientAdvancements advancements;
@@ -343,7 +344,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(clientboundLoginPacket, this, this.minecraft);
         this.minecraft.gameMode = new MultiPlayerGameMode(this.minecraft, this);
         this.serverChunkRadius = clientboundLoginPacket.getChunkRadius();
-        this.level = new MultiPlayerLevel(
+        this.level = new ClientLevel(
             this,
             new LevelSettings(
                 clientboundLoginPacket.getSeed(),
@@ -753,7 +754,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
         LevelChunk levelChunk = this.level
             .getChunkSource()
             .replaceWithPacketData(
-                this.level,
                 i,
                 j,
                 clientboundLevelChunkPacket.getBiomes(),
@@ -1051,7 +1051,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         if (dimensionType != localPlayer.dimension) {
             this.started = false;
             Scoreboard scoreboard = this.level.getScoreboard();
-            this.level = new MultiPlayerLevel(
+            this.level = new ClientLevel(
                 this,
                 new LevelSettings(
                     clientboundRespawnPacket.getSeed(),
@@ -2058,14 +2058,46 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 }
 
                 this.minecraft.debugRenderer.villageDebugRenderer.addOrUpdateBrainDump(brainDump);
+            } else if (ClientboundCustomPayloadPacket.DEBUG_BEE.equals(resourceLocation)) {
+                double h = friendlyByteBuf.readDouble();
+                double mb = friendlyByteBuf.readDouble();
+                double nb = friendlyByteBuf.readDouble();
+                Position position2 = new PositionImpl(h, mb, nb);
+                UUID uUID2 = friendlyByteBuf.readUUID();
+                int ob = friendlyByteBuf.readInt();
+                BlockPos blockPos8 = friendlyByteBuf.readBlockPos();
+                BlockPos blockPos9 = friendlyByteBuf.readBlockPos();
+                boolean bl4 = friendlyByteBuf.readBoolean();
+                Path path4;
+                if (bl4) {
+                    path4 = Path.createFromStream(friendlyByteBuf);
+                } else {
+                    path4 = null;
+                }
+
+                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, ob, position2, path4, blockPos8, blockPos9);
+                int pb = friendlyByteBuf.readInt();
+
+                for (int qb = 0; qb < pb; qb++) {
+                    String string10 = friendlyByteBuf.readUtf();
+                    beeInfo.goals.add(string10);
+                }
+
+                this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateBeeInfo(beeInfo);
+            } else if (ClientboundCustomPayloadPacket.DEBUG_HIVE.equals(resourceLocation)) {
+                BlockPos blockPos10 = friendlyByteBuf.readBlockPos();
+                String string11 = friendlyByteBuf.readUtf();
+                int rb = friendlyByteBuf.readInt();
+                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos10, string11, rb, this.level.getGameTime());
+                this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                 this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(resourceLocation)) {
-                BlockPos blockPos8 = friendlyByteBuf.readBlockPos();
-                int mb = friendlyByteBuf.readInt();
-                String string10 = friendlyByteBuf.readUtf();
-                int nb = friendlyByteBuf.readInt();
-                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos8, mb, string10, nb);
+                BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
+                int sb = friendlyByteBuf.readInt();
+                String string12 = friendlyByteBuf.readUtf();
+                int tb = friendlyByteBuf.readInt();
+                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos11, sb, string12, tb);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", resourceLocation);
             }
@@ -2367,7 +2399,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         return this.commands;
     }
 
-    public MultiPlayerLevel getLevel() {
+    public ClientLevel getLevel() {
         return this.level;
     }
 

@@ -1,5 +1,7 @@
 package net.minecraft.client;
 
+import com.mojang.math.Quaternion;
+import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -21,11 +23,12 @@ public class Camera {
     private Entity entity;
     private Vec3 position = Vec3.ZERO;
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
-    private Vec3 forwards;
-    private Vec3 up;
-    private Vec3 left;
+    private final Vector3f forwards = new Vector3f(0.0F, 0.0F, 1.0F);
+    private final Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
+    private final Vector3f left = new Vector3f(1.0F, 0.0F, 0.0F);
     private float xRot;
     private float yRot;
+    private final Quaternion rotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
     private boolean detached;
     private boolean mirror;
     private float eyeHeight;
@@ -45,9 +48,7 @@ public class Camera {
         );
         if (bl) {
             if (bl2) {
-                this.yRot += 180.0F;
-                this.xRot = this.xRot + -this.xRot * 2.0F;
-                this.recalculateViewVector();
+                this.setRotation(this.yRot + 180.0F, -this.xRot);
             }
 
             this.move(-this.getMaxZoom(4.0), 0.0, 0.0);
@@ -75,7 +76,7 @@ public class Camera {
             h *= 0.1F;
             Vec3 vec3 = this.position.add(f, g, h);
             Vec3 vec32 = new Vec3(
-                this.position.x - this.forwards.x * d + f + h, this.position.y - this.forwards.y * d + g, this.position.z - this.forwards.z * d + h
+                this.position.x - this.forwards.x() * d + f + h, this.position.y - this.forwards.y() * d + g, this.position.z - this.forwards.z() * d + h
             );
             HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.entity));
             if (hitResult.getType() != HitResult.Type.MISS) {
@@ -90,28 +91,24 @@ public class Camera {
     }
 
     protected void move(double d, double e, double f) {
-        double g = this.forwards.x * d + this.up.x * e + this.left.x * f;
-        double h = this.forwards.y * d + this.up.y * e + this.left.y * f;
-        double i = this.forwards.z * d + this.up.z * e + this.left.z * f;
+        double g = this.forwards.x() * d + this.up.x() * e + this.left.x() * f;
+        double h = this.forwards.y() * d + this.up.y() * e + this.left.y() * f;
+        double i = this.forwards.z() * d + this.up.z() * e + this.left.z() * f;
         this.setPosition(new Vec3(this.position.x + g, this.position.y + h, this.position.z + i));
-    }
-
-    protected void recalculateViewVector() {
-        float f = Mth.cos((this.yRot + 90.0F) * (float) (Math.PI / 180.0));
-        float g = Mth.sin((this.yRot + 90.0F) * (float) (Math.PI / 180.0));
-        float h = Mth.cos(-this.xRot * (float) (Math.PI / 180.0));
-        float i = Mth.sin(-this.xRot * (float) (Math.PI / 180.0));
-        float j = Mth.cos((-this.xRot + 90.0F) * (float) (Math.PI / 180.0));
-        float k = Mth.sin((-this.xRot + 90.0F) * (float) (Math.PI / 180.0));
-        this.forwards = new Vec3(f * h, i, g * h);
-        this.up = new Vec3(f * j, k, g * j);
-        this.left = this.forwards.cross(this.up).scale(-1.0);
     }
 
     protected void setRotation(float f, float g) {
         this.xRot = g;
         this.yRot = f;
-        this.recalculateViewVector();
+        this.rotation.set(0.0F, 0.0F, 0.0F, 1.0F);
+        this.rotation.mul(Vector3f.YP.rotationDegrees(-f));
+        this.rotation.mul(Vector3f.XP.rotationDegrees(g));
+        this.forwards.set(0.0F, 0.0F, 1.0F);
+        this.forwards.transform(this.rotation);
+        this.up.set(0.0F, 1.0F, 0.0F);
+        this.up.transform(this.rotation);
+        this.left.set(1.0F, 0.0F, 0.0F);
+        this.left.transform(this.rotation);
     }
 
     protected void setPosition(double d, double e, double f) {
@@ -139,6 +136,10 @@ public class Camera {
         return this.yRot;
     }
 
+    public Quaternion rotation() {
+        return this.rotation;
+    }
+
     public Entity getEntity() {
         return this.entity;
     }
@@ -162,11 +163,11 @@ public class Camera {
             : fluidState;
     }
 
-    public final Vec3 getLookVector() {
+    public final Vector3f getLookVector() {
         return this.forwards;
     }
 
-    public final Vec3 getUpVector() {
+    public final Vector3f getUpVector() {
         return this.up;
     }
 

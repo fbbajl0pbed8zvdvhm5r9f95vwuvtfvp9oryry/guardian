@@ -29,6 +29,11 @@ public abstract class Goal {
         this.flags.addAll(enumSet);
     }
 
+    @Override
+    public String toString() {
+        return this.getClass().getSimpleName();
+    }
+
     public EnumSet<Goal.Flag> getFlags() {
         return this.flags;
     }

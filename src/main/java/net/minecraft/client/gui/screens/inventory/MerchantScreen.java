@@ -111,7 +111,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             if (l >= m && VillagerData.canLevelUp(k)) {
                 int n = 100;
                 float f = 100 / (VillagerData.getMaxXpPerLevel(k) - m);
-                int o = Mth.floor(f * (l - m));
+                int o = Math.min(Mth.floor(f * (l - m)), 100);
                 blit(i + 136, j + 16, this.getBlitOffset(), 0.0F, 191.0F, o + 1, 5, 256, 512);
                 int p = this.menu.getFutureTraderXp();
                 if (p > 0) {
