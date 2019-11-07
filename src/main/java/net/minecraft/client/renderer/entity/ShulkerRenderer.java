@@ -28,19 +28,19 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
         this.addLayer(new ShulkerHeadLayer(this));
     }
 
-    public Vec3 getRenderOffset(Shulker shulker, double d, double e, double f, float g) {
+    public Vec3 getRenderOffset(Shulker shulker, float f) {
         int i = shulker.getClientSideTeleportInterpolation();
         if (i > 0 && shulker.hasValidInterpolationPositions()) {
             BlockPos blockPos = shulker.getAttachPosition();
             BlockPos blockPos2 = shulker.getOldAttachPosition();
-            double h = (i - g) / 6.0;
-            h *= h;
-            double j = (blockPos.getX() - blockPos2.getX()) * h;
-            double k = (blockPos.getY() - blockPos2.getY()) * h;
-            double l = (blockPos.getZ() - blockPos2.getZ()) * h;
-            return new Vec3(-j, -k, -l);
+            double d = (i - f) / 6.0;
+            d *= d;
+            double e = (blockPos.getX() - blockPos2.getX()) * d;
+            double g = (blockPos.getY() - blockPos2.getY()) * d;
+            double h = (blockPos.getZ() - blockPos2.getZ()) * d;
+            return new Vec3(-e, -g, -h);
         } else {
-            return super.getRenderOffset(shulker, d, e, f, g);
+            return super.getRenderOffset(shulker, f);
         }
     }
 

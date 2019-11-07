@@ -458,6 +458,10 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     public boolean hurt(EnderDragonPart enderDragonPart, DamageSource damageSource, float f) {
+        if (this.phaseManager.getCurrentPhase().getPhase() == EnderDragonPhase.DYING) {
+            return false;
+        }
+
         f = this.phaseManager.getCurrentPhase().onHurt(damageSource, f);
         if (enderDragonPart != this.head) {
             f = f / 4.0F + Math.min(f, 1.0F);
@@ -753,7 +757,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
-    protected void checkDespawn() {
+    public void checkDespawn() {
     }
 
     public EnderDragonPart[] getSubEntities() {

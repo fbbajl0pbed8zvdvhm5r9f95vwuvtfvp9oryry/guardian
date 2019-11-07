@@ -180,7 +180,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             PoseStack poseStack = new PoseStack();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
             poseStack.translate(0.0, 0.0, this.itemRenderer.blitOffset);
-            Matrix4f matrix4f = poseStack.getPose();
+            Matrix4f matrix4f = poseStack.last().pose();
 
             for (int t = 0; t < list.size(); t++) {
                 String string2 = list.get(t);
@@ -363,7 +363,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     public void renderDirtBackground(int i) {
-        RenderSystem.disableFog();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);

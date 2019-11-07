@@ -191,6 +191,7 @@ public interface DispenseItemBehavior {
                 Level level = blockSource.getLevel();
                 ArmorStand armorStand = new ArmorStand(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
                 EntityType.updateCustomEntityTag(level, null, armorStand, itemStack.getTag());
+                armorStand.yRot = direction.toYRot();
                 level.addFreshEntity(armorStand);
                 itemStack.shrink(1);
                 return itemStack;
@@ -454,7 +455,9 @@ public interface DispenseItemBehavior {
                     Block block = blockState.getBlock();
                     if (block.is(BlockTags.BEEHIVES) && blockState.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
                         ((BeehiveBlock)blockState.getBlock())
-                            .releaseBeesAndResetState(levelAccessor.getLevel(), blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                            .releaseBeesAndResetHoneyLevel(
+                                levelAccessor.getLevel(), blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED
+                            );
                         this.success = true;
                         return this.takeLiquid(blockSource, itemStack, new ItemStack(Items.HONEY_BOTTLE));
                     } else if (levelAccessor.getFluidState(blockPos).is(FluidTags.WATER)) {
@@ -499,7 +502,7 @@ public interface DispenseItemBehavior {
 
                                     BeehiveBlock.dropHoneycomb(level, blockPos);
                                     ((BeehiveBlock)blockState.getBlock())
-                                        .releaseBeesAndResetState(level, blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                                        .releaseBeesAndResetHoneyLevel(level, blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                                     this.success = true;
                                 }
                             }

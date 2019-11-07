@@ -90,14 +90,8 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        if (this.allowdedIn(creativeModeTab)) {
-            for (Potion potion : Registry.POTION) {
-                if (potion != Potions.EMPTY) {
-                    nonNullList.add(PotionUtils.setPotion(new ItemStack(this), potion));
-                }
-            }
-        }
+    public boolean isFoil(ItemStack itemStack) {
+        return super.isFoil(itemStack) || !PotionUtils.getMobEffects(itemStack).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)
@@ -106,10 +100,15 @@ public class PotionItem extends Item {
         PotionUtils.addPotionTooltip(itemStack, list, 1.0F);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean isFoil(ItemStack itemStack) {
-        return super.isFoil(itemStack) || !PotionUtils.getMobEffects(itemStack).isEmpty();
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        if (this.allowdedIn(creativeModeTab)) {
+            for (Potion potion : Registry.POTION) {
+                if (potion != Potions.EMPTY) {
+                    nonNullList.add(PotionUtils.setPotion(new ItemStack(this), potion));
+                }
+            }
+        }
     }
 }
 

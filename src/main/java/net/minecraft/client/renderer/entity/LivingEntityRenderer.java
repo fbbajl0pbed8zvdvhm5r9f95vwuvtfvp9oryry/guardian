@@ -47,18 +47,18 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return this.model;
     }
 
-    public void render(T livingEntity, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+    public void render(T livingEntity, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         poseStack.pushPose();
-        this.model.attackTime = this.getAttackAnim(livingEntity, h);
+        this.model.attackTime = this.getAttackAnim(livingEntity, g);
         this.model.riding = livingEntity.isPassenger();
         this.model.young = livingEntity.isBaby();
-        float i = Mth.rotLerp(h, livingEntity.yBodyRotO, livingEntity.yBodyRot);
-        float j = Mth.rotLerp(h, livingEntity.yHeadRotO, livingEntity.yHeadRot);
-        float k = j - i;
+        float h = Mth.rotLerp(g, livingEntity.yBodyRotO, livingEntity.yBodyRot);
+        float j = Mth.rotLerp(g, livingEntity.yHeadRotO, livingEntity.yHeadRot);
+        float k = j - h;
         if (livingEntity.isPassenger() && livingEntity.getVehicle() instanceof LivingEntity) {
             LivingEntity livingEntity2 = (LivingEntity)livingEntity.getVehicle();
-            i = Mth.rotLerp(h, livingEntity2.yBodyRotO, livingEntity2.yBodyRot);
-            k = j - i;
+            h = Mth.rotLerp(g, livingEntity2.yBodyRotO, livingEntity2.yBodyRot);
+            k = j - h;
             float l = Mth.wrapDegrees(k);
             if (l < -85.0F) {
                 l = -85.0F;
@@ -68,15 +68,15 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
                 l = 85.0F;
             }
 
-            i = j - l;
+            h = j - l;
             if (l * l > 2500.0F) {
-                i += l * 0.2F;
+                h += l * 0.2F;
             }
 
-            k = j - i;
+            k = j - h;
         }
 
-        float m = Mth.lerp(h, livingEntity.xRotO, livingEntity.xRot);
+        float m = Mth.lerp(g, livingEntity.xRotO, livingEntity.xRot);
         if (livingEntity.getPose() == Pose.SLEEPING) {
             Direction direction = livingEntity.getBedOrientation();
             if (direction != null) {
@@ -85,48 +85,46 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             }
         }
 
-        float o = this.getBob(livingEntity, h);
-        this.setupRotations(livingEntity, poseStack, o, i, h);
+        float o = this.getBob(livingEntity, g);
+        this.setupRotations(livingEntity, poseStack, o, h, g);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.scale(livingEntity, poseStack, h);
-        float p = 0.0625F;
+        this.scale(livingEntity, poseStack, g);
         poseStack.translate(0.0, -1.501F, 0.0);
+        float p = 0.0F;
         float q = 0.0F;
-        float r = 0.0F;
         if (!livingEntity.isPassenger() && livingEntity.isAlive()) {
-            q = Mth.lerp(h, livingEntity.animationSpeedOld, livingEntity.animationSpeed);
-            r = livingEntity.animationPosition - livingEntity.animationSpeed * (1.0F - h);
+            p = Mth.lerp(g, livingEntity.animationSpeedOld, livingEntity.animationSpeed);
+            q = livingEntity.animationPosition - livingEntity.animationSpeed * (1.0F - g);
             if (livingEntity.isBaby()) {
-                r *= 3.0F;
+                q *= 3.0F;
             }
 
-            if (q > 1.0F) {
-                q = 1.0F;
+            if (p > 1.0F) {
+                p = 1.0F;
             }
         }
 
-        this.model.prepareMobModel(livingEntity, r, q, h);
+        this.model.prepareMobModel(livingEntity, q, p, g);
         boolean bl = this.isVisible(livingEntity, false);
         boolean bl2 = !bl && !livingEntity.isInvisibleTo(Minecraft.getInstance().player);
-        int s = livingEntity.getLightColor();
-        this.model.setupAnim(livingEntity, r, q, o, k, m, 0.0625F);
+        this.model.setupAnim(livingEntity, q, p, o, k, m);
         if (bl || bl2) {
             ResourceLocation resourceLocation = this.getTextureLocation(livingEntity);
             VertexConsumer vertexConsumer = multiBufferSource.getBuffer(
                 bl2 ? RenderType.entityForceTranslucent(resourceLocation) : this.model.renderType(resourceLocation)
             );
             this.model
-                .renderToBuffer(poseStack, vertexConsumer, s, getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, h)), 1.0F, 1.0F, 1.0F);
+                .renderToBuffer(poseStack, vertexConsumer, i, getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, g)), 1.0F, 1.0F, 1.0F);
         }
 
         if (!livingEntity.isSpectator()) {
             for (RenderLayer<T, M> renderLayer : this.layers) {
-                renderLayer.render(poseStack, multiBufferSource, s, livingEntity, r, q, h, o, k, m, 0.0625F);
+                renderLayer.render(poseStack, multiBufferSource, i, livingEntity, q, p, g, o, k, m);
             }
         }
 
         poseStack.popPose();
-        super.render(livingEntity, d, e, f, g, h, poseStack, multiBufferSource);
+        super.render(livingEntity, f, g, poseStack, multiBufferSource, i);
     }
 
     public static int getOverlayCoords(LivingEntity livingEntity, float f) {

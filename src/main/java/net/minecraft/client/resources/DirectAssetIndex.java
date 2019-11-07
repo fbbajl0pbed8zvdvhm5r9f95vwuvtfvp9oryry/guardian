@@ -28,23 +28,21 @@ public class DirectAssetIndex extends AssetIndex {
     }
 
     @Override
-    public File getFile(String string) {
+    public File getRootFile(String string) {
         return new File(this.assetsDirectory, string);
     }
 
     @Override
-    public Collection<String> getFiles(String string, int i, Predicate<String> predicate) {
-        Path path = this.assetsDirectory.toPath().resolve("minecraft/");
+    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
+        Path path = this.assetsDirectory.toPath().resolve(string2);
 
         try (Stream<Path> stream = Files.walk(path.resolve(string), i)) {
             return stream.filter(pathx -> Files.isRegularFile(pathx))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
-                .map(path::relativize)
-                .map(Object::toString)
-                .map(stringx -> stringx.replaceAll("\\\\", "/"))
-                .filter(predicate)
+                .filter(pathx -> predicate.test(pathx.getFileName().toString()))
+                .map(path2 -> new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/")))
                 .collect(Collectors.toList());
-        } catch (NoSuchFileException var20) {
+        } catch (NoSuchFileException var21) {
         } catch (IOException iOException) {
             LOGGER.warn("Unable to getFiles on {}", string, iOException);
         }

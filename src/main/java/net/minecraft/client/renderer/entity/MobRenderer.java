@@ -10,10 +10,12 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.level.LightLayer;
 
 @Environment(EnvType.CLIENT)
 public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> extends LivingEntityRenderer<T, M> {
@@ -34,11 +36,11 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         return entity != null ? frustum.isVisible(entity.getBoundingBoxForCulling()) : false;
     }
 
-    public void render(T mob, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
-        super.render(mob, d, e, f, g, h, poseStack, multiBufferSource);
+    public void render(T mob, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+        super.render(mob, f, g, poseStack, multiBufferSource, i);
         Entity entity = mob.getLeashHolder();
         if (entity != null) {
-            renderLeash(mob, h, poseStack, multiBufferSource, entity);
+            renderLeash(mob, g, poseStack, multiBufferSource, entity);
         }
     }
 
@@ -71,31 +73,31 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         float t = (float)(m - q);
         float u = 0.025F;
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.leash());
-        Matrix4f matrix4f = poseStack.getPose();
+        Matrix4f matrix4f = poseStack.last().pose();
         float v = Mth.fastInvSqrt(r * r + t * t) * 0.025F / 2.0F;
         float w = t * v;
         float x = r * v;
-        int y = mob.getLightColor();
-        int z = entity.getLightColor();
-        renderSide(vertexConsumer, matrix4f, y, z, r, s, t, 0.025F, 0.025F, w, x);
-        renderSide(vertexConsumer, matrix4f, y, z, r, s, t, 0.025F, 0.0F, w, x);
+        int y = mob.getBlockLightLevel();
+        int z = entity.getBlockLightLevel();
+        int ab = mob.level.getBrightness(LightLayer.SKY, new BlockPos(mob));
+        int bb = mob.level.getBrightness(LightLayer.SKY, new BlockPos(entity));
+        renderSide(vertexConsumer, matrix4f, r, s, t, y, z, ab, bb, 0.025F, 0.025F, w, x);
+        renderSide(vertexConsumer, matrix4f, r, s, t, y, z, ab, bb, 0.025F, 0.0F, w, x);
         poseStack.popPose();
     }
 
-    public static void renderSide(VertexConsumer vertexConsumer, Matrix4f matrix4f, int i, int j, float f, float g, float h, float k, float l, float m, float n) {
-        int o = 24;
-        int p = LightTexture.block(i);
-        int q = LightTexture.block(j);
-        int r = LightTexture.sky(i);
-        int s = LightTexture.sky(j);
+    public static void renderSide(
+        VertexConsumer vertexConsumer, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, int l, float m, float n, float o, float p
+    ) {
+        int q = 24;
 
-        for (int t = 0; t < 24; t++) {
-            float u = t / 23.0F;
-            int v = (int)Mth.lerp(u, p, q);
-            int w = (int)Mth.lerp(u, r, s);
-            int x = LightTexture.pack(v, w);
-            addVertexPair(vertexConsumer, matrix4f, x, f, g, h, k, l, 24, t, false, m, n);
-            addVertexPair(vertexConsumer, matrix4f, x, f, g, h, k, l, 24, t + 1, true, m, n);
+        for (int r = 0; r < 24; r++) {
+            float s = r / 23.0F;
+            int t = (int)Mth.lerp(s, i, j);
+            int u = (int)Mth.lerp(s, k, l);
+            int v = LightTexture.pack(t, u);
+            addVertexPair(vertexConsumer, matrix4f, v, f, g, h, m, n, 24, r, false, o, p);
+            addVertexPair(vertexConsumer, matrix4f, v, f, g, h, m, n, 24, r + 1, true, o, p);
         }
     }
 

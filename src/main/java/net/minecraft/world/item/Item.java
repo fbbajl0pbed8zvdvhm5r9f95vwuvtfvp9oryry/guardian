@@ -256,6 +256,10 @@ public class Item implements ItemLike {
         return new TranslatableComponent(this.getDescriptionId(itemStack));
     }
 
+    public boolean isFoil(ItemStack itemStack) {
+        return itemStack.isEnchanted();
+    }
+
     public Rarity getRarity(ItemStack itemStack) {
         if (!itemStack.isEnchanted()) {
             return this.rarity;
@@ -271,11 +275,6 @@ public class Item implements ItemLike {
             default:
                 return this.rarity;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFoil(ItemStack itemStack) {
-        return itemStack.isEnchanted();
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -330,13 +329,13 @@ public class Item implements ItemLike {
         return itemStack.getItem() == Items.CROSSBOW;
     }
 
-    public boolean is(Tag<Item> tag) {
-        return tag.contains(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public ItemStack getDefaultInstance() {
         return new ItemStack(this);
+    }
+
+    public boolean is(Tag<Item> tag) {
+        return tag.contains(this);
     }
 
     public boolean isEdible() {

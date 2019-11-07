@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
@@ -27,105 +28,89 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         super(entityRenderDispatcher);
     }
 
-    public void render(FishingHook fishingHook, double d, double e, double f, float g, float h, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+    public void render(FishingHook fishingHook, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         Player player = fishingHook.getOwner();
         if (player != null) {
             poseStack.pushPose();
             poseStack.pushPose();
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            float i = 1.0F;
-            float j = 0.5F;
-            float k = 0.5F;
             poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - this.entityRenderDispatcher.playerRotY));
-            float l = (this.entityRenderDispatcher.options.thirdPersonView == 2 ? -1 : 1) * -this.entityRenderDispatcher.playerRotX;
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(l));
-            Matrix4f matrix4f = poseStack.getPose();
+            float h = (this.entityRenderDispatcher.options.thirdPersonView == 2 ? -1 : 1) * -this.entityRenderDispatcher.playerRotX;
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(h));
+            PoseStack.Pose pose = poseStack.last();
+            Matrix4f matrix4f = pose.pose();
+            Matrix3f matrix3f = pose.normal();
             VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutout(TEXTURE_LOCATION));
-            int m = fishingHook.getLightColor();
-            vertexConsumer.vertex(matrix4f, -0.5F, -0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .uv(0.0F, 1.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-            vertexConsumer.vertex(matrix4f, 0.5F, -0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .uv(1.0F, 1.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-            vertexConsumer.vertex(matrix4f, 0.5F, 0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .uv(1.0F, 0.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
-            vertexConsumer.vertex(matrix4f, -0.5F, 0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .uv(0.0F, 0.0F)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .endVertex();
+            vertex(vertexConsumer, matrix4f, matrix3f, i, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, matrix4f, matrix3f, i, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, matrix4f, matrix3f, i, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, matrix4f, matrix3f, i, 0.0F, 1, 0, 0);
             poseStack.popPose();
-            int n = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+            int j = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
             ItemStack itemStack = player.getMainHandItem();
             if (itemStack.getItem() != Items.FISHING_ROD) {
-                n = -n;
+                j = -j;
             }
 
-            float o = player.getAttackAnim(h);
-            float p = Mth.sin(Mth.sqrt(o) * (float) Math.PI);
-            float q = Mth.lerp(h, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
-            double r = Mth.sin(q);
-            double s = Mth.cos(q);
-            double t = n * 0.35;
-            double u = 0.8;
-            double ab;
-            double bb;
-            double cb;
-            float db;
+            float k = player.getAttackAnim(g);
+            float l = Mth.sin(Mth.sqrt(k) * (float) Math.PI);
+            float m = Mth.lerp(g, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
+            double d = Mth.sin(m);
+            double e = Mth.cos(m);
+            double n = j * 0.35;
+            double o = 0.8;
+            double u;
+            double v;
+            double w;
+            float x;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.thirdPersonView <= 0)
                 && player == Minecraft.getInstance().player) {
-                double z = this.entityRenderDispatcher.options.fov;
-                z /= 100.0;
-                Vec3 vec3 = new Vec3(n * -0.36 * z, -0.045 * z, 0.4);
-                vec3 = vec3.xRot(-Mth.lerp(h, player.xRotO, player.xRot) * (float) (Math.PI / 180.0));
-                vec3 = vec3.yRot(-Mth.lerp(h, player.yRotO, player.yRot) * (float) (Math.PI / 180.0));
-                vec3 = vec3.yRot(p * 0.5F);
-                vec3 = vec3.xRot(-p * 0.7F);
-                ab = Mth.lerp(h, player.xo, player.getX()) + vec3.x;
-                bb = Mth.lerp(h, player.yo, player.getY()) + vec3.y;
-                cb = Mth.lerp(h, player.zo, player.getZ()) + vec3.z;
-                db = player.getEyeHeight();
+                double t = this.entityRenderDispatcher.options.fov;
+                t /= 100.0;
+                Vec3 vec3 = new Vec3(j * -0.36 * t, -0.045 * t, 0.4);
+                vec3 = vec3.xRot(-Mth.lerp(g, player.xRotO, player.xRot) * (float) (Math.PI / 180.0));
+                vec3 = vec3.yRot(-Mth.lerp(g, player.yRotO, player.yRot) * (float) (Math.PI / 180.0));
+                vec3 = vec3.yRot(l * 0.5F);
+                vec3 = vec3.xRot(-l * 0.7F);
+                u = Mth.lerp(g, player.xo, player.getX()) + vec3.x;
+                v = Mth.lerp(g, player.yo, player.getY()) + vec3.y;
+                w = Mth.lerp(g, player.zo, player.getZ()) + vec3.z;
+                x = player.getEyeHeight();
             } else {
-                ab = Mth.lerp(h, player.xo, player.getX()) - s * t - r * 0.8;
-                bb = player.yo + player.getEyeHeight() + (player.getY() - player.yo) * h - 0.45;
-                cb = Mth.lerp(h, player.zo, player.getZ()) - r * t + s * 0.8;
-                db = player.isCrouching() ? -0.1875F : 0.0F;
+                u = Mth.lerp(g, player.xo, player.getX()) - e * n - d * 0.8;
+                v = player.yo + player.getEyeHeight() + (player.getY() - player.yo) * g - 0.45;
+                w = Mth.lerp(g, player.zo, player.getZ()) - d * n + e * 0.8;
+                x = player.isCrouching() ? -0.1875F : 0.0F;
             }
 
-            double eb = Mth.lerp(h, fishingHook.xo, fishingHook.getX());
-            double fb = Mth.lerp(h, fishingHook.yo, fishingHook.getY()) + 0.25;
-            double gb = Mth.lerp(h, fishingHook.zo, fishingHook.getZ());
-            float hb = (float)(ab - eb);
-            float ib = (float)(bb - fb) + db;
-            float jb = (float)(cb - gb);
+            double y = Mth.lerp(g, fishingHook.xo, fishingHook.getX());
+            double z = Mth.lerp(g, fishingHook.yo, fishingHook.getY()) + 0.25;
+            double ab = Mth.lerp(g, fishingHook.zo, fishingHook.getZ());
+            float bb = (float)(u - y);
+            float cb = (float)(v - z) + x;
+            float db = (float)(w - ab);
             VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.lines());
-            Matrix4f matrix4f2 = poseStack.getPose();
-            int kb = 16;
+            Matrix4f matrix4f2 = poseStack.last().pose();
+            int eb = 16;
 
-            for (int lb = 0; lb < 16; lb++) {
-                stringVertex(hb, ib, jb, vertexConsumer2, matrix4f2, lb / 16);
-                stringVertex(hb, ib, jb, vertexConsumer2, matrix4f2, (lb + 1) / 16);
+            for (int fb = 0; fb < 16; fb++) {
+                stringVertex(bb, cb, db, vertexConsumer2, matrix4f2, fb / 16);
+                stringVertex(bb, cb, db, vertexConsumer2, matrix4f2, (fb + 1) / 16);
             }
 
             poseStack.popPose();
-            super.render(fishingHook, d, e, f, g, h, poseStack, multiBufferSource);
+            super.render(fishingHook, f, g, poseStack, multiBufferSource, i);
         }
+    }
+
+    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int i, float f, int j, int k, int l) {
+        vertexConsumer.vertex(matrix4f, f - 0.5F, j - 0.5F, 0.0F)
+            .color(255, 255, 255, 255)
+            .uv(k, l)
+            .overlayCoords(OverlayTexture.NO_OVERLAY)
+            .uv2(i)
+            .normal(matrix3f, 0.0F, 1.0F, 0.0F)
+            .endVertex();
     }
 
     private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, Matrix4f matrix4f, float i) {
