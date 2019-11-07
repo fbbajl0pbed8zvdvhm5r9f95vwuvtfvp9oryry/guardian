@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4703;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -733,7 +734,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         int j = packet.getZ();
         WorldChunk worldChunk = this.world
             .method_2935()
-            .loadChunkFromPacket(this.world, i, j, packet.method_22422(), packet.getReadBuffer(), packet.getHeightmaps(), packet.getVerticalStripBitmask());
+            .loadChunkFromPacket(i, j, packet.method_22422(), packet.getReadBuffer(), packet.getHeightmaps(), packet.getVerticalStripBitmask());
         if (worldChunk != null && packet.isFullChunk()) {
             this.world.addEntitiesToChunk(worldChunk);
         }
@@ -1976,14 +1977,46 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 }
 
                 this.client.debugRenderer.villageDebugRenderer.addBrain(brain);
+            } else if (CustomPayloadS2CPacket.field_21559.equals(identifier)) {
+                double h = packetByteBuf.readDouble();
+                double mb = packetByteBuf.readDouble();
+                double nb = packetByteBuf.readDouble();
+                Position position2 = new PositionImpl(h, mb, nb);
+                UUID uUID2 = packetByteBuf.readUuid();
+                int ob = packetByteBuf.readInt();
+                BlockPos blockPos8 = packetByteBuf.readBlockPos();
+                BlockPos blockPos9 = packetByteBuf.readBlockPos();
+                boolean bl4 = packetByteBuf.readBoolean();
+                Path path4;
+                if (bl4) {
+                    path4 = Path.fromBuffer(packetByteBuf);
+                } else {
+                    path4 = null;
+                }
+
+                class_4703.class_4704 lvt17 = new class_4703.class_4704(uUID2, ob, position2, path4, blockPos8, blockPos9);
+                int pb = packetByteBuf.readInt();
+
+                for (int qb = 0; qb < pb; qb++) {
+                    String string10 = packetByteBuf.readString();
+                    lvt17.field_21542.add(string10);
+                }
+
+                this.client.debugRenderer.field_21547.method_23805(lvt17);
+            } else if (CustomPayloadS2CPacket.field_21560.equals(identifier)) {
+                BlockPos blockPos10 = packetByteBuf.readBlockPos();
+                String string11 = packetByteBuf.readString();
+                int rb = packetByteBuf.readInt();
+                class_4703.class_4705 lvt7 = new class_4703.class_4705(blockPos10, string11, rb, this.world.getTime());
+                this.client.debugRenderer.field_21547.method_23807(lvt7);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {
-                BlockPos blockPos8 = packetByteBuf.readBlockPos();
-                int mb = packetByteBuf.readInt();
-                String string10 = packetByteBuf.readString();
-                int nb = packetByteBuf.readInt();
-                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos8, mb, string10, nb);
+                BlockPos blockPos11 = packetByteBuf.readBlockPos();
+                int sb = packetByteBuf.readInt();
+                String string12 = packetByteBuf.readString();
+                int tb = packetByteBuf.readInt();
+                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos11, sb, string12, tb);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }

@@ -563,8 +563,15 @@ public abstract class MobEntity extends LivingEntity {
         return false;
     }
 
-    protected void checkDespawn() {
-        if (!this.isPersistent() && !this.cannotDespawn()) {
+    protected boolean method_23734() {
+        return false;
+    }
+
+    @Override
+    public void checkDespawn() {
+        if (this.world.getDifficulty() == Difficulty.PEACEFUL && this.method_23734()) {
+            this.remove();
+        } else if (!this.isPersistent() && !this.cannotDespawn()) {
             Entity entity = this.world.getClosestPlayer(this, -1.0);
             if (entity != null) {
                 double d = entity.squaredDistanceTo(this);
@@ -586,9 +593,6 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     protected final void tickNewAi() {
         this.despawnCounter++;
-        this.world.getProfiler().push("checkDespawn");
-        this.checkDespawn();
-        this.world.getProfiler().pop();
         this.world.getProfiler().push("sensing");
         this.visibilityCache.clear();
         this.world.getProfiler().pop();
@@ -1060,6 +1064,12 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setHoldingEntityId(int id) {
+        this.holdingEntityId = id;
+        this.detachLeash(false, false);
+    }
+
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         boolean bl = super.startRiding(entity, force);
@@ -1068,12 +1078,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setHoldingEntityId(int id) {
-        this.holdingEntityId = id;
-        this.detachLeash(false, false);
     }
 
     private void deserializeLeashTag() {

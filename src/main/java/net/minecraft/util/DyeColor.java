@@ -62,11 +62,6 @@ public enum DyeColor implements StringIdentifiable {
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getColorSwapped() {
-        return this.colorSwapped;
-    }
-
     public float[] getColorComponents() {
         return this.colorComponents;
     }
@@ -79,17 +74,17 @@ public enum DyeColor implements StringIdentifiable {
         return this.fireworkColor;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getSignColor() {
+        return this.signColor;
+    }
+
     public static DyeColor byId(int id) {
         if (id < 0 || id >= VALUES.length) {
             id = 0;
         }
 
         return VALUES[id];
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getSignColor() {
-        return this.signColor;
     }
 
     public static DyeColor byName(String string, DyeColor dyeColor) {
@@ -102,15 +97,15 @@ public enum DyeColor implements StringIdentifiable {
         return dyeColor;
     }
 
-    @Override
-    public String toString() {
-        return this.name;
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public static DyeColor byFireworkColor(int i) {
         return BY_FIREWORK_COLOR.get(i);
+    }
+
+    @Override
+    public String toString() {
+        return this.name;
     }
 
     @Override

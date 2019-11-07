@@ -26,8 +26,7 @@ public class WolfCollarFeatureRenderer extends FeatureRenderer<WolfEntity, WolfE
         float h,
         float j,
         float k,
-        float l,
-        float m
+        float l
     ) {
         if (wolfEntity.isTamed() && !wolfEntity.isInvisible()) {
             float[] fs = wolfEntity.getCollarColor().getColorComponents();

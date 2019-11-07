@@ -7,9 +7,11 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.texture.PaintingManager;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.Matrix3f;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -26,18 +28,16 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         super(entityRenderDispatcher);
     }
 
-    public void method_4075(
-        PaintingEntity paintingEntity, double d, double e, double f, float g, float h, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider
-    ) {
+    public void method_4075(PaintingEntity paintingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
         matrixStack.push();
-        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F - g));
+        matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F - f));
         PaintingMotive paintingMotive = paintingEntity.motive;
-        float i = 0.0625F;
+        float h = 0.0625F;
         matrixStack.scale(0.0625F, 0.0625F, 0.0625F);
         VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolid(this.method_4077(paintingEntity)));
         PaintingManager paintingManager = MinecraftClient.getInstance().getPaintingManager();
         this.method_4074(
-            matrixStack.peekModel(),
+            matrixStack,
             vertexConsumer,
             paintingEntity,
             paintingMotive.getWidth(),
@@ -46,14 +46,17 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
             paintingManager.getBackSprite()
         );
         matrixStack.pop();
-        super.render(paintingEntity, d, e, f, g, h, matrixStack, vertexConsumerProvider);
+        super.render(paintingEntity, f, g, matrixStack, vertexConsumerProvider, i);
     }
 
     public Identifier method_4077(PaintingEntity paintingEntity) {
         return SpriteAtlasTexture.PAINTING_ATLAS_TEX;
     }
 
-    private void method_4074(Matrix4f matrix4f, VertexConsumer vertexConsumer, PaintingEntity paintingEntity, int i, int j, Sprite sprite, Sprite sprite2) {
+    private void method_4074(MatrixStack matrixStack, VertexConsumer vertexConsumer, PaintingEntity paintingEntity, int i, int j, Sprite sprite, Sprite sprite2) {
+        MatrixStack.Entry entry = matrixStack.method_23760();
+        Matrix4f matrix4f = entry.method_23761();
+        Matrix3f matrix3f = entry.method_23762();
         float f = -i / 2.0F;
         float g = -j / 2.0F;
         float h = 0.5F;
@@ -100,41 +103,49 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                     gb = MathHelper.floor(paintingEntity.getZ() + (ab + bb) / 2.0F / 16.0F);
                 }
 
-                int hb = paintingEntity.world.getLightmapCoordinates(new BlockPos(eb, fb, gb));
+                int hb = WorldRenderer.method_23794(paintingEntity.world, new BlockPos(eb, fb, gb));
                 float ib = sprite.getU(d * (w - y));
                 float jb = sprite.getU(d * (w - (y + 1)));
                 float kb = sprite.getV(e * (x - z));
                 float lb = sprite.getV(e * (x - (z + 1)));
-                this.method_23188(matrix4f, vertexConsumer, ab, db, jb, kb, -0.5F, 0, 0, -1, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, db, ib, kb, -0.5F, 0, 0, -1, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, cb, ib, lb, -0.5F, 0, 0, -1, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, cb, jb, lb, -0.5F, 0, 0, -1, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, cb, k, m, 0.5F, 0, 0, 1, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, cb, l, m, 0.5F, 0, 0, 1, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, db, l, n, 0.5F, 0, 0, 1, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, db, k, n, 0.5F, 0, 0, 1, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, cb, o, q, -0.5F, 0, 1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, cb, p, q, -0.5F, 0, 1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, cb, p, r, 0.5F, 0, 1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, cb, o, r, 0.5F, 0, 1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, db, o, q, 0.5F, 0, -1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, db, p, q, 0.5F, 0, -1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, db, p, r, -0.5F, 0, -1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, db, o, r, -0.5F, 0, -1, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, cb, t, u, 0.5F, -1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, db, t, v, 0.5F, -1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, db, s, v, -0.5F, -1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, ab, cb, s, u, -0.5F, -1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, cb, t, u, -0.5F, 1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, db, t, v, -0.5F, 1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, db, s, v, 0.5F, 1, 0, 0, hb);
-                this.method_23188(matrix4f, vertexConsumer, bb, cb, s, u, 0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, db, jb, kb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, db, ib, kb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, cb, ib, lb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, cb, jb, lb, -0.5F, 0, 0, -1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, cb, k, m, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, cb, l, m, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, db, l, n, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, db, k, n, 0.5F, 0, 0, 1, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, cb, o, q, -0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, cb, p, q, -0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, cb, p, r, 0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, cb, o, r, 0.5F, 0, 1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, db, o, q, 0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, db, p, q, 0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, db, p, r, -0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, db, o, r, -0.5F, 0, -1, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, cb, t, u, 0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, db, t, v, 0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, db, s, v, -0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, ab, cb, s, u, -0.5F, -1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, cb, t, u, -0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, db, t, v, -0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, db, s, v, 0.5F, 1, 0, 0, hb);
+                this.method_23188(matrix4f, matrix3f, vertexConsumer, bb, cb, s, u, 0.5F, 1, 0, 0, hb);
             }
         }
     }
 
-    private void method_23188(Matrix4f matrix4f, VertexConsumer vertexConsumer, float f, float g, float h, float i, float j, int k, int l, int m, int n) {
-        vertexConsumer.vertex(matrix4f, f, g, j).color(255, 255, 255, 255).texture(h, i).overlay(OverlayTexture.DEFAULT_UV).light(n).normal(k, l, m).next();
+    private void method_23188(
+        Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, float f, float g, float h, float i, float j, int k, int l, int m, int n
+    ) {
+        vertexConsumer.vertex(matrix4f, f, g, j)
+            .color(255, 255, 255, 255)
+            .texture(h, i)
+            .overlay(OverlayTexture.DEFAULT_UV)
+            .light(n)
+            .method_23763(matrix3f, k, l, m)
+            .next();
     }
 }
 

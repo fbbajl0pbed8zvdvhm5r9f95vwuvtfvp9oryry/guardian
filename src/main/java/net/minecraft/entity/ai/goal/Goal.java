@@ -29,6 +29,11 @@ public abstract class Goal {
         this.controls.addAll(enumSet);
     }
 
+    @Override
+    public String toString() {
+        return this.getClass().getSimpleName();
+    }
+
     public EnumSet<Goal.Control> getControls() {
         return this.controls;
     }

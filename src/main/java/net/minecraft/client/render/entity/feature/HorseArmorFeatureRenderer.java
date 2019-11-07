@@ -31,31 +31,30 @@ public class HorseArmorFeatureRenderer extends FeatureRenderer<HorseEntity, Hors
         float h,
         float j,
         float k,
-        float l,
-        float m
+        float l
     ) {
         ItemStack itemStack = horseEntity.getArmorType();
         if (itemStack.getItem() instanceof HorseArmorItem) {
             HorseArmorItem horseArmorItem = (HorseArmorItem)itemStack.getItem();
             this.getModel().copyStateTo(this.model);
             this.model.method_17084(horseEntity, f, g, h);
-            this.model.method_17085(horseEntity, f, g, j, k, l, m);
+            this.model.method_17085(horseEntity, f, g, j, k, l);
+            float n;
             float o;
             float p;
-            float q;
             if (horseArmorItem instanceof DyeableHorseArmorItem) {
-                int n = ((DyeableHorseArmorItem)horseArmorItem).getColor(itemStack);
-                o = (n >> 16 & 0xFF) / 255.0F;
-                p = (n >> 8 & 0xFF) / 255.0F;
-                q = (n & 0xFF) / 255.0F;
+                int m = ((DyeableHorseArmorItem)horseArmorItem).getColor(itemStack);
+                n = (m >> 16 & 0xFF) / 255.0F;
+                o = (m >> 8 & 0xFF) / 255.0F;
+                p = (m & 0xFF) / 255.0F;
             } else {
+                n = 1.0F;
                 o = 1.0F;
                 p = 1.0F;
-                q = 1.0F;
             }
 
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCull(horseArmorItem.getEntityTexture()));
-            this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, o, p, q);
+            this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, n, o, p);
         }
     }
 }

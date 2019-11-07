@@ -64,7 +64,7 @@ public class VillagerWalkTowardsTask extends Task<VillagerEntity> {
                                         || this.method_19597(serverWorld, villagerEntity, GlobalPos.create(villagerEntity.dimension, new BlockPos(vec3d)))
                                 )
                         ) {
-                            vec3d = TargetFinder.findTargetTowards(villagerEntity, 15, 7, new Vec3d(globalPos.getPos()));
+                            vec3d = TargetFinder.method_23735(villagerEntity, 15, 7, new Vec3d(globalPos.getPos()));
                             i++;
                         }
 

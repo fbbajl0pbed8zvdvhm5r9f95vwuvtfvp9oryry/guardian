@@ -256,6 +256,10 @@ public class Item implements ItemConvertible {
         return new TranslatableText(this.getTranslationKey(stack));
     }
 
+    public boolean hasEnchantmentGlint(ItemStack stack) {
+        return stack.hasEnchantments();
+    }
+
     public Rarity getRarity(ItemStack stack) {
         if (!stack.hasEnchantments()) {
             return this.rarity;
@@ -271,11 +275,6 @@ public class Item implements ItemConvertible {
             default:
                 return this.rarity;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasEnchantmentGlint(ItemStack stack) {
-        return stack.hasEnchantments();
     }
 
     public boolean isEnchantable(ItemStack stack) {
@@ -330,13 +329,13 @@ public class Item implements ItemConvertible {
         return stack.getItem() == Items.CROSSBOW;
     }
 
-    public boolean isIn(Tag<Item> tag) {
-        return tag.contains(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public ItemStack getStackForRender() {
         return new ItemStack(this);
+    }
+
+    public boolean isIn(Tag<Item> tag) {
+        return tag.contains(this);
     }
 
     public boolean isFood() {

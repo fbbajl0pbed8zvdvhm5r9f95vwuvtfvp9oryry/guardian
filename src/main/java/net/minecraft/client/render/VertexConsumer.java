@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.Matrix3f;
 import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.client.util.math.Vector4f;
 import net.minecraft.util.math.Vec3i;
@@ -45,63 +46,53 @@ public interface VertexConsumer {
         return this.overlay(uv & 65535, uv >> 16 & 65535);
     }
 
-    default void quad(Matrix4f modelMatrix, Matrix3f normalMatrix, BakedQuad quad, float red, float green, float blue, int light, int overlay) {
-        this.quad(modelMatrix, normalMatrix, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, red, green, blue, new int[]{light, light, light, light}, overlay, false);
+    default void quad(MatrixStack.Entry entry, BakedQuad bakedQuad, float f, float g, float h, int i, int j) {
+        this.quad(entry, bakedQuad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, g, h, new int[]{i, i, i, i}, j, false);
     }
 
-    default void quad(
-        Matrix4f modelMatrix,
-        Matrix3f normalMatrix,
-        BakedQuad quad,
-        float[] brightness,
-        float red,
-        float green,
-        float blue,
-        int[] light,
-        int overlay,
-        boolean hasColorData
-    ) {
-        int[] is = quad.getVertexData();
-        Vec3i vec3i = quad.getFace().getVector();
+    default void quad(MatrixStack.Entry entry, BakedQuad bakedQuad, float[] fs, float f, float g, float h, int[] is, int i, boolean bl) {
+        int[] js = bakedQuad.getVertexData();
+        Vec3i vec3i = bakedQuad.getFace().getVector();
         Vector3f vector3f = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-        vector3f.multiply(normalMatrix);
-        int i = 8;
-        int j = is.length / 8;
+        Matrix4f matrix4f = entry.method_23761();
+        vector3f.multiply(entry.method_23762());
+        int j = 8;
+        int k = js.length / 8;
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL.getVertexSize());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for (int k = 0; k < j; k++) {
+            for (int l = 0; l < k; l++) {
                 ((Buffer)intBuffer).clear();
-                intBuffer.put(is, k * 8, 8);
-                float f = byteBuffer.getFloat(0);
-                float g = byteBuffer.getFloat(4);
-                float h = byteBuffer.getFloat(8);
+                intBuffer.put(js, l * 8, 8);
+                float m = byteBuffer.getFloat(0);
+                float n = byteBuffer.getFloat(4);
+                float o = byteBuffer.getFloat(8);
                 byte b;
                 byte c;
                 byte d;
-                if (hasColorData) {
-                    int l = byteBuffer.get(12) & 255;
-                    int m = byteBuffer.get(13) & 255;
-                    int n = byteBuffer.get(14) & 255;
-                    b = (byte)(l * brightness[k] * red);
-                    c = (byte)(m * brightness[k] * green);
-                    d = (byte)(n * brightness[k] * blue);
+                if (bl) {
+                    int p = byteBuffer.get(12) & 255;
+                    int q = byteBuffer.get(13) & 255;
+                    int r = byteBuffer.get(14) & 255;
+                    b = (byte)(p * fs[l] * f);
+                    c = (byte)(q * fs[l] * g);
+                    d = (byte)(r * fs[l] * h);
                 } else {
-                    b = (byte)(255.0F * brightness[k] * red);
-                    c = (byte)(255.0F * brightness[k] * green);
-                    d = (byte)(255.0F * brightness[k] * blue);
+                    b = (byte)(255.0F * fs[l] * f);
+                    c = (byte)(255.0F * fs[l] * g);
+                    d = (byte)(255.0F * fs[l] * h);
                 }
 
-                int q = light[k];
-                float r = byteBuffer.getFloat(16);
-                float s = byteBuffer.getFloat(20);
-                this.vertex(modelMatrix, f, g, h);
+                int u = is[l];
+                float v = byteBuffer.getFloat(16);
+                float w = byteBuffer.getFloat(20);
+                this.vertex(matrix4f, m, n, o);
                 this.color(b, c, d, 255);
-                this.texture(r, s);
-                this.overlay(overlay);
-                this.light(q);
+                this.texture(v, w);
+                this.overlay(i);
+                this.light(u);
                 this.normal(vector3f.getX(), vector3f.getY(), vector3f.getZ());
                 this.next();
             }
@@ -112,6 +103,12 @@ public interface VertexConsumer {
         Vector4f vector4f = new Vector4f(x, y, z, 1.0F);
         vector4f.multiply(matrix);
         return this.vertex(vector4f.getX(), vector4f.getY(), vector4f.getZ());
+    }
+
+    default VertexConsumer method_23763(Matrix3f matrix3f, float f, float g, float h) {
+        Vector3f vector3f = new Vector3f(f, g, h);
+        vector3f.multiply(matrix3f);
+        return this.normal(vector3f.getX(), vector3f.getY(), vector3f.getZ());
     }
 }
 

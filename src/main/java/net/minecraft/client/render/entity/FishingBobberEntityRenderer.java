@@ -7,6 +7,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.math.Matrix3f;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -28,113 +29,90 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
     }
 
     public void method_3974(
-        FishingBobberEntity fishingBobberEntity,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider
+        FishingBobberEntity fishingBobberEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
     ) {
         PlayerEntity playerEntity = fishingBobberEntity.getOwner();
         if (playerEntity != null) {
             matrixStack.push();
             matrixStack.push();
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            float i = 1.0F;
-            float j = 0.5F;
-            float k = 0.5F;
             matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(180.0F - this.renderManager.cameraYaw));
-            float l = (this.renderManager.gameOptions.perspective == 2 ? -1 : 1) * -this.renderManager.cameraPitch;
-            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(l));
-            Matrix4f matrix4f = matrixStack.peekModel();
+            float h = (this.renderManager.gameOptions.perspective == 2 ? -1 : 1) * -this.renderManager.cameraPitch;
+            matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(h));
+            MatrixStack.Entry entry = matrixStack.method_23760();
+            Matrix4f matrix4f = entry.method_23761();
+            Matrix3f matrix3f = entry.method_23762();
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutout(SKIN));
-            int m = fishingBobberEntity.getLightmapCoordinates();
-            vertexConsumer.vertex(matrix4f, -0.5F, -0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .texture(0.0F, 1.0F)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .next();
-            vertexConsumer.vertex(matrix4f, 0.5F, -0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .texture(1.0F, 1.0F)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .next();
-            vertexConsumer.vertex(matrix4f, 0.5F, 0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .texture(1.0F, 0.0F)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .next();
-            vertexConsumer.vertex(matrix4f, -0.5F, 0.5F, 0.0F)
-                .color(255, 255, 255, 255)
-                .texture(0.0F, 0.0F)
-                .overlay(OverlayTexture.DEFAULT_UV)
-                .light(m)
-                .normal(0.0F, 1.0F, 0.0F)
-                .next();
+            method_23840(vertexConsumer, matrix4f, matrix3f, i, 0.0F, 0, 0, 1);
+            method_23840(vertexConsumer, matrix4f, matrix3f, i, 1.0F, 0, 1, 1);
+            method_23840(vertexConsumer, matrix4f, matrix3f, i, 1.0F, 1, 1, 0);
+            method_23840(vertexConsumer, matrix4f, matrix3f, i, 0.0F, 1, 0, 0);
             matrixStack.pop();
-            int n = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
+            int j = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
             ItemStack itemStack = playerEntity.getMainHandStack();
             if (itemStack.getItem() != Items.FISHING_ROD) {
-                n = -n;
+                j = -j;
             }
 
-            float o = playerEntity.getHandSwingProgress(h);
-            float p = MathHelper.sin(MathHelper.sqrt(o) * (float) Math.PI);
-            float q = MathHelper.lerp(h, playerEntity.prevBodyYaw, playerEntity.bodyYaw) * (float) (Math.PI / 180.0);
-            double r = MathHelper.sin(q);
-            double s = MathHelper.cos(q);
-            double t = n * 0.35;
-            double u = 0.8;
-            double ab;
-            double bb;
-            double cb;
-            float db;
+            float k = playerEntity.getHandSwingProgress(g);
+            float l = MathHelper.sin(MathHelper.sqrt(k) * (float) Math.PI);
+            float m = MathHelper.lerp(g, playerEntity.prevBodyYaw, playerEntity.bodyYaw) * (float) (Math.PI / 180.0);
+            double d = MathHelper.sin(m);
+            double e = MathHelper.cos(m);
+            double n = j * 0.35;
+            double o = 0.8;
+            double u;
+            double v;
+            double w;
+            float x;
             if ((this.renderManager.gameOptions == null || this.renderManager.gameOptions.perspective <= 0)
                 && playerEntity == MinecraftClient.getInstance().player) {
-                double z = this.renderManager.gameOptions.fov;
-                z /= 100.0;
-                Vec3d vec3d = new Vec3d(n * -0.36 * z, -0.045 * z, 0.4);
-                vec3d = vec3d.rotateX(-MathHelper.lerp(h, playerEntity.prevPitch, playerEntity.pitch) * (float) (Math.PI / 180.0));
-                vec3d = vec3d.rotateY(-MathHelper.lerp(h, playerEntity.prevYaw, playerEntity.yaw) * (float) (Math.PI / 180.0));
-                vec3d = vec3d.rotateY(p * 0.5F);
-                vec3d = vec3d.rotateX(-p * 0.7F);
-                ab = MathHelper.lerp(h, playerEntity.prevX, playerEntity.getX()) + vec3d.x;
-                bb = MathHelper.lerp(h, playerEntity.prevY, playerEntity.getY()) + vec3d.y;
-                cb = MathHelper.lerp(h, playerEntity.prevZ, playerEntity.getZ()) + vec3d.z;
-                db = playerEntity.getStandingEyeHeight();
+                double t = this.renderManager.gameOptions.fov;
+                t /= 100.0;
+                Vec3d vec3d = new Vec3d(j * -0.36 * t, -0.045 * t, 0.4);
+                vec3d = vec3d.rotateX(-MathHelper.lerp(g, playerEntity.prevPitch, playerEntity.pitch) * (float) (Math.PI / 180.0));
+                vec3d = vec3d.rotateY(-MathHelper.lerp(g, playerEntity.prevYaw, playerEntity.yaw) * (float) (Math.PI / 180.0));
+                vec3d = vec3d.rotateY(l * 0.5F);
+                vec3d = vec3d.rotateX(-l * 0.7F);
+                u = MathHelper.lerp(g, playerEntity.prevX, playerEntity.getX()) + vec3d.x;
+                v = MathHelper.lerp(g, playerEntity.prevY, playerEntity.getY()) + vec3d.y;
+                w = MathHelper.lerp(g, playerEntity.prevZ, playerEntity.getZ()) + vec3d.z;
+                x = playerEntity.getStandingEyeHeight();
             } else {
-                ab = MathHelper.lerp(h, playerEntity.prevX, playerEntity.getX()) - s * t - r * 0.8;
-                bb = playerEntity.prevY + playerEntity.getStandingEyeHeight() + (playerEntity.getY() - playerEntity.prevY) * h - 0.45;
-                cb = MathHelper.lerp(h, playerEntity.prevZ, playerEntity.getZ()) - r * t + s * 0.8;
-                db = playerEntity.isInSneakingPose() ? -0.1875F : 0.0F;
+                u = MathHelper.lerp(g, playerEntity.prevX, playerEntity.getX()) - e * n - d * 0.8;
+                v = playerEntity.prevY + playerEntity.getStandingEyeHeight() + (playerEntity.getY() - playerEntity.prevY) * g - 0.45;
+                w = MathHelper.lerp(g, playerEntity.prevZ, playerEntity.getZ()) - d * n + e * 0.8;
+                x = playerEntity.isInSneakingPose() ? -0.1875F : 0.0F;
             }
 
-            double eb = MathHelper.lerp(h, fishingBobberEntity.prevX, fishingBobberEntity.getX());
-            double fb = MathHelper.lerp(h, fishingBobberEntity.prevY, fishingBobberEntity.getY()) + 0.25;
-            double gb = MathHelper.lerp(h, fishingBobberEntity.prevZ, fishingBobberEntity.getZ());
-            float hb = (float)(ab - eb);
-            float ib = (float)(bb - fb) + db;
-            float jb = (float)(cb - gb);
+            double y = MathHelper.lerp(g, fishingBobberEntity.prevX, fishingBobberEntity.getX());
+            double z = MathHelper.lerp(g, fishingBobberEntity.prevY, fishingBobberEntity.getY()) + 0.25;
+            double ab = MathHelper.lerp(g, fishingBobberEntity.prevZ, fishingBobberEntity.getZ());
+            float bb = (float)(u - y);
+            float cb = (float)(v - z) + x;
+            float db = (float)(w - ab);
             VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(RenderLayer.getLines());
-            Matrix4f matrix4f2 = matrixStack.peekModel();
-            int kb = 16;
+            Matrix4f matrix4f2 = matrixStack.method_23760().method_23761();
+            int eb = 16;
 
-            for (int lb = 0; lb < 16; lb++) {
-                method_23172(hb, ib, jb, vertexConsumer2, matrix4f2, lb / 16);
-                method_23172(hb, ib, jb, vertexConsumer2, matrix4f2, (lb + 1) / 16);
+            for (int fb = 0; fb < 16; fb++) {
+                method_23172(bb, cb, db, vertexConsumer2, matrix4f2, fb / 16);
+                method_23172(bb, cb, db, vertexConsumer2, matrix4f2, (fb + 1) / 16);
             }
 
             matrixStack.pop();
-            super.render(fishingBobberEntity, d, e, f, g, h, matrixStack, vertexConsumerProvider);
+            super.render(fishingBobberEntity, f, g, matrixStack, vertexConsumerProvider, i);
         }
+    }
+
+    private static void method_23840(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int i, float f, int j, int k, int l) {
+        vertexConsumer.vertex(matrix4f, f - 0.5F, j - 0.5F, 0.0F)
+            .color(255, 255, 255, 255)
+            .texture(k, l)
+            .overlay(OverlayTexture.DEFAULT_UV)
+            .light(i)
+            .method_23763(matrix3f, 0.0F, 1.0F, 0.0F)
+            .next();
     }
 
     private static void method_23172(float f, float g, float h, VertexConsumer vertexConsumer, Matrix4f matrix4f, float i) {

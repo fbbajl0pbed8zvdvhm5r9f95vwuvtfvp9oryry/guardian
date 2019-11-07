@@ -28,21 +28,20 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntity, FoxEn
         float h,
         float j,
         float k,
-        float l,
-        float m
+        float l
     ) {
         boolean bl = foxEntity.isSleeping();
         boolean bl2 = foxEntity.isBaby();
         matrixStack.push();
         if (bl2) {
-            float n = 0.75F;
+            float m = 0.75F;
             matrixStack.scale(0.75F, 0.75F, 0.75F);
-            matrixStack.translate(0.0, 8.0F * m, 3.35F * m);
+            matrixStack.translate(0.0, 0.5, 0.209375F);
         }
 
         matrixStack.translate(this.getModel().head.pivotX / 16.0F, this.getModel().head.pivotY / 16.0F, this.getModel().head.pivotZ / 16.0F);
-        float o = foxEntity.getHeadRoll(h);
-        matrixStack.multiply(Vector3f.POSITIVE_Z.method_23626(o));
+        float n = foxEntity.getHeadRoll(h);
+        matrixStack.multiply(Vector3f.POSITIVE_Z.method_23626(n));
         matrixStack.multiply(Vector3f.POSITIVE_Y.getRotationQuaternion(k));
         matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(l));
         if (foxEntity.isBaby()) {
@@ -65,7 +64,7 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntity, FoxEn
         ItemStack itemStack = foxEntity.getEquippedStack(EquipmentSlot.MAINHAND);
         MinecraftClient.getInstance()
             .getFirstPersonRenderer()
-            .renderItem(foxEntity, itemStack, ModelTransformation.Type.GROUND, false, matrixStack, vertexConsumerProvider);
+            .renderItem(foxEntity, itemStack, ModelTransformation.Type.GROUND, false, matrixStack, vertexConsumerProvider, i);
         matrixStack.pop();
     }
 }

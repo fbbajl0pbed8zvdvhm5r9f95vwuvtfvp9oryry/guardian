@@ -105,7 +105,7 @@ public class MapRenderer implements AutoCloseable {
             int j = 0;
             int k = 0;
             float f = 0.0F;
-            Matrix4f matrix4f = matrixStack.peekModel();
+            Matrix4f matrix4f = matrixStack.method_23760().method_23761();
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getText(this.id));
             vertexConsumer.vertex(matrix4f, 0.0F, 128.0F, -0.01F).color(255, 255, 255, 255).texture(0.0F, 1.0F).light(i).next();
             vertexConsumer.vertex(matrix4f, 128.0F, 128.0F, -0.01F).color(255, 255, 255, 255).texture(1.0F, 1.0F).light(i).next();
@@ -125,7 +125,7 @@ public class MapRenderer implements AutoCloseable {
                     float h = (b / 16 + 0) / 16.0F;
                     float m = (b % 16 + 1) / 16.0F;
                     float n = (b / 16 + 1) / 16.0F;
-                    Matrix4f matrix4f2 = matrixStack.peekModel();
+                    Matrix4f matrix4f2 = matrixStack.method_23760().method_23761();
                     float o = -0.001F;
                     VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(RenderLayer.getText(MapRenderer.MAP_ICONS_TEXTURE));
                     vertexConsumer2.vertex(matrix4f2, -1.0F, 1.0F, l * -0.001F).color(255, 255, 255, 255).texture(g, h).light(i).next();
@@ -142,7 +142,9 @@ public class MapRenderer implements AutoCloseable {
                         matrixStack.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F - p * q / 2.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F + 4.0F, -0.025F);
                         matrixStack.scale(q, q, 1.0F);
                         matrixStack.translate(0.0, 0.0, -0.1F);
-                        textRenderer.draw(string, 0.0F, 0.0F, -1, false, matrixStack.peekModel(), vertexConsumerProvider, false, Integer.MIN_VALUE, i);
+                        textRenderer.draw(
+                            string, 0.0F, 0.0F, -1, false, matrixStack.method_23760().method_23761(), vertexConsumerProvider, false, Integer.MIN_VALUE, i
+                        );
                         matrixStack.pop();
                     }
 

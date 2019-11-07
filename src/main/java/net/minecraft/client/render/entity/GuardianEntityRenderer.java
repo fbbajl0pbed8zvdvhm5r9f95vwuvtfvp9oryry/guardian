@@ -8,6 +8,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
+import net.minecraft.client.util.math.Matrix3f;
 import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -55,20 +56,18 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         return new Vec3d(d, e, f);
     }
 
-    public void method_3977(
-        GuardianEntity guardianEntity, double d, double e, double f, float g, float h, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider
-    ) {
-        super.method_4072(guardianEntity, d, e, f, g, h, matrixStack, vertexConsumerProvider);
+    public void method_3977(GuardianEntity guardianEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+        super.method_4072(guardianEntity, f, g, matrixStack, vertexConsumerProvider, i);
         LivingEntity livingEntity = guardianEntity.getBeamTarget();
         if (livingEntity != null) {
-            float i = guardianEntity.getBeamProgress(h);
-            float j = (float)guardianEntity.world.getTime() + h;
+            float h = guardianEntity.getBeamProgress(g);
+            float j = (float)guardianEntity.world.getTime() + g;
             float k = j * 0.5F % 1.0F;
             float l = guardianEntity.getStandingEyeHeight();
             matrixStack.push();
             matrixStack.translate(0.0, l, 0.0);
-            Vec3d vec3d = this.fromLerpedPosition(livingEntity, livingEntity.getHeight() * 0.5, h);
-            Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, l, h);
+            Vec3d vec3d = this.fromLerpedPosition(livingEntity, livingEntity.getHeight() * 0.5, g);
+            Vec3d vec3d2 = this.fromLerpedPosition(guardianEntity, l, g);
             Vec3d vec3d3 = vec3d.subtract(vec3d2);
             float m = (float)(vec3d3.length() + 1.0);
             vec3d3 = vec3d3.normalize();
@@ -78,7 +77,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(n * (180.0F / (float)Math.PI)));
             int p = 1;
             float q = j * 0.05F * -1.5F;
-            float r = i * i;
+            float r = h * h;
             int s = 64 + (int)(r * 191.0F);
             int t = 32 + (int)(r * 191.0F);
             int u = 128 - (int)(r * 64.0F);
@@ -106,35 +105,39 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             float qb = -1.0F + k;
             float rb = m * 2.5F + qb;
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCull(EXPLOSION_BEAM_TEX));
-            Matrix4f matrix4f = matrixStack.peekModel();
-            method_23173(vertexConsumer, matrix4f, fb, nb, gb, s, t, u, 0.4999F, rb);
-            method_23173(vertexConsumer, matrix4f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
-            method_23173(vertexConsumer, matrix4f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
-            method_23173(vertexConsumer, matrix4f, hb, nb, ib, s, t, u, 0.0F, rb);
-            method_23173(vertexConsumer, matrix4f, jb, nb, kb, s, t, u, 0.4999F, rb);
-            method_23173(vertexConsumer, matrix4f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
-            method_23173(vertexConsumer, matrix4f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
-            method_23173(vertexConsumer, matrix4f, lb, nb, mb, s, t, u, 0.0F, rb);
+            MatrixStack.Entry entry = matrixStack.method_23760();
+            Matrix4f matrix4f = entry.method_23761();
+            Matrix3f matrix3f = entry.method_23762();
+            method_23173(vertexConsumer, matrix4f, matrix3f, fb, nb, gb, s, t, u, 0.4999F, rb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, hb, nb, ib, s, t, u, 0.0F, rb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, jb, nb, kb, s, t, u, 0.4999F, rb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, lb, nb, mb, s, t, u, 0.0F, rb);
             float sb = 0.0F;
             if (guardianEntity.age % 2 == 0) {
                 sb = 0.5F;
             }
 
-            method_23173(vertexConsumer, matrix4f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
-            method_23173(vertexConsumer, matrix4f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
-            method_23173(vertexConsumer, matrix4f, db, nb, eb, s, t, u, 1.0F, sb);
-            method_23173(vertexConsumer, matrix4f, bb, nb, cb, s, t, u, 0.5F, sb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
+            method_23173(vertexConsumer, matrix4f, matrix3f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
+            method_23173(vertexConsumer, matrix4f, matrix3f, db, nb, eb, s, t, u, 1.0F, sb);
+            method_23173(vertexConsumer, matrix4f, matrix3f, bb, nb, cb, s, t, u, 0.5F, sb);
             matrixStack.pop();
         }
     }
 
-    private static void method_23173(VertexConsumer vertexConsumer, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, float l, float m) {
+    private static void method_23173(
+        VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float f, float g, float h, int i, int j, int k, float l, float m
+    ) {
         vertexConsumer.vertex(matrix4f, f, g, h)
             .color(i, j, k, 255)
             .texture(l, m)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
-            .normal(0.0F, 1.0F, 0.0F)
+            .method_23763(matrix3f, 0.0F, 1.0F, 0.0F)
             .next();
     }
 

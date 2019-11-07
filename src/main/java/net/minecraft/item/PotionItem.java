@@ -92,14 +92,8 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public void appendStacks(ItemGroup group, DefaultedList<ItemStack> stacks) {
-        if (this.isIn(group)) {
-            for (Potion potion : Registry.POTION) {
-                if (potion != Potions.EMPTY) {
-                    stacks.add(PotionUtil.setPotion(new ItemStack(this), potion));
-                }
-            }
-        }
+    public boolean hasEnchantmentGlint(ItemStack stack) {
+        return super.hasEnchantmentGlint(stack) || !PotionUtil.getPotionEffects(stack).isEmpty();
     }
 
     @Environment(EnvType.CLIENT)
@@ -108,10 +102,15 @@ public class PotionItem extends Item {
         PotionUtil.buildTooltip(stack, tooltip, 1.0F);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasEnchantmentGlint(ItemStack stack) {
-        return super.hasEnchantmentGlint(stack) || !PotionUtil.getPotionEffects(stack).isEmpty();
+    public void appendStacks(ItemGroup group, DefaultedList<ItemStack> stacks) {
+        if (this.isIn(group)) {
+            for (Potion potion : Registry.POTION) {
+                if (potion != Potions.EMPTY) {
+                    stacks.add(PotionUtil.setPotion(new ItemStack(this), potion));
+                }
+            }
+        }
     }
 }
 

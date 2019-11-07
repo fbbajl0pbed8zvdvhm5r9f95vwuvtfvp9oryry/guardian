@@ -33,20 +33,18 @@ public class DirectResourceIndex extends ResourceIndex {
     }
 
     @Override
-    public Collection<String> getFilesRecursively(String namespace, int maxDepth, Predicate<String> filter) {
-        Path path = this.assetDir.toPath().resolve("minecraft/");
+    public Collection<Identifier> getFilesRecursively(String string, String string2, int i, Predicate<String> predicate) {
+        Path path = this.assetDir.toPath().resolve(string2);
 
-        try (Stream<Path> stream = Files.walk(path.resolve(namespace), maxDepth)) {
+        try (Stream<Path> stream = Files.walk(path.resolve(string), i)) {
             return stream.filter(pathx -> Files.isRegularFile(pathx))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
-                .map(path::relativize)
-                .map(Object::toString)
-                .map(string -> string.replaceAll("\\\\", "/"))
-                .filter(filter)
+                .filter(pathx -> predicate.test(pathx.getFileName().toString()))
+                .map(path2 -> new Identifier(string2, path.relativize(path2).toString().replaceAll("\\\\", "/")))
                 .collect(Collectors.toList());
-        } catch (NoSuchFileException var20) {
+        } catch (NoSuchFileException var21) {
         } catch (IOException iOException) {
-            LOGGER.warn("Unable to getFiles on {}", namespace, iOException);
+            LOGGER.warn("Unable to getFiles on {}", string, iOException);
         }
 
         return Collections.emptyList();

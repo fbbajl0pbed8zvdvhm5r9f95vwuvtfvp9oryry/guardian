@@ -6,9 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.util.math.Vector3f;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.DimensionType;
 
@@ -18,8 +19,7 @@ public class LightmapTextureManager implements AutoCloseable {
     private final NativeImage image;
     private final Identifier textureIdentifier;
     private boolean isDirty;
-    private float prevFlicker;
-    private float flicker;
+    private float field_21528;
     private final GameRenderer worldRenderer;
     private final MinecraftClient client;
 
@@ -45,9 +45,8 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void tick() {
-        this.flicker = (float)(this.flicker + (Math.random() - Math.random()) * Math.random() * Math.random());
-        this.flicker = (float)(this.flicker * 0.9);
-        this.prevFlicker = this.prevFlicker + (this.flicker - this.prevFlicker);
+        this.field_21528 = (float)(this.field_21528 + (Math.random() - Math.random()) * Math.random() * Math.random() * 0.1);
+        this.field_21528 = (float)(this.field_21528 * 0.9);
         this.isDirty = true;
     }
 
@@ -77,109 +76,99 @@ public class LightmapTextureManager implements AutoCloseable {
 
     public void update(float delta) {
         if (this.isDirty) {
+            this.isDirty = false;
             this.client.getProfiler().push("lightTex");
-            World world = this.client.world;
-            if (world != null) {
-                float f = world.getAmbientLight(1.0F);
-                float g = f * 0.95F + 0.05F;
-                float h = this.client.player.method_3140();
-                float i;
-                if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    i = GameRenderer.getNightVisionStrength(this.client.player, delta);
-                } else if (h > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
-                    i = h;
+            ClientWorld clientWorld = this.client.world;
+            if (clientWorld != null) {
+                float f = clientWorld.method_23783(1.0F);
+                float g;
+                if (clientWorld.method_23789() > 0) {
+                    g = 1.0F;
                 } else {
-                    i = 0.0F;
+                    g = f * 0.95F + 0.05F;
                 }
 
-                for (int l = 0; l < 16; l++) {
-                    for (int m = 0; m < 16; m++) {
-                        float n = this.method_23284(world, l) * g;
-                        float o = this.method_23284(world, m) * (this.prevFlicker * 0.1F + 1.5F);
-                        if (world.getTicksSinceLightning() > 0) {
-                            n = this.method_23284(world, l);
+                float i = this.client.player.method_3140();
+                float j;
+                if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
+                    j = GameRenderer.getNightVisionStrength(this.client.player, delta);
+                } else if (i > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
+                    j = i;
+                } else {
+                    j = 0.0F;
+                }
+
+                Vector3f vector3f = new Vector3f(f, f, 1.0F);
+                vector3f.method_23847(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                float m = this.field_21528 + 1.5F;
+                Vector3f vector3f2 = new Vector3f();
+
+                for (int n = 0; n < 16; n++) {
+                    for (int o = 0; o < 16; o++) {
+                        float p = this.method_23284(clientWorld, n) * g;
+                        float q = this.method_23284(clientWorld, o) * m;
+                        float r = q;
+                        float s = q * ((q * 0.6F + 0.4F) * 0.6F + 0.4F);
+                        float t = q * (q * q * 0.6F + 0.4F);
+                        vector3f2.set(r, s, t);
+                        if (clientWorld.dimension.getType() == DimensionType.THE_END) {
+                            vector3f2.method_23847(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
+                        } else {
+                            Vector3f vector3f3 = vector3f.method_23850();
+                            vector3f3.scale(p);
+                            vector3f2.method_23846(vector3f3);
+                            vector3f2.method_23847(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+                            if (this.worldRenderer.getSkyDarkness(delta) > 0.0F) {
+                                float u = this.worldRenderer.getSkyDarkness(delta);
+                                Vector3f vector3f4 = vector3f2.method_23850();
+                                vector3f4.method_23849(0.7F, 0.6F, 0.6F);
+                                vector3f2.method_23847(vector3f4, u);
+                            }
                         }
 
-                        float p = n * (f * 0.65F + 0.35F);
-                        float q = n * (f * 0.65F + 0.35F);
-                        float r = n;
-                        float s = o;
-                        float t = o * ((o * 0.6F + 0.4F) * 0.6F + 0.4F);
-                        float u = o * (o * o * 0.6F + 0.4F);
-                        float v = p + s;
-                        float w = q + t;
-                        float x = r + u;
-                        v = v * 0.96F + 0.03F;
-                        w = w * 0.96F + 0.03F;
-                        x = x * 0.96F + 0.03F;
-                        if (this.worldRenderer.getSkyDarkness(delta) > 0.0F) {
-                            float y = this.worldRenderer.getSkyDarkness(delta);
-                            v = v * (1.0F - y) + v * 0.7F * y;
-                            w = w * (1.0F - y) + w * 0.6F * y;
-                            x = x * (1.0F - y) + x * 0.6F * y;
+                        vector3f2.clamp(0.0F, 1.0F);
+                        if (j > 0.0F) {
+                            float v = Math.max(vector3f2.getX(), Math.max(vector3f2.getY(), vector3f2.getZ()));
+                            if (v < 1.0F) {
+                                float w = 1.0F / v;
+                                Vector3f vector3f5 = vector3f2.method_23850();
+                                vector3f5.scale(w);
+                                vector3f2.method_23847(vector3f5, j);
+                            }
                         }
 
-                        if (world.dimension.getType() == DimensionType.THE_END) {
-                            v = 0.22F + s * 0.75F;
-                            w = 0.28F + t * 0.75F;
-                            x = 0.25F + u * 0.75F;
-                        }
-
-                        if (i > 0.0F) {
-                            float z = Math.min(1.0F / v, Math.min(1.0F / w, 1.0F / x));
-                            v = v * (1.0F - i) + v * z * i;
-                            w = w * (1.0F - i) + w * z * i;
-                            x = x * (1.0F - i) + x * z * i;
-                        }
-
-                        v = MathHelper.clamp(v, 0.0F, 1.0F);
-                        w = MathHelper.clamp(w, 0.0F, 1.0F);
-                        x = MathHelper.clamp(x, 0.0F, 1.0F);
-                        float ab = (float)this.client.options.gamma;
-                        float bb = 1.0F - v;
-                        float cb = 1.0F - w;
-                        float db = 1.0F - x;
-                        bb = 1.0F - bb * bb * bb * bb;
-                        cb = 1.0F - cb * cb * cb * cb;
-                        db = 1.0F - db * db * db * db;
-                        v = v * (1.0F - ab) + bb * ab;
-                        w = w * (1.0F - ab) + cb * ab;
-                        x = x * (1.0F - ab) + db * ab;
-                        v = v * 0.96F + 0.03F;
-                        w = w * 0.96F + 0.03F;
-                        x = x * 0.96F + 0.03F;
-                        v = MathHelper.clamp(v, 0.0F, 1.0F);
-                        w = MathHelper.clamp(w, 0.0F, 1.0F);
-                        x = MathHelper.clamp(x, 0.0F, 1.0F);
-                        int eb = 255;
-                        int fb = (int)(v * 255.0F);
-                        int gb = (int)(w * 255.0F);
-                        int hb = (int)(x * 255.0F);
-                        this.image.setPixelRgba(m, l, 0xFF000000 | hb << 16 | gb << 8 | fb);
+                        float x = (float)this.client.options.gamma;
+                        Vector3f vector3f6 = vector3f2.method_23850();
+                        vector3f6.method_23848(this::method_23795);
+                        vector3f2.method_23847(vector3f6, x);
+                        vector3f2.method_23847(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+                        vector3f2.clamp(0.0F, 1.0F);
+                        vector3f2.scale(255.0F);
+                        int y = 255;
+                        int z = (int)vector3f2.getX();
+                        int ab = (int)vector3f2.getY();
+                        int bb = (int)vector3f2.getZ();
+                        this.image.setPixelRgba(o, n, 0xFF000000 | bb << 16 | ab << 8 | z);
                     }
                 }
 
                 this.texture.upload();
-                this.isDirty = false;
                 this.client.getProfiler().pop();
             }
         }
     }
 
+    private float method_23795(float f) {
+        float g = 1.0F - f;
+        return 1.0F - g * g * g * g;
+    }
+
     private float method_23284(World world, int i) {
-        return world.dimension.getLightLevelToBrightness()[i];
+        return world.dimension.method_23759(i);
     }
 
     public static int method_23687(int i, int j) {
-        return i | j << 16;
-    }
-
-    public static int method_23686(int i) {
-        return i & 65535;
-    }
-
-    public static int method_23688(int i) {
-        return i >> 16 & 65535;
+        return i << 4 | j << 20;
     }
 }
 

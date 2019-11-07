@@ -45,7 +45,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
@@ -71,7 +70,6 @@ public abstract class World implements IWorld, AutoCloseable {
     public final List<BlockEntity> tickingBlockEntities = Lists.newArrayList();
     protected final List<BlockEntity> pendingBlockEntities = Lists.newArrayList();
     protected final List<BlockEntity> unloadedBlockEntities = Lists.newArrayList();
-    private final long unusedWhite = 16777215L;
     private final Thread thread;
     private int ambientDarkness;
     protected int lcgBlockSeed = new Random().nextInt();
@@ -80,7 +78,6 @@ public abstract class World implements IWorld, AutoCloseable {
     protected float rainGradient;
     protected float thunderGradientPrev;
     protected float thunderGradient;
-    private int ticksSinceLightning;
     public final Random random = new Random();
     public final Dimension dimension;
     protected final ChunkManager chunkManager;
@@ -410,64 +407,6 @@ public abstract class World implements IWorld, AutoCloseable {
     ) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getAmbientLight(float delta) {
-        float f = this.getSkyAngle(delta);
-        float g = 1.0F - (MathHelper.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.2F);
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        g = 1.0F - g;
-        g = (float)(g * (1.0 - this.getRainGradient(delta) * 5.0F / 16.0));
-        g = (float)(g * (1.0 - this.getThunderGradient(delta) * 5.0F / 16.0));
-        return g * 0.8F + 0.2F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getSkyColor(BlockPos blockPos, float f) {
-        float g = this.getSkyAngle(f);
-        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        Biome biome = this.getBiome(blockPos);
-        float i = biome.getTemperature(blockPos);
-        int j = biome.getSkyColor(i);
-        float k = (j >> 16 & 0xFF) / 255.0F;
-        float l = (j >> 8 & 0xFF) / 255.0F;
-        float m = (j & 0xFF) / 255.0F;
-        k *= h;
-        l *= h;
-        m *= h;
-        float n = this.getRainGradient(f);
-        if (n > 0.0F) {
-            float o = (k * 0.3F + l * 0.59F + m * 0.11F) * 0.6F;
-            float p = 1.0F - n * 0.75F;
-            k = k * p + o * (1.0F - p);
-            l = l * p + o * (1.0F - p);
-            m = m * p + o * (1.0F - p);
-        }
-
-        float q = this.getThunderGradient(f);
-        if (q > 0.0F) {
-            float r = (k * 0.3F + l * 0.59F + m * 0.11F) * 0.2F;
-            float s = 1.0F - q * 0.75F;
-            k = k * s + r * (1.0F - s);
-            l = l * s + r * (1.0F - s);
-            m = m * s + r * (1.0F - s);
-        }
-
-        if (this.ticksSinceLightning > 0) {
-            float t = this.ticksSinceLightning - f;
-            if (t > 1.0F) {
-                t = 1.0F;
-            }
-
-            t *= 0.45F;
-            k = k * (1.0F - t) + 0.8F * t;
-            l = l * (1.0F - t) + 0.8F * t;
-            m = m * (1.0F - t) + 1.0F * t;
-        }
-
-        return new Vec3d(k, l, m);
-    }
-
     public float getSkyAngleRadians(float f) {
         float g = this.getSkyAngle(f);
         return g * (float) (Math.PI * 2);
@@ -490,52 +429,6 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getCloudColor(float f) {
-        float g = this.getSkyAngle(f);
-        float h = MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        float i = 1.0F;
-        float j = 1.0F;
-        float k = 1.0F;
-        float l = this.getRainGradient(f);
-        if (l > 0.0F) {
-            float m = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
-            float n = 1.0F - l * 0.95F;
-            i = i * n + m * (1.0F - n);
-            j = j * n + m * (1.0F - n);
-            k = k * n + m * (1.0F - n);
-        }
-
-        i *= h * 0.9F + 0.1F;
-        j *= h * 0.9F + 0.1F;
-        k *= h * 0.85F + 0.15F;
-        float o = this.getThunderGradient(f);
-        if (o > 0.0F) {
-            float p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
-            float q = 1.0F - o * 0.95F;
-            i = i * q + p * (1.0F - q);
-            j = j * q + p * (1.0F - q);
-            k = k * q + p * (1.0F - q);
-        }
-
-        return new Vec3d(i, j, k);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getFogColor(float f) {
-        float g = this.getSkyAngle(f);
-        return this.dimension.getFogColor(g, f);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getStarsBrightness(float f) {
-        float g = this.getSkyAngle(f);
-        float h = 1.0F - (MathHelper.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        return h * h * 0.5F;
     }
 
     public void addBlockEntities(Collection<BlockEntity> collection) {
@@ -1168,12 +1061,12 @@ public abstract class World implements IWorld, AutoCloseable {
         } else {
             return this.getTopPosition(Heightmap.Type.MOTION_BLOCKING, pos).getY() > pos.getY()
                 ? false
-                : this.getBiome(pos).getPrecipitation() == Biome.Precipitation.RAIN;
+                : this.method_23753(pos).getPrecipitation() == Biome.Precipitation.RAIN;
         }
     }
 
     public boolean hasHighHumidity(BlockPos blockPos) {
-        Biome biome = this.getBiome(blockPos);
+        Biome biome = this.method_23753(blockPos);
         return biome.hasHighHumidity();
     }
 
@@ -1189,11 +1082,6 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public int getEffectiveHeight() {
         return this.dimension.isNether() ? 128 : 256;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.properties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
     public CrashReportSection addDetailsToCrashReport(CrashReport report) {
@@ -1254,13 +1142,7 @@ public abstract class World implements IWorld, AutoCloseable {
         return this.ambientDarkness;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getTicksSinceLightning() {
-        return this.ticksSinceLightning;
-    }
-
     public void setTicksSinceLightning(int ticksSinceLightning) {
-        this.ticksSinceLightning = ticksSinceLightning;
     }
 
     @Override

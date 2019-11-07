@@ -82,7 +82,7 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
         super.animateModel(livingEntity, f, g, h);
     }
 
-    public void method_17087(T livingEntity, float f, float g, float h, float i, float j, float k) {
+    public void method_17087(T livingEntity, float f, float g, float h, float i, float j) {
         boolean bl = livingEntity.getRoll() > 4;
         boolean bl2 = livingEntity.isInSwimmingPose();
         this.head.yaw = i * (float) (Math.PI / 180.0);
@@ -103,23 +103,23 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
         this.rightArm.pivotX = -5.0F;
         this.leftArm.pivotZ = 0.0F;
         this.leftArm.pivotX = 5.0F;
-        float l = 1.0F;
+        float k = 1.0F;
         if (bl) {
-            l = (float)livingEntity.getVelocity().lengthSquared();
-            l /= 0.2F;
-            l *= l * l;
+            k = (float)livingEntity.getVelocity().lengthSquared();
+            k /= 0.2F;
+            k *= k * k;
         }
 
-        if (l < 1.0F) {
-            l = 1.0F;
+        if (k < 1.0F) {
+            k = 1.0F;
         }
 
-        this.rightArm.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 2.0F * g * 0.5F / l;
-        this.leftArm.pitch = MathHelper.cos(f * 0.6662F) * 2.0F * g * 0.5F / l;
+        this.rightArm.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 2.0F * g * 0.5F / k;
+        this.leftArm.pitch = MathHelper.cos(f * 0.6662F) * 2.0F * g * 0.5F / k;
         this.rightArm.roll = 0.0F;
         this.leftArm.roll = 0.0F;
-        this.rightLeg.pitch = MathHelper.cos(f * 0.6662F) * 1.4F * g / l;
-        this.leftLeg.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g / l;
+        this.rightLeg.pitch = MathHelper.cos(f * 0.6662F) * 1.4F * g / k;
+        this.leftLeg.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g / k;
         this.rightLeg.yaw = 0.0F;
         this.leftLeg.yaw = 0.0F;
         this.rightLeg.roll = 0.0F;
@@ -178,8 +178,8 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
         if (this.handSwingProgress > 0.0F) {
             Arm arm = this.getPreferredArm(livingEntity);
             ModelPart modelPart = this.getArm(arm);
-            float m = this.handSwingProgress;
-            this.body.yaw = MathHelper.sin(MathHelper.sqrt(m) * (float) (Math.PI * 2)) * 0.2F;
+            float l = this.handSwingProgress;
+            this.body.yaw = MathHelper.sin(MathHelper.sqrt(l) * (float) (Math.PI * 2)) * 0.2F;
             if (arm == Arm.LEFT) {
                 this.body.yaw *= -1.0F;
             }
@@ -191,13 +191,13 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
             this.rightArm.yaw = this.rightArm.yaw + this.body.yaw;
             this.leftArm.yaw = this.leftArm.yaw + this.body.yaw;
             this.leftArm.pitch = this.leftArm.pitch + this.body.yaw;
-            m = 1.0F - this.handSwingProgress;
-            m *= m;
-            m *= m;
-            m = 1.0F - m;
-            float n = MathHelper.sin(m * (float) Math.PI);
-            float o = MathHelper.sin(this.handSwingProgress * (float) Math.PI) * -(this.head.pitch - 0.7F) * 0.75F;
-            modelPart.pitch = (float)(modelPart.pitch - (n * 1.2 + o));
+            l = 1.0F - this.handSwingProgress;
+            l *= l;
+            l *= l;
+            l = 1.0F - l;
+            float m = MathHelper.sin(l * (float) Math.PI);
+            float n = MathHelper.sin(this.handSwingProgress * (float) Math.PI) * -(this.head.pitch - 0.7F) * 0.75F;
+            modelPart.pitch = (float)(modelPart.pitch - (m * 1.2 + n));
             modelPart.yaw = modelPart.yaw + this.body.yaw * 2.0F;
             modelPart.roll = modelPart.roll + MathHelper.sin(this.handSwingProgress * (float) Math.PI) * -0.4F;
         }
@@ -244,21 +244,21 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
             this.leftArm.pitch = (float) (-Math.PI / 2) + this.head.pitch;
         }
 
-        float p = CrossbowItem.getPullTime(livingEntity.getActiveItem());
+        float o = CrossbowItem.getPullTime(livingEntity.getActiveItem());
         if (this.rightArmPose == BipedEntityModel.ArmPose.CROSSBOW_CHARGE) {
             this.rightArm.yaw = -0.8F;
             this.rightArm.pitch = -0.97079635F;
             this.leftArm.pitch = -0.97079635F;
-            float q = MathHelper.clamp(this.itemUsedTime, 0.0F, p);
-            this.leftArm.yaw = MathHelper.lerp(q / p, 0.4F, 0.85F);
-            this.leftArm.pitch = MathHelper.lerp(q / p, this.leftArm.pitch, (float) (-Math.PI / 2));
+            float p = MathHelper.clamp(this.itemUsedTime, 0.0F, o);
+            this.leftArm.yaw = MathHelper.lerp(p / o, 0.4F, 0.85F);
+            this.leftArm.pitch = MathHelper.lerp(p / o, this.leftArm.pitch, (float) (-Math.PI / 2));
         } else if (this.leftArmPose == BipedEntityModel.ArmPose.CROSSBOW_CHARGE) {
             this.leftArm.yaw = 0.8F;
             this.rightArm.pitch = -0.97079635F;
             this.leftArm.pitch = -0.97079635F;
-            float r = MathHelper.clamp(this.itemUsedTime, 0.0F, p);
-            this.rightArm.yaw = MathHelper.lerp(r / p, -0.4F, -0.85F);
-            this.rightArm.pitch = MathHelper.lerp(r / p, this.rightArm.pitch, (float) (-Math.PI / 2));
+            float q = MathHelper.clamp(this.itemUsedTime, 0.0F, o);
+            this.rightArm.yaw = MathHelper.lerp(q / o, -0.4F, -0.85F);
+            this.rightArm.pitch = MathHelper.lerp(q / o, this.rightArm.pitch, (float) (-Math.PI / 2));
         }
 
         if (this.rightArmPose == BipedEntityModel.ArmPose.CROSSBOW_HOLD && this.handSwingProgress <= 0.0F) {
@@ -274,37 +274,37 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
         }
 
         if (this.field_3396 > 0.0F) {
-            float s = f % 26.0F;
-            float t = this.handSwingProgress > 0.0F ? 0.0F : this.field_3396;
-            if (s < 14.0F) {
+            float r = f % 26.0F;
+            float s = this.handSwingProgress > 0.0F ? 0.0F : this.field_3396;
+            if (r < 14.0F) {
                 this.leftArm.pitch = this.lerpAngle(this.leftArm.pitch, 0.0F, this.field_3396);
-                this.rightArm.pitch = MathHelper.lerp(t, this.rightArm.pitch, 0.0F);
+                this.rightArm.pitch = MathHelper.lerp(s, this.rightArm.pitch, 0.0F);
                 this.leftArm.yaw = this.lerpAngle(this.leftArm.yaw, (float) Math.PI, this.field_3396);
-                this.rightArm.yaw = MathHelper.lerp(t, this.rightArm.yaw, (float) Math.PI);
+                this.rightArm.yaw = MathHelper.lerp(s, this.rightArm.yaw, (float) Math.PI);
                 this.leftArm.roll = this.lerpAngle(
-                    this.leftArm.roll, (float) Math.PI + 1.8707964F * this.method_2807(s) / this.method_2807(14.0F), this.field_3396
+                    this.leftArm.roll, (float) Math.PI + 1.8707964F * this.method_2807(r) / this.method_2807(14.0F), this.field_3396
                 );
-                this.rightArm.roll = MathHelper.lerp(t, this.rightArm.roll, (float) Math.PI - 1.8707964F * this.method_2807(s) / this.method_2807(14.0F));
-            } else if (s >= 14.0F && s < 22.0F) {
-                float u = (s - 14.0F) / 8.0F;
-                this.leftArm.pitch = this.lerpAngle(this.leftArm.pitch, (float) (Math.PI / 2) * u, this.field_3396);
-                this.rightArm.pitch = MathHelper.lerp(t, this.rightArm.pitch, (float) (Math.PI / 2) * u);
+                this.rightArm.roll = MathHelper.lerp(s, this.rightArm.roll, (float) Math.PI - 1.8707964F * this.method_2807(r) / this.method_2807(14.0F));
+            } else if (r >= 14.0F && r < 22.0F) {
+                float t = (r - 14.0F) / 8.0F;
+                this.leftArm.pitch = this.lerpAngle(this.leftArm.pitch, (float) (Math.PI / 2) * t, this.field_3396);
+                this.rightArm.pitch = MathHelper.lerp(s, this.rightArm.pitch, (float) (Math.PI / 2) * t);
                 this.leftArm.yaw = this.lerpAngle(this.leftArm.yaw, (float) Math.PI, this.field_3396);
-                this.rightArm.yaw = MathHelper.lerp(t, this.rightArm.yaw, (float) Math.PI);
-                this.leftArm.roll = this.lerpAngle(this.leftArm.roll, 5.012389F - 1.8707964F * u, this.field_3396);
-                this.rightArm.roll = MathHelper.lerp(t, this.rightArm.roll, 1.2707963F + 1.8707964F * u);
-            } else if (s >= 22.0F && s < 26.0F) {
-                float v = (s - 22.0F) / 4.0F;
-                this.leftArm.pitch = this.lerpAngle(this.leftArm.pitch, (float) (Math.PI / 2) - (float) (Math.PI / 2) * v, this.field_3396);
-                this.rightArm.pitch = MathHelper.lerp(t, this.rightArm.pitch, (float) (Math.PI / 2) - (float) (Math.PI / 2) * v);
+                this.rightArm.yaw = MathHelper.lerp(s, this.rightArm.yaw, (float) Math.PI);
+                this.leftArm.roll = this.lerpAngle(this.leftArm.roll, 5.012389F - 1.8707964F * t, this.field_3396);
+                this.rightArm.roll = MathHelper.lerp(s, this.rightArm.roll, 1.2707963F + 1.8707964F * t);
+            } else if (r >= 22.0F && r < 26.0F) {
+                float u = (r - 22.0F) / 4.0F;
+                this.leftArm.pitch = this.lerpAngle(this.leftArm.pitch, (float) (Math.PI / 2) - (float) (Math.PI / 2) * u, this.field_3396);
+                this.rightArm.pitch = MathHelper.lerp(s, this.rightArm.pitch, (float) (Math.PI / 2) - (float) (Math.PI / 2) * u);
                 this.leftArm.yaw = this.lerpAngle(this.leftArm.yaw, (float) Math.PI, this.field_3396);
-                this.rightArm.yaw = MathHelper.lerp(t, this.rightArm.yaw, (float) Math.PI);
+                this.rightArm.yaw = MathHelper.lerp(s, this.rightArm.yaw, (float) Math.PI);
                 this.leftArm.roll = this.lerpAngle(this.leftArm.roll, (float) Math.PI, this.field_3396);
-                this.rightArm.roll = MathHelper.lerp(t, this.rightArm.roll, (float) Math.PI);
+                this.rightArm.roll = MathHelper.lerp(s, this.rightArm.roll, (float) Math.PI);
             }
 
-            float w = 0.3F;
-            float x = 0.33333334F;
+            float v = 0.3F;
+            float w = 0.33333334F;
             this.leftLeg.pitch = MathHelper.lerp(this.field_3396, this.leftLeg.pitch, 0.3F * MathHelper.cos(f * 0.33333334F + (float) Math.PI));
             this.rightLeg.pitch = MathHelper.lerp(this.field_3396, this.rightLeg.pitch, 0.3F * MathHelper.cos(f * 0.33333334F));
         }
@@ -347,8 +347,8 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
     }
 
     @Override
-    public void setArmAngle(float angle, Arm arm, MatrixStack matrixStack) {
-        this.getArm(arm).rotate(matrixStack, angle);
+    public void setArmAngle(Arm arm, MatrixStack matrixStack) {
+        this.getArm(arm).rotate(matrixStack);
     }
 
     protected ModelPart getArm(Arm arm) {
