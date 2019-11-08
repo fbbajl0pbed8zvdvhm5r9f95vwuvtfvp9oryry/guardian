@@ -83,7 +83,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                         String string2 = RealmsScreen.getLocalizedString("mco.configure.world.delete.question.line2");
                         Realms.setScreen(
                             new RealmsLongConfirmationScreen(
-                                RealmsSubscriptionInfoScreen.this, RealmsLongConfirmationScreen.Type.WARNING, string, string2, true, 1
+                                RealmsSubscriptionInfoScreen.this, RealmsLongConfirmationScreen.Type.Warning, string, string2, true, 1
                             )
                         );
                     }

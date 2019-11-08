@@ -100,15 +100,7 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
                     float h = (i & 0xFF) / 255.0F;
                     this.blockModelRenderer
                         .render(
-                            matrixStack.method_23760(),
-                            vertexConsumer.getBuffer(RenderLayers.getEntityBlockLayer(state)),
-                            state,
-                            bakedModel,
-                            f,
-                            g,
-                            h,
-                            light,
-                            overlay
+                            matrixStack.peek(), vertexConsumer.getBuffer(RenderLayers.getEntityBlockLayer(state)), state, bakedModel, f, g, h, light, overlay
                         );
                     break;
                 case ENTITYBLOCK_ANIMATED:

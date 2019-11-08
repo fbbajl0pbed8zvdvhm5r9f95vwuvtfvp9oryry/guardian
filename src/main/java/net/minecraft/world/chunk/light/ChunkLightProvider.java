@@ -103,7 +103,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
     }
 
     protected VoxelShape getOpaqueShape(BlockState world, long pos, Direction facing) {
-        return world.isOpaque() ? world.getCullingShape(this.chunkProvider.getWorld(), this.reusableBlockPos.set(pos), facing) : VoxelShapes.empty();
+        return world.isOpaque() ? world.getCullingFace(this.chunkProvider.getWorld(), this.reusableBlockPos.set(pos), facing) : VoxelShapes.empty();
     }
 
     public static int getRealisticOpacity(

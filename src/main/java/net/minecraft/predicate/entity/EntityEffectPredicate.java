@@ -69,7 +69,7 @@ public class EntityEffectPredicate {
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 Identifier identifier = new Identifier(entry.getKey());
-                StatusEffect statusEffect = Registry.MOB_EFFECT
+                StatusEffect statusEffect = Registry.STATUS_EFFECT
                     .getOrEmpty(identifier)
                     .orElseThrow(() -> new JsonSyntaxException("Unknown effect '" + identifier + "'"));
                 EntityEffectPredicate.EffectData effectData = EntityEffectPredicate.EffectData.deserialize(
@@ -92,7 +92,7 @@ public class EntityEffectPredicate {
         JsonObject jsonObject = new JsonObject();
 
         for (Entry<StatusEffect, EntityEffectPredicate.EffectData> entry : this.effects.entrySet()) {
-            jsonObject.add(Registry.MOB_EFFECT.getId(entry.getKey()).toString(), entry.getValue().serialize());
+            jsonObject.add(Registry.STATUS_EFFECT.getId(entry.getKey()).toString(), entry.getValue().serialize());
         }
 
         return jsonObject;

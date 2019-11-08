@@ -105,9 +105,9 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             float qb = -1.0F + k;
             float rb = m * 2.5F + qb;
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCull(EXPLOSION_BEAM_TEX));
-            MatrixStack.Entry entry = matrixStack.method_23760();
-            Matrix4f matrix4f = entry.method_23761();
-            Matrix3f matrix3f = entry.method_23762();
+            MatrixStack.Entry entry = matrixStack.peek();
+            Matrix4f matrix4f = entry.getModel();
+            Matrix3f matrix3f = entry.getNormal();
             method_23173(vertexConsumer, matrix4f, matrix3f, fb, nb, gb, s, t, u, 0.4999F, rb);
             method_23173(vertexConsumer, matrix4f, matrix3f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
             method_23173(vertexConsumer, matrix4f, matrix3f, hb, 0.0F, ib, s, t, u, 0.0F, qb);

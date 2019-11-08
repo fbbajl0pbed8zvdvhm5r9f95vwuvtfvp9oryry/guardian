@@ -69,16 +69,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
             if (string != null) {
                 float o = -textRenderer.getStringWidth(string) / 2;
                 textRenderer.draw(
-                    string,
-                    o,
-                    n * 10 - signBlockEntity.text.length * 5,
-                    m,
-                    false,
-                    matrixStack.method_23760().method_23761(),
-                    vertexConsumerProvider,
-                    false,
-                    0,
-                    i
+                    string, o, n * 10 - signBlockEntity.text.length * 5, m, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i
                 );
             }
         }

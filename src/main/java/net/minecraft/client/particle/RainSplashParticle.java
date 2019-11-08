@@ -51,7 +51,7 @@ public class RainSplashParticle extends SpriteBillboardParticle {
                 this.world
                     .getBlockState(blockPos)
                     .getCollisionShape(this.world, blockPos)
-                    .method_1102(Direction.Axis.Y, this.x - blockPos.getX(), this.z - blockPos.getZ()),
+                    .getEndingCoord(Direction.Axis.Y, this.x - blockPos.getX(), this.z - blockPos.getZ()),
                 this.world.getFluidState(blockPos).getHeight(this.world, blockPos)
             );
             if (d > 0.0 && this.y < blockPos.getY() + d) {

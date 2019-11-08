@@ -103,7 +103,7 @@ public interface CollisionView extends BlockView {
                         if (blockView != null) {
                             mutable.set(ix, jx, kx);
                             BlockState blockState = blockView.getBlockState(mutable);
-                            if ((lx != 1 || blockState.method_17900()) && (lx != 2 || blockState.getBlock() == Blocks.MOVING_PISTON)) {
+                            if ((lx != 1 || blockState.exceedsCube()) && (lx != 2 || blockState.getBlock() == Blocks.MOVING_PISTON)) {
                                 VoxelShape voxelShape2 = blockState.getCollisionShape(CollisionView.this, mutable, entityContext);
                                 VoxelShape voxelShape3 = voxelShape2.offset(ix, jx, kx);
                                 if (VoxelShapes.matchesAnywhere(voxelShape, voxelShape3, BooleanBiFunction.AND)) {

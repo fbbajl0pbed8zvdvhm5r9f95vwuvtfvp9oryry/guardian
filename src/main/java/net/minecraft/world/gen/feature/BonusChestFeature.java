@@ -45,7 +45,7 @@ public class BonusChestFeature extends Feature<DefaultFeatureConfig> {
             );
             if (iWorld.isAir(blockPos2)) {
                 iWorld.setBlockState(blockPos2, Blocks.CHEST.getDefaultState(), 2);
-                LootableContainerBlockEntity.setLootTable(iWorld, random, blockPos2, LootTables.SPAWN_BONUS_CHEST_CHEST);
+                LootableContainerBlockEntity.setLootTable(iWorld, random, blockPos2, LootTables.SPAWN_BONUS_CHEST);
                 BlockState blockState2 = Blocks.TORCH.getDefaultState();
 
                 for (Direction direction : Direction.Type.HORIZONTAL) {
