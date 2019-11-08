@@ -1407,8 +1407,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var149) {
-                        var168.addSuppressed(var149);
+                    } catch (Throwable var151) {
+                        var168.addSuppressed(var151);
                     }
                 } else {
                     writer2.close();
@@ -1431,8 +1431,8 @@ public class ServerLevel extends Level {
                 if (var171 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var150) {
-                        var171.addSuppressed(var150);
+                    } catch (Throwable var149) {
+                        var171.addSuppressed(var149);
                     }
                 } else {
                     writer3.close();
@@ -1455,8 +1455,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var153) {
-                        var7.addSuppressed(var153);
+                    } catch (Throwable var152) {
+                        var7.addSuppressed(var152);
                     }
                 } else {
                     writer4.close();
@@ -1479,8 +1479,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var151) {
-                        var8.addSuppressed(var151);
+                    } catch (Throwable var153) {
+                        var8.addSuppressed(var153);
                     }
                 } else {
                     writer5.close();
@@ -1503,8 +1503,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var152) {
-                        var9.addSuppressed(var152);
+                    } catch (Throwable var150) {
+                        var9.addSuppressed(var150);
                     }
                 } else {
                     writer6.close();

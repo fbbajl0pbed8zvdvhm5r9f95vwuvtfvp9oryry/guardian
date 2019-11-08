@@ -611,6 +611,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
+
+                return null;
             } catch (Throwable var25) {
                 var10 = var25;
                 throw var25;
@@ -628,9 +630,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
+        } else {
+            return null;
         }
-
-        return null;
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {

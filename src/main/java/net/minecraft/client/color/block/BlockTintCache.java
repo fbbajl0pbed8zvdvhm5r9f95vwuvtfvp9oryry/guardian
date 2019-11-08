@@ -105,6 +105,8 @@ public class BlockTintCache {
         public int[] cache;
 
         private LatestCacheInfo() {
+            this.x = Integer.MIN_VALUE;
+            this.z = Integer.MIN_VALUE;
         }
     }
 }
