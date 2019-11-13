@@ -34,9 +34,8 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             poseStack.pushPose();
             poseStack.pushPose();
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - this.entityRenderDispatcher.playerRotY));
-            float h = (this.entityRenderDispatcher.options.thirdPersonView == 2 ? -1 : 1) * -this.entityRenderDispatcher.playerRotX;
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(h));
+            poseStack.mulPose(this.entityRenderDispatcher.camera.rotation());
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
             PoseStack.Pose pose = poseStack.last();
             Matrix4f matrix4f = pose.pose();
             Matrix3f matrix3f = pose.normal();
@@ -52,55 +51,59 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
                 j = -j;
             }
 
-            float k = player.getAttackAnim(g);
-            float l = Mth.sin(Mth.sqrt(k) * (float) Math.PI);
-            float m = Mth.lerp(g, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
-            double d = Mth.sin(m);
-            double e = Mth.cos(m);
-            double n = j * 0.35;
-            double o = 0.8;
+            float h = player.getAttackAnim(g);
+            float k = Mth.sin(Mth.sqrt(h) * (float) Math.PI);
+            float l = Mth.lerp(g, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
+            double d = Mth.sin(l);
+            double e = Mth.cos(l);
+            double m = j * 0.35;
+            double n = 0.8;
+            double t;
             double u;
             double v;
-            double w;
-            float x;
+            float w;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.thirdPersonView <= 0)
                 && player == Minecraft.getInstance().player) {
-                double t = this.entityRenderDispatcher.options.fov;
-                t /= 100.0;
-                Vec3 vec3 = new Vec3(j * -0.36 * t, -0.045 * t, 0.4);
+                double s = this.entityRenderDispatcher.options.fov;
+                s /= 100.0;
+                Vec3 vec3 = new Vec3(j * -0.36 * s, -0.045 * s, 0.4);
                 vec3 = vec3.xRot(-Mth.lerp(g, player.xRotO, player.xRot) * (float) (Math.PI / 180.0));
                 vec3 = vec3.yRot(-Mth.lerp(g, player.yRotO, player.yRot) * (float) (Math.PI / 180.0));
-                vec3 = vec3.yRot(l * 0.5F);
-                vec3 = vec3.xRot(-l * 0.7F);
-                u = Mth.lerp(g, player.xo, player.getX()) + vec3.x;
-                v = Mth.lerp(g, player.yo, player.getY()) + vec3.y;
-                w = Mth.lerp(g, player.zo, player.getZ()) + vec3.z;
-                x = player.getEyeHeight();
+                vec3 = vec3.yRot(k * 0.5F);
+                vec3 = vec3.xRot(-k * 0.7F);
+                t = Mth.lerp(g, player.xo, player.getX()) + vec3.x;
+                u = Mth.lerp(g, player.yo, player.getY()) + vec3.y;
+                v = Mth.lerp(g, player.zo, player.getZ()) + vec3.z;
+                w = player.getEyeHeight();
             } else {
-                u = Mth.lerp(g, player.xo, player.getX()) - e * n - d * 0.8;
-                v = player.yo + player.getEyeHeight() + (player.getY() - player.yo) * g - 0.45;
-                w = Mth.lerp(g, player.zo, player.getZ()) - d * n + e * 0.8;
-                x = player.isCrouching() ? -0.1875F : 0.0F;
+                t = Mth.lerp(g, player.xo, player.getX()) - e * m - d * 0.8;
+                u = player.yo + player.getEyeHeight() + (player.getY() - player.yo) * g - 0.45;
+                v = Mth.lerp(g, player.zo, player.getZ()) - d * m + e * 0.8;
+                w = player.isCrouching() ? -0.1875F : 0.0F;
             }
 
-            double y = Mth.lerp(g, fishingHook.xo, fishingHook.getX());
-            double z = Mth.lerp(g, fishingHook.yo, fishingHook.getY()) + 0.25;
-            double ab = Mth.lerp(g, fishingHook.zo, fishingHook.getZ());
-            float bb = (float)(u - y);
-            float cb = (float)(v - z) + x;
-            float db = (float)(w - ab);
+            double x = Mth.lerp(g, fishingHook.xo, fishingHook.getX());
+            double y = Mth.lerp(g, fishingHook.yo, fishingHook.getY()) + 0.25;
+            double z = Mth.lerp(g, fishingHook.zo, fishingHook.getZ());
+            float ab = (float)(t - x);
+            float bb = (float)(u - y) + w;
+            float cb = (float)(v - z);
             VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.lines());
             Matrix4f matrix4f2 = poseStack.last().pose();
-            int eb = 16;
+            int db = 16;
 
-            for (int fb = 0; fb < 16; fb++) {
-                stringVertex(bb, cb, db, vertexConsumer2, matrix4f2, fb / 16);
-                stringVertex(bb, cb, db, vertexConsumer2, matrix4f2, (fb + 1) / 16);
+            for (int eb = 0; eb < 16; eb++) {
+                stringVertex(ab, bb, cb, vertexConsumer2, matrix4f2, fraction(eb, 16));
+                stringVertex(ab, bb, cb, vertexConsumer2, matrix4f2, fraction(eb + 1, 16));
             }
 
             poseStack.popPose();
             super.render(fishingHook, f, g, poseStack, multiBufferSource, i);
         }
+    }
+
+    private static float fraction(int i, int j) {
+        return (float)i / j;
     }
 
     private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int i, float f, int j, int k, int l) {

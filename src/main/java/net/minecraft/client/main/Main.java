@@ -77,7 +77,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, parseArgument(optionSet, optionSpec7)));
-            } catch (Exception var66) {
+            } catch (Exception var68) {
             }
         }
 
@@ -141,6 +141,9 @@ public class Main {
             RenderSystem.beginInitialization();
             minecraft = new Minecraft(gameConfig);
             RenderSystem.finishInitialization();
+        } catch (SilentInitException silentInitException) {
+            LOGGER.warn("Failed to create window: ", silentInitException);
+            return;
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Initializing game");
             crashReport.addCategory("Initialization");

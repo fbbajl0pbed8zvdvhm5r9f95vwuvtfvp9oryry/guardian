@@ -244,7 +244,7 @@ public class IronGolem extends AbstractGolem {
         float f = this.getHealth();
         this.heal(25.0F);
         if (this.getHealth() == f) {
-            return true;
+            return false;
         }
 
         float g = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;

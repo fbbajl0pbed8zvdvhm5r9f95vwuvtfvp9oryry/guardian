@@ -160,7 +160,7 @@ public class PlaySoundCommand {
             );
         } else {
             commandSourceStack.sendSuccess(
-                new TranslatableComponent("commands.playsound.success.single", resourceLocation, collection.iterator().next().getDisplayName()), true
+                new TranslatableComponent("commands.playsound.success.multiple", resourceLocation, collection.iterator().next().getDisplayName()), true
             );
         }
 

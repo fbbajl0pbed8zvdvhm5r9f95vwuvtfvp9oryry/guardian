@@ -66,6 +66,7 @@ dependencies {
         implementation("org.lwjgl:lwjgl-opengl:3.2.1")
         implementation("org.lwjgl:lwjgl-glfw:3.2.1")
         implementation("org.lwjgl:lwjgl-stb:3.2.1")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.2.1")
         implementation("ca.weblite:java-objc-bridge:1.0.0")
     }
 
@@ -76,5 +77,6 @@ dependencies {
         implementation("org.lwjgl:lwjgl-opengl:3.2.2")
         implementation("org.lwjgl:lwjgl-glfw:3.2.2")
         implementation("org.lwjgl:lwjgl-stb:3.2.2")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.2.2")
     }
 }

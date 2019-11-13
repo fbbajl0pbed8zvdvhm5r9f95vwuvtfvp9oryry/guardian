@@ -50,11 +50,12 @@ public class RedStoneOreBlock extends Block {
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
         if (level.isClientSide) {
+            spawnParticles(level, blockPos);
             return InteractionResult.SUCCESS;
+        } else {
+            interact(blockState, level, blockPos);
+            return InteractionResult.PASS;
         }
-
-        interact(blockState, level, blockPos);
-        return InteractionResult.PASS;
     }
 
     private static void interact(BlockState blockState, Level level, BlockPos blockPos) {
