@@ -14,7 +14,8 @@ import net.minecraft.client.renderer.texture.TextureManager;
 public interface ParticleRenderType {
     ParticleRenderType TERRAIN_SHEET = new ParticleRenderType() {
         public void begin(BufferBuilder bufferBuilder, TextureManager textureManager) {
-            RenderSystem.disableBlend();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(true);
             textureManager.bind(TextureAtlas.LOCATION_BLOCKS);
             bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);

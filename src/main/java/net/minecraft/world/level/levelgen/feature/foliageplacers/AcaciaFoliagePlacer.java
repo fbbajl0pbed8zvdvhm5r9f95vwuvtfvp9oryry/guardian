@@ -21,11 +21,18 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
         smallTreeConfiguration.foliagePlacer.placeLeavesRow(levelSimulatedRW, random, smallTreeConfiguration, i, blockPos, 1, 1, set);
         BlockPos blockPos2 = blockPos.above();
 
-        for(int l = 2; l <= k - 1; ++l) {
-            this.placeLeaf(levelSimulatedRW, random, blockPos2.east(l), smallTreeConfiguration, set);
-            this.placeLeaf(levelSimulatedRW, random, blockPos2.west(l), smallTreeConfiguration, set);
-            this.placeLeaf(levelSimulatedRW, random, blockPos2.south(l), smallTreeConfiguration, set);
-            this.placeLeaf(levelSimulatedRW, random, blockPos2.north(l), smallTreeConfiguration, set);
+        int n;
+        for(n = -1; n <= 1; ++n) {
+            for(int m = -1; m <= 1; ++m) {
+                this.placeLeaf(levelSimulatedRW, random, blockPos2.offset(n, 0, m), smallTreeConfiguration, set);
+            }
+        }
+
+        for(n = 2; n <= k - 1; ++n) {
+            this.placeLeaf(levelSimulatedRW, random, blockPos2.east(n), smallTreeConfiguration, set);
+            this.placeLeaf(levelSimulatedRW, random, blockPos2.west(n), smallTreeConfiguration, set);
+            this.placeLeaf(levelSimulatedRW, random, blockPos2.south(n), smallTreeConfiguration, set);
+            this.placeLeaf(levelSimulatedRW, random, blockPos2.north(n), smallTreeConfiguration, set);
         }
 
     }

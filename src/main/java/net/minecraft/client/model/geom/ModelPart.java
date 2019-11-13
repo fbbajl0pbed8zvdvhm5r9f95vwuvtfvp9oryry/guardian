@@ -1,21 +1,21 @@
 package net.minecraft.client.model.geom;
 
-import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.util.Iterator;
-import java.util.List;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.Direction;
 
 @Environment(EnvType.CLIENT)
 public class ModelPart {
@@ -31,15 +31,15 @@ public class ModelPart {
     public float zRot;
     public boolean mirror;
     public boolean visible;
-    private final List<Cube> cubes;
-    private final List<ModelPart> children;
+    private final ObjectList<Cube> cubes;
+    private final ObjectList<ModelPart> children;
 
     public ModelPart(Model model) {
         this.xTexSize = 64.0F;
         this.yTexSize = 32.0F;
         this.visible = true;
-        this.cubes = Lists.newArrayList();
-        this.children = Lists.newArrayList();
+        this.cubes = new ObjectArrayList();
+        this.children = new ObjectArrayList();
         model.accept(this);
         this.setTexSize(model.texWidth, model.texHeight);
     }
@@ -53,8 +53,8 @@ public class ModelPart {
         this.xTexSize = 64.0F;
         this.yTexSize = 32.0F;
         this.visible = true;
-        this.cubes = Lists.newArrayList();
-        this.children = Lists.newArrayList();
+        this.cubes = new ObjectArrayList();
+        this.children = new ObjectArrayList();
         this.setTexSize(i, j);
         this.texOffs(k, l);
     }
@@ -126,7 +126,7 @@ public class ModelPart {
                 poseStack.pushPose();
                 this.translateAndRotate(poseStack);
                 this.compile(poseStack.last(), vertexConsumer, i, j, textureAtlasSprite, f, g, h);
-                Iterator var9 = this.children.iterator();
+                ObjectListIterator var9 = this.children.iterator();
 
                 while(var9.hasNext()) {
                     ModelPart modelPart = (ModelPart)var9.next();
@@ -156,8 +156,8 @@ public class ModelPart {
 
     private void compile(PoseStack.Pose pose, VertexConsumer vertexConsumer, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite, float f, float g, float h) {
         Matrix4f matrix4f = pose.pose();
-        Matrix3f matrix3f = new Matrix3f(matrix4f);
-        Iterator var11 = this.cubes.iterator();
+        Matrix3f matrix3f = pose.normal();
+        ObjectListIterator var11 = this.cubes.iterator();
 
         while(var11.hasNext()) {
             Cube cube = (Cube)var11.next();
@@ -166,21 +166,17 @@ public class ModelPart {
 
             for(int var15 = 0; var15 < var14; ++var15) {
                 Polygon polygon = var13[var15];
-                Vector3f vector3f = new Vector3f(polygon.vertices[1].pos.vectorTo(polygon.vertices[0].pos));
-                Vector3f vector3f2 = new Vector3f(polygon.vertices[1].pos.vectorTo(polygon.vertices[2].pos));
+                Vector3f vector3f = polygon.normal.copy();
                 vector3f.transform(matrix3f);
-                vector3f2.transform(matrix3f);
-                vector3f2.cross(vector3f);
-                vector3f2.normalize();
-                float k = vector3f2.x();
-                float l = vector3f2.y();
-                float m = vector3f2.z();
+                float k = vector3f.x();
+                float l = vector3f.y();
+                float m = vector3f.z();
 
                 for(int n = 0; n < 4; ++n) {
                     Vertex vertex = polygon.vertices[n];
-                    float o = (float)vertex.pos.x / 16.0F;
-                    float p = (float)vertex.pos.y / 16.0F;
-                    float q = (float)vertex.pos.z / 16.0F;
+                    float o = vertex.pos.x() / 16.0F;
+                    float p = vertex.pos.y() / 16.0F;
+                    float q = vertex.pos.z() / 16.0F;
                     Vector4f vector4f = new Vector4f(o, p, q, 1.0F);
                     vector4f.transform(matrix4f);
                     float t;
@@ -193,7 +189,7 @@ public class ModelPart {
                         u = textureAtlasSprite.getV((double)(vertex.v * 16.0F));
                     }
 
-                    vertexConsumer.vertex((double)vector4f.x(), (double)vector4f.y(), (double)vector4f.z()).color(f, g, h, 1.0F).uv(t, u).overlayCoords(j).uv2(i).normal(k, l, m).endVertex();
+                    vertexConsumer.vertex(vector4f.x(), vector4f.y(), vector4f.z(), f, g, h, 1.0F, t, u, j, i, k, l, m);
                 }
             }
         }
@@ -212,20 +208,20 @@ public class ModelPart {
 
     @Environment(EnvType.CLIENT)
     static class Vertex {
-        public final Vec3 pos;
+        public final Vector3f pos;
         public final float u;
         public final float v;
 
         public Vertex(float f, float g, float h, float i, float j) {
-            this(new Vec3((double)f, (double)g, (double)h), i, j);
+            this(new Vector3f(f, g, h), i, j);
         }
 
         public Vertex remap(float f, float g) {
             return new Vertex(this.pos, f, g);
         }
 
-        public Vertex(Vec3 vec3, float f, float g) {
-            this.pos = vec3;
+        public Vertex(Vector3f vector3f, float f, float g) {
+            this.pos = vector3f;
             this.u = f;
             this.v = g;
         }
@@ -233,30 +229,32 @@ public class ModelPart {
 
     @Environment(EnvType.CLIENT)
     static class Polygon {
-        public Vertex[] vertices;
+        public final Vertex[] vertices;
+        public final Vector3f normal;
 
-        public Polygon(Vertex[] vertexs) {
+        public Polygon(Vertex[] vertexs, float f, float g, float h, float i, float j, float k, boolean bl, Direction direction) {
             this.vertices = vertexs;
-        }
-
-        public Polygon(Vertex[] vertexs, float f, float g, float h, float i, float j, float k) {
-            this(vertexs);
             float l = 0.0F / j;
             float m = 0.0F / k;
             vertexs[0] = vertexs[0].remap(h / j - l, g / k + m);
             vertexs[1] = vertexs[1].remap(f / j + l, g / k + m);
             vertexs[2] = vertexs[2].remap(f / j + l, i / k - m);
             vertexs[3] = vertexs[3].remap(h / j - l, i / k - m);
-        }
+            if (bl) {
+                int n = vertexs.length;
 
-        public void mirror() {
-            Vertex[] vertexs = new Vertex[this.vertices.length];
-
-            for(int i = 0; i < this.vertices.length; ++i) {
-                vertexs[i] = this.vertices[this.vertices.length - i - 1];
+                for(int o = 0; o < n / 2; ++o) {
+                    Vertex vertex = vertexs[o];
+                    vertexs[o] = vertexs[n - 1 - o];
+                    vertexs[n - 1 - o] = vertex;
+                }
             }
 
-            this.vertices = vertexs;
+            this.normal = direction.step();
+            if (bl) {
+                this.normal.mul(-1.0F, 1.0F, 1.0F);
+            }
+
         }
     }
 
@@ -310,22 +308,12 @@ public class ModelPart {
             float cb = (float)j;
             float db = (float)j + m;
             float eb = (float)j + m + l;
-            this.polygons[2] = new Polygon(new Vertex[]{vertex6, vertex5, vertex, vertex2}, x, cb, y, db, q, r);
-            this.polygons[3] = new Polygon(new Vertex[]{vertex3, vertex4, vertex8, vertex7}, y, db, z, cb, q, r);
-            this.polygons[1] = new Polygon(new Vertex[]{vertex, vertex5, vertex8, vertex4}, w, db, x, eb, q, r);
-            this.polygons[4] = new Polygon(new Vertex[]{vertex2, vertex, vertex4, vertex3}, x, db, y, eb, q, r);
-            this.polygons[0] = new Polygon(new Vertex[]{vertex6, vertex2, vertex3, vertex7}, y, db, ab, eb, q, r);
-            this.polygons[5] = new Polygon(new Vertex[]{vertex5, vertex6, vertex7, vertex8}, ab, db, bb, eb, q, r);
-            if (bl) {
-                Polygon[] var35 = this.polygons;
-                int var36 = var35.length;
-
-                for(int var37 = 0; var37 < var36; ++var37) {
-                    Polygon polygon = var35[var37];
-                    polygon.mirror();
-                }
-            }
-
+            this.polygons[2] = new Polygon(new Vertex[]{vertex6, vertex5, vertex, vertex2}, x, cb, y, db, q, r, bl, Direction.DOWN);
+            this.polygons[3] = new Polygon(new Vertex[]{vertex3, vertex4, vertex8, vertex7}, y, db, z, cb, q, r, bl, Direction.UP);
+            this.polygons[1] = new Polygon(new Vertex[]{vertex, vertex5, vertex8, vertex4}, w, db, x, eb, q, r, bl, Direction.WEST);
+            this.polygons[4] = new Polygon(new Vertex[]{vertex2, vertex, vertex4, vertex3}, x, db, y, eb, q, r, bl, Direction.NORTH);
+            this.polygons[0] = new Polygon(new Vertex[]{vertex6, vertex2, vertex3, vertex7}, y, db, ab, eb, q, r, bl, Direction.EAST);
+            this.polygons[5] = new Polygon(new Vertex[]{vertex5, vertex6, vertex7, vertex8}, ab, db, bb, eb, q, r, bl, Direction.SOUTH);
         }
     }
 }

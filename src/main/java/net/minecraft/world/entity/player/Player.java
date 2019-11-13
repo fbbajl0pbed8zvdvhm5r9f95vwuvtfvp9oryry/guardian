@@ -266,7 +266,7 @@ public abstract class Player extends LivingEntity {
                 this.resetAttackStrengthTicker();
             }
 
-            this.lastItemInMainHand = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+            this.lastItemInMainHand = itemStack.copy();
         }
 
         this.turtleHelmetTick();
@@ -652,7 +652,7 @@ public abstract class Player extends LivingEntity {
             if (bl) {
                 f = this.random.nextFloat() * 0.5F;
                 g = this.random.nextFloat() * 6.2831855F;
-                this.setDeltaMovement((double)(-Mth.sin(g) * f), 0.20000000298023224, (double)(Mth.cos(g) * f));
+                itemEntity.setDeltaMovement((double)(-Mth.sin(g) * f), 0.20000000298023224, (double)(Mth.cos(g) * f));
             } else {
                 f = 0.3F;
                 g = Mth.sin(this.xRot * 0.017453292F);
@@ -934,7 +934,7 @@ public abstract class Player extends LivingEntity {
             return InteractionResult.PASS;
         } else {
             ItemStack itemStack = this.getItemInHand(interactionHand);
-            ItemStack itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+            ItemStack itemStack2 = itemStack.copy();
             if (entity.interact(this, interactionHand)) {
                 if (this.abilities.instabuild && itemStack == this.getItemInHand(interactionHand) && itemStack.getCount() < itemStack2.getCount()) {
                     itemStack.setCount(itemStack2.getCount());
@@ -1664,7 +1664,7 @@ public abstract class Player extends LivingEntity {
     }
 
     public boolean canEat(boolean bl) {
-        return !this.abilities.invulnerable && (bl || this.foodData.needsFood());
+        return this.abilities.invulnerable || bl || this.foodData.needsFood();
     }
 
     public boolean isHurt() {

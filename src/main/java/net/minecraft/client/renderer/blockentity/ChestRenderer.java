@@ -9,10 +9,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -82,9 +82,11 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> extends Block
     }
 
     public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        BlockState blockState = blockEntity.hasLevel() ? blockEntity.getBlockState() : (BlockState)Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
+        Level level = blockEntity.getLevel();
+        boolean bl = level != null;
+        BlockState blockState = bl ? blockEntity.getBlockState() : (BlockState)Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
         ChestType chestType = blockState.hasProperty(ChestBlock.TYPE) ? (ChestType)blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
-        boolean bl = chestType != ChestType.SINGLE;
+        boolean bl2 = chestType != ChestType.SINGLE;
         ResourceLocation resourceLocation4;
         if (this.xmasTextures) {
             resourceLocation4 = this.chooseTexture(chestType, CHEST_XMAS_LOCATION, CHEST_XMAS_LOCATION_LEFT, CHEST_XMAS_LOCATION_RIGHT);
@@ -101,21 +103,27 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> extends Block
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.mulPose(Vector3f.YP.rotationDegrees(-g));
         poseStack.translate(-0.5, -0.5, -0.5);
-        float h = ((LidBlockEntity)blockEntity).getOpenNess(f);
-        h = 1.0F - h;
-        h = 1.0F - h * h * h;
+        float k;
+        if (bl) {
+            k = ChestBlock.getCombinedOpenness((LidBlockEntity)blockEntity, blockState, level, blockEntity.getBlockPos(), f);
+        } else {
+            k = ((LidBlockEntity)blockEntity).getOpenNess(f);
+        }
+
+        k = 1.0F - k;
+        k = 1.0F - k * k * k;
         TextureAtlasSprite textureAtlasSprite = this.getSprite(resourceLocation4);
         VertexConsumer vertexConsumer;
-        if (bl) {
-            vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        if (bl2) {
+            vertexConsumer = multiBufferSource.getBuffer(RenderType.blockentityCutout());
             if (chestType == ChestType.LEFT) {
-                this.render(poseStack, vertexConsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, h, i, j, textureAtlasSprite);
+                this.render(poseStack, vertexConsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, k, i, j, textureAtlasSprite);
             } else {
-                this.render(poseStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, h, i, j, textureAtlasSprite);
+                this.render(poseStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, k, i, j, textureAtlasSprite);
             }
         } else {
-            vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
-            this.render(poseStack, vertexConsumer, this.lid, this.lock, this.bottom, h, i, j, textureAtlasSprite);
+            vertexConsumer = multiBufferSource.getBuffer(RenderType.blockentitySolid());
+            this.render(poseStack, vertexConsumer, this.lid, this.lock, this.bottom, k, i, j, textureAtlasSprite);
         }
 
         poseStack.popPose();

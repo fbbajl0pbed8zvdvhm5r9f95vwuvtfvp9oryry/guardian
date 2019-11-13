@@ -336,7 +336,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public boolean isDay() {
-        return this.skyDarken < 4;
+        return this.dimension.getType() == DimensionType.OVERWORLD && this.skyDarken < 4;
+    }
+
+    public boolean isNight() {
+        return this.dimension.getType() == DimensionType.OVERWORLD && !this.isDay();
     }
 
     public void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
@@ -353,11 +357,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
@@ -551,6 +555,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
+
+                return false;
             } catch (Throwable var24) {
                 var9 = var24;
                 throw var24;
@@ -568,22 +574,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
+        } else {
+            return false;
         }
-
-        return false;
-    }
-
-    public boolean containsMaterial(AABB aABB, Material material) {
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.ceil(aABB.maxY);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
-        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch((blockPos) -> {
-            return blockMaterialPredicate.test(this.getBlockState(blockPos));
-        });
     }
 
     @Nullable
@@ -635,6 +628,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
+    public boolean containsMaterial(AABB aABB, Material material) {
+        int i = Mth.floor(aABB.minX);
+        int j = Mth.ceil(aABB.maxX);
+        int k = Mth.floor(aABB.minY);
+        int l = Mth.ceil(aABB.maxY);
+        int m = Mth.floor(aABB.minZ);
+        int n = Mth.ceil(aABB.maxZ);
+        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
+        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch((blockPos) -> {
+            return blockMaterialPredicate.test(this.getBlockState(blockPos));
+        });
+    }
+
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {
         return this.explode(entity, (DamageSource)null, d, e, f, g, false, blockInteraction);
     }
@@ -665,11 +671,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String gatherChunkSourceStats() {
-        return this.chunkSource.gatherStats();
-    }
-
     @Nullable
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         if (isOutsideBuildHeight(blockPos)) {
@@ -692,6 +693,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
             return blockEntity;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String gatherChunkSourceStats() {
+        return this.chunkSource.gatherStats();
     }
 
     @Nullable
@@ -967,12 +973,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    public void setGameTime(long l) {
-        this.levelData.setGameTime(l);
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
+    }
+
+    public void setGameTime(long l) {
+        this.levelData.setGameTime(l);
     }
 
     public long getSeed() {
@@ -1039,14 +1045,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
+    public float getRainLevel(float f) {
+        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
     }
 
-    public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
+    @Environment(EnvType.CLIENT)
+    public void setRainLevel(float f) {
+        this.oRainLevel = f;
+        this.rainLevel = f;
     }
 
     public boolean isThundering() {
@@ -1055,12 +1067,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setRainLevel(float f) {
-        this.oRainLevel = f;
-        this.rainLevel = f;
     }
 
     public boolean isRaining() {
@@ -1120,11 +1126,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
+    public abstract Scoreboard getScoreboard();
+
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();

@@ -109,8 +109,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             if (!bakedModel.isCustomRenderer() && (itemStack.getItem() != Items.TRIDENT || bl3)) {
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack);
                 RenderType renderType3;
-                if (bl2 && Objects.equals(renderType, RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS))) {
-                    renderType3 = RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
+                if (bl2 && Objects.equals(renderType, RenderType.blockentityTranslucent())) {
+                    renderType3 = RenderType.blockentityTranslucentCull();
                 } else {
                     renderType3 = renderType;
                 }

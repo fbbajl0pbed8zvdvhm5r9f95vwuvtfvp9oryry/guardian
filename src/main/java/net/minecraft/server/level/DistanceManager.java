@@ -13,17 +13,15 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.ObjectAVLTreeSet;
-import it.unimi.dsi.fastutil.objects.ObjectBidirectionalIterator;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-import it.unimi.dsi.fastutil.objects.ObjectSortedSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.SortedArraySet;
 import net.minecraft.util.thread.ProcessorHandle;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -35,7 +33,7 @@ public abstract class DistanceManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int PLAYER_TICKET_LEVEL;
     private final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap();
-    private final Long2ObjectOpenHashMap<ObjectSortedSet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap();
+    private final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap();
     private final ChunkTicketTracker ticketTracker = new ChunkTicketTracker();
     private final FixedPlayerDistanceChunkTracker naturalSpawnChunkCounter = new FixedPlayerDistanceChunkTracker(8);
     private final PlayerTicketTracker playerTicketManager = new PlayerTicketTracker(33);
@@ -59,26 +57,25 @@ public abstract class DistanceManager {
 
     protected void purgeStaleTickets() {
         ++this.ticketTickCounter;
-        ObjectIterator<Long2ObjectMap.Entry<ObjectSortedSet<Ticket<?>>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
+        ObjectIterator<Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
 
         while(objectIterator.hasNext()) {
-            Long2ObjectMap.Entry<ObjectSortedSet<Ticket<?>>> entry = (Long2ObjectMap.Entry)objectIterator.next();
-            if (((ObjectSortedSet)entry.getValue()).removeIf((ticket) -> {
+            Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>> entry = (Long2ObjectMap.Entry)objectIterator.next();
+            if (((SortedArraySet)entry.getValue()).removeIf((ticket) -> {
                 return ticket.timedOut(this.ticketTickCounter);
             })) {
-                this.ticketTracker.update(entry.getLongKey(), this.getTicketLevelAt((ObjectSortedSet)entry.getValue()), false);
+                this.ticketTracker.update(entry.getLongKey(), getTicketLevelAt((SortedArraySet)entry.getValue()), false);
             }
 
-            if (((ObjectSortedSet)entry.getValue()).isEmpty()) {
+            if (((SortedArraySet)entry.getValue()).isEmpty()) {
                 objectIterator.remove();
             }
         }
 
     }
 
-    private int getTicketLevelAt(ObjectSortedSet<Ticket<?>> objectSortedSet) {
-        ObjectBidirectionalIterator<Ticket<?>> objectBidirectionalIterator = objectSortedSet.iterator();
-        return objectBidirectionalIterator.hasNext() ? ((Ticket)objectBidirectionalIterator.next()).getTicketLevel() : ChunkMap.MAX_CHUNK_DISTANCE + 1;
+    private static int getTicketLevelAt(SortedArraySet<Ticket<?>> sortedArraySet) {
+        return !sortedArraySet.isEmpty() ? ((Ticket)sortedArraySet.first()).getTicketLevel() : ChunkMap.MAX_CHUNK_DISTANCE + 1;
     }
 
     protected abstract boolean isChunkToRemove(long var1);
@@ -135,62 +132,54 @@ public abstract class DistanceManager {
     }
 
     private void addTicket(long l, Ticket<?> ticket) {
-        ObjectSortedSet<Ticket<?>> objectSortedSet = this.getTickets(l);
-        ObjectBidirectionalIterator<Ticket<?>> objectBidirectionalIterator = objectSortedSet.iterator();
-        int j;
-        if (objectBidirectionalIterator.hasNext()) {
-            j = ((Ticket)objectBidirectionalIterator.next()).getTicketLevel();
-        } else {
-            j = ChunkMap.MAX_CHUNK_DISTANCE + 1;
-        }
-
-        if (objectSortedSet.add(ticket)) {
-        }
-
-        if (ticket.getTicketLevel() < j) {
+        SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
+        int i = getTicketLevelAt(sortedArraySet);
+        Ticket<?> ticket2 = (Ticket)sortedArraySet.addOrGet(ticket);
+        ticket2.setCreatedTick(this.ticketTickCounter);
+        if (ticket.getTicketLevel() < i) {
             this.ticketTracker.update(l, ticket.getTicketLevel(), true);
         }
 
     }
 
     private void removeTicket(long l, Ticket<?> ticket) {
-        ObjectSortedSet<Ticket<?>> objectSortedSet = this.getTickets(l);
-        if (objectSortedSet.remove(ticket)) {
+        SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
+        if (sortedArraySet.remove(ticket)) {
         }
 
-        if (objectSortedSet.isEmpty()) {
+        if (sortedArraySet.isEmpty()) {
             this.tickets.remove(l);
         }
 
-        this.ticketTracker.update(l, this.getTicketLevelAt(objectSortedSet), false);
+        this.ticketTracker.update(l, getTicketLevelAt(sortedArraySet), false);
     }
 
     public <T> void addTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        this.addTicket(chunkPos.toLong(), new Ticket(ticketType, i, object, this.ticketTickCounter));
+        this.addTicket(chunkPos.toLong(), new Ticket(ticketType, i, object));
     }
 
     public <T> void removeTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        Ticket<T> ticket = new Ticket(ticketType, i, object, this.ticketTickCounter);
+        Ticket<T> ticket = new Ticket(ticketType, i, object);
         this.removeTicket(chunkPos.toLong(), ticket);
     }
 
     public <T> void addRegionTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        this.addTicket(chunkPos.toLong(), new Ticket(ticketType, 33 - i, object, this.ticketTickCounter));
+        this.addTicket(chunkPos.toLong(), new Ticket(ticketType, 33 - i, object));
     }
 
     public <T> void removeRegionTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        Ticket<T> ticket = new Ticket(ticketType, 33 - i, object, this.ticketTickCounter);
+        Ticket<T> ticket = new Ticket(ticketType, 33 - i, object);
         this.removeTicket(chunkPos.toLong(), ticket);
     }
 
-    private ObjectSortedSet<Ticket<?>> getTickets(long l) {
-        return (ObjectSortedSet)this.tickets.computeIfAbsent(l, (lx) -> {
-            return new ObjectAVLTreeSet();
+    private SortedArraySet<Ticket<?>> getTickets(long l) {
+        return (SortedArraySet)this.tickets.computeIfAbsent(l, (lx) -> {
+            return SortedArraySet.create(4);
         });
     }
 
     protected void updateChunkForced(ChunkPos chunkPos, boolean bl) {
-        Ticket<ChunkPos> ticket = new Ticket(TicketType.FORCED, 31, chunkPos, this.ticketTickCounter);
+        Ticket<ChunkPos> ticket = new Ticket(TicketType.FORCED, 31, chunkPos);
         if (bl) {
             this.addTicket(chunkPos.toLong(), ticket);
         } else {
@@ -221,10 +210,10 @@ public abstract class DistanceManager {
     }
 
     protected String getTicketDebugString(long l) {
-        ObjectSortedSet<Ticket<?>> objectSortedSet = (ObjectSortedSet)this.tickets.get(l);
+        SortedArraySet<Ticket<?>> sortedArraySet = (SortedArraySet)this.tickets.get(l);
         String string2;
-        if (objectSortedSet != null && !objectSortedSet.isEmpty()) {
-            string2 = ((Ticket)objectSortedSet.first()).toString();
+        if (sortedArraySet != null && !sortedArraySet.isEmpty()) {
+            string2 = ((Ticket)sortedArraySet.first()).toString();
         } else {
             string2 = "no_ticket";
         }
@@ -260,12 +249,11 @@ public abstract class DistanceManager {
         }
 
         protected int getLevelFromSource(long l) {
-            ObjectSortedSet<Ticket<?>> objectSortedSet = (ObjectSortedSet)DistanceManager.this.tickets.get(l);
-            if (objectSortedSet == null) {
+            SortedArraySet<Ticket<?>> sortedArraySet = (SortedArraySet)DistanceManager.this.tickets.get(l);
+            if (sortedArraySet == null) {
                 return Integer.MAX_VALUE;
             } else {
-                ObjectBidirectionalIterator<Ticket<?>> objectBidirectionalIterator = objectSortedSet.iterator();
-                return !objectBidirectionalIterator.hasNext() ? Integer.MAX_VALUE : ((Ticket)objectBidirectionalIterator.next()).getTicketLevel();
+                return sortedArraySet.isEmpty() ? Integer.MAX_VALUE : ((Ticket)sortedArraySet.first()).getTicketLevel();
             }
         }
 
@@ -326,7 +314,7 @@ public abstract class DistanceManager {
 
         private void onLevelChange(long l, int i, boolean bl, boolean bl2) {
             if (bl != bl2) {
-                Ticket<?> ticket = new Ticket(TicketType.PLAYER, DistanceManager.PLAYER_TICKET_LEVEL, new ChunkPos(l), DistanceManager.this.ticketTickCounter);
+                Ticket<?> ticket = new Ticket(TicketType.PLAYER, DistanceManager.PLAYER_TICKET_LEVEL, new ChunkPos(l));
                 if (bl2) {
                     DistanceManager.this.ticketThrottlerInput.tell(ChunkTaskPriorityQueueSorter.message(() -> {
                         DistanceManager.this.mainThreadExecutor.execute(() -> {

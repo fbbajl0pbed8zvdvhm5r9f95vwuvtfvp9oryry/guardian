@@ -319,8 +319,17 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
             } else {
                 flatLevelGeneratorSettings.getLayersInfo().addAll(list);
                 flatLevelGeneratorSettings.updateLayers();
-                Biome biome = iterator.hasNext() ? (Biome)Registry.BIOME.get(new ResourceLocation((String)iterator.next())) : null;
-                flatLevelGeneratorSettings.setBiome(biome == null ? Biomes.PLAINS : biome);
+                Biome biome = Biomes.PLAINS;
+                if (iterator.hasNext()) {
+                    try {
+                        ResourceLocation resourceLocation = new ResourceLocation((String)iterator.next());
+                        biome = (Biome)Registry.BIOME.get(resourceLocation);
+                    } catch (Exception var17) {
+                        LOGGER.error((String)"Error while parsing flat world string => {}", (Object)var17.getMessage());
+                    }
+                }
+
+                flatLevelGeneratorSettings.setBiome(biome);
                 if (iterator.hasNext()) {
                     String[] strings = ((String)iterator.next()).toLowerCase(Locale.ROOT).split(",");
                     String[] var6 = strings;

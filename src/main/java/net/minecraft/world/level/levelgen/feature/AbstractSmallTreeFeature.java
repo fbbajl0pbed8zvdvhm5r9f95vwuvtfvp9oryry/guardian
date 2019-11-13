@@ -24,22 +24,31 @@ public abstract class AbstractSmallTreeFeature<T extends SmallTreeConfiguration>
     }
 
     public Optional<BlockPos> getProjectedOrigin(LevelSimulatedRW levelSimulatedRW, int i, int j, int k, BlockPos blockPos, SmallTreeConfiguration smallTreeConfiguration) {
-        int l = levelSimulatedRW.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
-        int m = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
-        if (m - l > smallTreeConfiguration.maxWaterDepth) {
-            return Optional.empty();
-        } else if (blockPos2.getY() >= 1 && blockPos2.getY() + i + 1 <= 256) {
-            for(int n = 0; n <= i + 1; ++n) {
-                int o = smallTreeConfiguration.foliagePlacer.getTreeRadiusForHeight(j, i, k, n);
+        BlockPos blockPos3;
+        int n;
+        int o;
+        if (!smallTreeConfiguration.fromSapling) {
+            n = levelSimulatedRW.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
+            o = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
+            blockPos3 = new BlockPos(blockPos.getX(), n, blockPos.getZ());
+            if (o - n > smallTreeConfiguration.maxWaterDepth) {
+                return Optional.empty();
+            }
+        } else {
+            blockPos3 = blockPos;
+        }
+
+        if (blockPos3.getY() >= 1 && blockPos3.getY() + i + 1 <= 256) {
+            for(n = 0; n <= i + 1; ++n) {
+                o = smallTreeConfiguration.foliagePlacer.getTreeRadiusForHeight(j, i, k, n);
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
                 for(int p = -o; p <= o; ++p) {
                     int q = -o;
 
                     while(q <= o) {
-                        if (n + blockPos2.getY() >= 0 && n + blockPos2.getY() < 256) {
-                            mutableBlockPos.set(p + blockPos2.getX(), n + blockPos2.getY(), q + blockPos2.getZ());
+                        if (n + blockPos3.getY() >= 0 && n + blockPos3.getY() < 256) {
+                            mutableBlockPos.set(p + blockPos3.getX(), n + blockPos3.getY(), q + blockPos3.getZ());
                             if (isFree(levelSimulatedRW, mutableBlockPos) && (smallTreeConfiguration.ignoreVines || !isVine(levelSimulatedRW, mutableBlockPos))) {
                                 ++q;
                                 continue;
@@ -53,8 +62,8 @@ public abstract class AbstractSmallTreeFeature<T extends SmallTreeConfiguration>
                 }
             }
 
-            if (isGrassOrDirtOrFarmland(levelSimulatedRW, blockPos2.below()) && blockPos2.getY() < 256 - i - 1) {
-                return Optional.of(blockPos2);
+            if (isGrassOrDirtOrFarmland(levelSimulatedRW, blockPos3.below()) && blockPos3.getY() < 256 - i - 1) {
+                return Optional.of(blockPos3);
             } else {
                 return Optional.empty();
             }

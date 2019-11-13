@@ -29,7 +29,7 @@ public class IntArrayTag extends CollectionTag<IntTag> {
         }
 
         public String getPrettyName() {
-            return "TAG_Int";
+            return "TAG_Int_Array";
         }
     };
     private int[] data;

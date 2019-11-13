@@ -108,5 +108,32 @@ public class BlockPredicate {
     static {
         ANY = new BlockPredicate((Tag)null, (Block)null, StatePropertiesPredicate.ANY, NbtPredicate.ANY);
     }
+
+    public static class Builder {
+        @Nullable
+        private Block block;
+        @Nullable
+        private Tag<Block> blocks;
+        private StatePropertiesPredicate properties;
+        private NbtPredicate nbt;
+
+        private Builder() {
+            this.properties = StatePropertiesPredicate.ANY;
+            this.nbt = NbtPredicate.ANY;
+        }
+
+        public static Builder block() {
+            return new Builder();
+        }
+
+        public Builder of(Tag<Block> tag) {
+            this.blocks = tag;
+            return this;
+        }
+
+        public BlockPredicate build() {
+            return new BlockPredicate(this.blocks, this.block, this.properties, this.nbt);
+        }
+    }
 }
 

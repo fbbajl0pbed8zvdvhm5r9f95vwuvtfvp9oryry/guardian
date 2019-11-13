@@ -1,8 +1,11 @@
 package net.minecraft.world.level.block;
 
+import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,6 +59,7 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
     protected static final VoxelShape AABB;
     private static final ChestSearchCallback<Container> CHEST_COMBINER;
     private static final ChestSearchCallback<MenuProvider> MENU_PROVIDER_COMBINER;
+    private static final ChestSearchCallback<Float2FloatFunction> OPENNES_COMBINER;
 
     protected ChestBlock(Block.Properties properties) {
         super(properties);
@@ -226,6 +231,12 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
         return (MenuProvider)combineWithNeigbour(blockState, level, blockPos, false, MENU_PROVIDER_COMBINER);
     }
 
+    @Environment(EnvType.CLIENT)
+    public static float getCombinedOpenness(LidBlockEntity lidBlockEntity, BlockState blockState, Level level, BlockPos blockPos, float f) {
+        Float2FloatFunction float2FloatFunction = (Float2FloatFunction)combineWithNeigbour(blockState, level, blockPos, true, OPENNES_COMBINER);
+        return float2FloatFunction == null ? lidBlockEntity.getOpenNess(f) : float2FloatFunction.get(f);
+    }
+
     public BlockEntity newBlockEntity(BlockGetter blockGetter) {
         return new ChestBlockEntity();
     }
@@ -324,6 +335,17 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
 
             public MenuProvider acceptSingle(ChestBlockEntity chestBlockEntity) {
                 return chestBlockEntity;
+            }
+        };
+        OPENNES_COMBINER = new ChestSearchCallback<Float2FloatFunction>() {
+            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+                return (f) -> {
+                    return Math.max(chestBlockEntity.getOpenNess(f), chestBlockEntity2.getOpenNess(f));
+                };
+            }
+
+            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
+                return chestBlockEntity::getOpenNess;
             }
         };
     }

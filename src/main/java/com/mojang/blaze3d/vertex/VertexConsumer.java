@@ -32,6 +32,16 @@ public interface VertexConsumer {
 
     void endVertex();
 
+    default void vertex(float f, float g, float h, float i, float j, float k, float l, float m, float n, int o, int p, float q, float r, float s) {
+        this.vertex((double)f, (double)g, (double)h);
+        this.color(i, j, k, l);
+        this.uv(m, n);
+        this.overlayCoords(o);
+        this.uv2(p);
+        this.normal(q, r, s);
+        this.endVertex();
+    }
+
     default VertexConsumer color(float f, float g, float h, float i) {
         return this.color((int)(f * 255.0F), (int)(g * 255.0F), (int)(h * 255.0F), (int)(i * 255.0F));
     }
@@ -69,44 +79,41 @@ public interface VertexConsumer {
                 float m = byteBuffer.getFloat(0);
                 float n = byteBuffer.getFloat(4);
                 float o = byteBuffer.getFloat(8);
-                byte e;
-                byte s;
-                byte t;
-                int u;
+                float v;
+                float w;
+                float x;
+                float z;
+                float ab;
                 if (bl) {
-                    u = byteBuffer.get(12) & 255;
-                    int q = byteBuffer.get(13) & 255;
-                    int r = byteBuffer.get(14) & 255;
-                    e = (byte)((int)((float)u * fs[l] * f));
-                    s = (byte)((int)((float)q * fs[l] * g));
-                    t = (byte)((int)((float)r * fs[l] * h));
+                    float p = (float)(byteBuffer.get(12) & 255) / 255.0F;
+                    z = (float)(byteBuffer.get(13) & 255) / 255.0F;
+                    ab = (float)(byteBuffer.get(14) & 255) / 255.0F;
+                    v = p * fs[l] * f;
+                    w = z * fs[l] * g;
+                    x = ab * fs[l] * h;
                 } else {
-                    e = (byte)((int)(255.0F * fs[l] * f));
-                    s = (byte)((int)(255.0F * fs[l] * g));
-                    t = (byte)((int)(255.0F * fs[l] * h));
+                    v = fs[l] * f;
+                    w = fs[l] * g;
+                    x = fs[l] * h;
                 }
 
-                u = is[l];
-                float v = byteBuffer.getFloat(16);
-                float w = byteBuffer.getFloat(20);
-                this.vertex(matrix4f, m, n, o);
-                this.color(e, s, t, 255);
-                this.uv(v, w);
-                this.overlayCoords(i);
-                this.uv2(u);
-                this.normal(vector3f.x(), vector3f.y(), vector3f.z());
-                this.endVertex();
+                int y = is[l];
+                z = byteBuffer.getFloat(16);
+                ab = byteBuffer.getFloat(20);
+                Vector4f vector4f = new Vector4f(m, n, o, 1.0F);
+                vector4f.transform(matrix4f);
+                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), v, w, x, 1.0F, z, ab, i, y, vector3f.x(), vector3f.y(), vector3f.z());
             }
-        } catch (Throwable var37) {
-            var17 = var37;
-            throw var37;
+        } catch (Throwable var38) {
+            var17 = var38;
+            throw var38;
         } finally {
             if (memoryStack != null) {
                 if (var17 != null) {
                     try {
                         memoryStack.close();
-                    } catch (Throwable var36) {
-                        var17.addSuppressed(var36);
+                    } catch (Throwable var37) {
+                        var17.addSuppressed(var37);
                     }
                 } else {
                     memoryStack.close();

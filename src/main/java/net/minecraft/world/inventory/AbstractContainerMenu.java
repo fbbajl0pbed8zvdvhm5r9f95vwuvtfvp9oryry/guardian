@@ -115,7 +115,7 @@ public abstract class AbstractContainerMenu {
             ItemStack itemStack = ((Slot)this.slots.get(j)).getItem();
             ItemStack itemStack2 = (ItemStack)this.lastSlots.get(j);
             if (!ItemStack.matches(itemStack2, itemStack)) {
-                itemStack2 = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
+                itemStack2 = itemStack.copy();
                 this.lastSlots.set(j, itemStack2);
                 Iterator var4 = this.containerListeners.iterator();
 
