@@ -33,11 +33,16 @@ public abstract class BranchedTreeFeature<T extends BranchedTreeFeatureConfig> e
     public Optional<BlockPos> method_23378(
         ModifiableTestableWorld modifiableTestableWorld, int i, int j, int k, BlockPos blockPos, BranchedTreeFeatureConfig branchedTreeFeatureConfig
     ) {
-        int l = modifiableTestableWorld.getTopPosition(Heightmap.Type.OCEAN_FLOOR, blockPos).getY();
-        int m = modifiableTestableWorld.getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY();
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
-        if (m - l > branchedTreeFeatureConfig.field_21268) {
-            return Optional.empty();
+        BlockPos blockPos2;
+        if (!branchedTreeFeatureConfig.field_21593) {
+            int l = modifiableTestableWorld.getTopPosition(Heightmap.Type.OCEAN_FLOOR, blockPos).getY();
+            int m = modifiableTestableWorld.getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY();
+            blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
+            if (m - l > branchedTreeFeatureConfig.field_21268) {
+                return Optional.empty();
+            }
+        } else {
+            blockPos2 = blockPos;
         }
 
         if (blockPos2.getY() >= 1 && blockPos2.getY() + i + 1 <= 256) {

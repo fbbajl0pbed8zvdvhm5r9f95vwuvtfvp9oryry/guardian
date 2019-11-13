@@ -155,7 +155,7 @@ public class PlaySoundCommand {
         if (targets.size() == 1) {
             source.sendFeedback(new TranslatableText("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendFeedback(new TranslatableText("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
+            source.sendFeedback(new TranslatableText("commands.playsound.success.multiple", sound, targets.iterator().next().getDisplayName()), true);
         }
 
         return i;

@@ -185,6 +185,11 @@ public enum Direction implements StringIdentifiable {
         return this.name;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vector3f method_23955() {
+        return new Vector3f(this.getOffsetX(), this.getOffsetY(), this.getOffsetZ());
+    }
+
     public Direction.Axis getAxis() {
         return this.axis;
     }

@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -12,6 +13,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import java.util.Map;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.network.packet.CommandTreeS2CPacket;
 import net.minecraft.command.CommandException;
@@ -132,13 +134,13 @@ public class CommandManager {
         this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
     }
 
-    public int execute(ServerCommandSource commandSource, String string) {
-        StringReader stringReader = new StringReader(string);
+    public int execute(ServerCommandSource commandSource, String command) {
+        StringReader stringReader = new StringReader(command);
         if (stringReader.canRead() && stringReader.peek() == '/') {
             stringReader.skip();
         }
 
-        commandSource.getMinecraftServer().getProfiler().push(string);
+        commandSource.getMinecraftServer().getProfiler().push(command);
 
         try {
             return this.dispatcher.execute(stringReader, commandSource);
@@ -151,7 +153,7 @@ public class CommandManager {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 Text text = new LiteralText("")
                     .formatted(Formatting.GRAY)
-                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string)));
+                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command)));
                 if (i > 10) {
                     text.append("...");
                 }
@@ -170,7 +172,7 @@ public class CommandManager {
         } catch (Exception exception) {
             Text text3 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
-                LOGGER.error("Command exception: {}", string, exception);
+                LOGGER.error("Command exception: {}", command, exception);
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
                 for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
@@ -188,7 +190,7 @@ public class CommandManager {
             );
             if (SharedConstants.isDevelopment) {
                 commandSource.sendError(new LiteralText(Util.getInnermostMessage(exception)));
-                LOGGER.error("'" + string + "' threw an exception", exception);
+                LOGGER.error("'" + command + "' threw an exception", exception);
             }
 
             return 0;
@@ -197,12 +199,12 @@ public class CommandManager {
         }
     }
 
-    public void sendCommandTree(ServerPlayerEntity serverPlayerEntity) {
+    public void sendCommandTree(ServerPlayerEntity player) {
         Map<CommandNode<ServerCommandSource>, CommandNode<CommandSource>> map = Maps.newHashMap();
         RootCommandNode<CommandSource> rootCommandNode = new RootCommandNode<>();
         map.put(this.dispatcher.getRoot(), rootCommandNode);
-        this.makeTreeForSource(this.dispatcher.getRoot(), rootCommandNode, serverPlayerEntity.getCommandSource(), map);
-        serverPlayerEntity.networkHandler.sendPacket(new CommandTreeS2CPacket(rootCommandNode));
+        this.makeTreeForSource(this.dispatcher.getRoot(), rootCommandNode, player.getCommandSource(), map);
+        player.networkHandler.sendPacket(new CommandTreeS2CPacket(rootCommandNode));
     }
 
     private void makeTreeForSource(
@@ -261,6 +263,19 @@ public class CommandManager {
 
     public CommandDispatcher<ServerCommandSource> getDispatcher() {
         return this.dispatcher;
+    }
+
+    @Nullable
+    public static <S> CommandSyntaxException getException(ParseResults<S> parse) {
+        if (!parse.getReader().canRead()) {
+            return null;
+        } else if (parse.getExceptions().size() == 1) {
+            return parse.getExceptions().values().iterator().next();
+        } else {
+            return parse.getContext().getRange().isEmpty()
+                ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parse.getReader())
+                : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(parse.getReader());
+        }
     }
 
     @FunctionalInterface

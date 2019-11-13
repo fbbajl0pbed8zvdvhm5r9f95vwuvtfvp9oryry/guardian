@@ -5,23 +5,17 @@ import java.util.SortedMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.chunk.BlockBufferBuilderStorage;
-import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class BufferBuilderStorage {
     private final BlockBufferBuilderStorage blockBuilders = new BlockBufferBuilderStorage();
     private final SortedMap<RenderLayer, BufferBuilder> entityBuilders = Util.create(
-        new Object2ObjectLinkedOpenHashMap<>(),
-        object2ObjectLinkedOpenHashMap -> {
-            object2ObjectLinkedOpenHashMap.put(RenderLayer.getEntitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEX), this.blockBuilders.get(RenderLayer.getSolid()));
-            object2ObjectLinkedOpenHashMap.put(RenderLayer.getEntityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEX), this.blockBuilders.get(RenderLayer.getCutout()));
-            object2ObjectLinkedOpenHashMap.put(
-                RenderLayer.getEntityNoOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEX), this.blockBuilders.get(RenderLayer.getCutoutMipped())
-            );
-            object2ObjectLinkedOpenHashMap.put(
-                RenderLayer.getEntityTranslucent(SpriteAtlasTexture.BLOCK_ATLAS_TEX), this.blockBuilders.get(RenderLayer.getTranslucent())
-            );
+        new Object2ObjectLinkedOpenHashMap<>(), object2ObjectLinkedOpenHashMap -> {
+            object2ObjectLinkedOpenHashMap.put(RenderLayer.method_23946(), this.blockBuilders.get(RenderLayer.getSolid()));
+            object2ObjectLinkedOpenHashMap.put(RenderLayer.method_23947(), this.blockBuilders.get(RenderLayer.getCutout()));
+            object2ObjectLinkedOpenHashMap.put(RenderLayer.method_23951(), this.blockBuilders.get(RenderLayer.getCutoutMipped()));
+            object2ObjectLinkedOpenHashMap.put(RenderLayer.method_23949(), this.blockBuilders.get(RenderLayer.getTranslucent()));
             method_23798(object2ObjectLinkedOpenHashMap, RenderLayer.getTranslucentNoCrumbling());
             method_23798(object2ObjectLinkedOpenHashMap, RenderLayer.getGlint());
             method_23798(object2ObjectLinkedOpenHashMap, RenderLayer.getEntityGlint());

@@ -1984,39 +1984,49 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 Position position2 = new PositionImpl(h, mb, nb);
                 UUID uUID2 = packetByteBuf.readUuid();
                 int ob = packetByteBuf.readInt();
-                BlockPos blockPos8 = packetByteBuf.readBlockPos();
-                BlockPos blockPos9 = packetByteBuf.readBlockPos();
                 boolean bl4 = packetByteBuf.readBoolean();
-                Path path4;
+                BlockPos blockPos8 = null;
                 if (bl4) {
-                    path4 = Path.fromBuffer(packetByteBuf);
-                } else {
-                    path4 = null;
+                    blockPos8 = packetByteBuf.readBlockPos();
                 }
 
-                class_4703.class_4704 lvt17 = new class_4703.class_4704(uUID2, ob, position2, path4, blockPos8, blockPos9);
+                boolean bl5 = packetByteBuf.readBoolean();
+                BlockPos blockPos9 = null;
+                if (bl5) {
+                    blockPos9 = packetByteBuf.readBlockPos();
+                }
+
+                boolean bl6 = packetByteBuf.readBoolean();
+                Path path4 = null;
+                if (bl6) {
+                    path4 = Path.fromBuffer(packetByteBuf);
+                }
+
+                class_4703.class_4704 lvt19 = new class_4703.class_4704(uUID2, ob, position2, path4, blockPos8, blockPos9);
                 int pb = packetByteBuf.readInt();
 
                 for (int qb = 0; qb < pb; qb++) {
                     String string10 = packetByteBuf.readString();
-                    lvt17.field_21542.add(string10);
+                    lvt19.field_21542.add(string10);
                 }
 
-                this.client.debugRenderer.field_21547.method_23805(lvt17);
+                this.client.debugRenderer.field_21547.method_23805(lvt19);
             } else if (CustomPayloadS2CPacket.field_21560.equals(identifier)) {
                 BlockPos blockPos10 = packetByteBuf.readBlockPos();
                 String string11 = packetByteBuf.readString();
                 int rb = packetByteBuf.readInt();
-                class_4703.class_4705 lvt7 = new class_4703.class_4705(blockPos10, string11, rb, this.world.getTime());
-                this.client.debugRenderer.field_21547.method_23807(lvt7);
+                int sb = packetByteBuf.readInt();
+                boolean bl7 = packetByteBuf.readBoolean();
+                class_4703.class_4705 lvt9 = new class_4703.class_4705(blockPos10, string11, rb, sb, bl7, this.world.getTime());
+                this.client.debugRenderer.field_21547.method_23807(lvt9);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {
                 BlockPos blockPos11 = packetByteBuf.readBlockPos();
-                int sb = packetByteBuf.readInt();
-                String string12 = packetByteBuf.readString();
                 int tb = packetByteBuf.readInt();
-                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos11, sb, string12, tb);
+                String string12 = packetByteBuf.readString();
+                int ub = packetByteBuf.readInt();
+                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos11, tb, string12, ub);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }

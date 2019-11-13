@@ -372,7 +372,11 @@ public abstract class World implements IWorld, AutoCloseable {
     }
 
     public boolean isDaylight() {
-        return this.ambientDarkness < 4;
+        return this.dimension.getType() == DimensionType.OVERWORLD && this.ambientDarkness < 4;
+    }
+
+    public boolean method_23886() {
+        return this.dimension.getType() == DimensionType.OVERWORLD && !this.isDaylight();
     }
 
     @Override
@@ -395,11 +399,11 @@ public abstract class World implements IWorld, AutoCloseable {
     public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
     public void addImportantParticle(
@@ -570,17 +574,6 @@ public abstract class World implements IWorld, AutoCloseable {
         return false;
     }
 
-    public boolean containsBlockWithMaterial(Box area, Material material) {
-        int i = MathHelper.floor(area.x1);
-        int j = MathHelper.ceil(area.x2);
-        int k = MathHelper.floor(area.y1);
-        int l = MathHelper.ceil(area.y2);
-        int m = MathHelper.floor(area.z1);
-        int n = MathHelper.ceil(area.z2);
-        MaterialPredicate materialPredicate = MaterialPredicate.create(material);
-        return BlockPos.stream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.method_11745(this.getBlockState(blockPos)));
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public BlockState getBlockState(Box area, Block block) {
@@ -606,6 +599,17 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return null;
+    }
+
+    public boolean containsBlockWithMaterial(Box area, Material material) {
+        int i = MathHelper.floor(area.x1);
+        int j = MathHelper.ceil(area.x2);
+        int k = MathHelper.floor(area.y1);
+        int l = MathHelper.ceil(area.y2);
+        int m = MathHelper.floor(area.z1);
+        int n = MathHelper.ceil(area.z2);
+        MaterialPredicate materialPredicate = MaterialPredicate.create(material);
+        return BlockPos.stream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.method_11745(this.getBlockState(blockPos)));
     }
 
     public Explosion createExplosion(@Nullable Entity entity, double x, double y, double z, float power, Explosion.DestructionType destructionType) {
@@ -649,11 +653,6 @@ public abstract class World implements IWorld, AutoCloseable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getDebugString() {
-        return this.chunkManager.getDebugString();
-    }
-
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
@@ -679,6 +678,11 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return blockEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugString() {
+        return this.chunkManager.getDebugString();
     }
 
     @Nullable
@@ -952,12 +956,12 @@ public abstract class World implements IWorld, AutoCloseable {
         return i;
     }
 
-    public void setTime(long time) {
-        this.properties.setTime(time);
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
+    }
+
+    public void setTime(long time) {
+        this.properties.setTime(time);
     }
 
     @Override
@@ -1029,24 +1033,24 @@ public abstract class World implements IWorld, AutoCloseable {
         return MathHelper.lerp(f, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(f);
     }
 
+    public float getRainGradient(float f) {
+        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float thunderGradient) {
         this.thunderGradientPrev = thunderGradient;
         this.thunderGradient = thunderGradient;
     }
 
-    public float getRainGradient(float f) {
-        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
-    }
-
-    public boolean isThundering() {
-        return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRainGradient(float rainGradient) {
         this.rainGradientPrev = rainGradient;
         this.rainGradient = rainGradient;
+    }
+
+    public boolean isThundering() {
+        return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
     }
 
     public boolean isRaining() {
@@ -1101,11 +1105,11 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public abstract void setBlockBreakingInfo(int entityId, BlockPos pos, int progress);
 
+    public abstract Scoreboard getScoreboard();
+
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double x, double y, double z, double velocityX, double velocityY, double velocityZ, @Nullable CompoundTag tag) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateHorizontalAdjacent(BlockPos pos, Block block) {
         for (Direction direction : Direction.Type.HORIZONTAL) {

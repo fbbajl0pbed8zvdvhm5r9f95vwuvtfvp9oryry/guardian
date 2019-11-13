@@ -134,27 +134,24 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean interactMob(PlayerEntity player, Hand hand) {
-        if (!super.interactMob(player, hand)) {
-            ItemStack itemStack = player.getStackInHand(hand);
-            if (itemStack.getItem() == Items.NAME_TAG) {
-                itemStack.useOnEntity(player, this, hand);
-                return true;
-            }
-
-            if (this.isSaddled() && !this.hasPassengers()) {
-                if (!this.world.isClient) {
-                    player.startRiding(this);
-                }
-
-                return true;
-            } else if (itemStack.getItem() == Items.SADDLE) {
-                itemStack.useOnEntity(player, this, hand);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
+        if (super.interactMob(player, hand)) {
             return true;
+        }
+
+        ItemStack itemStack = player.getStackInHand(hand);
+        if (itemStack.getItem() == Items.NAME_TAG) {
+            itemStack.useOnEntity(player, this, hand);
+            return true;
+        }
+
+        if (this.isSaddled() && !this.hasPassengers()) {
+            if (!this.world.isClient) {
+                player.startRiding(this);
+            }
+
+            return true;
+        } else {
+            return itemStack.getItem() == Items.SADDLE && itemStack.useOnEntity(player, this, hand);
         }
     }
 
