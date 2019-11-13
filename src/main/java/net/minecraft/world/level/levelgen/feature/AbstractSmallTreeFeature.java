@@ -34,11 +34,16 @@ public abstract class AbstractSmallTreeFeature<T extends SmallTreeConfiguration>
     public Optional<BlockPos> getProjectedOrigin(
         LevelSimulatedRW levelSimulatedRW, int i, int j, int k, BlockPos blockPos, SmallTreeConfiguration smallTreeConfiguration
     ) {
-        int l = levelSimulatedRW.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
-        int m = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
-        if (m - l > smallTreeConfiguration.maxWaterDepth) {
-            return Optional.empty();
+        BlockPos blockPos2;
+        if (!smallTreeConfiguration.fromSapling) {
+            int l = levelSimulatedRW.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
+            int m = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
+            blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
+            if (m - l > smallTreeConfiguration.maxWaterDepth) {
+                return Optional.empty();
+            }
+        } else {
+            blockPos2 = blockPos;
         }
 
         if (blockPos2.getY() >= 1 && blockPos2.getY() + i + 1 <= 256) {

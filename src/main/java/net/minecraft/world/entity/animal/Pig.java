@@ -135,27 +135,24 @@ public class Pig extends Animal {
 
     @Override
     public boolean mobInteract(Player player, InteractionHand interactionHand) {
-        if (!super.mobInteract(player, interactionHand)) {
-            ItemStack itemStack = player.getItemInHand(interactionHand);
-            if (itemStack.getItem() == Items.NAME_TAG) {
-                itemStack.interactEnemy(player, this, interactionHand);
-                return true;
-            }
-
-            if (this.hasSaddle() && !this.isVehicle()) {
-                if (!this.level.isClientSide) {
-                    player.startRiding(this);
-                }
-
-                return true;
-            } else if (itemStack.getItem() == Items.SADDLE) {
-                itemStack.interactEnemy(player, this, interactionHand);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
+        if (super.mobInteract(player, interactionHand)) {
             return true;
+        }
+
+        ItemStack itemStack = player.getItemInHand(interactionHand);
+        if (itemStack.getItem() == Items.NAME_TAG) {
+            itemStack.interactEnemy(player, this, interactionHand);
+            return true;
+        }
+
+        if (this.hasSaddle() && !this.isVehicle()) {
+            if (!this.level.isClientSide) {
+                player.startRiding(this);
+            }
+
+            return true;
+        } else {
+            return itemStack.getItem() == Items.SADDLE && itemStack.interactEnemy(player, this, interactionHand);
         }
     }
 

@@ -190,6 +190,11 @@ public enum Direction implements StringRepresentable {
         return this.name;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vector3f step() {
+        return new Vector3f(this.getStepX(), this.getStepY(), this.getStepZ());
+    }
+
     public Direction.Axis getAxis() {
         return this.axis;
     }
