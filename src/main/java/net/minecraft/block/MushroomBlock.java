@@ -23,7 +23,7 @@ public class MushroomBlock extends Block {
     public MushroomBlock(Block.Settings settings) {
         super(settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(NORTH, true).with(EAST, true).with(SOUTH, true).with(WEST, true).with(UP, true).with(DOWN, true)
+            this.stateManager.getDefaultState().with(NORTH, true).with(EAST, true).with(SOUTH, true).with(WEST, true).with(UP, true).with(DOWN, true)
         );
     }
 

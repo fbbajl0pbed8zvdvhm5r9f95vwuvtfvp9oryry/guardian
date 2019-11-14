@@ -19,7 +19,7 @@ public class SkullBlock extends AbstractSkullBlock {
 
     protected SkullBlock(SkullBlock.SkullType skullType, Block.Settings settings) {
         super(skullType, settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(ROTATION, 0));
+        this.setDefaultState(this.stateManager.getDefaultState().with(ROTATION, 0));
     }
 
     @Override

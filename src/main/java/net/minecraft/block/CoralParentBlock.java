@@ -22,7 +22,7 @@ public class CoralParentBlock extends Block implements Waterloggable {
 
     protected CoralParentBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(WATERLOGGED, true));
+        this.setDefaultState(this.stateManager.getDefaultState().with(WATERLOGGED, true));
     }
 
     protected void checkLivingConditions(BlockState state, IWorld world, BlockPos pos) {

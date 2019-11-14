@@ -1290,7 +1290,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 .playSound(
                     playerEntity,
                     playerEntity.getX(),
-                    playerEntity.method_23320(),
+                    playerEntity.getEyeY(),
                     playerEntity.getZ(),
                     SoundEvents.ENTITY_ARROW_HIT_PLAYER,
                     SoundCategory.PLAYERS,

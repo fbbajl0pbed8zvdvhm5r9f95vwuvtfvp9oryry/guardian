@@ -12,7 +12,7 @@ public interface Font extends Closeable {
     }
 
     @Nullable
-    default RenderableGlyph getGlyph(char c) {
+    default RenderableGlyph getGlyph(char character) {
         return null;
     }
 }

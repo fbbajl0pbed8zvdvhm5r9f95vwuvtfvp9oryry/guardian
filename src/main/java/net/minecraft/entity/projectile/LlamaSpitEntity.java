@@ -33,7 +33,7 @@ public class LlamaSpitEntity extends Entity implements Projectile {
         this.owner = owner;
         this.setPosition(
             owner.getX() - (owner.getWidth() + 1.0F) * 0.5 * MathHelper.sin(owner.bodyYaw * (float) (Math.PI / 180.0)),
-            owner.method_23320() - 0.1F,
+            owner.getEyeY() - 0.1F,
             owner.getZ() + (owner.getWidth() + 1.0F) * 0.5 * MathHelper.cos(owner.bodyYaw * (float) (Math.PI / 180.0))
         );
     }

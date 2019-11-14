@@ -19,7 +19,7 @@ public class SignBlock extends AbstractSignBlock {
 
     public SignBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(ROTATION, 0).with(WATERLOGGED, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(ROTATION, 0).with(WATERLOGGED, false));
     }
 
     @Override

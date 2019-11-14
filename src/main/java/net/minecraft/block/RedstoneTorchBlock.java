@@ -24,7 +24,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     protected RedstoneTorchBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(LIT, true));
+        this.setDefaultState(this.stateManager.getDefaultState().with(LIT, true));
     }
 
     @Override

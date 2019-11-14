@@ -32,7 +32,7 @@ public class CakeBlock extends Block {
 
     protected CakeBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(BITES, 0));
+        this.setDefaultState(this.stateManager.getDefaultState().with(BITES, 0));
     }
 
     @Override

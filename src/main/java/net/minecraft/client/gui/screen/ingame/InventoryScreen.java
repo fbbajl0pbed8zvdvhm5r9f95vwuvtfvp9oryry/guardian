@@ -106,8 +106,8 @@ public class InventoryScreen extends AbstractInventoryScreen<PlayerContainer> im
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.translate(-i, j, 50.0);
         matrixStack.scale(k, k, k);
-        matrixStack.multiply(Vector3f.POSITIVE_Z.getRotationQuaternion(180.0F));
-        matrixStack.multiply(Vector3f.POSITIVE_X.getRotationQuaternion(-((float)Math.atan(g / 40.0F)) * 20.0F));
+        matrixStack.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(180.0F));
+        matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-((float)Math.atan(g / 40.0F)) * 20.0F));
         float h = entity.bodyYaw;
         float l = entity.yaw;
         float m = entity.pitch;

@@ -33,9 +33,9 @@ public class FluidRenderer {
 
     protected void onResourceReload() {
         SpriteAtlasTexture spriteAtlasTexture = MinecraftClient.getInstance().getSpriteAtlas();
-        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockStateMaps().getModel(Blocks.LAVA.getDefaultState()).getSprite();
+        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).getSprite();
         this.lavaSprites[1] = spriteAtlasTexture.getSprite(ModelLoader.LAVA_FLOW);
-        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockStateMaps().getModel(Blocks.WATER.getDefaultState()).getSprite();
+        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).getSprite();
         this.waterSprites[1] = spriteAtlasTexture.getSprite(ModelLoader.WATER_FLOW);
         this.waterOverlaySprite = spriteAtlasTexture.getSprite(ModelLoader.WATER_OVERLAY);
     }
@@ -105,11 +105,11 @@ public class FluidRenderer {
             float ab;
             if (vec3d.x == 0.0 && vec3d.z == 0.0) {
                 Sprite sprite = sprites[0];
-                t = sprite.getU(0.0);
-                u = sprite.getV(0.0);
+                t = sprite.getFrameU(0.0);
+                u = sprite.getFrameV(0.0);
                 v = t;
-                w = sprite.getV(16.0);
-                x = sprite.getU(16.0);
+                w = sprite.getFrameV(16.0);
+                x = sprite.getFrameU(16.0);
                 y = w;
                 z = x;
                 ab = u;
@@ -119,14 +119,14 @@ public class FluidRenderer {
                 float cb = MathHelper.sin(bb) * 0.25F;
                 float db = MathHelper.cos(bb) * 0.25F;
                 float eb = 8.0F;
-                t = sprite2.getU(8.0F + (-db - cb) * 16.0F);
-                u = sprite2.getV(8.0F + (-db + cb) * 16.0F);
-                v = sprite2.getU(8.0F + (-db + cb) * 16.0F);
-                w = sprite2.getV(8.0F + (db + cb) * 16.0F);
-                x = sprite2.getU(8.0F + (db + cb) * 16.0F);
-                y = sprite2.getV(8.0F + (db - cb) * 16.0F);
-                z = sprite2.getU(8.0F + (db - cb) * 16.0F);
-                ab = sprite2.getV(8.0F + (-db - cb) * 16.0F);
+                t = sprite2.getFrameU(8.0F + (-db - cb) * 16.0F);
+                u = sprite2.getFrameV(8.0F + (-db + cb) * 16.0F);
+                v = sprite2.getFrameU(8.0F + (-db + cb) * 16.0F);
+                w = sprite2.getFrameV(8.0F + (db + cb) * 16.0F);
+                x = sprite2.getFrameU(8.0F + (db + cb) * 16.0F);
+                y = sprite2.getFrameV(8.0F + (db - cb) * 16.0F);
+                z = sprite2.getFrameU(8.0F + (db - cb) * 16.0F);
+                ab = sprite2.getFrameV(8.0F + (-db - cb) * 16.0F);
             }
 
             float nb = (t + v + x + z) / 4.0F;
@@ -232,11 +232,11 @@ public class FluidRenderer {
                     }
                 }
 
-                float dd = sprite3.getU(0.0);
-                float ed = sprite3.getU(8.0);
-                float fd = sprite3.getV((1.0F - fc) * 16.0F * 0.5F);
-                float gd = sprite3.getV((1.0F - gc) * 16.0F * 0.5F);
-                float hd = sprite3.getV(8.0);
+                float dd = sprite3.getFrameU(0.0);
+                float ed = sprite3.getFrameU(8.0);
+                float fd = sprite3.getFrameV((1.0F - fc) * 16.0F * 0.5F);
+                float gd = sprite3.getFrameV((1.0F - gc) * 16.0F * 0.5F);
+                float hd = sprite3.getFrameV(8.0);
                 int id = this.getLight(world, blockPos);
                 float jd = ec < 2 ? 0.8F : 0.6F;
                 float kd = 1.0F * jd * f;

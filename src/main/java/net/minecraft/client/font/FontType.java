@@ -36,8 +36,8 @@ public enum FontType {
         }
     }
 
-    public FontLoader createLoader(JsonObject jsonObject) {
-        return this.loaderFactory.apply(jsonObject);
+    public FontLoader createLoader(JsonObject json) {
+        return this.loaderFactory.apply(json);
     }
 }
 

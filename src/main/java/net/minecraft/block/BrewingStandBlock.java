@@ -34,7 +34,7 @@ public class BrewingStandBlock extends BlockWithEntity {
     public BrewingStandBlock(Block.Settings settings) {
         super(settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(BOTTLE_PROPERTIES[0], false).with(BOTTLE_PROPERTIES[1], false).with(BOTTLE_PROPERTIES[2], false)
+            this.stateManager.getDefaultState().with(BOTTLE_PROPERTIES[0], false).with(BOTTLE_PROPERTIES[1], false).with(BOTTLE_PROPERTIES[2], false)
         );
     }
 

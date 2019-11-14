@@ -25,7 +25,7 @@ public class FenceBlock extends HorizontalConnectedBlock {
     public FenceBlock(Block.Settings settings) {
         super(2.0F, 2.0F, 16.0F, 16.0F, 24.0F, settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
+            this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
         );
         this.cullingShapes = this.createShapes(2.0F, 1.0F, 16.0F, 6.0F, 15.0F);
     }

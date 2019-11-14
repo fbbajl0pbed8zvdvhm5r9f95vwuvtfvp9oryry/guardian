@@ -14,7 +14,7 @@ public class ChorusPlantBlock extends ConnectedPlantBlock {
     protected ChorusPlantBlock(Block.Settings settings) {
         super(0.3125F, settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false).with(DOWN, false)
+            this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false).with(DOWN, false)
         );
     }
 

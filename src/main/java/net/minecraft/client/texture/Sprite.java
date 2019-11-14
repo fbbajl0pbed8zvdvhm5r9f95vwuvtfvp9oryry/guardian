@@ -39,49 +39,47 @@ public class Sprite {
     private float vMax;
     protected int frameIndex;
     protected int frameTicks;
-    private static final float[] srgbLinearMap = Util.create(new float[256], fs -> {
+    private static final float[] SRGB_LINEAR_MAP = Util.create(new float[256], fs -> {
         for (int i = 0; i < fs.length; i++) {
             fs[i] = (float)Math.pow(i / 255.0F, 2.2);
         }
     });
 
-    protected Sprite(Identifier identifier, int i, int j) {
-        this.id = identifier;
-        this.width = i;
-        this.height = j;
+    protected Sprite(Identifier id, int width, int height) {
+        this.id = id;
+        this.width = width;
+        this.height = height;
     }
 
-    protected Sprite(Identifier identifier, PngFile pngFile, @Nullable AnimationResourceMetadata animationResourceMetadata) {
-        this.id = identifier;
-        if (animationResourceMetadata != null) {
-            Pair<Integer, Integer> pair = getDimensions(
-                animationResourceMetadata.getWidth(), animationResourceMetadata.getHeight(), pngFile.width, pngFile.height
-            );
+    protected Sprite(Identifier id, PngFile sourceFile, @Nullable AnimationResourceMetadata animationData) {
+        this.id = id;
+        if (animationData != null) {
+            Pair<Integer, Integer> pair = getDimensions(animationData.getWidth(), animationData.getHeight(), sourceFile.width, sourceFile.height);
             this.width = pair.getFirst();
             this.height = pair.getSecond();
-            if (!isDivisibleBy(pngFile.width, this.width) || !isDivisibleBy(pngFile.height, this.height)) {
+            if (!isDivisibleBy(sourceFile.width, this.width) || !isDivisibleBy(sourceFile.height, this.height)) {
                 throw new IllegalArgumentException(
-                    String.format("Image size %s,%s is not multiply of frame size %s,%s", this.width, this.height, pngFile.width, pngFile.height)
+                    String.format("Image size %s,%s is not multiply of frame size %s,%s", this.width, this.height, sourceFile.width, sourceFile.height)
                 );
             }
         } else {
-            this.width = pngFile.width;
-            this.height = pngFile.height;
+            this.width = sourceFile.width;
+            this.height = sourceFile.height;
         }
 
-        this.animationMetadata = animationResourceMetadata;
+        this.animationMetadata = animationData;
     }
 
-    private static Pair<Integer, Integer> getDimensions(int animationMetadataWidth, int animationMetadataHeight, int width, int height) {
-        if (animationMetadataWidth != -1) {
-            return animationMetadataHeight != -1 ? Pair.of(animationMetadataWidth, animationMetadataHeight) : Pair.of(animationMetadataWidth, height);
+    private static Pair<Integer, Integer> getDimensions(int frameWidth, int frameHeight, int imageWidth, int imageHeight) {
+        if (frameWidth != -1) {
+            return frameHeight != -1 ? Pair.of(frameWidth, frameHeight) : Pair.of(frameWidth, imageHeight);
         }
 
-        if (animationMetadataHeight != -1) {
-            return Pair.of(width, animationMetadataHeight);
+        if (frameHeight != -1) {
+            return Pair.of(imageWidth, frameHeight);
         }
 
-        int i = Math.min(width, height);
+        int i = Math.min(imageWidth, imageHeight);
         return Pair.of(i, i);
     }
 
@@ -209,8 +207,8 @@ public class Sprite {
         return (int)(j * 255.0);
     }
 
-    private static float srgbToLinear(int i) {
-        return srgbLinearMap[i & 0xFF];
+    private static float srgbToLinear(int rgbComponentValue) {
+        return SRGB_LINEAR_MAP[rgbComponentValue & 0xFF];
     }
 
     private void upload(int frame) {
@@ -224,9 +222,9 @@ public class Sprite {
         this.upload(i, j, this.images);
     }
 
-    private void upload(int i, int j, NativeImage[] nativeImages) {
-        for (int k = 0; k < this.images.length; k++) {
-            nativeImages[k].upload(k, this.x >> k, this.y >> k, i >> k, j >> k, this.width >> k, this.height >> k, this.images.length > 1, false);
+    private void upload(int frameX, int frameY, NativeImage[] output) {
+        for (int i = 0; i < this.images.length; i++) {
+            output[i].upload(i, this.x >> i, this.y >> i, frameX >> i, frameY >> i, this.width >> i, this.height >> i, this.images.length > 1, false);
         }
     }
 
@@ -255,9 +253,9 @@ public class Sprite {
         return this.uMax;
     }
 
-    public float getU(double d) {
+    public float getFrameU(double frame) {
         float f = this.uMax - this.uMin;
-        return this.uMin + f * (float)d / 16.0F;
+        return this.uMin + f * (float)frame / 16.0F;
     }
 
     public float getMinV() {
@@ -268,9 +266,9 @@ public class Sprite {
         return this.vMax;
     }
 
-    public float getV(double d) {
+    public float getFrameV(double frame) {
         float f = this.vMax - this.vMin;
-        return this.vMin + f * (float)d / 16.0F;
+        return this.vMin + f * (float)frame / 16.0F;
     }
 
     public Identifier getId() {
@@ -346,70 +344,70 @@ public class Sprite {
         return this.frameXs == null ? 0 : this.frameXs.length;
     }
 
-    public void load(Resource resource, int i) throws IOException {
+    public void load(Resource resource, int mipLevel) throws IOException {
         NativeImage nativeImage = NativeImage.read(resource.getInputStream());
-        this.images = new NativeImage[i];
+        this.images = new NativeImage[mipLevel];
         this.images[0] = nativeImage;
-        int j;
+        int i;
         if (this.animationMetadata != null && this.animationMetadata.getWidth() != -1) {
-            j = nativeImage.getWidth() / this.animationMetadata.getWidth();
+            i = nativeImage.getWidth() / this.animationMetadata.getWidth();
         } else {
-            j = nativeImage.getWidth() / this.width;
+            i = nativeImage.getWidth() / this.width;
         }
 
-        int l;
+        int k;
         if (this.animationMetadata != null && this.animationMetadata.getHeight() != -1) {
-            l = nativeImage.getHeight() / this.animationMetadata.getHeight();
+            k = nativeImage.getHeight() / this.animationMetadata.getHeight();
         } else {
-            l = nativeImage.getHeight() / this.height;
+            k = nativeImage.getHeight() / this.height;
         }
 
         if (this.animationMetadata != null && this.animationMetadata.getFrameCount() > 0) {
-            int n = this.animationMetadata.getFrameIndexSet().stream().max(Integer::compareTo).get() + 1;
-            this.frameXs = new int[n];
-            this.frameYs = new int[n];
+            int m = this.animationMetadata.getFrameIndexSet().stream().max(Integer::compareTo).get() + 1;
+            this.frameXs = new int[m];
+            this.frameYs = new int[m];
             Arrays.fill(this.frameXs, -1);
             Arrays.fill(this.frameYs, -1);
 
-            for (int o : this.animationMetadata.getFrameIndexSet()) {
-                if (o >= j * l) {
-                    throw new RuntimeException("invalid frameindex " + o);
+            for (int n : this.animationMetadata.getFrameIndexSet()) {
+                if (n >= i * k) {
+                    throw new RuntimeException("invalid frameindex " + n);
                 }
 
-                int p = o / j;
-                int q = o % j;
-                this.frameXs[o] = q;
-                this.frameYs[o] = p;
+                int o = n / i;
+                int p = n % i;
+                this.frameXs[n] = p;
+                this.frameYs[n] = o;
             }
         } else {
             List<AnimationFrameResourceMetadata> list = Lists.newArrayList();
-            int r = j * l;
-            this.frameXs = new int[r];
-            this.frameYs = new int[r];
+            int q = i * k;
+            this.frameXs = new int[q];
+            this.frameYs = new int[q];
 
-            for (int s = 0; s < l; s++) {
-                for (int t = 0; t < j; t++) {
-                    int u = s * j + t;
-                    this.frameXs[u] = t;
-                    this.frameYs[u] = s;
-                    list.add(new AnimationFrameResourceMetadata(u, -1));
+            for (int r = 0; r < k; r++) {
+                for (int s = 0; s < i; s++) {
+                    int t = r * i + s;
+                    this.frameXs[t] = s;
+                    this.frameYs[t] = r;
+                    list.add(new AnimationFrameResourceMetadata(t, -1));
                 }
             }
 
-            int v = 1;
+            int u = 1;
             boolean bl = false;
             if (this.animationMetadata != null) {
-                v = this.animationMetadata.getDefaultFrameTime();
+                u = this.animationMetadata.getDefaultFrameTime();
                 bl = this.animationMetadata.shouldInterpolate();
             }
 
-            this.animationMetadata = new AnimationResourceMetadata(list, this.width, this.height, v, bl);
+            this.animationMetadata = new AnimationResourceMetadata(list, this.width, this.height, u, bl);
         }
     }
 
-    public void generateMipmaps(int i) {
+    public void generateMipmaps(int mipLevel) {
         try {
-            this.generateMipmapsInternal(i);
+            this.generateMipmapsInternal(mipLevel);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Generating mipmaps for frame");
             CrashReportSection crashReportSection = crashReport.addElement("Frame being iterated");
@@ -494,14 +492,14 @@ public class Sprite {
         this.upload(0);
     }
 
-    private float method_23841() {
+    private float getFrameDeltaFactor() {
         float f = this.width / (this.uMax - this.uMin);
         float g = this.height / (this.vMax - this.vMin);
         return Math.max(g, f);
     }
 
-    public float method_23842() {
-        return 4.0F / this.method_23841();
+    public float getAnimationFrameDelta() {
+        return 4.0F / this.getFrameDeltaFactor();
     }
 }
 

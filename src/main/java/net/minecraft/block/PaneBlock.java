@@ -15,7 +15,7 @@ public class PaneBlock extends HorizontalConnectedBlock {
     protected PaneBlock(Block.Settings settings) {
         super(1.0F, 1.0F, 16.0F, 16.0F, 16.0F, settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
+            this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
         );
     }
 

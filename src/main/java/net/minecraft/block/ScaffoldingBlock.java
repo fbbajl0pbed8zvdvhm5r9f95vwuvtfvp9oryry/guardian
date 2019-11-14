@@ -31,7 +31,7 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
 
     protected ScaffoldingBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(DISTANCE, 7).with(WATERLOGGED, false).with(BOTTOM, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(DISTANCE, 7).with(WATERLOGGED, false).with(BOTTOM, false));
     }
 
     @Override

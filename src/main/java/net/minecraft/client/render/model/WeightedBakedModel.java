@@ -16,10 +16,10 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class WeightedBakedModel implements BakedModel {
     private final int totalWeight;
-    private final List<WeightedBakedModel.ModelEntry> models;
+    private final List<WeightedBakedModel.Entry> models;
     private final BakedModel defaultModel;
 
-    public WeightedBakedModel(List<WeightedBakedModel.ModelEntry> models) {
+    public WeightedBakedModel(List<WeightedBakedModel.Entry> models) {
         this.models = models;
         this.totalWeight = WeightedPicker.getWeightSum(models);
         this.defaultModel = models.get(0).model;
@@ -62,11 +62,11 @@ public class WeightedBakedModel implements BakedModel {
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private final List<WeightedBakedModel.ModelEntry> models = Lists.newArrayList();
+        private final List<WeightedBakedModel.Entry> models = Lists.newArrayList();
 
         public WeightedBakedModel.Builder add(@Nullable BakedModel model, int weight) {
             if (model != null) {
-                this.models.add(new WeightedBakedModel.ModelEntry(model, weight));
+                this.models.add(new WeightedBakedModel.Entry(model, weight));
             }
 
             return this;
@@ -83,10 +83,10 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ModelEntry extends WeightedPicker.Entry {
+    static class Entry extends WeightedPicker.Entry {
         protected final BakedModel model;
 
-        public ModelEntry(BakedModel model, int weight) {
+        public Entry(BakedModel model, int weight) {
             super(weight);
             this.model = model;
         }

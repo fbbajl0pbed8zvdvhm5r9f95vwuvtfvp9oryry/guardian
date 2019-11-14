@@ -26,7 +26,7 @@ public class FarmlandBlock extends Block {
 
     protected FarmlandBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(MOISTURE, 0));
+        this.setDefaultState(this.stateManager.getDefaultState().with(MOISTURE, 0));
     }
 
     @Override

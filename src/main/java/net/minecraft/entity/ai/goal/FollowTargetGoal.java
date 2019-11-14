@@ -62,12 +62,12 @@ public class FollowTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                     this.targetPredicate,
                     this.mob,
                     this.mob.getX(),
-                    this.mob.method_23320(),
+                    this.mob.getEyeY(),
                     this.mob.getZ(),
                     this.getSearchBox(this.getFollowRange())
                 );
         } else {
-            this.targetEntity = this.mob.world.getClosestPlayer(this.targetPredicate, this.mob, this.mob.getX(), this.mob.method_23320(), this.mob.getZ());
+            this.targetEntity = this.mob.world.getClosestPlayer(this.targetPredicate, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
         }
     }
 

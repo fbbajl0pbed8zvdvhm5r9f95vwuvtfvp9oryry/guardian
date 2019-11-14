@@ -480,8 +480,8 @@ public class EntitySelectorOptions {
                         }
 
                         ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
-                        PlayerAdvancementTracker playerAdvancementTracker = serverPlayerEntity.getAdvancementManager();
-                        ServerAdvancementLoader serverAdvancementLoader = serverPlayerEntity.getServer().getAdvancementManager();
+                        PlayerAdvancementTracker playerAdvancementTracker = serverPlayerEntity.getAdvancementTracker();
+                        ServerAdvancementLoader serverAdvancementLoader = serverPlayerEntity.getServer().getAdvancementLoader();
 
                         for (Entry<Identifier, Predicate<AdvancementProgress>> entry : map.entrySet()) {
                             Advancement advancement = serverAdvancementLoader.get(entry.getKey());

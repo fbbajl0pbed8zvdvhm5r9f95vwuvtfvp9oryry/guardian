@@ -651,12 +651,12 @@ public class InGameHud extends DrawableHelper {
             int s = l - o * 9;
             int t = this.scaledWidth - 3 + 2;
             fill(r - 2, s, t, s + 9, p);
-            this.getFontRenderer().draw(string3, r, s, 553648127);
-            this.getFontRenderer().draw(string4, t - this.getFontRenderer().getStringWidth(string4), s, 553648127);
+            this.getFontRenderer().draw(string3, r, s, -1);
+            this.getFontRenderer().draw(string4, t - this.getFontRenderer().getStringWidth(string4), s, -1);
             if (o == collection.size()) {
                 fill(r - 2, s - 9 - 1, t, s - 1, q);
                 fill(r - 2, s - 1, t, s, p);
-                this.getFontRenderer().draw(string, r + j / 2 - i / 2, s - 9, 553648127);
+                this.getFontRenderer().draw(string, r + j / 2 - i / 2, s - 9, -1);
             }
         }
     }

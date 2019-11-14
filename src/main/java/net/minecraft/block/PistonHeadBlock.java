@@ -45,7 +45,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     public PistonHeadBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.NORTH).with(TYPE, PistonType.DEFAULT).with(SHORT, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(TYPE, PistonType.DEFAULT).with(SHORT, false));
     }
 
     private VoxelShape getHeadShape(BlockState state) {

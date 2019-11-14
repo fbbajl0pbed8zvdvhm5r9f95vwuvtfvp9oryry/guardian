@@ -26,7 +26,7 @@ public class DaylightDetectorBlock extends BlockWithEntity {
 
     public DaylightDetectorBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(POWER, 0).with(INVERTED, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWER, 0).with(INVERTED, false));
     }
 
     @Override

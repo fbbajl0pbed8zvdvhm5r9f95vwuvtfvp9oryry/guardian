@@ -21,7 +21,7 @@ public class SugarCaneBlock extends Block {
 
     protected SugarCaneBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(AGE, 0));
+        this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
     }
 
     @Override

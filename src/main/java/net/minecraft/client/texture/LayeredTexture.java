@@ -26,18 +26,18 @@ public class LayeredTexture extends AbstractTexture {
     }
 
     @Override
-    public void load(ResourceManager resourceManager) throws IOException {
+    public void load(ResourceManager manager) throws IOException {
         Iterator<String> iterator = this.locations.iterator();
         String string = iterator.next();
 
-        try (Resource resource = resourceManager.getResource(new Identifier(string))) {
+        try (Resource resource = manager.getResource(new Identifier(string))) {
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
 
             while (iterator.hasNext()) {
                 String string2 = iterator.next();
                 if (string2 != null) {
                     try (
-                        Resource resource2 = resourceManager.getResource(new Identifier(string2));
+                        Resource resource2 = manager.getResource(new Identifier(string2));
                         NativeImage nativeImage2 = NativeImage.read(resource2.getInputStream());
                     ) {
                         for (int i = 0; i < nativeImage2.getHeight(); i++) {

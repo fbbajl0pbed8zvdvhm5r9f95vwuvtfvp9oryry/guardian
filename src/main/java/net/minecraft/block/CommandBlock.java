@@ -35,7 +35,7 @@ public class CommandBlock extends BlockWithEntity {
 
     public CommandBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(FACING, Direction.NORTH).with(CONDITIONAL, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(CONDITIONAL, false));
     }
 
     @Override

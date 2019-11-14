@@ -18,7 +18,7 @@ import net.minecraft.world.gen.GenerationStep;
 
 public class DebugChunkGenerator extends ChunkGenerator<DebugChunkGeneratorConfig> {
     private static final List<BlockState> BLOCK_STATES = StreamSupport.stream(Registry.BLOCK.spliterator(), false)
-        .flatMap(block -> block.getStateFactory().getStates().stream())
+        .flatMap(block -> block.getStateManager().getStates().stream())
         .collect(Collectors.toList());
     private static final int X_SIDE_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));
     private static final int Z_SIDE_LENGTH = MathHelper.ceil((float)BLOCK_STATES.size() / X_SIDE_LENGTH);

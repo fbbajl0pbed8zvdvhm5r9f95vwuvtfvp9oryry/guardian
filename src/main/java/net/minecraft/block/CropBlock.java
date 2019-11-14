@@ -36,7 +36,7 @@ public class CropBlock extends PlantBlock implements Fertilizable {
 
     protected CropBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(this.getAgeProperty(), 0));
+        this.setDefaultState(this.stateManager.getDefaultState().with(this.getAgeProperty(), 0));
     }
 
     @Override

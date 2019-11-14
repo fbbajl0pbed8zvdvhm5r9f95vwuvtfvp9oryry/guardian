@@ -188,7 +188,7 @@ public class Explosion {
                 double z = MathHelper.sqrt(entity.squaredDistanceTo(new Vec3d(this.x, this.y, this.z))) / r;
                 if (z <= 1.0) {
                     double ab = entity.getX() - this.x;
-                    double bb = entity.method_23320() - this.y;
+                    double bb = entity.getEyeY() - this.y;
                     double cb = entity.getZ() - this.z;
                     double db = MathHelper.sqrt(ab * ab + bb * bb + cb * cb);
                     if (db != 0.0) {

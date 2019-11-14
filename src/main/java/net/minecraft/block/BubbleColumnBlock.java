@@ -29,7 +29,7 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
 
     public BubbleColumnBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(DRAG, true));
+        this.setDefaultState(this.stateManager.getDefaultState().with(DRAG, true));
     }
 
     @Override

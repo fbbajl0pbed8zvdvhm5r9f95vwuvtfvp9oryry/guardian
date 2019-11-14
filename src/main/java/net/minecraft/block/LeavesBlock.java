@@ -24,7 +24,7 @@ public class LeavesBlock extends Block {
 
     public LeavesBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(DISTANCE, 7).with(PERSISTENT, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(DISTANCE, 7).with(PERSISTENT, false));
     }
 
     @Override

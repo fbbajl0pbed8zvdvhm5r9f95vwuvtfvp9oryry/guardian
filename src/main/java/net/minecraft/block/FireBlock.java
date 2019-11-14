@@ -48,7 +48,7 @@ public class FireBlock extends Block {
     protected FireBlock(Block.Settings settings) {
         super(settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(AGE, 0).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false)
+            this.stateManager.getDefaultState().with(AGE, 0).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false)
         );
     }
 

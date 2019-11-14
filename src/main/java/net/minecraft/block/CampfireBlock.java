@@ -56,7 +56,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     public CampfireBlock(Block.Settings settings) {
         super(settings);
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(LIT, true).with(SIGNAL_FIRE, false).with(WATERLOGGED, false).with(FACING, Direction.NORTH)
+            this.stateManager.getDefaultState().with(LIT, true).with(SIGNAL_FIRE, false).with(WATERLOGGED, false).with(FACING, Direction.NORTH)
         );
     }
 

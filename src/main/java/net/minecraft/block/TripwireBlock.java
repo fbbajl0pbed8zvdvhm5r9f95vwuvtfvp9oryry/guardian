@@ -37,7 +37,7 @@ public class TripwireBlock extends Block {
     public TripwireBlock(TripwireHookBlock hookBlock, Block.Settings settings) {
         super(settings);
         this.setDefaultState(
-            this.stateFactory
+            this.stateManager
                 .getDefaultState()
                 .with(POWERED, false)
                 .with(ATTACHED, false)

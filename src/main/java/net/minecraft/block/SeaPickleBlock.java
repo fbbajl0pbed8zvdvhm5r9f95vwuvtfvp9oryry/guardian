@@ -31,7 +31,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterlog
 
     protected SeaPickleBlock(Block.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateFactory.getDefaultState().with(PICKLES, 1).with(WATERLOGGED, true));
+        this.setDefaultState(this.stateManager.getDefaultState().with(PICKLES, 1).with(WATERLOGGED, true));
     }
 
     @Override

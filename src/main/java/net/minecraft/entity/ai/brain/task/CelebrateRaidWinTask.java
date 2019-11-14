@@ -51,7 +51,7 @@ public class CelebrateRaidWinTask extends Task<VillagerEntity> {
             int i = random.nextInt(3);
             ItemStack itemStack = this.createFirework(dyeColor, i);
             FireworkEntity fireworkEntity = new FireworkEntity(
-                villagerEntity.world, villagerEntity.getX(), villagerEntity.method_23320(), villagerEntity.getZ(), itemStack
+                villagerEntity.world, villagerEntity.getX(), villagerEntity.getEyeY(), villagerEntity.getZ(), itemStack
             );
             villagerEntity.world.spawnEntity(fireworkEntity);
         }

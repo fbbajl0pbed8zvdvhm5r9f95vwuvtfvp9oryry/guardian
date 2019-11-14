@@ -181,7 +181,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                 double f = this.getHeadY(j + 1);
                 double g = this.getHeadZ(j + 1);
                 double h = entity2.getX() - e;
-                double l = entity2.method_23320() - f;
+                double l = entity2.getEyeY() - f;
                 double m = entity2.getZ() - g;
                 double n = MathHelper.sqrt(h * h + m * m);
                 float o = (float)(MathHelper.atan2(m, h) * 180.0F / (float)Math.PI) - 90.0F;
@@ -247,7 +247,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                 Explosion.DestructionType destructionType = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING)
                     ? Explosion.DestructionType.DESTROY
                     : Explosion.DestructionType.NONE;
-                this.world.createExplosion(this, this.getX(), this.method_23320(), this.getZ(), 7.0F, false, destructionType);
+                this.world.createExplosion(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, destructionType);
                 this.world.playGlobalEvent(1023, new BlockPos(this), 0);
             }
 

@@ -10,7 +10,7 @@ public class StainedGlassPaneBlock extends PaneBlock implements ColoredBlock {
         super(settings);
         this.color = color;
         this.setDefaultState(
-            this.stateFactory.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
+            this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(WATERLOGGED, false)
         );
     }
 
