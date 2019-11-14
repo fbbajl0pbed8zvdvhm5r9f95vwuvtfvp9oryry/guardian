@@ -680,8 +680,8 @@ public class Gui extends GuiComponent {
             var10000 = n - 2;
             this.getFont().getClass();
             fill(var10000, s, t, s + 9, p);
-            this.getFont().draw(string3, (float)n, (float)s, 553648127);
-            this.getFont().draw(string4, (float)(t - this.getFont().width(string4)), (float)s, 553648127);
+            this.getFont().draw(string3, (float)n, (float)s, -1);
+            this.getFont().draw(string4, (float)(t - this.getFont().width(string4)), (float)s, -1);
             if (o == ((Collection)collection).size()) {
                 var10000 = n - 2;
                 this.getFont().getClass();
@@ -690,7 +690,7 @@ public class Gui extends GuiComponent {
                 Font var28 = this.getFont();
                 float var10002 = (float)(n + j / 2 - i / 2);
                 this.getFont().getClass();
-                var28.draw(string, var10002, (float)(s - 9), 553648127);
+                var28.draw(string, var10002, (float)(s - 9), -1);
             }
         }
 

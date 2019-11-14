@@ -555,8 +555,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
-
-                return false;
             } catch (Throwable var24) {
                 var9 = var24;
                 throw var24;
@@ -574,9 +572,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
-        } else {
-            return false;
         }
+
+        return false;
     }
 
     @Nullable

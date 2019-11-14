@@ -44,54 +44,56 @@ public class HttpUtil {
             }
 
             try {
-                byte[] bs = new byte[4096];
-                URL uRL = new URL(string);
-                httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
-                httpURLConnection.setInstanceFollowRedirects(true);
-                float f = 0.0F;
-                float g = (float)map.entrySet().size();
-                Iterator var13 = map.entrySet().iterator();
+                try {
+                    byte[] bs = new byte[4096];
+                    URL uRL = new URL(string);
+                    httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
+                    httpURLConnection.setInstanceFollowRedirects(true);
+                    float f = 0.0F;
+                    float g = (float)map.entrySet().size();
+                    Iterator var13 = map.entrySet().iterator();
 
-                while(var13.hasNext()) {
-                    Map.Entry<String, String> entry = (Map.Entry)var13.next();
-                    httpURLConnection.setRequestProperty((String)entry.getKey(), (String)entry.getValue());
-                    if (progressListener != null) {
-                        progressListener.progressStagePercentage((int)(++f / g * 100.0F));
+                    while(var13.hasNext()) {
+                        Map.Entry<String, String> entry = (Map.Entry)var13.next();
+                        httpURLConnection.setRequestProperty((String)entry.getKey(), (String)entry.getValue());
+                        if (progressListener != null) {
+                            progressListener.progressStagePercentage((int)(++f / g * 100.0F));
+                        }
                     }
-                }
 
-                inputStream = httpURLConnection.getInputStream();
-                g = (float)httpURLConnection.getContentLength();
-                int j = httpURLConnection.getContentLength();
-                if (progressListener != null) {
-                    progressListener.progressStage(new TranslatableComponent("resourcepack.progress", new Object[]{String.format(Locale.ROOT, "%.2f", g / 1000.0F / 1000.0F)}));
-                }
+                    inputStream = httpURLConnection.getInputStream();
+                    g = (float)httpURLConnection.getContentLength();
+                    int j = httpURLConnection.getContentLength();
+                    if (progressListener != null) {
+                        progressListener.progressStage(new TranslatableComponent("resourcepack.progress", new Object[]{String.format(Locale.ROOT, "%.2f", g / 1000.0F / 1000.0F)}));
+                    }
 
-                if (file.exists()) {
-                    long l = file.length();
-                    if (l == (long)j) {
+                    if (file.exists()) {
+                        long l = file.length();
+                        if (l == (long)j) {
+                            if (progressListener != null) {
+                                progressListener.stop();
+                            }
+
+                            Object var16 = null;
+                            return var16;
+                        }
+
+                        LOGGER.warn((String)"Deleting {} as it does not match what we currently have ({} vs our {}).", (Object)file, j, l);
+                        FileUtils.deleteQuietly(file);
+                    } else if (file.getParentFile() != null) {
+                        file.getParentFile().mkdirs();
+                    }
+
+                    outputStream = new DataOutputStream(new FileOutputStream(file));
+                    if (i > 0 && g > (float)i) {
                         if (progressListener != null) {
                             progressListener.stop();
                         }
 
-                        Object var16 = null;
-                        return var16;
+                        throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
                     }
 
-                    LOGGER.warn((String)"Deleting {} as it does not match what we currently have ({} vs our {}).", (Object)file, j, l);
-                    FileUtils.deleteQuietly(file);
-                } else if (file.getParentFile() != null) {
-                    file.getParentFile().mkdirs();
-                }
-
-                outputStream = new DataOutputStream(new FileOutputStream(file));
-                if (i > 0 && g > (float)i) {
-                    if (progressListener != null) {
-                        progressListener.stop();
-                    }
-
-                    throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
-                } else {
                     int k;
                     while((k = inputStream.read(bs)) >= 0) {
                         f += (float)k;
@@ -122,24 +124,24 @@ public class HttpUtil {
 
                     if (progressListener != null) {
                         progressListener.stop();
+                        return null;
+                    }
+                } catch (Throwable var22) {
+                    var22.printStackTrace();
+                    if (httpURLConnection != null) {
+                        InputStream inputStream2 = httpURLConnection.getErrorStream();
+
+                        try {
+                            LOGGER.error(IOUtils.toString(inputStream2));
+                        } catch (IOException var21) {
+                            var21.printStackTrace();
+                        }
                     }
 
-                    return null;
-                }
-            } catch (Throwable var22) {
-                var22.printStackTrace();
-                if (httpURLConnection != null) {
-                    InputStream inputStream2 = httpURLConnection.getErrorStream();
-
-                    try {
-                        LOGGER.error(IOUtils.toString(inputStream2));
-                    } catch (IOException var21) {
-                        var21.printStackTrace();
+                    if (progressListener != null) {
+                        progressListener.stop();
+                        return null;
                     }
-                }
-
-                if (progressListener != null) {
-                    progressListener.stop();
                 }
 
                 return null;

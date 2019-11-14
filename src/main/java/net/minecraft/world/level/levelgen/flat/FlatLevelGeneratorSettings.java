@@ -323,7 +323,9 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
                 if (iterator.hasNext()) {
                     try {
                         ResourceLocation resourceLocation = new ResourceLocation((String)iterator.next());
-                        biome = (Biome)Registry.BIOME.get(resourceLocation);
+                        biome = (Biome)Registry.BIOME.getOptional(resourceLocation).orElseThrow(() -> {
+                            return new IllegalArgumentException("Invalid Biome: " + resourceLocation);
+                        });
                     } catch (Exception var17) {
                         LOGGER.error((String)"Error while parsing flat world string => {}", (Object)var17.getMessage());
                     }

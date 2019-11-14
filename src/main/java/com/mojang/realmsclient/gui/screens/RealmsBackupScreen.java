@@ -280,7 +280,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         private void renderBackupItem(Backup backup, int i, int j, int k, int l) {
             int m = backup.isUploadedVersion() ? -8388737 : 16777215;
             RealmsBackupScreen.this.drawString("Backup (" + RealmsUtil.convertToAgePresentation(System.currentTimeMillis() - backup.lastModifiedDate.getTime()) + ")", i + 40, j + 1, m);
-            RealmsBackupScreen.this.drawString(this.getMediumDatePresentation(backup.lastModifiedDate), i + 40, j + 12, 5000268);
+            RealmsBackupScreen.this.drawString(this.getMediumDatePresentation(backup.lastModifiedDate), i + 40, j + 12, 8421504);
             int n = RealmsBackupScreen.this.width() - 175;
             int o = true;
             int p = n - 10;

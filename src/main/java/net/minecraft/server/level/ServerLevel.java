@@ -1398,8 +1398,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var152) {
-                        var168.addSuppressed(var152);
+                    } catch (Throwable var148) {
+                        var168.addSuppressed(var148);
                     }
                 } else {
                     writer2.close();
@@ -1470,8 +1470,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var148) {
-                        var8.addSuppressed(var148);
+                    } catch (Throwable var149) {
+                        var8.addSuppressed(var149);
                     }
                 } else {
                     writer5.close();
@@ -1494,8 +1494,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var149) {
-                        var9.addSuppressed(var149);
+                    } catch (Throwable var152) {
+                        var9.addSuppressed(var152);
                     }
                 } else {
                     writer6.close();
