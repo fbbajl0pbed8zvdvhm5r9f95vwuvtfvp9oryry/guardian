@@ -29,7 +29,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
         super(configFactory);
     }
 
-    public boolean method_13548(
+    public boolean generate(
         IWorld iWorld,
         ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
         Random random,
@@ -77,7 +77,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                             if (iWorld.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                                 iWorld.setBlockState(blockPos3, AIR, 2);
                             }
-                        } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.method_10074()).getMaterial().isSolid()) {
+                        } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                             iWorld.setBlockState(blockPos3, AIR, 2);
                         } else if (iWorld.getBlockState(blockPos3).getMaterial().isSolid() && iWorld.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                             if (w == -1 && random.nextInt(4) != 0) {

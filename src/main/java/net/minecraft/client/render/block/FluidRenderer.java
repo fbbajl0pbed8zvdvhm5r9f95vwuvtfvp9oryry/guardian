@@ -12,7 +12,6 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.tag.FluidTags;
@@ -32,12 +31,11 @@ public class FluidRenderer {
     private Sprite waterOverlaySprite;
 
     protected void onResourceReload() {
-        SpriteAtlasTexture spriteAtlasTexture = MinecraftClient.getInstance().getSpriteAtlas();
         this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).getSprite();
-        this.lavaSprites[1] = spriteAtlasTexture.getSprite(ModelLoader.LAVA_FLOW);
+        this.lavaSprites[1] = ModelLoader.LAVA_FLOW.method_24148();
         this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).getSprite();
-        this.waterSprites[1] = spriteAtlasTexture.getSprite(ModelLoader.WATER_FLOW);
-        this.waterOverlaySprite = spriteAtlasTexture.getSprite(ModelLoader.WATER_OVERLAY);
+        this.waterSprites[1] = ModelLoader.WATER_FLOW.method_24148();
+        this.waterOverlaySprite = ModelLoader.WATER_OVERLAY.method_24148();
     }
 
     private static boolean isSameFluid(BlockView world, BlockPos pos, Direction side, FluidState state) {
@@ -163,14 +161,14 @@ public class FluidRenderer {
             float xb = sprites[0].getMaxU();
             float yb = sprites[0].getMinV();
             float zb = sprites[0].getMaxV();
-            int ac = this.getLight(world, pos.method_10074());
+            int ac = this.getLight(world, pos.down());
             float bc = 0.5F * f;
             float cc = 0.5F * g;
             float dc = 0.5F * h;
-            this.vertex(vertexConsumer, d, e, r + 1.0, bc, cc, dc, wb, zb, ac);
-            this.vertex(vertexConsumer, d, e, r, bc, cc, dc, wb, yb, ac);
-            this.vertex(vertexConsumer, d + 1.0, e, r, bc, cc, dc, xb, yb, ac);
-            this.vertex(vertexConsumer, d + 1.0, e, r + 1.0, bc, cc, dc, xb, zb, ac);
+            this.vertex(vertexConsumer, d, e + 0.001F, r + 1.0, bc, cc, dc, wb, zb, ac);
+            this.vertex(vertexConsumer, d, e + 0.001F, r, bc, cc, dc, wb, yb, ac);
+            this.vertex(vertexConsumer, d + 1.0, e + 0.001F, r, bc, cc, dc, xb, yb, ac);
+            this.vertex(vertexConsumer, d + 1.0, e + 0.001F, r + 1.0, bc, cc, dc, xb, zb, ac);
             bl8 = true;
         }
 
@@ -244,11 +242,11 @@ public class FluidRenderer {
                 float md = 1.0F * jd * h;
                 this.vertex(vertexConsumer, hc, e + fc, jc, kd, ld, md, dd, fd, id);
                 this.vertex(vertexConsumer, ic, e + gc, kc, kd, ld, md, ed, gd, id);
-                this.vertex(vertexConsumer, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
-                this.vertex(vertexConsumer, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
+                this.vertex(vertexConsumer, ic, e + 0.001F, kc, kd, ld, md, ed, hd, id);
+                this.vertex(vertexConsumer, hc, e + 0.001F, jc, kd, ld, md, dd, hd, id);
                 if (sprite3 != this.waterOverlaySprite) {
-                    this.vertex(vertexConsumer, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
-                    this.vertex(vertexConsumer, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
+                    this.vertex(vertexConsumer, hc, e + 0.001F, jc, kd, ld, md, dd, hd, id);
+                    this.vertex(vertexConsumer, ic, e + 0.001F, kc, kd, ld, md, ed, hd, id);
                     this.vertex(vertexConsumer, ic, e + gc, kc, kd, ld, md, ed, gd, id);
                     this.vertex(vertexConsumer, hc, e + fc, jc, kd, ld, md, dd, fd, id);
                 }

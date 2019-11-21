@@ -144,7 +144,7 @@ public class ShulkerBulletEntity extends Entity {
         double d = 0.5;
         BlockPos blockPos;
         if (this.target == null) {
-            blockPos = new BlockPos(this).method_10074();
+            blockPos = new BlockPos(this).down();
         } else {
             d = this.target.getHeight() * 0.5;
             blockPos = new BlockPos(this.target.getX(), this.target.getY() + d, this.target.getZ());
@@ -168,7 +168,7 @@ public class ShulkerBulletEntity extends Entity {
             if (axis != Direction.Axis.Y) {
                 if (blockPos3.getY() < blockPos.getY() && this.world.isAir(blockPos3.up())) {
                     list.add(Direction.UP);
-                } else if (blockPos3.getY() > blockPos.getY() && this.world.isAir(blockPos3.method_10074())) {
+                } else if (blockPos3.getY() > blockPos.getY() && this.world.isAir(blockPos3.down())) {
                     list.add(Direction.DOWN);
                 }
             }
@@ -329,12 +329,6 @@ public class ShulkerBulletEntity extends Entity {
         }
 
         this.remove();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightmapCoordinates() {
-        return 15;
     }
 
     @Override

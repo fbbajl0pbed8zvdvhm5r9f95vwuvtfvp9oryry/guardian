@@ -17,7 +17,7 @@ public class CatCollarFeatureRenderer extends FeatureRenderer<CatEntity, CatEnti
         super(context);
     }
 
-    public void method_16047(
+    public void render(
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,

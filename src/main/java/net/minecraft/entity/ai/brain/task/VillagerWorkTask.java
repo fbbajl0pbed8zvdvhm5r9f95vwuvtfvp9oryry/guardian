@@ -18,7 +18,7 @@ public class VillagerWorkTask extends Task<VillagerEntity> {
         super(ImmutableMap.of(MemoryModuleType.JOB_SITE, MemoryModuleState.VALUE_PRESENT, MemoryModuleType.LOOK_TARGET, MemoryModuleState.REGISTERED));
     }
 
-    protected boolean method_21641(ServerWorld serverWorld, VillagerEntity villagerEntity) {
+    protected boolean shouldRun(ServerWorld serverWorld, VillagerEntity villagerEntity) {
         if (serverWorld.getTime() - this.lastCheckedTime < 300L) {
             return false;
         }
@@ -33,7 +33,7 @@ public class VillagerWorkTask extends Task<VillagerEntity> {
             && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
     }
 
-    protected void method_21642(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
+    protected void run(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         Brain<VillagerEntity> brain = villagerEntity.getBrain();
         brain.putMemory(MemoryModuleType.LAST_WORKED_AT_POI, Timestamp.of(l));
         brain.getOptionalMemory(MemoryModuleType.JOB_SITE)

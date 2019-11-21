@@ -14,7 +14,6 @@ import net.minecraft.network.Packet;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -46,12 +45,6 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     protected void initDataTracker() {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightmapCoordinates() {
-        return MathHelper.clamp(super.getLightmapCoordinates() + 7, 0, 15);
     }
 
     @Override
@@ -201,30 +194,6 @@ public class ExperienceOrbEntity extends Entity {
         return this.amount;
     }
 
-    public static int roundToOrbSize(int value) {
-        if (value >= 2477) {
-            return 2477;
-        } else if (value >= 1237) {
-            return 1237;
-        } else if (value >= 617) {
-            return 617;
-        } else if (value >= 307) {
-            return 307;
-        } else if (value >= 149) {
-            return 149;
-        } else if (value >= 73) {
-            return 73;
-        } else if (value >= 37) {
-            return 37;
-        } else if (value >= 17) {
-            return 17;
-        } else if (value >= 7) {
-            return 7;
-        } else {
-            return value >= 3 ? 3 : 1;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public int getOrbSize() {
         if (this.amount >= 2477) {
@@ -247,6 +216,30 @@ public class ExperienceOrbEntity extends Entity {
             return 2;
         } else {
             return this.amount >= 3 ? 1 : 0;
+        }
+    }
+
+    public static int roundToOrbSize(int value) {
+        if (value >= 2477) {
+            return 2477;
+        } else if (value >= 1237) {
+            return 1237;
+        } else if (value >= 617) {
+            return 617;
+        } else if (value >= 307) {
+            return 307;
+        } else if (value >= 149) {
+            return 149;
+        } else if (value >= 73) {
+            return 73;
+        } else if (value >= 37) {
+            return 37;
+        } else if (value >= 17) {
+            return 17;
+        } else if (value >= 7) {
+            return 7;
+        } else {
+            return value >= 3 ? 3 : 1;
         }
     }
 

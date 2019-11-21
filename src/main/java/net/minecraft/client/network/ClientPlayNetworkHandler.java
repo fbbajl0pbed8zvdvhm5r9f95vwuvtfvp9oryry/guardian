@@ -733,7 +733,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         int i = packet.getX();
         int j = packet.getZ();
         WorldChunk worldChunk = this.world
-            .method_2935()
+            .getChunkManager()
             .loadChunkFromPacket(i, j, packet.getBiomeArray(), packet.getReadBuffer(), packet.getHeightmaps(), packet.getVerticalStripBitmask());
         if (worldChunk != null && packet.isFullChunk()) {
             this.world.addEntitiesToChunk(worldChunk);
@@ -757,7 +757,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         int i = packet.getX();
         int j = packet.getZ();
-        ClientChunkManager clientChunkManager = this.world.method_2935();
+        ClientChunkManager clientChunkManager = this.world.getChunkManager();
         clientChunkManager.unload(i, j);
         LightingProvider lightingProvider = clientChunkManager.getLightingProvider();
 
@@ -1996,37 +1996,45 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     blockPos9 = packetByteBuf.readBlockPos();
                 }
 
+                int pb = packetByteBuf.readInt();
                 boolean bl6 = packetByteBuf.readBoolean();
                 Path path4 = null;
                 if (bl6) {
                     path4 = Path.fromBuffer(packetByteBuf);
                 }
 
-                class_4703.class_4704 lvt19 = new class_4703.class_4704(uUID2, ob, position2, path4, blockPos8, blockPos9);
-                int pb = packetByteBuf.readInt();
+                class_4703.class_4704 lvt20 = new class_4703.class_4704(uUID2, ob, position2, path4, blockPos8, blockPos9, pb);
+                int qb = packetByteBuf.readInt();
 
-                for (int qb = 0; qb < pb; qb++) {
+                for (int rb = 0; rb < qb; rb++) {
                     String string10 = packetByteBuf.readString();
-                    lvt19.field_21542.add(string10);
+                    lvt20.field_21542.add(string10);
                 }
 
-                this.client.debugRenderer.field_21547.method_23805(lvt19);
-            } else if (CustomPayloadS2CPacket.field_21560.equals(identifier)) {
-                BlockPos blockPos10 = packetByteBuf.readBlockPos();
-                String string11 = packetByteBuf.readString();
-                int rb = packetByteBuf.readInt();
                 int sb = packetByteBuf.readInt();
+
+                for (int tb = 0; tb < sb; tb++) {
+                    BlockPos blockPos10 = packetByteBuf.readBlockPos();
+                    lvt20.field_21734.add(blockPos10);
+                }
+
+                this.client.debugRenderer.field_21547.method_23805(lvt20);
+            } else if (CustomPayloadS2CPacket.field_21560.equals(identifier)) {
+                BlockPos blockPos11 = packetByteBuf.readBlockPos();
+                String string11 = packetByteBuf.readString();
+                int ub = packetByteBuf.readInt();
+                int vb = packetByteBuf.readInt();
                 boolean bl7 = packetByteBuf.readBoolean();
-                class_4703.class_4705 lvt9 = new class_4703.class_4705(blockPos10, string11, rb, sb, bl7, this.world.getTime());
+                class_4703.class_4705 lvt9 = new class_4703.class_4705(blockPos11, string11, ub, vb, bl7, this.world.getTime());
                 this.client.debugRenderer.field_21547.method_23807(lvt9);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {
-                BlockPos blockPos11 = packetByteBuf.readBlockPos();
-                int tb = packetByteBuf.readInt();
+                BlockPos blockPos12 = packetByteBuf.readBlockPos();
+                int wb = packetByteBuf.readInt();
                 String string12 = packetByteBuf.readString();
-                int ub = packetByteBuf.readInt();
-                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos11, tb, string12, ub);
+                int xb = packetByteBuf.readInt();
+                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, wb, string12, xb);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }
@@ -2206,7 +2214,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         int i = packet.getChunkX();
         int j = packet.getChunkZ();
-        LightingProvider lightingProvider = this.world.method_2935().getLightingProvider();
+        LightingProvider lightingProvider = this.world.getChunkManager().getLightingProvider();
         int k = packet.getSkyLightMask();
         int l = packet.getFilledSkyLightMask();
         Iterator<byte[]> iterator = packet.getSkyLightUpdates().iterator();
@@ -2234,13 +2242,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     public void onChunkLoadDistance(ChunkLoadDistanceS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         this.chunkLoadDistance = packet.getDistance();
-        this.world.method_2935().updateLoadDistance(packet.getDistance());
+        this.world.getChunkManager().updateLoadDistance(packet.getDistance());
     }
 
     @Override
     public void onChunkRenderDistanceCenter(ChunkRenderDistanceCenterS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        this.world.method_2935().setChunkMapCenter(packet.getChunkX(), packet.getChunkZ());
+        this.world.getChunkManager().setChunkMapCenter(packet.getChunkX(), packet.getChunkZ());
     }
 
     @Override

@@ -280,7 +280,7 @@ public class LevelStorage {
         try (final ZipOutputStream zipOutputStream = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(path3)))) {
             final Path path4 = Paths.get(name);
             Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                public FileVisitResult method_246(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {
+                public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {
                     String stringx = path4.resolve(path.relativize(path)).toString().replace('\\', '/');
                     ZipEntry zipEntry = new ZipEntry(stringx);
                     zipOutputStream.putNextEntry(zipEntry);

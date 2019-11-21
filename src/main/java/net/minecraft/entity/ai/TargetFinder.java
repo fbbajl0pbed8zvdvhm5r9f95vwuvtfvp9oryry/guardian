@@ -16,25 +16,31 @@ import net.minecraft.util.math.Vec3d;
 public class TargetFinder {
     @Nullable
     public static Vec3d findTarget(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance) {
-        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, null);
+        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, 0, null, true, (float) (Math.PI / 2), mob::getPathfindingFavor, false, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3d method_21757(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d, float f, int k, int l) {
+    public static Vec3d findGroundTarget(
+        MobEntityWithAi mob,
+        int maxHorizontalDistance,
+        int maxVerticalDistance,
+        int preferredYDifference,
+        @Nullable Vec3d preferredAngle,
+        double maxAngleDifference
+    ) {
         return findTarget(
-            mobEntityWithAi,
-            i,
-            j,
+            mob,
+            maxHorizontalDistance,
+            maxVerticalDistance,
+            preferredYDifference,
+            preferredAngle,
+            true,
+            maxAngleDifference,
+            mob::getPathfindingFavor,
+            true,
             0,
-            vec3d,
-            true,
-            f,
-            mobEntityWithAi::getPathfindingFavor,
-            true,
-            blockPos -> mobEntityWithAi.getNavigation().isValidPosition(blockPos),
-            k,
-            l,
-            true
+            0,
+            false
         );
     }
 
@@ -45,77 +51,78 @@ public class TargetFinder {
 
     @Nullable
     public static Vec3d findGroundTarget(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, ToDoubleFunction<BlockPos> pathfindingFavor) {
-        return method_21758(mob, maxHorizontalDistance, maxVerticalDistance, null, false, 0.0, pathfindingFavor);
+        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, 0, null, false, 0.0, pathfindingFavor, true, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3d findTargetTowards(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, Vec3d pos, boolean bl) {
+    public static Vec3d findAirTarget(
+        MobEntityWithAi mob,
+        int maxHorizontalDistance,
+        int maxVerticalDistance,
+        Vec3d preferredAngle,
+        float maxAngleDifference,
+        int distanceAboveGroundRange,
+        int minDistanceAboveGround
+    ) {
+        return findTarget(
+            mob,
+            maxHorizontalDistance,
+            maxVerticalDistance,
+            0,
+            preferredAngle,
+            false,
+            maxAngleDifference,
+            mob::getPathfindingFavor,
+            true,
+            distanceAboveGroundRange,
+            minDistanceAboveGround,
+            true
+        );
+    }
+
+    @Nullable
+    public static Vec3d findTargetTowards(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, Vec3d pos) {
         Vec3d vec3d = pos.subtract(mob.getX(), mob.getY(), mob.getZ());
-        return method_23737(mob, maxHorizontalDistance, maxVerticalDistance, vec3d, bl);
-    }
-
-    @Nullable
-    public static Vec3d method_23735(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d) {
-        return findTargetTowards(mobEntityWithAi, i, j, vec3d, true);
-    }
-
-    @Nullable
-    public static Vec3d method_23736(MobEntityWithAi mobEntityWithAi, int i, int j, Vec3d vec3d, double d, boolean bl) {
-        Vec3d vec3d2 = vec3d.subtract(mobEntityWithAi.getX(), mobEntityWithAi.getY(), mobEntityWithAi.getZ());
-        return method_21758(mobEntityWithAi, i, j, vec3d2, bl, d, mobEntityWithAi::getPathfindingFavor);
+        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, 0, vec3d, true, (float) (Math.PI / 2), mob::getPathfindingFavor, false, 0, 0, true);
     }
 
     @Nullable
     public static Vec3d findTargetTowards(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, Vec3d pos, double maxAngleDifference) {
-        return method_23736(mob, maxHorizontalDistance, maxVerticalDistance, pos, maxAngleDifference, true);
+        Vec3d vec3d = pos.subtract(mob.getX(), mob.getY(), mob.getZ());
+        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, 0, vec3d, true, maxAngleDifference, mob::getPathfindingFavor, false, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3d findGroundTargetAwayFrom(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, Vec3d pos) {
-        Vec3d vec3d = mob.getPos().subtract(pos);
-        return method_21758(mob, maxHorizontalDistance, maxVerticalDistance, vec3d, false, (float) (Math.PI / 2), mob::getPathfindingFavor);
+    public static Vec3d findGroundTargetTowards(
+        MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, int preferredYDifference, Vec3d pos, double maxAngleDifference
+    ) {
+        Vec3d vec3d = pos.subtract(mob.getX(), mob.getY(), mob.getZ());
+        return findTarget(
+            mob,
+            maxHorizontalDistance,
+            maxVerticalDistance,
+            preferredYDifference,
+            vec3d,
+            false,
+            maxAngleDifference,
+            mob::getPathfindingFavor,
+            true,
+            0,
+            0,
+            false
+        );
     }
 
     @Nullable
     public static Vec3d findTargetAwayFrom(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, Vec3d pos) {
         Vec3d vec3d = mob.getPos().subtract(pos);
-        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, vec3d);
+        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, 0, vec3d, true, (float) (Math.PI / 2), mob::getPathfindingFavor, false, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3d method_21756(MobEntityWithAi mobEntityWithAi, int i, int j, int k, @Nullable Vec3d vec3d, double d) {
-        return findTarget(mobEntityWithAi, i, j, k, vec3d, true, d, mobEntityWithAi::getPathfindingFavor, false, blockPos -> false, 0, 0, false);
-    }
-
-    @Nullable
-    private static Vec3d findTarget(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, @Nullable Vec3d direction) {
-        return method_21758(mob, maxHorizontalDistance, maxVerticalDistance, direction, true, (float) (Math.PI / 2), mob::getPathfindingFavor);
-    }
-
-    @Nullable
-    private static Vec3d method_23737(MobEntityWithAi mobEntityWithAi, int i, int j, @Nullable Vec3d vec3d, boolean bl) {
-        return method_21758(mobEntityWithAi, i, j, vec3d, bl, (float) (Math.PI / 2), mobEntityWithAi::getPathfindingFavor);
-    }
-
-    @Nullable
-    private static Vec3d method_21758(
-        MobEntityWithAi mobEntityWithAi, int i, int j, @Nullable Vec3d vec3d, boolean bl, double d, ToDoubleFunction<BlockPos> toDoubleFunction
-    ) {
-        return findTarget(
-            mobEntityWithAi,
-            i,
-            j,
-            0,
-            vec3d,
-            bl,
-            d,
-            toDoubleFunction,
-            !bl,
-            blockPos -> mobEntityWithAi.world.getBlockState(blockPos).getMaterial().isSolid(),
-            0,
-            0,
-            true
-        );
+    public static Vec3d findGroundTargetAwayFrom(MobEntityWithAi mob, int maxHorizontalDistance, int maxVerticalDistance, Vec3d pos) {
+        Vec3d vec3d = mob.getPos().subtract(pos);
+        return findTarget(mob, maxHorizontalDistance, maxVerticalDistance, 0, vec3d, false, (float) (Math.PI / 2), mob::getPathfindingFavor, true, 0, 0, true);
     }
 
     @Nullable
@@ -123,65 +130,72 @@ public class TargetFinder {
         MobEntityWithAi mob,
         int maxHorizontalDistance,
         int maxVerticalDistance,
-        int i,
-        @Nullable Vec3d direction,
-        boolean anywhere,
+        int preferredYDifference,
+        @Nullable Vec3d preferredAngle,
+        boolean notInWater,
         double maxAngleDifference,
         ToDoubleFunction<BlockPos> favorProvider,
-        boolean bl,
-        Predicate<BlockPos> predicate,
-        int j,
-        int k,
-        boolean bl2
+        boolean aboveGround,
+        int distanceAboveGroundRange,
+        int minDistanceAboveGround,
+        boolean validPositionsOnly
     ) {
         EntityNavigation entityNavigation = mob.getNavigation();
         Random random = mob.getRandom();
-        boolean bl3;
+        boolean bl;
         if (mob.hasPositionTarget()) {
-            bl3 = mob.getPositionTarget().isWithinDistance(mob.getPos(), mob.getPositionTargetRange() + maxHorizontalDistance + 1.0);
+            bl = mob.getPositionTarget().isWithinDistance(mob.getPos(), mob.getPositionTargetRange() + maxHorizontalDistance + 1.0);
         } else {
-            bl3 = false;
+            bl = false;
         }
 
-        boolean bl5 = false;
+        boolean bl3 = false;
         double d = Double.NEGATIVE_INFINITY;
         BlockPos blockPos = new BlockPos(mob);
 
-        for (int l = 0; l < 10; l++) {
-            BlockPos blockPos2 = method_6374(random, maxHorizontalDistance, maxVerticalDistance, i, direction, maxAngleDifference);
+        for (int i = 0; i < 10; i++) {
+            BlockPos blockPos2 = getRandomOffset(random, maxHorizontalDistance, maxVerticalDistance, preferredYDifference, preferredAngle, maxAngleDifference);
             if (blockPos2 != null) {
-                int m = blockPos2.getX();
-                int n = blockPos2.getY();
-                int o = blockPos2.getZ();
+                int j = blockPos2.getX();
+                int k = blockPos2.getY();
+                int l = blockPos2.getZ();
                 if (mob.hasPositionTarget() && maxHorizontalDistance > 1) {
                     BlockPos blockPos3 = mob.getPositionTarget();
                     if (mob.getX() > blockPos3.getX()) {
-                        m -= random.nextInt(maxHorizontalDistance / 2);
+                        j -= random.nextInt(maxHorizontalDistance / 2);
                     } else {
-                        m += random.nextInt(maxHorizontalDistance / 2);
+                        j += random.nextInt(maxHorizontalDistance / 2);
                     }
 
                     if (mob.getZ() > blockPos3.getZ()) {
-                        o -= random.nextInt(maxHorizontalDistance / 2);
+                        l -= random.nextInt(maxHorizontalDistance / 2);
                     } else {
-                        o += random.nextInt(maxHorizontalDistance / 2);
+                        l += random.nextInt(maxHorizontalDistance / 2);
                     }
                 }
 
-                BlockPos blockPos4 = new BlockPos(m + mob.getX(), n + mob.getY(), o + mob.getZ());
-                if ((!bl3 || mob.isInWalkTargetRange(blockPos4)) && (!bl2 || entityNavigation.isValidPosition(blockPos4))) {
-                    if (bl) {
-                        blockPos4 = method_21761(blockPos4, random.nextInt(j + 1) + k, mob.world.getHeight(), predicate);
+                BlockPos blockPos4 = new BlockPos(j + mob.getX(), k + mob.getY(), l + mob.getZ());
+                if (blockPos4.getY() >= 0
+                    && blockPos4.getY() <= mob.world.getHeight()
+                    && (!bl || mob.isInWalkTargetRange(blockPos4))
+                    && (!validPositionsOnly || entityNavigation.isValidPosition(blockPos4))) {
+                    if (aboveGround) {
+                        blockPos4 = findValidPositionAbove(
+                            blockPos4,
+                            random.nextInt(distanceAboveGroundRange + 1) + minDistanceAboveGround,
+                            mob.world.getHeight(),
+                            blockPosx -> mob.world.getBlockState(blockPosx).getMaterial().isSolid()
+                        );
                     }
 
-                    if (anywhere || !isWater(blockPos4, mob)) {
+                    if (notInWater || !mob.world.getFluidState(blockPos4).matches(FluidTags.WATER)) {
                         PathNodeType pathNodeType = LandPathNodeMaker.method_23476(mob.world, blockPos4.getX(), blockPos4.getY(), blockPos4.getZ());
                         if (mob.getPathfindingPenalty(pathNodeType) == 0.0F) {
                             double e = favorProvider.applyAsDouble(blockPos4);
                             if (e > d) {
                                 d = e;
                                 blockPos = blockPos4;
-                                bl5 = true;
+                                bl3 = true;
                             }
                         }
                     }
@@ -189,62 +203,60 @@ public class TargetFinder {
             }
         }
 
-        return bl5 ? new Vec3d(blockPos) : null;
+        return bl3 ? new Vec3d(blockPos) : null;
     }
 
     @Nullable
-    private static BlockPos method_6374(Random random, int i, int j, int k, @Nullable Vec3d vec3d, double d) {
-        if (vec3d != null && !(d >= Math.PI)) {
-            double e = MathHelper.atan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
-            double f = e + (2.0F * random.nextFloat() - 1.0F) * d;
-            double g = Math.sqrt(random.nextDouble()) * MathHelper.SQUARE_ROOT_OF_TWO * i;
-            double h = -g * Math.sin(f);
-            double o = g * Math.cos(f);
-            if (!(Math.abs(h) > i) && !(Math.abs(o) > i)) {
-                int p = random.nextInt(2 * j + 1) - j + k;
-                return new BlockPos(h, p, o);
+    private static BlockPos getRandomOffset(
+        Random random, int maxHorizontalDistance, int maxVerticalDistance, int preferredYDifference, @Nullable Vec3d preferredAngle, double maxAngleDifference
+    ) {
+        if (preferredAngle != null && !(maxAngleDifference >= Math.PI)) {
+            double d = MathHelper.atan2(preferredAngle.z, preferredAngle.x) - (float) (Math.PI / 2);
+            double e = d + (2.0F * random.nextFloat() - 1.0F) * maxAngleDifference;
+            double f = Math.sqrt(random.nextDouble()) * MathHelper.SQUARE_ROOT_OF_TWO * maxHorizontalDistance;
+            double g = -f * Math.sin(e);
+            double h = f * Math.cos(e);
+            if (!(Math.abs(g) > maxHorizontalDistance) && !(Math.abs(h) > maxHorizontalDistance)) {
+                int l = random.nextInt(2 * maxVerticalDistance + 1) - maxVerticalDistance + preferredYDifference;
+                return new BlockPos(g, l, h);
             } else {
                 return null;
             }
         } else {
-            int l = random.nextInt(2 * i + 1) - i;
-            int m = random.nextInt(2 * j + 1) - j + k;
-            int n = random.nextInt(2 * i + 1) - i;
-            return new BlockPos(l, m, n);
+            int i = random.nextInt(2 * maxHorizontalDistance + 1) - maxHorizontalDistance;
+            int j = random.nextInt(2 * maxVerticalDistance + 1) - maxVerticalDistance + preferredYDifference;
+            int k = random.nextInt(2 * maxHorizontalDistance + 1) - maxHorizontalDistance;
+            return new BlockPos(i, j, k);
         }
     }
 
-    static BlockPos method_21761(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
-        if (i < 0) {
-            throw new IllegalArgumentException("aboveSolidAmount was " + i + ", expected >= 0");
+    static BlockPos findValidPositionAbove(BlockPos pos, int minDistanceAboveIllegal, int maxOffset, Predicate<BlockPos> isIllegalPredicate) {
+        if (minDistanceAboveIllegal < 0) {
+            throw new IllegalArgumentException("aboveSolidAmount was " + minDistanceAboveIllegal + ", expected >= 0");
         }
 
-        if (!predicate.test(blockPos)) {
-            return blockPos;
+        if (!isIllegalPredicate.test(pos)) {
+            return pos;
         }
 
-        BlockPos blockPos2 = blockPos.up();
+        BlockPos blockPos = pos.up();
 
-        while (blockPos2.getY() < j && predicate.test(blockPos2)) {
-            blockPos2 = blockPos2.up();
+        while (blockPos.getY() < maxOffset && isIllegalPredicate.test(blockPos)) {
+            blockPos = blockPos.up();
         }
 
-        BlockPos blockPos3 = blockPos2;
+        BlockPos blockPos2 = blockPos;
 
-        while (blockPos3.getY() < j && blockPos3.getY() - blockPos2.getY() < i) {
-            BlockPos blockPos4 = blockPos3.up();
-            if (predicate.test(blockPos4)) {
+        while (blockPos2.getY() < maxOffset && blockPos2.getY() - blockPos.getY() < minDistanceAboveIllegal) {
+            BlockPos blockPos3 = blockPos2.up();
+            if (isIllegalPredicate.test(blockPos3)) {
                 break;
             }
 
-            blockPos3 = blockPos4;
+            blockPos2 = blockPos3;
         }
 
-        return blockPos3;
-    }
-
-    private static boolean isWater(BlockPos pos, MobEntityWithAi mob) {
-        return mob.world.getFluidState(pos).matches(FluidTags.WATER);
+        return blockPos2;
     }
 }
 

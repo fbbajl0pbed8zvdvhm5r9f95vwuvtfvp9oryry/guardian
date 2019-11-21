@@ -226,11 +226,5 @@ public abstract class ExplosiveProjectileEntity extends Entity {
             new Vec3d(this.posX, this.posY, this.posZ)
         );
     }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightmapCoordinates() {
-        return 15;
-    }
 }
 

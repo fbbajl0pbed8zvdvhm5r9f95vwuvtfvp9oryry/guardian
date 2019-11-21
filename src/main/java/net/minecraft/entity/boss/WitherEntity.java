@@ -498,12 +498,6 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightmapCoordinates() {
-        return 15;
-    }
-
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier) {
         return false;
@@ -523,10 +517,6 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
         this.getAttributeInstance(EntityAttributes.ARMOR).setBaseValue(4.0);
     }
 
-    public int getInvulnerableTimer() {
-        return this.dataTracker.get(INVUL_TIMER);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHeadYaw(int headIndex) {
         return this.sideHeadYaws[headIndex];
@@ -535,6 +525,10 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int headIndex) {
         return this.sideHeadPitches[headIndex];
+    }
+
+    public int getInvulnerableTimer() {
+        return this.dataTracker.get(INVUL_TIMER);
     }
 
     public void setInvulTimer(int ticks) {

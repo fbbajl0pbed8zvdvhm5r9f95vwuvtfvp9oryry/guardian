@@ -21,9 +21,9 @@ public final class class_837$class_4702 extends Model {
     }
 
     @Override
-    public void render(MatrixStack matrixStack, VertexConsumer vertexConsumer, int i, int j, float r, float g, float b) {
-        this.field_21530.render(matrixStack, vertexConsumer, i, j, null, r, g, b);
-        this.field_21531.render(matrixStack, vertexConsumer, i, j, null, r, g, b);
+    public void render(MatrixStack matrixStack, VertexConsumer vertexConsumer, int i, int j, float r, float g, float b, float f) {
+        this.field_21530.render(matrixStack, vertexConsumer, i, j, r, g, b, f);
+        this.field_21531.render(matrixStack, vertexConsumer, i, j, r, g, b, f);
     }
 }
 

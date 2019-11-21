@@ -15,50 +15,47 @@ public abstract class BranchedTreeFeature<T extends BranchedTreeFeatureConfig> e
         super(function);
     }
 
-    protected void method_23379(
-        ModifiableTestableWorld modifiableTestableWorld,
+    protected void generate(
+        ModifiableTestableWorld world,
         Random random,
-        int i,
-        BlockPos blockPos,
-        int j,
-        Set<BlockPos> set,
+        int height,
+        BlockPos pos,
+        int trunkTopOffset,
+        Set<BlockPos> logPositions,
         BlockBox blockBox,
-        BranchedTreeFeatureConfig branchedTreeFeatureConfig
+        BranchedTreeFeatureConfig config
     ) {
-        for (int k = 0; k < i - j; k++) {
-            this.method_23382(modifiableTestableWorld, random, blockPos.up(k), set, blockBox, branchedTreeFeatureConfig);
+        for (int i = 0; i < height - trunkTopOffset; i++) {
+            this.setLogBlockState(world, random, pos.up(i), logPositions, blockBox, config);
         }
     }
 
-    public Optional<BlockPos> method_23378(
-        ModifiableTestableWorld modifiableTestableWorld, int i, int j, int k, BlockPos blockPos, BranchedTreeFeatureConfig branchedTreeFeatureConfig
-    ) {
-        BlockPos blockPos2;
-        if (!branchedTreeFeatureConfig.field_21593) {
-            int l = modifiableTestableWorld.getTopPosition(Heightmap.Type.OCEAN_FLOOR, blockPos).getY();
-            int m = modifiableTestableWorld.getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY();
-            blockPos2 = new BlockPos(blockPos.getX(), l, blockPos.getZ());
-            if (m - l > branchedTreeFeatureConfig.field_21268) {
+    public Optional<BlockPos> findPositionToGenerate(ModifiableTestableWorld world, int height, int i, int j, BlockPos pos, BranchedTreeFeatureConfig config) {
+        BlockPos blockPos;
+        if (!config.field_21593) {
+            int k = world.getTopPosition(Heightmap.Type.OCEAN_FLOOR, pos).getY();
+            int l = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, pos).getY();
+            blockPos = new BlockPos(pos.getX(), k, pos.getZ());
+            if (l - k > config.maxWaterDepth) {
                 return Optional.empty();
             }
         } else {
-            blockPos2 = blockPos;
+            blockPos = pos;
         }
 
-        if (blockPos2.getY() >= 1 && blockPos2.getY() + i + 1 <= 256) {
-            for (int n = 0; n <= i + 1; n++) {
-                int o = branchedTreeFeatureConfig.foliagePlacer.method_23447(j, i, k, n);
+        if (blockPos.getY() >= 1 && blockPos.getY() + height + 1 <= 256) {
+            for (int m = 0; m <= height + 1; m++) {
+                int n = config.foliagePlacer.method_23447(i, height, j, m);
                 BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                for (int p = -o; p <= o; p++) {
-                    int q = -o;
+                for (int o = -n; o <= n; o++) {
+                    int p = -n;
 
-                    while (q <= o) {
-                        if (n + blockPos2.getY() >= 0 && n + blockPos2.getY() < 256) {
-                            mutable.set(p + blockPos2.getX(), n + blockPos2.getY(), q + blockPos2.getZ());
-                            if (canTreeReplace(modifiableTestableWorld, mutable)
-                                && (branchedTreeFeatureConfig.field_21269 || !isLeaves(modifiableTestableWorld, mutable))) {
-                                q++;
+                    while (p <= n) {
+                        if (m + blockPos.getY() >= 0 && m + blockPos.getY() < 256) {
+                            mutable.set(o + blockPos.getX(), m + blockPos.getY(), p + blockPos.getZ());
+                            if (canTreeReplace(world, mutable) && (config.noVines || !isLeaves(world, mutable))) {
+                                p++;
                                 continue;
                             }
 
@@ -70,9 +67,7 @@ public abstract class BranchedTreeFeature<T extends BranchedTreeFeatureConfig> e
                 }
             }
 
-            return isDirtOrGrass(modifiableTestableWorld, blockPos2.method_10074()) && blockPos2.getY() < 256 - i - 1
-                ? Optional.of(blockPos2)
-                : Optional.empty();
+            return isDirtOrGrass(world, blockPos.down()) && blockPos.getY() < 256 - height - 1 ? Optional.of(blockPos) : Optional.empty();
         } else {
             return Optional.empty();
         }

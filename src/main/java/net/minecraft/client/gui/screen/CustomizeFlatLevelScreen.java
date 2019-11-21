@@ -68,7 +68,7 @@ public class CustomizeFlatLevelScreen extends Screen {
                     int i = this.layers.children().indexOf(this.layers.getSelected());
                     int j = list.size() - i - 1;
                     list.remove(j);
-                    this.layers.method_20094(list.isEmpty() ? null : this.layers.children().get(Math.min(i, list.size() - 1)));
+                    this.layers.setSelected(list.isEmpty() ? null : this.layers.children().get(Math.min(i, list.size() - 1)));
                     this.config.updateLayerBlocks();
                     this.method_2145();
                 }
@@ -131,7 +131,7 @@ public class CustomizeFlatLevelScreen extends Screen {
             }
         }
 
-        public void method_20094(@Nullable CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerItem superflatLayerItem) {
+        public void setSelected(@Nullable CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerItem superflatLayerItem) {
             super.setSelected(superflatLayerItem);
             if (superflatLayerItem != null) {
                 FlatChunkGeneratorLayer flatChunkGeneratorLayer = CustomizeFlatLevelScreen.this.config
@@ -170,7 +170,7 @@ public class CustomizeFlatLevelScreen extends Screen {
 
             List<CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerItem> list = this.children();
             if (i >= 0 && i < list.size()) {
-                this.method_20094(list.get(i));
+                this.setSelected(list.get(i));
             }
         }
 
@@ -214,7 +214,7 @@ public class CustomizeFlatLevelScreen extends Screen {
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {
-                    SuperflatLayersListWidget.this.method_20094(this);
+                    SuperflatLayersListWidget.this.setSelected(this);
                     CustomizeFlatLevelScreen.this.method_2145();
                     return true;
                 } else {

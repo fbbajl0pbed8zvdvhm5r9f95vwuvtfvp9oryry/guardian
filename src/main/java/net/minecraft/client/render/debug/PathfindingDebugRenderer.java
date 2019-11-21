@@ -42,7 +42,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
             }
 
             for (Integer integer2 : this.pathTimes.keySet().toArray(new Integer[0])) {
-                if (m - this.pathTimes.get(integer2) > 20000L) {
+                if (m - this.pathTimes.get(integer2) > 5000L) {
                     this.paths.remove(integer2);
                     this.pathTimes.remove(integer2);
                 }
@@ -66,7 +66,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
     private static void drawPathInternal(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
         drawPathLines(path, d, e, g);
         BlockPos blockPos = path.getTarget();
-        if (getManhattanDistance(blockPos, d, e, g) <= 40.0F) {
+        if (getManhattanDistance(blockPos, d, e, g) <= 80.0F) {
             DebugRenderer.drawBox(
                 new Box(
                         blockPos.getX() + 0.25F,
@@ -85,7 +85,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
             for (int i = 0; i < path.getLength(); i++) {
                 PathNode pathNode = path.getNode(i);
-                if (getManhattanDistance(pathNode.getPos(), d, e, g) <= 40.0F) {
+                if (getManhattanDistance(pathNode.getPos(), d, e, g) <= 80.0F) {
                     float h = i == path.getCurrentNodeIndex() ? 1.0F : 0.0F;
                     float j = i == path.getCurrentNodeIndex() ? 0.0F : 1.0F;
                     DebugRenderer.drawBox(
@@ -109,19 +109,41 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
         if (bl) {
             for (PathNode pathNode2 : path.method_22881()) {
-                if (getManhattanDistance(pathNode2.getPos(), d, e, g) <= 40.0F) {
-                    DebugRenderer.drawString(String.format("%s", pathNode2.type), pathNode2.x + 0.5, pathNode2.y + 0.75, pathNode2.z + 0.5, -65536);
-                    DebugRenderer.drawString(
-                        String.format(Locale.ROOT, "%.2f", pathNode2.penalty), pathNode2.x + 0.5, pathNode2.y + 0.25, pathNode2.z + 0.5, -65536
+                if (getManhattanDistance(pathNode2.getPos(), d, e, g) <= 80.0F) {
+                    DebugRenderer.drawBox(
+                        new Box(
+                                pathNode2.x + 0.5F - f / 2.0F,
+                                pathNode2.y + 0.01F,
+                                pathNode2.z + 0.5F - f / 2.0F,
+                                pathNode2.x + 0.5F + f / 2.0F,
+                                pathNode2.y + 0.1,
+                                pathNode2.z + 0.5F + f / 2.0F
+                            )
+                            .offset(-d, -e, -g),
+                        1.0F,
+                        0.8F,
+                        0.8F,
+                        0.5F
                     );
                 }
             }
 
             for (PathNode pathNode3 : path.method_22880()) {
-                if (getManhattanDistance(pathNode3.getPos(), d, e, g) <= 40.0F) {
-                    DebugRenderer.drawString(String.format("%s", pathNode3.type), pathNode3.x + 0.5, pathNode3.y + 0.75, pathNode3.z + 0.5, -16776961);
-                    DebugRenderer.drawString(
-                        String.format(Locale.ROOT, "%.2f", pathNode3.penalty), pathNode3.x + 0.5, pathNode3.y + 0.25, pathNode3.z + 0.5, -16776961
+                if (getManhattanDistance(pathNode3.getPos(), d, e, g) <= 80.0F) {
+                    DebugRenderer.drawBox(
+                        new Box(
+                                pathNode3.x + 0.5F - f / 2.0F,
+                                pathNode3.y + 0.01F,
+                                pathNode3.z + 0.5F - f / 2.0F,
+                                pathNode3.x + 0.5F + f / 2.0F,
+                                pathNode3.y + 0.1,
+                                pathNode3.z + 0.5F + f / 2.0F
+                            )
+                            .offset(-d, -e, -g),
+                        0.8F,
+                        1.0F,
+                        1.0F,
+                        0.5F
                     );
                 }
             }
@@ -130,7 +152,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
         if (bl2) {
             for (int k = 0; k < path.getLength(); k++) {
                 PathNode pathNode4 = path.getNode(k);
-                if (getManhattanDistance(pathNode4.getPos(), d, e, g) <= 40.0F) {
+                if (getManhattanDistance(pathNode4.getPos(), d, e, g) <= 80.0F) {
                     DebugRenderer.drawString(String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1);
                     DebugRenderer.drawString(
                         String.format(Locale.ROOT, "%.2f", pathNode4.penalty), pathNode4.x + 0.5, pathNode4.y + 0.25, pathNode4.z + 0.5, -1
@@ -147,7 +169,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
 
         for (int i = 0; i < path.getLength(); i++) {
             PathNode pathNode = path.getNode(i);
-            if (!(getManhattanDistance(pathNode.getPos(), d, e, f) > 40.0F)) {
+            if (!(getManhattanDistance(pathNode.getPos(), d, e, f) > 80.0F)) {
                 float g = (float)i / path.getLength() * 0.33F;
                 int j = i == 0 ? 0 : MathHelper.hsvToRgb(g, 0.9F, 0.9F);
                 int k = j >> 16 & 0xFF;

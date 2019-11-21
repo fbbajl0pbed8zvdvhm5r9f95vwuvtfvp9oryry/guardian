@@ -81,7 +81,7 @@ public class Block implements ItemConvertible {
         .maximumSize(512L)
         .weakKeys()
         .build(new CacheLoader<VoxelShape, Boolean>() {
-            public Boolean method_20516(VoxelShape voxelShape) {
+            public Boolean load(VoxelShape voxelShape) {
                 return !VoxelShapes.matchesAnywhere(VoxelShapes.fullCube(), voxelShape, BooleanBiFunction.NOT_SAME);
             }
         });
@@ -183,7 +183,7 @@ public class Block implements ItemConvertible {
     public void updateNeighborStates(BlockState state, IWorld world, BlockPos pos, int flags) {
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.get()) {
             for (Direction direction : FACINGS) {
-                pooledMutable.method_10114(pos).method_10118(direction);
+                pooledMutable.set(pos).setOffset(direction);
                 BlockState blockState = world.getBlockState(pooledMutable);
                 BlockState blockState2 = blockState.getStateForNeighborUpdate(direction.getOpposite(), state, world, pooledMutable, pos);
                 replaceBlock(blockState, blockState2, world, pooledMutable, flags);
@@ -543,13 +543,6 @@ public class Block implements ItemConvertible {
         return state.getDroppedStacks(builder);
     }
 
-    public static void dropStacks(BlockState state, LootContext.Builder builder) {
-        ServerWorld serverWorld = builder.getWorld();
-        BlockPos blockPos = builder.get(LootContextParameters.POSITION);
-        state.getDroppedStacks(builder).forEach(itemStack -> dropStack(serverWorld, blockPos, itemStack));
-        state.onStacksDropped(serverWorld, blockPos, ItemStack.EMPTY);
-    }
-
     public static void dropStacks(BlockState state, World world, BlockPos pos) {
         if (world instanceof ServerWorld) {
             getDroppedStacks(state, (ServerWorld)world, pos, null).forEach(itemStack -> dropStack(world, pos, itemStack));
@@ -657,17 +650,17 @@ public class Block implements ItemConvertible {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return new TranslatableText(this.getTranslationKey());
-    }
-
     public String getTranslationKey() {
         if (this.translationKey == null) {
             this.translationKey = Util.createTranslationKey("block", Registry.BLOCK.getId(this));
         }
 
         return this.translationKey;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     @Deprecated
@@ -680,27 +673,27 @@ public class Block implements ItemConvertible {
         return this.material.getPistonBehavior();
     }
 
-    public void onLandedUpon(World world, BlockPos pos, Entity entity, float distance) {
-        entity.handleFallDamage(distance, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState state, BlockView view, BlockPos pos) {
         return state.isFullCube(view, pos) ? 0.2F : 1.0F;
     }
 
-    public void onEntityLand(BlockView world, Entity entity) {
-        entity.setVelocity(entity.getVelocity().multiply(1.0, 0.0, 1.0));
+    public void onLandedUpon(World world, BlockPos pos, Entity entity, float distance) {
+        entity.handleFallDamage(distance, 1.0F);
     }
 
-    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> list) {
-        list.add(new ItemStack(this));
+    public void onEntityLand(BlockView world, Entity entity) {
+        entity.setVelocity(entity.getVelocity().multiply(1.0, 0.0, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
         return new ItemStack(this);
+    }
+
+    public void addStacksForDisplay(ItemGroup group, DefaultedList<ItemStack> list) {
+        list.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -720,13 +713,13 @@ public class Block implements ItemConvertible {
         return this.field_21208;
     }
 
+    public void onProjectileHit(World world, BlockState state, BlockHitResult hitResult, Entity entity) {
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockState state, BlockPos pos) {
         return MathHelper.hashCode(pos);
-    }
-
-    public void onProjectileHit(World world, BlockState state, BlockHitResult hitResult, Entity entity) {
     }
 
     public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {

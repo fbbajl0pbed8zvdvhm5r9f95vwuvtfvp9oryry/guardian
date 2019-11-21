@@ -30,7 +30,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        if (this.mob.world.isDaylight()) {
+        if (this.mob.world.isDay()) {
             return false;
         }
 

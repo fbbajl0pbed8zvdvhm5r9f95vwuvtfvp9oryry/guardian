@@ -72,7 +72,7 @@ public class PortalForcer {
             );
         return optional.<BlockPattern.TeleportTarget>map(pointOfInterest -> {
             BlockPos blockPosx = pointOfInterest.getPos();
-            this.world.method_14178().addTicket(ChunkTicketType.PORTAL, new ChunkPos(blockPosx), 3, blockPosx);
+            this.world.getChunkManager().addTicket(ChunkTicketType.PORTAL, new ChunkPos(blockPosx), 3, blockPosx);
             BlockPattern.Result result = PortalBlock.findPortal(this.world, blockPosx);
             return result.getTeleportTarget(direction, blockPosx, y, vec3d, x);
         }).orElse(null);

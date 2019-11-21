@@ -211,7 +211,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return date;
     }
 
-    public int method_738(AdvancementProgress advancementProgress) {
+    public int compareTo(AdvancementProgress advancementProgress) {
         Date date = this.getEarliestProgressObtainDate();
         Date date2 = advancementProgress.getEarliestProgressObtainDate();
         if (date == null && date2 != null) {
@@ -224,7 +224,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public static class Serializer implements JsonDeserializer<AdvancementProgress>, JsonSerializer<AdvancementProgress> {
-        public JsonElement method_744(AdvancementProgress advancementProgress, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(AdvancementProgress advancementProgress, Type type, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject = new JsonObject();
             JsonObject jsonObject2 = new JsonObject();
 
@@ -243,7 +243,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             return jsonObject;
         }
 
-        public AdvancementProgress method_745(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+        public AdvancementProgress deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = JsonHelper.asObject(jsonElement, "advancement");
             JsonObject jsonObject2 = JsonHelper.getObject(jsonObject, "criteria", new JsonObject());
             AdvancementProgress advancementProgress = new AdvancementProgress();

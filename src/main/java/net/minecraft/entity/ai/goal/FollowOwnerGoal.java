@@ -134,7 +134,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        BlockState blockState = this.world.getBlockState(blockPos.method_10074());
+        BlockState blockState = this.world.getBlockState(blockPos.down());
         if (!this.field_21078 && blockState.getBlock() instanceof LeavesBlock) {
             return false;
         }

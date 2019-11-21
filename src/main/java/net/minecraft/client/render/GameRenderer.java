@@ -15,7 +15,6 @@ import net.minecraft.client.gl.ShaderEffect;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.ScreenshotUtils;
@@ -391,7 +390,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
                 this.lightmapTextureManager.enable();
                 this.firstPersonRenderer
                     .method_22976(
-                        f, matrixStack, this.buffers.getEntityVertexConsumers(), this.client.player, EntityRenderDispatcher.method_23839(this.client.player)
+                        f,
+                        matrixStack,
+                        this.buffers.getEntityVertexConsumers(),
+                        this.client.player,
+                        this.client.getEntityRenderManager().method_23839(this.client.player, f)
                     );
                 this.lightmapTextureManager.disable();
             }
@@ -460,11 +463,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             RenderSystem.viewport(0, 0, this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             if (tick && this.client.world != null) {
                 this.client.getProfiler().push("level");
-                int l = Math.min(MinecraftClient.getCurrentFps(), k);
-                l = Math.max(l, 60);
+                int l = 30;
                 long m = Util.getMeasuringTimeNano() - startTime;
-                long n = Math.max(1000000000 / l / 4 - m, 0L);
-                this.renderWorld(tickDelta, Util.getMeasuringTimeNano() + n, matrixStack);
+                long n = 1000000000 / l;
+                long o = Math.max(n * 3L / 4L - m, n / 10L);
+                this.renderWorld(tickDelta, Util.getMeasuringTimeNano() + o, matrixStack);
                 if (this.client.isIntegratedServerRunning() && this.lastWorldIconUpdate < Util.getMeasuringTimeMs() - 1000L) {
                     this.lastWorldIconUpdate = Util.getMeasuringTimeMs();
                     if (!this.client.getServer().hasIconFile()) {

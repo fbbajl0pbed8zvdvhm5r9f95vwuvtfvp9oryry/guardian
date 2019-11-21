@@ -180,7 +180,7 @@ public class CauldronBlock extends Block {
                 if (block instanceof ShulkerBoxBlock && !world.isClient()) {
                     ItemStack itemStack5 = new ItemStack(Blocks.SHULKER_BOX, 1);
                     if (itemStack.hasTag()) {
-                        itemStack5.setTag(itemStack.getTag().method_10553());
+                        itemStack5.setTag(itemStack.getTag().copy());
                     }
 
                     player.setStackInHand(hand, itemStack5);

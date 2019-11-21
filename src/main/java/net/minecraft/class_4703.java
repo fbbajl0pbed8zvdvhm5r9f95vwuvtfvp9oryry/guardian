@@ -94,9 +94,11 @@ public class class_4703 implements DebugRenderer.Renderer {
             }
         }
 
-        this.field_21533.values().forEach(lvt2 -> {
-            if (blockPos.isWithinDistance(lvt2.field_21543, 30.0)) {
-                this.method_23821(lvt2);
+        Map<BlockPos, Set<UUID>> map = this.method_24084();
+        this.field_21533.values().forEach(lvt3 -> {
+            if (blockPos.isWithinDistance(lvt3.field_21543, 30.0)) {
+                Set<UUID> set = map.get(lvt3.field_21543);
+                this.method_23821(lvt3, set == null ? Sets.newHashSet() : set);
             }
         });
         this.method_23830().forEach((blockPos2x, list) -> {
@@ -104,6 +106,12 @@ public class class_4703 implements DebugRenderer.Renderer {
                 this.method_23813(blockPos2x, (List<String>)list);
             }
         });
+    }
+
+    private Map<BlockPos, Set<UUID>> method_24084() {
+        Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
+        this.field_21534.values().forEach(lvt1 -> lvt1.field_21734.forEach(blockPos -> method_24081(map, lvt1, blockPos)));
+        return map;
     }
 
     private void method_23826() {
@@ -121,11 +129,32 @@ public class class_4703 implements DebugRenderer.Renderer {
             BlockPos blockPos = entry.getKey();
             Set<UUID> set = entry.getValue();
             Set<String> set2 = set.stream().map(VillagerNamer::name).collect(Collectors.toSet());
-            method_23816(set2.toString(), blockPos, 1, -256);
-            method_23816("Flower", blockPos, 2, -1);
+            int i = 1;
+            method_23816(set2.toString(), blockPos, i++, -256);
+            method_23816("Flower", blockPos, i++, -1);
             float f = 0.05F;
             method_23809(blockPos, 0.05F, 0.8F, 0.8F, 0.0F, 0.3F);
         });
+    }
+
+    private static String method_23825(Collection<UUID> collection) {
+        if (collection.isEmpty()) {
+            return "-";
+        } else {
+            return collection.size() > 3
+                ? "" + collection.size() + " bees"
+                : collection.stream().map(VillagerNamer::name).collect(Collectors.toSet()).toString();
+        }
+    }
+
+    private static void method_24081(Map<BlockPos, Set<UUID>> map, class_4703.class_4704 lvt1, BlockPos blockPos) {
+        Set<UUID> set = map.get(blockPos);
+        if (set == null) {
+            set = Sets.newHashSet();
+            map.put(blockPos, set);
+        }
+
+        set.add(lvt1.method_23833());
     }
 
     private static void method_23808(BlockPos blockPos) {
@@ -146,28 +175,23 @@ public class class_4703 implements DebugRenderer.Renderer {
         DebugRenderer.drawBox(blockPos, f, g, h, i, j);
     }
 
-    private void method_23821(class_4703.class_4705 lvt1) {
+    private void method_23821(class_4703.class_4705 lvt1, Collection<UUID> collection) {
         int i = 0;
-        if (this.method_23825(lvt1).isEmpty()) {
-            method_23815("Out: -", lvt1, i, -3355444);
-        } else if (this.method_23825(lvt1).size() < 4) {
-            method_23815("Out: " + this.method_23825(lvt1), lvt1, i, -3355444);
-        } else {
-            method_23815("Out: " + this.method_23825(lvt1).size() + " bees", lvt1, i, -3355444);
+        if (!collection.isEmpty()) {
+            method_23815("Blacklisted by " + method_23825(collection), lvt1, i++, -65536);
         }
 
-        i++;
+        method_23815("Out: " + method_23825(this.method_23822(lvt1.field_21543)), lvt1, i++, -3355444);
         if (lvt1.field_21545 == 0) {
-            method_23815("In: -", lvt1, i, -256);
+            method_23815("In: -", lvt1, i++, -256);
         } else if (lvt1.field_21545 == 1) {
-            method_23815("In: 1 bee", lvt1, i, -256);
+            method_23815("In: 1 bee", lvt1, i++, -256);
         } else {
-            method_23815("In: " + lvt1.field_21545 + " bees", lvt1, i, -256);
+            method_23815("In: " + lvt1.field_21545 + " bees", lvt1, i++, -256);
         }
 
-        method_23815("Honey: " + lvt1.field_21625, lvt1, ++i, -23296);
-        i++;
-        method_23815(lvt1.field_21544 + (lvt1.field_21626 ? " (sedated)" : ""), lvt1, i, -1);
+        method_23815("Honey: " + lvt1.field_21625, lvt1, i++, -23296);
+        method_23815(lvt1.field_21544 + (lvt1.field_21626 ? " (sedated)" : ""), lvt1, i++, -1);
     }
 
     private void method_23820(class_4703.class_4704 lvt1) {
@@ -187,30 +211,30 @@ public class class_4703 implements DebugRenderer.Renderer {
     private void method_23824(class_4703.class_4704 lvt1) {
         boolean bl = this.method_23827(lvt1);
         int i = 0;
-        method_23814(lvt1.field_21538, i, lvt1.toString(), -1, 0.03F);
-        i++;
+        method_23814(lvt1.field_21538, i++, lvt1.toString(), -1, 0.03F);
         if (lvt1.field_21540 == null) {
-            method_23814(lvt1.field_21538, i, "Homeless :(", -98404, 0.02F);
+            method_23814(lvt1.field_21538, i++, "No hive", -98404, 0.02F);
         } else {
-            method_23814(lvt1.field_21538, i, "Hive: " + this.method_23806(lvt1, lvt1.field_21540), -256, 0.02F);
+            method_23814(lvt1.field_21538, i++, "Hive: " + this.method_23806(lvt1, lvt1.field_21540), -256, 0.02F);
         }
 
-        i++;
         if (lvt1.field_21541 == null) {
-            method_23814(lvt1.field_21538, i, "No flower :(", -98404, 0.02F);
+            method_23814(lvt1.field_21538, i++, "No flower", -98404, 0.02F);
         } else {
-            method_23814(lvt1.field_21538, i, "Flower: " + this.method_23806(lvt1, lvt1.field_21541), -256, 0.02F);
+            method_23814(lvt1.field_21538, i++, "Flower: " + this.method_23806(lvt1, lvt1.field_21541), -256, 0.02F);
         }
-
-        i++;
 
         for (String string : lvt1.field_21542) {
-            method_23814(lvt1.field_21538, i, string, -16711936, 0.02F);
-            i++;
+            method_23814(lvt1.field_21538, i++, string, -16711936, 0.02F);
         }
 
         if (bl) {
             this.method_23820(lvt1);
+        }
+
+        if (lvt1.field_21733 > 0) {
+            int j = lvt1.field_21733 < 600 ? -3355444 : -23296;
+            method_23814(lvt1.field_21538, i++, "Travelling: " + lvt1.field_21733 + " ticks", j, 0.02F);
         }
     }
 
@@ -241,10 +265,6 @@ public class class_4703 implements DebugRenderer.Renderer {
 
     private Camera method_23828() {
         return this.field_21532.gameRenderer.getCamera();
-    }
-
-    private Set<String> method_23825(class_4703.class_4705 lvt1) {
-        return this.method_23822(lvt1.field_21543).stream().map(VillagerNamer::name).collect(Collectors.toSet());
     }
 
     private String method_23806(class_4703.class_4704 lvt1, BlockPos blockPos) {
@@ -306,15 +326,18 @@ public class class_4703 implements DebugRenderer.Renderer {
         public final BlockPos field_21540;
         @Nullable
         public final BlockPos field_21541;
+        public final int field_21733;
         public final List<String> field_21542 = Lists.newArrayList();
+        public final Set<BlockPos> field_21734 = Sets.newHashSet();
 
-        public class_4704(UUID uUID, int i, Position position, Path path, BlockPos blockPos, BlockPos blockPos2) {
+        public class_4704(UUID uUID, int i, Position position, Path path, BlockPos blockPos, BlockPos blockPos2, int j) {
             this.field_21536 = uUID;
             this.field_21537 = i;
             this.field_21538 = position;
             this.field_21539 = path;
             this.field_21540 = blockPos;
             this.field_21541 = blockPos2;
+            this.field_21733 = j;
         }
 
         public boolean method_23834(BlockPos blockPos) {

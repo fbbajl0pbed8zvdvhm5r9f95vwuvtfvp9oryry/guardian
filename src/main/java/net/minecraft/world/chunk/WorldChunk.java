@@ -136,8 +136,8 @@ public class WorldChunk implements Chunk {
             protoChunk.getPos(),
             protoChunk.getBiomeArray(),
             protoChunk.getUpgradeData(),
-            protoChunk.method_12303(),
-            protoChunk.method_12313(),
+            protoChunk.getBlockTickScheduler(),
+            protoChunk.getFluidTickScheduler(),
             protoChunk.getInhabitedTime(),
             protoChunk.getSectionArray(),
             null
@@ -448,7 +448,7 @@ public class WorldChunk implements Chunk {
 
         CompoundTag compoundTag2 = this.pendingBlockEntityTags.get(blockPos);
         if (compoundTag2 != null) {
-            compoundTag2 = compoundTag2.method_10553();
+            compoundTag2 = compoundTag2.copy();
             compoundTag2.putBoolean("keepPacked", true);
         }
 
@@ -788,14 +788,14 @@ public class WorldChunk implements Chunk {
     public void method_20471(ServerWorld serverWorld) {
         if (this.blockTickScheduler == DummyClientTickScheduler.get()) {
             this.blockTickScheduler = new SimpleTickScheduler<>(
-                Registry.BLOCK::getId, serverWorld.method_14196().getScheduledTicksInChunk(this.pos, true, false)
+                Registry.BLOCK::getId, serverWorld.getBlockTickScheduler().getScheduledTicksInChunk(this.pos, true, false)
             );
             this.setShouldSave(true);
         }
 
         if (this.fluidTickScheduler == DummyClientTickScheduler.get()) {
             this.fluidTickScheduler = new SimpleTickScheduler<>(
-                Registry.FLUID::getId, serverWorld.method_14179().getScheduledTicksInChunk(this.pos, true, false)
+                Registry.FLUID::getId, serverWorld.getFluidTickScheduler().getScheduledTicksInChunk(this.pos, true, false)
             );
             this.setShouldSave(true);
         }

@@ -19,7 +19,7 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntity, Sheep
         super(context);
     }
 
-    public void method_4198(
+    public void render(
         MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,

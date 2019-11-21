@@ -17,7 +17,7 @@ public class MobSpawnerBlockEntityRenderer extends BlockEntityRenderer<MobSpawne
         super(blockEntityRenderDispatcher);
     }
 
-    public void method_3589(
+    public void render(
         MobSpawnerBlockEntity mobSpawnerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j
     ) {
         matrixStack.push();

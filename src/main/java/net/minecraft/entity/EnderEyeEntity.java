@@ -211,12 +211,6 @@ public class EnderEyeEntity extends Entity implements FlyingItemEntity {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightmapCoordinates() {
-        return 15;
-    }
-
     @Override
     public Packet<?> createSpawnPacket() {
         return new EntitySpawnS2CPacket(this);

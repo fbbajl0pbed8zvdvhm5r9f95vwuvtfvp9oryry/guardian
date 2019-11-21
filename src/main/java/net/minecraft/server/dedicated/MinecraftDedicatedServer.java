@@ -362,8 +362,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public void addSnooperInfo(Snooper snooper) {
-        snooper.addInfo("whitelist_enabled", this.method_13949().isWhitelistEnabled());
-        snooper.addInfo("whitelist_count", this.method_13949().getWhitelistedNames().length);
+        snooper.addInfo("whitelist_enabled", this.getPlayerManager().isWhitelistEnabled());
+        snooper.addInfo("whitelist_count", this.getPlayerManager().getWhitelistedNames().length);
         super.addSnooperInfo(snooper);
     }
 
@@ -388,7 +388,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.getProperties().useNativeTransport;
     }
 
-    public DedicatedPlayerManager method_13949() {
+    public DedicatedPlayerManager getPlayerManager() {
         return (DedicatedPlayerManager)super.getPlayerManager();
     }
 
@@ -444,11 +444,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        if (this.method_13949().getOpList().isEmpty()) {
+        if (this.getPlayerManager().getOpList().isEmpty()) {
             return false;
         }
 
-        if (this.method_13949().isOperator(playerEntity.getGameProfile())) {
+        if (this.getPlayerManager().isOperator(playerEntity.getGameProfile())) {
             return false;
         }
 

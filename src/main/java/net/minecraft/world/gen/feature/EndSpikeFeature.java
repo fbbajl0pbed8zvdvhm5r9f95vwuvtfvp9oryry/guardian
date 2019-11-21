@@ -42,7 +42,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         return CACHE.getUnchecked(l);
     }
 
-    public boolean method_15887(
+    public boolean generate(
         IWorld iWorld,
         ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
         Random random,
@@ -185,7 +185,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         private SpikeCache() {
         }
 
-        public List<EndSpikeFeature.Spike> method_14507(Long long_) {
+        public List<EndSpikeFeature.Spike> load(Long long_) {
             List<Integer> list = IntStream.range(0, 10).boxed().collect(Collectors.toList());
             Collections.shuffle(list, new Random(long_));
             List<EndSpikeFeature.Spike> list2 = Lists.newArrayList();

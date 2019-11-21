@@ -121,7 +121,7 @@ public class WrittenBookItem extends Item {
                     text2 = new LiteralText(string);
                 }
 
-                listTag.method_10606(i, StringTag.of(Text.Serializer.toJson(text2)));
+                listTag.set(i, StringTag.of(Text.Serializer.toJson(text2)));
             }
 
             compoundTag.put("pages", listTag);

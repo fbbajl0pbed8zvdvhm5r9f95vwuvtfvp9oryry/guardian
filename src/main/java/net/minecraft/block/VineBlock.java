@@ -220,7 +220,7 @@ public class VineBlock extends Block {
                 }
 
                 if (pos.getY() > 0) {
-                    BlockPos blockPos5 = pos.method_10074();
+                    BlockPos blockPos5 = pos.down();
                     BlockState blockState4 = world.getBlockState(blockPos5);
                     if (blockState4.isAir() || blockState4.getBlock() == this) {
                         BlockState blockState5 = blockState4.isAir() ? this.getDefaultState() : blockState4;
