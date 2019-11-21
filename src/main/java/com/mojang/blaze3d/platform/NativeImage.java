@@ -1,12 +1,14 @@
 package com.mojang.blaze3d.platform;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +20,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
@@ -29,6 +33,7 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public final class NativeImage implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<StandardOpenOption> OPEN_OPTIONS = EnumSet.of(
         StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
     );
@@ -37,7 +42,7 @@ public final class NativeImage implements AutoCloseable {
     private final int height;
     private final boolean useStbFree;
     private long pixels;
-    private final int size;
+    private final long size;
 
     public NativeImage(int i, int j, boolean bl) {
         this(NativeImage.Format.RGBA, i, j, bl);
@@ -47,7 +52,7 @@ public final class NativeImage implements AutoCloseable {
         this.format = format;
         this.width = i;
         this.height = j;
-        this.size = i * j * format.components();
+        this.size = (long)i * j * format.components();
         this.useStbFree = false;
         if (bl) {
             this.pixels = MemoryUtil.nmemCalloc(1L, this.size);
@@ -183,7 +188,8 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
         } else if (i <= this.width && j <= this.height) {
             this.checkAllocated();
-            return MemoryUtil.memIntBuffer(this.pixels, this.size).get(i + j * this.width);
+            long l = (i + j * this.width) * 4;
+            return MemoryUtil.memGetInt(this.pixels + l);
         } else {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
         }
@@ -196,7 +202,8 @@ public final class NativeImage implements AutoCloseable {
 
         if (i <= this.width && j <= this.height) {
             this.checkAllocated();
-            MemoryUtil.memIntBuffer(this.pixels, this.size).put(i + j * this.width, k);
+            long l = (i + j * this.width) * 4;
+            MemoryUtil.memPutInt(this.pixels + l, k);
         } else {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
         }
@@ -206,8 +213,8 @@ public final class NativeImage implements AutoCloseable {
         if (!this.format.hasLuminanceOrAlpha()) {
             throw new IllegalArgumentException(String.format("no luminance or alpha in %s", this.format));
         } else if (i <= this.width && j <= this.height) {
-            return MemoryUtil.memByteBuffer(this.pixels, this.size)
-                .get((i + j * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8);
+            int k = (i + j * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8;
+            return MemoryUtil.memGetByte(this.pixels + k);
         } else {
             throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
         }
@@ -219,14 +226,14 @@ public final class NativeImage implements AutoCloseable {
         }
 
         int l = this.getPixelRGBA(i, j);
-        float f = (k >> 24 & 0xFF) / 255.0F;
-        float g = (k >> 16 & 0xFF) / 255.0F;
-        float h = (k >> 8 & 0xFF) / 255.0F;
-        float m = (k >> 0 & 0xFF) / 255.0F;
-        float n = (l >> 24 & 0xFF) / 255.0F;
-        float o = (l >> 16 & 0xFF) / 255.0F;
-        float p = (l >> 8 & 0xFF) / 255.0F;
-        float q = (l >> 0 & 0xFF) / 255.0F;
+        float f = getA(k) / 255.0F;
+        float g = getB(k) / 255.0F;
+        float h = getG(k) / 255.0F;
+        float m = getR(k) / 255.0F;
+        float n = getA(l) / 255.0F;
+        float o = getB(l) / 255.0F;
+        float p = getG(l) / 255.0F;
+        float q = getR(l) / 255.0F;
         float r = f;
         float s = 1.0F - f;
         float t = f * r + n * s;
@@ -253,7 +260,7 @@ public final class NativeImage implements AutoCloseable {
         int y = (int)(u * 255.0F);
         int z = (int)(v * 255.0F);
         int ab = (int)(w * 255.0F);
-        this.setPixelRGBA(i, j, x << 24 | y << 16 | z << 8 | ab << 0);
+        this.setPixelRGBA(i, j, combine(x, y, z, ab));
     }
 
     @Deprecated
@@ -268,10 +275,10 @@ public final class NativeImage implements AutoCloseable {
         for (int i = 0; i < this.getHeight(); i++) {
             for (int j = 0; j < this.getWidth(); j++) {
                 int k = this.getPixelRGBA(j, i);
-                int l = k >> 24 & 0xFF;
-                int m = k >> 16 & 0xFF;
-                int n = k >> 8 & 0xFF;
-                int o = k >> 0 & 0xFF;
+                int l = getA(k);
+                int m = getB(k);
+                int n = getG(k);
+                int o = getR(k);
                 int p = l << 24 | o << 16 | n << 8 | m;
                 is[j + i * this.getWidth()] = p;
             }
@@ -356,20 +363,49 @@ public final class NativeImage implements AutoCloseable {
         this.checkAllocated();
 
         try (WritableByteChannel writableByteChannel = Files.newByteChannel(path, OPEN_OPTIONS)) {
-            NativeImage.WriteCallback writeCallback = new NativeImage.WriteCallback(writableByteChannel);
+            if (!this.writeToChannel(writableByteChannel)) {
+                throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
+            }
+        }
+    }
 
-            try {
-                if (!STBImageWrite.stbi_write_png_to_func(
-                    writeCallback, 0L, this.getWidth(), this.getHeight(), this.format.components(), MemoryUtil.memByteBuffer(this.pixels, this.size), 0
-                )) {
-                    throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
-                }
-            } finally {
-                writeCallback.free();
+    public byte[] asByteArray() throws IOException {
+        byte[] var5;
+        try (
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            WritableByteChannel writableByteChannel = Channels.newChannel(byteArrayOutputStream);
+        ) {
+            if (!this.writeToChannel(writableByteChannel)) {
+                throw new IOException("Could not write image to byte array: " + STBImage.stbi_failure_reason());
             }
 
-            writeCallback.throwIfException();
+            var5 = byteArrayOutputStream.toByteArray();
         }
+
+        return var5;
+    }
+
+    private boolean writeToChannel(WritableByteChannel writableByteChannel) throws IOException {
+        NativeImage.WriteCallback writeCallback = new NativeImage.WriteCallback(writableByteChannel);
+
+        boolean var4;
+        try {
+            int i = Math.min(this.getHeight(), Integer.MAX_VALUE / this.getWidth() / this.format.components());
+            if (i < this.getHeight()) {
+                LOGGER.warn("Dropping image height from {} to {} to fit the size into 32-bit signed int", this.getHeight(), i);
+            }
+
+            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) != 0) {
+                writeCallback.throwIfException();
+                return true;
+            }
+
+            var4 = false;
+        } finally {
+            writeCallback.free();
+        }
+
+        return var4;
     }
 
     public void copyFrom(NativeImage nativeImage) {
@@ -459,6 +495,26 @@ public final class NativeImage implements AutoCloseable {
         }
 
         return var6;
+    }
+
+    public static int getA(int i) {
+        return i >> 24 & 0xFF;
+    }
+
+    public static int getR(int i) {
+        return i >> 0 & 0xFF;
+    }
+
+    public static int getG(int i) {
+        return i >> 8 & 0xFF;
+    }
+
+    public static int getB(int i) {
+        return i >> 16 & 0xFF;
+    }
+
+    public static int combine(int i, int j, int k, int l) {
+        return (i & 0xFF) << 24 | (j & 0xFF) << 16 | (k & 0xFF) << 8 | (l & 0xFF) << 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -573,6 +629,7 @@ public final class NativeImage implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     static class WriteCallback extends STBIWriteCallback {
         private final WritableByteChannel output;
+        @Nullable
         private IOException exception;
 
         private WriteCallback(WritableByteChannel writableByteChannel) {

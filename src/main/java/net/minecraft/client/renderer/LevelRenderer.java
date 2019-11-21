@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
@@ -57,7 +56,9 @@ import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.chunk.VisGraph;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -939,7 +940,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         }
 
         profilerFiller.popPush("fog");
-        FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_TERRAIN, h, bl3);
+        FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_TERRAIN, Math.max(h - 16.0F, 32.0F), bl3);
         profilerFiller.popPush("terrain_setup");
         this.setupRender(camera, frustum, bl2, this.frameId++, this.minecraft.player.isSpectator());
         profilerFiller.popPush("updatechunks");
@@ -1003,6 +1004,10 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         }
 
         this.checkPoseStack(poseStack);
+        bufferSource.endBatch(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
+        bufferSource.endBatch(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
+        bufferSource.endBatch(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+        bufferSource.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));
         profilerFiller.popPush("blockentities");
 
         for (LevelRenderer.RenderChunkInfo renderChunkInfo : this.renderChunks) {
@@ -1018,13 +1023,11 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                         int o = sortedSet.last().getProgress();
                         if (o >= 0) {
                             VertexConsumer vertexConsumer = new BreakingTextureGenerator(
-                                this.renderBuffers.crumblingBufferSource().getBuffer(RenderType.crumbling(o)), poseStack.last()
+                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(o)), poseStack.last()
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
-                                return renderType.affectsCrumbling()
-                                    ? new VertexMultiConsumer(ImmutableList.of(vertexConsumer, vertexConsumer2x))
-                                    : vertexConsumer2x;
+                                return renderType.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2x) : vertexConsumer2x;
                             };
                         }
                     }
@@ -1047,8 +1050,12 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
         this.checkPoseStack(poseStack);
         bufferSource.endBatch(RenderType.solid());
-        bufferSource.endBatch(RenderType.blockentitySolid());
-        bufferSource.endBatch(RenderType.blockentityCutout());
+        bufferSource.endBatch(Sheets.solidBlockSheet());
+        bufferSource.endBatch(Sheets.cutoutBlockSheet());
+        bufferSource.endBatch(Sheets.bedSheet());
+        bufferSource.endBatch(Sheets.shulkerBoxSheet());
+        bufferSource.endBatch(Sheets.signSheet());
+        bufferSource.endBatch(Sheets.chestSheet());
         this.renderBuffers.outlineBufferSource().endOutlineBatch();
         if (bl4) {
             this.entityEffect.process(f);
@@ -1069,7 +1076,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     poseStack.pushPose();
                     poseStack.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - g);
                     VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(
-                        this.renderBuffers.crumblingBufferSource().getBuffer(RenderType.crumbling(s)), poseStack.last()
+                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(s)), poseStack.last()
                     );
                     this.minecraft
                         .getBlockRenderer()
@@ -1097,13 +1104,15 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         this.minecraft.debugRenderer.render(poseStack, bufferSource, d, e, g, l);
         this.renderWorldBounds(camera);
         RenderSystem.popMatrix();
-        bufferSource.endBatch(RenderType.waterMask());
-        profilerFiller.popPush("translucent");
-        this.renderChunkLayer(RenderType.translucent(), poseStack, d, e, g);
-        bufferSource.endBatch(RenderType.blockentityTranslucent());
-        bufferSource.endBatch(RenderType.blockentityNoOutline());
+        bufferSource.endBatch(RenderType.lines());
         bufferSource.endBatch();
         this.renderBuffers.crumblingBufferSource().endBatch();
+        bufferSource.endBatch(RenderType.waterMask());
+        bufferSource.endBatch(Sheets.translucentBlockSheet());
+        bufferSource.endBatch(Sheets.bannerSheet());
+        bufferSource.endBatch(Sheets.shieldSheet());
+        profilerFiller.popPush("translucent");
+        this.renderChunkLayer(RenderType.translucent(), poseStack, d, e, g);
         profilerFiller.popPush("particles");
         this.minecraft.particleEngine.render(poseStack, bufferSource, lightTexture, camera, f);
         RenderSystem.pushMatrix();
@@ -1138,7 +1147,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         double j = Mth.lerp(g, entity.zOld, entity.getZ());
         float k = Mth.lerp(g, entity.yRotO, entity.yRot);
         this.entityRenderDispatcher
-            .render(entity, h - d, i - e, j - f, k, g, poseStack, multiBufferSource, EntityRenderDispatcher.getPackedLightCoords(entity));
+            .render(entity, h - d, i - e, j - f, k, g, poseStack, multiBufferSource, this.entityRenderDispatcher.getPackedLightCoords(entity, g));
     }
 
     private void renderChunkLayer(RenderType renderType, PoseStack poseStack, double d, double e, double f) {

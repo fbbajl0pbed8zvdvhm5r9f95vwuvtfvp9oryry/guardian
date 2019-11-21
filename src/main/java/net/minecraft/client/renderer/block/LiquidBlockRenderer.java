@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
@@ -32,12 +31,11 @@ public class LiquidBlockRenderer {
     private TextureAtlasSprite waterOverlay;
 
     protected void setupSprites() {
-        TextureAtlas textureAtlas = Minecraft.getInstance().getTextureAtlas();
         this.lavaIcons[0] = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(Blocks.LAVA.defaultBlockState()).getParticleIcon();
-        this.lavaIcons[1] = textureAtlas.getSprite(ModelBakery.LAVA_FLOW);
+        this.lavaIcons[1] = ModelBakery.LAVA_FLOW.sprite();
         this.waterIcons[0] = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(Blocks.WATER.defaultBlockState()).getParticleIcon();
-        this.waterIcons[1] = textureAtlas.getSprite(ModelBakery.WATER_FLOW);
-        this.waterOverlay = textureAtlas.getSprite(ModelBakery.WATER_OVERLAY);
+        this.waterIcons[1] = ModelBakery.WATER_FLOW.sprite();
+        this.waterOverlay = ModelBakery.WATER_OVERLAY.sprite();
     }
 
     private static boolean isNeighborSameFluid(BlockGetter blockGetter, BlockPos blockPos, Direction direction, FluidState fluidState) {
@@ -168,10 +166,10 @@ public class LiquidBlockRenderer {
             float bc = 0.5F * f;
             float cc = 0.5F * g;
             float dc = 0.5F * h;
-            this.vertex(vertexConsumer, d, e, r + 1.0, bc, cc, dc, wb, zb, ac);
-            this.vertex(vertexConsumer, d, e, r, bc, cc, dc, wb, yb, ac);
-            this.vertex(vertexConsumer, d + 1.0, e, r, bc, cc, dc, xb, yb, ac);
-            this.vertex(vertexConsumer, d + 1.0, e, r + 1.0, bc, cc, dc, xb, zb, ac);
+            this.vertex(vertexConsumer, d, e + 0.001F, r + 1.0, bc, cc, dc, wb, zb, ac);
+            this.vertex(vertexConsumer, d, e + 0.001F, r, bc, cc, dc, wb, yb, ac);
+            this.vertex(vertexConsumer, d + 1.0, e + 0.001F, r, bc, cc, dc, xb, yb, ac);
+            this.vertex(vertexConsumer, d + 1.0, e + 0.001F, r + 1.0, bc, cc, dc, xb, zb, ac);
             bl8 = true;
         }
 
@@ -245,11 +243,11 @@ public class LiquidBlockRenderer {
                 float md = 1.0F * jd * h;
                 this.vertex(vertexConsumer, hc, e + fc, jc, kd, ld, md, dd, fd, id);
                 this.vertex(vertexConsumer, ic, e + gc, kc, kd, ld, md, ed, gd, id);
-                this.vertex(vertexConsumer, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
-                this.vertex(vertexConsumer, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
+                this.vertex(vertexConsumer, ic, e + 0.001F, kc, kd, ld, md, ed, hd, id);
+                this.vertex(vertexConsumer, hc, e + 0.001F, jc, kd, ld, md, dd, hd, id);
                 if (textureAtlasSprite3 != this.waterOverlay) {
-                    this.vertex(vertexConsumer, hc, e + 0.0, jc, kd, ld, md, dd, hd, id);
-                    this.vertex(vertexConsumer, ic, e + 0.0, kc, kd, ld, md, ed, hd, id);
+                    this.vertex(vertexConsumer, hc, e + 0.001F, jc, kd, ld, md, dd, hd, id);
+                    this.vertex(vertexConsumer, ic, e + 0.001F, kc, kd, ld, md, ed, hd, id);
                     this.vertex(vertexConsumer, ic, e + gc, kc, kd, ld, md, ed, gd, id);
                     this.vertex(vertexConsumer, hc, e + fc, jc, kd, ld, md, dd, fd, id);
                 }

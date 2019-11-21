@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -19,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
@@ -177,7 +179,7 @@ public class Explosion {
         for (int y = 0; y < list.size(); y++) {
             Entity entity = list.get(y);
             if (!entity.ignoreExplosion()) {
-                double z = Mth.sqrt(entity.distanceToSqr(new Vec3(this.x, this.y, this.z))) / r;
+                double z = Mth.sqrt(entity.distanceToSqr(vec3)) / r;
                 if (z <= 1.0) {
                     double ab = entity.getX() - this.x;
                     double bb = entity.getEyeY() - this.y;
@@ -209,49 +211,39 @@ public class Explosion {
     }
 
     public void finalizeExplosion(boolean bl) {
-        this.level
-            .playSound(
-                null,
-                this.x,
-                this.y,
-                this.z,
-                SoundEvents.GENERIC_EXPLODE,
-                SoundSource.BLOCKS,
-                4.0F,
-                (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F
-            );
+        if (this.level.isClientSide) {
+            this.level
+                .playLocalSound(
+                    this.x,
+                    this.y,
+                    this.z,
+                    SoundEvents.GENERIC_EXPLODE,
+                    SoundSource.BLOCKS,
+                    4.0F,
+                    (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F,
+                    false
+                );
+        }
+
         boolean bl2 = this.blockInteraction != Explosion.BlockInteraction.NONE;
-        if (!(this.radius < 2.0F) && bl2) {
-            this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
-        } else {
-            this.level.addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+        if (bl) {
+            if (!(this.radius < 2.0F) && bl2) {
+                this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+            } else {
+                this.level.addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+            }
         }
 
         if (bl2) {
+            ObjectArrayList<ItemStack> objectArrayList = new ObjectArrayList<>();
+            List<BlockPos> list = Lists.newArrayList();
+
             for (BlockPos blockPos : this.toBlow) {
                 BlockState blockState = this.level.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                if (bl) {
-                    double d = blockPos.getX() + this.level.random.nextFloat();
-                    double e = blockPos.getY() + this.level.random.nextFloat();
-                    double f = blockPos.getZ() + this.level.random.nextFloat();
-                    double g = d - this.x;
-                    double h = e - this.y;
-                    double i = f - this.z;
-                    double j = Mth.sqrt(g * g + h * h + i * i);
-                    g /= j;
-                    h /= j;
-                    i /= j;
-                    double k = 0.5 / (j / this.radius + 0.1);
-                    k *= this.level.random.nextFloat() * this.level.random.nextFloat() + 0.3F;
-                    g *= k;
-                    h *= k;
-                    i *= k;
-                    this.level.addParticle(ParticleTypes.POOF, (d + this.x) / 2.0, (e + this.y) / 2.0, (f + this.z) / 2.0, g, h, i);
-                    this.level.addParticle(ParticleTypes.SMOKE, d, e, f, g, h, i);
-                }
-
                 if (!blockState.isAir()) {
+                    list.add(blockPos.immutable());
+                    this.level.getProfiler().push("explosion_blocks");
                     if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
                         BlockEntity blockEntity = block.isEntityBlock() ? this.level.getBlockEntity(blockPos) : null;
                         LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
@@ -264,24 +256,48 @@ public class Explosion {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        Block.dropResources(blockState, builder);
+                        blockState.getDrops(builder).forEach(itemStackx -> addBlockDrops(objectArrayList, itemStackx));
                     }
 
                     this.level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3);
                     block.wasExploded(this.level, blockPos, this);
+                    this.level.getProfiler().pop();
                 }
+            }
+
+            int i = list.size();
+
+            for (ItemStack itemStack : objectArrayList) {
+                Block.popResource(this.level, list.get(this.random.nextInt(i)), itemStack);
             }
         }
 
         if (this.fire) {
             for (BlockPos blockPos2 : this.toBlow) {
-                if (this.level.getBlockState(blockPos2).isAir()
-                    && this.level.getBlockState(blockPos2.below()).isSolidRender(this.level, blockPos2.below())
-                    && this.random.nextInt(3) == 0) {
+                if (this.random.nextInt(3) == 0
+                    && this.level.getBlockState(blockPos2).isAir()
+                    && this.level.getBlockState(blockPos2.below()).isSolidRender(this.level, blockPos2.below())) {
                     this.level.setBlockAndUpdate(blockPos2, Blocks.FIRE.defaultBlockState());
                 }
             }
         }
+    }
+
+    private static void addBlockDrops(ObjectArrayList<ItemStack> objectArrayList, ItemStack itemStack) {
+        int i = objectArrayList.size();
+
+        for (int j = 0; j < i; j++) {
+            ItemStack itemStack2 = objectArrayList.get(j);
+            if (ItemEntity.areMergable(itemStack2, itemStack)) {
+                ItemStack itemStack3 = ItemEntity.merge(itemStack2, itemStack, 16);
+                objectArrayList.set(j, itemStack3);
+                if (itemStack.isEmpty()) {
+                    return;
+                }
+            }
+        }
+
+        objectArrayList.add(itemStack);
     }
 
     public DamageSource getDamageSource() {

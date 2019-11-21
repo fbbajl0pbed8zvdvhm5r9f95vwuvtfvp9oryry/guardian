@@ -2077,37 +2077,45 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     blockPos9 = friendlyByteBuf.readBlockPos();
                 }
 
+                int pb = friendlyByteBuf.readInt();
                 boolean bl6 = friendlyByteBuf.readBoolean();
                 Path path4 = null;
                 if (bl6) {
                     path4 = Path.createFromStream(friendlyByteBuf);
                 }
 
-                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, ob, position2, path4, blockPos8, blockPos9);
-                int pb = friendlyByteBuf.readInt();
+                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, ob, position2, path4, blockPos8, blockPos9, pb);
+                int qb = friendlyByteBuf.readInt();
 
-                for (int qb = 0; qb < pb; qb++) {
+                for (int rb = 0; rb < qb; rb++) {
                     String string10 = friendlyByteBuf.readUtf();
                     beeInfo.goals.add(string10);
                 }
 
+                int sb = friendlyByteBuf.readInt();
+
+                for (int tb = 0; tb < sb; tb++) {
+                    BlockPos blockPos10 = friendlyByteBuf.readBlockPos();
+                    beeInfo.blacklistedHives.add(blockPos10);
+                }
+
                 this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateBeeInfo(beeInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_HIVE.equals(resourceLocation)) {
-                BlockPos blockPos10 = friendlyByteBuf.readBlockPos();
+                BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
                 String string11 = friendlyByteBuf.readUtf();
-                int rb = friendlyByteBuf.readInt();
-                int sb = friendlyByteBuf.readInt();
+                int ub = friendlyByteBuf.readInt();
+                int vb = friendlyByteBuf.readInt();
                 boolean bl7 = friendlyByteBuf.readBoolean();
-                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos10, string11, rb, sb, bl7, this.level.getGameTime());
+                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos11, string11, ub, vb, bl7, this.level.getGameTime());
                 this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                 this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(resourceLocation)) {
-                BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
-                int tb = friendlyByteBuf.readInt();
+                BlockPos blockPos12 = friendlyByteBuf.readBlockPos();
+                int wb = friendlyByteBuf.readInt();
                 String string12 = friendlyByteBuf.readUtf();
-                int ub = friendlyByteBuf.readInt();
-                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos11, tb, string12, ub);
+                int xb = friendlyByteBuf.readInt();
+                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, wb, string12, xb);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", resourceLocation);
             }
