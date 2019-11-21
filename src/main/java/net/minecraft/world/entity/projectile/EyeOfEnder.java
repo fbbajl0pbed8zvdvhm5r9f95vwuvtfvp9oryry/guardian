@@ -214,12 +214,6 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getBlockLightLevel() {
-        return 15;
-    }
-
     @Override
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);

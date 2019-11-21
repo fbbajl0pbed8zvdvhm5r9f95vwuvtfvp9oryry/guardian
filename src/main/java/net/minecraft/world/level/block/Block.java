@@ -548,13 +548,6 @@ public class Block implements ItemLike {
         return blockState.getDrops(builder);
     }
 
-    public static void dropResources(BlockState blockState, LootContext.Builder builder) {
-        ServerLevel serverLevel = builder.getLevel();
-        BlockPos blockPos = builder.getParameter(LootContextParams.BLOCK_POS);
-        blockState.getDrops(builder).forEach(itemStack -> popResource(serverLevel, blockPos, itemStack));
-        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY);
-    }
-
     public static void dropResources(BlockState blockState, Level level, BlockPos blockPos) {
         if (level instanceof ServerLevel) {
             getDrops(blockState, (ServerLevel)level, blockPos, null).forEach(itemStack -> popResource(level, blockPos, itemStack));
@@ -666,17 +659,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getDescriptionId());
-    }
-
     public String getDescriptionId() {
         if (this.descriptionId == null) {
             this.descriptionId = Util.makeDescriptionId("block", Registry.BLOCK.getKey(this));
         }
 
         return this.descriptionId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Component getName() {
+        return new TranslatableComponent(this.getDescriptionId());
     }
 
     @Deprecated
@@ -689,27 +682,27 @@ public class Block implements ItemLike {
         return this.material.getPushReaction();
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
-        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+        entity.causeFallDamage(f, 1.0F);
     }
 
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        nonNullList.add(new ItemStack(this));
+    public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
+        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
+    }
+
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        nonNullList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -729,13 +722,13 @@ public class Block implements ItemLike {
         return this.jumpFactor;
     }
 
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos);
-    }
-
-    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
     }
 
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {

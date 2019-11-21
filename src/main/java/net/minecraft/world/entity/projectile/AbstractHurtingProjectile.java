@@ -218,11 +218,5 @@ public abstract class AbstractHurtingProjectile extends Entity {
             new Vec3(this.xPower, this.yPower, this.zPower)
         );
     }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getBlockLightLevel() {
-        return 15;
-    }
 }
 
