@@ -465,11 +465,6 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getBlockLightLevel() {
-        return 15;
-    }
-
     public boolean causeFallDamage(float f, float g) {
         return false;
     }
@@ -486,10 +481,6 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         this.getAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(4.0);
     }
 
-    public int getInvulnerableTicks() {
-        return (Integer)this.entityData.get(DATA_ID_INV);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHeadYRot(int i) {
         return this.yRotHeads[i];
@@ -498,6 +489,10 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     @Environment(EnvType.CLIENT)
     public float getHeadXRot(int i) {
         return this.xRotHeads[i];
+    }
+
+    public int getInvulnerableTicks() {
+        return (Integer)this.entityData.get(DATA_ID_INV);
     }
 
     public void setInvulnerableTicks(int i) {

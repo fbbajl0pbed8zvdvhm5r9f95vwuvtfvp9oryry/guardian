@@ -144,7 +144,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Items.CROSSBOW, 300);
         add(map, (ItemLike)Blocks.BAMBOO, 50);
         add(map, (ItemLike)Blocks.DEAD_BUSH, 100);
-        add(map, (ItemLike)Blocks.SCAFFOLDING, 50);
+        add(map, (ItemLike)Blocks.SCAFFOLDING, 400);
         add(map, (ItemLike)Blocks.LOOM, 300);
         add(map, (ItemLike)Blocks.BARREL, 300);
         add(map, (ItemLike)Blocks.CARTOGRAPHY_TABLE, 300);

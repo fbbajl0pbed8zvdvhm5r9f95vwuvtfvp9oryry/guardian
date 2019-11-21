@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -51,7 +51,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrame> {
         ModelResourceLocation modelResourceLocation = itemFrame.getItem().getItem() == Items.FILLED_MAP ? MAP_FRAME_LOCATION : FRAME_LOCATION;
         poseStack.pushPose();
         poseStack.translate(-0.5, -0.5, -0.5);
-        blockRenderDispatcher.getModelRenderer().renderModel(poseStack.last(), multiBufferSource.getBuffer(RenderType.blockentitySolid()), (BlockState)null, modelManager.getModel(modelResourceLocation), 1.0F, 1.0F, 1.0F, i, OverlayTexture.NO_OVERLAY);
+        blockRenderDispatcher.getModelRenderer().renderModel(poseStack.last(), multiBufferSource.getBuffer(Sheets.solidBlockSheet()), (BlockState)null, modelManager.getModel(modelResourceLocation), 1.0F, 1.0F, 1.0F, i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         ItemStack itemStack = itemFrame.getItem();
         if (!itemStack.isEmpty()) {

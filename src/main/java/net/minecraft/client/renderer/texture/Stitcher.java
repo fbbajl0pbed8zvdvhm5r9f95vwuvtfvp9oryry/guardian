@@ -20,7 +20,7 @@ public class Stitcher {
     }).thenComparing((holder) -> {
         return -holder.width;
     }).thenComparing((holder) -> {
-        return holder.sprite.getName();
+        return holder.spriteInfo.name();
     });
     private final int mipLevel;
     private final Set<Holder> texturesToBeStitched = Sets.newHashSetWithExpectedSize(256);
@@ -44,8 +44,8 @@ public class Stitcher {
         return this.storageY;
     }
 
-    public void registerSprite(TextureAtlasSprite textureAtlasSprite) {
-        Holder holder = new Holder(textureAtlasSprite, this.mipLevel);
+    public void registerSprite(TextureAtlasSprite.Info info) {
+        Holder holder = new Holder(info, this.mipLevel);
         this.texturesToBeStitched.add(holder);
     }
 
@@ -65,26 +65,23 @@ public class Stitcher {
             holder = (Holder)var2.next();
         } while(this.addToStorage(holder));
 
-        throw new StitcherException(holder.sprite, (Collection)list.stream().map((holderx) -> {
-            return holderx.sprite;
+        throw new StitcherException(holder.spriteInfo, (Collection)list.stream().map((holderx) -> {
+            return holderx.spriteInfo;
         }).collect(ImmutableList.toImmutableList()));
     }
 
-    public List<TextureAtlasSprite> gatherSprites() {
-        List<TextureAtlasSprite> list = Lists.newArrayList();
+    public void gatherSprites(SpriteLoader spriteLoader) {
         Iterator var2 = this.storage.iterator();
 
         while(var2.hasNext()) {
             Region region = (Region)var2.next();
             region.walk((regionx) -> {
                 Holder holder = regionx.getHolder();
-                TextureAtlasSprite textureAtlasSprite = holder.sprite;
-                textureAtlasSprite.init(this.storageX, this.storageY, regionx.getX(), regionx.getY());
-                list.add(textureAtlasSprite);
+                TextureAtlasSprite.Info info = holder.spriteInfo;
+                spriteLoader.load(info, this.storageX, this.storageY, regionx.getX(), regionx.getY());
             });
         }
 
-        return list;
     }
 
     private static int smallestFittingMinTexel(int i, int j) {
@@ -245,19 +242,24 @@ public class Stitcher {
 
     @Environment(EnvType.CLIENT)
     static class Holder {
-        public final TextureAtlasSprite sprite;
+        public final TextureAtlasSprite.Info spriteInfo;
         public final int width;
         public final int height;
 
-        public Holder(TextureAtlasSprite textureAtlasSprite, int i) {
-            this.sprite = textureAtlasSprite;
-            this.width = Stitcher.smallestFittingMinTexel(textureAtlasSprite.getWidth(), i);
-            this.height = Stitcher.smallestFittingMinTexel(textureAtlasSprite.getHeight(), i);
+        public Holder(TextureAtlasSprite.Info info, int i) {
+            this.spriteInfo = info;
+            this.width = Stitcher.smallestFittingMinTexel(info.width(), i);
+            this.height = Stitcher.smallestFittingMinTexel(info.height(), i);
         }
 
         public String toString() {
             return "Holder{width=" + this.width + ", height=" + this.height + '}';
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface SpriteLoader {
+        void load(TextureAtlasSprite.Info var1, int var2, int var3, int var4, int var5);
     }
 }
 

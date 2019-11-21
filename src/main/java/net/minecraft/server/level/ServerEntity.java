@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquippedItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
@@ -24,6 +25,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -231,9 +233,9 @@ public class ServerEntity {
 
         if (this.entity instanceof LivingEntity) {
             EquipmentSlot[] var9 = EquipmentSlot.values();
-            int var11 = var9.length;
+            int var12 = var9.length;
 
-            for(int var6 = 0; var6 < var11; ++var6) {
+            for(int var6 = 0; var6 < var12; ++var6) {
                 EquipmentSlot equipmentSlot = var9[var6];
                 ItemStack itemStack = ((LivingEntity)this.entity).getItemBySlot(equipmentSlot);
                 if (!itemStack.isEmpty()) {
@@ -244,10 +246,10 @@ public class ServerEntity {
 
         if (this.entity instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)this.entity;
-            Iterator var12 = livingEntity.getActiveEffects().iterator();
+            Iterator var13 = livingEntity.getActiveEffects().iterator();
 
-            while(var12.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var12.next();
+            while(var13.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var13.next();
                 consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
             }
         }
@@ -258,6 +260,13 @@ public class ServerEntity {
 
         if (this.entity.isPassenger()) {
             consumer.accept(new ClientboundSetPassengersPacket(this.entity.getVehicle()));
+        }
+
+        if (this.entity instanceof Mob) {
+            Mob mob = (Mob)this.entity;
+            if (mob.isLeashed()) {
+                consumer.accept(new ClientboundSetEntityLinkPacket(mob, mob.getLeashHolder()));
+            }
         }
 
     }

@@ -19,11 +19,10 @@ import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -126,11 +125,13 @@ public class SignEditScreen extends Screen {
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-        TextureAtlasSprite textureAtlasSprite = this.minecraft.getTextureAtlas().getSprite(SignRenderer.getTexture(blockState.getBlock()));
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.cutout());
-        this.signModel.sign.render(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
+        Material material = SignRenderer.getMaterial(blockState.getBlock());
+        SignRenderer.SignModel var10002 = this.signModel;
+        var10002.getClass();
+        VertexConsumer vertexConsumer = material.buffer(bufferSource, var10002::renderType);
+        this.signModel.sign.render(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
         if (bl) {
-            this.signModel.stick.render(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
+            this.signModel.stick.render(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
         }
 
         poseStack.popPose();
@@ -180,10 +181,10 @@ public class SignEditScreen extends Screen {
                 int w = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(n, string2.length()), 0)));
                 x = (w - this.minecraft.font.width(string2) / 2) * p;
                 if (bl2 && n < string2.length()) {
-                    int var10002 = q - 1;
+                    int var34 = q - 1;
                     int var10003 = x + 1;
                     this.minecraft.font.getClass();
-                    fill(matrix4f, x, var10002, var10003, q + 9, -16777216 | l);
+                    fill(matrix4f, x, var34, var10003, q + 9, -16777216 | l);
                 }
 
                 if (o != n) {
@@ -199,12 +200,12 @@ public class SignEditScreen extends Screen {
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-                    float var34 = (float)cb;
+                    float var35 = (float)cb;
                     this.minecraft.font.getClass();
-                    bufferBuilder.vertex(matrix4f, var34, (float)(q + 9), 0.0F).color(0, 0, 255, 255).endVertex();
-                    var34 = (float)db;
+                    bufferBuilder.vertex(matrix4f, var35, (float)(q + 9), 0.0F).color(0, 0, 255, 255).endVertex();
+                    var35 = (float)db;
                     this.minecraft.font.getClass();
-                    bufferBuilder.vertex(matrix4f, var34, (float)(q + 9), 0.0F).color(0, 0, 255, 255).endVertex();
+                    bufferBuilder.vertex(matrix4f, var35, (float)(q + 9), 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, (float)db, (float)q, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, (float)cb, (float)q, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.end();

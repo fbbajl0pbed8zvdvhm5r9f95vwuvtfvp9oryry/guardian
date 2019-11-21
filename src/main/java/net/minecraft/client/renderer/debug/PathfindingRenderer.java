@@ -48,7 +48,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
             for(int var19 = 0; var19 < var18; ++var19) {
                 Integer integer2 = var17[var19];
-                if (m - (Long)this.creationMap.get(integer2) > 20000L) {
+                if (m - (Long)this.creationMap.get(integer2) > 5000L) {
                     this.pathMap.remove(integer2);
                     this.creationMap.remove(integer2);
                 }
@@ -75,12 +75,12 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         BlockPos blockPos = path.getTarget();
         int k;
         Node node4;
-        if (distanceToCamera(blockPos, d, e, g) <= 40.0F) {
+        if (distanceToCamera(blockPos, d, e, g) <= 80.0F) {
             DebugRenderer.renderFilledBox((new AABB((double)((float)blockPos.getX() + 0.25F), (double)((float)blockPos.getY() + 0.25F), (double)blockPos.getZ() + 0.25, (double)((float)blockPos.getX() + 0.75F), (double)((float)blockPos.getY() + 0.75F), (double)((float)blockPos.getZ() + 0.75F))).move(-d, -e, -g), 0.0F, 1.0F, 0.0F, 0.5F);
 
             for(k = 0; k < path.getSize(); ++k) {
                 node4 = path.get(k);
-                if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 40.0F) {
+                if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
                     float h = k == path.getIndex() ? 1.0F : 0.0F;
                     float j = k == path.getIndex() ? 0.0F : 1.0F;
                     DebugRenderer.renderFilledBox((new AABB((double)((float)node4.x + 0.5F - f), (double)((float)node4.y + 0.01F * (float)k), (double)((float)node4.z + 0.5F - f), (double)((float)node4.x + 0.5F + f), (double)((float)node4.y + 0.25F + 0.01F * (float)k), (double)((float)node4.z + 0.5F + f))).move(-d, -e, -g), h, 0.0F, j, 0.5F);
@@ -96,9 +96,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             Node node3;
             for(var17 = 0; var17 < var16; ++var17) {
                 node3 = var15[var17];
-                if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 40.0F) {
-                    DebugRenderer.renderFloatingText(String.format("%s", node3.type), (double)node3.x + 0.5, (double)node3.y + 0.75, (double)node3.z + 0.5, -65536);
-                    DebugRenderer.renderFloatingText(String.format(Locale.ROOT, "%.2f", node3.costMalus), (double)node3.x + 0.5, (double)node3.y + 0.25, (double)node3.z + 0.5, -65536);
+                if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 80.0F) {
+                    DebugRenderer.renderFilledBox((new AABB((double)((float)node3.x + 0.5F - f / 2.0F), (double)((float)node3.y + 0.01F), (double)((float)node3.z + 0.5F - f / 2.0F), (double)((float)node3.x + 0.5F + f / 2.0F), (double)node3.y + 0.1, (double)((float)node3.z + 0.5F + f / 2.0F))).move(-d, -e, -g), 1.0F, 0.8F, 0.8F, 0.5F);
                 }
             }
 
@@ -107,9 +106,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
             for(var17 = 0; var17 < var16; ++var17) {
                 node3 = var15[var17];
-                if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 40.0F) {
-                    DebugRenderer.renderFloatingText(String.format("%s", node3.type), (double)node3.x + 0.5, (double)node3.y + 0.75, (double)node3.z + 0.5, -16776961);
-                    DebugRenderer.renderFloatingText(String.format(Locale.ROOT, "%.2f", node3.costMalus), (double)node3.x + 0.5, (double)node3.y + 0.25, (double)node3.z + 0.5, -16776961);
+                if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 80.0F) {
+                    DebugRenderer.renderFilledBox((new AABB((double)((float)node3.x + 0.5F - f / 2.0F), (double)((float)node3.y + 0.01F), (double)((float)node3.z + 0.5F - f / 2.0F), (double)((float)node3.x + 0.5F + f / 2.0F), (double)node3.y + 0.1, (double)((float)node3.z + 0.5F + f / 2.0F))).move(-d, -e, -g), 0.8F, 1.0F, 1.0F, 0.5F);
                 }
             }
         }
@@ -117,7 +115,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (bl2) {
             for(k = 0; k < path.getSize(); ++k) {
                 node4 = path.get(k);
-                if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 40.0F) {
+                if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
                     DebugRenderer.renderFloatingText(String.format("%s", node4.type), (double)node4.x + 0.5, (double)node4.y + 0.75, (double)node4.z + 0.5, -1);
                     DebugRenderer.renderFloatingText(String.format(Locale.ROOT, "%.2f", node4.costMalus), (double)node4.x + 0.5, (double)node4.y + 0.25, (double)node4.z + 0.5, -1);
                 }
@@ -133,7 +131,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         for(int i = 0; i < path.getSize(); ++i) {
             Node node = path.get(i);
-            if (!(distanceToCamera(node.asBlockPos(), d, e, f) > 40.0F)) {
+            if (!(distanceToCamera(node.asBlockPos(), d, e, f) > 80.0F)) {
                 float g = (float)i / (float)path.getSize() * 0.33F;
                 int j = i == 0 ? 0 : Mth.hsvToRgb(g, 0.9F, 0.9F);
                 int k = j >> 16 & 255;

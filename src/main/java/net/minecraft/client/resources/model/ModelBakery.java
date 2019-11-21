@@ -18,7 +18,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -37,28 +36,31 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.block.model.multipart.MultiPart;
 import net.minecraft.client.renderer.block.model.multipart.Selector;
-import net.minecraft.client.renderer.blockentity.BedRenderer;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
-import net.minecraft.client.renderer.blockentity.ChestRenderer;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.AtlasSet;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -70,29 +72,21 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBakery {
-    public static final ResourceLocation FIRE_0 = new ResourceLocation("block/fire_0");
-    public static final ResourceLocation FIRE_1 = new ResourceLocation("block/fire_1");
-    public static final ResourceLocation LAVA_FLOW = new ResourceLocation("block/lava_flow");
-    public static final ResourceLocation WATER_FLOW = new ResourceLocation("block/water_flow");
-    public static final ResourceLocation WATER_OVERLAY = new ResourceLocation("block/water_overlay");
-    public static final ResourceLocation DEFAULT_SHULKER_TEXTURE_LOCATION = new ResourceLocation("entity/shulker/shulker");
-    public static final List<ResourceLocation> SHULKER_TEXTURE_LOCATION = ImmutableList.of(new ResourceLocation("entity/shulker/shulker_white"), new ResourceLocation("entity/shulker/shulker_orange"), new ResourceLocation("entity/shulker/shulker_magenta"), new ResourceLocation("entity/shulker/shulker_light_blue"), new ResourceLocation("entity/shulker/shulker_yellow"), new ResourceLocation("entity/shulker/shulker_lime"), new ResourceLocation("entity/shulker/shulker_pink"), new ResourceLocation("entity/shulker/shulker_gray"), new ResourceLocation("entity/shulker/shulker_light_gray"), new ResourceLocation("entity/shulker/shulker_cyan"), new ResourceLocation("entity/shulker/shulker_purple"), new ResourceLocation("entity/shulker/shulker_blue"), new ResourceLocation("entity/shulker/shulker_brown"), new ResourceLocation("entity/shulker/shulker_green"), new ResourceLocation("entity/shulker/shulker_red"), new ResourceLocation("entity/shulker/shulker_black"));
-    public static final ResourceLocation BANNER_BASE = new ResourceLocation("entity/banner_base");
-    public static final ResourceLocation SHIELD_BASE = new ResourceLocation("entity/shield_base");
-    public static final ResourceLocation NO_PATTERN_SHIELD = new ResourceLocation("entity/shield_base_nopattern");
-    public static final ResourceLocation OAK_SIGN_TEXTURE = new ResourceLocation("entity/signs/oak");
-    public static final ResourceLocation SPRUCE_SIGN_TEXTURE = new ResourceLocation("entity/signs/spruce");
-    public static final ResourceLocation BIRCH_SIGN_TEXTURE = new ResourceLocation("entity/signs/birch");
-    public static final ResourceLocation ACACIA_SIGN_TEXTURE = new ResourceLocation("entity/signs/acacia");
-    public static final ResourceLocation JUNGLE_SIGN_TEXTURE = new ResourceLocation("entity/signs/jungle");
-    public static final ResourceLocation DARK_OAK_SIGN_TEXTURE = new ResourceLocation("entity/signs/dark_oak");
-    public static final List<ResourceLocation> DESTROY_STAGES = (List)IntStream.range(0, 10).mapToObj((i) -> {
-        return new ResourceLocation("block/destroy_stage_" + i);
-    }).collect(Collectors.toList());
+    public static final Material FIRE_0;
+    public static final Material FIRE_1;
+    public static final Material LAVA_FLOW;
+    public static final Material WATER_FLOW;
+    public static final Material WATER_OVERLAY;
+    public static final Material BANNER_BASE;
+    public static final Material SHIELD_BASE;
+    public static final Material NO_PATTERN_SHIELD;
+    public static final List<ResourceLocation> DESTROY_STAGES;
     public static final List<ResourceLocation> BREAKING_LOCATIONS;
-    private static final Set<ResourceLocation> UNREFERENCED_TEXTURES;
+    public static final List<RenderType> DESTROY_TYPES;
+    private static final Set<Material> UNREFERENCED_TEXTURES;
     private static final Logger LOGGER;
     public static final ModelResourceLocation MISSING_MODEL_LOCATION;
+    private static final String MISSING_MODEL_LOCATION_STRING;
     @VisibleForTesting
     public static final String MISSING_MODEL_MESH;
     private static final Map<String, String> BUILTIN_MODELS;
@@ -104,7 +98,8 @@ public class ModelBakery {
     private static final ItemModelGenerator ITEM_MODEL_GENERATOR;
     private static final Map<ResourceLocation, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS;
     private final ResourceManager resourceManager;
-    private final TextureAtlas blockAtlas;
+    @Nullable
+    private AtlasSet atlasSet;
     private final BlockColors blockColors;
     private final Set<ResourceLocation> loadingStack = Sets.newHashSet();
     private final BlockModelDefinition.Context context = new BlockModelDefinition.Context();
@@ -112,24 +107,23 @@ public class ModelBakery {
     private final Map<Triple<ResourceLocation, Transformation, Boolean>, BakedModel> bakedCache = Maps.newHashMap();
     private final Map<ResourceLocation, UnbakedModel> topLevelModels = Maps.newHashMap();
     private final Map<ResourceLocation, BakedModel> bakedTopLevelModels = Maps.newHashMap();
-    private final TextureAtlas.Preparations atlasPreparations;
+    private final Map<ResourceLocation, Pair<TextureAtlas, TextureAtlas.Preparations>> atlasPreparations;
     private int nextModelGroup = 1;
     private final Object2IntMap<BlockState> modelGroups = (Object2IntMap)Util.make(new Object2IntOpenHashMap(), (object2IntOpenHashMap) -> {
         object2IntOpenHashMap.defaultReturnValue(-1);
     });
 
-    public ModelBakery(ResourceManager resourceManager, TextureAtlas textureAtlas, BlockColors blockColors, ProfilerFiller profilerFiller) {
+    public ModelBakery(ResourceManager resourceManager, BlockColors blockColors, ProfilerFiller profilerFiller, int i) {
         this.resourceManager = resourceManager;
-        this.blockAtlas = textureAtlas;
         this.blockColors = blockColors;
         profilerFiller.push("missing_model");
 
         try {
             this.unbakedCache.put(MISSING_MODEL_LOCATION, this.loadBlockModel(MISSING_MODEL_LOCATION));
             this.loadTopLevel(MISSING_MODEL_LOCATION);
-        } catch (IOException var7) {
-            LOGGER.error((String)"Error loading missing model, should never happen :(", (Throwable)var7);
-            throw new RuntimeException(var7);
+        } catch (IOException var12) {
+            LOGGER.error((String)"Error loading missing model, should never happen :(", (Throwable)var12);
+            throw new RuntimeException(var12);
         }
 
         profilerFiller.popPush("static_definitions");
@@ -159,22 +153,46 @@ public class ModelBakery {
         profilerFiller.popPush("special");
         this.loadTopLevel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
         profilerFiller.popPush("textures");
-        Set<String> set = Sets.newLinkedHashSet();
-        Set<ResourceLocation> set2 = (Set)this.topLevelModels.values().stream().flatMap((unbakedModel) -> {
-            return unbakedModel.getTextures(this::getModel, set).stream();
+        Set<Pair<String, String>> set = Sets.newLinkedHashSet();
+        Set<Material> set2 = (Set)this.topLevelModels.values().stream().flatMap((unbakedModel) -> {
+            return unbakedModel.getMaterials(this::getModel, set).stream();
         }).collect(Collectors.toSet());
         set2.addAll(UNREFERENCED_TEXTURES);
-        set.forEach((string) -> {
-            LOGGER.warn((String)"Unable to resolve texture reference: {}", (Object)string);
+        set.stream().filter((pair) -> {
+            return !((String)pair.getSecond()).equals(MISSING_MODEL_LOCATION_STRING);
+        }).forEach((pair) -> {
+            LOGGER.warn("Unable to resolve texture reference: {} in {}", pair.getFirst(), pair.getSecond());
         });
+        Map<ResourceLocation, List<Material>> map = (Map)set2.stream().collect(Collectors.groupingBy(Material::atlasLocation));
         profilerFiller.popPush("stitching");
-        this.atlasPreparations = this.blockAtlas.prepareToStitch(this.resourceManager, set2, profilerFiller);
+        this.atlasPreparations = Maps.newHashMap();
+        Iterator var8 = map.entrySet().iterator();
+
+        while(var8.hasNext()) {
+            Map.Entry<ResourceLocation, List<Material>> entry = (Map.Entry)var8.next();
+            TextureAtlas textureAtlas = new TextureAtlas((ResourceLocation)entry.getKey());
+            TextureAtlas.Preparations preparations = textureAtlas.prepareToStitch(this.resourceManager, ((List)entry.getValue()).stream().map(Material::texture), profilerFiller, i);
+            this.atlasPreparations.put(entry.getKey(), Pair.of(textureAtlas, preparations));
+        }
+
         profilerFiller.pop();
     }
 
-    public void uploadTextures(ProfilerFiller profilerFiller) {
+    public AtlasSet uploadTextures(TextureManager textureManager, int i, ProfilerFiller profilerFiller) {
         profilerFiller.push("atlas");
-        this.blockAtlas.reload(this.atlasPreparations);
+        Iterator var4 = this.atlasPreparations.values().iterator();
+
+        while(var4.hasNext()) {
+            Pair<TextureAtlas, TextureAtlas.Preparations> pair = (Pair)var4.next();
+            TextureAtlas textureAtlas = (TextureAtlas)pair.getFirst();
+            textureAtlas.setMaxMipLevel(i);
+            textureAtlas.reload((TextureAtlas.Preparations)pair.getSecond());
+            textureManager.register((ResourceLocation)textureAtlas.location(), (AbstractTexture)textureAtlas);
+            textureManager.bind(textureAtlas.location());
+            textureAtlas.setFilter(false, i > 0);
+        }
+
+        this.atlasSet = new AtlasSet((Collection)this.atlasPreparations.values().stream().map(Pair::getFirst).collect(Collectors.toList()));
         profilerFiller.popPush("baking");
         this.topLevelModels.keySet().forEach((resourceLocation) -> {
             BakedModel bakedModel = null;
@@ -191,6 +209,7 @@ public class ModelBakery {
 
         });
         profilerFiller.pop();
+        return this.atlasSet;
     }
 
     private static Predicate<BlockState> predicate(StateDefinition<Block, BlockState> stateDefinition, String string) {
@@ -312,9 +331,9 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label98: {
+                label97: {
                     try {
-                        label107: {
+                        label112: {
                             List list3;
                             try {
                                 var25 = true;
@@ -352,7 +371,7 @@ public class ModelBakery {
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label107;
+                                break label112;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -395,7 +414,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label98;
+                            break label97;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;
@@ -545,16 +564,18 @@ public class ModelBakery {
         Triple<ResourceLocation, Transformation, Boolean> triple = Triple.of(resourceLocation, modelState.getRotation(), modelState.isUvLocked());
         if (this.bakedCache.containsKey(triple)) {
             return (BakedModel)this.bakedCache.get(triple);
+        } else if (this.atlasSet == null) {
+            throw new IllegalStateException("bake called too early");
         } else {
             UnbakedModel unbakedModel = this.getModel(resourceLocation);
             if (unbakedModel instanceof BlockModel) {
                 BlockModel blockModel = (BlockModel)unbakedModel;
                 if (blockModel.getRootModel() == GENERATION_MARKER) {
-                    return ITEM_MODEL_GENERATOR.generateBlockModel(this.blockAtlas::getSprite, blockModel).bake(this, blockModel, this.blockAtlas::getSprite, modelState, resourceLocation);
+                    return ITEM_MODEL_GENERATOR.generateBlockModel(this.atlasSet::getSprite, blockModel).bake(this, blockModel, this.atlasSet::getSprite, modelState, resourceLocation);
                 }
             }
 
-            BakedModel bakedModel = unbakedModel.bake(this, this.blockAtlas::getSprite, modelState, resourceLocation);
+            BakedModel bakedModel = unbakedModel.bake(this, this.atlasSet::getSprite, modelState, resourceLocation);
             this.bakedCache.put(triple, bakedModel);
             return bakedModel;
         }
@@ -611,9 +632,21 @@ public class ModelBakery {
     }
 
     static {
+        FIRE_0 = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/fire_0"));
+        FIRE_1 = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/fire_1"));
+        LAVA_FLOW = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/lava_flow"));
+        WATER_FLOW = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/water_flow"));
+        WATER_OVERLAY = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/water_overlay"));
+        BANNER_BASE = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/banner_base"));
+        SHIELD_BASE = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/shield_base"));
+        NO_PATTERN_SHIELD = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/shield_base_nopattern"));
+        DESTROY_STAGES = (List)IntStream.range(0, 10).mapToObj((i) -> {
+            return new ResourceLocation("block/destroy_stage_" + i);
+        }).collect(Collectors.toList());
         BREAKING_LOCATIONS = (List)DESTROY_STAGES.stream().map((resourceLocation) -> {
             return new ResourceLocation("textures/" + resourceLocation.getPath() + ".png");
         }).collect(Collectors.toList());
+        DESTROY_TYPES = (List)BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
         UNREFERENCED_TEXTURES = (Set)Util.make(Sets.newHashSet(), (hashSet) -> {
             hashSet.add(WATER_FLOW);
             hashSet.add(LAVA_FLOW);
@@ -621,17 +654,6 @@ public class ModelBakery {
             hashSet.add(FIRE_0);
             hashSet.add(FIRE_1);
             hashSet.add(BellRenderer.BELL_RESOURCE_LOCATION);
-            hashSet.addAll(Arrays.asList(BedRenderer.TEXTURES));
-            hashSet.add(ChestRenderer.CHEST_TRAP_LOCATION);
-            hashSet.add(ChestRenderer.CHEST_TRAP_LOCATION_LEFT);
-            hashSet.add(ChestRenderer.CHEST_TRAP_LOCATION_RIGHT);
-            hashSet.add(ChestRenderer.CHEST_XMAS_LOCATION);
-            hashSet.add(ChestRenderer.CHEST_XMAS_LOCATION_LEFT);
-            hashSet.add(ChestRenderer.CHEST_XMAS_LOCATION_RIGHT);
-            hashSet.add(ChestRenderer.CHEST_LOCATION);
-            hashSet.add(ChestRenderer.CHEST_LOCATION_LEFT);
-            hashSet.add(ChestRenderer.CHEST_LOCATION_RIGHT);
-            hashSet.add(ChestRenderer.ENDER_CHEST_LOCATION);
             hashSet.add(ConduitRenderer.SHELL_TEXTURE);
             hashSet.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);
             hashSet.add(ConduitRenderer.WIND_TEXTURE);
@@ -639,35 +661,26 @@ public class ModelBakery {
             hashSet.add(ConduitRenderer.OPEN_EYE_TEXTURE);
             hashSet.add(ConduitRenderer.CLOSED_EYE_TEXTURE);
             hashSet.add(EnchantTableRenderer.BOOK_LOCATION);
-            hashSet.add(DEFAULT_SHULKER_TEXTURE_LOCATION);
-            hashSet.addAll(SHULKER_TEXTURE_LOCATION);
             hashSet.add(BANNER_BASE);
             hashSet.add(SHIELD_BASE);
             hashSet.add(NO_PATTERN_SHIELD);
-            BannerPattern[] var1 = BannerPattern.values();
-            int var2 = var1.length;
+            Iterator var1 = DESTROY_STAGES.iterator();
 
-            for(int var3 = 0; var3 < var2; ++var3) {
-                BannerPattern bannerPattern = var1[var3];
-                hashSet.add(bannerPattern.location(true));
-                hashSet.add(bannerPattern.location(false));
+            while(var1.hasNext()) {
+                ResourceLocation resourceLocation = (ResourceLocation)var1.next();
+                hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, resourceLocation));
             }
 
-            hashSet.add(OAK_SIGN_TEXTURE);
-            hashSet.add(SPRUCE_SIGN_TEXTURE);
-            hashSet.add(BIRCH_SIGN_TEXTURE);
-            hashSet.add(ACACIA_SIGN_TEXTURE);
-            hashSet.add(JUNGLE_SIGN_TEXTURE);
-            hashSet.add(DARK_OAK_SIGN_TEXTURE);
-            hashSet.addAll(DESTROY_STAGES);
-            hashSet.add(new ResourceLocation("item/empty_armor_slot_helmet"));
-            hashSet.add(new ResourceLocation("item/empty_armor_slot_chestplate"));
-            hashSet.add(new ResourceLocation("item/empty_armor_slot_leggings"));
-            hashSet.add(new ResourceLocation("item/empty_armor_slot_boots"));
-            hashSet.add(new ResourceLocation("item/empty_armor_slot_shield"));
+            hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET));
+            hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE));
+            hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
+            hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
+            hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
+            Sheets.getAllMaterials(hashSet::add);
         });
         LOGGER = LogManager.getLogger();
         MISSING_MODEL_LOCATION = new ModelResourceLocation("builtin/missing", "missing");
+        MISSING_MODEL_LOCATION_STRING = MISSING_MODEL_LOCATION.toString();
         MISSING_MODEL_MESH = ("{    'textures': {       'particle': '" + MissingTextureAtlasSprite.getLocation().getPath() + "',       'missingno': '" + MissingTextureAtlasSprite.getLocation().getPath() + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}").replace('\'', '"');
         BUILTIN_MODELS = Maps.newHashMap(ImmutableMap.of("missing", MISSING_MODEL_MESH));
         COMMA_SPLITTER = Splitter.on(',');

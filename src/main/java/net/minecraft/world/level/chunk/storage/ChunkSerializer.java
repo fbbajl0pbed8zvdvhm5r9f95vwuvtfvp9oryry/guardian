@@ -185,7 +185,7 @@ public class ChunkSerializer {
         Heightmap.primeHeightmaps((ChunkAccess)chunkAccess2, enumSet);
         CompoundTag compoundTag5 = compoundTag2.getCompound("Structures");
         ((ChunkAccess)chunkAccess2).setAllStarts(unpackStructureStart(chunkGenerator, structureManager, compoundTag5));
-        ((ChunkAccess)chunkAccess2).setAllReferences(unpackStructureReferences(compoundTag5));
+        ((ChunkAccess)chunkAccess2).setAllReferences(unpackStructureReferences(chunkPos, compoundTag5));
         if (compoundTag2.getBoolean("shouldSave")) {
             ((ChunkAccess)chunkAccess2).setUnsaved(true);
         }
@@ -458,14 +458,22 @@ public class ChunkSerializer {
         return map;
     }
 
-    private static Map<String, LongSet> unpackStructureReferences(CompoundTag compoundTag) {
+    private static Map<String, LongSet> unpackStructureReferences(ChunkPos chunkPos, CompoundTag compoundTag) {
         Map<String, LongSet> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("References");
-        Iterator var3 = compoundTag2.getAllKeys().iterator();
+        Iterator var4 = compoundTag2.getAllKeys().iterator();
 
-        while(var3.hasNext()) {
-            String string = (String)var3.next();
-            map.put(string, new LongOpenHashSet(compoundTag2.getLongArray(string)));
+        while(var4.hasNext()) {
+            String string = (String)var4.next();
+            map.put(string, new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
+                ChunkPos chunkPos2 = new ChunkPos(l);
+                if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
+                    LOGGER.warn((String)"Found invalid structure reference [ {} @ {} ] for chunk {}.", (Object)string, chunkPos2, chunkPos);
+                    return false;
+                } else {
+                    return true;
+                }
+            }).toArray()));
         }
 
         return map;

@@ -515,6 +515,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public void die(DamageSource damageSource) {
+        LOGGER.info((String)"Villager {} died, message: '{}'", (Object)this, (Object)damageSource.getLocalizedDeathMessage(this).getString());
         Entity entity = damageSource.getEntity();
         if (entity != null) {
             this.tellWitnessesThatIWasMurdered(entity);

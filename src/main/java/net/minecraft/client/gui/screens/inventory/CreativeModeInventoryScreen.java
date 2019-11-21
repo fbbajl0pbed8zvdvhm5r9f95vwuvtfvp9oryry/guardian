@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -866,7 +867,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
 
         @Nullable
-        public String getNoItemIcon() {
+        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
             return this.target.getNoItemIcon();
         }
 

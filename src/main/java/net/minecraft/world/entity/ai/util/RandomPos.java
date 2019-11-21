@@ -16,14 +16,12 @@ import net.minecraft.world.phys.Vec3;
 public class RandomPos {
     @Nullable
     public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j) {
-        return generateRandomPos(pathfinderMob, i, j, (Vec3)null);
+        return generateRandomPos(pathfinderMob, i, j, 0, (Vec3)null, true, 1.5707963705062866, pathfinderMob::getWalkTargetValue, false, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3 getPosAboveSolid(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, float f, int k, int l) {
-        return generateRandomPos(pathfinderMob, i, j, 0, vec3, true, (double)f, pathfinderMob::getWalkTargetValue, true, (blockPos) -> {
-            return pathfinderMob.getNavigation().isStableDestination(blockPos);
-        }, k, l, true);
+    public static Vec3 getAirPos(PathfinderMob pathfinderMob, int i, int j, int k, @Nullable Vec3 vec3, double d) {
+        return generateRandomPos(pathfinderMob, i, j, k, vec3, true, d, pathfinderMob::getWalkTargetValue, true, 0, 0, false);
     }
 
     @Nullable
@@ -34,73 +32,46 @@ public class RandomPos {
 
     @Nullable
     public static Vec3 getLandPos(PathfinderMob pathfinderMob, int i, int j, ToDoubleFunction<BlockPos> toDoubleFunction) {
-        return generateRandomPos(pathfinderMob, i, j, (Vec3)null, false, 0.0, toDoubleFunction);
+        return generateRandomPos(pathfinderMob, i, j, 0, (Vec3)null, false, 0.0, toDoubleFunction, true, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, boolean bl) {
-        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
-        return generateRandomPos(pathfinderMob, i, j, vec32, bl);
+    public static Vec3 getAboveLandPos(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, float f, int k, int l) {
+        return generateRandomPos(pathfinderMob, i, j, 0, vec3, false, (double)f, pathfinderMob::getWalkTargetValue, true, k, l, true);
     }
 
     @Nullable
     public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        return getPosTowards(pathfinderMob, i, j, vec3, true);
-    }
-
-    @Nullable
-    public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, double d, boolean bl) {
         Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
-        pathfinderMob.getClass();
-        return generateRandomPos(pathfinderMob, i, j, vec32, bl, d, pathfinderMob::getWalkTargetValue);
+        return generateRandomPos(pathfinderMob, i, j, 0, vec32, true, 1.5707963705062866, pathfinderMob::getWalkTargetValue, false, 0, 0, true);
     }
 
     @Nullable
     public static Vec3 getPosTowards(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3, double d) {
-        return getPosTowards(pathfinderMob, i, j, vec3, d, true);
+        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
+        return generateRandomPos(pathfinderMob, i, j, 0, vec32, true, d, pathfinderMob::getWalkTargetValue, false, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3 getLandPosAvoid(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
-        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
-        pathfinderMob.getClass();
-        return generateRandomPos(pathfinderMob, i, j, vec32, false, 1.5707963705062866, pathfinderMob::getWalkTargetValue);
+    public static Vec3 getAirPosTowards(PathfinderMob pathfinderMob, int i, int j, int k, Vec3 vec3, double d) {
+        Vec3 vec32 = vec3.subtract(pathfinderMob.getX(), pathfinderMob.getY(), pathfinderMob.getZ());
+        return generateRandomPos(pathfinderMob, i, j, k, vec32, false, d, pathfinderMob::getWalkTargetValue, true, 0, 0, false);
     }
 
     @Nullable
     public static Vec3 getPosAvoid(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
         Vec3 vec32 = pathfinderMob.position().subtract(vec3);
-        return generateRandomPos(pathfinderMob, i, j, vec32);
+        return generateRandomPos(pathfinderMob, i, j, 0, vec32, true, 1.5707963705062866, pathfinderMob::getWalkTargetValue, false, 0, 0, true);
     }
 
     @Nullable
-    public static Vec3 getAirPos(PathfinderMob pathfinderMob, int i, int j, int k, @Nullable Vec3 vec3, double d) {
-        return generateRandomPos(pathfinderMob, i, j, k, vec3, true, d, pathfinderMob::getWalkTargetValue, false, (blockPos) -> {
-            return false;
-        }, 0, 0, false);
+    public static Vec3 getLandPosAvoid(PathfinderMob pathfinderMob, int i, int j, Vec3 vec3) {
+        Vec3 vec32 = pathfinderMob.position().subtract(vec3);
+        return generateRandomPos(pathfinderMob, i, j, 0, vec32, false, 1.5707963705062866, pathfinderMob::getWalkTargetValue, true, 0, 0, true);
     }
 
     @Nullable
-    private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, @Nullable Vec3 vec3) {
-        pathfinderMob.getClass();
-        return generateRandomPos(pathfinderMob, i, j, vec3, true, 1.5707963705062866, pathfinderMob::getWalkTargetValue);
-    }
-
-    @Nullable
-    private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, @Nullable Vec3 vec3, boolean bl) {
-        pathfinderMob.getClass();
-        return generateRandomPos(pathfinderMob, i, j, vec3, bl, 1.5707963705062866, pathfinderMob::getWalkTargetValue);
-    }
-
-    @Nullable
-    private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, @Nullable Vec3 vec3, boolean bl, double d, ToDoubleFunction<BlockPos> toDoubleFunction) {
-        return generateRandomPos(pathfinderMob, i, j, 0, vec3, bl, d, toDoubleFunction, !bl, (blockPos) -> {
-            return pathfinderMob.level.getBlockState(blockPos).getMaterial().isSolid();
-        }, 0, 0, true);
-    }
-
-    @Nullable
-    private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, @Nullable Vec3 vec3, boolean bl, double d, ToDoubleFunction<BlockPos> toDoubleFunction, boolean bl2, Predicate<BlockPos> predicate, int l, int m, boolean bl3) {
+    private static Vec3 generateRandomPos(PathfinderMob pathfinderMob, int i, int j, int k, @Nullable Vec3 vec3, boolean bl, double d, ToDoubleFunction<BlockPos> toDoubleFunction, boolean bl2, int l, int m, boolean bl3) {
         PathNavigation pathNavigation = pathfinderMob.getNavigation();
         Random random = pathfinderMob.getRandom();
         boolean bl5;
@@ -137,12 +108,14 @@ public class RandomPos {
                 }
 
                 blockPos4 = new BlockPos((double)o + pathfinderMob.getX(), (double)p + pathfinderMob.getY(), (double)q + pathfinderMob.getZ());
-                if ((!bl5 || pathfinderMob.isWithinRestriction(blockPos4)) && (!bl3 || pathNavigation.isStableDestination(blockPos4))) {
+                if (blockPos4.getY() >= 0 && blockPos4.getY() <= pathfinderMob.level.getMaxBuildHeight() && (!bl5 || pathfinderMob.isWithinRestriction(blockPos4)) && (!bl3 || pathNavigation.isStableDestination(blockPos4))) {
                     if (bl2) {
-                        blockPos4 = moveAboveSolid(blockPos4, random.nextInt(l + 1) + m, pathfinderMob.level.getMaxBuildHeight(), predicate);
+                        blockPos4 = moveUpToAboveSolid(blockPos4, random.nextInt(l + 1) + m, pathfinderMob.level.getMaxBuildHeight(), (blockPosx) -> {
+                            return pathfinderMob.level.getBlockState(blockPosx).getMaterial().isSolid();
+                        });
                     }
 
-                    if (bl || !isWaterDestination(blockPos4, pathfinderMob)) {
+                    if (bl || !pathfinderMob.level.getFluidState(blockPos4).is(FluidTags.WATER)) {
                         BlockPathTypes blockPathTypes = WalkNodeEvaluator.getBlockPathTypeStatic(pathfinderMob.level, blockPos4.getX(), blockPos4.getY(), blockPos4.getZ());
                         if (pathfinderMob.getPathfindingMalus(blockPathTypes) == 0.0F) {
                             double f = toDoubleFunction.applyAsDouble(blockPos4);
@@ -186,7 +159,7 @@ public class RandomPos {
         }
     }
 
-    static BlockPos moveAboveSolid(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
+    static BlockPos moveUpToAboveSolid(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
         if (i < 0) {
             throw new IllegalArgumentException("aboveSolidAmount was " + i + ", expected >= 0");
         } else if (!predicate.test(blockPos)) {
@@ -207,10 +180,6 @@ public class RandomPos {
 
             return blockPos3;
         }
-    }
-
-    private static boolean isWaterDestination(BlockPos blockPos, PathfinderMob pathfinderMob) {
-        return pathfinderMob.level.getFluidState(blockPos).is(FluidTags.WATER);
     }
 }
 

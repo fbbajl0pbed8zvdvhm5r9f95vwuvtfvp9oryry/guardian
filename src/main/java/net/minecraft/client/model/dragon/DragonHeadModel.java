@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public class DragonHeadModel extends SkullModel {
@@ -38,11 +37,11 @@ public class DragonHeadModel extends SkullModel {
         this.head.xRot = h * 0.017453292F;
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
         poseStack.pushPose();
         poseStack.translate(0.0, -0.37437498569488525, 0.0);
         poseStack.scale(0.75F, 0.75F, 0.75F);
-        this.head.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+        this.head.render(poseStack, vertexConsumer, i, j, f, g, h, k);
         poseStack.popPose();
     }
 }

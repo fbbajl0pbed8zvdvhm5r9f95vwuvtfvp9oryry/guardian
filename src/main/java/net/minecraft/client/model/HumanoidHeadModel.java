@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidHeadModel extends SkullModel {
@@ -23,9 +22,9 @@ public class HumanoidHeadModel extends SkullModel {
         this.hat.xRot = this.head.xRot;
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-        super.renderToBuffer(poseStack, vertexConsumer, i, j, f, g, h);
-        this.hat.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
+        super.renderToBuffer(poseStack, vertexConsumer, i, j, f, g, h, k);
+        this.hat.render(poseStack, vertexConsumer, i, j, f, g, h, k);
     }
 }
 

@@ -77,14 +77,14 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
         this.eggBelly.visible = !this.young && turtle.hasEgg();
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
         boolean bl = this.eggBelly.visible;
         if (bl) {
             poseStack.pushPose();
             poseStack.translate(0.0, -0.07999999821186066, 0.0);
         }
 
-        super.renderToBuffer(poseStack, vertexConsumer, i, j, f, g, h);
+        super.renderToBuffer(poseStack, vertexConsumer, i, j, f, g, h, k);
         if (bl) {
             poseStack.popPose();
         }

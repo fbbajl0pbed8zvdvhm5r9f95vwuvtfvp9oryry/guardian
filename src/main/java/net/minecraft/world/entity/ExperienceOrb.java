@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -45,11 +44,6 @@ public class ExperienceOrb extends Entity {
     }
 
     protected void defineSynchedData() {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getBlockLightLevel() {
-        return Mth.clamp(super.getBlockLightLevel() + 7, 0, 15);
     }
 
     public void tick() {
@@ -192,30 +186,6 @@ public class ExperienceOrb extends Entity {
         return this.value;
     }
 
-    public static int getExperienceValue(int i) {
-        if (i >= 2477) {
-            return 2477;
-        } else if (i >= 1237) {
-            return 1237;
-        } else if (i >= 617) {
-            return 617;
-        } else if (i >= 307) {
-            return 307;
-        } else if (i >= 149) {
-            return 149;
-        } else if (i >= 73) {
-            return 73;
-        } else if (i >= 37) {
-            return 37;
-        } else if (i >= 17) {
-            return 17;
-        } else if (i >= 7) {
-            return 7;
-        } else {
-            return i >= 3 ? 3 : 1;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public int getIcon() {
         if (this.value >= 2477) {
@@ -238,6 +208,30 @@ public class ExperienceOrb extends Entity {
             return 2;
         } else {
             return this.value >= 3 ? 1 : 0;
+        }
+    }
+
+    public static int getExperienceValue(int i) {
+        if (i >= 2477) {
+            return 2477;
+        } else if (i >= 1237) {
+            return 1237;
+        } else if (i >= 617) {
+            return 617;
+        } else if (i >= 307) {
+            return 307;
+        } else if (i >= 149) {
+            return 149;
+        } else if (i >= 73) {
+            return 73;
+        } else if (i >= 37) {
+            return 37;
+        } else if (i >= 17) {
+            return 17;
+        } else if (i >= 7) {
+            return 7;
+        } else {
+            return i >= 3 ? 3 : 1;
         }
     }
 

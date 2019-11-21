@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShulkerModel;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.layers.ShulkerHeadLayer;
-import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
@@ -73,9 +73,9 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
     }
 
     static {
-        DEFAULT_TEXTURE_LOCATION = new ResourceLocation("textures/" + ModelBakery.DEFAULT_SHULKER_TEXTURE_LOCATION.getPath() + ".png");
-        TEXTURE_LOCATION = (ResourceLocation[])ModelBakery.SHULKER_TEXTURE_LOCATION.stream().map((resourceLocation) -> {
-            return new ResourceLocation("textures/" + resourceLocation.getPath() + ".png");
+        DEFAULT_TEXTURE_LOCATION = new ResourceLocation("textures/" + Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION.texture().getPath() + ".png");
+        TEXTURE_LOCATION = (ResourceLocation[])Sheets.SHULKER_TEXTURE_LOCATION.stream().map((material) -> {
+            return new ResourceLocation("textures/" + material.texture().getPath() + ".png");
         }).toArray((i) -> {
             return new ResourceLocation[i];
         });

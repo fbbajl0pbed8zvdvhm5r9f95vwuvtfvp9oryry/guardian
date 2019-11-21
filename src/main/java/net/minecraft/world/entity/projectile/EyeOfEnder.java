@@ -203,11 +203,6 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getBlockLightLevel() {
-        return 15;
-    }
-
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
     }

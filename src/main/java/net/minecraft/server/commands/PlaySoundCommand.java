@@ -72,7 +72,7 @@ public class PlaySoundCommand {
                     if (collection.size() == 1) {
                         commandSourceStack.sendSuccess(new TranslatableComponent("commands.playsound.success.single", new Object[]{resourceLocation, ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
                     } else {
-                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.playsound.success.multiple", new Object[]{resourceLocation, ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
+                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.playsound.success.multiple", new Object[]{resourceLocation, collection.size()}), true);
                     }
 
                     return i;

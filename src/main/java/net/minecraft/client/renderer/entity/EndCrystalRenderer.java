@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -20,7 +19,8 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 @Environment(EnvType.CLIENT)
 public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
     private static final ResourceLocation END_CRYSTAL_LOCATION = new ResourceLocation("textures/entity/end_crystal/end_crystal.png");
-    public static final float SIN_45 = (float)Math.sin(0.7853981633974483);
+    private static final RenderType RENDER_TYPE;
+    private static final float SIN_45;
     private final ModelPart cube;
     private final ModelPart glass;
     private final ModelPart base;
@@ -40,28 +40,28 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
         poseStack.pushPose();
         float h = getY(endCrystal, g);
         float j = ((float)endCrystal.time + g) * 3.0F;
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(this.getTextureLocation(endCrystal)));
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RENDER_TYPE);
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
         poseStack.translate(0.0, -0.5, 0.0);
         int k = OverlayTexture.NO_OVERLAY;
         if (endCrystal.showsBottom()) {
-            this.base.render(poseStack, vertexConsumer, i, k, (TextureAtlasSprite)null);
+            this.base.render(poseStack, vertexConsumer, i, k);
         }
 
         poseStack.mulPose(Vector3f.YP.rotationDegrees(j));
         poseStack.translate(0.0, (double)(1.5F + h / 2.0F), 0.0);
         poseStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
-        this.glass.render(poseStack, vertexConsumer, i, k, (TextureAtlasSprite)null);
+        this.glass.render(poseStack, vertexConsumer, i, k);
         float l = 0.875F;
         poseStack.scale(0.875F, 0.875F, 0.875F);
         poseStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
         poseStack.mulPose(Vector3f.YP.rotationDegrees(j));
-        this.glass.render(poseStack, vertexConsumer, i, k, (TextureAtlasSprite)null);
+        this.glass.render(poseStack, vertexConsumer, i, k);
         poseStack.scale(0.875F, 0.875F, 0.875F);
         poseStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
         poseStack.mulPose(Vector3f.YP.rotationDegrees(j));
-        this.cube.render(poseStack, vertexConsumer, i, k, (TextureAtlasSprite)null);
+        this.cube.render(poseStack, vertexConsumer, i, k);
         poseStack.popPose();
         poseStack.popPose();
         BlockPos blockPos = endCrystal.getBeamTarget();
@@ -92,6 +92,11 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
 
     public boolean shouldRender(EndCrystal endCrystal, Frustum frustum, double d, double e, double f) {
         return super.shouldRender(endCrystal, frustum, d, e, f) || endCrystal.getBeamTarget() != null;
+    }
+
+    static {
+        RENDER_TYPE = RenderType.entityCutoutNoCull(END_CRYSTAL_LOCATION);
+        SIN_45 = (float)Math.sin(0.7853981633974483);
     }
 }
 

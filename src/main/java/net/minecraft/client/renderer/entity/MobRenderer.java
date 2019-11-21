@@ -41,11 +41,11 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         super.render((LivingEntity)mob, f, g, poseStack, multiBufferSource, i);
         Entity entity = mob.getLeashHolder();
         if (entity != null) {
-            renderLeash(mob, g, poseStack, multiBufferSource, entity);
+            this.renderLeash(mob, g, poseStack, multiBufferSource, entity);
         }
     }
 
-    public static void renderLeash(Mob mob, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity) {
+    private <E extends Entity> void renderLeash(T mob, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, E entity) {
         poseStack.pushPose();
         double d = (double)(Mth.lerp(f * 0.5F, entity.yRot, entity.yRotO) * 0.017453292F);
         double e = (double)(Mth.lerp(f * 0.5F, entity.xRot, entity.xRotO) * 0.017453292F);
@@ -78,10 +78,10 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         float v = Mth.fastInvSqrt(r * r + t * t) * 0.025F / 2.0F;
         float w = t * v;
         float x = r * v;
-        int y = mob.getBlockLightLevel();
-        int z = entity.getBlockLightLevel();
-        int ab = mob.level.getBrightness(LightLayer.SKY, new BlockPos(mob));
-        int bb = mob.level.getBrightness(LightLayer.SKY, new BlockPos(entity));
+        int y = this.getBlockLightLevel(mob, f);
+        int z = this.entityRenderDispatcher.getRenderer(entity).getBlockLightLevel(entity, f);
+        int ab = mob.level.getBrightness(LightLayer.SKY, new BlockPos(mob.getEyePosition(f)));
+        int bb = mob.level.getBrightness(LightLayer.SKY, new BlockPos(entity.getEyePosition(f)));
         renderSide(vertexConsumer, matrix4f, r, s, t, y, z, ab, bb, 0.025F, 0.025F, w, x);
         renderSide(vertexConsumer, matrix4f, r, s, t, y, z, ab, bb, 0.025F, 0.0F, w, x);
         poseStack.popPose();

@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Parrot;
 
@@ -82,7 +81,7 @@ public class ParrotModel extends ListModel<Parrot> {
         this.prepare(ParrotModel.State.ON_SHOULDER);
         this.setupAnim(ParrotModel.State.ON_SHOULDER, l, f, g, 0.0F, h, k);
         this.parts().forEach((modelPart) -> {
-            modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null);
+            modelPart.render(poseStack, vertexConsumer, i, j);
         });
     }
 

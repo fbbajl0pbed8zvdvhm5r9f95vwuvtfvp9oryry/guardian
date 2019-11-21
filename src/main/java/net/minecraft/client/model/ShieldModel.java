@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public class ShieldModel extends Model {
@@ -31,9 +30,9 @@ public class ShieldModel extends Model {
         return this.handle;
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-        this.plate.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
-        this.handle.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
+        this.plate.render(poseStack, vertexConsumer, i, j, f, g, h, k);
+        this.handle.render(poseStack, vertexConsumer, i, j, f, g, h, k);
     }
 }
 

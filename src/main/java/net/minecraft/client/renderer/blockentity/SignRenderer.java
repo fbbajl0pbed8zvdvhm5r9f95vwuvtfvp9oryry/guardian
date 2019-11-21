@@ -12,17 +12,17 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.WoodType;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
@@ -50,12 +50,14 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             this.signModel.stick.visible = false;
         }
 
-        TextureAtlasSprite textureAtlasSprite = this.getSprite(getTexture(blockState.getBlock()));
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.blockentitySolid());
-        this.signModel.sign.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
-        this.signModel.stick.render(poseStack, vertexConsumer, i, j, textureAtlasSprite);
+        Material material = getMaterial(blockState.getBlock());
+        SignModel var10002 = this.signModel;
+        var10002.getClass();
+        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, var10002::renderType);
+        this.signModel.sign.render(poseStack, vertexConsumer, i, j);
+        this.signModel.stick.render(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
         Font font = this.renderer.getFont();
         float l = 0.010416667F;
@@ -77,28 +79,15 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         poseStack.popPose();
     }
 
-    public static ResourceLocation getTexture(Block block) {
-        if (block != Blocks.OAK_SIGN && block != Blocks.OAK_WALL_SIGN) {
-            if (block != Blocks.SPRUCE_SIGN && block != Blocks.SPRUCE_WALL_SIGN) {
-                if (block != Blocks.BIRCH_SIGN && block != Blocks.BIRCH_WALL_SIGN) {
-                    if (block != Blocks.ACACIA_SIGN && block != Blocks.ACACIA_WALL_SIGN) {
-                        if (block != Blocks.JUNGLE_SIGN && block != Blocks.JUNGLE_WALL_SIGN) {
-                            return block != Blocks.DARK_OAK_SIGN && block != Blocks.DARK_OAK_WALL_SIGN ? ModelBakery.OAK_SIGN_TEXTURE : ModelBakery.DARK_OAK_SIGN_TEXTURE;
-                        } else {
-                            return ModelBakery.JUNGLE_SIGN_TEXTURE;
-                        }
-                    } else {
-                        return ModelBakery.ACACIA_SIGN_TEXTURE;
-                    }
-                } else {
-                    return ModelBakery.BIRCH_SIGN_TEXTURE;
-                }
-            } else {
-                return ModelBakery.SPRUCE_SIGN_TEXTURE;
-            }
+    public static Material getMaterial(Block block) {
+        WoodType woodType2;
+        if (block instanceof SignBlock) {
+            woodType2 = ((SignBlock)block).type();
         } else {
-            return ModelBakery.OAK_SIGN_TEXTURE;
+            woodType2 = WoodType.OAK;
         }
+
+        return Sheets.signTexture(woodType2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -113,9 +102,9 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             this.stick.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 14.0F, 2.0F, 0.0F);
         }
 
-        public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-            this.sign.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
-            this.stick.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+        public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
+            this.sign.render(poseStack, vertexConsumer, i, j, f, g, h, k);
+            this.stick.render(poseStack, vertexConsumer, i, j, f, g, h, k);
         }
     }
 }

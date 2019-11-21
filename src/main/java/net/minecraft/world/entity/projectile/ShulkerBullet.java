@@ -336,11 +336,6 @@ public class ShulkerBullet extends Entity {
         this.remove();
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getBlockLightLevel() {
-        return 15;
-    }
-
     public boolean isPickable() {
         return true;
     }

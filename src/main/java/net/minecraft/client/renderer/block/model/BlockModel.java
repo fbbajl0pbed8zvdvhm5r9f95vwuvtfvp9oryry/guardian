@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.block.model;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -12,6 +13,8 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Type;
@@ -20,6 +23,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -27,9 +31,11 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BuiltInModel;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
@@ -53,7 +59,7 @@ public class BlockModel implements UnbakedModel {
     private final List<ItemOverride> overrides;
     public String name = "";
     @VisibleForTesting
-    protected final Map<String, String> textureMap;
+    protected final Map<String, Either<Material, String>> textureMap;
     @Nullable
     protected BlockModel parent;
     @Nullable
@@ -67,7 +73,7 @@ public class BlockModel implements UnbakedModel {
         return fromStream(new StringReader(string));
     }
 
-    public BlockModel(@Nullable ResourceLocation resourceLocation, List<BlockElement> list, Map<String, String> map, boolean bl, boolean bl2, ItemTransforms itemTransforms, List<ItemOverride> list2) {
+    public BlockModel(@Nullable ResourceLocation resourceLocation, List<BlockElement> list, Map<String, Either<Material, String>> map, boolean bl, boolean bl2, ItemTransforms itemTransforms, List<ItemOverride> list2) {
         this.elements = list;
         this.hasAmbientOcclusion = bl;
         this.isGui3d = bl2;
@@ -113,7 +119,7 @@ public class BlockModel implements UnbakedModel {
         return set;
     }
 
-    public Collection<ResourceLocation> getTextures(Function<ResourceLocation, UnbakedModel> function, Set<String> set) {
+    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> function, Set<Pair<String, String>> set) {
         Set<UnbakedModel> set2 = Sets.newLinkedHashSet();
 
         for(BlockModel blockModel = this; blockModel.parentLocation != null && blockModel.parent == null; blockModel = blockModel.parent) {
@@ -140,18 +146,18 @@ public class BlockModel implements UnbakedModel {
             blockModel.parent = (BlockModel)unbakedModel;
         }
 
-        Set<ResourceLocation> set3 = Sets.newHashSet((Object[])(new ResourceLocation(this.getTexture("particle"))));
+        Set<Material> set3 = Sets.newHashSet((Object[])(this.getMaterial("particle")));
         Iterator var6 = this.getElements().iterator();
 
         while(var6.hasNext()) {
             BlockElement blockElement = (BlockElement)var6.next();
 
-            String string;
-            for(Iterator var8 = blockElement.faces.values().iterator(); var8.hasNext(); set3.add(new ResourceLocation(string))) {
+            Material material;
+            for(Iterator var8 = blockElement.faces.values().iterator(); var8.hasNext(); set3.add(material)) {
                 BlockElementFace blockElementFace = (BlockElementFace)var8.next();
-                string = this.getTexture(blockElementFace.texture);
-                if (Objects.equals(string, MissingTextureAtlasSprite.getLocation().toString())) {
-                    set.add(String.format("%s in %s", blockElementFace.texture, this.name));
+                material = this.getMaterial(blockElementFace.texture);
+                if (Objects.equals(material.texture(), MissingTextureAtlasSprite.getLocation())) {
+                    set.add(Pair.of(blockElementFace.texture, this.name));
                 }
             }
         }
@@ -159,24 +165,24 @@ public class BlockModel implements UnbakedModel {
         this.overrides.forEach((itemOverride) -> {
             UnbakedModel unbakedModel = (UnbakedModel)function.apply(itemOverride.getModel());
             if (!Objects.equals(unbakedModel, this)) {
-                set3.addAll(unbakedModel.getTextures(function, set));
+                set3.addAll(unbakedModel.getMaterials(function, set));
             }
         });
         if (this.getRootModel() == ModelBakery.GENERATION_MARKER) {
-            ItemModelGenerator.LAYERS.forEach((stringx) -> {
-                set3.add(new ResourceLocation(this.getTexture(stringx)));
+            ItemModelGenerator.LAYERS.forEach((string) -> {
+                set3.add(this.getMaterial(string));
             });
         }
 
         return set3;
     }
 
-    public BakedModel bake(ModelBakery modelBakery, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
+    public BakedModel bake(ModelBakery modelBakery, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
         return this.bake(modelBakery, this, function, modelState, resourceLocation);
     }
 
-    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<ResourceLocation, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
-        TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)function.apply(new ResourceLocation(this.getTexture("particle")));
+    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
+        TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)function.apply(this.getMaterial("particle"));
         if (this.getRootModel() == ModelBakery.BLOCK_ENTITY_MARKER) {
             return new BuiltInModel(this.getTransforms(), this.getItemOverrides(modelBakery, blockModel), textureAtlasSprite);
         } else {
@@ -190,7 +196,7 @@ public class BlockModel implements UnbakedModel {
                 while(var10.hasNext()) {
                     Direction direction = (Direction)var10.next();
                     BlockElementFace blockElementFace = (BlockElementFace)blockElement.faces.get(direction);
-                    TextureAtlasSprite textureAtlasSprite2 = (TextureAtlasSprite)function.apply(new ResourceLocation(this.getTexture(blockElementFace.texture)));
+                    TextureAtlasSprite textureAtlasSprite2 = (TextureAtlasSprite)function.apply(this.getMaterial(blockElementFace.texture));
                     if (blockElementFace.cullForDirection == null) {
                         builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState, resourceLocation));
                     } else {
@@ -208,41 +214,45 @@ public class BlockModel implements UnbakedModel {
     }
 
     public boolean hasTexture(String string) {
-        return !MissingTextureAtlasSprite.getLocation().toString().equals(this.getTexture(string));
+        return !MissingTextureAtlasSprite.getLocation().equals(this.getMaterial(string).texture());
     }
 
-    public String getTexture(String string) {
-        if (!this.isTextureReference(string)) {
-            string = '#' + string;
+    public Material getMaterial(String string) {
+        if (isTextureReference(string)) {
+            string = string.substring(1);
         }
 
-        return this.getTexture(string, new Bookkeep(this));
-    }
+        List<String> list = Lists.newArrayList();
 
-    private String getTexture(String string, Bookkeep bookkeep) {
-        if (this.isTextureReference(string)) {
-            if (this == bookkeep.maxDepth) {
-                LOGGER.warn((String)"Unable to resolve texture due to upward reference: {} in {}", (Object)string, (Object)this.name);
-                return MissingTextureAtlasSprite.getLocation().toString();
-            } else {
-                String string2 = (String)this.textureMap.get(string.substring(1));
-                if (string2 == null && this.parent != null) {
-                    string2 = this.parent.getTexture(string, bookkeep);
-                }
-
-                bookkeep.maxDepth = this;
-                if (string2 != null && this.isTextureReference(string2)) {
-                    string2 = bookkeep.root.getTexture(string2, bookkeep);
-                }
-
-                return string2 != null && !this.isTextureReference(string2) ? string2 : MissingTextureAtlasSprite.getLocation().toString();
+        while(true) {
+            Either<Material, String> either = this.findTextureEntry(string);
+            Optional<Material> optional = either.left();
+            if (optional.isPresent()) {
+                return (Material)optional.get();
             }
-        } else {
-            return string;
+
+            string = (String)either.right().get();
+            if (list.contains(string)) {
+                LOGGER.warn((String)"Unable to resolve texture due to reference chain {}->{} in {}", (Object)Joiner.on("->").join((Iterable)list), string, this.name);
+                return new Material(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.getLocation());
+            }
+
+            list.add(string);
         }
     }
 
-    private boolean isTextureReference(String string) {
+    private Either<Material, String> findTextureEntry(String string) {
+        for(BlockModel blockModel = this; blockModel != null; blockModel = blockModel.parent) {
+            Either<Material, String> either = (Either)blockModel.textureMap.get(string);
+            if (either != null) {
+                return either;
+            }
+        }
+
+        return Either.left(new Material(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.getLocation()));
+    }
+
+    private static boolean isTextureReference(String string) {
         return string.charAt(0) == '#';
     }
 
@@ -276,7 +286,7 @@ public class BlockModel implements UnbakedModel {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             List<BlockElement> list = this.getElements(jsonDeserializationContext, jsonObject);
             String string = this.getParentName(jsonObject);
-            Map<String, String> map = this.getTextureMap(jsonObject);
+            Map<String, Either<Material, String>> map = this.getTextureMap(jsonObject);
             boolean bl = this.getAmbientOcclusion(jsonObject);
             ItemTransforms itemTransforms = ItemTransforms.NO_TRANSFORMS;
             if (jsonObject.has("display")) {
@@ -304,19 +314,33 @@ public class BlockModel implements UnbakedModel {
             return list;
         }
 
-        private Map<String, String> getTextureMap(JsonObject jsonObject) {
-            Map<String, String> map = Maps.newHashMap();
+        private Map<String, Either<Material, String>> getTextureMap(JsonObject jsonObject) {
+            ResourceLocation resourceLocation = TextureAtlas.LOCATION_BLOCKS;
+            Map<String, Either<Material, String>> map = Maps.newHashMap();
             if (jsonObject.has("textures")) {
                 JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "textures");
-                Iterator var4 = jsonObject2.entrySet().iterator();
+                Iterator var5 = jsonObject2.entrySet().iterator();
 
-                while(var4.hasNext()) {
-                    Map.Entry<String, JsonElement> entry = (Map.Entry)var4.next();
-                    map.put(entry.getKey(), ((JsonElement)entry.getValue()).getAsString());
+                while(var5.hasNext()) {
+                    Map.Entry<String, JsonElement> entry = (Map.Entry)var5.next();
+                    map.put(entry.getKey(), parseTextureLocationOrReference(resourceLocation, ((JsonElement)entry.getValue()).getAsString()));
                 }
             }
 
             return map;
+        }
+
+        private static Either<Material, String> parseTextureLocationOrReference(ResourceLocation resourceLocation, String string) {
+            if (BlockModel.isTextureReference(string)) {
+                return Either.right(string.substring(1));
+            } else {
+                ResourceLocation resourceLocation2 = ResourceLocation.tryParse(string);
+                if (resourceLocation2 == null) {
+                    throw new JsonParseException(string + " is not valid resource location");
+                } else {
+                    return Either.left(new Material(resourceLocation, resourceLocation2));
+                }
+            }
         }
 
         private String getParentName(JsonObject jsonObject) {
@@ -339,16 +363,6 @@ public class BlockModel implements UnbakedModel {
             }
 
             return list;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static final class Bookkeep {
-        public final BlockModel root;
-        public BlockModel maxDepth;
-
-        private Bookkeep(BlockModel blockModel) {
-            this.root = blockModel;
         }
     }
 }

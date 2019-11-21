@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Rabbit;
 
@@ -94,21 +93,21 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
         modelPart.zRot = h;
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
         if (this.young) {
-            float k = 1.5F;
+            float l = 1.5F;
             poseStack.pushPose();
             poseStack.scale(0.56666666F, 0.56666666F, 0.56666666F);
             poseStack.translate(0.0, 1.375, 0.125);
             ImmutableList.of(this.head, this.earLeft, this.earRight, this.nose).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.scale(0.4F, 0.4F, 0.4F);
             poseStack.translate(0.0, 2.25, 0.0);
             ImmutableList.of(this.rearFootLeft, this.rearFootRight, this.haunchLeft, this.haunchRight, this.body, this.frontLegLeft, this.frontLegRight, this.tail).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
             poseStack.popPose();
         } else {
@@ -116,7 +115,7 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
             poseStack.scale(0.6F, 0.6F, 0.6F);
             poseStack.translate(0.0, 1.0, 0.0);
             ImmutableList.of(this.rearFootLeft, this.rearFootRight, this.haunchLeft, this.haunchRight, this.body, this.frontLegLeft, this.frontLegRight, this.head, this.earRight, this.earLeft, this.tail, this.nose).forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
             poseStack.popPose();
         }

@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -36,7 +35,7 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
                 float o = 0.75F * (float)m;
                 poseStack.scale(o, o, o);
                 poseStack.translate(0.0, (double)(-0.2F + 0.6F * (float)m), 0.0);
-                this.box.render(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, (TextureAtlasSprite)null);
+                this.box.render(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
                 poseStack.popPose();
             }
 

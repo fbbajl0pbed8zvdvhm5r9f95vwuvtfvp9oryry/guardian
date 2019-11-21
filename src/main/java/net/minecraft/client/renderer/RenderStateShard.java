@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,24 +16,13 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
-public class RenderStateShard {
+public abstract class RenderStateShard {
     protected final String name;
     private final Runnable setupState;
     private final Runnable clearState;
     protected static final TransparencyStateShard NO_TRANSPARENCY = new TransparencyStateShard("no_transparency", () -> {
         RenderSystem.disableBlend();
     }, () -> {
-    });
-    protected static final TransparencyStateShard FORCED_TRANSPARENCY = new TransparencyStateShard("forced_transparency", () -> {
-        RenderSystem.enableBlend();
-        RenderSystem.blendColor(1.0F, 1.0F, 1.0F, 0.15F);
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.CONSTANT_ALPHA, GlStateManager.DestFactor.ONE_MINUS_CONSTANT_ALPHA);
-        RenderSystem.depthMask(false);
-    }, () -> {
-        RenderSystem.disableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.blendColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.depthMask(true);
     });
     protected static final TransparencyStateShard ADDITIVE_TRANSPARENCY = new TransparencyStateShard("additive_transparency", () -> {
         RenderSystem.enableBlend();
@@ -230,37 +220,37 @@ public class RenderStateShard {
         }, () -> {
             Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         });
-        DEFAULT_LINE = new LineStateShard(1.0F);
+        DEFAULT_LINE = new LineStateShard(OptionalDouble.of(1.0));
     }
 
     @Environment(EnvType.CLIENT)
     public static class LineStateShard extends RenderStateShard {
-        private final float width;
+        private final OptionalDouble width;
 
-        public LineStateShard(float f) {
+        public LineStateShard(OptionalDouble optionalDouble) {
             super("alpha", () -> {
-                if (f != 1.0F) {
-                    RenderSystem.lineWidth(f);
+                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
+                    if (optionalDouble.isPresent()) {
+                        RenderSystem.lineWidth((float)optionalDouble.getAsDouble());
+                    } else {
+                        RenderSystem.lineWidth(Math.max(2.5F, (float)Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
+                    }
                 }
 
             }, () -> {
-                if (f != 1.0F) {
+                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
                     RenderSystem.lineWidth(1.0F);
                 }
 
             });
-            this.width = f;
+            this.width = optionalDouble;
         }
 
         public boolean equals(@Nullable Object object) {
             if (this == object) {
                 return true;
             } else if (object != null && this.getClass() == object.getClass()) {
-                if (!super.equals(object)) {
-                    return false;
-                } else {
-                    return this.width == ((LineStateShard)object).width;
-                }
+                return !super.equals(object) ? false : Objects.equals(this.width, ((LineStateShard)object).width);
             } else {
                 return false;
             }

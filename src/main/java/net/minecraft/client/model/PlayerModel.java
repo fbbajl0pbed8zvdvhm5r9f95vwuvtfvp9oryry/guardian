@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -82,11 +81,11 @@ public class PlayerModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.ear.copyFrom(this.head);
         this.ear.x = 0.0F;
         this.ear.y = 0.0F;
-        this.ear.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null);
+        this.ear.render(poseStack, vertexConsumer, i, j);
     }
 
     public void renderCloak(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j) {
-        this.cloak.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null);
+        this.cloak.render(poseStack, vertexConsumer, i, j);
     }
 
     public void setupAnim(T livingEntity, float f, float g, float h, float i, float j) {

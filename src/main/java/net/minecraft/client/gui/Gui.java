@@ -456,13 +456,13 @@ public class Gui extends GuiComponent {
 
                     TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
                     list.add(() -> {
+                        this.minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
                         RenderSystem.color4f(1.0F, 1.0F, 1.0F, f);
                         blit(k + 3, l + 3, this.getBlitOffset(), 18, 18, textureAtlasSprite);
                     });
                 }
             }
 
-            this.minecraft.getTextureManager().bind(TextureAtlas.LOCATION_MOB_EFFECTS);
             list.forEach(Runnable::run);
         }
     }

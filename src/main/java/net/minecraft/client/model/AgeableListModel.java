@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
@@ -42,34 +41,34 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
         this(false, 5.0F, 2.0F);
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
         if (this.young) {
             poseStack.pushPose();
-            float l;
+            float m;
             if (this.scaleHead) {
-                l = 1.5F / this.babyHeadScale;
-                poseStack.scale(l, l, l);
+                m = 1.5F / this.babyHeadScale;
+                poseStack.scale(m, m, m);
             }
 
             poseStack.translate(0.0, (double)(this.yHeadOffset / 16.0F), (double)(this.zHeadOffset / 16.0F));
             this.headParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
             poseStack.popPose();
             poseStack.pushPose();
-            l = 1.0F / this.babyBodyScale;
-            poseStack.scale(l, l, l);
+            m = 1.0F / this.babyBodyScale;
+            poseStack.scale(m, m, m);
             poseStack.translate(0.0, (double)(this.bodyYOffset / 16.0F), 0.0);
             this.bodyParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
             poseStack.popPose();
         } else {
             this.headParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
             this.bodyParts().forEach((modelPart) -> {
-                modelPart.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+                modelPart.render(poseStack, vertexConsumer, i, j, f, g, h, k);
             });
         }
 

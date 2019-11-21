@@ -133,8 +133,7 @@ public class FallingBlockEntity extends Entity {
                     }
                 }
 
-                boolean bl3 = this.onGround && !FallingBlock.isFree(this.level.getBlockState(blockPos2.below()));
-                if (!bl3 && !bl2) {
+                if (!this.onGround && !bl2) {
                     if (!this.level.isClientSide && (this.time > 100 && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.time > 600)) {
                         if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                             this.spawnAtLocation(block);
@@ -148,9 +147,9 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_PISTON) {
                         this.remove();
                         if (!this.cancelDrop) {
-                            boolean bl4 = blockState.canBeReplaced((BlockPlaceContext)(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)));
-                            boolean bl5 = this.blockState.canSurvive(this.level, blockPos2);
-                            if (bl4 && bl5) {
+                            boolean bl3 = blockState.canBeReplaced((BlockPlaceContext)(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)));
+                            boolean bl4 = this.blockState.canSurvive(this.level, blockPos2) && !FallingBlock.isFree(this.level.getBlockState(blockPos2.below()));
+                            if (bl3 && bl4) {
                                 if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED) && this.level.getFluidState(blockPos2).getType() == Fluids.WATER) {
                                     this.blockState = (BlockState)this.blockState.setValue(BlockStateProperties.WATERLOGGED, true);
                                 }
@@ -164,10 +163,10 @@ public class FallingBlockEntity extends Entity {
                                         BlockEntity blockEntity = this.level.getBlockEntity(blockPos2);
                                         if (blockEntity != null) {
                                             CompoundTag compoundTag = blockEntity.save(new CompoundTag());
-                                            Iterator var13 = this.blockData.getAllKeys().iterator();
+                                            Iterator var12 = this.blockData.getAllKeys().iterator();
 
-                                            while(var13.hasNext()) {
-                                                String string = (String)var13.next();
+                                            while(var12.hasNext()) {
+                                                String string = (String)var12.next();
                                                 Tag tag = this.blockData.get(string);
                                                 if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
                                                     compoundTag.put(string, tag.copy());

@@ -134,19 +134,15 @@ public class CommandSuggestions {
 
         this.commandUsage.clear();
         StringReader stringReader = new StringReader(string);
-        boolean bl3;
-        if (this.commandsOnly) {
-            bl3 = true;
-        } else if (stringReader.canRead() && stringReader.peek() == '/') {
+        boolean bl = stringReader.canRead() && stringReader.peek() == '/';
+        if (bl) {
             stringReader.skip();
-            bl3 = true;
-        } else {
-            bl3 = false;
         }
 
+        boolean bl2 = this.commandsOnly || bl;
         int i = this.input.getCursorPosition();
         int j;
-        if (bl3) {
+        if (bl2) {
             CommandDispatcher<SharedSuggestionProvider> commandDispatcher = this.minecraft.player.connection.getCommands();
             if (this.currentParse == null) {
                 this.currentParse = commandDispatcher.parse((StringReader)stringReader, this.minecraft.player.connection.getSuggestionsProvider());

@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
@@ -71,10 +70,11 @@ public class ParticleEngine implements PreparableReloadListener {
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap();
     private final Queue<Particle> particlesToAdd = Queues.newArrayDeque();
     private final Map<ResourceLocation, MutableSpriteSet> spriteSets = Maps.newHashMap();
-    private final TextureAtlas textureAtlas = new TextureAtlas("textures/particle");
+    private final TextureAtlas textureAtlas;
 
     public ParticleEngine(Level level, TextureManager textureManager) {
-        textureManager.register((ResourceLocation)TextureAtlas.LOCATION_PARTICLES, (AbstractTexture)this.textureAtlas);
+        this.textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
+        textureManager.register((ResourceLocation)this.textureAtlas.location(), (AbstractTexture)this.textureAtlas);
         this.level = level;
         this.textureManager = textureManager;
         this.registerProviders();
@@ -167,8 +167,7 @@ public class ParticleEngine implements PreparableReloadListener {
         CompletableFuture var10000 = CompletableFuture.allOf(completableFutures).thenApplyAsync((void_) -> {
             profilerFiller.startTick();
             profilerFiller.push("stitching");
-            Set<ResourceLocation> set = (Set)map.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
-            TextureAtlas.Preparations preparations = this.textureAtlas.prepareToStitch(resourceManager, set, profilerFiller);
+            TextureAtlas.Preparations preparations = this.textureAtlas.prepareToStitch(resourceManager, map.values().stream().flatMap(Collection::stream), profilerFiller, 0);
             profilerFiller.pop();
             profilerFiller.endTick();
             return preparations;
@@ -228,7 +227,9 @@ public class ParticleEngine implements PreparableReloadListener {
                             throw new IllegalStateException("Redundant texture list for particle " + resourceLocation);
                         }
 
-                        map.put(resourceLocation, list);
+                        map.put(resourceLocation, list.stream().map((resourceLocationx) -> {
+                            return new ResourceLocation(resourceLocationx.getNamespace(), "particle/" + resourceLocationx.getPath());
+                        }).collect(Collectors.toList()));
                     }
                 } catch (Throwable var35) {
                     var8 = var35;

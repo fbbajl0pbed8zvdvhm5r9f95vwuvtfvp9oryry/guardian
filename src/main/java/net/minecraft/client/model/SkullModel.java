@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public class SkullModel extends Model {
@@ -30,8 +29,8 @@ public class SkullModel extends Model {
         this.head.xRot = h * 0.017453292F;
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h) {
-        this.head.render(poseStack, vertexConsumer, i, j, (TextureAtlasSprite)null, f, g, h);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
+        this.head.render(poseStack, vertexConsumer, i, j, f, g, h, k);
     }
 }
 
