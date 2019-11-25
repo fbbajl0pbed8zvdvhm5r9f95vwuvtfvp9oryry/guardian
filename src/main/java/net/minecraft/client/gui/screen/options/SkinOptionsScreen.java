@@ -30,7 +30,7 @@ public class SkinOptionsScreen extends GameOptionsScreen {
                     20,
                     this.getPlayerModelPartDisplayString(playerModelPart),
                     buttonWidget -> {
-                        this.field_21336.togglePlayerModelPart(playerModelPart);
+                        this.gameOptions.togglePlayerModelPart(playerModelPart);
                         buttonWidget.setMessage(this.getPlayerModelPartDisplayString(playerModelPart));
                     }
                 )
@@ -45,12 +45,12 @@ public class SkinOptionsScreen extends GameOptionsScreen {
                 150,
                 20,
                 Option.MAIN_HAND,
-                Option.MAIN_HAND.getMessage(this.field_21336),
+                Option.MAIN_HAND.getMessage(this.gameOptions),
                 buttonWidget -> {
-                    Option.MAIN_HAND.cycle(this.field_21336, 1);
-                    this.field_21336.write();
-                    buttonWidget.setMessage(Option.MAIN_HAND.getMessage(this.field_21336));
-                    this.field_21336.onPlayerModelPartChange();
+                    Option.MAIN_HAND.cycle(this.gameOptions, 1);
+                    this.gameOptions.write();
+                    buttonWidget.setMessage(Option.MAIN_HAND.getMessage(this.gameOptions));
+                    this.gameOptions.onPlayerModelPartChange();
                 }
             )
         );
@@ -65,7 +65,7 @@ public class SkinOptionsScreen extends GameOptionsScreen {
                 200,
                 20,
                 I18n.translate("gui.done"),
-                buttonWidget -> this.minecraft.openScreen(this.field_21335)
+                buttonWidget -> this.minecraft.openScreen(this.parent)
             )
         );
     }
@@ -79,7 +79,7 @@ public class SkinOptionsScreen extends GameOptionsScreen {
 
     private String getPlayerModelPartDisplayString(PlayerModelPart part) {
         String string;
-        if (this.field_21336.getEnabledPlayerModelParts().contains(part)) {
+        if (this.gameOptions.getEnabledPlayerModelParts().contains(part)) {
             string = I18n.translate("options.on");
         } else {
             string = I18n.translate("options.off");

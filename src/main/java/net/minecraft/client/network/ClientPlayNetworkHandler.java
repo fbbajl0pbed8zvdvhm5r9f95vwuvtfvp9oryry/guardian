@@ -22,7 +22,6 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4703;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -155,6 +154,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.recipe.book.ClientRecipeBook;
+import net.minecraft.client.render.debug.BeeDebugRenderer;
 import net.minecraft.client.render.debug.GoalSelectorDebugRenderer;
 import net.minecraft.client.render.debug.NeighborUpdateDebugRenderer;
 import net.minecraft.client.render.debug.VillageDebugRenderer;
@@ -927,7 +927,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     @Override
     public void onPlayerSpawnPosition(PlayerSpawnPositionS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        this.client.player.setPlayerSpawn(packet.getPos(), true);
+        this.client.player.setPlayerSpawn(packet.getPos(), true, false);
         this.client.world.getLevelProperties().setSpawnPos(packet.getPos());
     }
 
@@ -1977,7 +1977,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 }
 
                 this.client.debugRenderer.villageDebugRenderer.addBrain(brain);
-            } else if (CustomPayloadS2CPacket.field_21559.equals(identifier)) {
+            } else if (CustomPayloadS2CPacket.DEBUG_BEE.equals(identifier)) {
                 double h = packetByteBuf.readDouble();
                 double mb = packetByteBuf.readDouble();
                 double nb = packetByteBuf.readDouble();
@@ -2003,30 +2003,30 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     path4 = Path.fromBuffer(packetByteBuf);
                 }
 
-                class_4703.class_4704 lvt20 = new class_4703.class_4704(uUID2, ob, position2, path4, blockPos8, blockPos9, pb);
+                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, ob, position2, path4, blockPos8, blockPos9, pb);
                 int qb = packetByteBuf.readInt();
 
                 for (int rb = 0; rb < qb; rb++) {
                     String string10 = packetByteBuf.readString();
-                    lvt20.field_21542.add(string10);
+                    bee.field_21542.add(string10);
                 }
 
                 int sb = packetByteBuf.readInt();
 
                 for (int tb = 0; tb < sb; tb++) {
                     BlockPos blockPos10 = packetByteBuf.readBlockPos();
-                    lvt20.field_21734.add(blockPos10);
+                    bee.blacklistedHives.add(blockPos10);
                 }
 
-                this.client.debugRenderer.field_21547.method_23805(lvt20);
-            } else if (CustomPayloadS2CPacket.field_21560.equals(identifier)) {
+                this.client.debugRenderer.beeDebugRenderer.addBee(bee);
+            } else if (CustomPayloadS2CPacket.DEBUG_HIVE.equals(identifier)) {
                 BlockPos blockPos11 = packetByteBuf.readBlockPos();
                 String string11 = packetByteBuf.readString();
                 int ub = packetByteBuf.readInt();
                 int vb = packetByteBuf.readInt();
                 boolean bl7 = packetByteBuf.readBoolean();
-                class_4703.class_4705 lvt9 = new class_4703.class_4705(blockPos11, string11, ub, vb, bl7, this.world.getTime());
-                this.client.debugRenderer.field_21547.method_23807(lvt9);
+                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string11, ub, vb, bl7, this.world.getTime());
+                this.client.debugRenderer.beeDebugRenderer.addHive(hive);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {

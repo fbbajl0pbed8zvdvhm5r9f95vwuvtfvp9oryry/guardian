@@ -458,16 +458,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         if (!this.client.skipGameRender) {
             int i = (int)(this.client.mouse.getX() * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth());
             int j = (int)(this.client.mouse.getY() * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight());
-            int k = this.client.options.maxFps;
             MatrixStack matrixStack = new MatrixStack();
             RenderSystem.viewport(0, 0, this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             if (tick && this.client.world != null) {
                 this.client.getProfiler().push("level");
-                int l = 30;
-                long m = Util.getMeasuringTimeNano() - startTime;
-                long n = 1000000000 / l;
-                long o = Math.max(n * 3L / 4L - m, n / 10L);
-                this.renderWorld(tickDelta, Util.getMeasuringTimeNano() + o, matrixStack);
+                this.renderWorld(tickDelta, startTime, matrixStack);
                 if (this.client.isIntegratedServerRunning() && this.lastWorldIconUpdate < Util.getMeasuringTimeMs() - 1000L) {
                     this.lastWorldIconUpdate = Util.getMeasuringTimeMs();
                     if (!this.client.getServer().hasIconFile()) {
@@ -625,11 +620,11 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
         this.client.getProfiler().swap("camera");
         Camera camera = this.camera;
         this.viewDistance = this.client.options.viewDistance * 16;
-        Matrix4f matrix4f = this.method_22973(camera, tickDelta, true);
-        this.method_22709(matrix4f);
-        this.bobViewWhenHurt(matrix, tickDelta);
+        MatrixStack matrixStack = new MatrixStack();
+        matrixStack.peek().getModel().multiply(this.method_22973(camera, tickDelta, true));
+        this.bobViewWhenHurt(matrixStack, tickDelta);
         if (this.client.options.bobView) {
-            this.bobView(matrix, tickDelta);
+            this.bobView(matrixStack, tickDelta);
         }
 
         float f = MathHelper.lerp(tickDelta, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
@@ -642,12 +637,14 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             float g = 5.0F / (f * f + 5.0F) - f * 0.04F;
             g *= g;
             Vector3f vector3f = new Vector3f(0.0F, MathHelper.SQUARE_ROOT_OF_TWO / 2.0F, MathHelper.SQUARE_ROOT_OF_TWO / 2.0F);
-            matrix.multiply(vector3f.getDegreesQuaternion((this.ticks + tickDelta) * i));
-            matrix.scale(1.0F / g, 1.0F, 1.0F);
+            matrixStack.multiply(vector3f.getDegreesQuaternion((this.ticks + tickDelta) * i));
+            matrixStack.scale(1.0F / g, 1.0F, 1.0F);
             float h = -(this.ticks + tickDelta) * i;
-            matrix.multiply(vector3f.getDegreesQuaternion(h));
+            matrixStack.multiply(vector3f.getDegreesQuaternion(h));
         }
 
+        Matrix4f matrix4f = matrixStack.peek().getModel();
+        this.method_22709(matrix4f);
         camera.update(
             this.client.world,
             this.client.getCameraEntity() == null ? this.client.player : this.client.getCameraEntity(),

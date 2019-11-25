@@ -105,8 +105,8 @@ public class LightmapTextureManager implements AutoCloseable {
 
                 for (int n = 0; n < 16; n++) {
                     for (int o = 0; o < 16; o++) {
-                        float p = this.method_23284(clientWorld, n) * g;
-                        float q = this.method_23284(clientWorld, o) * m;
+                        float p = this.getBrightness(clientWorld, n) * g;
+                        float q = this.getBrightness(clientWorld, o) * m;
                         float r = q;
                         float s = q * ((q * 0.6F + 0.4F) * 0.6F + 0.4F);
                         float t = q * (q * q * 0.6F + 0.4F);
@@ -163,12 +163,20 @@ public class LightmapTextureManager implements AutoCloseable {
         return 1.0F - g * g * g * g;
     }
 
-    private float method_23284(World world, int i) {
-        return world.dimension.method_23759(i);
+    private float getBrightness(World world, int i) {
+        return world.dimension.getBrightness(i);
     }
 
-    public static int method_23687(int i, int j) {
-        return i << 4 | j << 20;
+    public static int pack(int block, int sky) {
+        return block << 4 | sky << 20;
+    }
+
+    public static int getBlockLightCoordinates(int light) {
+        return light >> 4 & 65535;
+    }
+
+    public static int getSkyLightCoordinates(int light) {
+        return light >> 20 & 65535;
     }
 }
 

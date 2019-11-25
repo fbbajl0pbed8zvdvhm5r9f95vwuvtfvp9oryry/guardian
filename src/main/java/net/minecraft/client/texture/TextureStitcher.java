@@ -9,15 +9,13 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1055$class_4726;
-import net.minecraft.class_1058$class_4727;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TextureStitcher {
     private static final Comparator<TextureStitcher.Holder> comparator = Comparator.<TextureStitcher.Holder, Integer>comparing(holder -> -holder.height)
         .thenComparing(holder -> -holder.width)
-        .thenComparing(holder -> holder.sprite.method_24121());
+        .thenComparing(holder -> holder.sprite.getId());
     private final int mipLevel;
     private final Set<TextureStitcher.Holder> holders = Sets.newHashSetWithExpectedSize(256);
     private final List<TextureStitcher.Slot> slots = Lists.newArrayListWithCapacity(256);
@@ -40,8 +38,8 @@ public class TextureStitcher {
         return this.height;
     }
 
-    public void add(class_1058$class_4727 lvt1) {
-        TextureStitcher.Holder holder = new TextureStitcher.Holder(lvt1, this.mipLevel);
+    public void add(Sprite.Info info) {
+        TextureStitcher.Holder holder = new TextureStitcher.Holder(info, this.mipLevel);
         this.holders.add(holder);
     }
 
@@ -61,12 +59,12 @@ public class TextureStitcher {
         this.height = MathHelper.smallestEncompassingPowerOfTwo(this.height);
     }
 
-    public void getStitchedSprites(class_1055$class_4726 lvt1) {
+    public void getStitchedSprites(TextureStitcher.SpriteConsumer spriteConsumer) {
         for (TextureStitcher.Slot slot : this.slots) {
             slot.addAllFilledSlots(slotx -> {
                 TextureStitcher.Holder holder = slotx.getTexture();
-                class_1058$class_4727 lvt4 = holder.sprite;
-                lvt1.load(lvt4, this.width, this.height, slotx.getX(), slotx.getY());
+                Sprite.Info info = holder.sprite;
+                spriteConsumer.load(info, this.width, this.height, slotx.getX(), slotx.getY());
             });
         }
     }
@@ -125,14 +123,14 @@ public class TextureStitcher {
 
     @Environment(EnvType.CLIENT)
     static class Holder {
-        public final class_1058$class_4727 sprite;
+        public final Sprite.Info sprite;
         public final int width;
         public final int height;
 
-        public Holder(class_1058$class_4727 lvt1, int mipLevel) {
-            this.sprite = lvt1;
-            this.width = TextureStitcher.applyMipLevel(lvt1.method_24123(), mipLevel);
-            this.height = TextureStitcher.applyMipLevel(lvt1.method_24125(), mipLevel);
+        public Holder(Sprite.Info sprite, int mipLevel) {
+            this.sprite = sprite;
+            this.width = TextureStitcher.applyMipLevel(sprite.getWidth(), mipLevel);
+            this.height = TextureStitcher.applyMipLevel(sprite.getHeight(), mipLevel);
         }
 
         @Override
@@ -242,6 +240,11 @@ public class TextureStitcher {
                 + this.subSlots
                 + '}';
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface SpriteConsumer {
+        void load(Sprite.Info info, int i, int j, int k, int l);
     }
 }
 

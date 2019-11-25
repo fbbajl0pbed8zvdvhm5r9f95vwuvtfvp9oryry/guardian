@@ -32,12 +32,12 @@ public class CaveDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, double d, double e, double f, long l) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
-        BlockPos blockPos = new BlockPos(d, 0.0, f);
+        BlockPos blockPos = new BlockPos(cameraX, 0.0, cameraZ);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
@@ -45,22 +45,22 @@ public class CaveDebugRenderer implements DebugRenderer.Renderer {
         for (Entry<BlockPos, BlockPos> entry : this.field_4507.entrySet()) {
             BlockPos blockPos2 = entry.getKey();
             BlockPos blockPos3 = entry.getValue();
-            float g = blockPos3.getX() * 128 % 256 / 256.0F;
-            float h = blockPos3.getY() * 128 % 256 / 256.0F;
-            float i = blockPos3.getZ() * 128 % 256 / 256.0F;
-            float j = this.field_4508.get(blockPos2);
+            float f = blockPos3.getX() * 128 % 256 / 256.0F;
+            float g = blockPos3.getY() * 128 % 256 / 256.0F;
+            float h = blockPos3.getZ() * 128 % 256 / 256.0F;
+            float i = this.field_4508.get(blockPos2);
             if (blockPos.isWithinDistance(blockPos2, 160.0)) {
                 WorldRenderer.drawBox(
                     bufferBuilder,
-                    blockPos2.getX() + 0.5F - d - j,
-                    blockPos2.getY() + 0.5F - e - j,
-                    blockPos2.getZ() + 0.5F - f - j,
-                    blockPos2.getX() + 0.5F - d + j,
-                    blockPos2.getY() + 0.5F - e + j,
-                    blockPos2.getZ() + 0.5F - f + j,
+                    blockPos2.getX() + 0.5F - cameraX - i,
+                    blockPos2.getY() + 0.5F - cameraY - i,
+                    blockPos2.getZ() + 0.5F - cameraZ - i,
+                    blockPos2.getX() + 0.5F - cameraX + i,
+                    blockPos2.getY() + 0.5F - cameraY + i,
+                    blockPos2.getZ() + 0.5F - cameraZ + i,
+                    f,
                     g,
                     h,
-                    i,
                     0.5F
                 );
             }
@@ -70,12 +70,12 @@ public class CaveDebugRenderer implements DebugRenderer.Renderer {
             if (blockPos.isWithinDistance(blockPos4, 160.0)) {
                 WorldRenderer.drawBox(
                     bufferBuilder,
-                    blockPos4.getX() - d,
-                    blockPos4.getY() - e,
-                    blockPos4.getZ() - f,
-                    blockPos4.getX() + 1.0F - d,
-                    blockPos4.getY() + 1.0F - e,
-                    blockPos4.getZ() + 1.0F - f,
+                    blockPos4.getX() - cameraX,
+                    blockPos4.getY() - cameraY,
+                    blockPos4.getZ() - cameraZ,
+                    blockPos4.getX() + 1.0F - cameraX,
+                    blockPos4.getY() + 1.0F - cameraY,
+                    blockPos4.getZ() + 1.0F - cameraZ,
                     1.0F,
                     1.0F,
                     1.0F,

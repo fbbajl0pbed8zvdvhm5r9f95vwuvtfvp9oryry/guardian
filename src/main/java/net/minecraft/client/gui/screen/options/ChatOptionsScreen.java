@@ -57,7 +57,7 @@ public class ChatOptionsScreen extends GameOptionsScreen {
                 200,
                 20,
                 I18n.translate("gui.done"),
-                buttonWidget -> this.minecraft.openScreen(this.field_21335)
+                buttonWidget -> this.minecraft.openScreen(this.parent)
             )
         );
     }
@@ -70,7 +70,7 @@ public class ChatOptionsScreen extends GameOptionsScreen {
     }
 
     public void setNarratorMessage() {
-        this.narratorOptionButton.setMessage(Option.NARRATOR.getMessage(this.field_21336));
+        this.narratorOptionButton.setMessage(Option.NARRATOR.getMessage(this.gameOptions));
     }
 }
 

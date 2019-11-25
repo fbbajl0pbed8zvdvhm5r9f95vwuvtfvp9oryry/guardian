@@ -17,7 +17,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1058$class_4727;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
 import net.minecraft.client.util.PngFile;
 import net.minecraft.container.PlayerContainer;
@@ -43,12 +42,11 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
     private final List<Sprite> animatedSprites = Lists.newArrayList();
     private final Set<Identifier> spritesToLoad = Sets.newHashSet();
     private final Map<Identifier, Sprite> sprites = Maps.newHashMap();
-    private final Identifier field_21749;
+    private final Identifier id;
     private final int maxTextureSize;
-    private int mipLevel;
 
     public SpriteAtlasTexture(Identifier identifier) {
-        this.field_21749 = identifier;
+        this.id = identifier;
         this.maxTextureSize = RenderSystem.maxSupportedTextureSize();
     }
 
@@ -59,8 +57,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
     public void upload(SpriteAtlasTexture.Data data) {
         this.spritesToLoad.clear();
         this.spritesToLoad.addAll(data.spriteIds);
-        LOGGER.info("Created: {}x{} {}-atlas", data.width, data.height, this.field_21749);
-        TextureUtil.prepareImage(this.getGlId(), this.mipLevel, data.width, data.height);
+        LOGGER.info("Created: {}x{}x{} {}-atlas", data.width, data.height, data.field_21795, this.id);
+        TextureUtil.prepareImage(this.getGlId(), data.field_21795, data.width, data.height);
         this.clear();
 
         for (Sprite sprite : data.sprites) {
@@ -71,7 +69,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Stitching texture atlas");
                 CrashReportSection crashReportSection = crashReport.addElement("Texture being stitched together");
-                crashReportSection.add("Atlas path", this.field_21749);
+                crashReportSection.add("Atlas path", this.id);
                 crashReportSection.add("Sprite", sprite);
                 throw new CrashException(crashReport);
             }
@@ -82,47 +80,49 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
         }
     }
 
-    public SpriteAtlasTexture.Data stitch(ResourceManager resourceManager, Stream<Identifier> stream, Profiler profiler, int i) {
+    public SpriteAtlasTexture.Data stitch(ResourceManager resourceManager, Stream<Identifier> idStream, Profiler profiler, int mipmapLevel) {
         profiler.push("preparing");
-        Set<Identifier> set = stream.peek(identifier -> {
+        Set<Identifier> set = idStream.peek(identifier -> {
             if (identifier == null) {
                 throw new IllegalArgumentException("Location cannot be null!");
             }
         }).collect(Collectors.toSet());
-        int j = this.maxTextureSize;
-        TextureStitcher textureStitcher = new TextureStitcher(j, j, i);
-        int k = Integer.MAX_VALUE;
-        int l = 1 << i;
+        int i = this.maxTextureSize;
+        TextureStitcher textureStitcher = new TextureStitcher(i, i, mipmapLevel);
+        int j = Integer.MAX_VALUE;
+        int k = 1 << mipmapLevel;
         profiler.swap("extracting_frames");
 
-        for (class_1058$class_4727 lvt11 : this.loadSprites(resourceManager, set)) {
-            k = Math.min(k, Math.min(lvt11.method_24123(), lvt11.method_24125()));
-            int m = Math.min(Integer.lowestOneBit(lvt11.method_24123()), Integer.lowestOneBit(lvt11.method_24125()));
-            if (m < l) {
+        for (Sprite.Info info : this.loadSprites(resourceManager, set)) {
+            j = Math.min(j, Math.min(info.getWidth(), info.getHeight()));
+            int l = Math.min(Integer.lowestOneBit(info.getWidth()), Integer.lowestOneBit(info.getHeight()));
+            if (l < k) {
                 LOGGER.warn(
                     "Texture {} with size {}x{} limits mip level from {} to {}",
-                    lvt11.method_24121(),
-                    lvt11.method_24123(),
-                    lvt11.method_24125(),
-                    MathHelper.log2(l),
-                    MathHelper.log2(m)
+                    info.getId(),
+                    info.getWidth(),
+                    info.getHeight(),
+                    MathHelper.log2(k),
+                    MathHelper.log2(l)
                 );
-                l = m;
+                k = l;
             }
 
-            textureStitcher.add(lvt11);
+            textureStitcher.add(info);
         }
 
-        int n = Math.min(k, l);
-        int o = MathHelper.log2(n);
-        this.mipLevel = i;
-        if (o < this.mipLevel) {
-            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.field_21749, this.mipLevel, o, n);
-            this.mipLevel = o;
+        int m = Math.min(j, k);
+        int n = MathHelper.log2(m);
+        int o;
+        if (n < mipmapLevel) {
+            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.id, mipmapLevel, n, m);
+            o = n;
+        } else {
+            o = mipmapLevel;
         }
 
         profiler.swap("register");
-        textureStitcher.add(MissingSprite.method_24104());
+        textureStitcher.add(MissingSprite.getMissingInfo());
         profiler.swap("stitching");
 
         try {
@@ -134,38 +134,38 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
                 "Sprites",
                 textureStitcherCannotFitException.getSprites()
                     .stream()
-                    .map(lvt0 -> String.format("%s[%dx%d]", lvt0.method_24121(), lvt0.method_24123(), lvt0.method_24125()))
+                    .map(info -> String.format("%s[%dx%d]", info.getId(), info.getWidth(), info.getHeight()))
                     .collect(Collectors.joining(","))
             );
-            crashReportSection.add("Max Texture Size", j);
+            crashReportSection.add("Max Texture Size", i);
             throw new CrashException(crashReport);
         }
 
         profiler.swap("loading");
-        List<Sprite> list = this.loadSprites(resourceManager, textureStitcher);
+        List<Sprite> list = this.method_18161(resourceManager, textureStitcher, o);
         profiler.pop();
-        return new SpriteAtlasTexture.Data(set, textureStitcher.getWidth(), textureStitcher.getHeight(), list);
+        return new SpriteAtlasTexture.Data(set, textureStitcher.getWidth(), textureStitcher.getHeight(), o, list);
     }
 
-    private Collection<class_1058$class_4727> loadSprites(ResourceManager resourceManager, Set<Identifier> set) {
+    private Collection<Sprite.Info> loadSprites(ResourceManager resourceManager, Set<Identifier> ids) {
         List<CompletableFuture<?>> list = Lists.newArrayList();
-        ConcurrentLinkedQueue<class_1058$class_4727> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
+        ConcurrentLinkedQueue<Sprite.Info> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
 
-        for (Identifier identifier : set) {
+        for (Identifier identifier : ids) {
             if (!MissingSprite.getMissingSpriteId().equals(identifier)) {
                 list.add(CompletableFuture.runAsync(() -> {
                     Identifier identifier2 = this.getTexturePath(identifier);
 
-                    class_1058$class_4727 lvt5;
+                    Sprite.Info info;
                     try (Resource resource = resourceManager.getResource(identifier2)) {
                         PngFile pngFile = new PngFile(resource.toString(), resource.getInputStream());
                         AnimationResourceMetadata animationResourceMetadata = resource.getMetadata(AnimationResourceMetadata.READER);
                         if (animationResourceMetadata == null) {
-                            animationResourceMetadata = AnimationResourceMetadata.field_21768;
+                            animationResourceMetadata = AnimationResourceMetadata.EMPTY;
                         }
 
                         Pair<Integer, Integer> pair = animationResourceMetadata.method_24141(pngFile.width, pngFile.height);
-                        lvt5 = new class_1058$class_4727(identifier, pair.getFirst(), pair.getSecond(), animationResourceMetadata);
+                        info = new Sprite.Info(identifier, pair.getFirst(), pair.getSecond(), animationResourceMetadata);
                     } catch (RuntimeException runtimeException) {
                         LOGGER.error("Unable to parse metadata from {} : {}", identifier2, runtimeException);
                         return;
@@ -174,7 +174,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
                         return;
                     }
 
-                    concurrentLinkedQueue.add(lvt5);
+                    concurrentLinkedQueue.add(info);
                 }, Util.getServerWorkerExecutor()));
             }
         }
@@ -183,16 +183,16 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
         return concurrentLinkedQueue;
     }
 
-    private List<Sprite> loadSprites(ResourceManager resourceManager, TextureStitcher stitcher) {
+    private List<Sprite> method_18161(ResourceManager resourceManager, TextureStitcher textureStitcher, int i) {
         ConcurrentLinkedQueue<Sprite> concurrentLinkedQueue = new ConcurrentLinkedQueue<>();
         List<CompletableFuture<?>> list = Lists.newArrayList();
-        stitcher.getStitchedSprites((lvt4, i, j, k, l) -> {
-            if (lvt4 == MissingSprite.method_24104()) {
-                MissingSprite missingSprite = MissingSprite.getMissingSprite(this, this.mipLevel, i, j, k, l);
+        textureStitcher.getStitchedSprites((info, j, k, l, m) -> {
+            if (info == MissingSprite.getMissingInfo()) {
+                MissingSprite missingSprite = MissingSprite.getMissingSprite(this, i, j, k, l, m);
                 concurrentLinkedQueue.add(missingSprite);
             } else {
                 list.add(CompletableFuture.runAsync(() -> {
-                    Sprite sprite = this.loadSprite(resourceManager, lvt4, i, j, k, l);
+                    Sprite sprite = this.loadSprite(resourceManager, info, j, k, i, l, m);
                     if (sprite != null) {
                         concurrentLinkedQueue.add(sprite);
                     }
@@ -204,12 +204,12 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
     }
 
     @Nullable
-    private Sprite loadSprite(ResourceManager container, class_1058$class_4727 lvt2, int i, int j, int k, int l) {
-        Identifier identifier = this.getTexturePath(lvt2.method_24121());
+    private Sprite loadSprite(ResourceManager container, Sprite.Info info, int i, int j, int k, int l, int m) {
+        Identifier identifier = this.getTexturePath(info.getId());
 
         try (Resource resource = container.getResource(identifier)) {
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
-            return new Sprite(this, lvt2, this.mipLevel, i, j, k, l, nativeImage);
+            return new Sprite(this, info, k, i, j, l, m, nativeImage);
         } catch (RuntimeException runtimeException) {
             LOGGER.error("Unable to parse metadata from {}", identifier, runtimeException);
             return null;
@@ -240,26 +240,26 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
         }
     }
 
-    public void setMipLevel(int mipLevel) {
-        this.mipLevel = mipLevel;
-    }
-
-    public Sprite getSprite(Identifier identifier) {
-        Sprite sprite = this.sprites.get(identifier);
+    public Sprite getSprite(Identifier id) {
+        Sprite sprite = this.sprites.get(id);
         return sprite == null ? this.sprites.get(MissingSprite.getMissingSpriteId()) : sprite;
     }
 
     public void clear() {
         for (Sprite sprite : this.sprites.values()) {
-            sprite.destroy();
+            sprite.close();
         }
 
         this.sprites.clear();
         this.animatedSprites.clear();
     }
 
-    public Identifier method_24106() {
-        return this.field_21749;
+    public Identifier getId() {
+        return this.id;
+    }
+
+    public void method_24198(SpriteAtlasTexture.Data data) {
+        this.setFilter(false, data.field_21795 > 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -267,13 +267,15 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
         final Set<Identifier> spriteIds;
         final int width;
         final int height;
+        final int field_21795;
         final List<Sprite> sprites;
 
-        public Data(Set<Identifier> spriteIds, int width, int height, List<Sprite> sprites) {
+        public Data(Set<Identifier> spriteIds, int width, int height, int i, List<Sprite> list) {
             this.spriteIds = spriteIds;
             this.width = width;
             this.height = height;
-            this.sprites = sprites;
+            this.field_21795 = i;
+            this.sprites = list;
         }
     }
 }

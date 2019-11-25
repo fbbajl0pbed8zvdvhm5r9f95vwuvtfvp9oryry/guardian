@@ -207,7 +207,7 @@ public class ServerWorld extends World {
 
     @Override
     public Biome getGeneratorStoredBiome(int biomeX, int biomeY, int biomeZ) {
-        return this.getChunkManager().getChunkGenerator().getBiomeSource().getStoredBiome(biomeX, biomeY, biomeZ);
+        return this.getChunkManager().getChunkGenerator().getBiomeSource().getBiomeForNoiseGen(biomeX, biomeY, biomeZ);
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -451,7 +451,7 @@ public class ServerWorld extends World {
         if (this.random.nextInt(16) == 0) {
             BlockPos blockPos2 = this.getTopPosition(Heightmap.Type.MOTION_BLOCKING, this.getRandomPosInChunk(i, 0, j, 15));
             BlockPos blockPos3 = blockPos2.down();
-            Biome biome = this.method_23753(blockPos2);
+            Biome biome = this.getBiome(blockPos2);
             if (biome.canSetSnow(this, blockPos3)) {
                 this.setBlockState(blockPos3, Blocks.ICE.getDefaultState());
             }
@@ -460,7 +460,7 @@ public class ServerWorld extends World {
                 this.setBlockState(blockPos2, Blocks.SNOW.getDefaultState());
             }
 
-            if (bl && this.method_23753(blockPos3).getPrecipitation() == Biome.Precipitation.RAIN) {
+            if (bl && this.getBiome(blockPos3).getPrecipitation() == Biome.Precipitation.RAIN) {
                 this.getBlockState(blockPos3).getBlock().rainTick(this, blockPos3);
             }
         }

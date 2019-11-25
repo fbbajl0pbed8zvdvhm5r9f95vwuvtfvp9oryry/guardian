@@ -49,7 +49,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
     }
 
     public Identifier getTexture(PaintingEntity paintingEntity) {
-        return MinecraftClient.getInstance().getPaintingManager().getBackSprite().method_24119().method_24106();
+        return MinecraftClient.getInstance().getPaintingManager().getBackSprite().getAtlas().getId();
     }
 
     private void method_4074(MatrixStack matrixStack, VertexConsumer vertexConsumer, PaintingEntity paintingEntity, int i, int j, Sprite sprite, Sprite sprite2) {
@@ -102,7 +102,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                     gb = MathHelper.floor(paintingEntity.getZ() + (ab + bb) / 2.0F / 16.0F);
                 }
 
-                int hb = WorldRenderer.method_23794(paintingEntity.world, new BlockPos(eb, fb, gb));
+                int hb = WorldRenderer.getLightmapCoordinates(paintingEntity.world, new BlockPos(eb, fb, gb));
                 float ib = sprite.getFrameU(d * (w - y));
                 float jb = sprite.getFrameU(d * (w - (y + 1)));
                 float kb = sprite.getFrameV(e * (x - z));
@@ -143,7 +143,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
             .texture(h, i)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(n)
-            .method_23763(matrix3f, k, l, m)
+            .normal(matrix3f, k, l, m)
             .next();
     }
 }

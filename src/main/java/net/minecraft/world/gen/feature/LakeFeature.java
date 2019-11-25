@@ -107,7 +107,7 @@ public class LakeFeature extends Feature<BushFeatureConfig> {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
                         if (isDirt(iWorld.getBlockState(blockPos2).getBlock()) && iWorld.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
-                            Biome biome = iWorld.method_23753(blockPos2);
+                            Biome biome = iWorld.getBiome(blockPos2);
                             if (biome.getSurfaceConfig().getTopMaterial().getBlock() == Blocks.MYCELIUM) {
                                 iWorld.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
                             } else {
@@ -145,7 +145,7 @@ public class LakeFeature extends Feature<BushFeatureConfig> {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (iWorld.method_23753(blockPos3).canSetSnow(iWorld, blockPos3, false)) {
+                    if (iWorld.getBiome(blockPos3).canSetSnow(iWorld, blockPos3, false)) {
                         iWorld.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
                     }
                 }

@@ -26,14 +26,14 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, double d, double e, double f, long l) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
         BlockView blockView = this.client.player.world;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.lineWidth(2.0F);
         RenderSystem.disableTexture();
         RenderSystem.depthMask(false);
-        BlockPos blockPos = new BlockPos(d, e, f);
+        BlockPos blockPos = new BlockPos(cameraX, cameraY, cameraZ);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-6, -6, -6), blockPos.add(6, 6, 6))) {
             BlockState blockState = blockView.getBlockState(blockPos2);
@@ -41,25 +41,25 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                 VoxelShape voxelShape = blockState.getOutlineShape(blockView, blockPos2);
 
                 for (Box box : voxelShape.getBoundingBoxes()) {
-                    Box box2 = box.offset(blockPos2).expand(0.002).offset(-d, -e, -f);
-                    double g = box2.x1;
-                    double h = box2.y1;
-                    double i = box2.z1;
-                    double j = box2.x2;
-                    double k = box2.y2;
-                    double m = box2.z2;
-                    float n = 1.0F;
-                    float o = 0.0F;
-                    float p = 0.0F;
-                    float q = 0.5F;
+                    Box box2 = box.offset(blockPos2).expand(0.002).offset(-cameraX, -cameraY, -cameraZ);
+                    double d = box2.x1;
+                    double e = box2.y1;
+                    double f = box2.z1;
+                    double g = box2.x2;
+                    double h = box2.y2;
+                    double i = box2.z2;
+                    float j = 1.0F;
+                    float k = 0.0F;
+                    float l = 0.0F;
+                    float m = 0.5F;
                     if (blockState.isSideSolidFullSquare(blockView, blockPos2, Direction.WEST)) {
                         Tessellator tessellator = Tessellator.getInstance();
                         BufferBuilder bufferBuilder = tessellator.getBuffer();
                         bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
-                        bufferBuilder.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder.vertex(g, h, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder.vertex(g, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder.vertex(g, k, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder.vertex(d, e, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder.vertex(d, e, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder.vertex(d, h, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder.vertex(d, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
                         tessellator.draw();
                     }
 
@@ -67,10 +67,10 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         Tessellator tessellator2 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder2 = tessellator2.getBuffer();
                         bufferBuilder2.begin(5, VertexFormats.POSITION_COLOR);
-                        bufferBuilder2.vertex(g, k, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder2.vertex(g, h, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder2.vertex(j, k, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder2.vertex(j, h, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder2.vertex(d, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder2.vertex(d, e, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder2.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder2.vertex(g, e, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
                         tessellator2.draw();
                     }
 
@@ -78,10 +78,10 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         Tessellator tessellator3 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder3 = tessellator3.getBuffer();
                         bufferBuilder3.begin(5, VertexFormats.POSITION_COLOR);
-                        bufferBuilder3.vertex(j, h, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder3.vertex(j, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder3.vertex(j, k, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder3.vertex(j, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder3.vertex(g, e, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder3.vertex(g, e, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder3.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder3.vertex(g, h, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
                         tessellator3.draw();
                     }
 
@@ -89,10 +89,10 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         Tessellator tessellator4 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder4 = tessellator4.getBuffer();
                         bufferBuilder4.begin(5, VertexFormats.POSITION_COLOR);
-                        bufferBuilder4.vertex(j, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder4.vertex(j, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder4.vertex(g, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder4.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder4.vertex(g, h, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder4.vertex(g, e, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder4.vertex(d, h, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder4.vertex(d, e, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
                         tessellator4.draw();
                     }
 
@@ -100,10 +100,10 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         Tessellator tessellator5 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder5 = tessellator5.getBuffer();
                         bufferBuilder5.begin(5, VertexFormats.POSITION_COLOR);
-                        bufferBuilder5.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder5.vertex(j, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder5.vertex(g, h, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder5.vertex(j, h, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder5.vertex(d, e, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder5.vertex(g, e, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder5.vertex(d, e, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder5.vertex(g, e, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
                         tessellator5.draw();
                     }
 
@@ -111,10 +111,10 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                         Tessellator tessellator6 = Tessellator.getInstance();
                         BufferBuilder bufferBuilder6 = tessellator6.getBuffer();
                         bufferBuilder6.begin(5, VertexFormats.POSITION_COLOR);
-                        bufferBuilder6.vertex(g, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder6.vertex(g, k, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder6.vertex(j, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                        bufferBuilder6.vertex(j, k, m).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder6.vertex(d, h, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder6.vertex(d, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder6.vertex(g, h, f).color(1.0F, 0.0F, 0.0F, 0.5F).next();
+                        bufferBuilder6.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).next();
                         tessellator6.draw();
                     }
                 }

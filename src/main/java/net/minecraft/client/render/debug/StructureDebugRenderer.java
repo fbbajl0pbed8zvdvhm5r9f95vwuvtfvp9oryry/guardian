@@ -30,23 +30,23 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, double d, double e, double f, long l) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
         Camera camera = this.field_4624.gameRenderer.getCamera();
         IWorld iWorld = this.field_4624.world;
         DimensionType dimensionType = iWorld.getDimension().getType();
         BlockPos blockPos = new BlockPos(camera.getPos().x, 0.0, camera.getPos().z);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getLines());
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
         if (this.field_4626.containsKey(dimensionType)) {
             for (BlockBox blockBox : this.field_4626.get(dimensionType).values()) {
                 if (blockPos.isWithinDistance(blockBox.method_22874(), 500.0)) {
                     WorldRenderer.drawBox(
                         vertexConsumer,
-                        blockBox.minX - d,
-                        blockBox.minY - e,
-                        blockBox.minZ - f,
-                        blockBox.maxX + 1 - d,
-                        blockBox.maxY + 1 - e,
-                        blockBox.maxZ + 1 - f,
+                        blockBox.minX - cameraX,
+                        blockBox.minY - cameraY,
+                        blockBox.minZ - cameraZ,
+                        blockBox.maxX + 1 - cameraX,
+                        blockBox.maxY + 1 - cameraY,
+                        blockBox.maxZ + 1 - cameraZ,
                         1.0F,
                         1.0F,
                         1.0F,
@@ -65,12 +65,12 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                     if (boolean_) {
                         WorldRenderer.drawBox(
                             vertexConsumer,
-                            blockBox2.minX - d,
-                            blockBox2.minY - e,
-                            blockBox2.minZ - f,
-                            blockBox2.maxX + 1 - d,
-                            blockBox2.maxY + 1 - e,
-                            blockBox2.maxZ + 1 - f,
+                            blockBox2.minX - cameraX,
+                            blockBox2.minY - cameraY,
+                            blockBox2.minZ - cameraZ,
+                            blockBox2.maxX + 1 - cameraX,
+                            blockBox2.maxY + 1 - cameraY,
+                            blockBox2.maxZ + 1 - cameraZ,
                             0.0F,
                             1.0F,
                             0.0F,
@@ -79,12 +79,12 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                     } else {
                         WorldRenderer.drawBox(
                             vertexConsumer,
-                            blockBox2.minX - d,
-                            blockBox2.minY - e,
-                            blockBox2.minZ - f,
-                            blockBox2.maxX + 1 - d,
-                            blockBox2.maxY + 1 - e,
-                            blockBox2.maxZ + 1 - f,
+                            blockBox2.minX - cameraX,
+                            blockBox2.minY - cameraY,
+                            blockBox2.minZ - cameraZ,
+                            blockBox2.maxX + 1 - cameraX,
+                            blockBox2.maxY + 1 - cameraY,
+                            blockBox2.maxZ + 1 - cameraZ,
                             0.0F,
                             0.0F,
                             1.0F,
