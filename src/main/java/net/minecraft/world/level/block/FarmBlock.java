@@ -116,6 +116,10 @@ public class FarmBlock extends Block {
         return false;
     }
 
+    public boolean isViewBlocking(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return true;
+    }
+
     static {
         MOISTURE = BlockStateProperties.MOISTURE;
         SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 15.0, 16.0);

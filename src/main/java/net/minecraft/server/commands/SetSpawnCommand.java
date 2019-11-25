@@ -32,7 +32,7 @@ public class SetSpawnCommand {
 
         while(var3.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-            serverPlayer.setRespawnPosition(blockPos, true);
+            serverPlayer.setRespawnPosition(blockPos, true, false);
         }
 
         if (collection.size() == 1) {

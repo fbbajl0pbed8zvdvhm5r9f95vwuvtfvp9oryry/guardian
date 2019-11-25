@@ -3,6 +3,8 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
+import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
+import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import java.util.Calendar;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,8 +15,10 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,34 +78,40 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> extends Block
         boolean bl = level != null;
         BlockState blockState = bl ? blockEntity.getBlockState() : (BlockState)Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
         ChestType chestType = blockState.hasProperty(ChestBlock.TYPE) ? (ChestType)blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
-        boolean bl2 = chestType != ChestType.SINGLE;
-        poseStack.pushPose();
-        float g = ((Direction)blockState.getValue(ChestBlock.FACING)).toYRot();
-        poseStack.translate(0.5, 0.5, 0.5);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(-g));
-        poseStack.translate(-0.5, -0.5, -0.5);
-        float k;
-        if (bl) {
-            k = ChestBlock.getCombinedOpenness((LidBlockEntity)blockEntity, blockState, level, blockEntity.getBlockPos(), f);
-        } else {
-            k = ((LidBlockEntity)blockEntity).getOpenNess(f);
-        }
-
-        k = 1.0F - k;
-        k = 1.0F - k * k * k;
-        Material material = Sheets.chooseMaterial(blockEntity, chestType, this.xmasTextures);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, RenderType::entityCutout);
-        if (bl2) {
-            if (chestType == ChestType.LEFT) {
-                this.render(poseStack, vertexConsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, k, i, j);
+        Block block = blockState.getBlock();
+        if (block instanceof ChestBlock) {
+            ChestBlock chestBlock = (ChestBlock)block;
+            boolean bl2 = chestType != ChestType.SINGLE;
+            poseStack.pushPose();
+            float g = ((Direction)blockState.getValue(ChestBlock.FACING)).toYRot();
+            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(-g));
+            poseStack.translate(-0.5, -0.5, -0.5);
+            DoubleBlockCombiner.NeighborCombineResult neighborCombineResult2;
+            if (bl) {
+                neighborCombineResult2 = ChestBlock.combine(chestBlock, blockState, level, blockEntity.getBlockPos(), true);
             } else {
-                this.render(poseStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, k, i, j);
+                neighborCombineResult2 = DoubleBlockCombiner.Combiner::acceptNone;
             }
-        } else {
-            this.render(poseStack, vertexConsumer, this.lid, this.lock, this.bottom, k, i, j);
-        }
 
-        poseStack.popPose();
+            float h = ((Float2FloatFunction)neighborCombineResult2.apply(ChestBlock.opennessCombiner((LidBlockEntity)blockEntity))).get(f);
+            h = 1.0F - h;
+            h = 1.0F - h * h * h;
+            int k = ((Int2IntFunction)neighborCombineResult2.apply(new BrightnessCombiner())).applyAsInt(i);
+            Material material = Sheets.chooseMaterial(blockEntity, chestType, this.xmasTextures);
+            VertexConsumer vertexConsumer = material.buffer(multiBufferSource, RenderType::entityCutout);
+            if (bl2) {
+                if (chestType == ChestType.LEFT) {
+                    this.render(poseStack, vertexConsumer, this.doubleRightLid, this.doubleRightLock, this.doubleRightBottom, h, k, j);
+                } else {
+                    this.render(poseStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, h, k, j);
+                }
+            } else {
+                this.render(poseStack, vertexConsumer, this.lid, this.lock, this.bottom, h, k, j);
+            }
+
+            poseStack.popPose();
+        }
     }
 
     private void render(PoseStack poseStack, VertexConsumer vertexConsumer, ModelPart modelPart, ModelPart modelPart2, ModelPart modelPart3, float f, int i, int j) {

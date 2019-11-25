@@ -193,9 +193,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        Direction direction = (Direction)blockState.getValue(FACING);
-        Direction direction2 = blockState.getValue(PART) == BedPart.HEAD ? direction : direction.getOpposite();
-        switch (direction2) {
+        Direction direction = getConnectedDirection(blockState).getOpposite();
+        switch (direction) {
             case NORTH:
                 return NORTH_SHAPE;
             case SOUTH:
@@ -205,6 +204,17 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             default:
                 return EAST_SHAPE;
         }
+    }
+
+    public static Direction getConnectedDirection(BlockState blockState) {
+        Direction direction = (Direction)blockState.getValue(FACING);
+        return blockState.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
+        BedPart bedPart = (BedPart)blockState.getValue(PART);
+        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
     public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos, int i) {
@@ -291,6 +301,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     }
 
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -300,10 +314,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative((Direction)blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
-    }
-
-    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
-        return false;
     }
 
     static {

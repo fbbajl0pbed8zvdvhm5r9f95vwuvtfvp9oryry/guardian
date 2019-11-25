@@ -26,7 +26,7 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         double g = (double)Util.getNanos();
         if (g - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = g;
@@ -35,10 +35,10 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
-        Iterator var14 = this.shapes.iterator();
+        Iterator var12 = this.shapes.iterator();
 
-        while(var14.hasNext()) {
-            VoxelShape voxelShape = (VoxelShape)var14.next();
+        while(var12.hasNext()) {
+            VoxelShape voxelShape = (VoxelShape)var12.next();
             LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -d, -e, -f, 1.0F, 1.0F, 1.0F, 1.0F);
         }
 

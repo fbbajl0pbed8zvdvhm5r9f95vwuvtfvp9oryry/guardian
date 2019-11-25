@@ -23,7 +23,7 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         LevelAccessor levelAccessor = this.minecraft.level;
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
@@ -33,10 +33,10 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
-        Iterator var15 = BlockPos.betweenClosed(blockPos.offset(-40, 0, -40), blockPos.offset(40, 0, 40)).iterator();
+        Iterator var13 = BlockPos.betweenClosed(blockPos.offset(-40, 0, -40), blockPos.offset(40, 0, 40)).iterator();
 
-        while(var15.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var15.next();
+        while(var13.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var13.next();
             int i = levelAccessor.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockPos2.getX(), blockPos2.getZ());
             if (levelAccessor.getBlockState(blockPos2.offset(0, i, 0).below()).isAir()) {
                 LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, (double)((float)blockPos2.getX() + 0.25F) - d, (double)i - e, (double)((float)blockPos2.getZ() + 0.25F) - f, (double)((float)blockPos2.getX() + 0.75F) - d, (double)i + 0.09375 - e, (double)((float)blockPos2.getZ() + 0.75F) - f, 0.0F, 0.0F, 1.0F, 0.5F);

@@ -31,24 +31,24 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.pathMaxDist.put(i, f);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         if (!this.pathMap.isEmpty()) {
-            long m = Util.getMillis();
-            Iterator var13 = this.pathMap.keySet().iterator();
+            long l = Util.getMillis();
+            Iterator var11 = this.pathMap.keySet().iterator();
 
-            while(var13.hasNext()) {
-                Integer integer = (Integer)var13.next();
+            while(var11.hasNext()) {
+                Integer integer = (Integer)var11.next();
                 Path path = (Path)this.pathMap.get(integer);
                 float g = (Float)this.pathMaxDist.get(integer);
                 renderPath(path, g, true, true, d, e, f);
             }
 
-            Integer[] var17 = (Integer[])this.creationMap.keySet().toArray(new Integer[0]);
-            int var18 = var17.length;
+            Integer[] var15 = (Integer[])this.creationMap.keySet().toArray(new Integer[0]);
+            int var16 = var15.length;
 
-            for(int var19 = 0; var19 < var18; ++var19) {
-                Integer integer2 = var17[var19];
-                if (m - (Long)this.creationMap.get(integer2) > 5000L) {
+            for(int var17 = 0; var17 < var16; ++var17) {
+                Integer integer2 = var15[var17];
+                if (l - (Long)this.creationMap.get(integer2) > 5000L) {
                     this.pathMap.remove(integer2);
                     this.creationMap.remove(integer2);
                 }

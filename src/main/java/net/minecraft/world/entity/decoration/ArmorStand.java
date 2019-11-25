@@ -87,6 +87,10 @@ public class ArmorStand extends LivingEntity {
         this.setPos(d, e, f);
     }
 
+    public boolean isGlowing() {
+        return !this.isMarker() && super.isGlowing();
+    }
+
     public void refreshDimensions() {
         double d = this.getX();
         double e = this.getY();

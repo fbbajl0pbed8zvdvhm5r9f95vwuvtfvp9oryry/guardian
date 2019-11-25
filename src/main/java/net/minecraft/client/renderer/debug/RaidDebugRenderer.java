@@ -24,12 +24,12 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.raidCenters = collection;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         BlockPos blockPos = this.getCamera().getBlockPosition();
-        Iterator var12 = this.raidCenters.iterator();
+        Iterator var10 = this.raidCenters.iterator();
 
-        while(var12.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var12.next();
+        while(var10.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var10.next();
             if (blockPos.closerThan(blockPos2, 160.0)) {
                 highlightRaidCenter(blockPos2);
             }

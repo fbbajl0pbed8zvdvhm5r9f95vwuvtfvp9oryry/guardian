@@ -107,20 +107,31 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         this.model.prepareMobModel(livingEntity, q, p, g);
-        boolean bl = this.isVisible(livingEntity, false);
-        boolean bl2 = !bl && !livingEntity.isInvisibleTo(Minecraft.getInstance().player);
+        boolean bl = livingEntity.isGlowing();
+        boolean bl2 = this.isVisible(livingEntity, false);
+        boolean bl3 = !bl2 && !livingEntity.isInvisibleTo(Minecraft.getInstance().player);
         this.model.setupAnim(livingEntity, q, p, o, k, m);
-        if (bl || bl2) {
-            ResourceLocation resourceLocation = this.getTextureLocation(livingEntity);
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bl2 ? RenderType.entityTranslucent(resourceLocation) : this.model.renderType(resourceLocation));
-            this.model.renderToBuffer(poseStack, vertexConsumer, i, getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, g)), 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+        ResourceLocation resourceLocation = this.getTextureLocation(livingEntity);
+        RenderType renderType3;
+        if (bl3) {
+            renderType3 = RenderType.entityTranslucent(resourceLocation);
+        } else if (bl2) {
+            renderType3 = this.model.renderType(resourceLocation);
+        } else {
+            renderType3 = RenderType.outline(resourceLocation);
+        }
+
+        if (bl2 || bl3 || bl) {
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType3);
+            int r = getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, g));
+            this.model.renderToBuffer(poseStack, vertexConsumer, i, r, 1.0F, 1.0F, 1.0F, bl3 ? 0.15F : 1.0F);
         }
 
         if (!livingEntity.isSpectator()) {
-            Iterator var20 = this.layers.iterator();
+            Iterator var23 = this.layers.iterator();
 
-            while(var20.hasNext()) {
-                RenderLayer<T, M> renderLayer = (RenderLayer)var20.next();
+            while(var23.hasNext()) {
+                RenderLayer<T, M> renderLayer = (RenderLayer)var23.next();
                 renderLayer.render(poseStack, multiBufferSource, i, livingEntity, q, p, g, o, k, m);
             }
         }

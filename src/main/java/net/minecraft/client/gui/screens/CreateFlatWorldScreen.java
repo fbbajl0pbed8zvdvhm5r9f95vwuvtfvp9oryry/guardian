@@ -100,6 +100,10 @@ public class CreateFlatWorldScreen extends Screen {
         return this.list.getSelected() != null;
     }
 
+    public void onClose() {
+        this.minecraft.setScreen(this.parent);
+    }
+
     public void render(int i, int j, float f) {
         this.renderBackground();
         this.list.render(i, j, f);

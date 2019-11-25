@@ -77,7 +77,7 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.brainDumpsPerEntity.put(brainDump.uuid, brainDump);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

@@ -23,10 +23,10 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
         this.markers.clear();
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
-        long m = Util.getMillis();
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
+        long l = Util.getMillis();
         this.markers.entrySet().removeIf((entry) -> {
-            return m > ((Marker)entry.getValue()).removeAtTime;
+            return l > ((Marker)entry.getValue()).removeAtTime;
         });
         this.markers.forEach(this::renderMarker);
     }

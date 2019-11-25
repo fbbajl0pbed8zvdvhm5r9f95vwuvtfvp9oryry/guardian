@@ -59,11 +59,16 @@ public class RandomStrollGoal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        return !this.mob.getNavigation().isDone();
+        return !this.mob.getNavigation().isDone() && !this.mob.isVehicle();
     }
 
     public void start() {
         this.mob.getNavigation().moveTo(this.wantedX, this.wantedY, this.wantedZ, this.speedModifier);
+    }
+
+    public void stop() {
+        this.mob.getNavigation().stop();
+        super.stop();
     }
 
     public void trigger() {

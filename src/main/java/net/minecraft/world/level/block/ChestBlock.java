@@ -3,6 +3,9 @@ package net.minecraft.world.level.block;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.BiPredicate;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,13 +61,23 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape EAST_AABB;
     protected static final VoxelShape AABB;
-    private static final ChestSearchCallback<Container> CHEST_COMBINER;
-    private static final ChestSearchCallback<MenuProvider> MENU_PROVIDER_COMBINER;
-    private static final ChestSearchCallback<Float2FloatFunction> OPENNES_COMBINER;
+    protected final Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityType;
+    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>> CHEST_COMBINER;
+    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>> MENU_PROVIDER_COMBINER;
 
-    protected ChestBlock(Block.Properties properties) {
+    protected ChestBlock(Block.Properties properties, Supplier<BlockEntityType<? extends ChestBlockEntity>> supplier) {
         super(properties);
+        this.blockEntityType = supplier;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(TYPE, ChestType.SINGLE)).setValue(WATERLOGGED, false));
+    }
+
+    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
+        ChestType chestType = (ChestType)blockState.getValue(TYPE);
+        if (chestType == ChestType.SINGLE) {
+            return DoubleBlockCombiner.BlockType.SINGLE;
+        } else {
+            return chestType == ChestType.RIGHT ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
+        }
     }
 
     public RenderShape getRenderShape(BlockState blockState) {
@@ -186,62 +200,53 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
     }
 
     @Nullable
-    public static <T> T combineWithNeigbour(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, boolean bl, ChestSearchCallback<T> chestSearchCallback) {
-        BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
-        if (!(blockEntity instanceof ChestBlockEntity)) {
-            return null;
-        } else if (!bl && isChestBlockedAt(levelAccessor, blockPos)) {
-            return null;
-        } else {
-            ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity;
-            ChestType chestType = (ChestType)blockState.getValue(TYPE);
-            if (chestType == ChestType.SINGLE) {
-                return chestSearchCallback.acceptSingle(chestBlockEntity);
-            } else {
-                BlockPos blockPos2 = blockPos.relative(getConnectedDirection(blockState));
-                BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-                if (blockState2.getBlock() == blockState.getBlock()) {
-                    ChestType chestType2 = (ChestType)blockState2.getValue(TYPE);
-                    if (chestType2 != ChestType.SINGLE && chestType != chestType2 && blockState2.getValue(FACING) == blockState.getValue(FACING)) {
-                        if (!bl && isChestBlockedAt(levelAccessor, blockPos2)) {
-                            return null;
-                        }
-
-                        BlockEntity blockEntity2 = levelAccessor.getBlockEntity(blockPos2);
-                        if (blockEntity2 instanceof ChestBlockEntity) {
-                            ChestBlockEntity chestBlockEntity2 = chestType == ChestType.RIGHT ? chestBlockEntity : (ChestBlockEntity)blockEntity2;
-                            ChestBlockEntity chestBlockEntity3 = chestType == ChestType.RIGHT ? (ChestBlockEntity)blockEntity2 : chestBlockEntity;
-                            return chestSearchCallback.acceptDouble(chestBlockEntity2, chestBlockEntity3);
-                        }
-                    }
-                }
-
-                return chestSearchCallback.acceptSingle(chestBlockEntity);
-            }
-        }
+    public static Container getContainer(ChestBlock chestBlock, BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
+        return (Container)((Optional)combine(chestBlock, blockState, level, blockPos, bl).apply(CHEST_COMBINER)).orElse((Object)null);
     }
 
-    @Nullable
-    public static Container getContainer(BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
-        return (Container)combineWithNeigbour(blockState, level, blockPos, bl, CHEST_COMBINER);
+    public static DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(ChestBlock chestBlock, BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
+        BiPredicate biPredicate2;
+        if (bl) {
+            biPredicate2 = (levelAccessor, blockPosx) -> {
+                return false;
+            };
+        } else {
+            biPredicate2 = ChestBlock::isChestBlockedAt;
+        }
+
+        return DoubleBlockCombiner.combineWithNeigbour((BlockEntityType)chestBlock.blockEntityType.get(), ChestBlock::getBlockType, ChestBlock::getConnectedDirection, FACING, blockState, level, blockPos, biPredicate2);
     }
 
     @Nullable
     public MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        return (MenuProvider)combineWithNeigbour(blockState, level, blockPos, false, MENU_PROVIDER_COMBINER);
+        return (MenuProvider)((Optional)combine(this, blockState, level, blockPos, false).apply(MENU_PROVIDER_COMBINER)).orElse((Object)null);
     }
 
     @Environment(EnvType.CLIENT)
-    public static float getCombinedOpenness(LidBlockEntity lidBlockEntity, BlockState blockState, Level level, BlockPos blockPos, float f) {
-        Float2FloatFunction float2FloatFunction = (Float2FloatFunction)combineWithNeigbour(blockState, level, blockPos, true, OPENNES_COMBINER);
-        return float2FloatFunction == null ? lidBlockEntity.getOpenNess(f) : float2FloatFunction.get(f);
+    public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lidBlockEntity) {
+        return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
+            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+                return (f) -> {
+                    return Math.max(chestBlockEntity.getOpenNess(f), chestBlockEntity2.getOpenNess(f));
+                };
+            }
+
+            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
+                return chestBlockEntity::getOpenNess;
+            }
+
+            public Float2FloatFunction acceptNone() {
+                LidBlockEntity var10000 = lidBlockEntity;
+                return var10000::getOpenNess;
+            }
+        };
     }
 
     public BlockEntity newBlockEntity(BlockGetter blockGetter) {
         return new ChestBlockEntity();
     }
 
-    private static boolean isChestBlockedAt(LevelAccessor levelAccessor, BlockPos blockPos) {
+    public static boolean isChestBlockedAt(LevelAccessor levelAccessor, BlockPos blockPos) {
         return isBlockedChestByBlock(levelAccessor, blockPos) || isCatSittingOnChest(levelAccessor, blockPos);
     }
 
@@ -271,7 +276,7 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
     }
 
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
-        return AbstractContainerMenu.getRedstoneSignalFromContainer(getContainer(blockState, level, blockPos, false));
+        return AbstractContainerMenu.getRedstoneSignalFromContainer(getContainer(this, blockState, level, blockPos, false));
     }
 
     public BlockState rotate(BlockState blockState, Rotation rotation) {
@@ -299,19 +304,23 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
         WEST_AABB = Block.box(0.0, 0.0, 1.0, 15.0, 14.0, 15.0);
         EAST_AABB = Block.box(1.0, 0.0, 1.0, 16.0, 14.0, 15.0);
         AABB = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
-        CHEST_COMBINER = new ChestSearchCallback<Container>() {
-            public Container acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                return new CompoundContainer(chestBlockEntity, chestBlockEntity2);
+        CHEST_COMBINER = new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>>() {
+            public Optional<Container> acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+                return Optional.of(new CompoundContainer(chestBlockEntity, chestBlockEntity2));
             }
 
-            public Container acceptSingle(ChestBlockEntity chestBlockEntity) {
-                return chestBlockEntity;
+            public Optional<Container> acceptSingle(ChestBlockEntity chestBlockEntity) {
+                return Optional.of(chestBlockEntity);
+            }
+
+            public Optional<Container> acceptNone() {
+                return Optional.empty();
             }
         };
-        MENU_PROVIDER_COMBINER = new ChestSearchCallback<MenuProvider>() {
-            public MenuProvider acceptDouble(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
+        MENU_PROVIDER_COMBINER = new DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>() {
+            public Optional<MenuProvider> acceptDouble(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
                 final Container container = new CompoundContainer(chestBlockEntity, chestBlockEntity2);
-                return new MenuProvider() {
+                return Optional.of(new MenuProvider() {
                     @Nullable
                     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
                         if (chestBlockEntity.canOpen(player) && chestBlockEntity2.canOpen(player)) {
@@ -330,30 +339,17 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
                             return (Component)(chestBlockEntity2.hasCustomName() ? chestBlockEntity2.getDisplayName() : new TranslatableComponent("container.chestDouble", new Object[0]));
                         }
                     }
-                };
+                });
             }
 
-            public MenuProvider acceptSingle(ChestBlockEntity chestBlockEntity) {
-                return chestBlockEntity;
-            }
-        };
-        OPENNES_COMBINER = new ChestSearchCallback<Float2FloatFunction>() {
-            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                return (f) -> {
-                    return Math.max(chestBlockEntity.getOpenNess(f), chestBlockEntity2.getOpenNess(f));
-                };
+            public Optional<MenuProvider> acceptSingle(ChestBlockEntity chestBlockEntity) {
+                return Optional.of(chestBlockEntity);
             }
 
-            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
-                return chestBlockEntity::getOpenNess;
+            public Optional<MenuProvider> acceptNone() {
+                return Optional.empty();
             }
         };
-    }
-
-    interface ChestSearchCallback<T> {
-        T acceptDouble(ChestBlockEntity var1, ChestBlockEntity var2);
-
-        T acceptSingle(ChestBlockEntity var1);
     }
 }
 

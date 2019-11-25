@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -26,13 +26,14 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
         int i = blockPos2.getX() >> 4;
         int j = blockPos2.getZ() >> 4;
         this.chunks = new ChunkAccess[i - this.centerX + 1][j - this.centerZ + 1];
+        ChunkSource chunkSource = level.getChunkSource();
         this.allEmpty = true;
 
         int m;
         int n;
         for(m = this.centerX; m <= i; ++m) {
             for(n = this.centerZ; n <= j; ++n) {
-                this.chunks[m - this.centerX][n - this.centerZ] = level.getChunk(m, n, ChunkStatus.FULL, false);
+                this.chunks[m - this.centerX][n - this.centerZ] = chunkSource.getChunkNow(m, n);
             }
         }
 

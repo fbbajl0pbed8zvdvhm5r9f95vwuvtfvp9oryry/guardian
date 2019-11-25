@@ -351,8 +351,19 @@ public class ClientLevel extends Level {
     public void animateTick(int i, int j, int k) {
         int l = true;
         Random random = new Random();
-        ItemStack itemStack = this.minecraft.player.getMainHandItem();
-        boolean bl = this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE && !itemStack.isEmpty() && itemStack.getItem() == Blocks.BARRIER.asItem();
+        boolean bl = false;
+        if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
+            Iterator var7 = this.minecraft.player.getHandSlots().iterator();
+
+            while(var7.hasNext()) {
+                ItemStack itemStack = (ItemStack)var7.next();
+                if (itemStack.getItem() == Blocks.BARRIER.asItem()) {
+                    bl = true;
+                    break;
+                }
+            }
+        }
+
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for(int m = 0; m < 667; ++m) {

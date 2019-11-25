@@ -31,7 +31,7 @@ public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.startPoses.add(blockPos);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -40,10 +40,10 @@ public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
-        Iterator var14 = this.tunnelsList.entrySet().iterator();
+        Iterator var12 = this.tunnelsList.entrySet().iterator();
 
-        while(var14.hasNext()) {
-            Map.Entry<BlockPos, BlockPos> entry = (Map.Entry)var14.next();
+        while(var12.hasNext()) {
+            Map.Entry<BlockPos, BlockPos> entry = (Map.Entry)var12.next();
             BlockPos blockPos2 = (BlockPos)entry.getKey();
             BlockPos blockPos3 = (BlockPos)entry.getValue();
             float g = (float)(blockPos3.getX() * 128 % 256) / 256.0F;
@@ -55,10 +55,10 @@ public class CaveDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        var14 = this.startPoses.iterator();
+        var12 = this.startPoses.iterator();
 
-        while(var14.hasNext()) {
-            BlockPos blockPos4 = (BlockPos)var14.next();
+        while(var12.hasNext()) {
+            BlockPos blockPos4 = (BlockPos)var12.next();
             if (blockPos.closerThan(blockPos4, 160.0)) {
                 LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, (double)blockPos4.getX() - d, (double)blockPos4.getY() - e, (double)blockPos4.getZ() - f, (double)((float)blockPos4.getX() + 1.0F) - d, (double)((float)blockPos4.getY() + 1.0F) - e, (double)((float)blockPos4.getZ() + 1.0F) - f, 1.0F, 1.0F, 1.0F, 1.0F);
             }

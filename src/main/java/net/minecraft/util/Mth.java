@@ -98,6 +98,15 @@ public class Mth {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static long clamp(long l, long m, long n) {
+        if (l < m) {
+            return m;
+        } else {
+            return l > n ? n : l;
+        }
+    }
+
     public static double clamp(double d, double e, double f) {
         if (d < e) {
             return e;

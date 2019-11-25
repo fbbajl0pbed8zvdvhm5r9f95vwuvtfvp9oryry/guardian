@@ -33,7 +33,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         double g = (double)Util.getNanos();
         if (g - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = g;
@@ -53,10 +53,10 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             RenderSystem.depthMask(false);
             Map<ChunkPos, String> map = (Map)this.data.serverData.getNow((Object)null);
             double h = this.minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
-            Iterator var16 = this.data.clientData.entrySet().iterator();
+            Iterator var14 = this.data.clientData.entrySet().iterator();
 
-            while(var16.hasNext()) {
-                Map.Entry<ChunkPos, String> entry = (Map.Entry)var16.next();
+            while(var14.hasNext()) {
+                Map.Entry<ChunkPos, String> entry = (Map.Entry)var14.next();
                 ChunkPos chunkPos = (ChunkPos)entry.getKey();
                 String string = (String)entry.getValue();
                 if (map != null) {
@@ -65,11 +65,11 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 String[] strings = string.split("\n");
                 int i = 0;
-                String[] var22 = strings;
-                int var23 = strings.length;
+                String[] var20 = strings;
+                int var21 = strings.length;
 
-                for(int var24 = 0; var24 < var23; ++var24) {
-                    String string2 = var22[var24];
+                for(int var22 = 0; var22 < var21; ++var22) {
+                    String string2 = var20[var22];
                     DebugRenderer.renderFloatingText(string2, (double)((chunkPos.x << 4) + 8), h + (double)i, (double)((chunkPos.z << 4) + 8), -1, 0.15F);
                     i -= 2;
                 }

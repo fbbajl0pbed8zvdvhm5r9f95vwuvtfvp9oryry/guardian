@@ -145,7 +145,7 @@ public class StructureTemplate {
     public List<StructureBlockInfo> filterBlocks(BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, Block block, boolean bl) {
         List<StructureBlockInfo> list = Lists.newArrayList();
         BoundingBox boundingBox = structurePlaceSettings.getBoundingBox();
-        Iterator var7 = structurePlaceSettings.getPalette(this.palettes, blockPos).iterator();
+        Iterator var7 = structurePlaceSettings.getRandomPalette(this.palettes, blockPos).iterator();
 
         while(true) {
             StructureBlockInfo structureBlockInfo;
@@ -189,7 +189,7 @@ public class StructureTemplate {
         if (this.palettes.isEmpty()) {
             return false;
         } else {
-            List<StructureBlockInfo> list = structurePlaceSettings.getPalette(this.palettes, blockPos);
+            List<StructureBlockInfo> list = structurePlaceSettings.getRandomPalette(this.palettes, blockPos);
             if ((!list.isEmpty() || !structurePlaceSettings.isIgnoreEntities() && !this.entityInfoList.isEmpty()) && this.size.getX() >= 1 && this.size.getY() >= 1 && this.size.getZ() >= 1) {
                 BoundingBox boundingBox = structurePlaceSettings.getBoundingBox();
                 List<BlockPos> list2 = Lists.newArrayListWithCapacity(structurePlaceSettings.shouldKeepLiquids() ? list.size() : 0);

@@ -29,18 +29,18 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         LevelAccessor levelAccessor = this.minecraft.level;
         DimensionType dimensionType = levelAccessor.getDimension().getType();
         BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
-        Iterator var16;
+        Iterator var14;
         if (this.postMainBoxes.containsKey(dimensionType)) {
-            var16 = ((Map)this.postMainBoxes.get(dimensionType)).values().iterator();
+            var14 = ((Map)this.postMainBoxes.get(dimensionType)).values().iterator();
 
-            while(var16.hasNext()) {
-                BoundingBox boundingBox = (BoundingBox)var16.next();
+            while(var14.hasNext()) {
+                BoundingBox boundingBox = (BoundingBox)var14.next();
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
                     LevelRenderer.renderLineBox(vertexConsumer, (double)boundingBox.x0 - d, (double)boundingBox.y0 - e, (double)boundingBox.z0 - f, (double)(boundingBox.x1 + 1) - d, (double)(boundingBox.y1 + 1) - e, (double)(boundingBox.z1 + 1) - f, 1.0F, 1.0F, 1.0F, 1.0F);
                 }
@@ -48,10 +48,10 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (this.postPiecesBoxes.containsKey(dimensionType)) {
-            var16 = ((Map)this.postPiecesBoxes.get(dimensionType)).entrySet().iterator();
+            var14 = ((Map)this.postPiecesBoxes.get(dimensionType)).entrySet().iterator();
 
-            while(var16.hasNext()) {
-                Map.Entry<String, BoundingBox> entry = (Map.Entry)var16.next();
+            while(var14.hasNext()) {
+                Map.Entry<String, BoundingBox> entry = (Map.Entry)var14.next();
                 String string = (String)entry.getKey();
                 BoundingBox boundingBox2 = (BoundingBox)entry.getValue();
                 Boolean boolean_ = (Boolean)((Map)this.startPiecesMap.get(dimensionType)).get(string);

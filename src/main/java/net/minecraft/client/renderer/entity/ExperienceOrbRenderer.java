@@ -45,7 +45,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
         int t = true;
         int u = (int)((Mth.sin(r + 4.1887903F) + 1.0F) * 0.1F * 255.0F);
         poseStack.translate(0.0, 0.10000000149011612, 0.0);
-        poseStack.mulPose(this.entityRenderDispatcher.camera.rotation());
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
         poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
         float v = 0.3F;
         poseStack.scale(0.3F, 0.3F, 0.3F);

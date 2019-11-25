@@ -73,6 +73,10 @@ public class SelectWorldScreen extends Screen {
         return super.keyPressed(i, j, k) ? true : this.searchBox.keyPressed(i, j, k);
     }
 
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
+    }
+
     public boolean charTyped(char c, int i) {
         return this.searchBox.charTyped(c, i);
     }

@@ -19,7 +19,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, long l) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         RenderSystem.enableDepthTest();
         RenderSystem.shadeModel(7425);
         RenderSystem.enableAlphaTest();
@@ -36,73 +36,73 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.lineWidth(1.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
-        int t;
         int s;
-        for(t = -16; t <= 32; t += 16) {
-            for(s = -16; s <= 32; s += 16) {
-                bufferBuilder.vertex(i + (double)t, g, j + (double)s).color(1.0F, 0.0F, 0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex(i + (double)t, g, j + (double)s).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                bufferBuilder.vertex(i + (double)t, h, j + (double)s).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                bufferBuilder.vertex(i + (double)t, h, j + (double)s).color(1.0F, 0.0F, 0.0F, 0.0F).endVertex();
+        int r;
+        for(s = -16; s <= 32; s += 16) {
+            for(r = -16; r <= 32; r += 16) {
+                bufferBuilder.vertex(i + (double)s, g, j + (double)r).color(1.0F, 0.0F, 0.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(i + (double)s, g, j + (double)r).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                bufferBuilder.vertex(i + (double)s, h, j + (double)r).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                bufferBuilder.vertex(i + (double)s, h, j + (double)r).color(1.0F, 0.0F, 0.0F, 0.0F).endVertex();
             }
         }
 
-        for(t = 2; t < 16; t += 2) {
-            bufferBuilder.vertex(i + (double)t, g, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, g, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, h, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, h, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, g, j + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, g, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, h, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + (double)t, h, j + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+        for(s = 2; s < 16; s += 2) {
+            bufferBuilder.vertex(i + (double)s, g, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, g, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, h, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, h, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, g, j + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, g, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, h, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + (double)s, h, j + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        for(t = 2; t < 16; t += 2) {
-            bufferBuilder.vertex(i, g, j + (double)t).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i, g, j + (double)t).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, h, j + (double)t).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, h, j + (double)t).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, g, j + (double)t).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, g, j + (double)t).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, h, j + (double)t).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, h, j + (double)t).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+        for(s = 2; s < 16; s += 2) {
+            bufferBuilder.vertex(i, g, j + (double)s).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i, g, j + (double)s).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, h, j + (double)s).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, h, j + (double)s).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, g, j + (double)s).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, g, j + (double)s).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, h, j + (double)s).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, h, j + (double)s).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        double u;
-        for(t = 0; t <= 256; t += 2) {
-            u = (double)t - e;
-            bufferBuilder.vertex(i, u, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i, u, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, u, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, u, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, u, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, u, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, u, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+        double t;
+        for(s = 0; s <= 256; s += 2) {
+            t = (double)s - e;
+            bufferBuilder.vertex(i, t, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i, t, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, t, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, t, j + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, t, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, t, j).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, t, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
         tesselator.end();
         RenderSystem.lineWidth(2.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
-        for(t = 0; t <= 16; t += 16) {
-            for(s = 0; s <= 16; s += 16) {
-                bufferBuilder.vertex(i + (double)t, g, j + (double)s).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex(i + (double)t, g, j + (double)s).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-                bufferBuilder.vertex(i + (double)t, h, j + (double)s).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-                bufferBuilder.vertex(i + (double)t, h, j + (double)s).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+        for(s = 0; s <= 16; s += 16) {
+            for(r = 0; r <= 16; r += 16) {
+                bufferBuilder.vertex(i + (double)s, g, j + (double)r).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(i + (double)s, g, j + (double)r).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+                bufferBuilder.vertex(i + (double)s, h, j + (double)r).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+                bufferBuilder.vertex(i + (double)s, h, j + (double)r).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
             }
         }
 
-        for(t = 0; t <= 256; t += 16) {
-            u = (double)t - e;
-            bufferBuilder.vertex(i, u, j).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i, u, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, u, j + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, u, j + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i + 16.0, u, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, u, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(i, u, j).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+        for(s = 0; s <= 256; s += 16) {
+            t = (double)s - e;
+            bufferBuilder.vertex(i, t, j).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(i, t, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, t, j + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, t, j + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i + 16.0, t, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, t, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(i, t, j).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
         }
 
         tesselator.end();

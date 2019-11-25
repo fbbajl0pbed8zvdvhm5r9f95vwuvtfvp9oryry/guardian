@@ -74,6 +74,10 @@ public class PresetFlatWorldScreen extends Screen {
         this.export.setValue(string);
     }
 
+    public void onClose() {
+        this.minecraft.setScreen(this.parent);
+    }
+
     public void removed() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
