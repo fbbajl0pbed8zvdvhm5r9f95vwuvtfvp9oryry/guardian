@@ -18,27 +18,30 @@ public class FireChargeItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext useOnContext) {
         Level level = useOnContext.getLevel();
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
         BlockPos blockPos = useOnContext.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
+        boolean bl = false;
         if (blockState.getBlock() == Blocks.CAMPFIRE) {
             if (!blockState.getValue(CampfireBlock.LIT) && !blockState.getValue(CampfireBlock.WATERLOGGED)) {
                 this.playSound(level, blockPos);
                 level.setBlockAndUpdate(blockPos, blockState.setValue(CampfireBlock.LIT, true));
+                bl = true;
             }
         } else {
             blockPos = blockPos.relative(useOnContext.getClickedFace());
             if (level.getBlockState(blockPos).isAir()) {
                 this.playSound(level, blockPos);
                 level.setBlockAndUpdate(blockPos, ((FireBlock)Blocks.FIRE).getStateForPlacement(level, blockPos));
+                bl = true;
             }
         }
 
-        useOnContext.getItemInHand().shrink(1);
-        return InteractionResult.SUCCESS;
+        if (bl) {
+            useOnContext.getItemInHand().shrink(1);
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.FAIL;
+        }
     }
 
     private void playSound(Level level, BlockPos blockPos) {
