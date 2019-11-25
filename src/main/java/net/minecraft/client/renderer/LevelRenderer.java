@@ -47,6 +47,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Option;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -944,7 +945,19 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         profilerFiller.popPush("terrain_setup");
         this.setupRender(camera, frustum, bl2, this.frameId++, this.minecraft.player.isSpectator());
         profilerFiller.popPush("updatechunks");
-        this.compileChunksUntil(l);
+        int i = 30;
+        int j = this.minecraft.options.framerateLimit;
+        long m = 33333333L;
+        long n;
+        if (j == Option.FRAMERATE_LIMIT.getMaxValue()) {
+            n = 0L;
+        } else {
+            n = 1000000000 / j;
+        }
+
+        long p = Util.getNanos() - l;
+        long q = Mth.clamp(p * 2L, n, 33333333L);
+        this.compileChunksUntil(l + q);
         profilerFiller.popPush("terrain");
         this.renderChunkLayer(RenderType.solid(), poseStack, d, e, g);
         this.renderChunkLayer(RenderType.cutoutMipped(), poseStack, d, e, g);
@@ -979,22 +992,17 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     entity.zOld = entity.getZ();
                 }
 
-                boolean bl5 = this.shouldShowEntityOutlines()
-                    && (
-                        entity.isGlowing()
-                            || entity instanceof Player && this.minecraft.player.isSpectator() && this.minecraft.options.keySpectatorOutlines.isDown()
-                    );
                 MultiBufferSource multiBufferSource;
-                if (bl5) {
+                if (this.shouldShowEntityOutlines() && entity.isGlowing()) {
                     bl4 = true;
                     OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                     multiBufferSource = outlineBufferSource;
-                    int i = entity.getTeamColor();
-                    int j = 255;
-                    int k = i >> 16 & 0xFF;
-                    int m = i >> 8 & 0xFF;
-                    int n = i & 0xFF;
-                    outlineBufferSource.setColor(k, m, n, 255);
+                    int k = entity.getTeamColor();
+                    int r = 255;
+                    int s = k >> 16 & 0xFF;
+                    int t = k >> 8 & 0xFF;
+                    int u = k & 0xFF;
+                    outlineBufferSource.setColor(s, t, u, 255);
                 } else {
                     multiBufferSource = bufferSource;
                 }
@@ -1020,10 +1028,10 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int o = sortedSet.last().getProgress();
-                        if (o >= 0) {
+                        int v = sortedSet.last().getProgress();
+                        if (v >= 0) {
                             VertexConsumer vertexConsumer = new BreakingTextureGenerator(
-                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(o)), poseStack.last()
+                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(v)), poseStack.last()
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
@@ -1066,17 +1074,17 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
         for (Entry<SortedSet<BlockDestructionProgress>> entry : this.destructionProgress.long2ObjectEntrySet()) {
             BlockPos blockPos3 = BlockPos.of(entry.getLongKey());
-            double p = blockPos3.getX() - d;
-            double q = blockPos3.getY() - e;
-            double r = blockPos3.getZ() - g;
-            if (!(p * p + q * q + r * r > 1024.0)) {
+            double w = blockPos3.getX() - d;
+            double x = blockPos3.getY() - e;
+            double y = blockPos3.getZ() - g;
+            if (!(w * w + x * x + y * y > 1024.0)) {
                 SortedSet<BlockDestructionProgress> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                    int s = sortedSet2.last().getProgress();
+                    int z = sortedSet2.last().getProgress();
                     poseStack.pushPose();
                     poseStack.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - g);
                     VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(
-                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(s)), poseStack.last()
+                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(z)), poseStack.last()
                     );
                     this.minecraft
                         .getBlockRenderer()
@@ -1101,16 +1109,18 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
         RenderSystem.pushMatrix();
         RenderSystem.multMatrix(poseStack.last().pose());
-        this.minecraft.debugRenderer.render(poseStack, bufferSource, d, e, g, l);
+        this.minecraft.debugRenderer.render(poseStack, bufferSource, d, e, g);
         this.renderWorldBounds(camera);
         RenderSystem.popMatrix();
         bufferSource.endBatch(RenderType.lines());
-        bufferSource.endBatch();
         this.renderBuffers.crumblingBufferSource().endBatch();
+        bufferSource.endBatch(RenderType.glint());
+        bufferSource.endBatch(RenderType.entityGlint());
         bufferSource.endBatch(RenderType.waterMask());
         bufferSource.endBatch(Sheets.translucentBlockSheet());
         bufferSource.endBatch(Sheets.bannerSheet());
         bufferSource.endBatch(Sheets.shieldSheet());
+        bufferSource.endBatch();
         profilerFiller.popPush("translucent");
         this.renderChunkLayer(RenderType.translucent(), poseStack, d, e, g);
         profilerFiller.popPush("particles");

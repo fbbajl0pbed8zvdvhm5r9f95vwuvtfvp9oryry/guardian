@@ -167,6 +167,10 @@ public class PackAdapterV4 implements Pack {
                 }
             }
 
+            if ("textures/entity/conduit/closed_eye.png".equals(string) || "textures/entity/conduit/open_eye.png".equals(string)) {
+                return fixConduitEyeTexture(this.pack.getResource(packType, resourceLocation));
+            }
+
             Pair<ChestType, ResourceLocation> pair = CHESTS.get(string);
             if (pair != null) {
                 ChestType chestType = pair.getFirst();
@@ -214,6 +218,18 @@ public class PackAdapterV4 implements Pack {
         }
 
         return null;
+    }
+
+    public static InputStream fixConduitEyeTexture(InputStream inputStream) throws IOException {
+        try (NativeImage nativeImage = NativeImage.read(inputStream)) {
+            int i = nativeImage.getWidth();
+            int j = nativeImage.getHeight();
+
+            try (NativeImage nativeImage2 = new NativeImage(2 * i, 2 * j, true)) {
+                copyRect(nativeImage, nativeImage2, 0, 0, 0, 0, i, j, 1, false, false);
+                return new ByteArrayInputStream(nativeImage2.asByteArray());
+            }
+        }
     }
 
     public static InputStream fixLeftChest(InputStream inputStream) throws IOException {
