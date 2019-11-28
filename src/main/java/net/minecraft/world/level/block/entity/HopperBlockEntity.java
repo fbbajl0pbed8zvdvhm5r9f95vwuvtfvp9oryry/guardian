@@ -104,7 +104,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         if (this.level != null && !this.level.isClientSide) {
             if (!this.isOnCooldown() && (Boolean)this.getBlockState().getValue(HopperBlock.ENABLED)) {
                 boolean bl = false;
-                if (!this.inventoryEmpty()) {
+                if (!this.isEmpty()) {
                     bl = this.ejectItems();
                 }
 
@@ -123,25 +123,6 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         } else {
             return false;
         }
-    }
-
-    private boolean inventoryEmpty() {
-        Iterator var1 = this.items.iterator();
-
-        ItemStack itemStack;
-        do {
-            if (!var1.hasNext()) {
-                return true;
-            }
-
-            itemStack = (ItemStack)var1.next();
-        } while(itemStack.isEmpty());
-
-        return false;
-    }
-
-    public boolean isEmpty() {
-        return this.inventoryEmpty();
     }
 
     private boolean inventoryFull() {

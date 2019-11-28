@@ -25,8 +25,7 @@ public class ArmorItem extends Item {
     private static final UUID[] ARMOR_MODIFIER_UUID_PER_SLOT = new UUID[]{UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"), UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"), UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"), UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")};
     public static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
         protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-            ItemStack itemStack2 = ArmorItem.dispenseArmor(blockSource, itemStack);
-            return itemStack2.isEmpty() ? super.execute(blockSource, itemStack) : itemStack2;
+            return ArmorItem.dispenseArmor(blockSource, itemStack) ? itemStack : super.execute(blockSource, itemStack);
         }
     };
     protected final EquipmentSlot slot;
@@ -34,11 +33,11 @@ public class ArmorItem extends Item {
     protected final float toughness;
     protected final ArmorMaterial material;
 
-    public static ItemStack dispenseArmor(BlockSource blockSource, ItemStack itemStack) {
+    public static boolean dispenseArmor(BlockSource blockSource, ItemStack itemStack) {
         BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
         List<LivingEntity> list = blockSource.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmourEntitySelector(itemStack)));
         if (list.isEmpty()) {
-            return ItemStack.EMPTY;
+            return false;
         } else {
             LivingEntity livingEntity = (LivingEntity)list.get(0);
             EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
@@ -49,7 +48,7 @@ public class ArmorItem extends Item {
                 ((Mob)livingEntity).setPersistenceRequired();
             }
 
-            return itemStack;
+            return true;
         }
     }
 

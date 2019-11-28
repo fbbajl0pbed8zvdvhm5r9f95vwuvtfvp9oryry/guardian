@@ -1027,6 +1027,11 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.connection.teleport(d, e, f, this.yRot, this.xRot);
     }
 
+    public void forceMove(double d, double e, double f) {
+        this.connection.teleport(d, e, f, this.yRot, this.xRot);
+        this.connection.resetPosition();
+    }
+
     public void crit(Entity entity) {
         this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entity, 4));
     }

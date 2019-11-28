@@ -279,46 +279,41 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                try {
-                    if (!uploadLock.tryLock(1L, TimeUnit.SECONDS)) {
-                        return;
-                    }
+                if (!uploadLock.tryLock(1L, TimeUnit.SECONDS)) {
+                    return;
+                }
 
-                    this.status = getLocalizedString("mco.upload.preparing");
-                    UploadInfo uploadInfo = null;
-                    int i = 0;
+                this.status = getLocalizedString("mco.upload.preparing");
+                UploadInfo uploadInfo = null;
+                int i = 0;
 
-                    while(i < 20) {
-                        try {
-                            if (this.cancelled) {
-                                this.uploadCancelled();
-                                return;
-                            }
-
-                            uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
-                            break;
-                        } catch (RetryCallException var20) {
-                            Thread.sleep((long)(var20.delaySeconds * 1000));
-                            ++i;
+                while(i < 20) {
+                    try {
+                        if (this.cancelled) {
+                            this.uploadCancelled();
+                            return;
                         }
-                    }
 
-                    if (uploadInfo == null) {
-                        this.status = getLocalizedString("mco.upload.close.failure");
-                        return;
+                        uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
+                        break;
+                    } catch (RetryCallException var20) {
+                        Thread.sleep((long)(var20.delaySeconds * 1000));
+                        ++i;
                     }
+                }
 
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = getLocalizedString("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = getLocalizedString("mco.upload.close.failure");
+                    return;
+                }
 
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (!uploadInfo.isWorldClosed()) {
+                    this.status = getLocalizedString("mco.upload.close.failure");
+                    return;
+                }
 
+                if (!this.cancelled) {
                     File file2 = new File(Realms.getGameDirectoryPath(), "saves");
                     file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
                     if (this.cancelled) {
@@ -326,59 +321,63 @@ public class RealmsUploadScreen extends RealmsScreen {
                         return;
                     }
 
-                    if (!this.verify(file)) {
-                        long m = file.length();
-                        Unit unit = getLargestUnit(m);
-                        Unit unit2 = getLargestUnit(5368709120L);
-                        if (humanReadableSize(m, unit).equals(humanReadableSize(5368709120L, unit2)) && unit != RealmsUploadScreen.Unit.B) {
-                            Unit unit3 = RealmsUploadScreen.Unit.values()[unit.ordinal() - 1];
-                            this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit3), humanReadableSize(5368709120L, unit3)});
-                            return;
+                    if (this.verify(file)) {
+                        this.status = getLocalizedString("mco.upload.uploading", new Object[]{this.selectedLevel.getLevelName()});
+                        FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, Realms.getSessionId(), Realms.getName(), Realms.getMinecraftVersionString(), this.uploadStatus);
+                        fileUpload.upload((uploadResult) -> {
+                            if (uploadResult.statusCode >= 200 && uploadResult.statusCode < 300) {
+                                this.uploadFinished = true;
+                                this.status = getLocalizedString("mco.upload.done");
+                                this.backButton.setMessage(getLocalizedString("gui.done"));
+                                UploadTokenCache.invalidate(l);
+                            } else if (uploadResult.statusCode == 400 && uploadResult.errorMessage != null) {
+                                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{uploadResult.errorMessage});
+                            } else {
+                                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{uploadResult.statusCode});
+                            }
+
+                        });
+
+                        while(!fileUpload.isFinished()) {
+                            if (this.cancelled) {
+                                fileUpload.cancel();
+                                this.uploadCancelled();
+                                return;
+                            }
+
+                            try {
+                                Thread.sleep(500L);
+                            } catch (InterruptedException var19) {
+                                LOGGER.error("Failed to check Realms file upload status");
+                            }
                         }
 
-                        this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit), humanReadableSize(5368709120L, unit2)});
                         return;
                     }
 
-                    this.status = getLocalizedString("mco.upload.uploading", new Object[]{this.selectedLevel.getLevelName()});
-                    FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, Realms.getSessionId(), Realms.getName(), Realms.getMinecraftVersionString(), this.uploadStatus);
-                    fileUpload.upload((uploadResult) -> {
-                        if (uploadResult.statusCode >= 200 && uploadResult.statusCode < 300) {
-                            this.uploadFinished = true;
-                            this.status = getLocalizedString("mco.upload.done");
-                            this.backButton.setMessage(getLocalizedString("gui.done"));
-                            UploadTokenCache.invalidate(l);
-                        } else if (uploadResult.statusCode == 400 && uploadResult.errorMessage != null) {
-                            this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{uploadResult.errorMessage});
-                        } else {
-                            this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{uploadResult.statusCode});
-                        }
-
-                    });
-
-                    while(!fileUpload.isFinished()) {
-                        if (this.cancelled) {
-                            fileUpload.cancel();
-                            this.uploadCancelled();
-                            return;
-                        }
-
-                        try {
-                            Thread.sleep(500L);
-                        } catch (InterruptedException var19) {
-                            LOGGER.error("Failed to check Realms file upload status");
-                        }
+                    long m = file.length();
+                    Unit unit = getLargestUnit(m);
+                    Unit unit2 = getLargestUnit(5368709120L);
+                    if (humanReadableSize(m, unit).equals(humanReadableSize(5368709120L, unit2)) && unit != RealmsUploadScreen.Unit.B) {
+                        Unit unit3 = RealmsUploadScreen.Unit.values()[unit.ordinal() - 1];
+                        this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit3), humanReadableSize(5368709120L, unit3)});
+                        return;
                     }
 
+                    this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit), humanReadableSize(5368709120L, unit2)});
                     return;
-                } catch (IOException var21) {
-                    this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var21.getMessage()});
-                } catch (RealmsServiceException var22) {
-                    this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var22.toString()});
-                } catch (InterruptedException var23) {
-                    LOGGER.error("Could not acquire upload lock");
                 }
 
+                this.uploadCancelled();
+            } catch (IOException var21) {
+                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var21.getMessage()});
+                return;
+            } catch (RealmsServiceException var22) {
+                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var22.toString()});
+                return;
+            } catch (InterruptedException var23) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
             } finally {
                 this.uploadFinished = true;
                 if (uploadLock.isHeldByCurrentThread()) {
@@ -391,10 +390,11 @@ public class RealmsUploadScreen extends RealmsScreen {
                         file.delete();
                     }
 
-                } else {
-                    return;
                 }
+
+                return;
             }
+
         })).start();
     }
 

@@ -271,9 +271,9 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
             this.putShort(u + 0, (short)(p & '\uffff'));
             this.putShort(u + 2, (short)(p >> 16 & '\uffff'));
-            this.putByte(u + 4, (byte)((int)(q * 127.0F) & 255));
-            this.putByte(u + 5, (byte)((int)(r * 127.0F) & 255));
-            this.putByte(u + 6, (byte)((int)(s * 127.0F) & 255));
+            this.putByte(u + 4, BufferVertexConsumer.normalIntValue(q));
+            this.putByte(u + 5, BufferVertexConsumer.normalIntValue(r));
+            this.putByte(u + 6, BufferVertexConsumer.normalIntValue(s));
             this.nextElementByte += u + 8;
             this.endVertex();
         } else {

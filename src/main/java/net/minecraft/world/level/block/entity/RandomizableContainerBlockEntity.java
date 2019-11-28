@@ -77,6 +77,11 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         this.lootTableSeed = l;
     }
 
+    public boolean isEmpty() {
+        this.unpackLootTable((Player)null);
+        return this.getItems().stream().allMatch(ItemStack::isEmpty);
+    }
+
     public ItemStack getItem(int i) {
         this.unpackLootTable((Player)null);
         return (ItemStack)this.getItems().get(i);

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Iterator;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
@@ -53,45 +52,6 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
 
     public int getContainerSize() {
         return 27;
-    }
-
-    public boolean isEmpty() {
-        Iterator var1 = this.items.iterator();
-
-        ItemStack itemStack;
-        do {
-            if (!var1.hasNext()) {
-                return true;
-            }
-
-            itemStack = (ItemStack)var1.next();
-        } while(itemStack.isEmpty());
-
-        return false;
-    }
-
-    public ItemStack getItem(int i) {
-        return (ItemStack)this.items.get(i);
-    }
-
-    public ItemStack removeItem(int i, int j) {
-        return ContainerHelper.removeItem(this.items, i, j);
-    }
-
-    public ItemStack removeItemNoUpdate(int i) {
-        return ContainerHelper.takeItem(this.items, i);
-    }
-
-    public void setItem(int i, ItemStack itemStack) {
-        this.items.set(i, itemStack);
-        if (itemStack.getCount() > this.getMaxStackSize()) {
-            itemStack.setCount(this.getMaxStackSize());
-        }
-
-    }
-
-    public void clearContent() {
-        this.items.clear();
     }
 
     protected NonNullList<ItemStack> getItems() {

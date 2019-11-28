@@ -144,6 +144,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
     private boolean generateClouds;
     @Nullable
     private VertexBuffer cloudBuffer;
+    private RunningTrimmedMean frameTimes;
     private int ticks;
     private final Int2ObjectMap<BlockDestructionProgress> destroyingBlocks;
     private final Long2ObjectMap<SortedSet<BlockDestructionProgress>> destructionProgress;
@@ -188,6 +189,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
     public LevelRenderer(Minecraft minecraft, RenderBuffers renderBuffers) {
         this.skyFormat = DefaultVertexFormat.POSITION;
         this.generateClouds = true;
+        this.frameTimes = new RunningTrimmedMean(100);
         this.destroyingBlocks = new Int2ObjectOpenHashMap();
         this.destructionProgress = new Long2ObjectOpenHashMap();
         this.playingRecords = Maps.newHashMap();
@@ -933,8 +935,10 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         }
 
         long p = Util.getNanos() - l;
-        long q = Mth.clamp(p * 2L, o, 33333333L);
-        this.compileChunksUntil(l + q);
+        long q = this.frameTimes.registerValueAndGetMean(p);
+        long r = q * 3L / 2L;
+        long s = Mth.clamp(r, o, 33333333L);
+        this.compileChunksUntil(l + s);
         profilerFiller.popPush("terrain");
         this.renderChunkLayer(RenderType.solid(), poseStack, d, e, g);
         this.renderChunkLayer(RenderType.cutoutMipped(), poseStack, d, e, g);
@@ -946,43 +950,42 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         this.culledEntities = 0;
         profilerFiller.popPush("entities");
         if (this.shouldShowEntityOutlines()) {
-            profilerFiller.popPush("entityOutlines");
             this.entityTarget.clear(Minecraft.ON_OSX);
             this.minecraft.getMainRenderTarget().bindWrite(false);
         }
 
         boolean bl4 = false;
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-        Iterator var35 = this.level.entitiesForRendering().iterator();
+        Iterator var39 = this.level.entitiesForRendering().iterator();
 
         while(true) {
             Entity entity;
-            int v;
+            int x;
             do {
                 do {
                     do {
-                        if (!var35.hasNext()) {
+                        if (!var39.hasNext()) {
                             this.checkPoseStack(poseStack);
                             bufferSource.endBatch(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
                             bufferSource.endBatch(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
                             bufferSource.endBatch(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
                             bufferSource.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));
                             profilerFiller.popPush("blockentities");
-                            var35 = this.renderChunks.iterator();
+                            var39 = this.renderChunks.iterator();
 
                             while(true) {
                                 List list;
                                 do {
-                                    if (!var35.hasNext()) {
+                                    if (!var39.hasNext()) {
                                         synchronized(this.globalBlockEntities) {
-                                            Iterator var51 = this.globalBlockEntities.iterator();
+                                            Iterator var55 = this.globalBlockEntities.iterator();
 
                                             while(true) {
-                                                if (!var51.hasNext()) {
+                                                if (!var55.hasNext()) {
                                                     break;
                                                 }
 
-                                                BlockEntity blockEntity2 = (BlockEntity)var51.next();
+                                                BlockEntity blockEntity2 = (BlockEntity)var55.next();
                                                 BlockPos blockPos2 = blockEntity2.getBlockPos();
                                                 poseStack.pushPose();
                                                 poseStack.translate((double)blockPos2.getX() - d, (double)blockPos2.getY() - e, (double)blockPos2.getZ() - g);
@@ -1006,21 +1009,21 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                         }
 
                                         profilerFiller.popPush("destroyProgress");
-                                        ObjectIterator var48 = this.destructionProgress.long2ObjectEntrySet().iterator();
+                                        ObjectIterator var52 = this.destructionProgress.long2ObjectEntrySet().iterator();
 
-                                        while(var48.hasNext()) {
-                                            Long2ObjectMap.Entry<SortedSet<BlockDestructionProgress>> entry = (Long2ObjectMap.Entry)var48.next();
+                                        while(var52.hasNext()) {
+                                            Long2ObjectMap.Entry<SortedSet<BlockDestructionProgress>> entry = (Long2ObjectMap.Entry)var52.next();
                                             BlockPos blockPos3 = BlockPos.of(entry.getLongKey());
-                                            double w = (double)blockPos3.getX() - d;
-                                            double x = (double)blockPos3.getY() - e;
-                                            double y = (double)blockPos3.getZ() - g;
-                                            if (!(w * w + x * x + y * y > 1024.0)) {
+                                            double y = (double)blockPos3.getX() - d;
+                                            double z = (double)blockPos3.getY() - e;
+                                            double ab = (double)blockPos3.getZ() - g;
+                                            if (!(y * y + z * z + ab * ab > 1024.0)) {
                                                 SortedSet<BlockDestructionProgress> sortedSet2 = (SortedSet)entry.getValue();
                                                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                                                    int z = ((BlockDestructionProgress)sortedSet2.last()).getProgress();
+                                                    int bb = ((BlockDestructionProgress)sortedSet2.last()).getProgress();
                                                     poseStack.pushPose();
                                                     poseStack.translate((double)blockPos3.getX() - d, (double)blockPos3.getY() - e, (double)blockPos3.getZ() - g);
-                                                    VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(z)), poseStack.last());
+                                                    VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(bb)), poseStack.last());
                                                     this.minecraft.getBlockRenderer().renderBreakingTexture(this.level.getBlockState(blockPos3), blockPos3, this.level, poseStack, vertexConsumer2);
                                                     poseStack.popPose();
                                                 }
@@ -1045,14 +1048,14 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                         this.minecraft.debugRenderer.render(poseStack, bufferSource, d, e, g);
                                         this.renderWorldBounds(camera);
                                         RenderSystem.popMatrix();
-                                        bufferSource.endBatch(RenderType.lines());
-                                        this.renderBuffers.crumblingBufferSource().endBatch();
-                                        bufferSource.endBatch(RenderType.glint());
-                                        bufferSource.endBatch(RenderType.entityGlint());
-                                        bufferSource.endBatch(RenderType.waterMask());
                                         bufferSource.endBatch(Sheets.translucentBlockSheet());
                                         bufferSource.endBatch(Sheets.bannerSheet());
                                         bufferSource.endBatch(Sheets.shieldSheet());
+                                        bufferSource.endBatch(RenderType.glint());
+                                        bufferSource.endBatch(RenderType.entityGlint());
+                                        bufferSource.endBatch(RenderType.waterMask());
+                                        this.renderBuffers.crumblingBufferSource().endBatch();
+                                        bufferSource.endBatch(RenderType.lines());
                                         bufferSource.endBatch();
                                         profilerFiller.popPush("translucent");
                                         this.renderChunkLayer(RenderType.translucent(), poseStack, d, e, g);
@@ -1079,23 +1082,23 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                         return;
                                     }
 
-                                    RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var35.next();
+                                    RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var39.next();
                                     list = renderChunkInfo.chunk.getCompiledChunk().getRenderableBlockEntities();
                                 } while(list.isEmpty());
 
-                                Iterator var55 = list.iterator();
+                                Iterator var59 = list.iterator();
 
-                                while(var55.hasNext()) {
-                                    BlockEntity blockEntity = (BlockEntity)var55.next();
+                                while(var59.hasNext()) {
+                                    BlockEntity blockEntity = (BlockEntity)var59.next();
                                     BlockPos blockPos = blockEntity.getBlockPos();
                                     MultiBufferSource multiBufferSource3 = bufferSource;
                                     poseStack.pushPose();
                                     poseStack.translate((double)blockPos.getX() - d, (double)blockPos.getY() - e, (double)blockPos.getZ() - g);
                                     SortedSet<BlockDestructionProgress> sortedSet = (SortedSet)this.destructionProgress.get(blockPos.asLong());
                                     if (sortedSet != null && !sortedSet.isEmpty()) {
-                                        v = ((BlockDestructionProgress)sortedSet.last()).getProgress();
-                                        if (v >= 0) {
-                                            VertexConsumer vertexConsumer = new BreakingTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(v)), poseStack.last());
+                                        x = ((BlockDestructionProgress)sortedSet.last()).getProgress();
+                                        if (x >= 0) {
+                                            VertexConsumer vertexConsumer = new BreakingTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(x)), poseStack.last());
                                             multiBufferSource3 = (renderType) -> {
                                                 VertexConsumer vertexConsumer2 = bufferSource.getBuffer(renderType);
                                                 return renderType.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2) : vertexConsumer2;
@@ -1109,7 +1112,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                             }
                         }
 
-                        entity = (Entity)var35.next();
+                        entity = (Entity)var39.next();
                     } while(!this.entityRenderDispatcher.shouldRender(entity, frustum2, d, e, g) && !entity.hasIndirectPassenger(this.minecraft.player));
                 } while(entity == camera.getEntity() && !camera.isDetached() && (!(camera.getEntity() instanceof LivingEntity) || !((LivingEntity)camera.getEntity()).isSleeping()));
             } while(entity instanceof LocalPlayer && camera.getEntity() != entity);
@@ -1127,11 +1130,11 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                 OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                 multiBufferSource2 = outlineBufferSource;
                 int k = entity.getTeamColor();
-                int r = true;
-                int s = k >> 16 & 255;
-                int t = k >> 8 & 255;
-                v = k & 255;
-                outlineBufferSource.setColor(s, t, v, 255);
+                int t = true;
+                int u = k >> 16 & 255;
+                int v = k >> 8 & 255;
+                x = k & 255;
+                outlineBufferSource.setColor(u, v, x, 255);
             } else {
                 multiBufferSource2 = bufferSource;
             }
@@ -1769,6 +1772,8 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
     private void compileChunksUntil(long l) {
         this.needsUpdate |= this.chunkRenderDispatcher.uploadAllPendingUploads();
+        long m = Util.getNanos();
+        int i = 0;
         if (!this.chunksToCompile.isEmpty()) {
             Iterator<ChunkRenderDispatcher.RenderChunk> iterator = this.chunksToCompile.iterator();
 
@@ -1782,8 +1787,12 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
                 renderChunk.setNotDirty();
                 iterator.remove();
-                long m = l - Util.getNanos();
-                if (m < 0L) {
+                ++i;
+                long n = Util.getNanos();
+                long o = n - m;
+                long p = o / (long)i;
+                long q = l - n;
+                if (q < p) {
                     break;
                 }
             }

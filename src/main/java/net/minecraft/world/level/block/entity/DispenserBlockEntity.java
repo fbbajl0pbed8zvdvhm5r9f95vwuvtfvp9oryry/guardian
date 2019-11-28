@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -28,21 +27,6 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
 
     public int getContainerSize() {
         return 9;
-    }
-
-    public boolean isEmpty() {
-        Iterator var1 = this.items.iterator();
-
-        ItemStack itemStack;
-        do {
-            if (!var1.hasNext()) {
-                return true;
-            }
-
-            itemStack = (ItemStack)var1.next();
-        } while(itemStack.isEmpty());
-
-        return false;
     }
 
     public int getRandomSlot() {

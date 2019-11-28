@@ -56,21 +56,6 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         return 27;
     }
 
-    public boolean isEmpty() {
-        Iterator var1 = this.items.iterator();
-
-        ItemStack itemStack;
-        do {
-            if (!var1.hasNext()) {
-                return true;
-            }
-
-            itemStack = (ItemStack)var1.next();
-        } while(itemStack.isEmpty());
-
-        return false;
-    }
-
     protected Component getDefaultName() {
         return new TranslatableComponent("container.chest", new Object[0]);
     }

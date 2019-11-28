@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
@@ -251,21 +250,6 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
 
     protected void setItems(NonNullList<ItemStack> nonNullList) {
         this.itemStacks = nonNullList;
-    }
-
-    public boolean isEmpty() {
-        Iterator var1 = this.itemStacks.iterator();
-
-        ItemStack itemStack;
-        do {
-            if (!var1.hasNext()) {
-                return true;
-            }
-
-            itemStack = (ItemStack)var1.next();
-        } while(itemStack.isEmpty());
-
-        return false;
     }
 
     public int[] getSlotsForFace(Direction direction) {

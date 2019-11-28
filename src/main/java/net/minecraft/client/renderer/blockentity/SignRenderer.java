@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.blockentity;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
@@ -64,15 +65,20 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         poseStack.translate(0.0, 0.3333333432674408, 0.046666666865348816);
         poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int m = signBlockEntity.getColor().getTextColor();
+        double d = 0.4;
+        int n = (int)((double)NativeImage.getR(m) * 0.4);
+        int o = (int)((double)NativeImage.getG(m) * 0.4);
+        int p = (int)((double)NativeImage.getB(m) * 0.4);
+        int q = NativeImage.combine(0, p, o, n);
 
-        for(int n = 0; n < 4; ++n) {
-            String string = signBlockEntity.getRenderMessage(n, (component) -> {
+        for(int r = 0; r < 4; ++r) {
+            String string = signBlockEntity.getRenderMessage(r, (component) -> {
                 List<Component> list = ComponentRenderUtils.wrapComponents(component, 90, font, false, true);
                 return list.isEmpty() ? "" : ((Component)list.get(0)).getColoredString();
             });
             if (string != null) {
-                float o = (float)(-font.width(string) / 2);
-                font.drawInBatch(string, o, (float)(n * 10 - signBlockEntity.messages.length * 5), m, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
+                float s = (float)(-font.width(string) / 2);
+                font.drawInBatch(string, s, (float)(r * 10 - signBlockEntity.messages.length * 5), q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
             }
         }
 

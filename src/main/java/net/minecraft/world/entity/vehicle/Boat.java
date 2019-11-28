@@ -413,9 +413,8 @@ public class Boat extends Entity {
         BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
         Throwable var9 = null;
 
-        float var25;
         try {
-            label161:
+            label160:
             for(int o = k; o < l; ++o) {
                 float f = 0.0F;
 
@@ -428,7 +427,7 @@ public class Boat extends Entity {
                         }
 
                         if (f >= 1.0F) {
-                            continue label161;
+                            continue label160;
                         }
                     }
                 }
@@ -439,7 +438,8 @@ public class Boat extends Entity {
                 }
             }
 
-            var25 = (float)(l + 1);
+            float var25 = (float)(l + 1);
+            return var25;
         } catch (Throwable var23) {
             var9 = var23;
             throw var23;
@@ -457,8 +457,6 @@ public class Boat extends Entity {
             }
 
         }
-
-        return var25;
     }
 
     public float getGroundFriction() {

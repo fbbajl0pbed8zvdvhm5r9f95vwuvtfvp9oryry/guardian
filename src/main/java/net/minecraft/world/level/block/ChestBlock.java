@@ -52,7 +52,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING;
     public static final EnumProperty<ChestType> TYPE;
     public static final BooleanProperty WATERLOGGED;
@@ -61,13 +61,11 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape EAST_AABB;
     protected static final VoxelShape AABB;
-    protected final Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityType;
     private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>> CHEST_COMBINER;
     private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>> MENU_PROVIDER_COMBINER;
 
     protected ChestBlock(Block.Properties properties, Supplier<BlockEntityType<? extends ChestBlockEntity>> supplier) {
-        super(properties);
-        this.blockEntityType = supplier;
+        super(properties, supplier);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(TYPE, ChestType.SINGLE)).setValue(WATERLOGGED, false));
     }
 
@@ -201,10 +199,10 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
 
     @Nullable
     public static Container getContainer(ChestBlock chestBlock, BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
-        return (Container)((Optional)combine(chestBlock, blockState, level, blockPos, bl).apply(CHEST_COMBINER)).orElse((Object)null);
+        return (Container)((Optional)chestBlock.combine(blockState, level, blockPos, bl).apply(CHEST_COMBINER)).orElse((Object)null);
     }
 
-    public static DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(ChestBlock chestBlock, BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
+    public DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
         BiPredicate biPredicate2;
         if (bl) {
             biPredicate2 = (levelAccessor, blockPosx) -> {
@@ -214,12 +212,12 @@ public class ChestBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
             biPredicate2 = ChestBlock::isChestBlockedAt;
         }
 
-        return DoubleBlockCombiner.combineWithNeigbour((BlockEntityType)chestBlock.blockEntityType.get(), ChestBlock::getBlockType, ChestBlock::getConnectedDirection, FACING, blockState, level, blockPos, biPredicate2);
+        return DoubleBlockCombiner.combineWithNeigbour((BlockEntityType)this.blockEntityType.get(), ChestBlock::getBlockType, ChestBlock::getConnectedDirection, FACING, blockState, level, blockPos, biPredicate2);
     }
 
     @Nullable
     public MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        return (MenuProvider)((Optional)combine(this, blockState, level, blockPos, false).apply(MENU_PROVIDER_COMBINER)).orElse((Object)null);
+        return (MenuProvider)((Optional)this.combine(blockState, level, blockPos, false).apply(MENU_PROVIDER_COMBINER)).orElse((Object)null);
     }
 
     @Environment(EnvType.CLIENT)

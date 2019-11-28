@@ -53,10 +53,6 @@ public class GrassPathBlock extends Block {
         return false;
     }
 
-    public boolean isViewBlocking(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return true;
-    }
-
     static {
         SHAPE = FarmBlock.SHAPE;
     }

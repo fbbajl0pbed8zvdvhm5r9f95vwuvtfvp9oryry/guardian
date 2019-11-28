@@ -588,12 +588,12 @@ public class ModelBakery {
         BlockModel blockModel;
         try {
             String string = resourceLocation.getPath();
-            if (!"builtin/generated".equals(string)) {
-                if ("builtin/entity".equals(string)) {
-                    blockModel = BLOCK_ENTITY_MARKER;
-                    return blockModel;
-                }
+            if ("builtin/generated".equals(string)) {
+                blockModel = GENERATION_MARKER;
+                return blockModel;
+            }
 
+            if (!"builtin/entity".equals(string)) {
                 if (string.startsWith("builtin/")) {
                     String string2 = string.substring("builtin/".length());
                     String string3 = (String)BUILTIN_MODELS.get(string2);
@@ -613,7 +613,7 @@ public class ModelBakery {
                 return var11;
             }
 
-            blockModel = GENERATION_MARKER;
+            blockModel = BLOCK_ENTITY_MARKER;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
