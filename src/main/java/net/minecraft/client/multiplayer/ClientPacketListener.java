@@ -639,8 +639,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     float g = clientboundMoveEntityPacket.hasRotation() ? clientboundMoveEntityPacket.getxRot() * 360 / 256.0F : entity.xRot;
                     entity.lerpTo(vec3.x, vec3.y, vec3.z, f, g, 3, false);
                 } else if (clientboundMoveEntityPacket.hasRotation()) {
-                    float h = clientboundMoveEntityPacket.getyRot();
-                    float i = clientboundMoveEntityPacket.getxRot();
+                    float h = clientboundMoveEntityPacket.getyRot() * 360 / 256.0F;
+                    float i = clientboundMoveEntityPacket.getxRot() * 360 / 256.0F;
                     entity.lerpTo(entity.getX(), entity.getY(), entity.getZ(), h, i, 3, false);
                 }
 
