@@ -75,9 +75,7 @@ public class FishingLootTableGenerator implements Consumer<BiConsumer<Identifier
                             ItemEntry.builder(Items.POTION)
                                 .setWeight(10)
                                 .withFunction(
-                                    SetNbtLootFunction.builder(
-                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water"))
-                                    )
+                                    SetNbtLootFunction.builder(Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water")))
                                 )
                         )
                         .withEntry(ItemEntry.builder(Items.STRING).setWeight(5))

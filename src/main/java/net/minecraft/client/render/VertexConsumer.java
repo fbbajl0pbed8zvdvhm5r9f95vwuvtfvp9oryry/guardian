@@ -34,16 +34,16 @@ public interface VertexConsumer {
 
     void next();
 
-    default void elements(
+    default void vertex(
         float x,
         float y,
         float z,
-        float r,
-        float g,
-        float b,
-        float a,
-        float textureU,
-        float textureV,
+        float red,
+        float green,
+        float blue,
+        float alpha,
+        float u,
+        float v,
         int overlay,
         int light,
         float normalX,
@@ -51,8 +51,8 @@ public interface VertexConsumer {
         float normalZ
     ) {
         this.vertex(x, y, z);
-        this.color(r, g, b, a);
-        this.texture(textureU, textureV);
+        this.color(red, green, blue, alpha);
+        this.texture(u, v);
         this.overlay(overlay);
         this.light(light);
         this.normal(normalX, normalY, normalZ);
@@ -125,7 +125,7 @@ public interface VertexConsumer {
                 float w = byteBuffer.getFloat(20);
                 Vector4f vector4f = new Vector4f(f, g, h, 1.0F);
                 vector4f.transform(matrix4f);
-                this.elements(
+                this.vertex(
                     vector4f.getX(), vector4f.getY(), vector4f.getZ(), o, p, q, 1.0F, v, w, overlay, u, vector3f.getX(), vector3f.getY(), vector3f.getZ()
                 );
             }

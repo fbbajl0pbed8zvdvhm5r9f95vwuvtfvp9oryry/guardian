@@ -822,7 +822,7 @@ public class EntityLootTableGenerator implements Consumer<BiConsumer<Identifier,
                                 .withFunction(LootingEnchantLootFunction.builder(UniformLootTableRange.between(0.0F, 1.0F)).withLimit(1))
                                 .withFunction(
                                     SetNbtLootFunction.builder(
-                                        Util.create(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:slowness"))
+                                        Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:slowness"))
                                     )
                                 )
                         )

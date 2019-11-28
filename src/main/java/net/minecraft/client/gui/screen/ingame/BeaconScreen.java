@@ -56,8 +56,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconContainer> {
     @Override
     protected void init() {
         super.init();
-        this.doneButton = this.addButton(new BeaconScreen.DoneButtonWidget(this.left + 164, this.top + 107));
-        this.addButton(new BeaconScreen.CancelButtonWidget(this.left + 190, this.top + 107));
+        this.doneButton = this.addButton(new BeaconScreen.DoneButtonWidget(this.x + 164, this.y + 107));
+        this.addButton(new BeaconScreen.CancelButtonWidget(this.x + 190, this.y + 107));
         this.consumeGem = true;
         this.doneButton.active = false;
     }
@@ -76,7 +76,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconContainer> {
                 for (int m = 0; m < k; m++) {
                     StatusEffect statusEffect = BeaconBlockEntity.EFFECTS_BY_LEVEL[j][m];
                     BeaconScreen.EffectButtonWidget effectButtonWidget = new BeaconScreen.EffectButtonWidget(
-                        this.left + 76 + m * 24 - l / 2, this.top + 22 + j * 25, statusEffect, true
+                        this.x + 76 + m * 24 - l / 2, this.y + 22 + j * 25, statusEffect, true
                     );
                     this.addButton(effectButtonWidget);
                     if (j >= i) {
@@ -94,7 +94,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconContainer> {
             for (int q = 0; q < o - 1; q++) {
                 StatusEffect statusEffect2 = BeaconBlockEntity.EFFECTS_BY_LEVEL[3][q];
                 BeaconScreen.EffectButtonWidget effectButtonWidget2 = new BeaconScreen.EffectButtonWidget(
-                    this.left + 167 + q * 24 - p / 2, this.top + 47, statusEffect2, false
+                    this.x + 167 + q * 24 - p / 2, this.y + 47, statusEffect2, false
                 );
                 this.addButton(effectButtonWidget2);
                 if (3 >= i) {
@@ -106,7 +106,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconContainer> {
 
             if (this.primaryEffect != null) {
                 BeaconScreen.EffectButtonWidget effectButtonWidget3 = new BeaconScreen.EffectButtonWidget(
-                    this.left + 167 + (o - 1) * 24 - p / 2, this.top + 47, this.primaryEffect, false
+                    this.x + 167 + (o - 1) * 24 - p / 2, this.y + 47, this.primaryEffect, false
                 );
                 this.addButton(effectButtonWidget3);
                 if (3 >= i) {
@@ -127,7 +127,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconContainer> {
 
         for (AbstractButtonWidget abstractButtonWidget : this.buttons) {
             if (abstractButtonWidget.isHovered()) {
-                abstractButtonWidget.renderToolTip(mouseX - this.left, mouseY - this.top);
+                abstractButtonWidget.renderToolTip(mouseX - this.x, mouseY - this.y);
                 break;
             }
         }

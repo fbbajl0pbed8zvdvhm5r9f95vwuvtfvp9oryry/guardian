@@ -619,8 +619,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     float g = packet.hasRotation() ? packet.getPitch() * 360 / 256.0F : entity.pitch;
                     entity.updateTrackedPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, f, g, 3, false);
                 } else if (packet.hasRotation()) {
-                    float h = packet.getYaw();
-                    float i = packet.getPitch();
+                    float h = packet.getYaw() * 360 / 256.0F;
+                    float i = packet.getPitch() * 360 / 256.0F;
                     entity.updateTrackedPositionAndAngles(entity.getX(), entity.getY(), entity.getZ(), h, i, 3, false);
                 }
 
@@ -662,11 +662,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         if (bl) {
             d = vec3d.getX();
             e = playerEntity.getX() + packet.getX();
-            playerEntity.prevRenderX = playerEntity.prevRenderX + packet.getX();
+            playerEntity.lastRenderX = playerEntity.lastRenderX + packet.getX();
         } else {
             d = 0.0;
             e = packet.getX();
-            playerEntity.prevRenderX = e;
+            playerEntity.lastRenderX = e;
         }
 
         double h;
@@ -674,11 +674,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         if (bl2) {
             h = vec3d.getY();
             i = playerEntity.getY() + packet.getY();
-            playerEntity.prevRenderY = playerEntity.prevRenderY + packet.getY();
+            playerEntity.lastRenderY = playerEntity.lastRenderY + packet.getY();
         } else {
             h = 0.0;
             i = packet.getY();
-            playerEntity.prevRenderY = i;
+            playerEntity.lastRenderY = i;
         }
 
         double l;
@@ -686,11 +686,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         if (bl3) {
             l = vec3d.getZ();
             m = playerEntity.getZ() + packet.getZ();
-            playerEntity.prevRenderZ = playerEntity.prevRenderZ + packet.getZ();
+            playerEntity.lastRenderZ = playerEntity.lastRenderZ + packet.getZ();
         } else {
             l = 0.0;
             m = packet.getZ();
-            playerEntity.prevRenderZ = m;
+            playerEntity.lastRenderZ = m;
         }
 
         playerEntity.setPos(e, i, m);
@@ -1966,7 +1966,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
 
                 for (int jb = 0; jb < ib; jb++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
-                    brain.field_18930.add(blockPos7);
+                    brain.pointsOfInterest.add(blockPos7);
                 }
 
                 int kb = packetByteBuf.readInt();

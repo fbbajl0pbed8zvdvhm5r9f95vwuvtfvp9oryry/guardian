@@ -16,6 +16,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.Texts;
 import net.minecraft.client.util.math.MatrixStack;
@@ -55,21 +56,26 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         this.model.field.render(matrixStack, vertexConsumer, i, j);
         this.model.foot.render(matrixStack, vertexConsumer, i, j);
         matrixStack.pop();
-        TextRenderer textRenderer = this.blockEntityRenderDispatcher.getTextRenderer();
+        TextRenderer textRenderer = this.dispatcher.getTextRenderer();
         float l = 0.010416667F;
         matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
         matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int m = signBlockEntity.getTextColor().getSignColor();
+        double d = 0.4;
+        int n = (int)(NativeImage.method_24033(m) * 0.4);
+        int o = (int)(NativeImage.method_24034(m) * 0.4);
+        int p = (int)(NativeImage.method_24035(m) * 0.4);
+        int q = NativeImage.method_24031(0, p, o, n);
 
-        for (int n = 0; n < 4; n++) {
-            String string = signBlockEntity.getTextBeingEditedOnRow(n, text -> {
+        for (int r = 0; r < 4; r++) {
+            String string = signBlockEntity.getTextBeingEditedOnRow(r, text -> {
                 List<Text> list = Texts.wrapLines(text, 90, textRenderer, false, true);
                 return list.isEmpty() ? "" : list.get(0).asFormattedString();
             });
             if (string != null) {
-                float o = -textRenderer.getStringWidth(string) / 2;
+                float s = -textRenderer.getStringWidth(string) / 2;
                 textRenderer.draw(
-                    string, o, n * 10 - signBlockEntity.text.length * 5, m, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i
+                    string, s, r * 10 - signBlockEntity.text.length * 5, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i
                 );
             }
         }
@@ -101,9 +107,9 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         }
 
         @Override
-        public void render(MatrixStack matrixStack, VertexConsumer vertexConsumer, int i, int j, float r, float g, float b, float f) {
-            this.field.render(matrixStack, vertexConsumer, i, j, r, g, b, f);
-            this.foot.render(matrixStack, vertexConsumer, i, j, r, g, b, f);
+        public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+            this.field.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+            this.foot.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
         }
     }
 }

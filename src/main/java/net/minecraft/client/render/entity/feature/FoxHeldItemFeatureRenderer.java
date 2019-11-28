@@ -39,7 +39,9 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntity, FoxEn
             matrixStack.translate(0.0, 0.5, 0.209375F);
         }
 
-        matrixStack.translate(this.getModel().head.pivotX / 16.0F, this.getModel().head.pivotY / 16.0F, this.getModel().head.pivotZ / 16.0F);
+        matrixStack.translate(
+            this.getContextModel().head.pivotX / 16.0F, this.getContextModel().head.pivotY / 16.0F, this.getContextModel().head.pivotZ / 16.0F
+        );
         float n = foxEntity.getHeadRoll(h);
         matrixStack.multiply(Vector3f.POSITIVE_Z.getRadialQuaternion(n));
         matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(k));

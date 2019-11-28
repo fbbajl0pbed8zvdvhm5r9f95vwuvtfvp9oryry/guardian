@@ -18,14 +18,14 @@ public class DoubleBlockProperties {
         BlockState state,
         IWorld world,
         BlockPos pos,
-        BiPredicate<IWorld, BlockPos> specialCaseTester
+        BiPredicate<IWorld, BlockPos> fallbackTester
     ) {
         S blockEntity = blockEntityType.get(world, pos);
         if (blockEntity == null) {
             return DoubleBlockProperties.PropertyRetriever::getFallback;
         }
 
-        if (specialCaseTester.test(world, pos)) {
+        if (fallbackTester.test(world, pos)) {
             return DoubleBlockProperties.PropertyRetriever::getFallback;
         }
 
@@ -41,7 +41,7 @@ public class DoubleBlockProperties {
         if (blockState.getBlock() == state.getBlock()) {
             DoubleBlockProperties.Type type2 = typeMapper.apply(blockState);
             if (type2 != DoubleBlockProperties.Type.SINGLE && type != type2 && blockState.get(directionProperty) == state.get(directionProperty)) {
-                if (specialCaseTester.test(world, blockPos)) {
+                if (fallbackTester.test(world, blockPos)) {
                     return DoubleBlockProperties.PropertyRetriever::getFallback;
                 }
 

@@ -50,16 +50,16 @@ public class SpriteTexturedVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public void elements(
+    public void vertex(
         float x,
         float y,
         float z,
-        float r,
-        float g,
-        float b,
-        float a,
-        float textureU,
-        float textureV,
+        float red,
+        float green,
+        float blue,
+        float alpha,
+        float u,
+        float v,
         int overlay,
         int light,
         float normalX,
@@ -67,21 +67,8 @@ public class SpriteTexturedVertexConsumer implements VertexConsumer {
         float normalZ
     ) {
         this.parent
-            .elements(
-                x,
-                y,
-                z,
-                r,
-                g,
-                b,
-                a,
-                this.sprite.getFrameU(textureU * 16.0F),
-                this.sprite.getFrameV(textureV * 16.0F),
-                overlay,
-                light,
-                normalX,
-                normalY,
-                normalZ
+            .vertex(
+                x, y, z, red, green, blue, alpha, this.sprite.getFrameU(u * 16.0F), this.sprite.getFrameV(v * 16.0F), overlay, light, normalX, normalY, normalZ
             );
     }
 }

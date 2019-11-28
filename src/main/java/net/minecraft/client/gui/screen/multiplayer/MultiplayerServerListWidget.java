@@ -77,17 +77,14 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         int i = this.children().indexOf(this.getSelected());
         int j = MathHelper.clamp(i + amount, 0, this.getItemCount() - 1);
         MultiplayerServerListWidget.Entry entry = this.children().get(j);
-        super.setSelected(entry);
         if (entry instanceof MultiplayerServerListWidget.ScanningEntry) {
-            if (amount <= 0 || j != this.getItemCount() - 1) {
-                if (amount >= 0 || j != 0) {
-                    this.moveSelection(amount);
-                }
-            }
-        } else {
-            this.ensureVisible(entry);
-            this.screen.updateButtonActivationStates();
+            j = MathHelper.clamp(j + (amount > 0 ? 1 : -1), 0, this.getItemCount() - 1);
+            entry = this.children().get(j);
         }
+
+        super.setSelected(entry);
+        this.ensureVisible(entry);
+        this.screen.updateButtonActivationStates();
     }
 
     public void setServers(ServerList servers) {

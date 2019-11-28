@@ -146,13 +146,13 @@ public class PlayerListHud extends DrawableHelper {
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
                     boolean bl2 = playerEntity != null
-                        && playerEntity.isSkinOverlayVisible(PlayerModelPart.CAPE)
+                        && playerEntity.isPartVisible(PlayerModelPart.CAPE)
                         && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
                     this.client.getTextureManager().bindTexture(playerListEntry2.getSkinTexture());
                     int cb = 8 + (bl2 ? 8 : 0);
                     int db = 8 * (bl2 ? -1 : 1);
                     DrawableHelper.blit(ab, bb, 8, 8, 8.0F, cb, 8, db, 64, 64);
-                    if (playerEntity != null && playerEntity.isSkinOverlayVisible(PlayerModelPart.HAT)) {
+                    if (playerEntity != null && playerEntity.isPartVisible(PlayerModelPart.HAT)) {
                         int eb = 8 + (bl2 ? 8 : 0);
                         int fb = 8 * (bl2 ? -1 : 1);
                         DrawableHelper.blit(ab, bb, 8, 8, 40.0F, eb, 8, fb, 64, 64);

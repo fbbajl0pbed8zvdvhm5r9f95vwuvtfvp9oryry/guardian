@@ -103,7 +103,7 @@ public class TagContainer<T> {
                                         resource.getResourcePackName()
                                     );
                                 } else {
-                                    map.computeIfAbsent(identifier2, identifierx -> Util.create(Tag.Builder.create(), builder -> builder.ordered(this.ordered)))
+                                    map.computeIfAbsent(identifier2, identifierx -> Util.make(Tag.Builder.create(), builder -> builder.ordered(this.ordered)))
                                         .fromJson(this.getter, jsonObject);
                                 }
                             } catch (IOException | RuntimeException exception) {

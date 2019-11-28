@@ -35,7 +35,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
     public LivingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, M entityModel, float f) {
         super(entityRenderDispatcher);
         this.model = entityModel;
-        this.field_4673 = f;
+        this.shadowSize = f;
     }
 
     protected final boolean addFeature(FeatureRenderer<T, M> featureRenderer) {
@@ -47,11 +47,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return this.model;
     }
 
-    public void render(T livingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
-        matrixStack.push();
+    public void render(T livingEntity, float f, float g, MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int i) {
+        matrices.push();
         this.model.handSwingProgress = this.getHandSwingProgress(livingEntity, g);
-        this.model.isRiding = livingEntity.hasVehicle();
-        this.model.isChild = livingEntity.isBaby();
+        this.model.riding = livingEntity.hasVehicle();
+        this.model.child = livingEntity.isBaby();
         float h = MathHelper.lerpAngleDegrees(g, livingEntity.prevBodyYaw, livingEntity.bodyYaw);
         float j = MathHelper.lerpAngleDegrees(g, livingEntity.prevHeadYaw, livingEntity.headYaw);
         float k = j - h;
@@ -81,15 +81,15 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             Direction direction = livingEntity.getSleepingDirection();
             if (direction != null) {
                 float n = livingEntity.getEyeHeight(EntityPose.STANDING) - 0.1F;
-                matrixStack.translate(-direction.getOffsetX() * n, 0.0, -direction.getOffsetZ() * n);
+                matrices.translate(-direction.getOffsetX() * n, 0.0, -direction.getOffsetZ() * n);
             }
         }
 
-        float o = this.getAge(livingEntity, g);
-        this.setupTransforms(livingEntity, matrixStack, o, h, g);
-        matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        this.scale(livingEntity, matrixStack, g);
-        matrixStack.translate(0.0, -1.501F, 0.0);
+        float o = this.getCustomAngle(livingEntity, g);
+        this.setupTransforms(livingEntity, matrices, o, h, g);
+        matrices.scale(-1.0F, -1.0F, 1.0F);
+        this.scale(livingEntity, matrices, g);
+        matrices.translate(0.0, -1.501F, 0.0);
         float p = 0.0F;
         float q = 0.0F;
         if (!livingEntity.hasVehicle() && livingEntity.isAlive()) {
@@ -121,22 +121,22 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
         if (bl2 || bl3 || bl) {
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(renderLayer);
-            int r = method_23622(livingEntity, this.method_23185(livingEntity, g));
-            this.model.render(matrixStack, vertexConsumer, i, r, 1.0F, 1.0F, 1.0F, bl3 ? 0.15F : 1.0F);
+            int r = getOverlay(livingEntity, this.getWhiteOverlayProgress(livingEntity, g));
+            this.model.render(matrices, vertexConsumer, i, r, 1.0F, 1.0F, 1.0F, bl3 ? 0.15F : 1.0F);
         }
 
         if (!livingEntity.isSpectator()) {
             for (FeatureRenderer<T, M> featureRenderer : this.features) {
-                featureRenderer.render(matrixStack, vertexConsumerProvider, i, livingEntity, q, p, g, o, k, m);
+                featureRenderer.render(matrices, vertexConsumerProvider, i, livingEntity, q, p, g, o, k, m);
             }
         }
 
-        matrixStack.pop();
-        super.render(livingEntity, f, g, matrixStack, vertexConsumerProvider, i);
+        matrices.pop();
+        super.render(livingEntity, f, g, matrices, vertexConsumerProvider, i);
     }
 
-    public static int method_23622(LivingEntity livingEntity, float f) {
-        return OverlayTexture.packUv(OverlayTexture.getU(f), OverlayTexture.getV(livingEntity.hurtTime > 0 || livingEntity.deathTime > 0));
+    public static int getOverlay(LivingEntity entity, float whiteOverlayProgress) {
+        return OverlayTexture.packUv(OverlayTexture.getU(whiteOverlayProgress), OverlayTexture.getV(entity.hurtTime > 0 || entity.deathTime > 0));
     }
 
     protected boolean method_4056(T livingEntity, boolean bl) {
@@ -184,7 +184,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         } else if (entity.hasCustomName() || entity instanceof PlayerEntity) {
             String string = Formatting.strip(entity.getName().getString());
             if (("Dinnerbone".equals(string) || "Grumm".equals(string))
-                && (!(entity instanceof PlayerEntity) || ((PlayerEntity)entity).isSkinOverlayVisible(PlayerModelPart.CAPE))) {
+                && (!(entity instanceof PlayerEntity) || ((PlayerEntity)entity).isPartVisible(PlayerModelPart.CAPE))) {
                 matrixStack.translate(0.0, entity.getHeight() + 0.1F, 0.0);
                 matrixStack.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(180.0F));
             }
@@ -195,7 +195,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return entity.getHandSwingProgress(tickDelta);
     }
 
-    protected float getAge(T entity, float tickDelta) {
+    protected float getCustomAngle(T entity, float tickDelta) {
         return entity.age + tickDelta;
     }
 
@@ -203,7 +203,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return 90.0F;
     }
 
-    protected float method_23185(T livingEntity, float f) {
+    protected float getWhiteOverlayProgress(T entity, float tickDelta) {
         return 0.0F;
     }
 

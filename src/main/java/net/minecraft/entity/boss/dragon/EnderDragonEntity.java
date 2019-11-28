@@ -354,9 +354,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     this.parts[pb].prevX = vec3ds[pb].x;
                     this.parts[pb].prevY = vec3ds[pb].y;
                     this.parts[pb].prevZ = vec3ds[pb].z;
-                    this.parts[pb].prevRenderX = vec3ds[pb].x;
-                    this.parts[pb].prevRenderY = vec3ds[pb].y;
-                    this.parts[pb].prevRenderZ = vec3ds[pb].z;
+                    this.parts[pb].lastRenderX = vec3ds[pb].x;
+                    this.parts[pb].lastRenderY = vec3ds[pb].y;
+                    this.parts[pb].lastRenderZ = vec3ds[pb].z;
                 }
             }
         }
