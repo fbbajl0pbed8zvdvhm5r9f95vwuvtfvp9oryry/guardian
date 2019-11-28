@@ -145,6 +145,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
     private boolean generateClouds = true;
     @Nullable
     private VertexBuffer cloudBuffer;
+    private RunningTrimmedMean frameTimes = new RunningTrimmedMean(100);
     private int ticks;
     private final Int2ObjectMap<BlockDestructionProgress> destroyingBlocks = new Int2ObjectOpenHashMap<>();
     private final Long2ObjectMap<SortedSet<BlockDestructionProgress>> destructionProgress = new Long2ObjectOpenHashMap<>();
@@ -956,8 +957,10 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         }
 
         long p = Util.getNanos() - l;
-        long q = Mth.clamp(p * 2L, n, 33333333L);
-        this.compileChunksUntil(l + q);
+        long q = this.frameTimes.registerValueAndGetMean(p);
+        long r = q * 3L / 2L;
+        long s = Mth.clamp(r, n, 33333333L);
+        this.compileChunksUntil(l + s);
         profilerFiller.popPush("terrain");
         this.renderChunkLayer(RenderType.solid(), poseStack, d, e, g);
         this.renderChunkLayer(RenderType.cutoutMipped(), poseStack, d, e, g);
@@ -969,7 +972,6 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         this.culledEntities = 0;
         profilerFiller.popPush("entities");
         if (this.shouldShowEntityOutlines()) {
-            profilerFiller.popPush("entityOutlines");
             this.entityTarget.clear(Minecraft.ON_OSX);
             this.minecraft.getMainRenderTarget().bindWrite(false);
         }
@@ -998,11 +1000,11 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                     multiBufferSource = outlineBufferSource;
                     int k = entity.getTeamColor();
-                    int r = 255;
-                    int s = k >> 16 & 0xFF;
-                    int t = k >> 8 & 0xFF;
-                    int u = k & 0xFF;
-                    outlineBufferSource.setColor(s, t, u, 255);
+                    int t = 255;
+                    int u = k >> 16 & 0xFF;
+                    int v = k >> 8 & 0xFF;
+                    int w = k & 0xFF;
+                    outlineBufferSource.setColor(u, v, w, 255);
                 } else {
                     multiBufferSource = bufferSource;
                 }
@@ -1028,10 +1030,10 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int v = sortedSet.last().getProgress();
-                        if (v >= 0) {
+                        int x = sortedSet.last().getProgress();
+                        if (x >= 0) {
                             VertexConsumer vertexConsumer = new BreakingTextureGenerator(
-                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(v)), poseStack.last()
+                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(x)), poseStack.last()
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
@@ -1074,17 +1076,17 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
         for (Entry<SortedSet<BlockDestructionProgress>> entry : this.destructionProgress.long2ObjectEntrySet()) {
             BlockPos blockPos3 = BlockPos.of(entry.getLongKey());
-            double w = blockPos3.getX() - d;
-            double x = blockPos3.getY() - e;
-            double y = blockPos3.getZ() - g;
-            if (!(w * w + x * x + y * y > 1024.0)) {
+            double y = blockPos3.getX() - d;
+            double z = blockPos3.getY() - e;
+            double ab = blockPos3.getZ() - g;
+            if (!(y * y + z * z + ab * ab > 1024.0)) {
                 SortedSet<BlockDestructionProgress> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                    int z = sortedSet2.last().getProgress();
+                    int bb = sortedSet2.last().getProgress();
                     poseStack.pushPose();
                     poseStack.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - g);
                     VertexConsumer vertexConsumer2 = new BreakingTextureGenerator(
-                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(z)), poseStack.last()
+                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(bb)), poseStack.last()
                     );
                     this.minecraft
                         .getBlockRenderer()
@@ -1112,14 +1114,14 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         this.minecraft.debugRenderer.render(poseStack, bufferSource, d, e, g);
         this.renderWorldBounds(camera);
         RenderSystem.popMatrix();
-        bufferSource.endBatch(RenderType.lines());
-        this.renderBuffers.crumblingBufferSource().endBatch();
-        bufferSource.endBatch(RenderType.glint());
-        bufferSource.endBatch(RenderType.entityGlint());
-        bufferSource.endBatch(RenderType.waterMask());
         bufferSource.endBatch(Sheets.translucentBlockSheet());
         bufferSource.endBatch(Sheets.bannerSheet());
         bufferSource.endBatch(Sheets.shieldSheet());
+        bufferSource.endBatch(RenderType.glint());
+        bufferSource.endBatch(RenderType.entityGlint());
+        bufferSource.endBatch(RenderType.waterMask());
+        this.renderBuffers.crumblingBufferSource().endBatch();
+        bufferSource.endBatch(RenderType.lines());
         bufferSource.endBatch();
         profilerFiller.popPush("translucent");
         this.renderChunkLayer(RenderType.translucent(), poseStack, d, e, g);
@@ -1875,6 +1877,8 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
     private void compileChunksUntil(long l) {
         this.needsUpdate = this.needsUpdate | this.chunkRenderDispatcher.uploadAllPendingUploads();
+        long m = Util.getNanos();
+        int i = 0;
         if (!this.chunksToCompile.isEmpty()) {
             Iterator<ChunkRenderDispatcher.RenderChunk> iterator = this.chunksToCompile.iterator();
 
@@ -1888,8 +1892,12 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
                 renderChunk.setNotDirty();
                 iterator.remove();
-                long m = l - Util.getNanos();
-                if (m < 0L) {
+                i++;
+                long n = Util.getNanos();
+                long o = n - m;
+                long p = o / i;
+                long q = l - n;
+                if (q < p) {
                     break;
                 }
             }

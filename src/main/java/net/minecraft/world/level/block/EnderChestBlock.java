@@ -19,6 +19,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -32,15 +34,21 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class EnderChestBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     protected static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
     public static final TranslatableComponent CONTAINER_TITLE = new TranslatableComponent("container.enderchest");
 
     protected EnderChestBlock(Block.Properties properties) {
-        super(properties);
+        super(properties, () -> BlockEntityType.ENDER_CHEST);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
+        return DoubleBlockCombiner.Combiner::acceptNone;
     }
 
     @Override
@@ -92,6 +100,11 @@ public class EnderChestBlock extends BaseEntityBlock implements SimpleWaterlogge
         return new EnderChestBlockEntity();
     }
 
+    @Override
+    public BlockState rotate(BlockState blockState, Rotation rotation) {
+        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
@@ -106,11 +119,6 @@ public class EnderChestBlock extends BaseEntityBlock implements SimpleWaterlogge
             double l = random.nextFloat() * k;
             level.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, l);
         }
-    }
-
-    @Override
-    public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
     }
 
     @Override
