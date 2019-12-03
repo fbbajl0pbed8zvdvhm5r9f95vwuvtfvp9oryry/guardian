@@ -52,8 +52,8 @@ public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable
         Player player = this.level
             .getNearestPlayer(this.worldPosition.getX() + 0.5F, this.worldPosition.getY() + 0.5F, this.worldPosition.getZ() + 0.5F, 3.0, false);
         if (player != null) {
-            double d = player.getX() - (this.worldPosition.getX() + 0.5F);
-            double e = player.getZ() - (this.worldPosition.getZ() + 0.5F);
+            double d = player.getX() - (this.worldPosition.getX() + 0.5);
+            double e = player.getZ() - (this.worldPosition.getZ() + 0.5);
             this.tRot = (float)Mth.atan2(e, d);
             this.open += 0.1F;
             if (this.open < 0.5F || RANDOM.nextInt(40) == 0) {

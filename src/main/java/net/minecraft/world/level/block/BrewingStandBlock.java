@@ -83,9 +83,9 @@ public class BrewingStandBlock extends BaseEntityBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        double d = blockPos.getX() + 0.4F + random.nextFloat() * 0.2F;
-        double e = blockPos.getY() + 0.7F + random.nextFloat() * 0.3F;
-        double f = blockPos.getZ() + 0.4F + random.nextFloat() * 0.2F;
+        double d = blockPos.getX() + 0.4 + random.nextFloat() * 0.2;
+        double e = blockPos.getY() + 0.7 + random.nextFloat() * 0.3;
+        double f = blockPos.getZ() + 0.4 + random.nextFloat() * 0.2;
         level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
     }
 

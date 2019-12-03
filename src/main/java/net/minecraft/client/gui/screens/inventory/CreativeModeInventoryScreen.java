@@ -55,7 +55,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private float scrollOffs;
     private boolean scrolling;
     private EditBox searchBox;
+    @Nullable
     private List<Slot> originalSlots;
+    @Nullable
     private Slot destroyItemSlot;
     private CreativeInventoryListener listener;
     private boolean ignoreTextInput;
@@ -463,31 +465,34 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             this.menu.slots.clear();
 
             for (int l = 0; l < abstractContainerMenu.slots.size(); l++) {
-                Slot slot = new CreativeModeInventoryScreen.SlotWrapper(abstractContainerMenu.slots.get(l), l);
-                this.menu.slots.add(slot);
+                int p;
+                int q;
                 if (l >= 5 && l < 9) {
                     int m = l - 5;
                     int n = m / 2;
                     int o = m % 2;
-                    slot.x = 54 + n * 54;
-                    slot.y = 6 + o * 27;
+                    p = 54 + n * 54;
+                    q = 6 + o * 27;
                 } else if (l >= 0 && l < 5) {
-                    slot.x = -2000;
-                    slot.y = -2000;
+                    p = -2000;
+                    q = -2000;
                 } else if (l == 45) {
-                    slot.x = 35;
-                    slot.y = 20;
-                } else if (l < abstractContainerMenu.slots.size()) {
-                    int p = l - 9;
-                    int q = p % 9;
-                    int r = p / 9;
-                    slot.x = 9 + q * 18;
+                    p = 35;
+                    q = 20;
+                } else {
+                    int v = l - 9;
+                    int w = v % 9;
+                    int x = v / 9;
+                    p = 9 + w * 18;
                     if (l >= 36) {
-                        slot.y = 112;
+                        q = 112;
                     } else {
-                        slot.y = 54 + r * 18;
+                        q = 54 + x * 18;
                     }
                 }
+
+                Slot slot = new CreativeModeInventoryScreen.SlotWrapper(abstractContainerMenu.slots.get(l), l, p, q);
+                this.menu.slots.add(slot);
             }
 
             this.destroyItemSlot = new Slot(CONTAINER, 0, 173, 112);
@@ -863,18 +868,17 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Environment(EnvType.CLIENT)
-    class SlotWrapper extends Slot {
+    static class SlotWrapper extends Slot {
         private final Slot target;
 
-        public SlotWrapper(Slot slot, int i) {
-            super(slot.container, i, 0, 0);
+        public SlotWrapper(Slot slot, int i, int j, int k) {
+            super(slot.container, i, j, k);
             this.target = slot;
         }
 
         @Override
         public ItemStack onTake(Player player, ItemStack itemStack) {
-            this.target.onTake(player, itemStack);
-            return itemStack;
+            return this.target.onTake(player, itemStack);
         }
 
         @Override

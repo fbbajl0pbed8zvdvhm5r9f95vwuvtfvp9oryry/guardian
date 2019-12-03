@@ -124,9 +124,9 @@ public class NetherPortalBlock extends Block {
         }
 
         for (int i = 0; i < 4; i++) {
-            double d = blockPos.getX() + random.nextFloat();
-            double e = blockPos.getY() + random.nextFloat();
-            double f = blockPos.getZ() + random.nextFloat();
+            double d = (double)blockPos.getX() + random.nextFloat();
+            double e = (double)blockPos.getY() + random.nextFloat();
+            double f = (double)blockPos.getZ() + random.nextFloat();
             double g = (random.nextFloat() - 0.5) * 0.5;
             double h = (random.nextFloat() - 0.5) * 0.5;
             double j = (random.nextFloat() - 0.5) * 0.5;
