@@ -380,7 +380,7 @@ public class ClientLevel extends Level {
         }
 
         if (bl && blockState.getBlock() == Blocks.BARRIER) {
-            this.addParticle(ParticleTypes.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
+            this.addParticle(ParticleTypes.BARRIER, m + 0.5, n + 0.5, o + 0.5, 0.0, 0.0, 0.0);
         }
     }
 

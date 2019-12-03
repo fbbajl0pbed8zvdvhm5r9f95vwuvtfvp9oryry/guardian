@@ -31,9 +31,9 @@ public class EndGatewayBlock extends BaseEntityBlock {
             int i = ((TheEndGatewayBlockEntity)blockEntity).getParticleAmount();
 
             for (int j = 0; j < i; j++) {
-                double d = blockPos.getX() + random.nextFloat();
-                double e = blockPos.getY() + random.nextFloat();
-                double f = blockPos.getZ() + random.nextFloat();
+                double d = (double)blockPos.getX() + random.nextFloat();
+                double e = (double)blockPos.getY() + random.nextFloat();
+                double f = (double)blockPos.getZ() + random.nextFloat();
                 double g = (random.nextFloat() - 0.5) * 0.5;
                 double h = (random.nextFloat() - 0.5) * 0.5;
                 double k = (random.nextFloat() - 0.5) * 0.5;

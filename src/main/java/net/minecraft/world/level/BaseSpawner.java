@@ -77,9 +77,9 @@ public abstract class BaseSpawner {
             Level level = this.getLevel();
             BlockPos blockPos = this.getPos();
             if (level.isClientSide) {
-                double d = blockPos.getX() + level.random.nextFloat();
-                double e = blockPos.getY() + level.random.nextFloat();
-                double f = blockPos.getZ() + level.random.nextFloat();
+                double d = (double)blockPos.getX() + level.random.nextFloat();
+                double e = (double)blockPos.getY() + level.random.nextFloat();
+                double f = (double)blockPos.getZ() + level.random.nextFloat();
                 level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
                 level.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
                 if (this.spawnDelay > 0) {

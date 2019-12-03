@@ -61,7 +61,7 @@ public class ComponentUtils {
 
         List<T> list = Lists.newArrayList(collection);
         list.sort(Comparable::compareTo);
-        return formatList(collection, function);
+        return formatList(list, function);
     }
 
     public static <T> Component formatList(Collection<T> collection, Function<T, Component> function) {
