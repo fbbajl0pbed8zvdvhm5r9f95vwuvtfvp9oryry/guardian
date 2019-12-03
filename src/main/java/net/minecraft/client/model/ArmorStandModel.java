@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.decoration.ArmorStand;
 
@@ -58,6 +59,12 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         this.hat.visible = false;
     }
 
+    public void prepareMobModel(ArmorStand armorStand, float f, float g, float h) {
+        this.basePlate.xRot = 0.0F;
+        this.basePlate.yRot = 0.017453292F * -Mth.rotLerp(h, armorStand.yRotO, armorStand.yRot);
+        this.basePlate.zRot = 0.0F;
+    }
+
     public void setupAnim(ArmorStand armorStand, float f, float g, float h, float i, float j) {
         super.setupAnim(armorStand, f, g, h, i, j);
         this.leftArm.visible = armorStand.isShowArms();
@@ -74,9 +81,6 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         this.shoulderStick.xRot = 0.017453292F * armorStand.getBodyPose().getX();
         this.shoulderStick.yRot = 0.017453292F * armorStand.getBodyPose().getY();
         this.shoulderStick.zRot = 0.017453292F * armorStand.getBodyPose().getZ();
-        this.basePlate.xRot = 0.0F;
-        this.basePlate.yRot = 0.017453292F * -armorStand.yRot;
-        this.basePlate.zRot = 0.0F;
     }
 
     protected Iterable<ModelPart> bodyParts() {

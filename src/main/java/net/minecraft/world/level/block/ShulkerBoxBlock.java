@@ -60,7 +60,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         return new ShulkerBoxBlockEntity(this.color);
     }
 
-    public boolean isViewBlocking(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    public boolean isSuffocating(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return true;
     }
 

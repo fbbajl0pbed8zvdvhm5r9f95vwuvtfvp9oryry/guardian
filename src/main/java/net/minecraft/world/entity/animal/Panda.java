@@ -70,6 +70,7 @@ public class Panda extends Animal {
     private static final EntityDataAccessor<Byte> MAIN_GENE_ID;
     private static final EntityDataAccessor<Byte> HIDDEN_GENE_ID;
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS;
+    private static final TargetingConditions BREED_TARGETING;
     private boolean gotBamboo;
     private boolean didBite;
     public int rollCounter;
@@ -80,6 +81,7 @@ public class Panda extends Animal {
     private float onBackAmountO;
     private float rollAmount;
     private float rollAmountO;
+    private PandaLookAtPlayerGoal lookAtPlayerGoal;
     private static final Predicate<ItemEntity> PANDA_ITEMS;
 
     public Panda(EntityType<? extends Panda> entityType, Level level) {
@@ -250,7 +252,8 @@ public class Panda extends Animal {
         this.goalSelector.addGoal(7, new PandaSitGoal());
         this.goalSelector.addGoal(8, new PandaLieOnBackGoal(this));
         this.goalSelector.addGoal(8, new PandaSneezeGoal(this));
-        this.goalSelector.addGoal(9, new PandaLookAtPlayerGoal(this, Player.class, 6.0F));
+        this.lookAtPlayerGoal = new PandaLookAtPlayerGoal(this, Player.class, 6.0F);
+        this.goalSelector.addGoal(9, this.lookAtPlayerGoal);
         this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(12, new PandaRollGoal(this));
         this.goalSelector.addGoal(13, new FollowParentGoal(this, 1.25));
@@ -656,6 +659,7 @@ public class Panda extends Animal {
         MAIN_GENE_ID = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
         HIDDEN_GENE_ID = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
         DATA_ID_FLAGS = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
+        BREED_TARGETING = (new TargetingConditions()).range(8.0).allowSameTeam().allowInvulnerable();
         PANDA_ITEMS = (itemEntity) -> {
             Item item = itemEntity.getItem().getItem();
             return (item == Blocks.BAMBOO.asItem() || item == Blocks.CAKE.asItem()) && itemEntity.isAlive() && !itemEntity.hasPickUpDelay();
@@ -821,8 +825,7 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaBreedGoal extends BreedGoal {
-        private static final TargetingConditions BREED_TARGETING = (new TargetingConditions()).range(8.0).allowSameTeam().allowInvulnerable();
+    class PandaBreedGoal extends BreedGoal {
         private final Panda panda;
         private int unhappyCooldown;
 
@@ -838,8 +841,8 @@ public class Panda extends Animal {
                         this.panda.setUnhappyCounter(32);
                         this.unhappyCooldown = this.panda.tickCount + 600;
                         if (this.panda.isEffectiveAi()) {
-                            Player player = this.level.getNearestPlayer(BREED_TARGETING, this.panda);
-                            this.panda.setTarget(player);
+                            Player player = this.level.getNearestPlayer(Panda.BREED_TARGETING, this.panda);
+                            this.panda.lookAtPlayerGoal.setTarget(player);
                         }
                     }
 
@@ -961,8 +964,24 @@ public class Panda extends Animal {
             this.panda = panda;
         }
 
+        public void setTarget(LivingEntity livingEntity) {
+            this.lookAt = livingEntity;
+        }
+
         public boolean canUse() {
-            return this.panda.canPerformAction() && super.canUse();
+            if (this.mob.getRandom().nextFloat() >= this.probability) {
+                return false;
+            } else {
+                if (this.lookAt == null) {
+                    if (this.lookAtType == Player.class) {
+                        this.lookAt = this.mob.level.getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+                    } else {
+                        this.lookAt = this.mob.level.getNearestLoadedEntity(this.lookAtType, this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ(), this.mob.getBoundingBox().inflate((double)this.lookDistance, 3.0, (double)this.lookDistance));
+                    }
+                }
+
+                return this.panda.canPerformAction() && this.lookAt != null;
+            }
         }
     }
 

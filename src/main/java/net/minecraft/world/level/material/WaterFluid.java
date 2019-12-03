@@ -44,7 +44,7 @@ public abstract class WaterFluid extends FlowingFluid {
                 level.playLocalSound((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() + 0.5F, false);
             }
         } else if (random.nextInt(10) == 0) {
-            level.addParticle(ParticleTypes.UNDERWATER, (double)((float)blockPos.getX() + random.nextFloat()), (double)((float)blockPos.getY() + random.nextFloat()), (double)((float)blockPos.getZ() + random.nextFloat()), 0.0, 0.0, 0.0);
+            level.addParticle(ParticleTypes.UNDERWATER, (double)blockPos.getX() + (double)random.nextFloat(), (double)blockPos.getY() + (double)random.nextFloat(), (double)blockPos.getZ() + (double)random.nextFloat(), 0.0, 0.0, 0.0);
         }
 
     }

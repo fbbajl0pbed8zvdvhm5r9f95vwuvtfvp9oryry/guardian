@@ -27,9 +27,13 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.io.IOException;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -131,7 +135,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
     private final RenderBuffers renderBuffers;
     private ClientLevel level;
     private Set<ChunkRenderDispatcher.RenderChunk> chunksToCompile = Sets.newLinkedHashSet();
-    private List<RenderChunkInfo> renderChunks = Lists.newArrayListWithCapacity(69696);
+    private final ObjectList<RenderChunkInfo> renderChunks = new ObjectArrayList(69696);
     private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
     private ViewArea viewArea;
     private final VertexFormat skyFormat;
@@ -674,7 +678,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
 
     protected int countRenderedChunks() {
         int i = 0;
-        Iterator var2 = this.renderChunks.iterator();
+        ObjectListIterator var2 = this.renderChunks.iterator();
 
         while(var2.hasNext()) {
             RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var2.next();
@@ -715,6 +719,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         this.minecraft.getProfiler().popPush("culling");
         BlockPos blockPos = camera.getBlockPosition();
         ChunkRenderDispatcher.RenderChunk renderChunk = this.viewArea.getRenderChunkAt(blockPos);
+        int j = true;
         BlockPos blockPos2 = new BlockPos(Mth.floor(vec3.x / 16.0) * 16, Mth.floor(vec3.y / 16.0) * 16, Mth.floor(vec3.z / 16.0) * 16);
         float g = camera.getXRot();
         float h = camera.getYRot();
@@ -729,10 +734,12 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         ChunkRenderDispatcher.RenderChunk renderChunk3;
         if (!bl && this.needsUpdate) {
             this.needsUpdate = false;
-            this.renderChunks = Lists.newArrayList();
+            this.renderChunks.clear();
             Queue<RenderChunkInfo> queue = Queues.newArrayDeque();
             Entity.setViewScale(Mth.clamp((double)this.minecraft.options.renderDistance / 8.0, 1.0, 2.5));
             boolean bl3 = this.minecraft.smartCull;
+            int n;
+            int o;
             if (renderChunk != null) {
                 boolean bl4 = false;
                 RenderChunkInfo renderChunkInfo = new RenderChunkInfo(renderChunk, (Direction)null, 0);
@@ -758,16 +765,30 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     queue.add(renderChunkInfo);
                 }
             } else {
-                int j = blockPos.getY() > 0 ? 248 : 8;
+                int k = blockPos.getY() > 0 ? 248 : 8;
+                int l = Mth.floor(vec3.x / 16.0) * 16;
+                int m = Mth.floor(vec3.z / 16.0) * 16;
+                List<RenderChunkInfo> list = Lists.newArrayList();
+                n = -this.lastViewDistance;
 
-                for(int k = -this.lastViewDistance; k <= this.lastViewDistance; ++k) {
-                    for(int l = -this.lastViewDistance; l <= this.lastViewDistance; ++l) {
-                        ChunkRenderDispatcher.RenderChunk renderChunk2 = this.viewArea.getRenderChunkAt(new BlockPos((k << 4) + 8, j, (l << 4) + 8));
+                while(true) {
+                    if (n > this.lastViewDistance) {
+                        list.sort(Comparator.comparingDouble((renderChunkInfox) -> {
+                            return blockPos.distSqr(renderChunkInfox.chunk.getOrigin().offset(8, 8, 8));
+                        }));
+                        queue.addAll(list);
+                        break;
+                    }
+
+                    for(o = -this.lastViewDistance; o <= this.lastViewDistance; ++o) {
+                        ChunkRenderDispatcher.RenderChunk renderChunk2 = this.viewArea.getRenderChunkAt(new BlockPos(l + (n << 4) + 8, k, m + (o << 4) + 8));
                         if (renderChunk2 != null && frustum.isVisible(renderChunk2.bb)) {
                             renderChunk2.setFrame(i);
-                            queue.add(new RenderChunkInfo(renderChunk2, (Direction)null, 0));
+                            list.add(new RenderChunkInfo(renderChunk2, (Direction)null, 0));
                         }
                     }
+
+                    ++n;
                 }
             }
 
@@ -778,11 +799,11 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                 renderChunk3 = renderChunkInfo2.chunk;
                 Direction direction2 = renderChunkInfo2.sourceDirection;
                 this.renderChunks.add(renderChunkInfo2);
-                Direction[] var39 = DIRECTIONS;
-                int var41 = var39.length;
+                Direction[] var40 = DIRECTIONS;
+                n = var40.length;
 
-                for(int var25 = 0; var25 < var41; ++var25) {
-                    Direction direction3 = var39[var25];
+                for(o = 0; o < n; ++o) {
+                    Direction direction3 = var40[o];
                     ChunkRenderDispatcher.RenderChunk renderChunk4 = this.getRelativeFrom(blockPos2, renderChunk3, direction3);
                     if ((!bl3 || !renderChunkInfo2.hasDirection(direction3.getOpposite())) && (!bl3 || direction2 == null || renderChunk3.getCompiledChunk().facesCanSeeEachother(direction2.getOpposite(), direction3)) && renderChunk4 != null && renderChunk4.hasAllNeighbors() && renderChunk4.setFrame(i) && frustum.isVisible(renderChunk4.bb)) {
                         RenderChunkInfo renderChunkInfo3 = new RenderChunkInfo(renderChunk4, direction3, renderChunkInfo2.step + 1);
@@ -798,18 +819,18 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         this.minecraft.getProfiler().popPush("rebuildNear");
         Set<ChunkRenderDispatcher.RenderChunk> set2 = this.chunksToCompile;
         this.chunksToCompile = Sets.newLinkedHashSet();
-        Iterator var30 = this.renderChunks.iterator();
+        ObjectListIterator var31 = this.renderChunks.iterator();
 
         while(true) {
             while(true) {
                 do {
-                    if (!var30.hasNext()) {
+                    if (!var31.hasNext()) {
                         this.chunksToCompile.addAll(set2);
                         this.minecraft.getProfiler().pop();
                         return;
                     }
 
-                    renderChunkInfo2 = (RenderChunkInfo)var30.next();
+                    renderChunkInfo2 = (RenderChunkInfo)var31.next();
                     renderChunk3 = renderChunkInfo2.chunk;
                 } while(!renderChunk3.isDirty() && !set2.contains(renderChunk3));
 
@@ -971,21 +992,21 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                             bufferSource.endBatch(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
                             bufferSource.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));
                             profilerFiller.popPush("blockentities");
-                            var39 = this.renderChunks.iterator();
+                            ObjectListIterator var52 = this.renderChunks.iterator();
 
                             while(true) {
                                 List list;
                                 do {
-                                    if (!var39.hasNext()) {
+                                    if (!var52.hasNext()) {
                                         synchronized(this.globalBlockEntities) {
-                                            Iterator var55 = this.globalBlockEntities.iterator();
+                                            Iterator var56 = this.globalBlockEntities.iterator();
 
                                             while(true) {
-                                                if (!var55.hasNext()) {
+                                                if (!var56.hasNext()) {
                                                     break;
                                                 }
 
-                                                BlockEntity blockEntity2 = (BlockEntity)var55.next();
+                                                BlockEntity blockEntity2 = (BlockEntity)var56.next();
                                                 BlockPos blockPos2 = blockEntity2.getBlockPos();
                                                 poseStack.pushPose();
                                                 poseStack.translate((double)blockPos2.getX() - d, (double)blockPos2.getY() - e, (double)blockPos2.getZ() - g);
@@ -1009,10 +1030,10 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                         }
 
                                         profilerFiller.popPush("destroyProgress");
-                                        ObjectIterator var52 = this.destructionProgress.long2ObjectEntrySet().iterator();
+                                        ObjectIterator var53 = this.destructionProgress.long2ObjectEntrySet().iterator();
 
-                                        while(var52.hasNext()) {
-                                            Long2ObjectMap.Entry<SortedSet<BlockDestructionProgress>> entry = (Long2ObjectMap.Entry)var52.next();
+                                        while(var53.hasNext()) {
+                                            Long2ObjectMap.Entry<SortedSet<BlockDestructionProgress>> entry = (Long2ObjectMap.Entry)var53.next();
                                             BlockPos blockPos3 = BlockPos.of(entry.getLongKey());
                                             double y = (double)blockPos3.getX() - d;
                                             double z = (double)blockPos3.getY() - e;
@@ -1082,14 +1103,14 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                                         return;
                                     }
 
-                                    RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var39.next();
+                                    RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var52.next();
                                     list = renderChunkInfo.chunk.getCompiledChunk().getRenderableBlockEntities();
                                 } while(list.isEmpty());
 
-                                Iterator var59 = list.iterator();
+                                Iterator var60 = list.iterator();
 
-                                while(var59.hasNext()) {
-                                    BlockEntity blockEntity = (BlockEntity)var59.next();
+                                while(var60.hasNext()) {
+                                    BlockEntity blockEntity = (BlockEntity)var60.next();
                                     BlockPos blockPos = blockEntity.getBlockPos();
                                     MultiBufferSource multiBufferSource3 = bufferSource;
                                     poseStack.pushPose();
@@ -1169,7 +1190,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                 this.yTransparentOld = e;
                 this.zTransparentOld = f;
                 int j = 0;
-                Iterator var16 = this.renderChunks.iterator();
+                ObjectListIterator var16 = this.renderChunks.iterator();
 
                 while(var16.hasNext()) {
                     RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var16.next();
@@ -1183,32 +1204,33 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
         }
 
         this.minecraft.getProfiler().push("filterempty");
-        List<ChunkRenderDispatcher.RenderChunk> list = Lists.newArrayList();
-        Iterator var10 = (renderType == RenderType.translucent() ? Lists.reverse(this.renderChunks) : this.renderChunks).iterator();
-
-        while(var10.hasNext()) {
-            RenderChunkInfo renderChunkInfo2 = (RenderChunkInfo)var10.next();
-            ChunkRenderDispatcher.RenderChunk renderChunk = renderChunkInfo2.chunk;
-            if (!renderChunk.getCompiledChunk().isEmpty(renderType)) {
-                list.add(renderChunk);
-            }
-        }
-
         this.minecraft.getProfiler().popPush(() -> {
             return "render_" + renderType;
         });
-        var10 = list.iterator();
+        boolean bl = renderType != RenderType.translucent();
+        ObjectListIterator<RenderChunkInfo> objectListIterator = this.renderChunks.listIterator(bl ? 0 : this.renderChunks.size());
 
-        while(var10.hasNext()) {
-            ChunkRenderDispatcher.RenderChunk renderChunk2 = (ChunkRenderDispatcher.RenderChunk)var10.next();
-            VertexBuffer vertexBuffer = renderChunk2.getBuffer(renderType);
-            poseStack.pushPose();
-            BlockPos blockPos = renderChunk2.getOrigin();
-            poseStack.translate((double)blockPos.getX() - d, (double)blockPos.getY() - e, (double)blockPos.getZ() - f);
-            vertexBuffer.bind();
-            this.format.setupBufferState(0L);
-            vertexBuffer.draw(poseStack.last().pose(), 7);
-            poseStack.popPose();
+        while(true) {
+            if (bl) {
+                if (!objectListIterator.hasNext()) {
+                    break;
+                }
+            } else if (!objectListIterator.hasPrevious()) {
+                break;
+            }
+
+            RenderChunkInfo renderChunkInfo2 = bl ? (RenderChunkInfo)objectListIterator.next() : (RenderChunkInfo)objectListIterator.previous();
+            ChunkRenderDispatcher.RenderChunk renderChunk = renderChunkInfo2.chunk;
+            if (!renderChunk.getCompiledChunk().isEmpty(renderType)) {
+                VertexBuffer vertexBuffer = renderChunk.getBuffer(renderType);
+                poseStack.pushPose();
+                BlockPos blockPos = renderChunk.getOrigin();
+                poseStack.translate((double)blockPos.getX() - d, (double)blockPos.getY() - e, (double)blockPos.getZ() - f);
+                vertexBuffer.bind();
+                this.format.setupBufferState(0L);
+                vertexBuffer.draw(poseStack.last().pose(), 7);
+                poseStack.popPose();
+            }
         }
 
         VertexBuffer.unbind();
@@ -1231,7 +1253,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableTexture();
 
-            for(Iterator var10 = this.renderChunks.iterator(); var10.hasNext(); RenderSystem.popMatrix()) {
+            for(ObjectListIterator var10 = this.renderChunks.iterator(); var10.hasNext(); RenderSystem.popMatrix()) {
                 RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var10.next();
                 ChunkRenderDispatcher.RenderChunk renderChunk = renderChunkInfo.chunk;
                 RenderSystem.pushMatrix();

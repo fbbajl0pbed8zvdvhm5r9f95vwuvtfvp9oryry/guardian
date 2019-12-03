@@ -1072,7 +1072,10 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
                     this.player.interactOn(entity, interactionHand2);
                 } else if (serverboundInteractPacket.getAction() == ServerboundInteractPacket.Action.INTERACT_AT) {
                     interactionHand2 = serverboundInteractPacket.getHand();
-                    entity.interactAt(this.player, serverboundInteractPacket.getLocation(), interactionHand2);
+                    InteractionResult interactionResult = entity.interactAt(this.player, serverboundInteractPacket.getLocation(), interactionHand2);
+                    if (interactionResult.shouldSwing()) {
+                        this.player.swing(interactionHand2, true);
+                    }
                 } else if (serverboundInteractPacket.getAction() == ServerboundInteractPacket.Action.ATTACK) {
                     if (entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof AbstractArrow || entity == this.player) {
                         this.disconnect(new TranslatableComponent("multiplayer.disconnect.invalid_entity_attacked", new Object[0]));

@@ -59,7 +59,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private float scrollOffs;
     private boolean scrolling;
     private EditBox searchBox;
+    @Nullable
     private List<Slot> originalSlots;
+    @Nullable
     private Slot destroyItemSlot;
     private CreativeInventoryListener listener;
     private boolean ignoreTextInput;
@@ -447,15 +449,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.quickCraftSlots.clear();
         ((ItemPickerMenu)this.menu).items.clear();
         int l;
-        int p;
+        int ab;
         if (creativeModeTab == CreativeModeTab.TAB_HOTBAR) {
             HotbarManager hotbarManager = this.minecraft.getHotbarManager();
 
             for(l = 0; l < 9; ++l) {
                 Hotbar hotbar = hotbarManager.get(l);
                 if (hotbar.isEmpty()) {
-                    for(p = 0; p < 9; ++p) {
-                        if (p == l) {
+                    for(ab = 0; ab < 9; ++ab) {
+                        if (ab == l) {
                             ItemStack itemStack = new ItemStack(Items.PAPER);
                             itemStack.getOrCreateTagElement("CustomCreativeLock");
                             String string = this.minecraft.options.keyHotbarSlots[l].getTranslatedKeyMessage();
@@ -483,33 +485,36 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             ((ItemPickerMenu)this.menu).slots.clear();
 
             for(l = 0; l < abstractContainerMenu.slots.size(); ++l) {
-                Slot slot = new SlotWrapper((Slot)abstractContainerMenu.slots.get(l), l);
-                ((ItemPickerMenu)this.menu).slots.add(slot);
-                int q;
-                int r;
+                int t;
+                int v;
+                int w;
+                int x;
                 if (l >= 5 && l < 9) {
-                    p = l - 5;
-                    q = p / 2;
-                    r = p % 2;
-                    slot.x = 54 + q * 54;
-                    slot.y = 6 + r * 27;
+                    v = l - 5;
+                    w = v / 2;
+                    x = v % 2;
+                    t = 54 + w * 54;
+                    ab = 6 + x * 27;
                 } else if (l >= 0 && l < 5) {
-                    slot.x = -2000;
-                    slot.y = -2000;
+                    t = -2000;
+                    ab = -2000;
                 } else if (l == 45) {
-                    slot.x = 35;
-                    slot.y = 20;
-                } else if (l < abstractContainerMenu.slots.size()) {
-                    p = l - 9;
-                    q = p % 9;
-                    r = p / 9;
-                    slot.x = 9 + q * 18;
+                    t = 35;
+                    ab = 20;
+                } else {
+                    v = l - 9;
+                    w = v % 9;
+                    x = v / 9;
+                    t = 9 + w * 18;
                     if (l >= 36) {
-                        slot.y = 112;
+                        ab = 112;
                     } else {
-                        slot.y = 54 + r * 18;
+                        ab = 54 + x * 18;
                     }
                 }
+
+                Slot slot = new SlotWrapper((Slot)abstractContainerMenu.slots.get(l), l, t, ab);
+                ((ItemPickerMenu)this.menu).slots.add(slot);
             }
 
             this.destroyItemSlot = new Slot(CONTAINER, 0, 173, 112);
@@ -825,17 +830,16 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Environment(EnvType.CLIENT)
-    class SlotWrapper extends Slot {
+    static class SlotWrapper extends Slot {
         private final Slot target;
 
-        public SlotWrapper(Slot slot, int i) {
-            super(slot.container, i, 0, 0);
+        public SlotWrapper(Slot slot, int i, int j, int k) {
+            super(slot.container, i, j, k);
             this.target = slot;
         }
 
         public ItemStack onTake(Player player, ItemStack itemStack) {
-            this.target.onTake(player, itemStack);
-            return itemStack;
+            return this.target.onTake(player, itemStack);
         }
 
         public boolean mayPlace(ItemStack itemStack) {

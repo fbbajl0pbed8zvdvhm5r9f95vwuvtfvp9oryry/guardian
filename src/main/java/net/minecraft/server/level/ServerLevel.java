@@ -1152,7 +1152,7 @@ public class ServerLevel extends Level {
     }
 
     public <T extends ParticleOptions> int sendParticles(T particleOptions, double d, double e, double f, int i, double g, double h, double j, double k) {
-        ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = new ClientboundLevelParticlesPacket(particleOptions, false, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i);
+        ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = new ClientboundLevelParticlesPacket(particleOptions, false, d, e, f, (float)g, (float)h, (float)j, (float)k, i);
         int l = 0;
 
         for(int m = 0; m < this.players.size(); ++m) {
@@ -1166,7 +1166,7 @@ public class ServerLevel extends Level {
     }
 
     public <T extends ParticleOptions> boolean sendParticles(ServerPlayer serverPlayer, T particleOptions, boolean bl, double d, double e, double f, int i, double g, double h, double j, double k) {
-        Packet<?> packet = new ClientboundLevelParticlesPacket(particleOptions, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i);
+        Packet<?> packet = new ClientboundLevelParticlesPacket(particleOptions, bl, d, e, f, (float)g, (float)h, (float)j, (float)k, i);
         return this.sendParticles(serverPlayer, bl, d, e, f, packet);
     }
 
@@ -1373,8 +1373,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var150) {
-                        var4.addSuppressed(var150);
+                    } catch (Throwable var148) {
+                        var4.addSuppressed(var148);
                     }
                 } else {
                     writer.close();
@@ -1398,8 +1398,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var151) {
-                        var168.addSuppressed(var151);
+                    } catch (Throwable var149) {
+                        var168.addSuppressed(var149);
                     }
                 } else {
                     writer2.close();
@@ -1446,8 +1446,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var149) {
-                        var7.addSuppressed(var149);
+                    } catch (Throwable var151) {
+                        var7.addSuppressed(var151);
                     }
                 } else {
                     writer4.close();
@@ -1470,8 +1470,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var148) {
-                        var8.addSuppressed(var148);
+                    } catch (Throwable var150) {
+                        var8.addSuppressed(var150);
                     }
                 } else {
                     writer5.close();

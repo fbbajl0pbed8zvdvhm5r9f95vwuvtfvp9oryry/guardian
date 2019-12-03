@@ -437,7 +437,6 @@ public class Mth {
         return g;
     }
 
-    @Environment(EnvType.CLIENT)
     public static int hsvToRgb(float f, float g, float h) {
         int i = (int)(f * 6.0F) % 6;
         float j = f * 6.0F - (float)i;
@@ -542,11 +541,6 @@ public class Mth {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float rotLerp(float f, float g, float h) {
-        return g + f * wrapDegrees(h - g);
-    }
-
     @Deprecated
     public static float rotlerp(float f, float g, float h) {
         float i;
@@ -558,6 +552,11 @@ public class Mth {
         }
 
         return f + h * i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float rotLerp(float f, float g, float h) {
+        return g + f * wrapDegrees(h - g);
     }
 
     @Deprecated

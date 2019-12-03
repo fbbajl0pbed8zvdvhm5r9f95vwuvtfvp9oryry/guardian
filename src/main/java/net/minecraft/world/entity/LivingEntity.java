@@ -2254,13 +2254,15 @@ public abstract class LivingEntity extends Entity {
         this.level.getProfiler().pop();
         this.level.getProfiler().push("jump");
         if (this.jumping) {
-            if (this.waterHeight > 0.0 && (!this.onGround || this.waterHeight > 0.4)) {
+            if (!(this.waterHeight > 0.0) || this.onGround && !(this.waterHeight > 0.4)) {
+                if (this.isInLava()) {
+                    this.jumpInLiquid(FluidTags.LAVA);
+                } else if ((this.onGround || this.waterHeight > 0.0 && this.waterHeight <= 0.4) && this.noJumpDelay == 0) {
+                    this.jumpFromGround();
+                    this.noJumpDelay = 10;
+                }
+            } else {
                 this.jumpInLiquid(FluidTags.WATER);
-            } else if (this.isInLava()) {
-                this.jumpInLiquid(FluidTags.LAVA);
-            } else if ((this.onGround || this.waterHeight > 0.0 && this.waterHeight <= 0.4) && this.noJumpDelay == 0) {
-                this.jumpFromGround();
-                this.noJumpDelay = 10;
             }
         } else {
             this.noJumpDelay = 0;

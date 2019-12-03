@@ -3,8 +3,10 @@ package net.minecraft.world.level;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -222,16 +224,16 @@ public class Explosion {
         }
 
         if (bl2) {
-            ObjectArrayList<ItemStack> objectArrayList = new ObjectArrayList();
-            List<BlockPos> list = Lists.newArrayList();
-            Iterator var5 = this.toBlow.iterator();
+            ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList();
+            Collections.shuffle(this.toBlow, this.level.random);
+            Iterator var4 = this.toBlow.iterator();
 
-            while(var5.hasNext()) {
-                BlockPos blockPos = (BlockPos)var5.next();
+            while(var4.hasNext()) {
+                BlockPos blockPos = (BlockPos)var4.next();
                 BlockState blockState = this.level.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (!blockState.isAir()) {
-                    list.add(blockPos.immutable());
+                    BlockPos blockPos2 = blockPos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
                     if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
                         BlockEntity blockEntity = block.isEntityBlock() ? this.level.getBlockEntity(blockPos) : null;
@@ -240,8 +242,8 @@ public class Explosion {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockState.getDrops(builder).forEach((itemStackx) -> {
-                            addBlockDrops(objectArrayList, itemStackx);
+                        blockState.getDrops(builder).forEach((itemStack) -> {
+                            addBlockDrops(objectArrayList, itemStack, blockPos2);
                         });
                     }
 
@@ -251,12 +253,11 @@ public class Explosion {
                 }
             }
 
-            int i = list.size();
-            ObjectListIterator var14 = objectArrayList.iterator();
+            ObjectListIterator var12 = objectArrayList.iterator();
 
-            while(var14.hasNext()) {
-                ItemStack itemStack = (ItemStack)var14.next();
-                Block.popResource(this.level, (BlockPos)list.get(this.random.nextInt(i)), itemStack);
+            while(var12.hasNext()) {
+                Pair<ItemStack, BlockPos> pair = (Pair)var12.next();
+                Block.popResource(this.level, (BlockPos)pair.getSecond(), (ItemStack)pair.getFirst());
             }
         }
 
@@ -264,30 +265,31 @@ public class Explosion {
             Iterator var11 = this.toBlow.iterator();
 
             while(var11.hasNext()) {
-                BlockPos blockPos2 = (BlockPos)var11.next();
-                if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockPos2).isAir() && this.level.getBlockState(blockPos2.below()).isSolidRender(this.level, blockPos2.below())) {
-                    this.level.setBlockAndUpdate(blockPos2, Blocks.FIRE.defaultBlockState());
+                BlockPos blockPos3 = (BlockPos)var11.next();
+                if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockPos3).isAir() && this.level.getBlockState(blockPos3.below()).isSolidRender(this.level, blockPos3.below())) {
+                    this.level.setBlockAndUpdate(blockPos3, Blocks.FIRE.defaultBlockState());
                 }
             }
         }
 
     }
 
-    private static void addBlockDrops(ObjectArrayList<ItemStack> objectArrayList, ItemStack itemStack) {
+    private static void addBlockDrops(ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList, ItemStack itemStack, BlockPos blockPos) {
         int i = objectArrayList.size();
 
         for(int j = 0; j < i; ++j) {
-            ItemStack itemStack2 = (ItemStack)objectArrayList.get(j);
+            Pair<ItemStack, BlockPos> pair = (Pair)objectArrayList.get(j);
+            ItemStack itemStack2 = (ItemStack)pair.getFirst();
             if (ItemEntity.areMergable(itemStack2, itemStack)) {
                 ItemStack itemStack3 = ItemEntity.merge(itemStack2, itemStack, 16);
-                objectArrayList.set(j, itemStack3);
+                objectArrayList.set(j, Pair.of(itemStack3, pair.getSecond()));
                 if (itemStack.isEmpty()) {
                     return;
                 }
             }
         }
 
-        objectArrayList.add(itemStack);
+        objectArrayList.add(Pair.of(itemStack, blockPos));
     }
 
     public DamageSource getDamageSource() {

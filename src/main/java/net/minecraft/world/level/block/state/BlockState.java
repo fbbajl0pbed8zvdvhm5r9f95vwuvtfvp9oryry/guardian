@@ -271,12 +271,17 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         this.getBlock().attack(this, level, blockPos, player);
     }
 
-    public boolean isViewBlocking(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getBlock().isViewBlocking(this, blockGetter, blockPos);
+    public boolean isSuffocating(BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getBlock().isSuffocating(this, blockGetter, blockPos);
     }
 
     public BlockState updateShape(Direction direction, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         return this.getBlock().updateShape(this, direction, blockState, levelAccessor, blockPos, blockPos2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isViewBlocking(BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getBlock().isViewBlocking(this, blockGetter, blockPos);
     }
 
     public boolean isPathfindable(BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
