@@ -1120,7 +1120,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
                     this.player.interact((Entity)entity, hand);
                 } else if (rpacket.getType() == PlayerInteractEntityC2SPacket.InteractionType.INTERACT_AT) {
                     Hand hand2 = rpacket.getHand();
-                    entity.interactAt(this.player, rpacket.getHitPosition(), hand2);
+                    ActionResult actionResult = entity.interactAt(this.player, rpacket.getHitPosition(), hand2);
+                    if (actionResult.shouldSwingHand()) {
+                        this.player.swingHand(hand2, true);
+                    }
                 } else if (rpacket.getType() == PlayerInteractEntityC2SPacket.InteractionType.ATTACK) {
                     if (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity || entity instanceof ProjectileEntity || entity == this.player) {
                         this.disconnect(new TranslatableText("multiplayer.disconnect.invalid_entity_attacked"));

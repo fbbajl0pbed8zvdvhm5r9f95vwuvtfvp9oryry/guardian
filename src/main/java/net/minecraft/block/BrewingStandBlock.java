@@ -81,9 +81,9 @@ public class BrewingStandBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        double d = pos.getX() + 0.4F + random.nextFloat() * 0.2F;
-        double e = pos.getY() + 0.7F + random.nextFloat() * 0.3F;
-        double f = pos.getZ() + 0.4F + random.nextFloat() * 0.2F;
+        double d = pos.getX() + 0.4 + random.nextFloat() * 0.2;
+        double e = pos.getY() + 0.7 + random.nextFloat() * 0.3;
+        double f = pos.getZ() + 0.4 + random.nextFloat() * 0.2;
         world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
     }
 

@@ -389,7 +389,7 @@ public class ClientWorld extends World {
         }
 
         if (spawnBarrierParticles && blockState.getBlock() == Blocks.BARRIER) {
-            this.addParticle(ParticleTypes.BARRIER, i + 0.5F, j + 0.5F, k + 0.5F, 0.0, 0.0, 0.0);
+            this.addParticle(ParticleTypes.BARRIER, i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
         }
     }
 

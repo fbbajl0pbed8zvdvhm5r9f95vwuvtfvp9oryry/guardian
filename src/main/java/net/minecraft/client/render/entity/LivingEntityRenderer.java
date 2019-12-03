@@ -47,8 +47,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return this.model;
     }
 
-    public void render(T livingEntity, float f, float g, MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int i) {
-        matrices.push();
+    public void render(T livingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+        matrixStack.push();
         this.model.handSwingProgress = this.getHandSwingProgress(livingEntity, g);
         this.model.riding = livingEntity.hasVehicle();
         this.model.child = livingEntity.isBaby();
@@ -81,15 +81,15 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             Direction direction = livingEntity.getSleepingDirection();
             if (direction != null) {
                 float n = livingEntity.getEyeHeight(EntityPose.STANDING) - 0.1F;
-                matrices.translate(-direction.getOffsetX() * n, 0.0, -direction.getOffsetZ() * n);
+                matrixStack.translate(-direction.getOffsetX() * n, 0.0, -direction.getOffsetZ() * n);
             }
         }
 
         float o = this.getCustomAngle(livingEntity, g);
-        this.setupTransforms(livingEntity, matrices, o, h, g);
-        matrices.scale(-1.0F, -1.0F, 1.0F);
-        this.scale(livingEntity, matrices, g);
-        matrices.translate(0.0, -1.501F, 0.0);
+        this.setupTransforms(livingEntity, matrixStack, o, h, g);
+        matrixStack.scale(-1.0F, -1.0F, 1.0F);
+        this.scale(livingEntity, matrixStack, g);
+        matrixStack.translate(0.0, -1.501F, 0.0);
         float p = 0.0F;
         float q = 0.0F;
         if (!livingEntity.hasVehicle() && livingEntity.isAlive()) {
@@ -122,17 +122,17 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         if (bl2 || bl3 || bl) {
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(renderLayer);
             int r = getOverlay(livingEntity, this.getWhiteOverlayProgress(livingEntity, g));
-            this.model.render(matrices, vertexConsumer, i, r, 1.0F, 1.0F, 1.0F, bl3 ? 0.15F : 1.0F);
+            this.model.render(matrixStack, vertexConsumer, i, r, 1.0F, 1.0F, 1.0F, bl3 ? 0.15F : 1.0F);
         }
 
         if (!livingEntity.isSpectator()) {
             for (FeatureRenderer<T, M> featureRenderer : this.features) {
-                featureRenderer.render(matrices, vertexConsumerProvider, i, livingEntity, q, p, g, o, k, m);
+                featureRenderer.render(matrixStack, vertexConsumerProvider, i, livingEntity, q, p, g, o, k, m);
             }
         }
 
-        matrices.pop();
-        super.render(livingEntity, f, g, matrices, vertexConsumerProvider, i);
+        matrixStack.pop();
+        super.render(livingEntity, f, g, matrixStack, vertexConsumerProvider, i);
     }
 
     public static int getOverlay(LivingEntity entity, float whiteOverlayProgress) {

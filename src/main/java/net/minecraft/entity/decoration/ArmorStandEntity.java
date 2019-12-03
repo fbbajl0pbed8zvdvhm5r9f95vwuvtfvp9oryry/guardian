@@ -337,6 +337,10 @@ public class ArmorStandEntity extends LivingEntity {
             return ActionResult.SUCCESS;
         }
 
+        if (player.world.isClient) {
+            return ActionResult.CONSUME;
+        }
+
         EquipmentSlot equipmentSlot = MobEntity.getPreferredEquipmentSlot(itemStack);
         if (itemStack.isEmpty()) {
             EquipmentSlot equipmentSlot2 = this.method_6916(hitPos);
@@ -358,10 +362,10 @@ public class ArmorStandEntity extends LivingEntity {
             }
         }
 
-        return ActionResult.CONSUME;
+        return ActionResult.PASS;
     }
 
-    protected EquipmentSlot method_6916(Vec3d vec3d) {
+    private EquipmentSlot method_6916(Vec3d vec3d) {
         EquipmentSlot equipmentSlot = EquipmentSlot.MAINHAND;
         boolean bl = this.isSmall();
         double d = bl ? vec3d.y * 2.0 : vec3d.y;
@@ -381,7 +385,7 @@ public class ArmorStandEntity extends LivingEntity {
         return equipmentSlot;
     }
 
-    public boolean method_6915(EquipmentSlot equipmentSlot) {
+    private boolean method_6915(EquipmentSlot equipmentSlot) {
         return (this.disabledSlots & 1 << equipmentSlot.getArmorStandSlotId()) != 0
             || equipmentSlot.getType() == EquipmentSlot.Type.HAND && !this.shouldShowArms();
     }

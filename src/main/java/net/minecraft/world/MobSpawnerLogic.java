@@ -77,9 +77,9 @@ public abstract class MobSpawnerLogic {
             World world = this.getWorld();
             BlockPos blockPos = this.getPos();
             if (world.isClient) {
-                double d = blockPos.getX() + world.random.nextFloat();
-                double e = blockPos.getY() + world.random.nextFloat();
-                double f = blockPos.getZ() + world.random.nextFloat();
+                double d = (double)blockPos.getX() + world.random.nextFloat();
+                double e = (double)blockPos.getY() + world.random.nextFloat();
+                double f = (double)blockPos.getZ() + world.random.nextFloat();
                 world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
                 world.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
                 if (this.spawnDelay > 0) {

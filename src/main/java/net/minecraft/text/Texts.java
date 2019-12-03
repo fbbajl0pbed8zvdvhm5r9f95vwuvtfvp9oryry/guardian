@@ -59,7 +59,7 @@ public class Texts {
 
         List<T> list = Lists.newArrayList(elements);
         list.sort(Comparable::compareTo);
-        return join(elements, transformer);
+        return join(list, transformer);
     }
 
     public static <T> Text join(Collection<T> elements, Function<T, Text> transformer) {

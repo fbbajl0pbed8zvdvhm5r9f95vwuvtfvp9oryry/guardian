@@ -25,6 +25,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.ShaderEffect;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.math.Matrix4f;
+import net.minecraft.client.util.math.Rotation3;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.network.ClientConnection;
@@ -85,25 +92,30 @@ public class DebugHud extends DrawableHelper {
     public void render() {
         this.client.getProfiler().push("debug");
         RenderSystem.pushMatrix();
+        RenderSystem.translatef(0.0F, 0.0F, -100.0F);
+        RenderSystem.scalef(1.0F, 1.0F, -1.0F);
         Entity entity = this.client.getCameraEntity();
         this.blockHit = entity.rayTrace(20.0, 0.0F, false);
         this.fluidHit = entity.rayTrace(20.0, 0.0F, true);
-        this.renderLeftText();
-        this.renderRightText();
-        RenderSystem.popMatrix();
+        VertexConsumerProvider.Immediate immediate = this.client.getBufferBuilders().getEntityVertexConsumers();
+        Matrix4f matrix4f = Rotation3.identity().getMatrix();
+        this.renderLeftText(matrix4f, immediate);
+        this.renderRightText(matrix4f, immediate);
         if (this.client.options.debugTpsEnabled) {
             int i = this.client.getWindow().getScaledWidth();
-            this.drawMetricsData(this.client.getMetricsData(), 0, i / 2, true);
+            this.drawMetricsData(matrix4f, immediate, this.client.getMetricsData(), 0, i / 2, true);
             IntegratedServer integratedServer = this.client.getServer();
             if (integratedServer != null) {
-                this.drawMetricsData(integratedServer.getMetricsData(), i - Math.min(i / 2, 240), i / 2, false);
+                this.drawMetricsData(matrix4f, immediate, integratedServer.getMetricsData(), i - Math.min(i / 2, 240), i / 2, false);
             }
         }
 
+        immediate.draw();
+        RenderSystem.popMatrix();
         this.client.getProfiler().pop();
     }
 
-    protected void renderLeftText() {
+    protected void renderLeftText(Matrix4f matrix4f, VertexConsumerProvider.Immediate immediate) {
         List<String> list = this.getLeftText();
         list.add("");
         boolean bl = this.client.getServer() != null;
@@ -119,28 +131,24 @@ public class DebugHud extends DrawableHelper {
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i);
             if (!Strings.isNullOrEmpty(string)) {
-                int j = 9;
-                int k = this.fontRenderer.getStringWidth(string);
-                int l = 2;
-                int m = 2 + j * i;
-                fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                this.fontRenderer.draw(string, 2.0F, m, 14737632);
+                int j = 9 + 1;
+                int k = 2 + j * i;
+                this.fontRenderer.draw(string, 2.0F, k, 14737632, false, matrix4f, immediate, false, -1873784752, 15728880);
             }
         }
     }
 
-    protected void renderRightText() {
+    protected void renderRightText(Matrix4f matrix4f, VertexConsumerProvider.Immediate immediate) {
         List<String> list = this.getRightText();
 
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i);
             if (!Strings.isNullOrEmpty(string)) {
-                int j = 9;
+                int j = 9 + 1;
                 int k = this.fontRenderer.getStringWidth(string);
                 int l = this.client.getWindow().getScaledWidth() - 2 - k;
                 int m = 2 + j * i;
-                fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
-                this.fontRenderer.draw(string, l, m, 14737632);
+                this.fontRenderer.draw(string, l, m, 14737632, false, matrix4f, immediate, false, -1873784752, 15728880);
             }
         }
     }
@@ -481,66 +489,83 @@ public class DebugHud extends DrawableHelper {
         return property.getName() + ": " + string;
     }
 
-    private void drawMetricsData(MetricsData metricsData, int startY, int firstSample, boolean isClient) {
-        RenderSystem.disableDepthTest();
-        int i = metricsData.getStartIndex();
-        int j = metricsData.getCurrentIndex();
+    private void drawMetricsData(Matrix4f matrix4f, VertexConsumerProvider.Immediate immediate, MetricsData metricsData, int i, int j, boolean bl) {
+        int k = metricsData.getStartIndex();
+        int l = metricsData.getCurrentIndex();
         long[] ls = metricsData.getSamples();
-        int k = i;
-        int l = startY;
-        int m = Math.max(0, ls.length - firstSample);
-        int n = ls.length - m;
-        k = metricsData.wrapIndex(k + m);
-        long o = 0L;
-        int p = Integer.MAX_VALUE;
-        int q = Integer.MIN_VALUE;
+        int m = k;
+        int n = i;
+        int o = Math.max(0, ls.length - j);
+        int p = ls.length - o;
+        m = metricsData.wrapIndex(m + o);
+        long q = 0L;
+        int r = Integer.MAX_VALUE;
+        int s = Integer.MIN_VALUE;
 
-        for (int r = 0; r < n; r++) {
-            int s = (int)(ls[metricsData.wrapIndex(k + r)] / 1000000L);
-            p = Math.min(p, s);
-            q = Math.max(q, s);
-            o += s;
+        for (int t = 0; t < p; t++) {
+            int u = (int)(ls[metricsData.wrapIndex(m + t)] / 1000000L);
+            r = Math.min(r, u);
+            s = Math.max(s, u);
+            q += u;
         }
 
-        int t = this.client.getWindow().getScaledHeight();
-        fill(startY, t - 60, startY + n, t, -1873784752);
+        int v = this.client.getWindow().getScaledHeight();
+        fill(i, v - 60, i + p, v, -1873784752);
+        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
+        RenderSystem.enableBlend();
+        RenderSystem.disableTexture();
+        RenderSystem.defaultBlendFunc();
+        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
 
-        while (k != j) {
-            int u = metricsData.method_15248(ls[k], isClient ? 30 : 60, isClient ? 60 : 20);
-            int v = isClient ? 100 : 60;
-            int w = this.getMetricsLineColor(MathHelper.clamp(u, 0, v), 0, v / 2, v);
-            this.vLine(l, t, t - u, w);
-            l++;
-            k = metricsData.wrapIndex(k + 1);
+        while (m != l) {
+            int w = metricsData.method_15248(ls[m], bl ? 30 : 60, bl ? 60 : 20);
+            int x = bl ? 100 : 60;
+            int y = this.getMetricsLineColor(MathHelper.clamp(w, 0, x), 0, x / 2, x);
+            int z = y >> 24 & 0xFF;
+            int ab = y >> 16 & 0xFF;
+            int bb = y >> 8 & 0xFF;
+            int cb = y & 0xFF;
+            bufferBuilder.vertex(matrix4f, n + 1, v, 0.0F).color(ab, bb, cb, z).next();
+            bufferBuilder.vertex(matrix4f, n, v, 0.0F).color(ab, bb, cb, z).next();
+            bufferBuilder.vertex(matrix4f, n, v - w + 1, 0.0F).color(ab, bb, cb, z).next();
+            bufferBuilder.vertex(matrix4f, n + 1, v - w + 1, 0.0F).color(ab, bb, cb, z).next();
+            n++;
+            m = metricsData.wrapIndex(m + 1);
         }
 
-        if (isClient) {
-            fill(startY + 1, t - 30 + 1, startY + 14, t - 30 + 10, -1873784752);
-            this.fontRenderer.draw("60 FPS", startY + 2, t - 30 + 2, 14737632);
-            this.hLine(startY, startY + n - 1, t - 30, -1);
-            fill(startY + 1, t - 60 + 1, startY + 14, t - 60 + 10, -1873784752);
-            this.fontRenderer.draw("30 FPS", startY + 2, t - 60 + 2, 14737632);
-            this.hLine(startY, startY + n - 1, t - 60, -1);
+        bufferBuilder.end();
+        BufferRenderer.draw(bufferBuilder);
+        RenderSystem.enableTexture();
+        RenderSystem.disableBlend();
+        if (bl) {
+            fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
+            this.fontRenderer.draw("60 FPS", i + 2, v - 30 + 2, 14737632, false, matrix4f, immediate, false, 0, 15728880);
+            this.hLine(i, i + p - 1, v - 30, -1);
+            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.fontRenderer.draw("30 FPS", i + 2, v - 60 + 2, 14737632, false, matrix4f, immediate, false, 0, 15728880);
+            this.hLine(i, i + p - 1, v - 60, -1);
         } else {
-            fill(startY + 1, t - 60 + 1, startY + 14, t - 60 + 10, -1873784752);
-            this.fontRenderer.draw("20 TPS", startY + 2, t - 60 + 2, 14737632);
-            this.hLine(startY, startY + n - 1, t - 60, -1);
+            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.fontRenderer.draw("20 TPS", i + 2, v - 60 + 2, 14737632, false, matrix4f, immediate, false, 0, 15728880);
+            this.hLine(i, i + p - 1, v - 60, -1);
         }
 
-        this.hLine(startY, startY + n - 1, t - 1, -1);
-        this.vLine(startY, t - 60, t, -1);
-        this.vLine(startY + n - 1, t - 60, t, -1);
-        if (isClient && this.client.options.maxFps > 0 && this.client.options.maxFps <= 250) {
-            this.hLine(startY, startY + n - 1, t - 1 - (int)(1800.0 / this.client.options.maxFps), -16711681);
+        this.hLine(i, i + p - 1, v - 1, -1);
+        this.vLine(i, v - 60, v, -1);
+        this.vLine(i + p - 1, v - 60, v, -1);
+        if (bl && this.client.options.maxFps > 0 && this.client.options.maxFps <= 250) {
+            this.hLine(i, i + p - 1, v - 1 - (int)(1800.0 / this.client.options.maxFps), -16711681);
         }
 
-        String string = p + " ms min";
-        String string2 = o / n + " ms avg";
-        String string3 = q + " ms max";
-        this.fontRenderer.drawWithShadow(string, startY + 2, t - 60 - 9, 14737632);
-        this.fontRenderer.drawWithShadow(string2, startY + n / 2 - this.fontRenderer.getStringWidth(string2) / 2, t - 60 - 9, 14737632);
-        this.fontRenderer.drawWithShadow(string3, startY + n - this.fontRenderer.getStringWidth(string3), t - 60 - 9, 14737632);
-        RenderSystem.enableDepthTest();
+        String string = r + " ms min";
+        String string2 = q / p + " ms avg";
+        String string3 = s + " ms max";
+        int db = v - 60 - 9;
+        this.fontRenderer.draw(string, i + 2, db, 14737632, false, matrix4f, immediate, false, -1873784752, 15728880);
+        this.fontRenderer
+            .draw(string2, i + p / 2 - this.fontRenderer.getStringWidth(string2) / 2, db, 14737632, false, matrix4f, immediate, false, -1873784752, 15728880);
+        this.fontRenderer
+            .draw(string3, i + p - this.fontRenderer.getStringWidth(string3), db, 14737632, false, matrix4f, immediate, false, -1873784752, 15728880);
     }
 
     private int getMetricsLineColor(int value, int greenValue, int yellowValue, int redValue) {

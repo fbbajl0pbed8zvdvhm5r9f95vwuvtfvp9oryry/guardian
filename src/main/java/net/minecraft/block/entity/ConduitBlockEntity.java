@@ -232,27 +232,27 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
 
     private void spawnNautilusParticles() {
         Random random = this.world.random;
-        float f = MathHelper.sin((this.ticks + 35) * 0.1F) / 2.0F + 0.5F;
-        f = (f * f + f) * 0.3F;
-        Vec3d vec3d = new Vec3d(this.pos.getX() + 0.5F, this.pos.getY() + 1.5F + f, this.pos.getZ() + 0.5F);
+        double d = MathHelper.sin((this.ticks + 35) * 0.1F) / 2.0F + 0.5F;
+        d = (d * d + d) * 0.3F;
+        Vec3d vec3d = new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 1.5 + d, this.pos.getZ() + 0.5);
 
         for (BlockPos blockPos : this.activatingBlocks) {
             if (random.nextInt(50) == 0) {
-                float g = -0.5F + random.nextFloat();
-                float h = -2.0F + random.nextFloat();
-                float i = -0.5F + random.nextFloat();
+                float f = -0.5F + random.nextFloat();
+                float g = -2.0F + random.nextFloat();
+                float h = -0.5F + random.nextFloat();
                 BlockPos blockPos2 = blockPos.subtract(this.pos);
-                Vec3d vec3d2 = new Vec3d(g, h, i).add(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+                Vec3d vec3d2 = new Vec3d(f, g, h).add(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                 this.world.addParticle(ParticleTypes.NAUTILUS, vec3d.x, vec3d.y, vec3d.z, vec3d2.x, vec3d2.y, vec3d2.z);
             }
         }
 
         if (this.targetEntity != null) {
             Vec3d vec3d3 = new Vec3d(this.targetEntity.getX(), this.targetEntity.getEyeY(), this.targetEntity.getZ());
-            float j = (-0.5F + random.nextFloat()) * (3.0F + this.targetEntity.getWidth());
-            float k = -1.0F + random.nextFloat() * this.targetEntity.getHeight();
-            float l = (-0.5F + random.nextFloat()) * (3.0F + this.targetEntity.getWidth());
-            Vec3d vec3d4 = new Vec3d(j, k, l);
+            float i = (-0.5F + random.nextFloat()) * (3.0F + this.targetEntity.getWidth());
+            float j = -1.0F + random.nextFloat() * this.targetEntity.getHeight();
+            float k = (-0.5F + random.nextFloat()) * (3.0F + this.targetEntity.getWidth());
+            Vec3d vec3d4 = new Vec3d(i, j, k);
             this.world.addParticle(ParticleTypes.NAUTILUS, vec3d3.x, vec3d3.y, vec3d3.z, vec3d4.x, vec3d4.y, vec3d4.z);
         }
     }

@@ -25,28 +25,28 @@ public abstract class StuckObjectsFeatureRenderer<T extends LivingEntity, M exte
     );
 
     public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int i, T livingEntity, float f, float g, float h, float j, float k, float l
+        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, T livingEntity, float f, float g, float h, float j, float k, float l
     ) {
         int m = this.getObjectCount(livingEntity);
         Random random = new Random(livingEntity.getEntityId());
         if (m > 0) {
             for (int n = 0; n < m; n++) {
-                matrices.push();
+                matrixStack.push();
                 ModelPart modelPart = this.getContextModel().getRandomPart(random);
                 ModelPart.Cuboid cuboid = modelPart.getRandomCuboid(random);
-                modelPart.rotate(matrices);
+                modelPart.rotate(matrixStack);
                 float o = random.nextFloat();
                 float p = random.nextFloat();
                 float q = random.nextFloat();
                 float r = MathHelper.lerp(o, cuboid.minX, cuboid.maxX) / 16.0F;
                 float s = MathHelper.lerp(p, cuboid.minY, cuboid.maxY) / 16.0F;
                 float t = MathHelper.lerp(q, cuboid.minZ, cuboid.maxZ) / 16.0F;
-                matrices.translate(r, s, t);
+                matrixStack.translate(r, s, t);
                 o = -1.0F * (o * 2.0F - 1.0F);
                 p = -1.0F * (p * 2.0F - 1.0F);
                 q = -1.0F * (q * 2.0F - 1.0F);
-                this.renderObject(matrices, vertexConsumers, i, livingEntity, o, p, q, h);
-                matrices.pop();
+                this.renderObject(matrixStack, vertexConsumerProvider, i, livingEntity, o, p, q, h);
+                matrixStack.pop();
             }
         }
     }

@@ -59,9 +59,9 @@ public abstract class WaterFluid extends BaseFluid {
         } else if (random.nextInt(10) == 0) {
             world.addParticle(
                 ParticleTypes.UNDERWATER,
-                blockPos.getX() + random.nextFloat(),
-                blockPos.getY() + random.nextFloat(),
-                blockPos.getZ() + random.nextFloat(),
+                (double)blockPos.getX() + random.nextFloat(),
+                (double)blockPos.getY() + random.nextFloat(),
+                (double)blockPos.getZ() + random.nextFloat(),
                 0.0,
                 0.0,
                 0.0

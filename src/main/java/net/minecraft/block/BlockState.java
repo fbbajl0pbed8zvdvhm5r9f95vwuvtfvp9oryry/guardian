@@ -276,6 +276,11 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().getStateForNeighborUpdate(this, facing, neighborState, world, pos, neighborPos);
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean method_24220(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().method_24219(this, blockView, blockPos);
+    }
+
     public boolean canPlaceAtSide(BlockView view, BlockPos pos, BlockPlacementEnvironment env) {
         return this.getBlock().canPlaceAtSide(this, view, pos, env);
     }

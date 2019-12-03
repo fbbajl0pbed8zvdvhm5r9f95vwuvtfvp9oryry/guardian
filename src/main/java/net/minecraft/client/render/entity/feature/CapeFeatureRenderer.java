@@ -23,7 +23,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEnt
     }
 
     public void render(
-        MatrixStack matrices,
+        MatrixStack matrixStack,
         VertexConsumerProvider vertexConsumerProvider,
         int i,
         AbstractClientPlayerEntity abstractClientPlayerEntity,
@@ -40,8 +40,8 @@ public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEnt
             && abstractClientPlayerEntity.getCapeTexture() != null) {
             ItemStack itemStack = abstractClientPlayerEntity.getEquippedStack(EquipmentSlot.CHEST);
             if (itemStack.getItem() != Items.ELYTRA) {
-                matrices.push();
-                matrices.translate(0.0, 0.0, 0.125);
+                matrixStack.push();
+                matrixStack.translate(0.0, 0.0, 0.125);
                 double d = MathHelper.lerp(h, abstractClientPlayerEntity.field_7524, abstractClientPlayerEntity.field_7500)
                     - MathHelper.lerp(h, abstractClientPlayerEntity.prevX, abstractClientPlayerEntity.getX());
                 double e = MathHelper.lerp(h, abstractClientPlayerEntity.field_7502, abstractClientPlayerEntity.field_7521)
@@ -69,12 +69,12 @@ public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEnt
                     q += 25.0F;
                 }
 
-                matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(6.0F + r / 2.0F + q));
-                matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(s / 2.0F));
-                matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(180.0F - s / 2.0F));
+                matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(6.0F + r / 2.0F + q));
+                matrixStack.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(s / 2.0F));
+                matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(180.0F - s / 2.0F));
                 VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolid(abstractClientPlayerEntity.getCapeTexture()));
-                this.getContextModel().renderCape(matrices, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
-                matrices.pop();
+                this.getContextModel().renderCape(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+                matrixStack.pop();
             }
         }
     }

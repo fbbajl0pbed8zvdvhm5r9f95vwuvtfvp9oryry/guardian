@@ -40,52 +40,50 @@ public class BannerBlockEntityRenderer extends BlockEntityRenderer<BannerBlockEn
         return modelPart;
     }
 
-    public void render(
-        BannerBlockEntity bannerBlockEntity, float f, MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int light, int overlay
-    ) {
+    public void render(BannerBlockEntity bannerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
         if (bannerBlockEntity.getPatterns() != null) {
             float g = 0.6666667F;
             boolean bl = bannerBlockEntity.getWorld() == null;
-            matrices.push();
+            matrixStack.push();
             long l;
             if (bl) {
                 l = 0L;
-                matrices.translate(0.5, 0.5, 0.5);
+                matrixStack.translate(0.5, 0.5, 0.5);
                 this.verticalBar.visible = !bannerBlockEntity.isPreview();
             } else {
                 l = bannerBlockEntity.getWorld().getTime();
                 BlockState blockState = bannerBlockEntity.getCachedState();
                 if (blockState.getBlock() instanceof BannerBlock) {
-                    matrices.translate(0.5, 0.5, 0.5);
+                    matrixStack.translate(0.5, 0.5, 0.5);
                     float h = -blockState.get(BannerBlock.ROTATION) * 360 / 16.0F;
-                    matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(h));
+                    matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(h));
                     this.verticalBar.visible = true;
                 } else {
-                    matrices.translate(0.5, -0.16666667F, 0.5);
-                    float i = -blockState.get(WallBannerBlock.FACING).asRotation();
-                    matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(i));
-                    matrices.translate(0.0, -0.3125, -0.4375);
+                    matrixStack.translate(0.5, -0.16666667F, 0.5);
+                    float k = -blockState.get(WallBannerBlock.FACING).asRotation();
+                    matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(k));
+                    matrixStack.translate(0.0, -0.3125, -0.4375);
                     this.verticalBar.visible = false;
                 }
             }
 
-            matrices.push();
-            matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
+            matrixStack.push();
+            matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
             VertexConsumer vertexConsumer = ModelLoader.BANNER_BASE.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntitySolid);
-            this.verticalBar.render(matrices, vertexConsumer, light, overlay);
-            this.topBar.render(matrices, vertexConsumer, light, overlay);
+            this.verticalBar.render(matrixStack, vertexConsumer, i, j);
+            this.topBar.render(matrixStack, vertexConsumer, i, j);
             if (bannerBlockEntity.isPreview()) {
                 this.field.pitch = 0.0F;
             } else {
                 BlockPos blockPos = bannerBlockEntity.getPos();
-                float j = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
-                this.field.pitch = (-0.0125F + 0.01F * MathHelper.cos((float) (Math.PI * 2) * j)) * (float) Math.PI;
+                float n = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
+                this.field.pitch = (-0.0125F + 0.01F * MathHelper.cos((float) (Math.PI * 2) * n)) * (float) Math.PI;
             }
 
             this.field.pivotY = -32.0F;
-            method_23802(bannerBlockEntity, matrices, vertexConsumerProvider, light, overlay, this.field, ModelLoader.BANNER_BASE, true);
-            matrices.pop();
-            matrices.pop();
+            method_23802(bannerBlockEntity, matrixStack, vertexConsumerProvider, i, j, this.field, ModelLoader.BANNER_BASE, true);
+            matrixStack.pop();
+            matrixStack.pop();
         }
     }
 

@@ -55,7 +55,9 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
     private float scrollPosition;
     private boolean scrolling;
     private TextFieldWidget searchBox;
+    @Nullable
     private List<Slot> slots;
+    @Nullable
     private Slot deleteItemSlot;
     private CreativeInventoryListener listener;
     private boolean ignoreTypedCharacter;
@@ -468,31 +470,34 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
             this.container.slotList.clear();
 
             for (int l = 0; l < container.slotList.size(); l++) {
-                Slot slot = new CreativeInventoryScreen.CreativeSlot(container.slotList.get(l), l);
-                this.container.slotList.add(slot);
+                int p;
+                int q;
                 if (l >= 5 && l < 9) {
                     int m = l - 5;
                     int n = m / 2;
                     int o = m % 2;
-                    slot.xPosition = 54 + n * 54;
-                    slot.yPosition = 6 + o * 27;
+                    p = 54 + n * 54;
+                    q = 6 + o * 27;
                 } else if (l >= 0 && l < 5) {
-                    slot.xPosition = -2000;
-                    slot.yPosition = -2000;
+                    p = -2000;
+                    q = -2000;
                 } else if (l == 45) {
-                    slot.xPosition = 35;
-                    slot.yPosition = 20;
-                } else if (l < container.slotList.size()) {
-                    int p = l - 9;
-                    int q = p % 9;
-                    int r = p / 9;
-                    slot.xPosition = 9 + q * 18;
+                    p = 35;
+                    q = 20;
+                } else {
+                    int v = l - 9;
+                    int w = v % 9;
+                    int x = v / 9;
+                    p = 9 + w * 18;
                     if (l >= 36) {
-                        slot.yPosition = 112;
+                        q = 112;
                     } else {
-                        slot.yPosition = 54 + r * 18;
+                        q = 54 + x * 18;
                     }
                 }
+
+                Slot slot = new CreativeInventoryScreen.CreativeSlot(container.slotList.get(l), l, p, q);
+                this.container.slotList.add(slot);
             }
 
             this.deleteItemSlot = new Slot(inventory, 0, 173, 112);
@@ -854,18 +859,17 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
     }
 
     @Environment(EnvType.CLIENT)
-    class CreativeSlot extends Slot {
+    static class CreativeSlot extends Slot {
         private final Slot slot;
 
-        public CreativeSlot(Slot slot, int i) {
-            super(slot.inventory, i, 0, 0);
+        public CreativeSlot(Slot slot, int i, int j, int k) {
+            super(slot.inventory, i, j, k);
             this.slot = slot;
         }
 
         @Override
         public ItemStack onTakeItem(PlayerEntity player, ItemStack stack) {
-            this.slot.onTakeItem(player, stack);
-            return stack;
+            return this.slot.onTakeItem(player, stack);
         }
 
         @Override
