@@ -121,7 +121,7 @@ public class ClientPackSource implements RepositorySource {
                 minecraft.executeBlocking(() -> {
                     minecraft.setScreen(progressScreen);
                 });
-                completableFuture2 = HttpUtil.downloadTo(file, string, map, 52428800, progressScreen, minecraft.getProxy());
+                completableFuture2 = HttpUtil.downloadTo(file, string, map, 104857600, progressScreen, minecraft.getProxy());
             }
 
             this.currentDownload = completableFuture2.thenCompose((object) -> {

@@ -69,6 +69,10 @@ public abstract class ResourcePackList extends ObjectSelectionList<ResourcePackE
 
         public void addToList(SelectedResourcePackList selectedResourcePackList) {
             this.getResourcePack().getDefaultPosition().insert(selectedResourcePackList.children(), this, ResourcePackEntry::getResourcePack, true);
+            this.updateParentList(selectedResourcePackList);
+        }
+
+        public void updateParentList(SelectedResourcePackList selectedResourcePackList) {
             this.parent = selectedResourcePackList;
         }
 
@@ -220,7 +224,7 @@ public abstract class ResourcePackList extends ObjectSelectionList<ResourcePackE
                 if (f > 16.0 && g < 16.0 && this.canMoveUp()) {
                     list2 = this.parent.children();
                     k = list2.indexOf(this);
-                    list2.remove(this);
+                    list2.remove(k);
                     list2.add(k - 1, this);
                     this.getScreen().setChanged();
                     return true;
@@ -229,7 +233,7 @@ public abstract class ResourcePackList extends ObjectSelectionList<ResourcePackE
                 if (f > 16.0 && g > 16.0 && this.canMoveDown()) {
                     list2 = this.parent.children();
                     k = list2.indexOf(this);
-                    list2.remove(this);
+                    list2.remove(k);
                     list2.add(k + 1, this);
                     this.getScreen().setChanged();
                     return true;

@@ -8,7 +8,6 @@ import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.Pack;
 
 public interface ResourceManager {
     @Environment(EnvType.CLIENT)
@@ -22,8 +21,5 @@ public interface ResourceManager {
     boolean hasResource(ResourceLocation var1);
 
     Collection<ResourceLocation> listResources(String var1, Predicate<String> var2);
-
-    @Environment(EnvType.CLIENT)
-    void add(Pack var1);
 }
 

@@ -129,15 +129,65 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
         while(var5.hasNext()) {
             Pack pack = (Pack)var5.next();
-            this.add(pack);
+
+            try {
+                this.add(pack);
+            } catch (Exception var8) {
+                LOGGER.error((String)"Failed to add resource pack {}", (Object)pack.getName(), (Object)var8);
+                return new FailingReloadInstance(new ResourcePackLoadingFailure(pack, var8));
+            }
         }
 
         return this.createReload(executor, executor2, this.listeners, completableFuture);
     }
 
-    @Environment(EnvType.CLIENT)
-    public ReloadInstance createQueuedReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture) {
-        return this.createReload(executor, executor2, this.recentlyRegistered, completableFuture);
+    static class FailingReloadInstance implements ReloadInstance {
+        private final ResourcePackLoadingFailure exception;
+        private final CompletableFuture<Unit> failedFuture;
+
+        public FailingReloadInstance(ResourcePackLoadingFailure resourcePackLoadingFailure) {
+            this.exception = resourcePackLoadingFailure;
+            this.failedFuture = new CompletableFuture();
+            this.failedFuture.completeExceptionally(resourcePackLoadingFailure);
+        }
+
+        public CompletableFuture<Unit> done() {
+            return this.failedFuture;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public float getActualProgress() {
+            return 0.0F;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public boolean isApplying() {
+            return false;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public boolean isDone() {
+            return true;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public void checkExceptions() {
+            throw this.exception;
+        }
+    }
+
+    public static class ResourcePackLoadingFailure extends RuntimeException {
+        private final Pack pack;
+
+        public ResourcePackLoadingFailure(Pack pack, Throwable throwable) {
+            super(pack.getName(), throwable);
+            this.pack = pack;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public Pack getPack() {
+            return this.pack;
+        }
     }
 }
 
