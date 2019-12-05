@@ -288,7 +288,7 @@ public class EntityRenderDispatcher {
             double e = entity.getY() - MathHelper.lerp(f, entity.lastRenderY, entity.getY());
             double h = entity.getZ() - MathHelper.lerp(f, entity.lastRenderZ, entity.getZ());
 
-            for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).method_5690()) {
+            for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).getBodyParts()) {
                 matrixStack.push();
                 double i = d + MathHelper.lerp(f, enderDragonPart.lastRenderX, enderDragonPart.getX());
                 double j = e + MathHelper.lerp(f, enderDragonPart.lastRenderY, enderDragonPart.getY());

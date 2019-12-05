@@ -622,7 +622,9 @@ public class Blocks {
     public static final Block NETHERRACK = register("netherrack", new Block(Block.Settings.of(Material.STONE, MaterialColor.NETHER).strength(0.4F)));
     public static final Block SOUL_SAND = register(
         "soul_sand",
-        new SoulSandBlock(Block.Settings.of(Material.SAND, MaterialColor.BROWN).ticksRandomly().strength(0.5F).method_23351(0.4F).sounds(BlockSoundGroup.SAND))
+        new SoulSandBlock(
+            Block.Settings.of(Material.SAND, MaterialColor.BROWN).ticksRandomly().strength(0.5F).velocityMultiplier(0.4F).sounds(BlockSoundGroup.SAND)
+        )
     );
     public static final Block GLOWSTONE = register(
         "glowstone", new Block(Block.Settings.of(Material.GLASS, MaterialColor.SAND).strength(0.3F).sounds(BlockSoundGroup.GLASS).lightLevel(15))
@@ -2121,7 +2123,11 @@ public class Blocks {
     public static final Block HONEY_BLOCK = register(
         "honey_block",
         new HoneyBlock(
-            Block.Settings.of(Material.CLAY, MaterialColor.ORANGE).method_23351(0.4F).method_23352(0.5F).nonOpaque().sounds(BlockSoundGroup.field_21214)
+            Block.Settings.of(Material.CLAY, MaterialColor.ORANGE)
+                .velocityMultiplier(0.4F)
+                .jumpVelocityMultiplier(0.5F)
+                .nonOpaque()
+                .sounds(BlockSoundGroup.field_21214)
         )
     );
     public static final Block HONEYCOMB_BLOCK = register(

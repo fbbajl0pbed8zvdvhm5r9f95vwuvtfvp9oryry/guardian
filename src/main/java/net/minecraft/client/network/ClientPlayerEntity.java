@@ -971,7 +971,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && !this.method_21825()
             && !this.hasVehicle()
             && this.method_22120()
-            && this.method_23313() >= 1.0;
+            && this.getJumpVelocityMultiplier() >= 1.0;
     }
 
     private boolean method_22120() {

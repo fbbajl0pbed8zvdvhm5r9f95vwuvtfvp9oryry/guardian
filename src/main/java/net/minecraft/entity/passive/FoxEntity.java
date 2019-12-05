@@ -91,7 +91,7 @@ public class FoxEntity extends AnimalEntity {
         return livingEntity.getAttacking() != null && livingEntity.getLastAttackTime() < livingEntity.age + 600;
     };
     private static final Predicate<Entity> CHICKEN_AND_RABBIT_FILTER = entity -> entity instanceof ChickenEntity || entity instanceof RabbitEntity;
-    private static final Predicate<Entity> NOTICEABLE_PLAYER_FILTER = entity -> !entity.method_21751()
+    private static final Predicate<Entity> NOTICEABLE_PLAYER_FILTER = entity -> !entity.isSneaky()
         && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(entity);
     private Goal followChickenAndRabbitGoal;
     private Goal followBabyTurtleGoal;
@@ -1497,7 +1497,7 @@ public class FoxEntity extends AnimalEntity {
             } else if (livingEntity instanceof TameableEntity) {
                 return !((TameableEntity)livingEntity).isTamed();
             } else if (!(livingEntity instanceof PlayerEntity) || !livingEntity.isSpectator() && !((PlayerEntity)livingEntity).isCreative()) {
-                return FoxEntity.this.canTrust(livingEntity.getUuid()) ? false : !livingEntity.isSleeping() && !livingEntity.method_21751();
+                return FoxEntity.this.canTrust(livingEntity.getUuid()) ? false : !livingEntity.isSleeping() && !livingEntity.isSneaky();
             } else {
                 return false;
             }

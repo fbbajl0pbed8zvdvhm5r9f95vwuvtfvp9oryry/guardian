@@ -119,6 +119,7 @@ import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.toast.ToastManager;
 import net.minecraft.client.tutorial.TutorialManager;
 import net.minecraft.client.util.NarratorManager;
@@ -164,6 +165,8 @@ import net.minecraft.server.network.packet.LoginHelloC2SPacket;
 import net.minecraft.server.network.packet.PlayerActionC2SPacket;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.text.KeybindText;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DefaultedList;
@@ -395,19 +398,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager = new ReloadableResourceManagerImpl(ResourceType.CLIENT_RESOURCES, this.thread);
         this.options.addResourcePackProfilesToManager(this.resourcePackManager);
         this.resourcePackManager.scanPacks();
-        List<ResourcePack> list = this.resourcePackManager
-            .getEnabledProfiles()
-            .stream()
-            .map(ResourcePackProfile::createResourcePack)
-            .collect(Collectors.toList());
-
-        for (ResourcePack resourcePack : list) {
-            this.resourceManager.addPack(resourcePack);
-        }
-
         this.languageManager = new LanguageManager(this.options.language);
         this.resourceManager.registerListener(this.languageManager);
-        this.languageManager.reloadResources(list);
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.registerListener(this.textureManager);
         this.skinProvider = new PlayerSkinProvider(this.textureManager, new File(file, "skins"), this.sessionService);
@@ -473,22 +465,17 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         SplashScreen.init(this);
+        List<ResourcePack> list = this.resourcePackManager
+            .getEnabledProfiles()
+            .stream()
+            .map(ResourcePackProfile::createResourcePack)
+            .collect(Collectors.toList());
         this.setOverlay(
             new SplashScreen(
                 this,
-                this.resourceManager.beginInitialMonitoredReload(Util.getServerWorkerExecutor(), this, COMPLETED_UNIT_FUTURE),
-                optional -> Util.ifPresentOrElse(optional, throwable -> {
-                    if (this.resourcePackManager.getEnabledProfiles().size() > 1) {
-                        LOGGER.info("Caught error loading resourcepacks, removing all assigned resourcepacks", throwable);
-                        this.resourcePackManager.setEnabledProfiles(Collections.emptyList());
-                        this.options.resourcePacks.clear();
-                        this.options.incompatibleResourcePacks.clear();
-                        this.options.write();
-                        this.reloadResources();
-                    } else {
-                        Util.method_24155(throwable);
-                    }
-                }, () -> {
+                this.resourceManager.beginMonitoredReload(Util.getServerWorkerExecutor(), this, COMPLETED_UNIT_FUTURE, list),
+                optional -> Util.ifPresentOrElse(optional, this::handleResourceReloadExecption, () -> {
+                    this.languageManager.reloadResources(list);
                     if (SharedConstants.isDevelopment) {
                         this.checkGameData();
                     }
@@ -496,6 +483,29 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 false
             )
         );
+    }
+
+    private void handleResourceReloadExecption(Throwable throwable) {
+        if (this.resourcePackManager.getEnabledProfiles().size() > 1) {
+            Text text;
+            if (throwable instanceof ReloadableResourceManagerImpl.PackAdditionFailedException) {
+                text = new LiteralText(((ReloadableResourceManagerImpl.PackAdditionFailedException)throwable).getPack().getName());
+            } else {
+                text = null;
+            }
+
+            LOGGER.info("Caught error loading resourcepacks, removing all selected resourcepacks", throwable);
+            this.resourcePackManager.setEnabledProfiles(Collections.emptyList());
+            this.options.resourcePacks.clear();
+            this.options.incompatibleResourcePacks.clear();
+            this.options.write();
+            this.reloadResources().thenRun(() -> {
+                ToastManager toastManager = this.getToastManager();
+                SystemToast.show(toastManager, SystemToast.Type.PACK_LOAD_FAILURE, new TranslatableText("resourcePack.load_fail"), text);
+            });
+        } else {
+            Util.throwUnchecked(throwable);
+        }
     }
 
     public void run() {
@@ -659,12 +669,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     .collect(Collectors.toList());
                 this.setOverlay(
                     new SplashScreen(
-                        this, this.resourceManager.beginMonitoredReload(Util.getServerWorkerExecutor(), this, COMPLETED_UNIT_FUTURE, list), optional -> {
-                            optional.ifPresent(Util::method_24155);
+                        this,
+                        this.resourceManager.beginMonitoredReload(Util.getServerWorkerExecutor(), this, COMPLETED_UNIT_FUTURE, list),
+                        optional -> Util.ifPresentOrElse(optional, this::handleResourceReloadExecption, () -> {
                             this.languageManager.reloadResources(list);
                             this.worldRenderer.reload();
                             completableFuture.complete(null);
-                        }, true
+                        }),
+                        true
                     )
                 );
                 return completableFuture;
@@ -836,7 +848,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.profiler.pop();
         }
 
-        long m = Util.getMeasuringTimeNano();
         this.profiler.push("tick");
         if (tick) {
             for (int i = 0; i < Math.min(10, this.renderTickCounter.ticksThisFrame); i++) {
@@ -879,13 +890,16 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.framebuffer.draw(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         RenderSystem.popMatrix();
         this.profiler.startTick();
+        this.profiler.push("updateDisplay");
         this.window.setFullscreen();
         int j = this.getFramerateLimit();
         if (j < Option.FRAMERATE_LIMIT.getMax()) {
             RenderSystem.limitDisplayFPS(j);
         }
 
+        this.profiler.swap("yield");
         Thread.yield();
+        this.profiler.pop();
         this.window.setPhase("Post render");
         this.fpsCounter++;
         boolean bl = this.isIntegratedServerRunning()
@@ -901,9 +915,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.paused = bl;
         }
 
-        long n = Util.getMeasuringTimeNano();
-        this.metricsData.pushSample(n - this.lastMetricsSampleTime);
-        this.lastMetricsSampleTime = n;
+        long m = Util.getMeasuringTimeNano();
+        this.metricsData.pushSample(m - this.lastMetricsSampleTime);
+        this.lastMetricsSampleTime = m;
 
         while (Util.getMeasuringTimeMs() >= this.nextDebugInfoUpdateTime + 1000L) {
             currentFps = this.fpsCounter;
@@ -974,14 +988,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             ProfilerTiming profilerTiming = list.remove(0);
             if (digit == 0) {
                 if (!profilerTiming.name.isEmpty()) {
-                    int i = this.openProfilerSection.lastIndexOf(46);
+                    int i = this.openProfilerSection.lastIndexOf(30);
                     if (i >= 0) {
                         this.openProfilerSection = this.openProfilerSection.substring(0, i);
                     }
                 }
             } else if (--digit < list.size() && !"unspecified".equals(list.get(digit).name)) {
                 if (!this.openProfilerSection.isEmpty()) {
-                    this.openProfilerSection = this.openProfilerSection + ".";
+                    this.openProfilerSection = this.openProfilerSection + '\u001e';
                 }
 
                 this.openProfilerSection = this.openProfilerSection + list.get(digit).name;
@@ -1041,8 +1055,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     float s = (float)((d + profilerTiming2.parentSectionUsagePercentage * r / l) * (float) (Math.PI * 2) / 100.0);
                     float t = MathHelper.sin(s) * 160.0F;
                     float u = MathHelper.cos(s) * 160.0F * 0.5F;
-                    bufferBuilder.vertex(j + t, k - u, 0.0).color(n >> 1, o >> 1, p >> 1, 255).next();
-                    bufferBuilder.vertex(j + t, k - u + 10.0F, 0.0).color(n >> 1, o >> 1, p >> 1, 255).next();
+                    if (!(u > 0.0F)) {
+                        bufferBuilder.vertex(j + t, k - u, 0.0).color(n >> 1, o >> 1, p >> 1, 255).next();
+                        bufferBuilder.vertex(j + t, k - u + 10.0F, 0.0).color(n >> 1, o >> 1, p >> 1, 255).next();
+                    }
                 }
 
                 tessellator.draw();
@@ -1052,21 +1068,22 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             RenderSystem.enableTexture();
-            String string = "";
-            if (!"unspecified".equals(profilerTiming.name)) {
-                string = string + "[0] ";
+            String string = ProfileResult.method_21721(profilerTiming.name);
+            String string2 = "";
+            if (!"unspecified".equals(string)) {
+                string2 = string2 + "[0] ";
             }
 
-            if (profilerTiming.name.isEmpty()) {
-                string = string + "ROOT ";
+            if (string.isEmpty()) {
+                string2 = string2 + "ROOT ";
             } else {
-                string = string + profilerTiming.name + ' ';
+                string2 = string2 + string + ' ';
             }
 
             int v = 16777215;
-            this.textRenderer.drawWithShadow(string, j - 160, k - 80 - 16, 16777215);
-            string = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
-            this.textRenderer.drawWithShadow(string, j + 160 - this.textRenderer.getStringWidth(string), k - 80 - 16, 16777215);
+            this.textRenderer.drawWithShadow(string2, j - 160, k - 80 - 16, 16777215);
+            string2 = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
+            this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getStringWidth(string2), k - 80 - 16, 16777215);
 
             for (int w = 0; w < list.size(); w++) {
                 ProfilerTiming profilerTiming3 = list.get(w);
@@ -1077,13 +1094,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     stringBuilder.append("[").append(w + 1).append("] ");
                 }
 
-                String string2 = stringBuilder.append(profilerTiming3.name).toString();
-                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + w * 8 + 20, profilerTiming3.getColor());
-                string2 = decimalFormat.format(profilerTiming3.parentSectionUsagePercentage) + "%";
+                String string3 = stringBuilder.append(profilerTiming3.name).toString();
+                this.textRenderer.drawWithShadow(string3, j - 160, k + 80 + w * 8 + 20, profilerTiming3.getColor());
+                string3 = decimalFormat.format(profilerTiming3.parentSectionUsagePercentage) + "%";
                 this.textRenderer
-                    .drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getStringWidth(string2), k + 80 + w * 8 + 20, profilerTiming3.getColor());
-                string2 = decimalFormat.format(profilerTiming3.totalUsagePercentage) + "%";
-                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getStringWidth(string2), k + 80 + w * 8 + 20, profilerTiming3.getColor());
+                    .drawWithShadow(string3, j + 160 - 50 - this.textRenderer.getStringWidth(string3), k + 80 + w * 8 + 20, profilerTiming3.getColor());
+                string3 = decimalFormat.format(profilerTiming3.totalUsagePercentage) + "%";
+                this.textRenderer.drawWithShadow(string3, j + 160 - this.textRenderer.getStringWidth(string3), k + 80 + w * 8 + 20, profilerTiming3.getColor());
             }
         }
     }
