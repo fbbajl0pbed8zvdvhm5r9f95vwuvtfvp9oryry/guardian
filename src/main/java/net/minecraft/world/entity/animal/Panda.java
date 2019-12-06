@@ -968,6 +968,10 @@ public class Panda extends Animal {
             this.lookAt = livingEntity;
         }
 
+        public boolean canContinueToUse() {
+            return this.lookAt != null && super.canContinueToUse();
+        }
+
         public boolean canUse() {
             if (this.mob.getRandom().nextFloat() >= this.probability) {
                 return false;

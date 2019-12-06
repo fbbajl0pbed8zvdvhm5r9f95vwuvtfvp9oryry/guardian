@@ -278,10 +278,7 @@ public class Options {
                     try {
                         Iterator<String> iterator = OPTION_SPLITTER.split(stringx).iterator();
                         compoundTag.putString((String)iterator.next(), (String)iterator.next());
-                    } catch (OutOfMemoryError var3) {
-                        System.gc();
-                        throw new OptionParseError("Failed to parse option: " + stringx.substring(0, Math.min(200, stringx.length())), var3);
-                    } catch (Exception var4) {
+                    } catch (Exception var3) {
                         LOGGER.warn((String)"Skipping bad option: {}", (Object)stringx);
                     }
 
@@ -841,13 +838,6 @@ public class Options {
 
             packRepository.setSelected(set);
             return;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class OptionParseError extends Error {
-        public OptionParseError(String string, Throwable throwable) {
-            super(string, throwable);
         }
     }
 }
