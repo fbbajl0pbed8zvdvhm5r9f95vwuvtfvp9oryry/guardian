@@ -32,7 +32,7 @@ public class FireworkEntityRenderer extends EntityRenderer<FireworkEntity> {
         }
 
         this.itemRenderer
-            .method_23178(fireworkEntity.getStack(), ModelTransformation.Type.GROUND, i, OverlayTexture.DEFAULT_UV, matrixStack, vertexConsumerProvider);
+            .renderItem(fireworkEntity.getStack(), ModelTransformation.Type.GROUND, i, OverlayTexture.DEFAULT_UV, matrixStack, vertexConsumerProvider);
         matrixStack.pop();
         super.render(fireworkEntity, f, g, matrixStack, vertexConsumerProvider, i);
     }

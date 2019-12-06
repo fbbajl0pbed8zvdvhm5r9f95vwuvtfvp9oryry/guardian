@@ -27,20 +27,20 @@ public class Transformation {
         this.scale = scale.copy();
     }
 
-    public void method_23075(boolean bl, MatrixStack matrixStack) {
+    public void apply(boolean leftHanded, MatrixStack matrices) {
         if (this != NONE) {
             float f = this.rotation.getX();
             float g = this.rotation.getY();
             float h = this.rotation.getZ();
-            if (bl) {
+            if (leftHanded) {
                 g = -g;
                 h = -h;
             }
 
-            int i = bl ? -1 : 1;
-            matrixStack.translate(i * this.translation.getX(), this.translation.getY(), this.translation.getZ());
-            matrixStack.multiply(new Quaternion(f, g, h, true));
-            matrixStack.scale(this.scale.getX(), this.scale.getY(), this.scale.getZ());
+            int i = leftHanded ? -1 : 1;
+            matrices.translate(i * this.translation.getX(), this.translation.getY(), this.translation.getZ());
+            matrices.multiply(new Quaternion(f, g, h, true));
+            matrices.scale(this.scale.getX(), this.scale.getY(), this.scale.getZ());
         }
     }
 
@@ -85,9 +85,9 @@ public class Transformation {
             return new Transformation(vector3f, vector3f2, vector3f3);
         }
 
-        private Vector3f parseVector3f(JsonObject json, String key, Vector3f default_) {
+        private Vector3f parseVector3f(JsonObject json, String key, Vector3f fallback) {
             if (!json.has(key)) {
-                return default_;
+                return fallback;
             }
 
             JsonArray jsonArray = JsonHelper.getArray(json, key);

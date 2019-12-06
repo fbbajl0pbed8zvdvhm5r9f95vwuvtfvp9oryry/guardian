@@ -42,7 +42,7 @@ public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntity, P
             matrixStack.push();
             matrixStack.translate(0.1F, n, m);
             MinecraftClient.getInstance()
-                .getFirstPersonRenderer()
+                .getHeldItemRenderer()
                 .renderItem(pandaEntity, itemStack, ModelTransformation.Type.GROUND, false, matrixStack, vertexConsumerProvider, i);
             matrixStack.pop();
         }
