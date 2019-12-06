@@ -238,22 +238,14 @@ public class Options {
             CompoundTag compoundTag = new CompoundTag();
 
             try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8)) {
-                bufferedReader.lines()
-                    .forEach(
-                        stringx -> {
-                            try {
-                                Iterator<String> iterator = OPTION_SPLITTER.split(stringx).iterator();
-                                compoundTag.putString(iterator.next(), iterator.next());
-                            } catch (OutOfMemoryError outOfMemoryError) {
-                                System.gc();
-                                throw new Options.OptionParseError(
-                                    "Failed to parse option: " + stringx.substring(0, Math.min(200, stringx.length())), outOfMemoryError
-                                );
-                            } catch (Exception exception) {
-                                LOGGER.warn("Skipping bad option: {}", stringx);
-                            }
-                        }
-                    );
+                bufferedReader.lines().forEach(stringx -> {
+                    try {
+                        Iterator<String> iterator = OPTION_SPLITTER.split(stringx).iterator();
+                        compoundTag.putString(iterator.next(), iterator.next());
+                    } catch (Exception exception) {
+                        LOGGER.warn("Skipping bad option: {}", stringx);
+                    }
+                });
             }
 
             CompoundTag compoundTag2 = this.dataFix(compoundTag);
@@ -743,13 +735,6 @@ public class Options {
         }
 
         packRepository.setSelected(set);
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class OptionParseError extends Error {
-        public OptionParseError(String string, Throwable throwable) {
-            super(string, throwable);
-        }
     }
 }
 
