@@ -1635,8 +1635,6 @@ public abstract class Entity implements Nameable, CommandSource {
                         }
                     }
                 }
-
-                return false;
             } catch (Throwable var17) {
                 var2 = var17;
                 throw var17;
@@ -1654,6 +1652,8 @@ public abstract class Entity implements Nameable, CommandSource {
                 }
 
             }
+
+            return false;
         }
     }
 
