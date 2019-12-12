@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -595,8 +596,8 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
-    private void leaveClicked(RealmsServer realmsServer) {
-        if (!Realms.getUUID().equals(realmsServer.ownerUUID)) {
+    private void leaveClicked(@Nullable RealmsServer realmsServer) {
+        if (realmsServer != null && !Realms.getUUID().equals(realmsServer.ownerUUID)) {
             this.saveListScrollPosition();
             String string = getLocalizedString("mco.configure.world.leave.question.line1");
             String string2 = getLocalizedString("mco.configure.world.leave.question.line2");
@@ -623,24 +624,34 @@ public class RealmsMainScreen extends RealmsScreen {
         if (i == 4) {
             if (bl) {
                 (new Thread("Realms-leave-server") {
-                    @Override
-                    public void run() {
-                        try {
-                            RealmsServer realmsServer = RealmsMainScreen.this.findServer(RealmsMainScreen.this.selectedServerId);
-                            if (realmsServer != null) {
-                                RealmsClient realmsClient = RealmsClient.createRealmsClient();
-                                realmsClient.uninviteMyselfFrom(realmsServer.id);
-                                RealmsMainScreen.realmsDataFetcher.removeItem(realmsServer);
-                                RealmsMainScreen.this.realmsServers.remove(realmsServer);
-                                RealmsMainScreen.this.selectedServerId = -1L;
-                                RealmsMainScreen.this.playButton.active(false);
+                        @Override
+                        public void run() {
+                            try {
+                                RealmsServer realmsServer = RealmsMainScreen.this.findServer(RealmsMainScreen.this.selectedServerId);
+                                if (realmsServer != null) {
+                                    RealmsClient realmsClient = RealmsClient.createRealmsClient();
+                                    realmsClient.uninviteMyselfFrom(realmsServer.id);
+                                    RealmsMainScreen.realmsDataFetcher.removeItem(realmsServer);
+                                    RealmsMainScreen.this.realmsServers.remove(realmsServer);
+                                    RealmsMainScreen.this.realmSelectionList
+                                        .children()
+                                        .removeIf(
+                                            realmListEntry -> realmListEntry instanceof RealmsMainScreen.RealmSelectionListEntry
+                                                && ((RealmsMainScreen.RealmSelectionListEntry)realmListEntry).mServerData.id
+                                                    == RealmsMainScreen.this.selectedServerId
+                                        );
+                                    RealmsMainScreen.this.realmSelectionList.setSelected(-1);
+                                    RealmsMainScreen.this.updateButtonStates(null);
+                                    RealmsMainScreen.this.selectedServerId = -1L;
+                                    RealmsMainScreen.this.playButton.active(false);
+                                }
+                            } catch (RealmsServiceException realmsServiceException) {
+                                RealmsMainScreen.LOGGER.error("Couldn't configure world");
+                                Realms.setScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this));
                             }
-                        } catch (RealmsServiceException realmsServiceException) {
-                            RealmsMainScreen.LOGGER.error("Couldn't configure world");
-                            Realms.setScreen(new RealmsGenericErrorScreen(realmsServiceException, RealmsMainScreen.this));
                         }
-                    }
-                }).start();
+                    })
+                    .start();
             }
 
             Realms.setScreen(this);
@@ -1224,7 +1235,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class RealmSelectionList extends RealmsObjectSelectionList {
+    class RealmSelectionList extends RealmsObjectSelectionList<RealmListEntry> {
         public RealmSelectionList() {
             super(RealmsMainScreen.this.width(), RealmsMainScreen.this.height(), 32, RealmsMainScreen.this.height() - 40, 36);
         }
@@ -1275,9 +1286,19 @@ public class RealmsMainScreen extends RealmsScreen {
                         );
                         realmsServer = null;
                     } else {
+                        if (i - 1 >= RealmsMainScreen.this.realmsServers.size()) {
+                            RealmsMainScreen.this.selectedServerId = -1L;
+                            return;
+                        }
+
                         realmsServer = RealmsMainScreen.this.realmsServers.get(i - 1);
                     }
                 } else {
+                    if (i >= RealmsMainScreen.this.realmsServers.size()) {
+                        RealmsMainScreen.this.selectedServerId = -1L;
+                        return;
+                    }
+
                     realmsServer = RealmsMainScreen.this.realmsServers.get(i);
                 }
 
