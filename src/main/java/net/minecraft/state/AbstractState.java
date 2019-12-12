@@ -32,13 +32,11 @@ public abstract class AbstractState<O, S> implements State<S> {
     };
     protected final O owner;
     private final ImmutableMap<Property<?>, Comparable<?>> entries;
-    private final int hashCode;
     private Table<Property<?>, Comparable<?>, S> withTable;
 
     protected AbstractState(O owner, ImmutableMap<Property<?>, Comparable<?>> entries) {
         this.owner = owner;
         this.entries = entries;
-        this.hashCode = entries.hashCode();
     }
 
     public <T extends Comparable<T>> S cycle(Property<T> property) {
@@ -138,16 +136,6 @@ public abstract class AbstractState<O, S> implements State<S> {
     @Override
     public ImmutableMap<Property<?>, Comparable<?>> getEntries() {
         return this.entries;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o;
-    }
-
-    @Override
-    public int hashCode() {
-        return this.hashCode;
     }
 }
 
