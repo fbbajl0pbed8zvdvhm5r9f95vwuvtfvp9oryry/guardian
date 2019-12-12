@@ -364,7 +364,7 @@ public class Block implements ItemLike {
                 VoxelShape voxelShape = blockState.getFaceOcclusionShape(blockGetter, blockPos, direction);
                 VoxelShape voxelShape2 = blockState2.getFaceOcclusionShape(blockGetter, blockPos2, direction.getOpposite());
                 boolean bl = Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.ONLY_FIRST);
-                if (object2ByteLinkedOpenHashMap.size() == 200) {
+                if (object2ByteLinkedOpenHashMap.size() == 2048) {
                     object2ByteLinkedOpenHashMap.removeLastByte();
                 }
 
@@ -814,7 +814,7 @@ public class Block implements ItemLike {
         RIGID_SUPPORT_SHAPE = Shapes.join(Shapes.block(), box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
         CENTER_SUPPORT_SHAPE = box(7.0, 0.0, 7.0, 9.0, 10.0, 9.0);
         OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
-            Object2ByteLinkedOpenHashMap<BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<BlockStatePairKey>(200) {
+            Object2ByteLinkedOpenHashMap<BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<BlockStatePairKey>(2048, 0.25F) {
                 protected void rehash(int i) {
                 }
             };

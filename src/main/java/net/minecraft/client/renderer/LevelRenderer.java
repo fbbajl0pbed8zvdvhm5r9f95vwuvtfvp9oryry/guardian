@@ -407,9 +407,7 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                     }
 
                     if (r > -1.7976931348623157E308) {
-                        if (fluidState.is(FluidTags.LAVA) || blockState.getBlock() == Blocks.MAGMA_BLOCK || blockState.getBlock() == Blocks.CAMPFIRE && (Boolean)blockState.getValue(CampfireBlock.LIT)) {
-                            this.minecraft.level.addParticle(ParticleTypes.SMOKE, (double)blockPos2.getX() + h, (double)((float)blockPos2.getY() + 0.1F) - s, (double)blockPos2.getZ() + m, 0.0, 0.0, 0.0);
-                        } else {
+                        if (!fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA_BLOCK && (blockState.getBlock() != Blocks.CAMPFIRE || !(Boolean)blockState.getValue(CampfireBlock.LIT))) {
                             ++j;
                             if (random.nextInt(j) == 0) {
                                 d = (double)blockPos3.getX() + h;
@@ -418,6 +416,8 @@ public class LevelRenderer implements AutoCloseable, ResourceManagerReloadListen
                             }
 
                             this.minecraft.level.addParticle(ParticleTypes.RAIN, (double)blockPos3.getX() + h, (double)((float)blockPos3.getY() + 0.1F) + r, (double)blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                        } else {
+                            this.minecraft.level.addParticle(ParticleTypes.SMOKE, (double)blockPos2.getX() + h, (double)((float)blockPos2.getY() + 0.1F) - s, (double)blockPos2.getZ() + m, 0.0, 0.0, 0.0);
                         }
                     }
                 }
