@@ -28,7 +28,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     protected final DataGenerator root;
     protected final Registry<T> registry;
-    protected final Map<Tag<T>, Tag.Builder<T>> field_11481 = Maps.newLinkedHashMap();
+    protected final Map<Tag<T>, Tag.Builder<T>> tagBuilders = Maps.newLinkedHashMap();
 
     protected AbstractTagProvider(DataGenerator root, Registry<T> registry) {
         this.root = root;
@@ -39,10 +39,10 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
 
     @Override
     public void run(DataCache dataCache) {
-        this.field_11481.clear();
+        this.tagBuilders.clear();
         this.configure();
         TagContainer<T> tagContainer = new TagContainer<>(identifier -> Optional.empty(), "", false, "generated");
-        Map<Identifier, Tag.Builder<T>> map = this.field_11481.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey().getId(), Entry::getValue));
+        Map<Identifier, Tag.Builder<T>> map = this.tagBuilders.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey().getId(), Entry::getValue));
         tagContainer.applyReload(map);
         tagContainer.getEntries().forEach((identifier, tag) -> {
             JsonObject jsonObject = tag.toJson(this.registry::getId);
@@ -64,15 +64,15 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
                 LOGGER.error("Couldn't save tags to {}", path, iOException);
             }
         });
-        this.method_10511(tagContainer);
+        this.setContainer(tagContainer);
     }
 
-    protected abstract void method_10511(TagContainer<T> tagContainer);
+    protected abstract void setContainer(TagContainer<T> tagContainer);
 
     protected abstract Path getOutput(Identifier identifier);
 
-    protected Tag.Builder<T> method_10512(Tag<T> tag) {
-        return this.field_11481.computeIfAbsent(tag, tagx -> Tag.Builder.create());
+    protected Tag.Builder<T> getOrCreateTagBuilder(Tag<T> tag) {
+        return this.tagBuilders.computeIfAbsent(tag, tagx -> Tag.Builder.create());
     }
 }
 

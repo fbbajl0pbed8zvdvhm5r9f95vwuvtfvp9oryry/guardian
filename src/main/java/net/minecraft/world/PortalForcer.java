@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PortalBlock;
+import net.minecraft.block.NetherPortalBlock;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,9 +19,9 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.village.PointOfInterest;
-import net.minecraft.village.PointOfInterestStorage;
-import net.minecraft.village.PointOfInterestType;
+import net.minecraft.world.poi.PointOfInterest;
+import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.poi.PointOfInterestType;
 
 public class PortalForcer {
     private final ServerWorld world;
@@ -33,8 +33,8 @@ public class PortalForcer {
     }
 
     public boolean usePortal(Entity entity, float f) {
-        Vec3d vec3d = entity.getLastPortalDirectionVector();
-        Direction direction = entity.getLastPortalDirection();
+        Vec3d vec3d = entity.getLastNetherPortalDirectionVector();
+        Direction direction = entity.getLastNetherPortalDirection();
         BlockPattern.TeleportTarget teleportTarget = this.getPortal(
             new BlockPos(entity), entity.getVelocity(), direction, vec3d.x, vec3d.y, entity instanceof PlayerEntity
         );
@@ -66,7 +66,7 @@ public class PortalForcer {
         return optional.<BlockPattern.TeleportTarget>map(pointOfInterest -> {
             BlockPos blockPosx = pointOfInterest.getPos();
             this.world.getChunkManager().addTicket(ChunkTicketType.PORTAL, new ChunkPos(blockPosx), 3, blockPosx);
-            BlockPattern.Result result = PortalBlock.findPortal(this.world, blockPosx);
+            BlockPattern.Result result = NetherPortalBlock.findPortal(this.world, blockPosx);
             return result.getTeleportTarget(direction, blockPosx, y, vec3d, x);
         }).orElse(null);
     }
@@ -218,7 +218,7 @@ public class PortalForcer {
             }
         }
 
-        BlockState blockState = Blocks.NETHER_PORTAL.getDefaultState().with(PortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
+        BlockState blockState = Blocks.NETHER_PORTAL.getDefaultState().with(NetherPortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
 
         for (int gc = 0; gc < 2; gc++) {
             for (int hc = 0; hc < 3; hc++) {

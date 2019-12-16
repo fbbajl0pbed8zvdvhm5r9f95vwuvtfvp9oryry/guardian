@@ -20,8 +20,8 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
     protected Path fleePath;
     protected final EntityNavigation fleeingEntityNavigation;
     protected final Class<T> classToFleeFrom;
-    protected final Predicate<LivingEntity> field_6393;
-    protected final Predicate<LivingEntity> field_6388;
+    protected final Predicate<LivingEntity> extraInclusionSelector;
+    protected final Predicate<LivingEntity> inclusionSelector;
     private final TargetPredicate withinRangePredicate;
 
     public FleeEntityGoal(MobEntityWithAi mob, Class<T> fleeFromType, float distance, double slowSpeed, double fastSpeed) {
@@ -31,22 +31,22 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
     public FleeEntityGoal(
         MobEntityWithAi mob,
         Class<T> fleeFromType,
-        Predicate<LivingEntity> predicate,
+        Predicate<LivingEntity> extraInclusionSelector,
         float distance,
         double slowSpeed,
         double fastSpeed,
-        Predicate<LivingEntity> predicate2
+        Predicate<LivingEntity> inclusionSelector
     ) {
         this.mob = mob;
         this.classToFleeFrom = fleeFromType;
-        this.field_6393 = predicate;
+        this.extraInclusionSelector = extraInclusionSelector;
         this.fleeDistance = distance;
         this.slowSpeed = slowSpeed;
         this.fastSpeed = fastSpeed;
-        this.field_6388 = predicate2;
+        this.inclusionSelector = inclusionSelector;
         this.fleeingEntityNavigation = mob.getNavigation();
         this.setControls(EnumSet.of(Goal.Control.MOVE));
-        this.withinRangePredicate = new TargetPredicate().setBaseMaxDistance(distance).setPredicate(predicate2.and(predicate));
+        this.withinRangePredicate = new TargetPredicate().setBaseMaxDistance(distance).setPredicate(inclusionSelector.and(extraInclusionSelector));
     }
 
     public FleeEntityGoal(
@@ -55,9 +55,9 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
         float fleeDistance,
         double fleeSlowSpeed,
         double fleeFastSpeed,
-        Predicate<LivingEntity> predicate
+        Predicate<LivingEntity> inclusionSelector
     ) {
-        this(fleeingEntity, classToFleeFrom, livingEntity -> true, fleeDistance, fleeSlowSpeed, fleeFastSpeed, predicate);
+        this(fleeingEntity, classToFleeFrom, livingEntity -> true, fleeDistance, fleeSlowSpeed, fleeFastSpeed, inclusionSelector);
     }
 
     @Override

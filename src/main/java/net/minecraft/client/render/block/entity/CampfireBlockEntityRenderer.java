@@ -36,7 +36,7 @@ public class CampfireBlockEntityRenderer extends BlockEntityRenderer<CampfireBlo
                 matrixStack.scale(0.375F, 0.375F, 0.375F);
                 MinecraftClient.getInstance()
                     .getItemRenderer()
-                    .renderItem(itemStack, ModelTransformation.Type.FIXED, i, j, matrixStack, vertexConsumerProvider);
+                    .renderItem(itemStack, ModelTransformation.Mode.FIXED, i, j, matrixStack, vertexConsumerProvider);
                 matrixStack.pop();
             }
         }

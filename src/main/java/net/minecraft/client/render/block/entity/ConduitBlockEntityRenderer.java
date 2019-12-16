@@ -59,7 +59,7 @@ public class ConduitBlockEntityRenderer extends BlockEntityRenderer<ConduitBlock
             matrixStack.push();
             matrixStack.translate(0.5, 0.3F + l * 0.2F, 0.5);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F);
-            vector3f.reciprocal();
+            vector3f.normalize();
             matrixStack.multiply(new Quaternion(vector3f, k, true));
             this.field_20826.render(matrixStack, CAGE_TEX.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull), i, j);
             matrixStack.pop();

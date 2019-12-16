@@ -10,17 +10,17 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 public class ForgetBellRingTask extends Task<LivingEntity> {
-    private final int field_19154;
-    private final int field_19000;
-    private int field_19001;
+    private final int distance;
+    private final int maxHiddenTicks;
+    private int hiddenTicks;
 
-    public ForgetBellRingTask(int i, int j) {
+    public ForgetBellRingTask(int maxHiddenSeconds, int distance) {
         super(
             ImmutableMap.of(MemoryModuleType.HIDING_PLACE, MemoryModuleState.VALUE_PRESENT, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleState.VALUE_PRESENT)
         );
-        this.field_19000 = i * 20;
-        this.field_19001 = 0;
-        this.field_19154 = j;
+        this.maxHiddenTicks = maxHiddenSeconds * 20;
+        this.hiddenTicks = 0;
+        this.distance = distance;
     }
 
     @Override
@@ -28,16 +28,16 @@ public class ForgetBellRingTask extends Task<LivingEntity> {
         Brain<?> brain = entity.getBrain();
         Optional<Long> optional = brain.getOptionalMemory(MemoryModuleType.HEARD_BELL_TIME);
         boolean bl = optional.get() + 300L <= time;
-        if (this.field_19001 <= this.field_19000 && !bl) {
+        if (this.hiddenTicks <= this.maxHiddenTicks && !bl) {
             BlockPos blockPos = brain.getOptionalMemory(MemoryModuleType.HIDING_PLACE).get().getPos();
-            if (blockPos.isWithinDistance(new BlockPos(entity), this.field_19154 + 1)) {
-                this.field_19001++;
+            if (blockPos.isWithinDistance(new BlockPos(entity), this.distance + 1)) {
+                this.hiddenTicks++;
             }
         } else {
             brain.forget(MemoryModuleType.HEARD_BELL_TIME);
             brain.forget(MemoryModuleType.HIDING_PLACE);
             brain.refreshActivities(world.getTimeOfDay(), world.getTime());
-            this.field_19001 = 0;
+            this.hiddenTicks = 0;
         }
     }
 }

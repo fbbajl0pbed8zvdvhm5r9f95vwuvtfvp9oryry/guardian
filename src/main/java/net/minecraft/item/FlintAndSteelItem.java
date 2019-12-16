@@ -4,7 +4,7 @@ import net.minecraft.advancement.criterion.Criterions;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FireBlock;
-import net.minecraft.block.PortalBlock;
+import net.minecraft.block.NetherPortalBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -63,7 +63,7 @@ public class FlintAndSteelItem extends Item {
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
             if (world.getBlockState(pos.offset(direction)).getBlock() == Blocks.OBSIDIAN
-                && ((PortalBlock)Blocks.NETHER_PORTAL).createAreaHelper(world, pos) != null) {
+                && ((NetherPortalBlock)Blocks.NETHER_PORTAL).createAreaHelper(world, pos) != null) {
                 bl = true;
             }
         }

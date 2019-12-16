@@ -631,7 +631,7 @@ public class Blocks {
     );
     public static final Block NETHER_PORTAL = register(
         "nether_portal",
-        new PortalBlock(
+        new NetherPortalBlock(
             Block.Settings.of(Material.PORTAL).noCollision().ticksRandomly().strength(-1.0F).sounds(BlockSoundGroup.GLASS).lightLevel(11).dropsNothing()
         )
     );

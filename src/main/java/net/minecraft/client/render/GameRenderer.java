@@ -710,7 +710,7 @@ public class GameRenderer implements AutoCloseable, SynchronousResourceReloadLis
             VertexConsumerProvider.Immediate immediate = this.buffers.getEntityVertexConsumers();
             this.client
                 .getItemRenderer()
-                .renderItem(this.floatingItem, ModelTransformation.Type.FIXED, 15728880, OverlayTexture.DEFAULT_UV, matrixStack, immediate);
+                .renderItem(this.floatingItem, ModelTransformation.Mode.FIXED, 15728880, OverlayTexture.DEFAULT_UV, matrixStack, immediate);
             matrixStack.pop();
             immediate.draw();
             RenderSystem.popAttributes();

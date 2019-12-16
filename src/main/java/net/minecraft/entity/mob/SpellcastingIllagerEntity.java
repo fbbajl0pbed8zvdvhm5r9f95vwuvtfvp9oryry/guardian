@@ -185,7 +185,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
                 SpellcastingIllagerEntity.this.getLookControl()
                     .lookAt(
                         SpellcastingIllagerEntity.this.getTarget(),
-                        SpellcastingIllagerEntity.this.method_5986(),
+                        SpellcastingIllagerEntity.this.getBodyYawSpeed(),
                         SpellcastingIllagerEntity.this.getLookPitchSpeed()
                     );
             }

@@ -11,8 +11,8 @@ public class DamageModifierStatusEffect extends StatusEffect {
     }
 
     @Override
-    public double method_5563(int i, EntityAttributeModifier entityAttributeModifier) {
-        return this.modifier * (i + 1);
+    public double adjustModifierAmount(int amplifier, EntityAttributeModifier modifier) {
+        return this.modifier * (amplifier + 1);
     }
 }
 

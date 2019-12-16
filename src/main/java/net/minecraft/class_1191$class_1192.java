@@ -9,7 +9,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.minecraft.datafixers.fixes.LeavesFix;
+import net.minecraft.datafixer.fix.LeavesFix;
 import net.minecraft.util.PackedIntegerArray;
 
 public final class class_1191$class_1192 extends LeavesFix.ListFixer {
