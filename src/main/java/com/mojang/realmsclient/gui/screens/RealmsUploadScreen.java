@@ -279,41 +279,36 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                try {
-                    if (!uploadLock.tryLock(1L, TimeUnit.SECONDS)) {
-                        return;
-                    }
+                if (!uploadLock.tryLock(1L, TimeUnit.SECONDS)) {
+                    return;
+                }
 
-                    this.status = getLocalizedString("mco.upload.preparing");
-                    UploadInfo uploadInfo = null;
-                    int i = 0;
+                this.status = getLocalizedString("mco.upload.preparing");
+                UploadInfo uploadInfo = null;
+                int i = 0;
 
-                    while(i < 20) {
-                        try {
-                            if (this.cancelled) {
-                                this.uploadCancelled();
-                                return;
-                            }
-
-                            uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
-                            break;
-                        } catch (RetryCallException var20) {
-                            Thread.sleep((long)(var20.delaySeconds * 1000));
-                            ++i;
+                while(i < 20) {
+                    try {
+                        if (this.cancelled) {
+                            this.uploadCancelled();
+                            return;
                         }
-                    }
 
-                    if (uploadInfo == null) {
-                        this.status = getLocalizedString("mco.upload.close.failure");
-                        return;
+                        uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
+                        break;
+                    } catch (RetryCallException var20) {
+                        Thread.sleep((long)(var20.delaySeconds * 1000));
+                        ++i;
                     }
+                }
 
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = getLocalizedString("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = getLocalizedString("mco.upload.close.failure");
+                    return;
+                }
 
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (uploadInfo.isWorldClosed()) {
                     if (this.cancelled) {
                         this.uploadCancelled();
                         return;
@@ -371,14 +366,18 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
 
                     return;
-                } catch (IOException var21) {
-                    this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var21.getMessage()});
-                } catch (RealmsServiceException var22) {
-                    this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var22.toString()});
-                } catch (InterruptedException var23) {
-                    LOGGER.error("Could not acquire upload lock");
                 }
 
+                this.status = getLocalizedString("mco.upload.close.failure");
+            } catch (IOException var21) {
+                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var21.getMessage()});
+                return;
+            } catch (RealmsServiceException var22) {
+                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var22.toString()});
+                return;
+            } catch (InterruptedException var23) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
             } finally {
                 this.uploadFinished = true;
                 if (uploadLock.isHeldByCurrentThread()) {
@@ -391,10 +390,11 @@ public class RealmsUploadScreen extends RealmsScreen {
                         file.delete();
                     }
 
-                } else {
-                    return;
                 }
+
+                return;
             }
+
         })).start();
     }
 
