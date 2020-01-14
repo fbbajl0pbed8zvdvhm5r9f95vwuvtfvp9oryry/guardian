@@ -1,18 +1,24 @@
 package net.minecraft.util.profiler;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
+import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
+import java.util.Map.Entry;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_3692$class_4747;
+import net.minecraft.class_4748;
 import net.minecraft.util.Util;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -20,17 +26,36 @@ import org.apache.logging.log4j.Logger;
 
 public class ProfileResultImpl implements ProfileResult {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<String, Long> timings;
-    private final Map<String, Long> field_19382;
+    private static final class_4748 field_21823 = new class_4748() {
+        @Override
+        public long method_24272() {
+            return 0L;
+        }
+
+        @Override
+        public long method_24273() {
+            return 0L;
+        }
+
+        @Override
+        public Object2LongMap<String> method_24274() {
+            return Object2LongMaps.emptyMap();
+        }
+    };
+    private static final Splitter field_21824 = Splitter.on('\u001e');
+    private static final Comparator<Entry<String, class_3692$class_4747>> field_21825 = Entry.<String, class_3692$class_4747>comparingByValue(
+            Comparator.comparingLong(lvt0 -> class_3692$class_4747.method_24265(lvt0))
+        )
+        .reversed();
+    private final Map<String, ? extends class_4748> field_21826;
     private final long startTime;
     private final int startTick;
     private final long endTime;
     private final int endTick;
     private final int field_19383;
 
-    public ProfileResultImpl(Map<String, Long> timings, Map<String, Long> map, long l, int i, long m, int j) {
-        this.timings = timings;
-        this.field_19382 = map;
+    public ProfileResultImpl(Map<String, ? extends class_4748> timings, long l, int i, long m, int j) {
+        this.field_21826 = timings;
         this.startTime = l;
         this.startTick = i;
         this.endTime = m;
@@ -38,12 +63,19 @@ public class ProfileResultImpl implements ProfileResult {
         this.field_19383 = j - i;
     }
 
+    private class_4748 method_24262(String string) {
+        class_4748 lvt2 = this.field_21826.get(string);
+        return lvt2 != null ? lvt2 : field_21823;
+    }
+
     @Override
     public List<ProfilerTiming> getTimings(String parentTiming) {
         String string = parentTiming;
-        long l = this.timings.containsKey("root") ? this.timings.get("root") : 0L;
-        long m = this.timings.getOrDefault(parentTiming, -1L);
-        long n = this.field_19382.getOrDefault(parentTiming, 0L);
+        class_4748 lvt3 = this.method_24262("root");
+        long l = lvt3.method_24272();
+        class_4748 lvt6 = this.method_24262(parentTiming);
+        long m = lvt6.method_24272();
+        long n = lvt6.method_24273();
         List<ProfilerTiming> list = Lists.newArrayList();
         if (!parentTiming.isEmpty()) {
             parentTiming = parentTiming + '\u001e';
@@ -51,9 +83,9 @@ public class ProfileResultImpl implements ProfileResult {
 
         long o = 0L;
 
-        for (String string2 : this.timings.keySet()) {
-            if (string2.length() > parentTiming.length() && string2.startsWith(parentTiming) && string2.indexOf(30, parentTiming.length() + 1) < 0) {
-                o += this.timings.get(string2);
+        for (String string2 : this.field_21826.keySet()) {
+            if (method_24255(parentTiming, string2)) {
+                o += this.method_24262(string2).method_24272();
             }
         }
 
@@ -66,22 +98,15 @@ public class ProfileResultImpl implements ProfileResult {
             l = o;
         }
 
-        Set<String> set = Sets.newHashSet(this.timings.keySet());
-        set.addAll(this.field_19382.keySet());
-
-        for (String string3 : set) {
-            if (string3.length() > parentTiming.length() && string3.startsWith(parentTiming) && string3.indexOf(30, parentTiming.length() + 1) < 0) {
-                long p = this.timings.getOrDefault(string3, 0L);
+        for (String string3 : this.field_21826.keySet()) {
+            if (method_24255(parentTiming, string3)) {
+                class_4748 lvt17 = this.method_24262(string3);
+                long p = lvt17.method_24272();
                 double d = p * 100.0 / o;
                 double e = p * 100.0 / l;
                 String string4 = string3.substring(parentTiming.length());
-                long q = this.field_19382.getOrDefault(string3, 0L);
-                list.add(new ProfilerTiming(string4, d, e, q));
+                list.add(new ProfilerTiming(string4, d, e, lvt17.method_24273()));
             }
-        }
-
-        for (String string5 : this.timings.keySet()) {
-            this.timings.put(string5, this.timings.get(string5) * 999L / 1000L);
         }
 
         if ((float)o > f) {
@@ -91,6 +116,27 @@ public class ProfileResultImpl implements ProfileResult {
         Collections.sort(list);
         list.add(0, new ProfilerTiming(string, 100.0, o * 100.0 / l, n));
         return list;
+    }
+
+    private static boolean method_24255(String string, String string2) {
+        return string2.length() > string.length() && string2.startsWith(string) && string2.indexOf(30, string.length() + 1) < 0;
+    }
+
+    private Map<String, class_3692$class_4747> method_24264() {
+        Map<String, class_3692$class_4747> map = Maps.newTreeMap();
+        this.field_21826
+            .forEach(
+                (string, lvt2) -> {
+                    Object2LongMap<String> object2LongMap = lvt2.method_24274();
+                    if (!object2LongMap.isEmpty()) {
+                        List<String> list = field_21824.splitToList(string);
+                        object2LongMap.forEach(
+                            (stringx, long_) -> map.computeIfAbsent(stringx, stringxx -> new class_3692$class_4747()).method_24267(list.iterator(), long_)
+                        );
+                    }
+                }
+            );
+        return map;
     }
 
     @Override
@@ -147,21 +193,44 @@ public class ProfileResultImpl implements ProfileResult {
         stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
         this.appendTiming(0, "root", stringBuilder);
         stringBuilder.append("--- END PROFILE DUMP ---\n\n");
+        Map<String, class_3692$class_4747> map = this.method_24264();
+        if (!map.isEmpty()) {
+            stringBuilder.append("--- BEGIN COUNTER DUMP ---\n\n");
+            this.method_24260(map, stringBuilder, tickSpan);
+            stringBuilder.append("--- END COUNTER DUMP ---\n\n");
+        }
+
         return stringBuilder.toString();
+    }
+
+    private static StringBuilder method_24256(StringBuilder stringBuilder, int i) {
+        stringBuilder.append(String.format("[%02d] ", i));
+
+        for (int j = 0; j < i; j++) {
+            stringBuilder.append("|   ");
+        }
+
+        return stringBuilder;
     }
 
     private void appendTiming(int level, String name, StringBuilder sb) {
         List<ProfilerTiming> list = this.getTimings(name);
+        Object2LongMap<String> object2LongMap = this.field_21826.get(name).method_24274();
+        object2LongMap.forEach(
+            (string, long_) -> method_24256(sb, level)
+                .append('#')
+                .append(string)
+                .append(' ')
+                .append(long_)
+                .append('/')
+                .append(long_ / this.field_19383)
+                .append('\n')
+        );
         if (list.size() >= 3) {
             for (int i = 1; i < list.size(); i++) {
                 ProfilerTiming profilerTiming = list.get(i);
-                sb.append(String.format("[%02d] ", level));
-
-                for (int j = 0; j < level; j++) {
-                    sb.append("|   ");
-                }
-
-                sb.append(profilerTiming.name)
+                method_24256(sb, level)
+                    .append(profilerTiming.name)
                     .append('(')
                     .append(profilerTiming.field_19384)
                     .append('/')
@@ -181,6 +250,33 @@ public class ProfileResultImpl implements ProfileResult {
                 }
             }
         }
+    }
+
+    private void method_24253(int i, String string, class_3692$class_4747 lvt3, int j, StringBuilder stringBuilder) {
+        method_24256(stringBuilder, i)
+            .append(string)
+            .append(" total:")
+            .append(class_3692$class_4747.method_24268(lvt3))
+            .append('/')
+            .append(class_3692$class_4747.method_24265(lvt3))
+            .append(" average: ")
+            .append(class_3692$class_4747.method_24268(lvt3) / j)
+            .append('/')
+            .append(class_3692$class_4747.method_24265(lvt3) / j)
+            .append('\n');
+        class_3692$class_4747.method_24269(lvt3)
+            .entrySet()
+            .stream()
+            .sorted(field_21825)
+            .forEach(entry -> this.method_24253(i + 1, entry.getKey(), entry.getValue(), j, stringBuilder));
+    }
+
+    private void method_24260(Map<String, class_3692$class_4747> map, StringBuilder stringBuilder, int i) {
+        map.forEach((string, lvt4) -> {
+            stringBuilder.append("-- Counter: ").append(string).append(" --\n");
+            this.method_24253(0, "root", (class_3692$class_4747)class_3692$class_4747.method_24269(lvt4).get("root"), i, stringBuilder);
+            stringBuilder.append("\n\n");
+        });
     }
 
     private static String generateWittyComment() {

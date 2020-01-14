@@ -1,16 +1,18 @@
 package net.minecraft.util.profiler;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
-import it.unimi.dsi.fastutil.objects.Object2LongMap;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_3533$class_4746;
 import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,13 +22,14 @@ public class ProfilerSystem implements ReadableProfiler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<String> nameList = Lists.newArrayList();
     private final LongList timeList = new LongArrayList();
-    private final Object2LongMap<String> nameDurationMap = new Object2LongOpenHashMap<>();
-    private final Object2LongMap<String> field_19381 = new Object2LongOpenHashMap<>();
+    private final Map<String, class_3533$class_4746> field_21818 = Maps.newHashMap();
     private final IntSupplier field_16266;
     private final long field_15732;
     private final int field_15729;
     private String location = "";
     private boolean tickStarted;
+    @Nullable
+    private class_3533$class_4746 field_21819;
     private final boolean field_20345;
 
     public ProfilerSystem(long l, IntSupplier intSupplier, boolean bl) {
@@ -76,6 +79,7 @@ public class ProfilerSystem implements ReadableProfiler {
             this.location = this.location + string;
             this.nameList.add(this.location);
             this.timeList.add(Util.getMeasuringTimeNano());
+            this.field_21819 = null;
         }
     }
 
@@ -95,13 +99,15 @@ public class ProfilerSystem implements ReadableProfiler {
             long m = this.timeList.removeLong(this.timeList.size() - 1);
             this.nameList.remove(this.nameList.size() - 1);
             long n = l - m;
-            this.nameDurationMap.put(this.location, this.nameDurationMap.getLong(this.location) + n);
-            this.field_19381.put(this.location, this.field_19381.getLong(this.location) + 1L);
+            class_3533$class_4746 lvt7 = this.method_24246();
+            class_3533$class_4746.method_24248(lvt7, class_3533$class_4746.method_24247(lvt7) + n);
+            class_3533$class_4746.method_24250(lvt7, class_3533$class_4746.method_24249(lvt7) + 1L);
             if (this.field_20345 && n > TIMEOUT_NANOSECONDS) {
                 LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", () -> ProfileResult.method_21721(this.location), () -> n / 1000000.0);
             }
 
             this.location = this.nameList.isEmpty() ? "" : this.nameList.get(this.nameList.size() - 1);
+            this.field_21819 = null;
         }
     }
 
@@ -118,11 +124,27 @@ public class ProfilerSystem implements ReadableProfiler {
         this.push(supplier);
     }
 
+    private class_3533$class_4746 method_24246() {
+        if (this.field_21819 == null) {
+            this.field_21819 = this.field_21818.computeIfAbsent(this.location, string -> new class_3533$class_4746());
+        }
+
+        return this.field_21819;
+    }
+
+    @Override
+    public void method_24270(String string) {
+        class_3533$class_4746.method_24251(this.method_24246()).addTo(string, 1L);
+    }
+
+    @Override
+    public void method_24271(Supplier<String> supplier) {
+        class_3533$class_4746.method_24251(this.method_24246()).addTo(supplier.get(), 1L);
+    }
+
     @Override
     public ProfileResult getResults() {
-        return new ProfileResultImpl(
-            this.nameDurationMap, this.field_19381, this.field_15732, this.field_15729, Util.getMeasuringTimeNano(), this.field_16266.getAsInt()
-        );
+        return new ProfileResultImpl(this.field_21818, this.field_15732, this.field_15729, Util.getMeasuringTimeNano(), this.field_16266.getAsInt());
     }
 }
 

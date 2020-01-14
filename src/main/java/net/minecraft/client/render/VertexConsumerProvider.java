@@ -35,7 +35,7 @@ public interface VertexConsumerProvider {
 
         @Override
         public VertexConsumer getBuffer(RenderLayer layer) {
-            Optional<RenderLayer> optional = Optional.of(layer);
+            Optional<RenderLayer> optional = layer.method_24296();
             BufferBuilder bufferBuilder = this.getBufferInternal(layer);
             if (!Objects.equals(this.currentLayer, optional)) {
                 if (this.currentLayer.isPresent()) {
@@ -74,7 +74,7 @@ public interface VertexConsumerProvider {
 
         public void draw(RenderLayer layer) {
             BufferBuilder bufferBuilder = this.getBufferInternal(layer);
-            boolean bl = Objects.equals(this.currentLayer, Optional.of(layer));
+            boolean bl = Objects.equals(this.currentLayer, layer.method_24296());
             if (bl || bufferBuilder != this.fallbackBuffer) {
                 if (this.activeConsumers.remove(bufferBuilder)) {
                     layer.draw(bufferBuilder, 0, 0, 0);

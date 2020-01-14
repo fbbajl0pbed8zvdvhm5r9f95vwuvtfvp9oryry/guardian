@@ -19,16 +19,21 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
 
     @Override
     public net.minecraft.client.render.VertexConsumer getBuffer(RenderLayer layer) {
-        net.minecraft.client.render.VertexConsumer vertexConsumer = this.parent.getBuffer(layer);
-        Optional<RenderLayer> optional = layer.getTexture();
-        if (optional.isPresent()) {
-            net.minecraft.client.render.VertexConsumer vertexConsumer2 = this.plainDrawer.getBuffer(optional.get());
-            OutlineVertexConsumerProvider.VertexConsumer vertexConsumer3 = new OutlineVertexConsumerProvider.VertexConsumer(
-                vertexConsumer2, this.red, this.green, this.blue, this.alpha
-            );
-            return VertexConsumers.dual(vertexConsumer3, vertexConsumer);
+        if (layer.method_24295()) {
+            net.minecraft.client.render.VertexConsumer vertexConsumer = this.plainDrawer.getBuffer(layer);
+            return new OutlineVertexConsumerProvider.VertexConsumer(vertexConsumer, this.red, this.green, this.blue, this.alpha);
         } else {
-            return vertexConsumer;
+            net.minecraft.client.render.VertexConsumer vertexConsumer2 = this.parent.getBuffer(layer);
+            Optional<RenderLayer> optional = layer.getTexture();
+            if (optional.isPresent()) {
+                net.minecraft.client.render.VertexConsumer vertexConsumer3 = this.plainDrawer.getBuffer(optional.get());
+                OutlineVertexConsumerProvider.VertexConsumer vertexConsumer4 = new OutlineVertexConsumerProvider.VertexConsumer(
+                    vertexConsumer3, this.red, this.green, this.blue, this.alpha
+                );
+                return VertexConsumers.dual(vertexConsumer4, vertexConsumer2);
+            } else {
+                return vertexConsumer2;
+            }
         }
     }
 

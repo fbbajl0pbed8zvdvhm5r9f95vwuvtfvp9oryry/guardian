@@ -387,6 +387,10 @@ public final class Window implements AutoCloseable {
         this.scaledHeight = this.framebufferHeight / scaleFactor > j ? j + 1 : j;
     }
 
+    public void method_24286(String string) {
+        GLFW.glfwSetWindowTitle(this.handle, string);
+    }
+
     public long getHandle() {
         return this.handle;
     }

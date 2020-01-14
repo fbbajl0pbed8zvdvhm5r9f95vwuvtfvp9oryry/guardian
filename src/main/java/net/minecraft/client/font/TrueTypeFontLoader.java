@@ -17,6 +17,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.stb.STBTTFontinfo;
+import org.lwjgl.stb.STBTruetype;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeFontLoader implements FontLoader {
@@ -77,14 +80,27 @@ public class TrueTypeFontLoader implements FontLoader {
     @Nullable
     @Override
     public Font load(ResourceManager manager) {
+        STBTTFontinfo sTBTTFontinfo = null;
+        ByteBuffer byteBuffer = null;
+
         try (Resource resource = manager.getResource(new Identifier(this.filename.getNamespace(), "font/" + this.filename.getPath()))) {
-            LOGGER.info("Loading font");
-            ByteBuffer byteBuffer = TextureUtil.readResource(resource.getInputStream());
+            LOGGER.debug("Loading font {}", this.filename);
+            sTBTTFontinfo = STBTTFontinfo.malloc();
+            byteBuffer = TextureUtil.readResource(resource.getInputStream());
             ((Buffer)byteBuffer).flip();
-            LOGGER.info("Reading font");
-            return new TrueTypeFont(TrueTypeFont.getSTBTTFontInfo(byteBuffer), this.size, this.oversample, this.shiftX, this.shiftY, this.excludedCharacters);
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't load truetype font {}", this.filename, iOException);
+            LOGGER.debug("Reading font {}", this.filename);
+            if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
+                throw new IOException("Invalid ttf");
+            } else {
+                return new TrueTypeFont(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shiftX, this.shiftY, this.excludedCharacters);
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't load truetype font {}", this.filename, exception);
+            if (sTBTTFontinfo != null) {
+                sTBTTFontinfo.free();
+            }
+
+            MemoryUtil.memFree(byteBuffer);
             return null;
         }
     }

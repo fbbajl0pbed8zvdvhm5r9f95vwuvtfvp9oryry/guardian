@@ -171,11 +171,11 @@ public class NetherPortalBlock extends Block {
     }
 
     public static BlockPattern.Result findPortal(IWorld iWorld, BlockPos world) {
-        Direction.Axis pos = Direction.Axis.Z;
+        Direction.Axis axis = Direction.Axis.Z;
         NetherPortalBlock.AreaHelper areaHelper = new NetherPortalBlock.AreaHelper(iWorld, world, Direction.Axis.X);
         LoadingCache<BlockPos, CachedBlockPosition> loadingCache = BlockPattern.makeCache(iWorld, true);
         if (!areaHelper.isValid()) {
-            pos = Direction.Axis.X;
+            axis = Direction.Axis.X;
             areaHelper = new NetherPortalBlock.AreaHelper(iWorld, world, Direction.Axis.Z);
         }
 
@@ -190,7 +190,7 @@ public class NetherPortalBlock extends Block {
         for (Direction.AxisDirection axisDirection : Direction.AxisDirection.values()) {
             BlockPattern.Result result = new BlockPattern.Result(
                 direction.getDirection() == axisDirection ? blockPos : blockPos.offset(areaHelper.negativeDir, areaHelper.getWidth() - 1),
-                Direction.get(axisDirection, pos),
+                Direction.get(axisDirection, axis),
                 Direction.UP,
                 loadingCache,
                 areaHelper.getWidth(),
@@ -218,7 +218,7 @@ public class NetherPortalBlock extends Block {
 
         return new BlockPattern.Result(
             direction.getDirection() == axisDirection2 ? blockPos : blockPos.offset(areaHelper.negativeDir, areaHelper.getWidth() - 1),
-            Direction.get(axisDirection2, pos),
+            Direction.get(axisDirection2, axis),
             Direction.UP,
             loadingCache,
             areaHelper.getWidth(),

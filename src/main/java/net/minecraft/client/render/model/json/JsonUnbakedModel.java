@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_793$class_4751;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
@@ -62,7 +63,8 @@ public class JsonUnbakedModel implements UnbakedModel {
         .registerTypeAdapter(ModelItemOverride.class, new ModelItemOverride.Deserializer())
         .create();
     private final List<ModelElement> elements;
-    private final boolean depthInGui;
+    @Nullable
+    private final class_793$class_4751 field_21857;
     private final boolean ambientOcclusion;
     private final ModelTransformation transformations;
     private final List<ModelItemOverride> overrides;
@@ -87,13 +89,13 @@ public class JsonUnbakedModel implements UnbakedModel {
         List<ModelElement> elements,
         Map<String, Either<SpriteIdentifier, String>> textureMap,
         boolean ambientOcclusion,
-        boolean depthInGui,
+        @Nullable class_793$class_4751 enum_,
         ModelTransformation transformations,
         List<ModelItemOverride> overrides
     ) {
         this.elements = elements;
         this.ambientOcclusion = ambientOcclusion;
-        this.depthInGui = depthInGui;
+        this.field_21857 = enum_;
         this.textureMap = textureMap;
         this.parentId = parentId;
         this.transformations = transformations;
@@ -108,8 +110,12 @@ public class JsonUnbakedModel implements UnbakedModel {
         return this.parent != null ? this.parent.useAmbientOcclusion() : this.ambientOcclusion;
     }
 
-    public boolean hasDepthInGui() {
-        return this.depthInGui;
+    public class_793$class_4751 method_24298() {
+        if (this.field_21857 != null) {
+            return this.field_21857;
+        } else {
+            return this.parent != null ? this.parent.method_24298() : class_793$class_4751.field_21859;
+        }
     }
 
     public List<ModelItemOverride> getOverrides() {
@@ -203,18 +209,18 @@ public class JsonUnbakedModel implements UnbakedModel {
 
     @Override
     public BakedModel bake(ModelLoader loader, Function<SpriteIdentifier, Sprite> textureGetter, ModelBakeSettings rotationContainer, Identifier modelId) {
-        return this.bake(loader, this, textureGetter, rotationContainer, modelId);
+        return this.bake(loader, this, textureGetter, rotationContainer, modelId, true);
     }
 
     public BakedModel bake(
-        ModelLoader loader, JsonUnbakedModel parent, Function<SpriteIdentifier, Sprite> textureGetter, ModelBakeSettings settings, Identifier id
+        ModelLoader loader, JsonUnbakedModel parent, Function<SpriteIdentifier, Sprite> textureGetter, ModelBakeSettings settings, Identifier id, boolean bl
     ) {
         Sprite sprite = textureGetter.apply(this.resolveSprite("particle"));
         if (this.getRootModel() == ModelLoader.BLOCK_ENTITY_MARKER) {
-            return new BuiltinBakedModel(this.getTransformations(), this.compileOverrides(loader, parent), sprite);
+            return new BuiltinBakedModel(this.getTransformations(), this.compileOverrides(loader, parent), sprite, this.method_24298().method_24299());
         }
 
-        BasicBakedModel.Builder builder = new BasicBakedModel.Builder(this, this.compileOverrides(loader, parent)).setParticle(sprite);
+        BasicBakedModel.Builder builder = new BasicBakedModel.Builder(this, this.compileOverrides(loader, parent), bl).setParticle(sprite);
 
         for (ModelElement modelElement : this.getElements()) {
             for (Direction direction : modelElement.faces.keySet()) {
@@ -327,8 +333,13 @@ public class JsonUnbakedModel implements UnbakedModel {
             }
 
             List<ModelItemOverride> list2 = this.deserializeOverrides(context, jsonObject);
+            class_793$class_4751 enum_ = null;
+            if (jsonObject.has("gui_light")) {
+                enum_ = class_793$class_4751.method_24300(JsonHelper.getString(jsonObject, "gui_light"));
+            }
+
             Identifier identifier = string.isEmpty() ? null : new Identifier(string);
-            return new JsonUnbakedModel(identifier, list, map, bl, true, modelTransformation, list2);
+            return new JsonUnbakedModel(identifier, list, map, bl, enum_, modelTransformation, list2);
         }
 
         protected List<ModelItemOverride> deserializeOverrides(JsonDeserializationContext context, JsonObject object) {

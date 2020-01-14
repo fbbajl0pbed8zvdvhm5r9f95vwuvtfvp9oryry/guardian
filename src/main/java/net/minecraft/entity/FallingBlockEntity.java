@@ -146,9 +146,9 @@ public class FallingBlockEntity extends Entity {
                             boolean bl3 = blockState.canReplace(
                                 new AutomaticItemPlacementContext(this.world, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
                             );
-                            boolean bl4 = this.block.canPlaceAt(this.world, blockPos2)
-                                && !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down()));
-                            if (bl3 && bl4) {
+                            boolean bl4 = FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())) && (!bl || !bl2);
+                            boolean bl5 = this.block.canPlaceAt(this.world, blockPos2) && !bl4;
+                            if (bl3 && bl5) {
                                 if (this.block.contains(Properties.WATERLOGGED) && this.world.getFluidState(blockPos2).getFluid() == Fluids.WATER) {
                                     this.block = this.block.with(Properties.WATERLOGGED, true);
                                 }

@@ -1336,10 +1336,11 @@ public abstract class PlayerEntity extends LivingEntity {
             if (!this.isCreative()) {
                 double d = 8.0;
                 double e = 5.0;
+                Vec3d vec3d = new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 List<HostileEntity> list = this.world
                     .getEntities(
                         HostileEntity.class,
-                        new Box(pos.getX() - 8.0, pos.getY() - 5.0, pos.getZ() - 8.0, pos.getX() + 8.0, pos.getY() + 5.0, pos.getZ() + 8.0),
+                        new Box(vec3d.getX() - 8.0, vec3d.getY() - 5.0, vec3d.getZ() - 8.0, vec3d.getX() + 8.0, vec3d.getY() + 5.0, vec3d.getZ() + 8.0),
                         hostileEntity -> hostileEntity.isAngryAt(this)
                     );
                 if (!list.isEmpty()) {
@@ -1365,14 +1366,12 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private boolean isWithinSleepingRange(BlockPos sleepPos, Direction direction) {
-        if (Math.abs(this.getX() - sleepPos.getX()) <= 3.0 && Math.abs(this.getY() - sleepPos.getY()) <= 2.0 && Math.abs(this.getZ() - sleepPos.getZ()) <= 3.0) {
-            return true;
-        }
+        return this.method_24278(sleepPos) || this.method_24278(sleepPos.offset(direction.getOpposite()));
+    }
 
-        BlockPos blockPos = sleepPos.offset(direction.getOpposite());
-        return Math.abs(this.getX() - blockPos.getX()) <= 3.0
-            && Math.abs(this.getY() - blockPos.getY()) <= 2.0
-            && Math.abs(this.getZ() - blockPos.getZ()) <= 3.0;
+    private boolean method_24278(BlockPos blockPos) {
+        Vec3d vec3d = new Vec3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
+        return Math.abs(this.getX() - vec3d.getX()) <= 3.0 && Math.abs(this.getY() - vec3d.getY()) <= 2.0 && Math.abs(this.getZ() - vec3d.getZ()) <= 3.0;
     }
 
     private boolean isBedObstructed(BlockPos pos, Direction direction) {
@@ -1768,15 +1767,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    protected boolean canClimb() {
+        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderName() {
         return true;
-    }
-
-    @Override
-    protected boolean canClimb() {
-        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
     }
 
     public void sendAbilitiesUpdate() {
@@ -1956,6 +1955,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nickname).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isPartVisible(PlayerModelPart modelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    }
+
     @Override
     public boolean equip(int slot, ItemStack item) {
         if (slot >= 0 && slot < this.inventory.main.size()) {
@@ -2010,9 +2014,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    @Override
+    public Arm getMainArm() {
+        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2023,11 +2027,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean reducedDebugInfo) {
         this.reducedDebugInfo = reducedDebugInfo;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

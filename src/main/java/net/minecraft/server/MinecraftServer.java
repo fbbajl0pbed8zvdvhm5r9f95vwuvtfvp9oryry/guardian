@@ -359,6 +359,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             levelInfo = new LevelInfo(levelProperties);
         }
 
+        levelProperties.method_24285(this.getServerModName(), this.method_24307().isPresent());
         this.loadWorldDataPacks(worldSaveHandler.getWorldDir(), levelProperties);
         WorldGenerationProgressListener worldGenerationProgressListener = this.worldGenerationProgressListenerFactory.create(11);
         this.createWorlds(worldSaveHandler, levelProperties, levelInfo, worldGenerationProgressListener);
@@ -723,6 +724,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return false;
     }
 
+    protected void executeTask(ServerTask serverTask) {
+        this.getProfiler().method_24270("runTask");
+        super.executeTask(serverTask);
+    }
+
     public void setFavicon(ServerMetadata metadata) {
         File file = this.getFile("server-icon.png");
         if (!file.exists()) {
@@ -912,6 +918,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 return;
             }
 
+            CrashReport.method_24305();
             Bootstrap.initialize();
             Bootstrap.logMissingTranslations();
             String string = optionSet.valueOf(optionSpec9);
@@ -1068,6 +1075,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return crashReport;
     }
 
+    public abstract Optional<String> method_24307();
+
     public boolean hasGameDir() {
         return this.gameDir != null;
     }
@@ -1105,10 +1114,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.levelName;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setServerName(String serverName) {
         this.displayName = serverName;
@@ -1117,6 +1122,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     @Environment(EnvType.CLIENT)
     public String getServerName() {
         return this.displayName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty, boolean bl) {
@@ -1315,13 +1324,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.networkIo;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean openToLan(GameMode gameMode, boolean cheatsAllowed, int port);
@@ -1334,13 +1343,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.profilerStartQueued = true;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1580,13 +1589,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
+    public DisableableProfiler getProfiler() {
+        return this.profiler;
+    }
+
     @Environment(EnvType.CLIENT)
     public MetricsData getMetricsData() {
         return this.metricsData;
-    }
-
-    public DisableableProfiler getProfiler() {
-        return this.profiler;
     }
 
     public Executor getWorkerExecutor() {

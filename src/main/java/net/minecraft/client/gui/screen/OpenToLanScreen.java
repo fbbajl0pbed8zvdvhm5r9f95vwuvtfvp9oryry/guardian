@@ -35,6 +35,7 @@ public class OpenToLanScreen extends Screen {
             }
 
             this.minecraft.inGameHud.getChatHud().addMessage(text);
+            this.minecraft.method_24288();
         }));
         this.addButton(
             new ButtonWidget(
