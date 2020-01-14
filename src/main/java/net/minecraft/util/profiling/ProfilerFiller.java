@@ -19,5 +19,9 @@ public interface ProfilerFiller {
 
     @Environment(EnvType.CLIENT)
     void popPush(Supplier<String> var1);
+
+    void incrementCounter(String var1);
+
+    void incrementCounter(Supplier<String> var1);
 }
 

@@ -148,8 +148,9 @@ public class FallingBlockEntity extends Entity {
                         this.remove();
                         if (!this.cancelDrop) {
                             boolean bl3 = blockState.canBeReplaced((BlockPlaceContext)(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)));
-                            boolean bl4 = this.blockState.canSurvive(this.level, blockPos2) && !FallingBlock.isFree(this.level.getBlockState(blockPos2.below()));
-                            if (bl3 && bl4) {
+                            boolean bl4 = FallingBlock.isFree(this.level.getBlockState(blockPos2.below())) && (!bl || !bl2);
+                            boolean bl5 = this.blockState.canSurvive(this.level, blockPos2) && !bl4;
+                            if (bl3 && bl5) {
                                 if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED) && this.level.getFluidState(blockPos2).getType() == Fluids.WATER) {
                                     this.blockState = (BlockState)this.blockState.setValue(BlockStateProperties.WATERLOGGED, true);
                                 }
@@ -163,10 +164,10 @@ public class FallingBlockEntity extends Entity {
                                         BlockEntity blockEntity = this.level.getBlockEntity(blockPos2);
                                         if (blockEntity != null) {
                                             CompoundTag compoundTag = blockEntity.save(new CompoundTag());
-                                            Iterator var12 = this.blockData.getAllKeys().iterator();
+                                            Iterator var13 = this.blockData.getAllKeys().iterator();
 
-                                            while(var12.hasNext()) {
-                                                String string = (String)var12.next();
+                                            while(var13.hasNext()) {
+                                                String string = (String)var13.next();
                                                 Tag tag = this.blockData.get(string);
                                                 if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
                                                     compoundTag.put(string, tag.copy());

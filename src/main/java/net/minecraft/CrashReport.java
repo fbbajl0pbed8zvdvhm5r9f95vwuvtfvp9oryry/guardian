@@ -264,5 +264,9 @@ public class CrashReport {
 
         return crashReport2;
     }
+
+    public static void preload() {
+        (new CrashReport("Don't panic!", new Throwable())).getFriendlyReport();
+    }
 }
 

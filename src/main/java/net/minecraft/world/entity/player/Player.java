@@ -1278,7 +1278,8 @@ public abstract class Player extends LivingEntity {
             if (!this.isCreative()) {
                 double d = 8.0;
                 double e = 5.0;
-                List<Monster> list = this.level.getEntitiesOfClass(Monster.class, new AABB((double)blockPos.getX() - 8.0, (double)blockPos.getY() - 5.0, (double)blockPos.getZ() - 8.0, (double)blockPos.getX() + 8.0, (double)blockPos.getY() + 5.0, (double)blockPos.getZ() + 8.0), (monster) -> {
+                Vec3 vec3 = new Vec3((double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5);
+                List<Monster> list = this.level.getEntitiesOfClass(Monster.class, new AABB(vec3.x() - 8.0, vec3.y() - 5.0, vec3.z() - 8.0, vec3.x() + 8.0, vec3.y() + 5.0, vec3.z() + 8.0), (monster) -> {
                     return monster.isPreventingPlayerRest(this);
                 });
                 if (!list.isEmpty()) {
@@ -1303,12 +1304,12 @@ public abstract class Player extends LivingEntity {
     }
 
     private boolean bedInRange(BlockPos blockPos, Direction direction) {
-        if (Math.abs(this.getX() - (double)blockPos.getX()) <= 3.0 && Math.abs(this.getY() - (double)blockPos.getY()) <= 2.0 && Math.abs(this.getZ() - (double)blockPos.getZ()) <= 3.0) {
-            return true;
-        } else {
-            BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
-            return Math.abs(this.getX() - (double)blockPos2.getX()) <= 3.0 && Math.abs(this.getY() - (double)blockPos2.getY()) <= 2.0 && Math.abs(this.getZ() - (double)blockPos2.getZ()) <= 3.0;
-        }
+        return this.isReachableBedBlock(blockPos) || this.isReachableBedBlock(blockPos.relative(direction.getOpposite()));
+    }
+
+    private boolean isReachableBedBlock(BlockPos blockPos) {
+        Vec3 vec3 = new Vec3((double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5);
+        return Math.abs(this.getX() - vec3.x()) <= 3.0 && Math.abs(this.getY() - vec3.y()) <= 2.0 && Math.abs(this.getZ() - vec3.z()) <= 3.0;
     }
 
     private boolean bedBlocked(BlockPos blockPos, Direction direction) {
@@ -1702,13 +1703,13 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
+    protected boolean isMovementNoisy() {
+        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowName() {
         return true;
-    }
-
-    protected boolean isMovementNoisy() {
-        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     public void onUpdateAbilities() {
@@ -1878,6 +1879,11 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    }
+
     public boolean setSlot(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
             this.inventory.setItem(i, itemStack);
@@ -1927,9 +1933,8 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    public HumanoidArm getMainArm() {
+        return (Byte)this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1940,10 +1945,6 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    public HumanoidArm getMainArm() {
-        return (Byte)this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     public void setMainArm(HumanoidArm humanoidArm) {

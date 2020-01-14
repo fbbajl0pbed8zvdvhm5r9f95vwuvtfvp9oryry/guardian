@@ -2,7 +2,6 @@ package net.minecraft.client.gui.font;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -14,12 +13,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Stream;
@@ -45,7 +42,6 @@ import org.apache.logging.log4j.Logger;
 public class FontManager implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<ResourceLocation, Font> fonts = Maps.newHashMap();
-    private final Set<GlyphProvider> providers = Sets.newHashSet();
     private final TextureManager textureManager;
     private boolean forceUnicode;
     private final PreparableReloadListener reloadListener = new SimplePreparableReloadListener<Map<ResourceLocation, List<GlyphProvider>>>() {
@@ -176,9 +172,6 @@ public class FontManager implements AutoCloseable {
                     return new Font(FontManager.this.textureManager, new FontSet(FontManager.this.textureManager, resourceLocationx));
                 })).reload(list);
             });
-            Collection var10000 = map.values();
-            Set var10001 = FontManager.this.providers;
-            var10000.forEach(var10001::addAll);
             profilerFiller.pop();
             profilerFiller.endTick();
         }
@@ -221,7 +214,6 @@ public class FontManager implements AutoCloseable {
 
     public void close() {
         this.fonts.values().forEach(Font::close);
-        this.providers.forEach(GlyphProvider::close);
     }
 }
 

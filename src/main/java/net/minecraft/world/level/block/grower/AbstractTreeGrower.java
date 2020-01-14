@@ -1,8 +1,10 @@
 package net.minecraft.world.level.block.grower;
 
+import java.util.Iterator;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,10 +14,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.SmallTreeConfig
 
 public abstract class AbstractTreeGrower {
     @Nullable
-    protected abstract ConfiguredFeature<SmallTreeConfiguration, ?> getConfiguredFeature(Random var1);
+    protected abstract ConfiguredFeature<SmallTreeConfiguration, ?> getConfiguredFeature(Random var1, boolean var2);
 
     public boolean growTree(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, BlockState blockState, Random random) {
-        ConfiguredFeature<SmallTreeConfiguration, ?> configuredFeature = this.getConfiguredFeature(random);
+        ConfiguredFeature<SmallTreeConfiguration, ?> configuredFeature = this.getConfiguredFeature(random, this.hasFlowers(levelAccessor, blockPos));
         if (configuredFeature == null) {
             return false;
         } else {
@@ -28,6 +30,21 @@ public abstract class AbstractTreeGrower {
                 return false;
             }
         }
+    }
+
+    private boolean hasFlowers(LevelAccessor levelAccessor, BlockPos blockPos) {
+        Iterator var3 = BlockPos.MutableBlockPos.betweenClosed(blockPos.below().north(2).west(2), blockPos.above().south(2).east(2)).iterator();
+
+        BlockPos blockPos2;
+        do {
+            if (!var3.hasNext()) {
+                return false;
+            }
+
+            blockPos2 = (BlockPos)var3.next();
+        } while(!levelAccessor.getBlockState(blockPos2).is(BlockTags.FLOWERS));
+
+        return true;
     }
 }
 

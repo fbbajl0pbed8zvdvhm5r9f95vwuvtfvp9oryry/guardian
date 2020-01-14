@@ -22,14 +22,20 @@ public class OutlineBufferSource implements MultiBufferSource {
     }
 
     public VertexConsumer getBuffer(RenderType renderType) {
-        VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
-        Optional<RenderType> optional = renderType.outline();
-        if (optional.isPresent()) {
-            VertexConsumer vertexConsumer2 = this.outlineBufferSource.getBuffer((RenderType)optional.get());
-            EntityOutlineGenerator entityOutlineGenerator = new EntityOutlineGenerator(vertexConsumer2, this.teamR, this.teamG, this.teamB, this.teamA);
-            return VertexMultiConsumer.create(entityOutlineGenerator, vertexConsumer);
+        VertexConsumer vertexConsumer2;
+        if (renderType.isOutline()) {
+            vertexConsumer2 = this.outlineBufferSource.getBuffer(renderType);
+            return new EntityOutlineGenerator(vertexConsumer2, this.teamR, this.teamG, this.teamB, this.teamA);
         } else {
-            return vertexConsumer;
+            vertexConsumer2 = this.bufferSource.getBuffer(renderType);
+            Optional<RenderType> optional = renderType.outline();
+            if (optional.isPresent()) {
+                VertexConsumer vertexConsumer3 = this.outlineBufferSource.getBuffer((RenderType)optional.get());
+                EntityOutlineGenerator entityOutlineGenerator = new EntityOutlineGenerator(vertexConsumer3, this.teamR, this.teamG, this.teamB, this.teamA);
+                return VertexMultiConsumer.create(entityOutlineGenerator, vertexConsumer2);
+            } else {
+                return vertexConsumer2;
+            }
         }
     }
 

@@ -28,7 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager implements Tickable, PreparableReloadListener {
+public class TextureManager implements Tickable, AutoCloseable, PreparableReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ResourceLocation INTENTIONAL_MISSING_TEXTURE = new ResourceLocation("");
     private final Map<ResourceLocation, AbstractTexture> byPath = Maps.newHashMap();
@@ -61,21 +61,34 @@ public class TextureManager implements Tickable, PreparableReloadListener {
         ((AbstractTexture)abstractTexture).bind();
     }
 
-    public boolean register(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
-        boolean bl = true;
-
-        try {
-            ((AbstractTexture)abstractTexture).load(this.resourceManager);
-        } catch (IOException var8) {
-            if (resourceLocation != INTENTIONAL_MISSING_TEXTURE) {
-                LOGGER.warn((String)"Failed to load texture: {}", (Object)resourceLocation, (Object)var8);
+    public void register(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
+        abstractTexture = this.loadTexture(resourceLocation, abstractTexture);
+        AbstractTexture abstractTexture2 = (AbstractTexture)this.byPath.put(resourceLocation, abstractTexture);
+        if (abstractTexture2 != abstractTexture) {
+            if (abstractTexture2 != null && abstractTexture2 != MissingTextureAtlasSprite.getTexture()) {
+                abstractTexture2.releaseId();
+                this.tickableTextures.remove(abstractTexture2);
             }
 
-            abstractTexture = MissingTextureAtlasSprite.getTexture();
-            this.byPath.put(resourceLocation, abstractTexture);
-            bl = false;
-        } catch (Throwable var9) {
-            CrashReport crashReport = CrashReport.forThrowable(var9, "Registering texture");
+            if (abstractTexture instanceof Tickable) {
+                this.tickableTextures.add((Tickable)abstractTexture);
+            }
+        }
+
+    }
+
+    private AbstractTexture loadTexture(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
+        try {
+            abstractTexture.load(this.resourceManager);
+            return abstractTexture;
+        } catch (IOException var7) {
+            if (resourceLocation != INTENTIONAL_MISSING_TEXTURE) {
+                LOGGER.warn((String)"Failed to load texture: {}", (Object)resourceLocation, (Object)var7);
+            }
+
+            return MissingTextureAtlasSprite.getTexture();
+        } catch (Throwable var8) {
+            CrashReport crashReport = CrashReport.forThrowable(var8, "Registering texture");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Resource location being registered");
             crashReportCategory.setDetail("Resource location", (Object)resourceLocation);
             crashReportCategory.setDetail("Texture object class", () -> {
@@ -83,13 +96,6 @@ public class TextureManager implements Tickable, PreparableReloadListener {
             });
             throw new ReportedException(crashReport);
         }
-
-        this.byPath.put(resourceLocation, abstractTexture);
-        if (bl && abstractTexture instanceof Tickable) {
-            this.tickableTextures.add((Tickable)abstractTexture);
-        }
-
-        return bl;
     }
 
     @Nullable
@@ -145,6 +151,13 @@ public class TextureManager implements Tickable, PreparableReloadListener {
             TextureUtil.releaseTextureId(abstractTexture.getId());
         }
 
+    }
+
+    public void close() {
+        this.byPath.values().forEach(AbstractTexture::releaseId);
+        this.byPath.clear();
+        this.tickableTextures.clear();
+        this.prefixRegister.clear();
     }
 
     public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2, Executor executor, Executor executor2) {

@@ -60,6 +60,16 @@ public class GameProfiler implements ProfilerFiller {
         this.perTick.collector.popPush(supplier);
     }
 
+    public void incrementCounter(String string) {
+        this.continuous.collector.incrementCounter(string);
+        this.perTick.collector.incrementCounter(string);
+    }
+
+    public void incrementCounter(Supplier<String> supplier) {
+        this.continuous.collector.incrementCounter(supplier);
+        this.perTick.collector.incrementCounter(supplier);
+    }
+
     class ProfilerImpl implements Profiler {
         protected ProfileCollector collector;
 

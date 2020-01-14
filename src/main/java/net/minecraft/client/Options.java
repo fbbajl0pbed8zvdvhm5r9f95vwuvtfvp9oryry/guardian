@@ -117,6 +117,7 @@ public class Options {
     public boolean bobView;
     public boolean toggleCrouch;
     public boolean toggleSprint;
+    public boolean skipMultiplayerWarning;
     public final KeyMapping keyUp;
     public final KeyMapping keyLeft;
     public final KeyMapping keyDown;
@@ -566,6 +567,10 @@ public class Options {
                         this.glDebugVerbosity = Integer.parseInt(string2);
                     }
 
+                    if ("skipMultiplayerWarning".equals(string)) {
+                        this.skipMultiplayerWarning = "true".equals(string2);
+                    }
+
                     KeyMapping[] var6 = this.keyMappings;
                     int var7 = var6.length;
 
@@ -706,6 +711,7 @@ public class Options {
                 printWriter.println("mouseWheelSensitivity:" + this.mouseWheelSensitivity);
                 printWriter.println("rawMouseInput:" + Option.RAW_MOUSE_INPUT.get(this));
                 printWriter.println("glDebugVerbosity:" + this.glDebugVerbosity);
+                printWriter.println("skipMultiplayerWarning:" + this.skipMultiplayerWarning);
                 KeyMapping[] var3 = this.keyMappings;
                 int var4 = var3.length;
 

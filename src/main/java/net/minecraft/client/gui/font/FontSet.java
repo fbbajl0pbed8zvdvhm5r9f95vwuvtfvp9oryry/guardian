@@ -53,16 +53,8 @@ public class FontSet implements AutoCloseable {
     }
 
     public void reload(List<GlyphProvider> list) {
-        Iterator var2 = this.providers.iterator();
-
-        while(var2.hasNext()) {
-            GlyphProvider glyphProvider = (GlyphProvider)var2.next();
-            glyphProvider.close();
-        }
-
-        this.providers.clear();
+        this.closeProviders();
         this.closeTextures();
-        this.textures.clear();
         this.glyphs.clear();
         this.glyphInfos.clear();
         this.glyphsByWidth.clear();
@@ -74,10 +66,10 @@ public class FontSet implements AutoCloseable {
             Iterator var4 = list.iterator();
 
             while(var4.hasNext()) {
-                GlyphProvider glyphProvider2 = (GlyphProvider)var4.next();
-                GlyphInfo glyphInfo = c == ' ' ? SPACE_INFO : glyphProvider2.getGlyph(c);
+                GlyphProvider glyphProvider = (GlyphProvider)var4.next();
+                GlyphInfo glyphInfo = c == ' ' ? SPACE_INFO : glyphProvider.getGlyph(c);
                 if (glyphInfo != null) {
-                    set.add(glyphProvider2);
+                    set.add(glyphProvider);
                     if (glyphInfo != MissingGlyph.INSTANCE) {
                         ((CharList)this.glyphsByWidth.computeIfAbsent(Mth.ceil(((GlyphInfo)glyphInfo).getAdvance(false)), (i) -> {
                             return new CharArrayList();
@@ -96,10 +88,22 @@ public class FontSet implements AutoCloseable {
     }
 
     public void close() {
+        this.closeProviders();
         this.closeTextures();
     }
 
-    public void closeTextures() {
+    private void closeProviders() {
+        Iterator var1 = this.providers.iterator();
+
+        while(var1.hasNext()) {
+            GlyphProvider glyphProvider = (GlyphProvider)var1.next();
+            glyphProvider.close();
+        }
+
+        this.providers.clear();
+    }
+
+    private void closeTextures() {
         Iterator var1 = this.textures.iterator();
 
         while(var1.hasNext()) {
@@ -107,6 +111,7 @@ public class FontSet implements AutoCloseable {
             fontTexture.close();
         }
 
+        this.textures.clear();
     }
 
     public GlyphInfo getGlyphInfo(char c) {

@@ -1,18 +1,22 @@
 package net.minecraft.util.profiling;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
+import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
+import java.util.Map.Entry;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import org.apache.commons.io.IOUtils;
@@ -21,17 +25,32 @@ import org.apache.logging.log4j.Logger;
 
 public class FilledProfileResults implements ProfileResults {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<String, Long> times;
-    private final Map<String, Long> counts;
+    private static final ProfilerPathEntry EMPTY = new ProfilerPathEntry() {
+        public long getDuration() {
+            return 0L;
+        }
+
+        public long getCount() {
+            return 0L;
+        }
+
+        public Object2LongMap<String> getCounters() {
+            return Object2LongMaps.emptyMap();
+        }
+    };
+    private static final Splitter SPLITTER = Splitter.on('\u001e');
+    private static final Comparator<Map.Entry<String, CounterCollector>> COUNTER_ENTRY_COMPARATOR = Entry.comparingByValue(Comparator.comparingLong((counterCollector) -> {
+        return counterCollector.totalValue;
+    })).reversed();
+    private final Map<String, ? extends ProfilerPathEntry> entries;
     private final long startTimeNano;
     private final int startTimeTicks;
     private final long endTimeNano;
     private final int endTimeTicks;
     private final int tickDuration;
 
-    public FilledProfileResults(Map<String, Long> map, Map<String, Long> map2, long l, int i, long m, int j) {
-        this.times = map;
-        this.counts = map2;
+    public FilledProfileResults(Map<String, ? extends ProfilerPathEntry> map, long l, int i, long m, int j) {
+        this.entries = map;
         this.startTimeNano = l;
         this.startTimeTicks = i;
         this.endTimeNano = m;
@@ -39,22 +58,29 @@ public class FilledProfileResults implements ProfileResults {
         this.tickDuration = j - i;
     }
 
+    private ProfilerPathEntry getEntry(String string) {
+        ProfilerPathEntry profilerPathEntry = (ProfilerPathEntry)this.entries.get(string);
+        return profilerPathEntry != null ? profilerPathEntry : EMPTY;
+    }
+
     public List<ResultField> getTimes(String string) {
-        long l = this.times.containsKey("root") ? (Long)this.times.get("root") : 0L;
-        long m = (Long)this.times.getOrDefault(string, -1L);
-        long n = (Long)this.counts.getOrDefault(string, 0L);
+        ProfilerPathEntry profilerPathEntry = this.getEntry("root");
+        long l = profilerPathEntry.getDuration();
+        ProfilerPathEntry profilerPathEntry2 = this.getEntry(string);
+        long m = profilerPathEntry2.getDuration();
+        long n = profilerPathEntry2.getCount();
         List<ResultField> list = Lists.newArrayList();
         if (!string.isEmpty()) {
             string = string + '\u001e';
         }
 
         long o = 0L;
-        Iterator var12 = this.times.keySet().iterator();
+        Iterator var14 = this.entries.keySet().iterator();
 
-        while(var12.hasNext()) {
-            String string3 = (String)var12.next();
-            if (string3.length() > string.length() && string3.startsWith(string) && string3.indexOf(30, string.length() + 1) < 0) {
-                o += (Long)this.times.get(string3);
+        while(var14.hasNext()) {
+            String string3 = (String)var14.next();
+            if (isDirectChild(string, string3)) {
+                o += this.getEntry(string3).getDuration();
             }
         }
 
@@ -67,28 +93,18 @@ public class FilledProfileResults implements ProfileResults {
             l = o;
         }
 
-        Set<String> set = Sets.newHashSet((Iterable)this.times.keySet());
-        set.addAll(this.counts.keySet());
-        Iterator var14 = set.iterator();
+        Iterator var26 = this.entries.keySet().iterator();
 
-        String string6;
-        while(var14.hasNext()) {
-            string6 = (String)var14.next();
-            if (string6.length() > string.length() && string6.startsWith(string) && string6.indexOf(30, string.length() + 1) < 0) {
-                long p = (Long)this.times.getOrDefault(string6, 0L);
+        while(var26.hasNext()) {
+            String string4 = (String)var26.next();
+            if (isDirectChild(string, string4)) {
+                ProfilerPathEntry profilerPathEntry3 = this.getEntry(string4);
+                long p = profilerPathEntry3.getDuration();
                 double d = (double)p * 100.0 / (double)o;
                 double e = (double)p * 100.0 / (double)l;
-                String string5 = string6.substring(string.length());
-                long q = (Long)this.counts.getOrDefault(string6, 0L);
-                list.add(new ResultField(string5, d, e, q));
+                String string5 = string4.substring(string.length());
+                list.add(new ResultField(string5, d, e, profilerPathEntry3.getCount()));
             }
-        }
-
-        var14 = this.times.keySet().iterator();
-
-        while(var14.hasNext()) {
-            string6 = (String)var14.next();
-            this.times.put(string6, (Long)this.times.get(string6) * 999L / 1000L);
         }
 
         if ((float)o > f) {
@@ -98,6 +114,27 @@ public class FilledProfileResults implements ProfileResults {
         Collections.sort(list);
         list.add(0, new ResultField(string, 100.0, (double)o * 100.0 / (double)l, n));
         return list;
+    }
+
+    private static boolean isDirectChild(String string, String string2) {
+        return string2.length() > string.length() && string2.startsWith(string) && string2.indexOf(30, string.length() + 1) < 0;
+    }
+
+    private Map<String, CounterCollector> getCounterValues() {
+        Map<String, CounterCollector> map = Maps.newTreeMap();
+        this.entries.forEach((string, profilerPathEntry) -> {
+            Object2LongMap<String> object2LongMap = profilerPathEntry.getCounters();
+            if (!object2LongMap.isEmpty()) {
+                List<String> list = SPLITTER.splitToList(string);
+                object2LongMap.forEach((stringx, long_) -> {
+                    ((CounterCollector)map.computeIfAbsent(stringx, (string) -> {
+                        return new CounterCollector();
+                    })).addValue(list.iterator(), long_);
+                });
+            }
+
+        });
+        return map;
     }
 
     public long getStartTimeNano() {
@@ -149,31 +186,61 @@ public class FilledProfileResults implements ProfileResults {
         stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
         this.appendProfilerResults(0, "root", stringBuilder);
         stringBuilder.append("--- END PROFILE DUMP ---\n\n");
+        Map<String, CounterCollector> map = this.getCounterValues();
+        if (!map.isEmpty()) {
+            stringBuilder.append("--- BEGIN COUNTER DUMP ---\n\n");
+            this.appendCounters(map, stringBuilder, i);
+            stringBuilder.append("--- END COUNTER DUMP ---\n\n");
+        }
+
         return stringBuilder.toString();
+    }
+
+    private static StringBuilder indentLine(StringBuilder stringBuilder, int i) {
+        stringBuilder.append(String.format("[%02d] ", i));
+
+        for(int j = 0; j < i; ++j) {
+            stringBuilder.append("|   ");
+        }
+
+        return stringBuilder;
     }
 
     private void appendProfilerResults(int i, String string, StringBuilder stringBuilder) {
         List<ResultField> list = this.getTimes(string);
+        Object2LongMap<String> object2LongMap = ((ProfilerPathEntry)this.entries.get(string)).getCounters();
+        object2LongMap.forEach((stringx, long_) -> {
+            indentLine(stringBuilder, i).append('#').append(stringx).append(' ').append(long_).append('/').append(long_ / (long)this.tickDuration).append('\n');
+        });
         if (list.size() >= 3) {
             for(int j = 1; j < list.size(); ++j) {
                 ResultField resultField = (ResultField)list.get(j);
-                stringBuilder.append(String.format("[%02d] ", i));
-
-                for(int k = 0; k < i; ++k) {
-                    stringBuilder.append("|   ");
-                }
-
-                stringBuilder.append(resultField.name).append('(').append(resultField.count).append('/').append(String.format(Locale.ROOT, "%.0f", (float)resultField.count / (float)this.tickDuration)).append(')').append(" - ").append(String.format(Locale.ROOT, "%.2f", resultField.percentage)).append("%/").append(String.format(Locale.ROOT, "%.2f", resultField.globalPercentage)).append("%\n");
+                indentLine(stringBuilder, i).append(resultField.name).append('(').append(resultField.count).append('/').append(String.format(Locale.ROOT, "%.0f", (float)resultField.count / (float)this.tickDuration)).append(')').append(" - ").append(String.format(Locale.ROOT, "%.2f", resultField.percentage)).append("%/").append(String.format(Locale.ROOT, "%.2f", resultField.globalPercentage)).append("%\n");
                 if (!"unspecified".equals(resultField.name)) {
                     try {
                         this.appendProfilerResults(i + 1, string + '\u001e' + resultField.name, stringBuilder);
-                    } catch (Exception var8) {
-                        stringBuilder.append("[[ EXCEPTION ").append(var8).append(" ]]");
+                    } catch (Exception var9) {
+                        stringBuilder.append("[[ EXCEPTION ").append(var9).append(" ]]");
                     }
                 }
             }
 
         }
+    }
+
+    private void appendCounterResults(int i, String string, CounterCollector counterCollector, int j, StringBuilder stringBuilder) {
+        indentLine(stringBuilder, i).append(string).append(" total:").append(counterCollector.selfValue).append('/').append(counterCollector.totalValue).append(" average: ").append(counterCollector.selfValue / (long)j).append('/').append(counterCollector.totalValue / (long)j).append('\n');
+        counterCollector.children.entrySet().stream().sorted(COUNTER_ENTRY_COMPARATOR).forEach((entry) -> {
+            this.appendCounterResults(i + 1, (String)entry.getKey(), (CounterCollector)entry.getValue(), j, stringBuilder);
+        });
+    }
+
+    private void appendCounters(Map<String, CounterCollector> map, StringBuilder stringBuilder, int i) {
+        map.forEach((string, counterCollector) -> {
+            stringBuilder.append("-- Counter: ").append(string).append(" --\n");
+            this.appendCounterResults(0, "root", (CounterCollector)counterCollector.children.get("root"), i, stringBuilder);
+            stringBuilder.append("\n\n");
+        });
     }
 
     private static String getComment() {
@@ -188,6 +255,28 @@ public class FilledProfileResults implements ProfileResults {
 
     public int getTickDuration() {
         return this.tickDuration;
+    }
+
+    static class CounterCollector {
+        private long selfValue;
+        private long totalValue;
+        private final Map<String, CounterCollector> children;
+
+        private CounterCollector() {
+            this.children = Maps.newHashMap();
+        }
+
+        public void addValue(Iterator<String> iterator, long l) {
+            this.totalValue += l;
+            if (!iterator.hasNext()) {
+                this.selfValue += l;
+            } else {
+                ((CounterCollector)this.children.computeIfAbsent(iterator.next(), (string) -> {
+                    return new CounterCollector();
+                })).addValue(iterator, l);
+            }
+
+        }
     }
 }
 

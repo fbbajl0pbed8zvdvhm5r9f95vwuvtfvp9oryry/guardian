@@ -53,7 +53,8 @@ public class BlockModel implements UnbakedModel {
     @VisibleForTesting
     static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(BlockModel.class, new Deserializer()).registerTypeAdapter(BlockElement.class, new BlockElement.Deserializer()).registerTypeAdapter(BlockElementFace.class, new BlockElementFace.Deserializer()).registerTypeAdapter(BlockFaceUV.class, new BlockFaceUV.Deserializer()).registerTypeAdapter(ItemTransform.class, new ItemTransform.Deserializer()).registerTypeAdapter(ItemTransforms.class, new ItemTransforms.Deserializer()).registerTypeAdapter(ItemOverride.class, new ItemOverride.Deserializer()).create();
     private final List<BlockElement> elements;
-    private final boolean isGui3d;
+    @Nullable
+    private final GuiLight guiLight;
     private final boolean hasAmbientOcclusion;
     private final ItemTransforms transforms;
     private final List<ItemOverride> overrides;
@@ -73,10 +74,10 @@ public class BlockModel implements UnbakedModel {
         return fromStream(new StringReader(string));
     }
 
-    public BlockModel(@Nullable ResourceLocation resourceLocation, List<BlockElement> list, Map<String, Either<Material, String>> map, boolean bl, boolean bl2, ItemTransforms itemTransforms, List<ItemOverride> list2) {
+    public BlockModel(@Nullable ResourceLocation resourceLocation, List<BlockElement> list, Map<String, Either<Material, String>> map, boolean bl, @Nullable GuiLight guiLight, ItemTransforms itemTransforms, List<ItemOverride> list2) {
         this.elements = list;
         this.hasAmbientOcclusion = bl;
-        this.isGui3d = bl2;
+        this.guiLight = guiLight;
         this.textureMap = map;
         this.parentLocation = resourceLocation;
         this.transforms = itemTransforms;
@@ -91,8 +92,12 @@ public class BlockModel implements UnbakedModel {
         return this.parent != null ? this.parent.hasAmbientOcclusion() : this.hasAmbientOcclusion;
     }
 
-    public boolean isGui3d() {
-        return this.isGui3d;
+    public GuiLight getGuiLight() {
+        if (this.guiLight != null) {
+            return this.guiLight;
+        } else {
+            return this.parent != null ? this.parent.getGuiLight() : BlockModel.GuiLight.SIDE;
+        }
     }
 
     public List<ItemOverride> getOverrides() {
@@ -178,23 +183,23 @@ public class BlockModel implements UnbakedModel {
     }
 
     public BakedModel bake(ModelBakery modelBakery, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
-        return this.bake(modelBakery, this, function, modelState, resourceLocation);
+        return this.bake(modelBakery, this, function, modelState, resourceLocation, true);
     }
 
-    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
+    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation, boolean bl) {
         TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)function.apply(this.getMaterial("particle"));
         if (this.getRootModel() == ModelBakery.BLOCK_ENTITY_MARKER) {
-            return new BuiltInModel(this.getTransforms(), this.getItemOverrides(modelBakery, blockModel), textureAtlasSprite);
+            return new BuiltInModel(this.getTransforms(), this.getItemOverrides(modelBakery, blockModel), textureAtlasSprite, this.getGuiLight().lightLikeBlock());
         } else {
-            SimpleBakedModel.Builder builder = (new SimpleBakedModel.Builder(this, this.getItemOverrides(modelBakery, blockModel))).particle(textureAtlasSprite);
-            Iterator var8 = this.getElements().iterator();
+            SimpleBakedModel.Builder builder = (new SimpleBakedModel.Builder(this, this.getItemOverrides(modelBakery, blockModel), bl)).particle(textureAtlasSprite);
+            Iterator var9 = this.getElements().iterator();
 
-            while(var8.hasNext()) {
-                BlockElement blockElement = (BlockElement)var8.next();
-                Iterator var10 = blockElement.faces.keySet().iterator();
+            while(var9.hasNext()) {
+                BlockElement blockElement = (BlockElement)var9.next();
+                Iterator var11 = blockElement.faces.keySet().iterator();
 
-                while(var10.hasNext()) {
-                    Direction direction = (Direction)var10.next();
+                while(var11.hasNext()) {
+                    Direction direction = (Direction)var11.next();
                     BlockElementFace blockElementFace = (BlockElementFace)blockElement.faces.get(direction);
                     TextureAtlasSprite textureAtlasSprite2 = (TextureAtlasSprite)function.apply(this.getMaterial(blockElementFace.texture));
                     if (blockElementFace.cullForDirection == null) {
@@ -281,6 +286,36 @@ public class BlockModel implements UnbakedModel {
     }
 
     @Environment(EnvType.CLIENT)
+    public static enum GuiLight {
+        FRONT("front"),
+        SIDE("side");
+
+        private final String name;
+
+        private GuiLight(String string) {
+            this.name = string;
+        }
+
+        public static GuiLight getByName(String string) {
+            GuiLight[] var1 = values();
+            int var2 = var1.length;
+
+            for(int var3 = 0; var3 < var2; ++var3) {
+                GuiLight guiLight = var1[var3];
+                if (guiLight.name.equals(string)) {
+                    return guiLight;
+                }
+            }
+
+            throw new IllegalArgumentException("Invalid gui light: " + string);
+        }
+
+        public boolean lightLikeBlock() {
+            return this == SIDE;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<BlockModel> {
         public BlockModel deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
@@ -295,8 +330,13 @@ public class BlockModel implements UnbakedModel {
             }
 
             List<ItemOverride> list2 = this.getOverrides(jsonDeserializationContext, jsonObject);
+            GuiLight guiLight = null;
+            if (jsonObject.has("gui_light")) {
+                guiLight = BlockModel.GuiLight.getByName(GsonHelper.getAsString(jsonObject, "gui_light"));
+            }
+
             ResourceLocation resourceLocation = string.isEmpty() ? null : new ResourceLocation(string);
-            return new BlockModel(resourceLocation, list, map, bl, true, itemTransforms, list2);
+            return new BlockModel(resourceLocation, list, map, bl, guiLight, itemTransforms, list2);
         }
 
         protected List<ItemOverride> getOverrides(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {

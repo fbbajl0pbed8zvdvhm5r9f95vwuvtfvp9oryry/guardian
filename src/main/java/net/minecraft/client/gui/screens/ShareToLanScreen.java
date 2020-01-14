@@ -33,6 +33,7 @@ public class ShareToLanScreen extends Screen {
             }
 
             this.minecraft.gui.getChat().addMessage(component2);
+            this.minecraft.updateTitle();
         }));
         this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, I18n.get("gui.cancel"), (button) -> {
             this.minecraft.setScreen(this.lastScreen);

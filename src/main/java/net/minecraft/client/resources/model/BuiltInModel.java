@@ -18,11 +18,13 @@ public class BuiltInModel implements BakedModel {
     private final ItemTransforms itemTransforms;
     private final ItemOverrides overrides;
     private final TextureAtlasSprite particleTexture;
+    private final boolean usesBlockLight;
 
-    public BuiltInModel(ItemTransforms itemTransforms, ItemOverrides itemOverrides, TextureAtlasSprite textureAtlasSprite) {
+    public BuiltInModel(ItemTransforms itemTransforms, ItemOverrides itemOverrides, TextureAtlasSprite textureAtlasSprite, boolean bl) {
         this.itemTransforms = itemTransforms;
         this.overrides = itemOverrides;
         this.particleTexture = textureAtlasSprite;
+        this.usesBlockLight = bl;
     }
 
     public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
@@ -35,6 +37,10 @@ public class BuiltInModel implements BakedModel {
 
     public boolean isGui3d() {
         return true;
+    }
+
+    public boolean usesBlockLight() {
+        return this.usesBlockLight;
     }
 
     public boolean isCustomRenderer() {

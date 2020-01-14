@@ -32,6 +32,12 @@ public class InactiveProfiler implements ProfileCollector {
     public void popPush(Supplier<String> supplier) {
     }
 
+    public void incrementCounter(String string) {
+    }
+
+    public void incrementCounter(Supplier<String> supplier) {
+    }
+
     public ProfileResults getResults() {
         return EmptyProfileResults.EMPTY;
     }

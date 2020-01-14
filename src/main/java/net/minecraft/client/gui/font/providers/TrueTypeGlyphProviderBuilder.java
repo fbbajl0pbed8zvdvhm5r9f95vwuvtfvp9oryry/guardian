@@ -8,6 +8,7 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.TrueTypeGlyphProvider;
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -18,6 +19,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.stb.STBTTFontinfo;
+import org.lwjgl.stb.STBTruetype;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
@@ -70,27 +74,35 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
 
     @Nullable
     public GlyphProvider create(ResourceManager resourceManager) {
+        STBTTFontinfo sTBTTFontinfo = null;
+        ByteBuffer byteBuffer = null;
+
         try {
             Resource resource = resourceManager.getResource(new ResourceLocation(this.location.getNamespace(), "font/" + this.location.getPath()));
-            Throwable var3 = null;
+            Throwable var5 = null;
 
-            TrueTypeGlyphProvider var5;
+            TrueTypeGlyphProvider var6;
             try {
-                LOGGER.info("Loading font");
-                ByteBuffer byteBuffer = TextureUtil.readResource(resource.getInputStream());
+                LOGGER.debug((String)"Loading font {}", (Object)this.location);
+                sTBTTFontinfo = STBTTFontinfo.malloc();
+                byteBuffer = TextureUtil.readResource(resource.getInputStream());
                 byteBuffer.flip();
-                LOGGER.info("Reading font");
-                var5 = new TrueTypeGlyphProvider(TrueTypeGlyphProvider.getStbttFontinfo(byteBuffer), this.size, this.oversample, this.shiftX, this.shiftY, this.skip);
-            } catch (Throwable var15) {
-                var3 = var15;
-                throw var15;
+                LOGGER.debug((String)"Reading font {}", (Object)this.location);
+                if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
+                    throw new IOException("Invalid ttf");
+                }
+
+                var6 = new TrueTypeGlyphProvider(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shiftX, this.shiftY, this.skip);
+            } catch (Throwable var16) {
+                var5 = var16;
+                throw var16;
             } finally {
                 if (resource != null) {
-                    if (var3 != null) {
+                    if (var5 != null) {
                         try {
                             resource.close();
-                        } catch (Throwable var14) {
-                            var3.addSuppressed(var14);
+                        } catch (Throwable var15) {
+                            var5.addSuppressed(var15);
                         }
                     } else {
                         resource.close();
@@ -99,9 +111,14 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
 
             }
 
-            return var5;
-        } catch (IOException var17) {
-            LOGGER.error((String)"Couldn't load truetype font {}", (Object)this.location, (Object)var17);
+            return var6;
+        } catch (Exception var18) {
+            LOGGER.error((String)"Couldn't load truetype font {}", (Object)this.location, (Object)var18);
+            if (sTBTTFontinfo != null) {
+                sTBTTFontinfo.free();
+            }
+
+            MemoryUtil.memFree((Buffer)byteBuffer);
             return null;
         }
     }

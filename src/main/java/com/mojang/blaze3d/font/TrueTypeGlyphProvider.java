@@ -3,21 +3,20 @@ package com.mojang.blaze3d.font;
 import com.mojang.blaze3d.platform.NativeImage;
 import it.unimi.dsi.fastutil.chars.CharArraySet;
 import it.unimi.dsi.fastutil.chars.CharSet;
-import java.io.IOException;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.stb.STBTTFontinfo;
 import org.lwjgl.stb.STBTruetype;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProvider implements GlyphProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private final ByteBuffer fontMemory;
     private final STBTTFontinfo font;
     private final float oversample;
     private final CharSet skip = new CharArraySet();
@@ -26,7 +25,8 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     private final float pointScale;
     private final float ascent;
 
-    public TrueTypeGlyphProvider(STBTTFontinfo sTBTTFontinfo, float f, float g, float h, float i, String string) {
+    public TrueTypeGlyphProvider(ByteBuffer byteBuffer, STBTTFontinfo sTBTTFontinfo, float f, float g, float h, float i, String string) {
+        this.fontMemory = byteBuffer;
         this.font = sTBTTFontinfo;
         this.oversample = g;
         string.chars().forEach((ix) -> {
@@ -36,7 +36,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         this.shiftY = i * g;
         this.pointScale = STBTruetype.stbtt_ScaleForPixelHeight(sTBTTFontinfo, f * g);
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var8 = null;
+        Throwable var9 = null;
 
         try {
             IntBuffer intBuffer = memoryStack.mallocInt(1);
@@ -44,16 +44,16 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
             IntBuffer intBuffer3 = memoryStack.mallocInt(1);
             STBTruetype.stbtt_GetFontVMetrics(sTBTTFontinfo, intBuffer, intBuffer2, intBuffer3);
             this.ascent = (float)intBuffer.get(0) * this.pointScale;
-        } catch (Throwable var19) {
-            var8 = var19;
-            throw var19;
+        } catch (Throwable var20) {
+            var9 = var20;
+            throw var20;
         } finally {
             if (memoryStack != null) {
-                if (var8 != null) {
+                if (var9 != null) {
                     try {
                         memoryStack.close();
-                    } catch (Throwable var18) {
-                        var8.addSuppressed(var18);
+                    } catch (Throwable var19) {
+                        var9.addSuppressed(var19);
                     }
                 } else {
                     memoryStack.close();
@@ -72,31 +72,31 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
             MemoryStack memoryStack = MemoryStack.stackPush();
             Throwable var3 = null;
 
-            Object var9;
+            Glyph var13;
             try {
                 IntBuffer intBuffer = memoryStack.mallocInt(1);
                 IntBuffer intBuffer2 = memoryStack.mallocInt(1);
                 IntBuffer intBuffer3 = memoryStack.mallocInt(1);
                 IntBuffer intBuffer4 = memoryStack.mallocInt(1);
                 int i = STBTruetype.stbtt_FindGlyphIndex(this.font, c);
-                if (i != 0) {
-                    STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(this.font, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
-                    int j = intBuffer3.get(0) - intBuffer.get(0);
-                    int k = intBuffer4.get(0) - intBuffer2.get(0);
-                    IntBuffer intBuffer5;
-                    if (j != 0 && k != 0) {
-                        intBuffer5 = memoryStack.mallocInt(1);
-                        IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-                        STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
-                        Glyph var13 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), (float)intBuffer5.get(0) * this.pointScale, (float)intBuffer6.get(0) * this.pointScale, i);
-                        return var13;
-                    }
+                if (i == 0) {
+                    Object var26 = null;
+                    return (Glyph)var26;
+                }
 
+                STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(this.font, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
+                int j = intBuffer3.get(0) - intBuffer.get(0);
+                int k = intBuffer4.get(0) - intBuffer2.get(0);
+                IntBuffer intBuffer5;
+                if (j == 0 || k == 0) {
                     intBuffer5 = null;
                     return intBuffer5;
                 }
 
-                var9 = null;
+                intBuffer5 = memoryStack.mallocInt(1);
+                IntBuffer intBuffer6 = memoryStack.mallocInt(1);
+                STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
+                var13 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), (float)intBuffer5.get(0) * this.pointScale, (float)intBuffer6.get(0) * this.pointScale, i);
             } catch (Throwable var24) {
                 var3 = var24;
                 throw var24;
@@ -115,17 +115,13 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
             }
 
-            return (Glyph)var9;
+            return var13;
         }
     }
 
-    public static STBTTFontinfo getStbttFontinfo(ByteBuffer byteBuffer) throws IOException {
-        STBTTFontinfo sTBTTFontinfo = STBTTFontinfo.create();
-        if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
-            throw new IOException("Invalid ttf");
-        } else {
-            return sTBTTFontinfo;
-        }
+    public void close() {
+        this.font.free();
+        MemoryUtil.memFree((Buffer)this.fontMemory);
     }
 
     @Environment(EnvType.CLIENT)

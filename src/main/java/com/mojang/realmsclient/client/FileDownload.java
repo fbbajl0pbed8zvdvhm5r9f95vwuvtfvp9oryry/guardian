@@ -97,8 +97,8 @@ public class FileDownload {
                 FileOutputStream outputStream4;
                 DownloadCountingOutputStream downloadCountingOutputStream4;
                 ResourcePackProgressListener resourcePackProgressListener3;
-                label1399: {
-                    label1400: {
+                label1401: {
+                    label1402: {
                         try {
                             var90 = true;
                             this.tempFile = File.createTempFile("backup", ".tar.gz");
@@ -113,17 +113,17 @@ public class FileDownload {
                                 downloadCountingOutputStream4.setListener(progressListener);
                                 IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
                                 var90 = false;
-                                break label1400;
+                                break label1401;
                             }
 
                             this.error = true;
                             this.request.abort();
                             var90 = false;
+                            break label1402;
                         } catch (Exception var103) {
                             LOGGER.error("Caught exception while downloading: " + var103.getMessage());
                             this.error = true;
                             var90 = false;
-                            break label1399;
                         } finally {
                             if (var90) {
                                 this.request.releaseConnection();
@@ -185,21 +185,21 @@ public class FileDownload {
                                 try {
                                     this.tempFile = File.createTempFile("resources", ".tar.gz");
                                     this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                    HttpResponse httpResponse2 = closeableHttpClient.execute(this.request);
-                                    downloadStatus.totalBytes = Long.parseLong(httpResponse2.getFirstHeader("Content-Length").getValue());
-                                    if (httpResponse2.getStatusLine().getStatusCode() != 200) {
+                                    httpResponse4 = closeableHttpClient.execute(this.request);
+                                    downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
+                                    if (httpResponse4.getStatusLine().getStatusCode() != 200) {
                                         this.error = true;
                                         this.request.abort();
                                         return;
                                     }
 
-                                    OutputStream outputStream = new FileOutputStream(this.tempFile);
-                                    ResourcePackProgressListener resourcePackProgressListener = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
-                                    DownloadCountingOutputStream downloadCountingOutputStream = new DownloadCountingOutputStream(outputStream);
-                                    downloadCountingOutputStream.setListener(resourcePackProgressListener);
-                                    IOUtils.copy((InputStream)httpResponse2.getEntity().getContent(), (OutputStream)downloadCountingOutputStream);
-                                } catch (Exception var97) {
-                                    LOGGER.error("Caught exception while downloading: " + var97.getMessage());
+                                    outputStream4 = new FileOutputStream(this.tempFile);
+                                    resourcePackProgressListener3 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                                    downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
+                                    downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
+                                    IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
+                                } catch (Exception var99) {
+                                    LOGGER.error("Caught exception while downloading: " + var99.getMessage());
                                     this.error = true;
                                 } finally {
                                     this.request.releaseConnection();
@@ -216,9 +216,11 @@ public class FileDownload {
                         if (closeableHttpClient != null) {
                             try {
                                 closeableHttpClient.close();
-                            } catch (IOException var92) {
+                            } catch (IOException var93) {
                                 LOGGER.error("Failed to close Realms download client");
                             }
+
+                            return;
                         }
 
                         return;
@@ -231,36 +233,31 @@ public class FileDownload {
 
                     if (!this.error) {
                         if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
-                            label1344: {
-                                try {
-                                    this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                    this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                    httpResponse4 = closeableHttpClient.execute(this.request);
-                                    downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
-                                    if (httpResponse4.getStatusLine().getStatusCode() == 200) {
-                                        outputStream4 = new FileOutputStream(this.tempFile);
-                                        resourcePackProgressListener3 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
-                                        downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
-                                        downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
-                                        IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                                        break label1344;
-                                    }
-
+                            try {
+                                this.tempFile = File.createTempFile("resources", ".tar.gz");
+                                this.request = new HttpGet(worldDownload.resourcePackUrl);
+                                HttpResponse httpResponse2 = closeableHttpClient.execute(this.request);
+                                downloadStatus.totalBytes = Long.parseLong(httpResponse2.getFirstHeader("Content-Length").getValue());
+                                if (httpResponse2.getStatusLine().getStatusCode() != 200) {
                                     this.error = true;
                                     this.request.abort();
-                                } catch (Exception var101) {
-                                    LOGGER.error("Caught exception while downloading: " + var101.getMessage());
-                                    this.error = true;
-                                    break label1344;
-                                } finally {
-                                    this.request.releaseConnection();
-                                    if (this.tempFile != null) {
-                                        this.tempFile.delete();
-                                    }
-
+                                    return;
                                 }
 
-                                return;
+                                OutputStream outputStream = new FileOutputStream(this.tempFile);
+                                ResourcePackProgressListener resourcePackProgressListener = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                                DownloadCountingOutputStream downloadCountingOutputStream = new DownloadCountingOutputStream(outputStream);
+                                downloadCountingOutputStream.setListener(resourcePackProgressListener);
+                                IOUtils.copy((InputStream)httpResponse2.getEntity().getContent(), (OutputStream)downloadCountingOutputStream);
+                            } catch (Exception var97) {
+                                LOGGER.error("Caught exception while downloading: " + var97.getMessage());
+                                this.error = true;
+                            } finally {
+                                this.request.releaseConnection();
+                                if (this.tempFile != null) {
+                                    this.tempFile.delete();
+                                }
+
                             }
                         } else {
                             this.finished = true;
@@ -270,11 +267,9 @@ public class FileDownload {
                     if (closeableHttpClient != null) {
                         try {
                             closeableHttpClient.close();
-                        } catch (IOException var94) {
+                        } catch (IOException var92) {
                             LOGGER.error("Failed to close Realms download client");
                         }
-
-                        return;
                     }
 
                     return;
@@ -303,8 +298,8 @@ public class FileDownload {
                             downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
                             downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
                             IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                        } catch (Exception var99) {
-                            LOGGER.error("Caught exception while downloading: " + var99.getMessage());
+                        } catch (Exception var101) {
+                            LOGGER.error("Caught exception while downloading: " + var101.getMessage());
                             this.error = true;
                         } finally {
                             this.request.releaseConnection();
@@ -321,7 +316,7 @@ public class FileDownload {
                 if (closeableHttpClient != null) {
                     try {
                         closeableHttpClient.close();
-                    } catch (IOException var93) {
+                    } catch (IOException var94) {
                         LOGGER.error("Failed to close Realms download client");
                     }
                 }

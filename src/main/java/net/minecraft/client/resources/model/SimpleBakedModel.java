@@ -22,15 +22,17 @@ public class SimpleBakedModel implements BakedModel {
     protected final Map<Direction, List<BakedQuad>> culledFaces;
     protected final boolean hasAmbientOcclusion;
     protected final boolean isGui3d;
+    protected final boolean usesBlockLight;
     protected final TextureAtlasSprite particleIcon;
     protected final ItemTransforms transforms;
     protected final ItemOverrides overrides;
 
-    public SimpleBakedModel(List<BakedQuad> list, Map<Direction, List<BakedQuad>> map, boolean bl, boolean bl2, TextureAtlasSprite textureAtlasSprite, ItemTransforms itemTransforms, ItemOverrides itemOverrides) {
+    public SimpleBakedModel(List<BakedQuad> list, Map<Direction, List<BakedQuad>> map, boolean bl, boolean bl2, boolean bl3, TextureAtlasSprite textureAtlasSprite, ItemTransforms itemTransforms, ItemOverrides itemOverrides) {
         this.unculledFaces = list;
         this.culledFaces = map;
         this.hasAmbientOcclusion = bl;
-        this.isGui3d = bl2;
+        this.isGui3d = bl3;
+        this.usesBlockLight = bl2;
         this.particleIcon = textureAtlasSprite;
         this.transforms = itemTransforms;
         this.overrides = itemOverrides;
@@ -46,6 +48,10 @@ public class SimpleBakedModel implements BakedModel {
 
     public boolean isGui3d() {
         return this.isGui3d;
+    }
+
+    public boolean usesBlockLight() {
+        return this.usesBlockLight;
     }
 
     public boolean isCustomRenderer() {
@@ -71,27 +77,29 @@ public class SimpleBakedModel implements BakedModel {
         private final ItemOverrides overrides;
         private final boolean hasAmbientOcclusion;
         private TextureAtlasSprite particleIcon;
+        private final boolean usesBlockLight;
         private final boolean isGui3d;
         private final ItemTransforms transforms;
 
-        public Builder(BlockModel blockModel, ItemOverrides itemOverrides) {
-            this(blockModel.hasAmbientOcclusion(), blockModel.isGui3d(), blockModel.getTransforms(), itemOverrides);
+        public Builder(BlockModel blockModel, ItemOverrides itemOverrides, boolean bl) {
+            this(blockModel.hasAmbientOcclusion(), blockModel.getGuiLight().lightLikeBlock(), bl, blockModel.getTransforms(), itemOverrides);
         }
 
-        private Builder(boolean bl, boolean bl2, ItemTransforms itemTransforms, ItemOverrides itemOverrides) {
+        private Builder(boolean bl, boolean bl2, boolean bl3, ItemTransforms itemTransforms, ItemOverrides itemOverrides) {
             this.unculledFaces = Lists.newArrayList();
             this.culledFaces = Maps.newEnumMap(Direction.class);
-            Direction[] var5 = Direction.values();
-            int var6 = var5.length;
+            Direction[] var6 = Direction.values();
+            int var7 = var6.length;
 
-            for(int var7 = 0; var7 < var6; ++var7) {
-                Direction direction = var5[var7];
+            for(int var8 = 0; var8 < var7; ++var8) {
+                Direction direction = var6[var8];
                 this.culledFaces.put(direction, Lists.newArrayList());
             }
 
             this.overrides = itemOverrides;
             this.hasAmbientOcclusion = bl;
-            this.isGui3d = bl2;
+            this.usesBlockLight = bl2;
+            this.isGui3d = bl3;
             this.transforms = itemTransforms;
         }
 
@@ -114,7 +122,7 @@ public class SimpleBakedModel implements BakedModel {
             if (this.particleIcon == null) {
                 throw new RuntimeException("Missing particle!");
             } else {
-                return new SimpleBakedModel(this.unculledFaces, this.culledFaces, this.hasAmbientOcclusion, this.isGui3d, this.particleIcon, this.transforms, this.overrides);
+                return new SimpleBakedModel(this.unculledFaces, this.culledFaces, this.hasAmbientOcclusion, this.usesBlockLight, this.isGui3d, this.particleIcon, this.transforms, this.overrides);
             }
         }
     }

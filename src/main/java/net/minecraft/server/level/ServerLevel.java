@@ -594,19 +594,21 @@ public class ServerLevel extends Level {
             entity.xRotO = entity.xRot;
             if (entity.inChunk) {
                 ++entity.tickCount;
-                this.getProfiler().push(() -> {
+                ProfilerFiller profilerFiller = this.getProfiler();
+                profilerFiller.push(() -> {
                     return Registry.ENTITY_TYPE.getKey(entity.getType()).toString();
                 });
+                profilerFiller.incrementCounter("tickNonPassenger");
                 entity.tick();
-                this.getProfiler().pop();
+                profilerFiller.pop();
             }
 
             this.updateChunkPos(entity);
             if (entity.inChunk) {
-                Iterator var2 = entity.getPassengers().iterator();
+                Iterator var4 = entity.getPassengers().iterator();
 
-                while(var2.hasNext()) {
-                    Entity entity2 = (Entity)var2.next();
+                while(var4.hasNext()) {
+                    Entity entity2 = (Entity)var4.next();
                     this.tickPassenger(entity, entity2);
                 }
             }
@@ -622,15 +624,21 @@ public class ServerLevel extends Level {
                 entity2.xRotO = entity2.xRot;
                 if (entity2.inChunk) {
                     ++entity2.tickCount;
+                    ProfilerFiller profilerFiller = this.getProfiler();
+                    profilerFiller.push(() -> {
+                        return Registry.ENTITY_TYPE.getKey(entity2.getType()).toString();
+                    });
+                    profilerFiller.incrementCounter("tickPassenger");
                     entity2.rideTick();
+                    profilerFiller.pop();
                 }
 
                 this.updateChunkPos(entity2);
                 if (entity2.inChunk) {
-                    Iterator var3 = entity2.getPassengers().iterator();
+                    Iterator var5 = entity2.getPassengers().iterator();
 
-                    while(var3.hasNext()) {
-                        Entity entity3 = (Entity)var3.next();
+                    while(var5.hasNext()) {
+                        Entity entity3 = (Entity)var5.next();
                         this.tickPassenger(entity2, entity3);
                     }
                 }
@@ -1373,8 +1381,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var153) {
-                        var4.addSuppressed(var153);
+                    } catch (Throwable var151) {
+                        var4.addSuppressed(var151);
                     }
                 } else {
                     writer.close();
@@ -1446,8 +1454,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var150) {
-                        var7.addSuppressed(var150);
+                    } catch (Throwable var149) {
+                        var7.addSuppressed(var149);
                     }
                 } else {
                     writer4.close();
@@ -1470,8 +1478,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var151) {
-                        var8.addSuppressed(var151);
+                    } catch (Throwable var150) {
+                        var8.addSuppressed(var150);
                     }
                 } else {
                     writer5.close();
@@ -1494,8 +1502,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var149) {
-                        var9.addSuppressed(var149);
+                    } catch (Throwable var153) {
+                        var9.addSuppressed(var153);
                     }
                 } else {
                     writer6.close();

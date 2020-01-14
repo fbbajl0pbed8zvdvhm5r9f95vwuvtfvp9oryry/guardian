@@ -86,6 +86,8 @@ public class LevelData {
     private int wanderingTraderSpawnDelay;
     private int wanderingTraderSpawnChance;
     private UUID wanderingTraderId;
+    private Set<String> knownServerBrands;
+    private boolean wasModded;
     private final GameRules gameRules;
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
@@ -100,6 +102,7 @@ public class LevelData {
         this.disabledDataPacks = Sets.newHashSet();
         this.enabledDataPacks = Sets.newLinkedHashSet();
         this.dimensionData = Maps.newIdentityHashMap();
+        this.knownServerBrands = Sets.newLinkedHashSet();
         this.gameRules = new GameRules();
         this.scheduledEvents = new TimerQueue(TimerCallbacks.SERVER_CALLBACKS);
         this.fixerUpper = null;
@@ -118,9 +121,17 @@ public class LevelData {
         this.disabledDataPacks = Sets.newHashSet();
         this.enabledDataPacks = Sets.newLinkedHashSet();
         this.dimensionData = Maps.newIdentityHashMap();
+        this.knownServerBrands = Sets.newLinkedHashSet();
         this.gameRules = new GameRules();
         this.scheduledEvents = new TimerQueue(TimerCallbacks.SERVER_CALLBACKS);
         this.fixerUpper = dataFixer;
+        ListTag listTag = compoundTag.getList("ServerBrands", 8);
+
+        for(int j = 0; j < listTag.size(); ++j) {
+            this.knownServerBrands.add(listTag.getString(j));
+        }
+
+        this.wasModded = compoundTag.getBoolean("WasModded");
         CompoundTag compoundTag5;
         if (compoundTag.contains("Version", 10)) {
             compoundTag5 = compoundTag.getCompound("Version");
@@ -138,12 +149,12 @@ public class LevelData {
             } else if (this.generator == LevelType.CUSTOMIZED) {
                 this.legacyCustomOptions = compoundTag.getString("generatorOptions");
             } else if (this.generator.hasReplacement()) {
-                int j = 0;
+                int k = 0;
                 if (compoundTag.contains("generatorVersion", 99)) {
-                    j = compoundTag.getInt("generatorVersion");
+                    k = compoundTag.getInt("generatorVersion");
                 }
 
-                this.generator = this.generator.getReplacementForVersion(j);
+                this.generator = this.generator.getReplacementForVersion(k);
             }
 
             this.setGeneratorOptions(compoundTag.getCompound("generatorOptions"));
@@ -247,26 +258,26 @@ public class LevelData {
 
         if (compoundTag.contains("DimensionData", 10)) {
             compoundTag5 = compoundTag.getCompound("DimensionData");
-            Iterator var10 = compoundTag5.getAllKeys().iterator();
+            Iterator var12 = compoundTag5.getAllKeys().iterator();
 
-            while(var10.hasNext()) {
-                String string2 = (String)var10.next();
+            while(var12.hasNext()) {
+                String string2 = (String)var12.next();
                 this.dimensionData.put(DimensionType.getById(Integer.parseInt(string2)), compoundTag5.getCompound(string2));
             }
         }
 
         if (compoundTag.contains("DataPacks", 10)) {
             compoundTag5 = compoundTag.getCompound("DataPacks");
-            ListTag listTag = compoundTag5.getList("Disabled", 8);
-
-            for(int k = 0; k < listTag.size(); ++k) {
-                this.disabledDataPacks.add(listTag.getString(k));
-            }
-
-            ListTag listTag2 = compoundTag5.getList("Enabled", 8);
+            ListTag listTag2 = compoundTag5.getList("Disabled", 8);
 
             for(int l = 0; l < listTag2.size(); ++l) {
-                this.enabledDataPacks.add(listTag2.getString(l));
+                this.disabledDataPacks.add(listTag2.getString(l));
+            }
+
+            ListTag listTag3 = compoundTag5.getList("Enabled", 8);
+
+            for(int m = 0; m < listTag3.size(); ++m) {
+                this.enabledDataPacks.add(listTag3.getString(m));
             }
         }
 
@@ -303,6 +314,7 @@ public class LevelData {
         this.disabledDataPacks = Sets.newHashSet();
         this.enabledDataPacks = Sets.newLinkedHashSet();
         this.dimensionData = Maps.newIdentityHashMap();
+        this.knownServerBrands = Sets.newLinkedHashSet();
         this.gameRules = new GameRules();
         this.scheduledEvents = new TimerQueue(TimerCallbacks.SERVER_CALLBACKS);
         this.fixerUpper = null;
@@ -335,6 +347,10 @@ public class LevelData {
     }
 
     private void setTagData(CompoundTag compoundTag, CompoundTag compoundTag2) {
+        ListTag listTag = new ListTag();
+        this.knownServerBrands.stream().map(StringTag::valueOf).forEach(listTag::add);
+        compoundTag.put("ServerBrands", listTag);
+        compoundTag.putBoolean("WasModded", this.wasModded);
         CompoundTag compoundTag3 = new CompoundTag();
         compoundTag3.putString("Name", SharedConstants.getCurrentVersion().getName());
         compoundTag3.putInt("Id", SharedConstants.getCurrentVersion().getWorldVersion());
@@ -387,10 +403,10 @@ public class LevelData {
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
         compoundTag.put("GameRules", this.gameRules.createTag());
         CompoundTag compoundTag4 = new CompoundTag();
-        Iterator var5 = this.dimensionData.entrySet().iterator();
+        Iterator var6 = this.dimensionData.entrySet().iterator();
 
-        while(var5.hasNext()) {
-            Map.Entry<DimensionType, CompoundTag> entry = (Map.Entry)var5.next();
+        while(var6.hasNext()) {
+            Map.Entry<DimensionType, CompoundTag> entry = (Map.Entry)var6.next();
             compoundTag4.put(String.valueOf(((DimensionType)entry.getKey()).getId()), (Tag)entry.getValue());
         }
 
@@ -400,24 +416,24 @@ public class LevelData {
         }
 
         CompoundTag compoundTag5 = new CompoundTag();
-        ListTag listTag = new ListTag();
-        Iterator var7 = this.enabledDataPacks.iterator();
-
-        while(var7.hasNext()) {
-            String string = (String)var7.next();
-            listTag.add(StringTag.valueOf(string));
-        }
-
-        compoundTag5.put("Enabled", listTag);
         ListTag listTag2 = new ListTag();
-        Iterator var13 = this.disabledDataPacks.iterator();
+        Iterator var8 = this.enabledDataPacks.iterator();
 
-        while(var13.hasNext()) {
-            String string2 = (String)var13.next();
-            listTag2.add(StringTag.valueOf(string2));
+        while(var8.hasNext()) {
+            String string = (String)var8.next();
+            listTag2.add(StringTag.valueOf(string));
         }
 
-        compoundTag5.put("Disabled", listTag2);
+        compoundTag5.put("Enabled", listTag2);
+        ListTag listTag3 = new ListTag();
+        Iterator var14 = this.disabledDataPacks.iterator();
+
+        while(var14.hasNext()) {
+            String string2 = (String)var14.next();
+            listTag3.add(StringTag.valueOf(string2));
+        }
+
+        compoundTag5.put("Disabled", listTag3);
         compoundTag.put("DataPacks", compoundTag5);
         if (this.customBossEvents != null) {
             compoundTag.put("CustomBossEvents", this.customBossEvents);
@@ -740,6 +756,12 @@ public class LevelData {
         crashReportCategory.setDetail("Level time", () -> {
             return String.format("%d game time, %d day time", this.gameTime, this.dayTime);
         });
+        crashReportCategory.setDetail("Known server brands", () -> {
+            return String.join(", ", this.knownServerBrands);
+        });
+        crashReportCategory.setDetail("Level was modded", () -> {
+            return Boolean.toString(this.wasModded);
+        });
         crashReportCategory.setDetail("Level storage version", () -> {
             String string = "Unknown?";
 
@@ -823,6 +845,11 @@ public class LevelData {
 
     public void setWanderingTraderId(UUID uUID) {
         this.wanderingTraderId = uUID;
+    }
+
+    public void setModdedInfo(String string, boolean bl) {
+        this.knownServerBrands.add(string);
+        this.wasModded |= bl;
     }
 
     static {

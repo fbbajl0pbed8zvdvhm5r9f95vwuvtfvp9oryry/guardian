@@ -479,6 +479,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> scheduleChunkLoad(ChunkPos chunkPos) {
         return CompletableFuture.supplyAsync(() -> {
             try {
+                this.level.getProfiler().incrementCounter("chunkLoad");
                 CompoundTag compoundTag = this.readChunk(chunkPos);
                 if (compoundTag != null) {
                     boolean bl = compoundTag.contains("Level", 10) && compoundTag.getCompound("Level").contains("Status", 8);
@@ -509,6 +510,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         ChunkPos chunkPos = chunkHolder.getPos();
         CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.getChunkRangeFuture(chunkPos, chunkStatus.getRange(), (i) -> {
             return this.getDependencyStatus(chunkStatus, i);
+        });
+        this.level.getProfiler().incrementCounter(() -> {
+            return "chunkGenerate " + chunkStatus.getName();
         });
         return completableFuture.thenComposeAsync((either) -> {
             return (CompletableFuture)either.map((list) -> {
@@ -685,6 +689,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                     }
                 }
 
+                this.level.getProfiler().incrementCounter("chunkSave");
                 compoundTag = ChunkSerializer.write(this.level, chunkAccess);
                 this.write(chunkPos, compoundTag);
                 return true;

@@ -110,6 +110,8 @@ public class ServerChunkCache extends ChunkSource {
                 return this.getChunk(i, j, chunkStatus, bl);
             }, this.mainThreadProcessor).join();
         } else {
+            ProfilerFiller profilerFiller = this.level.getProfiler();
+            profilerFiller.incrementCounter("getChunk");
             long l = ChunkPos.asLong(i, j);
 
             ChunkAccess chunkAccess;
@@ -122,6 +124,7 @@ public class ServerChunkCache extends ChunkSource {
                 }
             }
 
+            profilerFiller.incrementCounter("getChunkCacheMiss");
             CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.getChunkFutureMainThread(i, j, chunkStatus, bl);
             this.mainThreadProcessor.managedBlock(completableFuture::isDone);
             chunkAccess = (ChunkAccess)((Either)completableFuture.join()).map((chunkAccessx) -> {
@@ -143,6 +146,7 @@ public class ServerChunkCache extends ChunkSource {
         if (Thread.currentThread() != this.mainThread) {
             return null;
         } else {
+            this.level.getProfiler().incrementCounter("getChunkNow");
             long l = ChunkPos.asLong(i, j);
 
             for(int k = 0; k < 4; ++k) {
@@ -496,6 +500,11 @@ public class ServerChunkCache extends ChunkSource {
 
         protected Thread getRunningThread() {
             return ServerChunkCache.this.mainThread;
+        }
+
+        protected void doRunTask(Runnable runnable) {
+            ServerChunkCache.this.level.getProfiler().incrementCounter("runTask");
+            super.doRunTask(runnable);
         }
 
         protected boolean pollTask() {
