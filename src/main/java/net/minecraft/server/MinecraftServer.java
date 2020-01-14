@@ -363,6 +363,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             levelSettings = new LevelSettings(levelData);
         }
 
+        levelData.setModdedInfo(this.getServerModName(), this.getModdedStatus().isPresent());
         this.loadDataPacks(levelStorage.getFolder(), levelData);
         ChunkProgressListener chunkProgressListener = this.progressListenerFactory.create(11);
         this.createLevels(levelStorage, levelData, levelSettings, chunkProgressListener);
@@ -723,6 +724,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return false;
     }
 
+    protected void doRunTask(TickTask tickTask) {
+        this.getProfiler().incrementCounter("runTask");
+        super.doRunTask(tickTask);
+    }
+
     public void updateStatusIcon(ServerStatus serverStatus) {
         File file = this.getFile("server-icon.png");
         if (!file.exists()) {
@@ -911,6 +917,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 return;
             }
 
+            CrashReport.preload();
             Bootstrap.bootStrap();
             Bootstrap.validate();
             String string = optionSet.valueOf(optionSpec9);
@@ -1062,6 +1069,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return crashReport;
     }
 
+    public abstract Optional<String> getModdedStatus();
+
     public boolean isInitialized() {
         return this.universe != null;
     }
@@ -1099,10 +1108,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.levelIdName;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setLevelName(String string) {
         this.levelName = string;
@@ -1111,6 +1116,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     @Environment(EnvType.CLIENT)
     public String getLevelName() {
         return this.levelName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty, boolean bl) {
@@ -1309,13 +1318,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isReady() {
         return this.isReady;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publishServer(GameType gameType, boolean bl, int i);
@@ -1328,13 +1337,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.delayProfilerStart = true;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isUnderSpawnProtection(Level level, BlockPos blockPos, Player player) {
@@ -1574,13 +1583,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
+    public GameProfiler getProfiler() {
+        return this.profiler;
+    }
+
     @Environment(EnvType.CLIENT)
     public FrameTimer getFrameTimer() {
         return this.frameTimer;
-    }
-
-    public GameProfiler getProfiler() {
-        return this.profiler;
     }
 
     public Executor getBackgroundTaskExecutor() {
