@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
@@ -322,12 +323,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public CrashReport fillReport(CrashReport crashReport) {
         crashReport = super.fillReport(crashReport);
-        crashReport.getSystemDetails().setDetail("Is Modded", () -> {
-            String string = this.getServerModName();
-            return !"vanilla".equals(string) ? "Definitely; Server brand changed to '" + string + "'" : "Unknown (can't tell)";
-        });
+        crashReport.getSystemDetails().setDetail("Is Modded", () -> this.getModdedStatus().orElse("Unknown (can't tell)"));
         crashReport.getSystemDetails().setDetail("Type", () -> "Dedicated Server (map_server.txt)");
         return crashReport;
+    }
+
+    @Override
+    public Optional<String> getModdedStatus() {
+        String string = this.getServerModName();
+        return !"vanilla".equals(string) ? Optional.of("Definitely; Server brand changed to '" + string + "'") : Optional.empty();
     }
 
     @Override

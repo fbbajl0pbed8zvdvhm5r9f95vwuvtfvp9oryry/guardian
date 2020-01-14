@@ -19,6 +19,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.stb.STBTTFontinfo;
+import org.lwjgl.stb.STBTruetype;
+import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
@@ -79,16 +82,32 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
     @Nullable
     @Override
     public GlyphProvider create(ResourceManager resourceManager) {
-        try (Resource resource = resourceManager.getResource(new ResourceLocation(this.location.getNamespace(), "font/" + this.location.getPath()))) {
-            LOGGER.info("Loading font");
-            ByteBuffer byteBuffer = TextureUtil.readResource(resource.getInputStream());
-            ((Buffer)byteBuffer).flip();
-            LOGGER.info("Reading font");
-            return new TrueTypeGlyphProvider(
-                TrueTypeGlyphProvider.getStbttFontinfo(byteBuffer), this.size, this.oversample, this.shiftX, this.shiftY, this.skip
-            );
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't load truetype font {}", this.location, iOException);
+        STBTTFontinfo sTBTTFontinfo = null;
+        ByteBuffer byteBuffer = null;
+
+        try {
+            TrueTypeGlyphProvider var6;
+            try (Resource resource = resourceManager.getResource(new ResourceLocation(this.location.getNamespace(), "font/" + this.location.getPath()))) {
+                LOGGER.debug("Loading font {}", this.location);
+                sTBTTFontinfo = STBTTFontinfo.malloc();
+                byteBuffer = TextureUtil.readResource(resource.getInputStream());
+                ((Buffer)byteBuffer).flip();
+                LOGGER.debug("Reading font {}", this.location);
+                if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
+                    throw new IOException("Invalid ttf");
+                }
+
+                var6 = new TrueTypeGlyphProvider(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shiftX, this.shiftY, this.skip);
+            }
+
+            return var6;
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't load truetype font {}", this.location, exception);
+            if (sTBTTFontinfo != null) {
+                sTBTTFontinfo.free();
+            }
+
+            MemoryUtil.memFree(byteBuffer);
             return null;
         }
     }

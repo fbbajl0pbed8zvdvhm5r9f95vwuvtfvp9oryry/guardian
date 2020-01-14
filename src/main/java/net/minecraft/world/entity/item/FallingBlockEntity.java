@@ -145,9 +145,9 @@ public class FallingBlockEntity extends Entity {
                             boolean bl3 = blockState.canBeReplaced(
                                 new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
                             );
-                            boolean bl4 = this.blockState.canSurvive(this.level, blockPos2)
-                                && !FallingBlock.isFree(this.level.getBlockState(blockPos2.below()));
-                            if (bl3 && bl4) {
+                            boolean bl4 = FallingBlock.isFree(this.level.getBlockState(blockPos2.below())) && (!bl || !bl2);
+                            boolean bl5 = this.blockState.canSurvive(this.level, blockPos2) && !bl4;
+                            if (bl3 && bl5) {
                                 if (this.blockState.hasProperty(BlockStateProperties.WATERLOGGED)
                                     && this.level.getFluidState(blockPos2).getType() == Fluids.WATER) {
                                     this.blockState = this.blockState.setValue(BlockStateProperties.WATERLOGGED, true);

@@ -29,7 +29,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager implements Tickable, PreparableReloadListener {
+public class TextureManager implements Tickable, AutoCloseable, PreparableReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ResourceLocation INTENTIONAL_MISSING_TEXTURE = new ResourceLocation("");
     private final Map<ResourceLocation, AbstractTexture> byPath = Maps.newHashMap();
@@ -59,19 +59,31 @@ public class TextureManager implements Tickable, PreparableReloadListener {
         abstractTexture.bind();
     }
 
-    public boolean register(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
-        boolean bl = true;
+    public void register(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
+        abstractTexture = this.loadTexture(resourceLocation, abstractTexture);
+        AbstractTexture abstractTexture2 = this.byPath.put(resourceLocation, abstractTexture);
+        if (abstractTexture2 != abstractTexture) {
+            if (abstractTexture2 != null && abstractTexture2 != MissingTextureAtlasSprite.getTexture()) {
+                abstractTexture2.releaseId();
+                this.tickableTextures.remove(abstractTexture2);
+            }
 
+            if (abstractTexture instanceof Tickable) {
+                this.tickableTextures.add((Tickable)abstractTexture);
+            }
+        }
+    }
+
+    private AbstractTexture loadTexture(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
         try {
             abstractTexture.load(this.resourceManager);
+            return abstractTexture;
         } catch (IOException iOException) {
             if (resourceLocation != INTENTIONAL_MISSING_TEXTURE) {
                 LOGGER.warn("Failed to load texture: {}", resourceLocation, iOException);
             }
 
-            abstractTexture = MissingTextureAtlasSprite.getTexture();
-            this.byPath.put(resourceLocation, abstractTexture);
-            bl = false;
+            return MissingTextureAtlasSprite.getTexture();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Registering texture");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Resource location being registered");
@@ -80,13 +92,6 @@ public class TextureManager implements Tickable, PreparableReloadListener {
             crashReportCategory.setDetail("Texture object class", () -> abstractTexture2.getClass().getName());
             throw new ReportedException(crashReport);
         }
-
-        this.byPath.put(resourceLocation, abstractTexture);
-        if (bl && abstractTexture instanceof Tickable) {
-            this.tickableTextures.add((Tickable)abstractTexture);
-        }
-
-        return bl;
     }
 
     @Nullable
@@ -134,6 +139,14 @@ public class TextureManager implements Tickable, PreparableReloadListener {
         if (abstractTexture != null) {
             TextureUtil.releaseTextureId(abstractTexture.getId());
         }
+    }
+
+    @Override
+    public void close() {
+        this.byPath.values().forEach(AbstractTexture::releaseId);
+        this.byPath.clear();
+        this.tickableTextures.clear();
+        this.prefixRegister.clear();
     }
 
     @Override
