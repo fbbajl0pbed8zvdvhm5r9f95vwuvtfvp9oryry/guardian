@@ -34,7 +34,7 @@ public class InfestedBlock extends Block {
         super.onStacksDropped(state, world, pos, stack);
         if (!world.isClient && world.getGameRules().getBoolean(GameRules.DO_TILE_DROPS) && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, stack) == 0) {
             SilverfishEntity silverfishEntity = EntityType.SILVERFISH.create(world);
-            silverfishEntity.setPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+            silverfishEntity.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(silverfishEntity);
             silverfishEntity.playSpawnEffects();
         }

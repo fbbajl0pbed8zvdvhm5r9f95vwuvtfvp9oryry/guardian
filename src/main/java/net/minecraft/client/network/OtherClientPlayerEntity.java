@@ -57,7 +57,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             this.yaw = (float)(this.yaw + MathHelper.wrapDegrees(this.serverYaw - this.yaw) / this.bodyTrackingIncrements);
             this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
             this.bodyTrackingIncrements--;
-            this.setPosition(d, e, f);
+            this.updatePosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         }
 

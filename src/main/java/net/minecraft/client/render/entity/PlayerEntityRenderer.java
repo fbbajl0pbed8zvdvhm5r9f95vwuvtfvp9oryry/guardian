@@ -207,7 +207,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             }
         } else if (i > 0.0F) {
             super.setupTransforms(abstractClientPlayerEntity, matrixStack, f, g, h);
-            float n = abstractClientPlayerEntity.isInsideWater() ? -90.0F - abstractClientPlayerEntity.pitch : -90.0F;
+            float n = abstractClientPlayerEntity.isTouchingWater() ? -90.0F - abstractClientPlayerEntity.pitch : -90.0F;
             float o = MathHelper.lerp(i, 0.0F, n);
             matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(o));
             if (abstractClientPlayerEntity.isInSwimmingPose()) {

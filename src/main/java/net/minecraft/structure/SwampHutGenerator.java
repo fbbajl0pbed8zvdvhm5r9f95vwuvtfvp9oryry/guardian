@@ -92,7 +92,7 @@ public class SwampHutGenerator extends StructurePieceWithDimensions {
                 this.hasWitch = true;
                 WitchEntity witchEntity = EntityType.WITCH.create(world.getWorld());
                 witchEntity.setPersistent();
-                witchEntity.setPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
+                witchEntity.refreshPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
                 witchEntity.initialize(world, world.getLocalDifficulty(new BlockPos(k, l, m)), SpawnType.STRUCTURE, null, null);
                 world.spawnEntity(witchEntity);
             }
@@ -111,7 +111,7 @@ public class SwampHutGenerator extends StructurePieceWithDimensions {
                 this.hasCat = true;
                 CatEntity catEntity = EntityType.CAT.create(iWorld.getWorld());
                 catEntity.setPersistent();
-                catEntity.setPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
+                catEntity.refreshPositionAndAngles(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
                 catEntity.initialize(iWorld, iWorld.getLocalDifficulty(new BlockPos(i, j, k)), SpawnType.STRUCTURE, null, null);
                 iWorld.spawnEntity(catEntity);
             }

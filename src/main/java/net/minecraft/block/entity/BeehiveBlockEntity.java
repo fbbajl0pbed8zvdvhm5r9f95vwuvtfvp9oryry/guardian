@@ -155,7 +155,7 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
             double e = blockPos.getX() + 0.5 + d * direction.getOffsetX();
             double g = blockPos.getY() + 0.5 - entity.getHeight() / 2.0F;
             double h = blockPos.getZ() + 0.5 + d * direction.getOffsetZ();
-            entity.setPositionAndAngles(e, g, h, entity.yaw, entity.pitch);
+            entity.refreshPositionAndAngles(e, g, h, entity.yaw, entity.pitch);
             if (!entity.getType().isTaggedWith(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 return false;
             }

@@ -123,7 +123,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        this.tameable.setPositionAndAngles(x + 0.5F, y, z + 0.5F, this.tameable.yaw, this.tameable.pitch);
+        this.tameable.refreshPositionAndAngles(x + 0.5F, y, z + 0.5F, this.tameable.yaw, this.tameable.pitch);
         this.navigation.stop();
         return true;
     }

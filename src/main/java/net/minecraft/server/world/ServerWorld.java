@@ -439,7 +439,7 @@ public class ServerWorld extends World {
                     SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this);
                     skeletonHorseEntity.setTrapped(true);
                     skeletonHorseEntity.setBreedingAge(0);
-                    skeletonHorseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                    skeletonHorseEntity.updatePosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                     this.spawnEntity(skeletonHorseEntity);
                 }
 

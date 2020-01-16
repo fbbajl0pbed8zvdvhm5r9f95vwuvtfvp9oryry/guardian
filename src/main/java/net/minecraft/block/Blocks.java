@@ -2127,7 +2127,7 @@ public class Blocks {
                 .velocityMultiplier(0.4F)
                 .jumpVelocityMultiplier(0.5F)
                 .nonOpaque()
-                .sounds(BlockSoundGroup.field_21214)
+                .sounds(BlockSoundGroup.HONEY)
         )
     );
     public static final Block HONEYCOMB_BLOCK = register(

@@ -18,7 +18,7 @@ public class SitOnOwnerShoulderGoal extends Goal {
         boolean bl = serverPlayerEntity != null
             && !serverPlayerEntity.isSpectator()
             && !serverPlayerEntity.abilities.flying
-            && !serverPlayerEntity.isInsideWater();
+            && !serverPlayerEntity.isTouchingWater();
         return !this.tameable.isSitting() && bl && this.tameable.isReadyToSitOnPlayer();
     }
 

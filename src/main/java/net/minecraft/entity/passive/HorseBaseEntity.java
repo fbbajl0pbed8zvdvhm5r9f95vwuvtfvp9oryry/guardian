@@ -896,7 +896,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             float g = MathHelper.cos(this.bodyYaw * (float) (Math.PI / 180.0));
             float h = 0.7F * this.lastAngryAnimationProgress;
             float i = 0.15F * this.lastAngryAnimationProgress;
-            passenger.setPosition(this.getX() + h * f, this.getY() + this.getMountedHeightOffset() + passenger.getHeightOffset() + i, this.getZ() - h * g);
+            passenger.updatePosition(this.getX() + h * f, this.getY() + this.getMountedHeightOffset() + passenger.getHeightOffset() + i, this.getZ() - h * g);
             if (passenger instanceof LivingEntity) {
                 ((LivingEntity)passenger).bodyYaw = this.bodyYaw;
             }

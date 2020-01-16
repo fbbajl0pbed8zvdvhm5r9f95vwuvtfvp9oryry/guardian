@@ -349,7 +349,7 @@ public class EndCityGenerator {
                 }
             } else if (metadata.startsWith("Sentry")) {
                 ShulkerEntity shulkerEntity = EntityType.SHULKER.create(world.getWorld());
-                shulkerEntity.setPosition(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                shulkerEntity.updatePosition(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                 shulkerEntity.setAttachedBlock(pos);
                 world.spawnEntity(shulkerEntity);
             } else if (metadata.startsWith("Elytra")) {

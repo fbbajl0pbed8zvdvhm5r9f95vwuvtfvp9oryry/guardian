@@ -29,7 +29,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_793$class_4751;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BakedQuadFactory;
@@ -64,7 +63,7 @@ public class JsonUnbakedModel implements UnbakedModel {
         .create();
     private final List<ModelElement> elements;
     @Nullable
-    private final class_793$class_4751 field_21857;
+    private final JsonUnbakedModel.GuiLight guiLight;
     private final boolean ambientOcclusion;
     private final ModelTransformation transformations;
     private final List<ModelItemOverride> overrides;
@@ -89,13 +88,13 @@ public class JsonUnbakedModel implements UnbakedModel {
         List<ModelElement> elements,
         Map<String, Either<SpriteIdentifier, String>> textureMap,
         boolean ambientOcclusion,
-        @Nullable class_793$class_4751 enum_,
+        @Nullable JsonUnbakedModel.GuiLight guiLight,
         ModelTransformation transformations,
         List<ModelItemOverride> overrides
     ) {
         this.elements = elements;
         this.ambientOcclusion = ambientOcclusion;
-        this.field_21857 = enum_;
+        this.guiLight = guiLight;
         this.textureMap = textureMap;
         this.parentId = parentId;
         this.transformations = transformations;
@@ -110,11 +109,11 @@ public class JsonUnbakedModel implements UnbakedModel {
         return this.parent != null ? this.parent.useAmbientOcclusion() : this.ambientOcclusion;
     }
 
-    public class_793$class_4751 method_24298() {
-        if (this.field_21857 != null) {
-            return this.field_21857;
+    public JsonUnbakedModel.GuiLight getGuiLight() {
+        if (this.guiLight != null) {
+            return this.guiLight;
         } else {
-            return this.parent != null ? this.parent.method_24298() : class_793$class_4751.field_21859;
+            return this.parent != null ? this.parent.getGuiLight() : JsonUnbakedModel.GuiLight.field_21859;
         }
     }
 
@@ -213,14 +212,19 @@ public class JsonUnbakedModel implements UnbakedModel {
     }
 
     public BakedModel bake(
-        ModelLoader loader, JsonUnbakedModel parent, Function<SpriteIdentifier, Sprite> textureGetter, ModelBakeSettings settings, Identifier id, boolean bl
+        ModelLoader loader,
+        JsonUnbakedModel parent,
+        Function<SpriteIdentifier, Sprite> textureGetter,
+        ModelBakeSettings settings,
+        Identifier id,
+        boolean hasDepth
     ) {
         Sprite sprite = textureGetter.apply(this.resolveSprite("particle"));
         if (this.getRootModel() == ModelLoader.BLOCK_ENTITY_MARKER) {
-            return new BuiltinBakedModel(this.getTransformations(), this.compileOverrides(loader, parent), sprite, this.method_24298().method_24299());
+            return new BuiltinBakedModel(this.getTransformations(), this.compileOverrides(loader, parent), sprite, this.getGuiLight().isSide());
         }
 
-        BasicBakedModel.Builder builder = new BasicBakedModel.Builder(this, this.compileOverrides(loader, parent), bl).setParticle(sprite);
+        BasicBakedModel.Builder builder = new BasicBakedModel.Builder(this, this.compileOverrides(loader, parent), hasDepth).setParticle(sprite);
 
         for (ModelElement modelElement : this.getElements()) {
             for (Direction direction : modelElement.faces.keySet()) {
@@ -333,13 +337,13 @@ public class JsonUnbakedModel implements UnbakedModel {
             }
 
             List<ModelItemOverride> list2 = this.deserializeOverrides(context, jsonObject);
-            class_793$class_4751 enum_ = null;
+            JsonUnbakedModel.GuiLight guiLight = null;
             if (jsonObject.has("gui_light")) {
-                enum_ = class_793$class_4751.method_24300(JsonHelper.getString(jsonObject, "gui_light"));
+                guiLight = JsonUnbakedModel.GuiLight.deserialize(JsonHelper.getString(jsonObject, "gui_light"));
             }
 
             Identifier identifier = string.isEmpty() ? null : new Identifier(string);
-            return new JsonUnbakedModel(identifier, list, map, bl, enum_, modelTransformation, list2);
+            return new JsonUnbakedModel(identifier, list, map, bl, guiLight, modelTransformation, list2);
         }
 
         protected List<ModelItemOverride> deserializeOverrides(JsonDeserializationContext context, JsonObject object) {
@@ -397,6 +401,38 @@ public class JsonUnbakedModel implements UnbakedModel {
             }
 
             return list;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum GuiLight {
+        /**
+         * The model will be shaded from the front, like a basic item
+         */
+        field_21858("front"),
+        /**
+         * The model will be shaded from the side, like a block.
+         */
+        field_21859("side");
+
+        private final String name;
+
+        GuiLight(String name) {
+            this.name = name;
+        }
+
+        public static JsonUnbakedModel.GuiLight deserialize(String value) {
+            for (JsonUnbakedModel.GuiLight guiLight : values()) {
+                if (guiLight.name.equals(value)) {
+                    return guiLight;
+                }
+            }
+
+            throw new IllegalArgumentException("Invalid gui light: " + value);
+        }
+
+        public boolean isSide() {
+            return this == field_21859;
         }
     }
 }

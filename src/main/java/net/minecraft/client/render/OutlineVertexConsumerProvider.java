@@ -18,19 +18,19 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
     }
 
     @Override
-    public net.minecraft.client.render.VertexConsumer getBuffer(RenderLayer layer) {
-        if (layer.method_24295()) {
-            net.minecraft.client.render.VertexConsumer vertexConsumer = this.plainDrawer.getBuffer(layer);
-            return new OutlineVertexConsumerProvider.VertexConsumer(vertexConsumer, this.red, this.green, this.blue, this.alpha);
+    public VertexConsumer getBuffer(RenderLayer layer) {
+        if (layer.isOutline()) {
+            VertexConsumer vertexConsumer = this.plainDrawer.getBuffer(layer);
+            return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer, this.red, this.green, this.blue, this.alpha);
         } else {
-            net.minecraft.client.render.VertexConsumer vertexConsumer2 = this.parent.getBuffer(layer);
-            Optional<RenderLayer> optional = layer.getTexture();
+            VertexConsumer vertexConsumer2 = this.parent.getBuffer(layer);
+            Optional<RenderLayer> optional = layer.getAffectedOutline();
             if (optional.isPresent()) {
-                net.minecraft.client.render.VertexConsumer vertexConsumer3 = this.plainDrawer.getBuffer(optional.get());
-                OutlineVertexConsumerProvider.VertexConsumer vertexConsumer4 = new OutlineVertexConsumerProvider.VertexConsumer(
+                VertexConsumer vertexConsumer3 = this.plainDrawer.getBuffer(optional.get());
+                OutlineVertexConsumerProvider.OutlineVertexConsumer outlineVertexConsumer = new OutlineVertexConsumerProvider.OutlineVertexConsumer(
                     vertexConsumer3, this.red, this.green, this.blue, this.alpha
                 );
-                return VertexConsumers.dual(vertexConsumer4, vertexConsumer2);
+                return VertexConsumers.dual(outlineVertexConsumer, vertexConsumer2);
             } else {
                 return vertexConsumer2;
             }
@@ -49,15 +49,15 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    static class VertexConsumer extends FixedColorVertexConsumer {
-        private final net.minecraft.client.render.VertexConsumer delegate;
+    static class OutlineVertexConsumer extends FixedColorVertexConsumer {
+        private final VertexConsumer delegate;
         private double x;
         private double y;
         private double z;
         private float u;
         private float v;
 
-        private VertexConsumer(net.minecraft.client.render.VertexConsumer delegate, int red, int green, int blue, int alpha) {
+        private OutlineVertexConsumer(VertexConsumer delegate, int red, int green, int blue, int alpha) {
             this.delegate = delegate;
             super.fixedColor(red, green, blue, alpha);
         }
@@ -67,7 +67,7 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
         }
 
         @Override
-        public net.minecraft.client.render.VertexConsumer vertex(double x, double y, double z) {
+        public VertexConsumer vertex(double x, double y, double z) {
             this.x = x;
             this.y = y;
             this.z = z;
@@ -75,29 +75,29 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
         }
 
         @Override
-        public net.minecraft.client.render.VertexConsumer color(int red, int green, int blue, int alpha) {
+        public VertexConsumer color(int red, int green, int blue, int alpha) {
             return this;
         }
 
         @Override
-        public net.minecraft.client.render.VertexConsumer texture(float u, float v) {
+        public VertexConsumer texture(float u, float v) {
             this.u = u;
             this.v = v;
             return this;
         }
 
         @Override
-        public net.minecraft.client.render.VertexConsumer overlay(int u, int v) {
+        public VertexConsumer overlay(int u, int v) {
             return this;
         }
 
         @Override
-        public net.minecraft.client.render.VertexConsumer light(int u, int v) {
+        public VertexConsumer light(int u, int v) {
             return this;
         }
 
         @Override
-        public net.minecraft.client.render.VertexConsumer normal(float x, float y, float z) {
+        public VertexConsumer normal(float x, float y, float z) {
             return this;
         }
 

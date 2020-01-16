@@ -62,7 +62,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
 
             SnowGolemEntity snowGolemEntity = EntityType.SNOW_GOLEM.create(world);
             BlockPos blockPos = result.translate(0, 2, 0).getBlockPos();
-            snowGolemEntity.setPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY() + 0.05, blockPos.getZ() + 0.5, 0.0F, 0.0F);
+            snowGolemEntity.refreshPositionAndAngles(blockPos.getX() + 0.5, blockPos.getY() + 0.05, blockPos.getZ() + 0.5, 0.0F, 0.0F);
             world.spawnEntity(snowGolemEntity);
 
             for (ServerPlayerEntity serverPlayerEntity : world.getNonSpectatingEntities(ServerPlayerEntity.class, snowGolemEntity.getBoundingBox().expand(5.0))) {
@@ -87,7 +87,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
                 BlockPos blockPos2 = result.translate(1, 2, 0).getBlockPos();
                 IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.create(world);
                 ironGolemEntity.setPlayerCreated(true);
-                ironGolemEntity.setPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
+                ironGolemEntity.refreshPositionAndAngles(blockPos2.getX() + 0.5, blockPos2.getY() + 0.05, blockPos2.getZ() + 0.5, 0.0F, 0.0F);
                 world.spawnEntity(ironGolemEntity);
 
                 for (ServerPlayerEntity serverPlayerEntity2 : world.getNonSpectatingEntities(

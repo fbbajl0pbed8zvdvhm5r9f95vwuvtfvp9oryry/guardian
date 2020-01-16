@@ -535,13 +535,13 @@ public class EntityType<T extends Entity> {
 
         double d;
         if (alignPosition) {
-            entity.setPosition(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+            entity.updatePosition(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
             d = getOriginY(world, pos, invertY, entity.getBoundingBox());
         } else {
             d = 0.0;
         }
 
-        entity.setPositionAndAngles(pos.getX() + 0.5, pos.getY() + d, pos.getZ() + 0.5, MathHelper.wrapDegrees(world.random.nextFloat() * 360.0F), 0.0F);
+        entity.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + d, pos.getZ() + 0.5, MathHelper.wrapDegrees(world.random.nextFloat() * 360.0F), 0.0F);
         if (entity instanceof MobEntity) {
             MobEntity mobEntity = (MobEntity)entity;
             mobEntity.headYaw = mobEntity.yaw;
