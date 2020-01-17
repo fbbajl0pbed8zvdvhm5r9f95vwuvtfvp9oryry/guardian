@@ -15,7 +15,7 @@ import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.block.ChestAnimationProgress;
 import net.minecraft.container.Container;
 import net.minecraft.container.GenericContainer;
-import net.minecraft.container.NameableContainerProvider;
+import net.minecraft.container.NameableContainerFactory;
 import net.minecraft.entity.EntityContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.CatEntity;
@@ -73,10 +73,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             return Optional.empty();
         }
     };
-    private static final DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<NameableContainerProvider>> NAME_RETRIEVER = new DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<NameableContainerProvider>>() {
-        public Optional<NameableContainerProvider> getFromBoth(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
+    private static final DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<NameableContainerFactory>> NAME_RETRIEVER = new DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<NameableContainerFactory>>() {
+        public Optional<NameableContainerFactory> getFromBoth(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
             final Inventory inventory = new DoubleInventory(chestBlockEntity, chestBlockEntity2);
-            return Optional.of(new NameableContainerProvider() {
+            return Optional.of(new NameableContainerFactory() {
                 @Nullable
                 @Override
                 public Container createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
@@ -100,11 +100,11 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             });
         }
 
-        public Optional<NameableContainerProvider> getFrom(ChestBlockEntity chestBlockEntity) {
+        public Optional<NameableContainerFactory> getFrom(ChestBlockEntity chestBlockEntity) {
             return Optional.of(chestBlockEntity);
         }
 
-        public Optional<NameableContainerProvider> getFallback() {
+        public Optional<NameableContainerFactory> getFallback() {
             return Optional.empty();
         }
     };
@@ -150,7 +150,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext ePos) {
+    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext context) {
         if (state.get(CHEST_TYPE) == ChestType.SINGLE) {
             return SINGLE_SHAPE;
         }
@@ -239,9 +239,9 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             return ActionResult.SUCCESS;
         }
 
-        NameableContainerProvider nameableContainerProvider = this.createContainerProvider(state, world, pos);
-        if (nameableContainerProvider != null) {
-            player.openContainer(nameableContainerProvider);
+        NameableContainerFactory nameableContainerFactory = this.createContainerFactory(state, world, pos);
+        if (nameableContainerFactory != null) {
+            player.openContainer(nameableContainerFactory);
             player.incrementStat(this.getOpenStat());
         }
 
@@ -275,7 +275,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     @Nullable
     @Override
-    public NameableContainerProvider createContainerProvider(BlockState state, World world, BlockPos pos) {
+    public NameableContainerFactory createContainerFactory(BlockState state, World world, BlockPos pos) {
         return this.getBlockEntitySource(state, world, pos, false).apply(NAME_RETRIEVER).orElse(null);
     }
 

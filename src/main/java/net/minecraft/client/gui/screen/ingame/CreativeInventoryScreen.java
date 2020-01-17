@@ -205,10 +205,10 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     }
                 } else if (slot != null) {
                     ItemStack itemStack9 = this.container.getSlot(slot.id).getStack();
-                    this.minecraft.interactionManager.clickCreativeStack(itemStack9, slot.id - this.container.slotList.size() + 9 + 36);
+                    this.minecraft.interactionManager.clickCreativeStack(itemStack9, slot.id - this.container.slots.size() + 9 + 36);
                     int k = 45 + button;
                     if (slotActionType == SlotActionType.SWAP) {
-                        this.minecraft.interactionManager.clickCreativeStack(itemStack8, k - this.container.slotList.size() + 9 + 36);
+                        this.minecraft.interactionManager.clickCreativeStack(itemStack8, k - this.container.slots.size() + 9 + 36);
                     } else if (slotActionType == SlotActionType.THROW && !itemStack8.isEmpty()) {
                         ItemStack itemStack10 = itemStack8.copy();
                         itemStack10.setCount(button == 0 ? 1 : itemStack10.getMaxCount());
@@ -464,12 +464,12 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         if (group == ItemGroup.INVENTORY) {
             Container container = this.minecraft.player.playerContainer;
             if (this.slots == null) {
-                this.slots = ImmutableList.copyOf(this.container.slotList);
+                this.slots = ImmutableList.copyOf(this.container.slots);
             }
 
-            this.container.slotList.clear();
+            this.container.slots.clear();
 
-            for (int l = 0; l < container.slotList.size(); l++) {
+            for (int l = 0; l < container.slots.size(); l++) {
                 int p;
                 int q;
                 if (l >= 5 && l < 9) {
@@ -496,15 +496,15 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     }
                 }
 
-                Slot slot = new CreativeInventoryScreen.CreativeSlot(container.slotList.get(l), l, p, q);
-                this.container.slotList.add(slot);
+                Slot slot = new CreativeInventoryScreen.CreativeSlot(container.slots.get(l), l, p, q);
+                this.container.slots.add(slot);
             }
 
             this.deleteItemSlot = new Slot(inventory, 0, 173, 112);
-            this.container.slotList.add(this.deleteItemSlot);
+            this.container.slots.add(this.deleteItemSlot);
         } else if (i == ItemGroup.INVENTORY.getIndex()) {
-            this.container.slotList.clear();
-            this.container.slotList.addAll(this.slots);
+            this.container.slots.clear();
+            this.container.slots.addAll(this.slots);
             this.slots = null;
         }
 
@@ -837,8 +837,8 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
 
         @Override
         public ItemStack transferSlot(PlayerEntity player, int invSlot) {
-            if (invSlot >= this.slotList.size() - 9 && invSlot < this.slotList.size()) {
-                Slot slot = this.slotList.get(invSlot);
+            if (invSlot >= this.slots.size() - 9 && invSlot < this.slots.size()) {
+                Slot slot = this.slots.get(invSlot);
                 if (slot != null && slot.hasStack()) {
                     slot.setStack(ItemStack.EMPTY);
                 }

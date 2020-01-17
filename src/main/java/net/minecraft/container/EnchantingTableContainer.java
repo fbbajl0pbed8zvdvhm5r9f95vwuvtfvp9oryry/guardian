@@ -248,7 +248,7 @@ public class EnchantingTableContainer extends Container {
     @Override
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slotList.get(invSlot);
+        Slot slot = this.slots.get(invSlot);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
             itemStack = itemStack2.copy();
@@ -265,15 +265,15 @@ public class EnchantingTableContainer extends Container {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (this.slotList.get(0).hasStack() || !this.slotList.get(0).canInsert(itemStack2)) {
+                if (this.slots.get(0).hasStack() || !this.slots.get(0).canInsert(itemStack2)) {
                     return ItemStack.EMPTY;
                 }
 
                 if (itemStack2.hasTag() && itemStack2.getCount() == 1) {
-                    this.slotList.get(0).setStack(itemStack2.copy());
+                    this.slots.get(0).setStack(itemStack2.copy());
                     itemStack2.setCount(0);
                 } else if (!itemStack2.isEmpty()) {
-                    this.slotList.get(0).setStack(new ItemStack(itemStack2.getItem()));
+                    this.slots.get(0).setStack(new ItemStack(itemStack2.getItem()));
                     itemStack2.decrement(1);
                 }
             }

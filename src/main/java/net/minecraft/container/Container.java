@@ -19,8 +19,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class Container {
-    private final DefaultedList<ItemStack> stackList = DefaultedList.of();
-    public final List<Slot> slotList = Lists.newArrayList();
+    /**
+     * A list of item stacks that is used for tracking changes in {@link
+     */
+    private final DefaultedList<ItemStack> trackedStacks = DefaultedList.of();
+    public final List<Slot> slots = Lists.newArrayList();
     private final List<Property> properties = Lists.newArrayList();
     @Nullable
     private final ContainerType<?> type;
@@ -38,11 +41,11 @@ public abstract class Container {
         this.syncId = syncId;
     }
 
-    protected static boolean canUse(BlockContext blockContext, PlayerEntity playerEntity, Block block) {
-        return blockContext.run(
+    protected static boolean canUse(BlockContext context, PlayerEntity player, Block block) {
+        return context.run(
             (world, blockPos) -> world.getBlockState(blockPos).getBlock() != block
                 ? false
-                : playerEntity.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
+                : player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
             true
         );
     }
@@ -55,6 +58,11 @@ public abstract class Container {
         }
     }
 
+    /**
+     * Checks that the size of the provided inventory is at least as large as the {@code expectedSize}.
+     * 
+     * @throws IllegalArgumentException if the inventory size is smaller than {@code exceptedSize}
+     */
     protected static void checkContainerSize(Inventory inventory, int expectedSize) {
         int i = inventory.getInvSize();
         if (i < expectedSize) {
@@ -62,6 +70,11 @@ public abstract class Container {
         }
     }
 
+    /**
+     * Checks that the size of the {@code data} is at least as large as the {@code exceptedCount}.
+     * 
+     * @throws IllegalArgumentException if the {@code data} has a smaller size than {@code exceptedCount}
+     */
     protected static void checkContainerDataCount(PropertyDelegate data, int expectedCount) {
         int i = data.size();
         if (i < expectedCount) {
@@ -70,9 +83,9 @@ public abstract class Container {
     }
 
     protected Slot addSlot(Slot slot) {
-        slot.id = this.slotList.size();
-        this.slotList.add(slot);
-        this.stackList.add(ItemStack.EMPTY);
+        slot.id = this.slots.size();
+        this.slots.add(slot);
+        this.trackedStacks.add(ItemStack.EMPTY);
         return slot;
     }
 
@@ -103,20 +116,23 @@ public abstract class Container {
     public DefaultedList<ItemStack> getStacks() {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of();
 
-        for (int i = 0; i < this.slotList.size(); i++) {
-            defaultedList.add(this.slotList.get(i).getStack());
+        for (int i = 0; i < this.slots.size(); i++) {
+            defaultedList.add(this.slots.get(i).getStack());
         }
 
         return defaultedList;
     }
 
+    /**
+     * Sends updates to listeners if any properties or slot stacks have changed.
+     */
     public void sendContentUpdates() {
-        for (int i = 0; i < this.slotList.size(); i++) {
-            ItemStack itemStack = this.slotList.get(i).getStack();
-            ItemStack itemStack2 = this.stackList.get(i);
+        for (int i = 0; i < this.slots.size(); i++) {
+            ItemStack itemStack = this.slots.get(i).getStack();
+            ItemStack itemStack2 = this.trackedStacks.get(i);
             if (!ItemStack.areEqualIgnoreDamage(itemStack2, itemStack)) {
                 itemStack2 = itemStack.copy();
-                this.stackList.set(i, itemStack2);
+                this.trackedStacks.set(i, itemStack2);
 
                 for (ContainerListener containerListener : this.listeners) {
                     containerListener.onContainerSlotUpdate(this, i, itemStack2);
@@ -126,7 +142,7 @@ public abstract class Container {
 
         for (int j = 0; j < this.properties.size(); j++) {
             Property property = this.properties.get(j);
-            if (property.detectChanges()) {
+            if (property.hasChanged()) {
                 for (ContainerListener containerListener2 : this.listeners) {
                     containerListener2.onContainerPropertyUpdate(this, j, property.get());
                 }
@@ -138,12 +154,12 @@ public abstract class Container {
         return false;
     }
 
-    public Slot getSlot(int i) {
-        return this.slotList.get(i);
+    public Slot getSlot(int index) {
+        return this.slots.get(index);
     }
 
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
-        Slot slot = this.slotList.get(invSlot);
+        Slot slot = this.slots.get(invSlot);
         return slot != null ? slot.getStack() : ItemStack.EMPTY;
     }
 
@@ -166,7 +182,7 @@ public abstract class Container {
                     this.endQuickCraft();
                 }
             } else if (this.quickCraftButton == 1) {
-                Slot slot = this.slotList.get(slotId);
+                Slot slot = this.slots.get(slotId);
                 ItemStack itemStack2 = playerInventory.getCursorStack();
                 if (slot != null
                     && canInsertItemIntoSlot(slot, itemStack2, true)
@@ -227,7 +243,7 @@ public abstract class Container {
                     return ItemStack.EMPTY;
                 }
 
-                Slot slot3 = this.slotList.get(slotId);
+                Slot slot3 = this.slots.get(slotId);
                 if (slot3 == null || !slot3.canTakeItems(playerEntity)) {
                     return ItemStack.EMPTY;
                 }
@@ -243,7 +259,7 @@ public abstract class Container {
                     return ItemStack.EMPTY;
                 }
 
-                Slot slot4 = this.slotList.get(slotId);
+                Slot slot4 = this.slots.get(slotId);
                 if (slot4 != null) {
                     ItemStack itemStack7 = slot4.getStack();
                     ItemStack itemStack8 = playerInventory.getCursorStack();
@@ -309,7 +325,7 @@ public abstract class Container {
                 }
             }
         } else if (actionType == SlotActionType.SWAP && clickData >= 0 && clickData < 9) {
-            Slot slot5 = this.slotList.get(slotId);
+            Slot slot5 = this.slots.get(slotId);
             ItemStack itemStack9 = playerInventory.getInvStack(clickData);
             ItemStack itemStack10 = slot5.getStack();
             if (!itemStack9.isEmpty() || !itemStack10.isEmpty()) {
@@ -346,29 +362,29 @@ public abstract class Container {
                 }
             }
         } else if (actionType == SlotActionType.CLONE && playerEntity.abilities.creativeMode && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
-            Slot slot6 = this.slotList.get(slotId);
+            Slot slot6 = this.slots.get(slotId);
             if (slot6 != null && slot6.hasStack()) {
                 ItemStack itemStack11 = slot6.getStack().copy();
                 itemStack11.setCount(itemStack11.getMaxCount());
                 playerInventory.setCursorStack(itemStack11);
             }
         } else if (actionType == SlotActionType.THROW && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
-            Slot slot7 = this.slotList.get(slotId);
+            Slot slot7 = this.slots.get(slotId);
             if (slot7 != null && slot7.hasStack() && slot7.canTakeItems(playerEntity)) {
                 ItemStack itemStack12 = slot7.takeStack(clickData == 0 ? 1 : slot7.getStack().getCount());
                 slot7.onTakeItem(playerEntity, itemStack12);
                 playerEntity.dropItem(itemStack12, true);
             }
         } else if (actionType == SlotActionType.PICKUP_ALL && slotId >= 0) {
-            Slot slot8 = this.slotList.get(slotId);
+            Slot slot8 = this.slots.get(slotId);
             ItemStack itemStack13 = playerInventory.getCursorStack();
             if (!itemStack13.isEmpty() && (slot8 == null || !slot8.hasStack() || !slot8.canTakeItems(playerEntity))) {
-                int s = clickData == 0 ? 0 : this.slotList.size() - 1;
+                int s = clickData == 0 ? 0 : this.slots.size() - 1;
                 int t = clickData == 0 ? 1 : -1;
 
                 for (int u = 0; u < 2; u++) {
-                    for (int v = s; v >= 0 && v < this.slotList.size() && itemStack13.getCount() < itemStack13.getMaxCount(); v += t) {
-                        Slot slot9 = this.slotList.get(v);
+                    for (int v = s; v >= 0 && v < this.slots.size() && itemStack13.getCount() < itemStack13.getMaxCount(); v += t) {
+                        Slot slot9 = this.slots.get(v);
                         if (slot9.hasStack()
                             && canInsertItemIntoSlot(slot9, itemStack13, true)
                             && slot9.canTakeItems(playerEntity)
@@ -395,8 +411,8 @@ public abstract class Container {
         return itemStack;
     }
 
-    public static boolean canStacksCombine(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.getItem() == itemStack2.getItem() && ItemStack.areTagsEqual(itemStack, itemStack2);
+    public static boolean canStacksCombine(ItemStack first, ItemStack second) {
+        return first.getItem() == second.getItem() && ItemStack.areTagsEqual(first, second);
     }
 
     public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
@@ -411,14 +427,14 @@ public abstract class Container {
         }
     }
 
-    protected void dropInventory(PlayerEntity playerEntity, World world, Inventory inventory) {
-        if (!playerEntity.isAlive() || playerEntity instanceof ServerPlayerEntity && ((ServerPlayerEntity)playerEntity).method_14239()) {
+    protected void dropInventory(PlayerEntity player, World world, Inventory inventory) {
+        if (!player.isAlive() || player instanceof ServerPlayerEntity && ((ServerPlayerEntity)player).method_14239()) {
             for (int i = 0; i < inventory.getInvSize(); i++) {
-                playerEntity.dropItem(inventory.removeInvStack(i), false);
+                player.dropItem(inventory.removeInvStack(i), false);
             }
         } else {
             for (int j = 0; j < inventory.getInvSize(); j++) {
-                playerEntity.inventory.offerOrDrop(world, inventory.removeInvStack(j));
+                player.inventory.offerOrDrop(world, inventory.removeInvStack(j));
             }
         }
     }
@@ -427,8 +443,8 @@ public abstract class Container {
         this.sendContentUpdates();
     }
 
-    public void setStackInSlot(int slot, ItemStack itemStack) {
-        this.getSlot(slot).setStack(itemStack);
+    public void setStackInSlot(int slot, ItemStack stack) {
+        this.getSlot(slot).setStack(stack);
     }
 
     @Environment(EnvType.CLIENT)
@@ -438,12 +454,12 @@ public abstract class Container {
         }
     }
 
-    public void setProperties(int pos, int propertyId) {
-        this.properties.get(pos).set(propertyId);
+    public void setProperty(int id, int value) {
+        this.properties.get(id).set(value);
     }
 
-    public boolean isRestricted(PlayerEntity playerEntity) {
-        return !this.restrictedPlayers.contains(playerEntity);
+    public boolean isNotRestricted(PlayerEntity player) {
+        return !this.restrictedPlayers.contains(player);
     }
 
     @Environment(EnvType.CLIENT)
@@ -452,11 +468,11 @@ public abstract class Container {
         return this.actionId;
     }
 
-    public void setPlayerRestriction(PlayerEntity playerEntity, boolean unrestricted) {
+    public void setPlayerRestriction(PlayerEntity player, boolean unrestricted) {
         if (unrestricted) {
-            this.restrictedPlayers.remove(playerEntity);
+            this.restrictedPlayers.remove(player);
         } else {
-            this.restrictedPlayers.add(playerEntity);
+            this.restrictedPlayers.add(player);
         }
     }
 
@@ -471,7 +487,7 @@ public abstract class Container {
 
         if (stack.isStackable()) {
             while (!stack.isEmpty() && (fromLast ? i >= startIndex : i < endIndex)) {
-                Slot slot = this.slotList.get(i);
+                Slot slot = this.slots.get(i);
                 ItemStack itemStack = slot.getStack();
                 if (!itemStack.isEmpty() && canStacksCombine(stack, itemStack)) {
                     int j = itemStack.getCount() + stack.getCount();
@@ -504,7 +520,7 @@ public abstract class Container {
             }
 
             while (fromLast ? i >= startIndex : i < endIndex) {
-                Slot slot2 = this.slotList.get(i);
+                Slot slot2 = this.slots.get(i);
                 ItemStack itemStack2 = slot2.getStack();
                 if (itemStack2.isEmpty() && slot2.canInsert(stack)) {
                     if (stack.getCount() > slot2.getMaxStackAmount()) {

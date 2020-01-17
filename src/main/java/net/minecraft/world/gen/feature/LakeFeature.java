@@ -149,7 +149,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (iWorld.getBiome(blockPos3).canSetSnow(iWorld, blockPos3, false)) {
+                    if (iWorld.getBiome(blockPos3).canSetIce(iWorld, blockPos3, false)) {
                         iWorld.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
                     }
                 }

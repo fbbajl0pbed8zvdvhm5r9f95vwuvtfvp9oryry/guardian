@@ -1,9 +1,9 @@
 package net.minecraft.block;
 
-import net.minecraft.client.network.ClientDummyContainerProvider;
 import net.minecraft.container.BlockContext;
 import net.minecraft.container.CraftingTableContainer;
-import net.minecraft.container.NameableContainerProvider;
+import net.minecraft.container.NameableContainerFactory;
+import net.minecraft.container.SimpleNamedContainerFactory;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
@@ -27,14 +27,14 @@ public class CraftingTableBlock extends Block {
             return ActionResult.SUCCESS;
         }
 
-        player.openContainer(state.createContainerProvider(world, pos));
+        player.openContainer(state.createContainerFactory(world, pos));
         player.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
         return ActionResult.SUCCESS;
     }
 
     @Override
-    public NameableContainerProvider createContainerProvider(BlockState state, World world, BlockPos pos) {
-        return new ClientDummyContainerProvider(
+    public NameableContainerFactory createContainerFactory(BlockState state, World world, BlockPos pos) {
+        return new SimpleNamedContainerFactory(
             (i, playerInventory, playerEntity) -> new CraftingTableContainer(i, playerInventory, BlockContext.create(world, pos)), CONTAINER_NAME
         );
     }

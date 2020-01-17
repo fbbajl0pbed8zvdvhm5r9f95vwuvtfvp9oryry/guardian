@@ -110,7 +110,7 @@ public class MerchantContainer extends Container {
     @Override
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
         ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slotList.get(invSlot);
+        Slot slot = this.slots.get(invSlot);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
             itemStack = itemStack2.copy();
@@ -212,7 +212,7 @@ public class MerchantContainer extends Container {
     private void autofill(int slot, ItemStack stack) {
         if (!stack.isEmpty()) {
             for (int i = 3; i < 39; i++) {
-                ItemStack itemStack = this.slotList.get(i).getStack();
+                ItemStack itemStack = this.slots.get(i).getStack();
                 if (!itemStack.isEmpty() && this.equals(stack, itemStack)) {
                     ItemStack itemStack2 = this.traderInventory.getInvStack(slot);
                     int j = itemStack2.isEmpty() ? 0 : itemStack2.getCount();

@@ -82,19 +82,30 @@ public abstract class Carver<C extends CarverConfig> {
     }
 
     protected boolean carveRegion(
-        Chunk chunk, Function<BlockPos, Biome> function, long l, int i, int j, int k, double d, double e, double f, double g, double h, BitSet bitSet
+        Chunk chunk,
+        Function<BlockPos, Biome> posToBiome,
+        long seed,
+        int seaLevel,
+        int chunkX,
+        int chunkZ,
+        double x,
+        double y,
+        double z,
+        double yaw,
+        double pitch,
+        BitSet carvingMask
     ) {
-        Random random = new Random(l + j + k);
-        double m = j * 16 + 8;
-        double n = k * 16 + 8;
-        if (!(d < m - 16.0 - g * 2.0) && !(f < n - 16.0 - g * 2.0) && !(d > m + 16.0 + g * 2.0) && !(f > n + 16.0 + g * 2.0)) {
-            int o = Math.max(MathHelper.floor(d - g) - j * 16 - 1, 0);
-            int p = Math.min(MathHelper.floor(d + g) - j * 16 + 1, 16);
-            int q = Math.max(MathHelper.floor(e - h) - 1, 1);
-            int r = Math.min(MathHelper.floor(e + h) + 1, this.heightLimit - 8);
-            int s = Math.max(MathHelper.floor(f - g) - k * 16 - 1, 0);
-            int t = Math.min(MathHelper.floor(f + g) - k * 16 + 1, 16);
-            if (this.isRegionUncarvable(chunk, j, k, o, p, q, r, s, t)) {
+        Random random = new Random(seed + chunkX + chunkZ);
+        double d = chunkX * 16 + 8;
+        double e = chunkZ * 16 + 8;
+        if (!(x < d - 16.0 - yaw * 2.0) && !(z < e - 16.0 - yaw * 2.0) && !(x > d + 16.0 + yaw * 2.0) && !(z > e + 16.0 + yaw * 2.0)) {
+            int i = Math.max(MathHelper.floor(x - yaw) - chunkX * 16 - 1, 0);
+            int j = Math.min(MathHelper.floor(x + yaw) - chunkX * 16 + 1, 16);
+            int k = Math.max(MathHelper.floor(y - pitch) - 1, 1);
+            int l = Math.min(MathHelper.floor(y + pitch) + 1, this.heightLimit - 8);
+            int m = Math.max(MathHelper.floor(z - yaw) - chunkZ * 16 - 1, 0);
+            int n = Math.min(MathHelper.floor(z + yaw) - chunkZ * 16 + 1, 16);
+            if (this.isRegionUncarvable(chunk, chunkX, chunkZ, i, j, k, l, m, n)) {
                 return false;
             }
 
@@ -103,20 +114,22 @@ public abstract class Carver<C extends CarverConfig> {
             BlockPos.Mutable mutable2 = new BlockPos.Mutable();
             BlockPos.Mutable mutable3 = new BlockPos.Mutable();
 
-            for (int u = o; u < p; u++) {
-                int v = u + j * 16;
-                double w = (v + 0.5 - d) / g;
+            for (int o = i; o < j; o++) {
+                int p = o + chunkX * 16;
+                double f = (p + 0.5 - x) / yaw;
 
-                for (int x = s; x < t; x++) {
-                    int y = x + k * 16;
-                    double z = (y + 0.5 - f) / g;
-                    if (!(w * w + z * z >= 1.0)) {
+                for (int q = m; q < n; q++) {
+                    int r = q + chunkZ * 16;
+                    double g = (r + 0.5 - z) / yaw;
+                    if (!(f * f + g * g >= 1.0)) {
                         AtomicBoolean atomicBoolean = new AtomicBoolean(false);
 
-                        for (int ab = r; ab > q; ab--) {
-                            double bb = (ab - 0.5 - e) / h;
-                            if (!this.isPositionExcluded(w, bb, z, ab)) {
-                                bl |= this.carveAtPoint(chunk, function, bitSet, random, mutable, mutable2, mutable3, i, j, k, v, y, u, ab, x, atomicBoolean);
+                        for (int s = l; s > k; s--) {
+                            double h = (s - 0.5 - y) / pitch;
+                            if (!this.isPositionExcluded(f, h, g, s)) {
+                                bl |= this.carveAtPoint(
+                                    chunk, posToBiome, carvingMask, random, mutable, mutable2, mutable3, seaLevel, chunkX, chunkZ, p, r, o, s, q, atomicBoolean
+                                );
                             }
                         }
                     }
@@ -131,47 +144,47 @@ public abstract class Carver<C extends CarverConfig> {
 
     protected boolean carveAtPoint(
         Chunk chunk,
-        Function<BlockPos, Biome> function,
-        BitSet bitSet,
+        Function<BlockPos, Biome> posToBiome,
+        BitSet carvingMask,
         Random random,
         BlockPos.Mutable mutable,
         BlockPos.Mutable mutable2,
         BlockPos.Mutable mutable3,
+        int seaLevel,
         int mainChunkX,
         int mainChunkZ,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        AtomicBoolean atomicBoolean
+        int x,
+        int z,
+        int relativeX,
+        int y,
+        int relativeZ,
+        AtomicBoolean foundSurface
     ) {
-        int o = l | n << 4 | m << 8;
-        if (bitSet.get(o)) {
+        int i = relativeX | relativeZ << 4 | y << 8;
+        if (carvingMask.get(i)) {
             return false;
         }
 
-        bitSet.set(o);
-        mutable.set(j, m, k);
+        carvingMask.set(i);
+        mutable.set(x, y, z);
         BlockState blockState = chunk.getBlockState(mutable);
         BlockState blockState2 = chunk.getBlockState(mutable2.set(mutable).setOffset(Direction.UP));
         if (blockState.getBlock() == Blocks.GRASS_BLOCK || blockState.getBlock() == Blocks.MYCELIUM) {
-            atomicBoolean.set(true);
+            foundSurface.set(true);
         }
 
         if (!this.canCarveBlock(blockState, blockState2)) {
             return false;
         }
 
-        if (m < 11) {
+        if (y < 11) {
             chunk.setBlockState(mutable, LAVA.getBlockState(), false);
         } else {
             chunk.setBlockState(mutable, CAVE_AIR, false);
-            if (atomicBoolean.get()) {
+            if (foundSurface.get()) {
                 mutable3.set(mutable).setOffset(Direction.DOWN);
                 if (chunk.getBlockState(mutable3).getBlock() == Blocks.DIRT) {
-                    chunk.setBlockState(mutable3, function.apply(mutable).getSurfaceConfig().getTopMaterial(), false);
+                    chunk.setBlockState(mutable3, posToBiome.apply(mutable).getSurfaceConfig().getTopMaterial(), false);
                 }
             }
         }
@@ -181,14 +194,14 @@ public abstract class Carver<C extends CarverConfig> {
 
     public abstract boolean carve(
         Chunk chunk,
-        Function<BlockPos, Biome> function,
+        Function<BlockPos, Biome> posToBiome,
         Random random,
+        int seaLevel,
         int chunkX,
         int chunkZ,
         int mainChunkX,
         int mainChunkZ,
-        int i,
-        BitSet bitSet,
+        BitSet carvingMask,
         C carverConfig
     );
 
@@ -227,11 +240,11 @@ public abstract class Carver<C extends CarverConfig> {
         return x == minX || x == maxX - 1 || z == minZ || z == maxZ - 1;
     }
 
-    protected boolean canCarveBranch(int mainChunkX, int mainChunkZ, double relativeX, double relativeZ, int branch, int branchCount, float baseWidth) {
+    protected boolean canCarveBranch(int mainChunkX, int mainChunkZ, double x, double z, int branch, int branchCount, float baseWidth) {
         double d = mainChunkX * 16 + 8;
         double e = mainChunkZ * 16 + 8;
-        double f = relativeX - d;
-        double g = relativeZ - e;
+        double f = x - d;
+        double g = z - e;
         double h = branchCount - branch;
         double i = baseWidth + 2.0F + 16.0F;
         return f * f + g * g - h * h <= i * i;

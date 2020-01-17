@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.datafixer.TypeReferences;
 
-public class Schema705 extends SchemaIdentifierNormalize {
+public class Schema705 extends IdentifierNormalizingSchema {
     protected static final HookFunction field_5746 = new HookFunction() {
         @Override
         public <T> T apply(DynamicOps<T> dynamicOps, T object) {
@@ -24,7 +24,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
     }
 
     protected static void method_5311(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> Schema100.method_5196(schema));
+        schema.register(map, string, () -> Schema100.targetItems(schema));
     }
 
     protected static void method_5330(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
@@ -54,7 +54,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
             map,
             "minecraft:donkey",
             string -> DSL.optionalFields(
-                "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.method_5196(schema)
+                "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema)
             )
         );
         schema.registerSimple(map, "minecraft:dragon_fireball");
@@ -62,7 +62,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
         method_5311(schema, map, "minecraft:elder_guardian");
         schema.registerSimple(map, "minecraft:ender_crystal");
         method_5311(schema, map, "minecraft:ender_dragon");
-        schema.register(map, "minecraft:enderman", string -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), Schema100.method_5196(schema)));
+        schema.register(map, "minecraft:enderman", string -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), Schema100.targetItems(schema)));
         method_5311(schema, map, "minecraft:endermite");
         method_5330(schema, map, "minecraft:ender_pearl");
         schema.registerSimple(map, "minecraft:eye_of_ender_signal");
@@ -86,7 +86,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
             map,
             "minecraft:horse",
             string -> DSL.optionalFields(
-                "ArmorItem", TypeReferences.ITEM_STACK.in(schema), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.method_5196(schema)
+                "ArmorItem", TypeReferences.ITEM_STACK.in(schema), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema)
             )
         );
         method_5311(schema, map, "minecraft:husk");
@@ -100,7 +100,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
             map,
             "minecraft:mule",
             string -> DSL.optionalFields(
-                "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.method_5196(schema)
+                "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)), "SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema)
             )
         );
         method_5311(schema, map, "minecraft:ocelot");
@@ -120,7 +120,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
         method_5311(schema, map, "minecraft:silverfish");
         method_5311(schema, map, "minecraft:skeleton");
         schema.register(
-            map, "minecraft:skeleton_horse", string -> DSL.optionalFields("SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.method_5196(schema))
+            map, "minecraft:skeleton_horse", string -> DSL.optionalFields("SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema))
         );
         method_5311(schema, map, "minecraft:slime");
         method_5330(schema, map, "minecraft:small_fireball");
@@ -157,7 +157,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
                         )
                     )
                 ),
-                Schema100.method_5196(schema)
+                Schema100.targetItems(schema)
             )
         );
         method_5311(schema, map, "minecraft:villager_golem");
@@ -170,7 +170,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
         schema.registerSimple(map, "minecraft:xp_orb");
         method_5311(schema, map, "minecraft:zombie");
         schema.register(
-            map, "minecraft:zombie_horse", string -> DSL.optionalFields("SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.method_5196(schema))
+            map, "minecraft:zombie_horse", string -> DSL.optionalFields("SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema))
         );
         method_5311(schema, map, "minecraft:zombie_pigman");
         method_5311(schema, map, "minecraft:zombie_villager");
@@ -187,7 +187,7 @@ public class Schema705 extends SchemaIdentifierNormalize {
                 TypeReferences.ITEM_STACK.in(schema),
                 "DecorItem",
                 TypeReferences.ITEM_STACK.in(schema),
-                Schema100.method_5196(schema)
+                Schema100.targetItems(schema)
             )
         );
         schema.registerSimple(map, "minecraft:llama_spit");

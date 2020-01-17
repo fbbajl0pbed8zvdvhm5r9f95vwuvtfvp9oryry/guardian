@@ -49,8 +49,8 @@ public class CommandFunctionManager implements SynchronousResourceReloadListener
         this.server = server;
     }
 
-    public Optional<CommandFunction> getFunction(Identifier identifier) {
-        return Optional.ofNullable(this.idMap.get(identifier));
+    public Optional<CommandFunction> getFunction(Identifier id) {
+        return Optional.ofNullable(this.idMap.get(id));
     }
 
     public MinecraftServer getServer() {
@@ -163,9 +163,9 @@ public class CommandFunctionManager implements SynchronousResourceReloadListener
     }
 
     @Nullable
-    private CommandFunction load(CommandFunction function, @Nullable Throwable exception, Identifier identifier) {
+    private CommandFunction load(CommandFunction function, @Nullable Throwable exception, Identifier id) {
         if (exception != null) {
-            LOGGER.error("Couldn't load function at {}", identifier, exception);
+            LOGGER.error("Couldn't load function at {}", id, exception);
             return null;
         }
 
@@ -175,8 +175,8 @@ public class CommandFunctionManager implements SynchronousResourceReloadListener
         }
     }
 
-    private static List<String> readLines(ResourceManager resourceManager, Identifier identifier) {
-        try (Resource resource = resourceManager.getResource(identifier)) {
+    private static List<String> readLines(ResourceManager resourceManager, Identifier id) {
+        try (Resource resource = resourceManager.getResource(id)) {
             return IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
         } catch (IOException iOException) {
             throw new CompletionException(iOException);
@@ -208,9 +208,9 @@ public class CommandFunctionManager implements SynchronousResourceReloadListener
             this.element = element;
         }
 
-        public void execute(ArrayDeque<CommandFunctionManager.Entry> arrayDeque, int i) {
+        public void execute(ArrayDeque<CommandFunctionManager.Entry> stack, int maxChainLength) {
             try {
-                this.element.execute(this.manager, this.source, arrayDeque, i);
+                this.element.execute(this.manager, this.source, stack, maxChainLength);
             } catch (Throwable var4) {
             }
         }

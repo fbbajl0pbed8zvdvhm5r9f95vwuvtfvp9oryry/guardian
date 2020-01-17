@@ -41,7 +41,7 @@ public class StatusEffect {
         this.color = color;
     }
 
-    public void applyUpdateEffect(LivingEntity entity, int i) {
+    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
         if (this == StatusEffects.REGENERATION) {
             if (entity.getHealth() < entity.getMaximumHealth()) {
                 entity.heal(1.0F);
@@ -53,24 +53,24 @@ public class StatusEffect {
         } else if (this == StatusEffects.WITHER) {
             entity.damage(DamageSource.WITHER, 1.0F);
         } else if (this == StatusEffects.HUNGER && entity instanceof PlayerEntity) {
-            ((PlayerEntity)entity).addExhaustion(0.005F * (i + 1));
+            ((PlayerEntity)entity).addExhaustion(0.005F * (amplifier + 1));
         } else if (this == StatusEffects.SATURATION && entity instanceof PlayerEntity) {
             if (!entity.world.isClient) {
-                ((PlayerEntity)entity).getHungerManager().add(i + 1, 1.0F);
+                ((PlayerEntity)entity).getHungerManager().add(amplifier + 1, 1.0F);
             }
         } else if ((this != StatusEffects.INSTANT_HEALTH || entity.isUndead()) && (this != StatusEffects.INSTANT_DAMAGE || !entity.isUndead())) {
             if (this == StatusEffects.INSTANT_DAMAGE && !entity.isUndead() || this == StatusEffects.INSTANT_HEALTH && entity.isUndead()) {
-                entity.damage(DamageSource.MAGIC, 6 << i);
+                entity.damage(DamageSource.MAGIC, 6 << amplifier);
             }
         } else {
-            entity.heal(Math.max(4 << i, 0));
+            entity.heal(Math.max(4 << amplifier, 0));
         }
     }
 
-    public void applyInstantEffect(@Nullable Entity source, @Nullable Entity attacker, LivingEntity target, int amplifier, double d) {
+    public void applyInstantEffect(@Nullable Entity source, @Nullable Entity attacker, LivingEntity target, int amplifier, double proximity) {
         if ((this != StatusEffects.INSTANT_HEALTH || target.isUndead()) && (this != StatusEffects.INSTANT_DAMAGE || !target.isUndead())) {
             if (this == StatusEffects.INSTANT_DAMAGE && !target.isUndead() || this == StatusEffects.INSTANT_HEALTH && target.isUndead()) {
-                int j = (int)(d * (6 << amplifier) + 0.5);
+                int j = (int)(proximity * (6 << amplifier) + 0.5);
                 if (source == null) {
                     target.damage(DamageSource.MAGIC, j);
                 } else {
@@ -80,21 +80,21 @@ public class StatusEffect {
                 this.applyUpdateEffect(target, amplifier);
             }
         } else {
-            int i = (int)(d * (4 << amplifier) + 0.5);
+            int i = (int)(proximity * (4 << amplifier) + 0.5);
             target.heal(i);
         }
     }
 
-    public boolean canApplyUpdateEffect(int duration, int i) {
+    public boolean canApplyUpdateEffect(int duration, int amplifier) {
         if (this == StatusEffects.REGENERATION) {
-            int j = 50 >> i;
-            return j > 0 ? duration % j == 0 : true;
+            int i = 50 >> amplifier;
+            return i > 0 ? duration % i == 0 : true;
         } else if (this == StatusEffects.POISON) {
-            int k = 25 >> i;
-            return k > 0 ? duration % k == 0 : true;
+            int j = 25 >> amplifier;
+            return j > 0 ? duration % j == 0 : true;
         } else if (this == StatusEffects.WITHER) {
-            int l = 40 >> i;
-            return l > 0 ? duration % l == 0 : true;
+            int k = 40 >> amplifier;
+            return k > 0 ? duration % k == 0 : true;
         } else {
             return this == StatusEffects.HUNGER;
         }
