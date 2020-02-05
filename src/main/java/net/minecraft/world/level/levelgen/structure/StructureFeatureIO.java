@@ -31,6 +31,7 @@ public class StructureFeatureIO {
     public static final StructureFeature<?> BURIED_TREASURE;
     public static final StructureFeature<?> SHIPWRECK;
     public static final StructureFeature<?> VILLAGE;
+    public static final StructureFeature<?> NETHER_FOSSIL;
 
     private static StructureFeature<?> register(String string, StructureFeature<?> structureFeature) {
         return (StructureFeature)Registry.register(Registry.STRUCTURE_FEATURE, (String)string.toLowerCase(Locale.ROOT), structureFeature);
@@ -100,6 +101,7 @@ public class StructureFeatureIO {
         BURIED_TREASURE = register("Buried_Treasure", Feature.BURIED_TREASURE);
         SHIPWRECK = register("Shipwreck", Feature.SHIPWRECK);
         VILLAGE = register("Village", Feature.VILLAGE);
+        NETHER_FOSSIL = register("Nether_Fossil", Feature.NETHER_FOSSIL);
     }
 }
 

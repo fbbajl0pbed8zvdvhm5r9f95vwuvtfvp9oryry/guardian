@@ -50,7 +50,7 @@ public class Silverfish extends Monster {
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
-        return 0.1F;
+        return 0.13F;
     }
 
     protected void registerAttributes() {

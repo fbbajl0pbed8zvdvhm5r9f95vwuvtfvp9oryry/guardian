@@ -115,6 +115,11 @@ public abstract class RenderType extends RenderStateShard {
         return create("entity_no_outline", DefaultVertexFormat.NEW_ENTITY, 7, 256, false, true, compositeState);
     }
 
+    public static RenderType entityShadow(ResourceLocation resourceLocation) {
+        CompositeState compositeState = RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDiffuseLightingState(DIFFUSE_LIGHTING).setAlphaState(DEFAULT_ALPHA).setCullState(CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setWriteMaskState(COLOR_WRITE).setDepthTestState(LEQUAL_DEPTH_TEST).setLayeringState(SHADOW_LAYERING).createCompositeState(false);
+        return create("entity_shadow", DefaultVertexFormat.NEW_ENTITY, 7, 256, false, false, compositeState);
+    }
+
     public static RenderType entityAlpha(ResourceLocation resourceLocation, float f) {
         CompositeState compositeState = RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setAlphaState(new RenderStateShard.AlphaStateShard(f)).setCullState(NO_CULL).createCompositeState(true);
         return create("entity_alpha", DefaultVertexFormat.NEW_ENTITY, 7, 256, compositeState);
@@ -138,7 +143,11 @@ public abstract class RenderType extends RenderStateShard {
     }
 
     public static RenderType outline(ResourceLocation resourceLocation) {
-        return create("outline", DefaultVertexFormat.POSITION_COLOR_TEX, 7, 256, RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setCullState(NO_CULL).setDepthTestState(NO_DEPTH_TEST).setAlphaState(DEFAULT_ALPHA).setTexturingState(OUTLINE_TEXTURING).setFogState(NO_FOG).setOutputState(OUTLINE_TARGET).createCompositeState(RenderType.OutlineProperty.IS_OUTLINE));
+        return outline(resourceLocation, NO_CULL);
+    }
+
+    public static RenderType outline(ResourceLocation resourceLocation, RenderStateShard.CullStateShard cullStateShard) {
+        return create("outline", DefaultVertexFormat.POSITION_COLOR_TEX, 7, 256, RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setCullState(cullStateShard).setDepthTestState(NO_DEPTH_TEST).setAlphaState(DEFAULT_ALPHA).setTexturingState(OUTLINE_TEXTURING).setFogState(NO_FOG).setOutputState(OUTLINE_TARGET).createCompositeState(RenderType.OutlineProperty.IS_OUTLINE));
     }
 
     public static RenderType glint() {
@@ -280,7 +289,9 @@ public abstract class RenderType extends RenderStateShard {
                 compositeState.states.forEach(RenderStateShard::clearRenderState);
             });
             this.state = compositeState;
-            this.outline = compositeState.outlineProperty == RenderType.OutlineProperty.AFFECTS_OUTLINE ? compositeState.textureState.texture().map(RenderType::outline) : Optional.empty();
+            this.outline = compositeState.outlineProperty == RenderType.OutlineProperty.AFFECTS_OUTLINE ? compositeState.textureState.texture().map((resourceLocation) -> {
+                return outline(resourceLocation, compositeState.cullState);
+            }) : Optional.empty();
             this.isOutline = compositeState.outlineProperty == RenderType.OutlineProperty.IS_OUTLINE;
             this.hashCode = Objects.hash(new Object[]{super.hashCode(), compositeState});
         }
@@ -303,6 +314,10 @@ public abstract class RenderType extends RenderStateShard {
 
         public int hashCode() {
             return this.hashCode;
+        }
+
+        public String toString() {
+            return "RenderType[" + this.state + ']';
         }
 
         static {
@@ -380,6 +395,10 @@ public abstract class RenderType extends RenderStateShard {
 
         public int hashCode() {
             return Objects.hash(new Object[]{this.states, this.outlineProperty});
+        }
+
+        public String toString() {
+            return "CompositeState[" + this.states + ", outlineProperty=" + this.outlineProperty + ']';
         }
 
         public static CompositeStateBuilder builder() {
@@ -509,9 +528,19 @@ public abstract class RenderType extends RenderStateShard {
 
     @Environment(EnvType.CLIENT)
     static enum OutlineProperty {
-        NONE,
-        IS_OUTLINE,
-        AFFECTS_OUTLINE;
+        NONE("none"),
+        IS_OUTLINE("is_outline"),
+        AFFECTS_OUTLINE("affects_outline");
+
+        private final String name;
+
+        private OutlineProperty(String string) {
+            this.name = string;
+        }
+
+        public String toString() {
+            return this.name;
+        }
     }
 }
 

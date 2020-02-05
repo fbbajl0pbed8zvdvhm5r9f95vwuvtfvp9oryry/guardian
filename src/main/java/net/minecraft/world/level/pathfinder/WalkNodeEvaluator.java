@@ -398,7 +398,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                             Block block = blockGetter.getBlockState(pooledMutableBlockPos.set(l + i, m + j, n + k)).getBlock();
                             if (block == Blocks.CACTUS) {
                                 blockPathTypes = BlockPathTypes.DANGER_CACTUS;
-                            } else if (block != Blocks.FIRE && block != Blocks.LAVA) {
+                            } else if (!block.is(BlockTags.FIRE) && block != Blocks.LAVA) {
                                 if (block == Blocks.SWEET_BERRY_BUSH) {
                                     blockPathTypes = BlockPathTypes.DANGER_OTHER;
                                 }
@@ -438,7 +438,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         if (blockState.isAir()) {
             return BlockPathTypes.OPEN;
         } else if (!block.is(BlockTags.TRAPDOORS) && block != Blocks.LILY_PAD) {
-            if (block == Blocks.FIRE) {
+            if (blockState.is(BlockTags.FIRE)) {
                 return BlockPathTypes.DAMAGE_FIRE;
             } else if (block == Blocks.CACTUS) {
                 return BlockPathTypes.DAMAGE_CACTUS;
@@ -458,7 +458,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (!block.is(BlockTags.FENCES) && !block.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
+            } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
+                return BlockPathTypes.FENCE;
+            } else {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
                 if (fluidState.is(FluidTags.WATER)) {
                     return BlockPathTypes.WATER;
@@ -467,8 +469,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 } else {
                     return blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
                 }
-            } else {
-                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

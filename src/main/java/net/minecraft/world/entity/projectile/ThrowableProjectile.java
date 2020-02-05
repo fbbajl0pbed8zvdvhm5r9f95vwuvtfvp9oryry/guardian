@@ -2,6 +2,7 @@ package net.minecraft.world.entity.projectile;
 
 import java.util.Iterator;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,8 +32,7 @@ public abstract class ThrowableProjectile extends Entity implements Projectile {
     public int shakeTime;
     protected LivingEntity owner;
     private UUID ownerId;
-    private Entity entityToIgnore;
-    private int timeToIgnore;
+    private boolean leftOwner;
 
     protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, Level level) {
         super(entityType, level);
@@ -107,31 +107,31 @@ public abstract class ThrowableProjectile extends Entity implements Projectile {
         }
 
         AABB aABB = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0);
-        Iterator var2 = this.level.getEntities((Entity)this, aABB, (entityx) -> {
-            return !entityx.isSpectator() && entityx.isPickable();
-        }).iterator();
+        if (this.owner == null) {
+            this.leftOwner = true;
+        } else if (!this.leftOwner) {
+            boolean bl = false;
+            Iterator var3 = this.level.getEntities((Entity)this, aABB, (entityx) -> {
+                return !entityx.isSpectator() && entityx.isPickable();
+            }).iterator();
 
-        while(var2.hasNext()) {
-            Entity entity = (Entity)var2.next();
-            if (entity == this.entityToIgnore) {
-                ++this.timeToIgnore;
-                break;
+            while(var3.hasNext()) {
+                Entity entity = (Entity)var3.next();
+                if (this.isEntityOrVehicle(entity, this.owner)) {
+                    bl = true;
+                    break;
+                }
             }
 
-            if (this.owner != null && this.tickCount < 2 && this.entityToIgnore == null) {
-                this.entityToIgnore = entity;
-                this.timeToIgnore = 3;
-                break;
+            if (!bl) {
+                this.leftOwner = true;
             }
         }
 
-        HitResult hitResult = ProjectileUtil.getHitResult(this, aABB, (entityx) -> {
-            return !entityx.isSpectator() && entityx.isPickable() && entityx != this.entityToIgnore;
-        }, ClipContext.Block.OUTLINE, true);
-        if (this.entityToIgnore != null && this.timeToIgnore-- <= 0) {
-            this.entityToIgnore = null;
-        }
-
+        Predicate<Entity> predicate = (entityx) -> {
+            return !entityx.isSpectator() && entityx.isPickable() && (this.leftOwner || !this.isEntityOrVehicle(entityx, this.owner));
+        };
+        HitResult hitResult = ProjectileUtil.getHitResult(this, aABB, predicate, ClipContext.Block.OUTLINE, true);
         if (hitResult.getType() != HitResult.Type.MISS) {
             if (hitResult.getType() == HitResult.Type.BLOCK && this.level.getBlockState(((BlockHitResult)hitResult).getBlockPos()).getBlock() == Blocks.NETHER_PORTAL) {
                 this.handleInsidePortal(((BlockHitResult)hitResult).getBlockPos());
@@ -183,6 +183,10 @@ public abstract class ThrowableProjectile extends Entity implements Projectile {
         }
 
         this.setPos(d, e, f);
+    }
+
+    private boolean isEntityOrVehicle(Entity entity, Entity entity2) {
+        return entity == entity2 || entity.getPassengers().contains(entity2);
     }
 
     protected float getGravity() {

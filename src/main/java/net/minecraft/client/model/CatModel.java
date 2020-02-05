@@ -35,7 +35,7 @@ public class CatModel<T extends Cat> extends OcelotModel<T> {
         }
 
         super.prepareMobModel(cat, f, g, h);
-        if (cat.isSitting()) {
+        if (cat.isInSittingPose()) {
             this.body.xRot = 0.7853982F;
             ModelPart var10000 = this.body;
             var10000.y += -4.0F;

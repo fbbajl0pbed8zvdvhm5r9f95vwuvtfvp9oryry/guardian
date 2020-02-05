@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 
 public final class ModifiedWoodedBadlandsPlateauBiome extends Biome {
     public ModifiedWoodedBadlandsPlateauBiome() {
-        super((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilder.WOODED_BADLANDS, SurfaceBuilder.CONFIG_BADLANDS).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.MESA).depth(0.45F).scale(0.3F).temperature(2.0F).downfall(0.0F).waterColor(4159204).waterFogColor(329011).parent("wooded_badlands_plateau"));
+        super((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilder.WOODED_BADLANDS, SurfaceBuilder.CONFIG_BADLANDS).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.MESA).depth(0.45F).scale(0.3F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).build()).parent("wooded_badlands_plateau"));
         this.addStructureStart(Feature.MINESHAFT.configured(new MineshaftConfiguration(0.004, MineshaftFeature.Type.MESA)));
         this.addStructureStart(Feature.STRONGHOLD.configured(FeatureConfiguration.NONE));
         BiomeDefaultFeatures.addDefaultCarvers(this);

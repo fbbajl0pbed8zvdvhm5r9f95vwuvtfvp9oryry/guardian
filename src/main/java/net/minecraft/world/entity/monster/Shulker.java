@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.ShulkerSharedHelper;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -184,8 +185,8 @@ public class Shulker extends AbstractGolem implements Enemy {
             this.clientSideTeleportInterpolation = 0;
         } else if (!this.level.isClientSide) {
             BlockState blockState = this.level.getBlockState(blockPos);
+            Direction direction2;
             if (!blockState.isAir()) {
-                Direction direction2;
                 if (blockState.getBlock() == Blocks.MOVING_PISTON) {
                     direction2 = (Direction)blockState.getValue(PistonBaseBlock.FACING);
                     if (this.level.isEmptyBlock(blockPos.relative(direction2))) {
@@ -207,30 +208,14 @@ public class Shulker extends AbstractGolem implements Enemy {
                 }
             }
 
-            BlockPos blockPos2 = blockPos.relative(this.getAttachFace());
-            if (!this.level.loadedAndEntityCanStandOn(blockPos2, this)) {
-                boolean bl = false;
-                Direction[] var5 = Direction.values();
-                int var6 = var5.length;
-
-                for(int var7 = 0; var7 < var6; ++var7) {
-                    Direction direction3 = var5[var7];
-                    blockPos2 = blockPos.relative(direction3);
-                    if (this.level.loadedAndEntityCanStandOn(blockPos2, this)) {
-                        this.entityData.set(DATA_ATTACH_FACE_ID, direction3);
-                        bl = true;
-                        break;
-                    }
-                }
-
-                if (!bl) {
+            direction2 = this.getAttachFace();
+            if (!this.canAttachOnBlockFace(blockPos, direction2)) {
+                Direction direction4 = this.findAttachableFace(blockPos);
+                if (direction4 != null) {
+                    this.entityData.set(DATA_ATTACH_FACE_ID, direction4);
+                } else {
                     this.teleportSomewhere();
                 }
-            }
-
-            BlockPos blockPos3 = blockPos.relative(this.getAttachFace().getOpposite());
-            if (this.level.loadedAndEntityCanStandOn(blockPos3, this)) {
-                this.teleportSomewhere();
             }
         }
 
@@ -254,8 +239,8 @@ public class Shulker extends AbstractGolem implements Enemy {
             this.setPosAndOldPos((double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5);
             double d = 0.5 - (double)Mth.sin((0.5F + this.currentPeekAmount) * 3.1415927F) * 0.5;
             double e = 0.5 - (double)Mth.sin((0.5F + this.currentPeekAmountO) * 3.1415927F) * 0.5;
-            Direction direction4 = this.getAttachFace().getOpposite();
-            this.setBoundingBox((new AABB(this.getX() - 0.5, this.getY(), this.getZ() - 0.5, this.getX() + 0.5, this.getY() + 1.0, this.getZ() + 0.5)).expandTowards((double)direction4.getStepX() * d, (double)direction4.getStepY() * d, (double)direction4.getStepZ() * d));
+            Direction direction5 = this.getAttachFace().getOpposite();
+            this.setBoundingBox((new AABB(this.getX() - 0.5, this.getY(), this.getZ() - 0.5, this.getX() + 0.5, this.getY() + 1.0, this.getZ() + 0.5)).expandTowards((double)direction5.getStepX() * d, (double)direction5.getStepY() * d, (double)direction5.getStepZ() * d));
             double h = d - e;
             if (h > 0.0) {
                 List<Entity> list = this.level.getEntities(this, this.getBoundingBox());
@@ -265,7 +250,7 @@ public class Shulker extends AbstractGolem implements Enemy {
                     while(var11.hasNext()) {
                         Entity entity = (Entity)var11.next();
                         if (!(entity instanceof Shulker) && !entity.noPhysics) {
-                            entity.move(MoverType.SHULKER, new Vec3(h * (double)direction4.getStepX(), h * (double)direction4.getStepY(), h * (double)direction4.getStepZ()));
+                            entity.move(MoverType.SHULKER, new Vec3(h * (double)direction5.getStepX(), h * (double)direction5.getStepY(), h * (double)direction5.getStepZ()));
                         }
                     }
                 }
@@ -297,6 +282,25 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
+    @Nullable
+    protected Direction findAttachableFace(BlockPos blockPos) {
+        Direction[] var2 = Direction.values();
+        int var3 = var2.length;
+
+        for(int var4 = 0; var4 < var3; ++var4) {
+            Direction direction = var2[var4];
+            if (this.canAttachOnBlockFace(blockPos, direction)) {
+                return direction;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean canAttachOnBlockFace(BlockPos blockPos, Direction direction) {
+        return this.level.loadedAndEntityCanStandOnFace(blockPos.relative(direction), this, direction.getOpposite()) && this.level.noCollision(this, ShulkerSharedHelper.openBoundingBox(blockPos, direction.getOpposite()));
+    }
+
     protected boolean teleportSomewhere() {
         if (!this.isNoAi() && this.isAlive()) {
             BlockPos blockPos = new BlockPos(this);
@@ -304,20 +308,9 @@ public class Shulker extends AbstractGolem implements Enemy {
             for(int i = 0; i < 5; ++i) {
                 BlockPos blockPos2 = blockPos.offset(8 - this.random.nextInt(17), 8 - this.random.nextInt(17), 8 - this.random.nextInt(17));
                 if (blockPos2.getY() > 0 && this.level.isEmptyBlock(blockPos2) && this.level.getWorldBorder().isWithinBounds(blockPos2) && this.level.noCollision(this, new AABB(blockPos2))) {
-                    boolean bl = false;
-                    Direction[] var5 = Direction.values();
-                    int var6 = var5.length;
-
-                    for(int var7 = 0; var7 < var6; ++var7) {
-                        Direction direction = var5[var7];
-                        if (this.level.loadedAndEntityCanStandOn(blockPos2.relative(direction), this)) {
-                            this.entityData.set(DATA_ATTACH_FACE_ID, direction);
-                            bl = true;
-                            break;
-                        }
-                    }
-
-                    if (bl) {
+                    Direction direction = this.findAttachableFace(blockPos2);
+                    if (direction != null) {
+                        this.entityData.set(DATA_ATTACH_FACE_ID, direction);
                         this.playSound(SoundEvents.SHULKER_TELEPORT, 1.0F, 1.0F);
                         this.entityData.set(DATA_ATTACH_POS_ID, Optional.of(blockPos2));
                         this.entityData.set(DATA_PEEK_ID, (byte)0);

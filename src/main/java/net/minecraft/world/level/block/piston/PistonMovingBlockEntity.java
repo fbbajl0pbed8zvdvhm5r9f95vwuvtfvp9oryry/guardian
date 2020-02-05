@@ -94,7 +94,7 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
     }
 
     private BlockState getCollisionRelatedBlockState() {
-        return !this.isExtending() && this.isSourcePiston() && this.movedState.getBlock() instanceof PistonBaseBlock ? (BlockState)((BlockState)Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.TYPE, this.movedState.getBlock() == Blocks.STICKY_PISTON ? PistonType.STICKY : PistonType.DEFAULT)).setValue(PistonHeadBlock.FACING, this.movedState.getValue(PistonBaseBlock.FACING)) : this.movedState;
+        return !this.isExtending() && this.isSourcePiston() && this.movedState.getBlock() instanceof PistonBaseBlock ? (BlockState)((BlockState)((BlockState)Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.SHORT, this.progress > 0.25F)).setValue(PistonHeadBlock.TYPE, this.movedState.getBlock() == Blocks.STICKY_PISTON ? PistonType.STICKY : PistonType.DEFAULT)).setValue(PistonHeadBlock.FACING, this.movedState.getValue(PistonBaseBlock.FACING)) : this.movedState;
     }
 
     private void moveCollidedEntities(float f) {
@@ -102,12 +102,12 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         double d = (double)(f - this.progress);
         VoxelShape voxelShape = this.getCollisionRelatedBlockState().getCollisionShape(this.level, this.getBlockPos());
         if (!voxelShape.isEmpty()) {
-            List<AABB> list = voxelShape.toAabbs();
-            AABB aABB = this.moveByPositionAndProgress(this.getMinMaxPiecesAABB(list));
-            List<Entity> list2 = this.level.getEntities((Entity)null, PistonMath.getMovementArea(aABB, direction, d).minmax(aABB));
-            if (!list2.isEmpty()) {
+            AABB aABB = this.moveByPositionAndProgress(voxelShape.bounds());
+            List<Entity> list = this.level.getEntities((Entity)null, PistonMath.getMovementArea(aABB, direction, d).minmax(aABB));
+            if (!list.isEmpty()) {
+                List<AABB> list2 = voxelShape.toAabbs();
                 boolean bl = this.movedState.getBlock() == Blocks.SLIME_BLOCK;
-                Iterator var10 = list2.iterator();
+                Iterator var10 = list.iterator();
 
                 while(true) {
                     Entity entity;
@@ -139,7 +139,7 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
                     }
 
                     double i = 0.0;
-                    Iterator var14 = list.iterator();
+                    Iterator var14 = list2.iterator();
 
                     while(var14.hasNext()) {
                         AABB aABB2 = (AABB)var14.next();
@@ -202,27 +202,6 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
 
     public Direction getMovementDirection() {
         return this.extending ? this.direction : this.direction.getOpposite();
-    }
-
-    private AABB getMinMaxPiecesAABB(List<AABB> list) {
-        double d = 0.0;
-        double e = 0.0;
-        double f = 0.0;
-        double g = 1.0;
-        double h = 1.0;
-        double i = 1.0;
-
-        AABB aABB;
-        for(Iterator var14 = list.iterator(); var14.hasNext(); i = Math.max(aABB.maxZ, i)) {
-            aABB = (AABB)var14.next();
-            d = Math.min(aABB.minX, d);
-            e = Math.min(aABB.minY, e);
-            f = Math.min(aABB.minZ, f);
-            g = Math.max(aABB.maxX, g);
-            h = Math.max(aABB.maxY, h);
-        }
-
-        return new AABB(d, e, f, g, h, i);
     }
 
     private static double getMovement(AABB aABB, Direction direction, AABB aABB2) {
@@ -355,7 +334,7 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
         } else {
             BlockState blockState2;
             if (this.isSourcePiston()) {
-                blockState2 = (BlockState)((BlockState)Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.FACING, this.direction)).setValue(PistonHeadBlock.SHORT, this.extending != 1.0F - this.progress < 4.0F);
+                blockState2 = (BlockState)((BlockState)Blocks.PISTON_HEAD.defaultBlockState().setValue(PistonHeadBlock.FACING, this.direction)).setValue(PistonHeadBlock.SHORT, this.extending != 1.0F - this.progress < 0.25F);
             } else {
                 blockState2 = this.movedState;
             }

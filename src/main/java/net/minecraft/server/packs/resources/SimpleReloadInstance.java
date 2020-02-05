@@ -27,7 +27,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
 
     public static SimpleReloadInstance<Void> of(ResourceManager resourceManager, List<PreparableReloadListener> list, Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture) {
         return new SimpleReloadInstance(executor, executor2, resourceManager, list, (preparationBarrier, resourceManagerx, preparableReloadListener, executor2x, executor3) -> {
-            return preparableReloadListener.reload(preparationBarrier, resourceManagerx, InactiveProfiler.INACTIVE, InactiveProfiler.INACTIVE, executor, executor3);
+            return preparableReloadListener.reload(preparationBarrier, resourceManagerx, InactiveProfiler.INSTANCE, InactiveProfiler.INSTANCE, executor, executor3);
         }, completableFuture);
     }
 

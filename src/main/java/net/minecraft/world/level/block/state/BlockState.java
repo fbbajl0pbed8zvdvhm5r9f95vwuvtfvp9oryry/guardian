@@ -212,7 +212,11 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
     }
 
     public final boolean entityCanStandOn(BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
-        return Block.isFaceFull(this.getCollisionShape(blockGetter, blockPos, CollisionContext.of(entity)), Direction.UP);
+        return this.entityCanStandOnFace(blockGetter, blockPos, entity, Direction.UP);
+    }
+
+    public final boolean entityCanStandOnFace(BlockGetter blockGetter, BlockPos blockPos, Entity entity, Direction direction) {
+        return Block.isFaceFull(this.getCollisionShape(blockGetter, blockPos, CollisionContext.of(entity)), direction);
     }
 
     public Vec3 getOffset(BlockGetter blockGetter, BlockPos blockPos) {
@@ -275,13 +279,13 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().isSuffocating(this, blockGetter, blockPos);
     }
 
-    public BlockState updateShape(Direction direction, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return this.getBlock().updateShape(this, direction, blockState, levelAccessor, blockPos, blockPos2);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isViewBlocking(BlockGetter blockGetter, BlockPos blockPos) {
         return this.getBlock().isViewBlocking(this, blockGetter, blockPos);
+    }
+
+    public BlockState updateShape(Direction direction, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        return this.getBlock().updateShape(this, direction, blockState, levelAccessor, blockPos, blockPos2);
     }
 
     public boolean isPathfindable(BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
@@ -321,13 +325,13 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().isRandomlyTicking(this);
     }
 
-    public SoundType getSoundType() {
-        return this.getBlock().getSoundType(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
+    }
+
+    public SoundType getSoundType() {
+        return this.getBlock().getSoundType(this);
     }
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {

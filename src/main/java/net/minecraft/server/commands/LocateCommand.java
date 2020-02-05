@@ -60,13 +60,17 @@ public class LocateCommand {
         if (blockPos2 == null) {
             throw ERROR_FAILED.create();
         } else {
-            int i = Mth.floor(dist(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
-            Component component = ComponentUtils.wrapInSquareBrackets(new TranslatableComponent("chat.coordinates", new Object[]{blockPos2.getX(), "~", blockPos2.getZ()})).withStyle((style) -> {
-                style.setColor(ChatFormatting.GREEN).setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos2.getX() + " ~ " + blockPos2.getZ())).setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.coordinates.tooltip", new Object[0])));
-            });
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.locate.success", new Object[]{string, component, i}), false);
-            return i;
+            return showLocateResult(commandSourceStack, string, blockPos, blockPos2, "commands.locate.success");
         }
+    }
+
+    public static int showLocateResult(CommandSourceStack commandSourceStack, String string, BlockPos blockPos, BlockPos blockPos2, String string2) {
+        int i = Mth.floor(dist(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
+        Component component = ComponentUtils.wrapInSquareBrackets(new TranslatableComponent("chat.coordinates", new Object[]{blockPos2.getX(), "~", blockPos2.getZ()})).withStyle((style) -> {
+            style.setColor(ChatFormatting.GREEN).setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos2.getX() + " ~ " + blockPos2.getZ())).setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.coordinates.tooltip", new Object[0])));
+        });
+        commandSourceStack.sendSuccess(new TranslatableComponent(string2, new Object[]{string, component, i}), false);
+        return i;
     }
 
     private static float dist(int i, int j, int k, int l) {

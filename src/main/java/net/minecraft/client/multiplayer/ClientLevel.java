@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -88,10 +89,10 @@ public class ClientLevel extends Level {
     private int skyFlashTime;
     private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches;
 
-    public ClientLevel(ClientPacketListener clientPacketListener, LevelSettings levelSettings, DimensionType dimensionType, int i, ProfilerFiller profilerFiller, LevelRenderer levelRenderer) {
+    public ClientLevel(ClientPacketListener clientPacketListener, LevelSettings levelSettings, DimensionType dimensionType, int i, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer) {
         super(new LevelData(levelSettings, "MpServer"), dimensionType, (level, dimension) -> {
             return new ClientChunkCache((ClientLevel)level, i);
-        }, profilerFiller, true);
+        }, supplier, true);
         this.delayUntilNextMoodSound = this.random.nextInt(12000);
         this.scoreboard = new Scoreboard();
         this.mapData = Maps.newHashMap();
@@ -395,6 +396,15 @@ public class ClientLevel extends Level {
             this.addParticle(ParticleTypes.BARRIER, (double)m + 0.5, (double)n + 0.5, (double)o + 0.5, 0.0, 0.0, 0.0);
         }
 
+        if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
+            this.getBiome(mutableBlockPos).getAmbientParticle().ifPresent((ambientParticleSettings) -> {
+                if (ambientParticleSettings.canSpawn(this.random)) {
+                    this.addParticle(ambientParticleSettings.getParticleType(), (double)((float)mutableBlockPos.getX() + this.random.nextFloat()), (double)((float)mutableBlockPos.getY() + this.random.nextFloat()), (double)((float)mutableBlockPos.getZ() + this.random.nextFloat()), ambientParticleSettings.getXVelocity(this.random), ambientParticleSettings.getYVelocity(this.random), ambientParticleSettings.getZVelocity(this.random));
+                }
+
+            });
+        }
+
     }
 
     private void trySpawnDripParticles(BlockPos blockPos, BlockState blockState, ParticleOptions particleOptions, boolean bl) {
@@ -692,11 +702,6 @@ public class ClientLevel extends Level {
         }
 
         return new Vec3((double)i, (double)j, (double)k);
-    }
-
-    public Vec3 getFogColor(float f) {
-        float g = this.getTimeOfDay(f);
-        return this.dimension.getFogColor(g, f);
     }
 
     public float getStarBrightness(float f) {

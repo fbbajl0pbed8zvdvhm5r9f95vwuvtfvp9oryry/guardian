@@ -1,6 +1,7 @@
 package net.minecraft.server.level;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
@@ -160,12 +161,12 @@ public class ServerLevel extends Level {
     @Nullable
     private final WanderingTraderSpawner wanderingTraderSpawner;
 
-    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorage levelStorage, LevelData levelData, DimensionType dimensionType, ProfilerFiller profilerFiller, ChunkProgressListener chunkProgressListener) {
+    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorage levelStorage, LevelData levelData, DimensionType dimensionType, ChunkProgressListener chunkProgressListener) {
         super(levelData, dimensionType, (level, dimension) -> {
             return new ServerChunkCache((ServerLevel)level, levelStorage.getFolder(), levelStorage.getFixerUpper(), levelStorage.getStructureManager(), executor, dimension.createRandomLevelGenerator(), minecraftServer.getPlayerList().getViewDistance(), chunkProgressListener, () -> {
                 return minecraftServer.getLevel(DimensionType.OVERWORLD).getDataStorage();
             });
-        }, profilerFiller, false);
+        }, minecraftServer::getProfiler, false);
         this.blockTicks = new ServerTickList(this, (block) -> {
             return block == null || block.defaultBlockState().isAir();
         }, Registry.BLOCK::getKey, Registry.BLOCK::get, this::tickBlock);
@@ -1207,6 +1208,11 @@ public class ServerLevel extends Level {
         return this.getChunkSource().getGenerator().findNearestMapFeature(this, string, blockPos, i, bl);
     }
 
+    @Nullable
+    public BlockPos findNearestBiome(Biome biome, BlockPos blockPos, int i, int j) {
+        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, ImmutableList.of(biome), this.random, true);
+    }
+
     public RecipeManager getRecipeManager() {
         return this.server.getRecipeManager();
     }
@@ -1381,8 +1387,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var152) {
-                        var4.addSuppressed(var152);
+                    } catch (Throwable var149) {
+                        var4.addSuppressed(var149);
                     }
                 } else {
                     writer.close();
@@ -1406,8 +1412,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var149) {
-                        var168.addSuppressed(var149);
+                    } catch (Throwable var153) {
+                        var168.addSuppressed(var153);
                     }
                 } else {
                     writer2.close();
@@ -1454,8 +1460,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var153) {
-                        var7.addSuppressed(var153);
+                    } catch (Throwable var152) {
+                        var7.addSuppressed(var152);
                     }
                 } else {
                     writer4.close();
@@ -1544,6 +1550,13 @@ public class ServerLevel extends Level {
         this.blockEvents.removeIf((blockEventData) -> {
             return boundingBox.isInside(blockEventData.getPos());
         });
+    }
+
+    public void blockUpdated(BlockPos blockPos, Block block) {
+        if (this.levelData.getGeneratorType() != LevelType.DEBUG_ALL_BLOCK_STATES) {
+            this.updateNeighborsAt(blockPos, block);
+        }
+
     }
 }
 

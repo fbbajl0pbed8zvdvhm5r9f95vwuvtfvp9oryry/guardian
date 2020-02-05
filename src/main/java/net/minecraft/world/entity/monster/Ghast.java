@@ -106,7 +106,7 @@ public class Ghast extends FlyingMob implements Enemy {
     }
 
     protected float getSoundVolume() {
-        return 10.0F;
+        return 5.0F;
     }
 
     public static boolean checkGhastSpawnRules(EntityType<Ghast> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random) {

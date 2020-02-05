@@ -46,6 +46,10 @@ public class BlockStateProperties {
     public static final DirectionProperty HORIZONTAL_FACING;
     public static final EnumProperty<AttachFace> ATTACH_FACE;
     public static final EnumProperty<BellAttachType> BELL_ATTACHMENT;
+    public static final EnumProperty<WallSide> EAST_WALL;
+    public static final EnumProperty<WallSide> NORTH_WALL;
+    public static final EnumProperty<WallSide> SOUTH_WALL;
+    public static final EnumProperty<WallSide> WEST_WALL;
     public static final EnumProperty<RedstoneSide> EAST_REDSTONE;
     public static final EnumProperty<RedstoneSide> NORTH_REDSTONE;
     public static final EnumProperty<RedstoneSide> SOUTH_REDSTONE;
@@ -106,6 +110,10 @@ public class BlockStateProperties {
         HORIZONTAL_FACING = DirectionProperty.create("facing", (Predicate)Direction.Plane.HORIZONTAL);
         ATTACH_FACE = EnumProperty.create("face", AttachFace.class);
         BELL_ATTACHMENT = EnumProperty.create("attachment", BellAttachType.class);
+        EAST_WALL = EnumProperty.create("east", WallSide.class);
+        NORTH_WALL = EnumProperty.create("north", WallSide.class);
+        SOUTH_WALL = EnumProperty.create("south", WallSide.class);
+        WEST_WALL = EnumProperty.create("west", WallSide.class);
         EAST_REDSTONE = EnumProperty.create("east", RedstoneSide.class);
         NORTH_REDSTONE = EnumProperty.create("north", RedstoneSide.class);
         SOUTH_REDSTONE = EnumProperty.create("south", RedstoneSide.class);

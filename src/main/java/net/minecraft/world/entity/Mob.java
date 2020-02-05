@@ -105,8 +105,8 @@ public abstract class Mob extends LivingEntity {
         this.pathfindingMalus = Maps.newEnumMap(BlockPathTypes.class);
         this.restrictCenter = BlockPos.ZERO;
         this.restrictRadius = -1.0F;
-        this.goalSelector = new GoalSelector(level != null && level.getProfiler() != null ? level.getProfiler() : null);
-        this.targetSelector = new GoalSelector(level != null && level.getProfiler() != null ? level.getProfiler() : null);
+        this.goalSelector = new GoalSelector(level.getProfilerSupplier());
+        this.targetSelector = new GoalSelector(level.getProfilerSupplier());
         this.lookControl = new LookControl(this);
         this.moveControl = new MoveControl(this);
         this.jumpControl = new JumpControl(this);

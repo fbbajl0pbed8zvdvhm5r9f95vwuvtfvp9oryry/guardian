@@ -88,7 +88,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 }
             }
 
-            if (level.dimension.mayRespawn() && level.getBiome(blockPos) != Biomes.NETHER) {
+            if (level.dimension.mayRespawn() && level.getBiome(blockPos) != Biomes.NETHER_WASTES) {
                 if ((Boolean)blockState.getValue(OCCUPIED)) {
                     if (!this.kickVillagerOutOfBed(level, blockPos)) {
                         player.displayClientMessage(new TranslatableComponent("block.minecraft.bed.occupied", new Object[0]), true);

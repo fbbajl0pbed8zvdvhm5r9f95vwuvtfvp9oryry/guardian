@@ -279,11 +279,7 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                try {
-                    if (!uploadLock.tryLock(1L, TimeUnit.SECONDS)) {
-                        return;
-                    }
-
+                if (uploadLock.tryLock(1L, TimeUnit.SECONDS)) {
                     this.status = getLocalizedString("mco.upload.preparing");
                     UploadInfo uploadInfo = null;
                     int i = 0;
@@ -330,13 +326,13 @@ public class RealmsUploadScreen extends RealmsScreen {
                         long m = file.length();
                         Unit unit = getLargestUnit(m);
                         Unit unit2 = getLargestUnit(5368709120L);
-                        if (!humanReadableSize(m, unit).equals(humanReadableSize(5368709120L, unit2)) || unit == RealmsUploadScreen.Unit.B) {
-                            this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit), humanReadableSize(5368709120L, unit2)});
+                        if (humanReadableSize(m, unit).equals(humanReadableSize(5368709120L, unit2)) && unit != RealmsUploadScreen.Unit.B) {
+                            Unit unit3 = RealmsUploadScreen.Unit.values()[unit.ordinal() - 1];
+                            this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit3), humanReadableSize(5368709120L, unit3)});
                             return;
                         }
 
-                        Unit unit3 = RealmsUploadScreen.Unit.values()[unit.ordinal() - 1];
-                        this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit3), humanReadableSize(5368709120L, unit3)});
+                        this.errorMessage = getLocalizedString("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}) + "\\n" + getLocalizedString("mco.upload.size.failure.line2", new Object[]{humanReadableSize(m, unit), humanReadableSize(5368709120L, unit2)});
                         return;
                     }
 
@@ -371,14 +367,16 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
 
                     return;
-                } catch (IOException var21) {
-                    this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var21.getMessage()});
-                } catch (RealmsServiceException var22) {
-                    this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var22.toString()});
-                } catch (InterruptedException var23) {
-                    LOGGER.error("Could not acquire upload lock");
                 }
-
+            } catch (IOException var21) {
+                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var21.getMessage()});
+                return;
+            } catch (RealmsServiceException var22) {
+                this.errorMessage = getLocalizedString("mco.upload.failed", new Object[]{var22.toString()});
+                return;
+            } catch (InterruptedException var23) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
             } finally {
                 this.uploadFinished = true;
                 if (uploadLock.isHeldByCurrentThread()) {
@@ -391,10 +389,11 @@ public class RealmsUploadScreen extends RealmsScreen {
                         file.delete();
                     }
 
-                } else {
-                    return;
                 }
+
+                return;
             }
+
         })).start();
     }
 

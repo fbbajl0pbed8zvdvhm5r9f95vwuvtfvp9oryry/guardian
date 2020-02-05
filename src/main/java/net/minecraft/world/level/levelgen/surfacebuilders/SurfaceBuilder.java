@@ -21,8 +21,13 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final BlockState RED_SAND;
     public static final BlockState WHITE_TERRACOTTA;
     public static final BlockState MYCELIUM;
+    public static final BlockState SOUL_SAND;
     public static final BlockState NETHERRACK;
     public static final BlockState ENDSTONE;
+    public static final BlockState CRIMSON_NYLIUM;
+    public static final BlockState WARPED_NYLIUM;
+    public static final BlockState NETHER_WART_BLOCK;
+    public static final BlockState WARPED_WART_BLOCK;
     public static final SurfaceBuilderBaseConfiguration CONFIG_EMPTY;
     public static final SurfaceBuilderBaseConfiguration CONFIG_PODZOL;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GRAVEL;
@@ -36,7 +41,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilderBaseConfiguration CONFIG_BADLANDS;
     public static final SurfaceBuilderBaseConfiguration CONFIG_MYCELIUM;
     public static final SurfaceBuilderBaseConfiguration CONFIG_HELL;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_SOUL_SAND_VALLEY;
     public static final SurfaceBuilderBaseConfiguration CONFIG_THEEND;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_CRIMSON_FOREST;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_WARPED_FOREST;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> DEFAULT;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> MOUNTAIN;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SHATTERED_SAVANNA;
@@ -48,6 +56,8 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> ERODED_BADLANDS;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> FROZEN_OCEAN;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NETHER;
+    public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NETHER_FOREST;
+    public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SOUL_SAND_VALLEY;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NOPE;
     private final Function<Dynamic<?>, ? extends C> configurationFactory;
 
@@ -76,8 +86,13 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         RED_SAND = Blocks.RED_SAND.defaultBlockState();
         WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultBlockState();
         MYCELIUM = Blocks.MYCELIUM.defaultBlockState();
+        SOUL_SAND = Blocks.SOUL_SAND.defaultBlockState();
         NETHERRACK = Blocks.NETHERRACK.defaultBlockState();
         ENDSTONE = Blocks.END_STONE.defaultBlockState();
+        CRIMSON_NYLIUM = Blocks.CRIMSON_NYLIUM.defaultBlockState();
+        WARPED_NYLIUM = Blocks.WARPED_NYLIUM.defaultBlockState();
+        NETHER_WART_BLOCK = Blocks.NETHER_WART_BLOCK.defaultBlockState();
+        WARPED_WART_BLOCK = Blocks.WARPED_WART_BLOCK.defaultBlockState();
         CONFIG_EMPTY = new SurfaceBuilderBaseConfiguration(AIR, AIR, AIR);
         CONFIG_PODZOL = new SurfaceBuilderBaseConfiguration(PODZOL, DIRT, GRAVEL);
         CONFIG_GRAVEL = new SurfaceBuilderBaseConfiguration(GRAVEL, GRAVEL, GRAVEL);
@@ -91,7 +106,10 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         CONFIG_BADLANDS = new SurfaceBuilderBaseConfiguration(RED_SAND, WHITE_TERRACOTTA, GRAVEL);
         CONFIG_MYCELIUM = new SurfaceBuilderBaseConfiguration(MYCELIUM, DIRT, GRAVEL);
         CONFIG_HELL = new SurfaceBuilderBaseConfiguration(NETHERRACK, NETHERRACK, NETHERRACK);
+        CONFIG_SOUL_SAND_VALLEY = new SurfaceBuilderBaseConfiguration(SOUL_SAND, SOUL_SAND, SOUL_SAND);
         CONFIG_THEEND = new SurfaceBuilderBaseConfiguration(ENDSTONE, ENDSTONE, ENDSTONE);
+        CONFIG_CRIMSON_FOREST = new SurfaceBuilderBaseConfiguration(CRIMSON_NYLIUM, NETHERRACK, NETHER_WART_BLOCK);
+        CONFIG_WARPED_FOREST = new SurfaceBuilderBaseConfiguration(WARPED_NYLIUM, NETHERRACK, WARPED_WART_BLOCK);
         DEFAULT = register("default", new DefaultSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         MOUNTAIN = register("mountain", new MountainSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         SHATTERED_SAVANNA = register("shattered_savanna", new ShatteredSavanaSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
@@ -103,6 +121,8 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         ERODED_BADLANDS = register("eroded_badlands", new ErodedBadlandsSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         FROZEN_OCEAN = register("frozen_ocean", new FrozenOceanSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         NETHER = register("nether", new NetherSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
+        NETHER_FOREST = register("nether_forest", new NetherForestSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
+        SOUL_SAND_VALLEY = register("soul_sand_valley", new SoulSandValleySurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         NOPE = register("nope", new NopeSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
     }
 }

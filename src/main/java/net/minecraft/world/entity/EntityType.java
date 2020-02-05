@@ -78,6 +78,7 @@ import net.minecraft.world.entity.monster.Evoker;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.monster.Guardian;
+import net.minecraft.world.entity.monster.Hoglin;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Illusioner;
 import net.minecraft.world.entity.monster.MagmaCube;
@@ -236,6 +237,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER;
     public static final EntityType<Phantom> PHANTOM;
     public static final EntityType<Ravager> RAVAGER;
+    public static final EntityType<Hoglin> HOGLIN;
     public static final EntityType<LightningBolt> LIGHTNING_BOLT;
     public static final EntityType<Player> PLAYER;
     public static final EntityType<FishingHook> FISHING_BOBBER;
@@ -605,6 +607,7 @@ public class EntityType<T extends Entity> {
         ZOMBIE_VILLAGER = register("zombie_villager", EntityType.Builder.of(ZombieVillager::new, MobCategory.MONSTER).sized(0.6F, 1.95F));
         PHANTOM = register("phantom", EntityType.Builder.of(Phantom::new, MobCategory.MONSTER).sized(0.9F, 0.5F));
         RAVAGER = register("ravager", EntityType.Builder.of(Ravager::new, MobCategory.MONSTER).sized(1.95F, 2.2F));
+        HOGLIN = register("hoglin", EntityType.Builder.of(Hoglin::new, MobCategory.MONSTER).sized(0.9F, 0.9F));
         LIGHTNING_BOLT = register("lightning_bolt", EntityType.Builder.createNothing(MobCategory.MISC).noSave().sized(0.0F, 0.0F));
         PLAYER = register("player", EntityType.Builder.createNothing(MobCategory.MISC).noSave().noSummon().sized(0.6F, 1.8F));
         FISHING_BOBBER = register("fishing_bobber", EntityType.Builder.createNothing(MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F));
@@ -668,7 +671,7 @@ public class EntityType<T extends Entity> {
             if (this.serialize) {
                 try {
                     DataFixers.getDataFixer().getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getWorldVersion())).getChoiceType(References.ENTITY_TREE, string);
-                } catch (IllegalStateException var3) {
+                } catch (IllegalArgumentException var3) {
                     if (SharedConstants.IS_RUNNING_IN_IDE) {
                         throw var3;
                     }

@@ -1,13 +1,18 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
 public class RepairItemRecipe extends CustomRecipe {
@@ -37,14 +42,14 @@ public class RepairItemRecipe extends CustomRecipe {
     public ItemStack assemble(CraftingContainer craftingContainer) {
         List<ItemStack> list = Lists.newArrayList();
 
-        ItemStack itemStack;
+        ItemStack itemStack4;
         for(int i = 0; i < craftingContainer.getContainerSize(); ++i) {
-            itemStack = craftingContainer.getItem(i);
-            if (!itemStack.isEmpty()) {
-                list.add(itemStack);
+            itemStack4 = craftingContainer.getItem(i);
+            if (!itemStack4.isEmpty()) {
+                list.add(itemStack4);
                 if (list.size() > 1) {
                     ItemStack itemStack2 = (ItemStack)list.get(0);
-                    if (itemStack.getItem() != itemStack2.getItem() || itemStack2.getCount() != 1 || itemStack.getCount() != 1 || !itemStack2.getItem().canBeDepleted()) {
+                    if (itemStack4.getItem() != itemStack2.getItem() || itemStack2.getCount() != 1 || itemStack4.getCount() != 1 || !itemStack2.getItem().canBeDepleted()) {
                         return ItemStack.EMPTY;
                     }
                 }
@@ -53,11 +58,11 @@ public class RepairItemRecipe extends CustomRecipe {
 
         if (list.size() == 2) {
             ItemStack itemStack3 = (ItemStack)list.get(0);
-            itemStack = (ItemStack)list.get(1);
-            if (itemStack3.getItem() == itemStack.getItem() && itemStack3.getCount() == 1 && itemStack.getCount() == 1 && itemStack3.getItem().canBeDepleted()) {
+            itemStack4 = (ItemStack)list.get(1);
+            if (itemStack3.getItem() == itemStack4.getItem() && itemStack3.getCount() == 1 && itemStack4.getCount() == 1 && itemStack3.getItem().canBeDepleted()) {
                 Item item = itemStack3.getItem();
                 int j = item.getMaxDamage() - itemStack3.getDamageValue();
-                int k = item.getMaxDamage() - itemStack.getDamageValue();
+                int k = item.getMaxDamage() - itemStack4.getDamageValue();
                 int l = j + k + item.getMaxDamage() * 5 / 100;
                 int m = item.getMaxDamage() - l;
                 if (m < 0) {
@@ -66,6 +71,20 @@ public class RepairItemRecipe extends CustomRecipe {
 
                 ItemStack itemStack5 = new ItemStack(itemStack3.getItem());
                 itemStack5.setDamageValue(m);
+                Map<Enchantment, Integer> map = Maps.newHashMap();
+                Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
+                Map<Enchantment, Integer> map3 = EnchantmentHelper.getEnchantments(itemStack4);
+                Registry.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach((enchantment) -> {
+                    int i = Math.max((Integer)map2.getOrDefault(enchantment, 0), (Integer)map3.getOrDefault(enchantment, 0));
+                    if (i > 0) {
+                        map.put(enchantment, i);
+                    }
+
+                });
+                if (!map.isEmpty()) {
+                    EnchantmentHelper.setEnchantments(map, itemStack5);
+                }
+
                 return itemStack5;
             }
         }

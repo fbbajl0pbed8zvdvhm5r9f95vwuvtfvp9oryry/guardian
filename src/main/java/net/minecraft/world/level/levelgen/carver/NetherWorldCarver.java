@@ -1,0 +1,63 @@
+package net.minecraft.world.level.levelgen.carver;
+
+import com.google.common.collect.ImmutableSet;
+import com.mojang.datafixers.Dynamic;
+import java.util.BitSet;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
+import net.minecraft.world.level.material.Fluids;
+
+public class NetherWorldCarver extends CaveWorldCarver {
+    public NetherWorldCarver(Function<Dynamic<?>, ? extends ProbabilityFeatureConfiguration> function) {
+        super(function, 128);
+        this.replaceableBlocks = ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRASS_BLOCK, Blocks.NETHERRACK, Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
+        this.liquids = ImmutableSet.of(Fluids.LAVA, Fluids.WATER);
+    }
+
+    protected int getCaveBound() {
+        return 10;
+    }
+
+    protected float getThickness(Random random) {
+        return (random.nextFloat() * 2.0F + random.nextFloat()) * 2.0F;
+    }
+
+    protected double getYScale() {
+        return 5.0;
+    }
+
+    protected int getCaveY(Random random) {
+        return random.nextInt(this.genHeight);
+    }
+
+    protected boolean carveBlock(ChunkAccess chunkAccess, Function<BlockPos, Biome> function, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, BlockPos.MutableBlockPos mutableBlockPos3, int i, int j, int k, int l, int m, int n, int o, int p, AtomicBoolean atomicBoolean) {
+        int q = n | p << 4 | o << 8;
+        if (bitSet.get(q)) {
+            return false;
+        } else {
+            bitSet.set(q);
+            mutableBlockPos.set(l, o, m);
+            if (this.canReplaceBlock(chunkAccess.getBlockState(mutableBlockPos))) {
+                BlockState blockState2;
+                if (o <= 31) {
+                    blockState2 = LAVA.createLegacyBlock();
+                } else {
+                    blockState2 = CAVE_AIR;
+                }
+
+                chunkAccess.setBlockState(mutableBlockPos, blockState2, false);
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+}
+

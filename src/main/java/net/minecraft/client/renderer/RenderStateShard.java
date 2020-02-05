@@ -86,6 +86,7 @@ public abstract class RenderStateShard {
     protected static final WriteMaskStateShard DEPTH_WRITE;
     protected static final LayeringStateShard NO_LAYERING;
     protected static final LayeringStateShard POLYGON_OFFSET_LAYERING;
+    protected static final LayeringStateShard SHADOW_LAYERING;
     protected static final LayeringStateShard PROJECTION_LAYERING;
     protected static final FogStateShard NO_FOG;
     protected static final FogStateShard FOG;
@@ -121,6 +122,10 @@ public abstract class RenderStateShard {
 
     public int hashCode() {
         return this.name.hashCode();
+    }
+
+    public String toString() {
+        return this.name;
     }
 
     private static void setupGlintTexturing(float f) {
@@ -170,9 +175,9 @@ public abstract class RenderStateShard {
         NO_DIFFUSE_LIGHTING = new DiffuseLightingStateShard(false);
         CULL = new CullStateShard(true);
         NO_CULL = new CullStateShard(false);
-        NO_DEPTH_TEST = new DepthTestStateShard(519);
-        EQUAL_DEPTH_TEST = new DepthTestStateShard(514);
-        LEQUAL_DEPTH_TEST = new DepthTestStateShard(515);
+        NO_DEPTH_TEST = new DepthTestStateShard("always", 519);
+        EQUAL_DEPTH_TEST = new DepthTestStateShard("==", 514);
+        LEQUAL_DEPTH_TEST = new DepthTestStateShard("<=", 515);
         COLOR_DEPTH_WRITE = new WriteMaskStateShard(true, true);
         COLOR_WRITE = new WriteMaskStateShard(true, false);
         DEPTH_WRITE = new WriteMaskStateShard(false, true);
@@ -186,6 +191,10 @@ public abstract class RenderStateShard {
             RenderSystem.polygonOffset(0.0F, 0.0F);
             RenderSystem.disablePolygonOffset();
         });
+        SHADOW_LAYERING = new LayeringStateShard("shadow_layering", () -> {
+            RenderSystem.pushMatrix();
+            RenderSystem.scalef(0.99975586F, 0.99975586F, 0.99975586F);
+        }, RenderSystem::popMatrix);
         PROJECTION_LAYERING = new LayeringStateShard("projection_layering", () -> {
             RenderSystem.matrixMode(5889);
             RenderSystem.pushMatrix();
@@ -228,7 +237,7 @@ public abstract class RenderStateShard {
         private final OptionalDouble width;
 
         public LineStateShard(OptionalDouble optionalDouble) {
-            super("alpha", () -> {
+            super("line_width", () -> {
                 if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
                     if (optionalDouble.isPresent()) {
                         RenderSystem.lineWidth((float)optionalDouble.getAsDouble());
@@ -258,6 +267,10 @@ public abstract class RenderStateShard {
 
         public int hashCode() {
             return Objects.hash(new Object[]{super.hashCode(), this.width});
+        }
+
+        public String toString() {
+            return this.name + '[' + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + ']';
         }
     }
 
@@ -325,13 +338,18 @@ public abstract class RenderStateShard {
         public int hashCode() {
             return Objects.hash(new Object[]{this.writeColor, this.writeDepth});
         }
+
+        public String toString() {
+            return this.name + "[writeColor=" + this.writeColor + ", writeDepth=" + this.writeDepth + ']';
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public static class DepthTestStateShard extends RenderStateShard {
+        private final String functionName;
         private final int function;
 
-        public DepthTestStateShard(int i) {
+        public DepthTestStateShard(String string, int i) {
             super("depth_test", () -> {
                 if (i != 519) {
                     RenderSystem.enableDepthTest();
@@ -345,6 +363,7 @@ public abstract class RenderStateShard {
                 }
 
             });
+            this.functionName = string;
             this.function = i;
         }
 
@@ -362,19 +381,23 @@ public abstract class RenderStateShard {
         public int hashCode() {
             return Integer.hashCode(this.function);
         }
+
+        public String toString() {
+            return this.name + '[' + this.functionName + ']';
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public static class CullStateShard extends BooleanStateShard {
         public CullStateShard(boolean bl) {
             super("cull", () -> {
-                if (bl) {
-                    RenderSystem.enableCull();
+                if (!bl) {
+                    RenderSystem.disableCull();
                 }
 
             }, () -> {
-                if (bl) {
-                    RenderSystem.disableCull();
+                if (!bl) {
+                    RenderSystem.enableCull();
                 }
 
             }, bl);
@@ -454,6 +477,10 @@ public abstract class RenderStateShard {
 
         public int hashCode() {
             return Boolean.hashCode(this.enabled);
+        }
+
+        public String toString() {
+            return this.name + '[' + this.enabled + ']';
         }
     }
 
@@ -588,6 +615,10 @@ public abstract class RenderStateShard {
             return this.texture.hashCode();
         }
 
+        public String toString() {
+            return this.name + '[' + this.texture + "(blur=" + this.blur + ", mipmap=" + this.mipmap + ")]";
+        }
+
         protected Optional<ResourceLocation> texture() {
             return this.texture;
         }
@@ -619,6 +650,10 @@ public abstract class RenderStateShard {
 
         public int hashCode() {
             return Boolean.hashCode(this.smooth);
+        }
+
+        public String toString() {
+            return this.name + '[' + (this.smooth ? "smooth" : "flat") + ']';
         }
     }
 
@@ -658,6 +693,10 @@ public abstract class RenderStateShard {
 
         public int hashCode() {
             return Objects.hash(new Object[]{super.hashCode(), this.cutoff});
+        }
+
+        public String toString() {
+            return this.name + '[' + this.cutoff + ']';
         }
     }
 

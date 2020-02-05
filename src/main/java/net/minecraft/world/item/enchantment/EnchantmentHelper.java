@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
@@ -249,17 +250,24 @@ public class EnchantmentHelper {
 
     @Nullable
     public static Map.Entry<EquipmentSlot, ItemStack> getRandomItemWith(Enchantment enchantment, LivingEntity livingEntity) {
+        return getRandomItemWith(enchantment, livingEntity, (itemStack) -> {
+            return true;
+        });
+    }
+
+    @Nullable
+    public static Map.Entry<EquipmentSlot, ItemStack> getRandomItemWith(Enchantment enchantment, LivingEntity livingEntity, Predicate<ItemStack> predicate) {
         Map<EquipmentSlot, ItemStack> map = enchantment.getSlotItems(livingEntity);
         if (map.isEmpty()) {
             return null;
         } else {
             List<Map.Entry<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
-            Iterator var4 = map.entrySet().iterator();
+            Iterator var5 = map.entrySet().iterator();
 
-            while(var4.hasNext()) {
-                Map.Entry<EquipmentSlot, ItemStack> entry = (Map.Entry)var4.next();
+            while(var5.hasNext()) {
+                Map.Entry<EquipmentSlot, ItemStack> entry = (Map.Entry)var5.next();
                 ItemStack itemStack = (ItemStack)entry.getValue();
-                if (!itemStack.isEmpty() && getItemEnchantmentLevel(enchantment, itemStack) > 0) {
+                if (!itemStack.isEmpty() && getItemEnchantmentLevel(enchantment, itemStack) > 0 && predicate.test(itemStack)) {
                     list.add(entry);
                 }
             }

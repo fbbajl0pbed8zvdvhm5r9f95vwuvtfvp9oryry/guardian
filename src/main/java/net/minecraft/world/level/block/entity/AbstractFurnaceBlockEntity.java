@@ -2,6 +2,9 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +45,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     private int cookingProgress;
     private int cookingTotalTime;
     protected final ContainerData dataAccess;
-    private final Map<ResourceLocation, Integer> recipesUsed;
+    private final Object2IntOpenHashMap<ResourceLocation> recipesUsed;
     protected final RecipeType<? extends AbstractCookingRecipe> recipeType;
 
     protected AbstractFurnaceBlockEntity(BlockEntityType<?> blockEntityType, RecipeType<? extends AbstractCookingRecipe> recipeType) {
@@ -85,7 +88,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 return 4;
             }
         };
-        this.recipesUsed = Maps.newHashMap();
+        this.recipesUsed = new Object2IntOpenHashMap();
         this.recipeType = recipeType;
     }
 
@@ -180,12 +183,12 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         this.cookingProgress = compoundTag.getShort("CookTime");
         this.cookingTotalTime = compoundTag.getShort("CookTimeTotal");
         this.litDuration = this.getBurnDuration((ItemStack)this.items.get(1));
-        int i = compoundTag.getShort("RecipesUsedSize");
+        CompoundTag compoundTag2 = compoundTag.getCompound("RecipesUsed");
+        Iterator var3 = compoundTag2.getAllKeys().iterator();
 
-        for(int j = 0; j < i; ++j) {
-            ResourceLocation resourceLocation = new ResourceLocation(compoundTag.getString("RecipeLocation" + j));
-            int k = compoundTag.getInt("RecipeAmount" + j);
-            this.recipesUsed.put(resourceLocation, k);
+        while(var3.hasNext()) {
+            String string = (String)var3.next();
+            this.recipesUsed.put(new ResourceLocation(string), compoundTag2.getInt(string));
         }
 
     }
@@ -196,15 +199,11 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         compoundTag.putShort("CookTime", (short)this.cookingProgress);
         compoundTag.putShort("CookTimeTotal", (short)this.cookingTotalTime);
         ContainerHelper.saveAllItems(compoundTag, this.items);
-        compoundTag.putShort("RecipesUsedSize", (short)this.recipesUsed.size());
-        int i = 0;
-
-        for(Iterator var3 = this.recipesUsed.entrySet().iterator(); var3.hasNext(); ++i) {
-            Map.Entry<ResourceLocation, Integer> entry = (Map.Entry)var3.next();
-            compoundTag.putString("RecipeLocation" + i, ((ResourceLocation)entry.getKey()).toString());
-            compoundTag.putInt("RecipeAmount" + i, (Integer)entry.getValue());
-        }
-
+        CompoundTag compoundTag2 = new CompoundTag();
+        this.recipesUsed.forEach((resourceLocation, integer) -> {
+            compoundTag2.putInt(resourceLocation.toString(), integer);
+        });
+        compoundTag.put("RecipesUsed", compoundTag2);
         return compoundTag;
     }
 
@@ -421,9 +420,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
     public void setRecipeUsed(@Nullable Recipe<?> recipe) {
         if (recipe != null) {
-            this.recipesUsed.compute(recipe.getId(), (resourceLocation, integer) -> {
-                return 1 + (integer == null ? 0 : integer);
-            });
+            ResourceLocation resourceLocation = recipe.getId();
+            this.recipesUsed.addTo(resourceLocation, 1);
         }
 
     }
@@ -438,13 +436,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
     public void awardResetAndExperience(Player player) {
         List<Recipe<?>> list = Lists.newArrayList();
-        Iterator var3 = this.recipesUsed.entrySet().iterator();
+        ObjectIterator var3 = this.recipesUsed.object2IntEntrySet().iterator();
 
         while(var3.hasNext()) {
-            Map.Entry<ResourceLocation, Integer> entry = (Map.Entry)var3.next();
+            Object2IntMap.Entry<ResourceLocation> entry = (Object2IntMap.Entry)var3.next();
             player.level.getRecipeManager().byKey((ResourceLocation)entry.getKey()).ifPresent((recipe) -> {
                 list.add(recipe);
-                createExperience(player, (Integer)entry.getValue(), ((AbstractCookingRecipe)recipe).getExperience());
+                createExperience(player, entry.getIntValue(), ((AbstractCookingRecipe)recipe).getExperience());
             });
         }
 

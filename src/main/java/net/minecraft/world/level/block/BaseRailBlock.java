@@ -47,12 +47,17 @@ public abstract class BaseRailBlock extends Block {
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState2.getBlock() != blockState.getBlock()) {
-            blockState = this.updateDir(level, blockPos, blockState, true);
-            if (this.isStraight) {
-                blockState.neighborChanged(level, blockPos, this, blockPos, bl);
-            }
-
+            this.updateState(blockState, level, blockPos, bl);
         }
+    }
+
+    protected BlockState updateState(BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
+        blockState = this.updateDir(level, blockPos, blockState, true);
+        if (this.isStraight) {
+            blockState.neighborChanged(level, blockPos, this, blockPos, bl);
+        }
+
+        return blockState;
     }
 
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {

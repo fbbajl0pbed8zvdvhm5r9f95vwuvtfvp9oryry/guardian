@@ -260,7 +260,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
             while(var3.hasNext()) {
                 Cat cat = (Cat)var3.next();
-                if (cat.isSitting()) {
+                if (cat.isInSittingPose()) {
                     return true;
                 }
             }

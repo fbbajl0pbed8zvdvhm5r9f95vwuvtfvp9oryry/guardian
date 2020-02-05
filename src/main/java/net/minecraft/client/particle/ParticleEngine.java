@@ -115,6 +115,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.FIREWORK, (SpriteParticleRegistration)(FireworkParticles.SparkProvider::new));
         this.register(ParticleTypes.FISHING, (SpriteParticleRegistration)(WakeParticle.Provider::new));
         this.register(ParticleTypes.FLAME, (SpriteParticleRegistration)(FlameParticle.Provider::new));
+        this.register(ParticleTypes.SOUL_FIRE_FLAME, (SpriteParticleRegistration)(FlameParticle.Provider::new));
         this.register(ParticleTypes.FLASH, (SpriteParticleRegistration)(FireworkParticles.FlashProvider::new));
         this.register(ParticleTypes.HAPPY_VILLAGER, (SpriteParticleRegistration)(SuspendedTownParticle.HappyVillagerProvider::new));
         this.register(ParticleTypes.HEART, (SpriteParticleRegistration)(HeartParticle.Provider::new));
@@ -136,13 +137,16 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.SWEEP_ATTACK, (SpriteParticleRegistration)(AttackSweepParticle.Provider::new));
         this.register(ParticleTypes.TOTEM_OF_UNDYING, (SpriteParticleRegistration)(TotemParticle.Provider::new));
         this.register(ParticleTypes.SQUID_INK, (SpriteParticleRegistration)(SquidInkParticle.Provider::new));
-        this.register(ParticleTypes.UNDERWATER, (SpriteParticleRegistration)(SuspendedParticle.Provider::new));
+        this.register(ParticleTypes.UNDERWATER, (SpriteParticleRegistration)(SuspendedParticle.UnderwaterProvider::new));
         this.register(ParticleTypes.SPLASH, (SpriteParticleRegistration)(SplashParticle.Provider::new));
         this.register(ParticleTypes.WITCH, (SpriteParticleRegistration)(SpellParticle.WitchProvider::new));
         this.register(ParticleTypes.DRIPPING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyHangProvider::new));
         this.register(ParticleTypes.FALLING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyFallProvider::new));
         this.register(ParticleTypes.LANDING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyLandProvider::new));
         this.register(ParticleTypes.FALLING_NECTAR, (SpriteParticleRegistration)(DripParticle.NectarFallProvider::new));
+        this.register(ParticleTypes.ASH, (SpriteParticleRegistration)(AshParticle.Provider::new));
+        this.register(ParticleTypes.CRIMSON_SPORE, (SpriteParticleRegistration)(SuspendedParticle.CrimsonSporeProvider::new));
+        this.register(ParticleTypes.WARPED_SPORE, (SpriteParticleRegistration)(SuspendedParticle.WarpedSporeProvider::new));
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {

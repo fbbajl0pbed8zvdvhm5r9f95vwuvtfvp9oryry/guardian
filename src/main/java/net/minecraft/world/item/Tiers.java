@@ -21,6 +21,9 @@ public enum Tiers implements Tier {
     }),
     GOLD(0, 32, 12.0F, 0.0F, 22, () -> {
         return Ingredient.of(Items.GOLD_INGOT);
+    }),
+    NETHERITE(4, 2031, 9.0F, 4.0F, 15, () -> {
+        return Ingredient.of(Items.NETHERITE_INGOT);
     });
 
     private final int level;

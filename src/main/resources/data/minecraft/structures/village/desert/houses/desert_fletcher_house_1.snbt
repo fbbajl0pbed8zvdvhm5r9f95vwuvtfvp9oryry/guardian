@@ -767,7 +767,7 @@
         {pos: [0, 10, 10], state: "minecraft:air"},
         {pos: [1, 10, 10], state: "minecraft:air"},
         {pos: [2, 10, 10], state: "minecraft:air"},
-        {pos: [3, 10, 10], state: "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
+        {pos: [3, 10, 10], state: "minecraft:sandstone_wall{east:none,waterlogged:false,south:none,north:none,west:none,up:true}"},
         {pos: [4, 10, 10], state: "minecraft:air"},
         {pos: [5, 10, 10], state: "minecraft:air"},
         {pos: [0, 10, 11], state: "minecraft:air"},
@@ -869,7 +869,7 @@
         "minecraft:smooth_sandstone_slab{waterlogged:false,type:bottom}",
         "minecraft:wall_torch{facing:north}",
         "minecraft:smooth_sandstone_slab{waterlogged:false,type:double}",
-        "minecraft:sandstone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}",
+        "minecraft:sandstone_wall{east:none,waterlogged:false,south:none,north:none,west:none,up:true}",
         "minecraft:torch"
     ]
 }

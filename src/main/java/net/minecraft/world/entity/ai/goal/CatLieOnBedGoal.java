@@ -18,12 +18,12 @@ public class CatLieOnBedGoal extends MoveToBlockGoal {
     }
 
     public boolean canUse() {
-        return this.cat.isTame() && !this.cat.isSitting() && !this.cat.isLying() && super.canUse();
+        return this.cat.isTame() && !this.cat.isOrderedToSit() && !this.cat.isLying() && super.canUse();
     }
 
     public void start() {
         super.start();
-        this.cat.getSitGoal().wantToSit(false);
+        this.cat.setInSittingPose(false);
     }
 
     protected int nextStartTick(PathfinderMob pathfinderMob) {
@@ -37,7 +37,7 @@ public class CatLieOnBedGoal extends MoveToBlockGoal {
 
     public void tick() {
         super.tick();
-        this.cat.getSitGoal().wantToSit(false);
+        this.cat.setInSittingPose(false);
         if (!this.isReachedTarget()) {
             this.cat.setLying(false);
         } else if (!this.cat.isLying()) {

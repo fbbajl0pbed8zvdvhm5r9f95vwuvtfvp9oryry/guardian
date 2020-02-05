@@ -44,7 +44,7 @@ public class Endermite extends Monster {
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
-        return 0.1F;
+        return 0.13F;
     }
 
     protected void registerAttributes() {

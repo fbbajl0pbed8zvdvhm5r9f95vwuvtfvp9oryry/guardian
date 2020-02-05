@@ -65,7 +65,7 @@ public class McRegionUpgrader {
         }
 
         convertRegions(new File(file, "region"), list, biomeSource2, 0, i, progressListener);
-        convertRegions(new File(file2, "region"), list2, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData)).setBiome(Biomes.NETHER)), list.size(), i, progressListener);
+        convertRegions(new File(file2, "region"), list2, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData)).setBiome(Biomes.NETHER_WASTES)), list.size(), i, progressListener);
         convertRegions(new File(file3, "region"), list3, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData)).setBiome(Biomes.THE_END)), list.size() + list2.size(), i, progressListener);
         levelData.setVersion(19133);
         if (levelData.getGeneratorType() == LevelType.NORMAL_1_1) {

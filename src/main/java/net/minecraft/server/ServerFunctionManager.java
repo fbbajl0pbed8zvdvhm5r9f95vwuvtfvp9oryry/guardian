@@ -25,7 +25,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.server.packs.resources.SimpleResource;
 import net.minecraft.tags.TagCollection;
-import net.minecraft.util.profiling.GameProfiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec2;
@@ -74,7 +74,7 @@ public class ServerFunctionManager implements ResourceManagerReloadListener {
     }
 
     public void tick() {
-        GameProfiler var10000 = this.server.getProfiler();
+        ProfilerFiller var10000 = this.server.getProfiler();
         ResourceLocation var10001 = TICK_FUNCTION_TAG;
         var10000.push(var10001::toString);
         Iterator var1 = this.ticking.iterator();

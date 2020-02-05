@@ -30,6 +30,7 @@ public class ParticleTypes {
     public static final SimpleParticleType FIREWORK;
     public static final SimpleParticleType FISHING;
     public static final SimpleParticleType FLAME;
+    public static final SimpleParticleType SOUL_FIRE_FLAME;
     public static final SimpleParticleType FLASH;
     public static final SimpleParticleType HAPPY_VILLAGER;
     public static final SimpleParticleType COMPOSTER;
@@ -65,6 +66,9 @@ public class ParticleTypes {
     public static final SimpleParticleType FALLING_HONEY;
     public static final SimpleParticleType LANDING_HONEY;
     public static final SimpleParticleType FALLING_NECTAR;
+    public static final SimpleParticleType ASH;
+    public static final SimpleParticleType CRIMSON_SPORE;
+    public static final SimpleParticleType WARPED_SPORE;
 
     private static SimpleParticleType register(String string, boolean bl) {
         return (SimpleParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new SimpleParticleType(bl));
@@ -99,6 +103,7 @@ public class ParticleTypes {
         FIREWORK = register("firework", false);
         FISHING = register("fishing", false);
         FLAME = register("flame", false);
+        SOUL_FIRE_FLAME = register("soul_fire_flame", false);
         FLASH = register("flash", false);
         HAPPY_VILLAGER = register("happy_villager", false);
         COMPOSTER = register("composter", false);
@@ -134,6 +139,9 @@ public class ParticleTypes {
         FALLING_HONEY = register("falling_honey", false);
         LANDING_HONEY = register("landing_honey", false);
         FALLING_NECTAR = register("falling_nectar", false);
+        ASH = register("ash", false);
+        CRIMSON_SPORE = register("crimson_spore", false);
+        WARPED_SPORE = register("warped_spore", false);
     }
 }
 

@@ -33,28 +33,19 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
         return SHAPE;
     }
 
-    @Nullable
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        return fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8 ? this.getStateForPlacement((LevelAccessor)blockPlaceContext.getLevel()) : null;
-    }
-
     public BlockState getStateForPlacement(LevelAccessor levelAccessor) {
         return (BlockState)this.defaultBlockState().setValue(AGE, levelAccessor.getRandom().nextInt(25));
-    }
-
-    public FluidState getFluidState(BlockState blockState) {
-        return Fluids.WATER.getSource(false);
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (!blockState.canSurvive(serverLevel, blockPos)) {
             serverLevel.destroyBlock(blockPos, true);
         } else {
-            BlockPos blockPos2 = blockPos.above();
-            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-            if (blockState2.getBlock() == Blocks.WATER && (Integer)blockState.getValue(AGE) < 25 && random.nextDouble() < 0.14) {
-                serverLevel.setBlockAndUpdate(blockPos2, (BlockState)blockState.cycle(AGE));
+            if ((Integer)blockState.getValue(AGE) < 25 && random.nextDouble() < 0.14) {
+                BlockPos blockPos2 = blockPos.above();
+                if (serverLevel.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
+                    serverLevel.setBlockAndUpdate(blockPos2, (BlockState)blockState.cycle(AGE));
+                }
             }
 
         }
@@ -72,11 +63,7 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        if (!blockState.canSurvive(levelAccessor, blockPos)) {
-            if (direction == Direction.DOWN) {
-                return Blocks.AIR.defaultBlockState();
-            }
-
+        if (direction == Direction.DOWN && !blockState.canSurvive(levelAccessor, blockPos)) {
             levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
@@ -98,6 +85,16 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
         return false;
+    }
+
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+        return fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8 ? this.getStateForPlacement((LevelAccessor)blockPlaceContext.getLevel()) : null;
+    }
+
+    public FluidState getFluidState(BlockState blockState) {
+        return Fluids.WATER.getSource(false);
     }
 
     static {

@@ -25,6 +25,7 @@ public final class Material {
     public static final Material SPONGE;
     public static final Material SHULKER_SHELL;
     public static final Material WOOD;
+    public static final Material NETHER_WOOD;
     public static final Material BAMBOO_SAPLING;
     public static final Material BAMBOO;
     public static final Material WOOL;
@@ -126,6 +127,7 @@ public final class Material {
         SPONGE = (new Builder(MaterialColor.COLOR_YELLOW)).build();
         SHULKER_SHELL = (new Builder(MaterialColor.COLOR_PURPLE)).build();
         WOOD = (new Builder(MaterialColor.WOOD)).flammable().build();
+        NETHER_WOOD = (new Builder(MaterialColor.WOOD)).build();
         BAMBOO_SAPLING = (new Builder(MaterialColor.WOOD)).flammable().destroyOnPush().noCollider().build();
         BAMBOO = (new Builder(MaterialColor.WOOD)).flammable().destroyOnPush().build();
         WOOL = (new Builder(MaterialColor.WOOL)).flammable().build();

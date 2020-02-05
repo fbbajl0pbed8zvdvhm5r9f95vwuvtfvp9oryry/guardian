@@ -115,13 +115,13 @@ public abstract class AbstractContainerMenu {
             ItemStack itemStack = ((Slot)this.slots.get(j)).getItem();
             ItemStack itemStack2 = (ItemStack)this.lastSlots.get(j);
             if (!ItemStack.matches(itemStack2, itemStack)) {
-                itemStack2 = itemStack.copy();
-                this.lastSlots.set(j, itemStack2);
-                Iterator var4 = this.containerListeners.iterator();
+                ItemStack itemStack3 = itemStack.copy();
+                this.lastSlots.set(j, itemStack3);
+                Iterator var5 = this.containerListeners.iterator();
 
-                while(var4.hasNext()) {
-                    ContainerListener containerListener = (ContainerListener)var4.next();
-                    containerListener.slotChanged(this, j, itemStack2);
+                while(var5.hasNext()) {
+                    ContainerListener containerListener = (ContainerListener)var5.next();
+                    containerListener.slotChanged(this, j, itemStack3);
                 }
             }
         }
@@ -129,10 +129,10 @@ public abstract class AbstractContainerMenu {
         for(j = 0; j < this.dataSlots.size(); ++j) {
             DataSlot dataSlot = (DataSlot)this.dataSlots.get(j);
             if (dataSlot.checkAndClearUpdateFlag()) {
-                Iterator var7 = this.containerListeners.iterator();
+                Iterator var8 = this.containerListeners.iterator();
 
-                while(var7.hasNext()) {
-                    ContainerListener containerListener2 = (ContainerListener)var7.next();
+                while(var8.hasNext()) {
+                    ContainerListener containerListener2 = (ContainerListener)var8.next();
                     containerListener2.setContainerData(this, j, dataSlot.get());
                 }
             }

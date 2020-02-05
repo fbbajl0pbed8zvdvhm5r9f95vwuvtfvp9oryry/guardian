@@ -47,7 +47,7 @@ public class SetBlockCommand {
             boolean bl2;
             if (mode == SetBlockCommand.Mode.DESTROY) {
                 serverLevel.destroyBlock(blockPos, true);
-                bl2 = !blockInput.getState().isAir();
+                bl2 = !blockInput.getState().isAir() || !serverLevel.getBlockState(blockPos).isAir();
             } else {
                 BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
                 Clearable.tryClear(blockEntity);

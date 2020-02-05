@@ -23,5 +23,59 @@ public interface ProfilerFiller {
     void incrementCounter(String var1);
 
     void incrementCounter(Supplier<String> var1);
+
+    static ProfilerFiller tee(final ProfilerFiller profilerFiller, final ProfilerFiller profilerFiller2) {
+        if (profilerFiller == InactiveProfiler.INSTANCE) {
+            return profilerFiller2;
+        } else {
+            return profilerFiller2 == InactiveProfiler.INSTANCE ? profilerFiller : new ProfilerFiller() {
+                public void startTick() {
+                    profilerFiller.startTick();
+                    profilerFiller2.startTick();
+                }
+
+                public void endTick() {
+                    profilerFiller.endTick();
+                    profilerFiller2.endTick();
+                }
+
+                public void push(String string) {
+                    profilerFiller.push(string);
+                    profilerFiller2.push(string);
+                }
+
+                public void push(Supplier<String> supplier) {
+                    profilerFiller.push(supplier);
+                    profilerFiller2.push(supplier);
+                }
+
+                public void pop() {
+                    profilerFiller.pop();
+                    profilerFiller2.pop();
+                }
+
+                public void popPush(String string) {
+                    profilerFiller.popPush(string);
+                    profilerFiller2.popPush(string);
+                }
+
+                @Environment(EnvType.CLIENT)
+                public void popPush(Supplier<String> supplier) {
+                    profilerFiller.popPush(supplier);
+                    profilerFiller2.popPush(supplier);
+                }
+
+                public void incrementCounter(String string) {
+                    profilerFiller.incrementCounter(string);
+                    profilerFiller2.incrementCounter(string);
+                }
+
+                public void incrementCounter(Supplier<String> supplier) {
+                    profilerFiller.incrementCounter(supplier);
+                    profilerFiller2.incrementCounter(supplier);
+                }
+            };
+        }
+    }
 }
 
