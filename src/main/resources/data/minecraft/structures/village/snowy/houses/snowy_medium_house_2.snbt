@@ -437,7 +437,7 @@
         {pos: [10, 4, 5], state: "minecraft:spruce_planks"},
         {pos: [11, 4, 5], state: "minecraft:spruce_planks"},
         {pos: [12, 4, 5], state: "minecraft:spruce_planks"},
-        {pos: [4, 4, 3], state: "minecraft:furnace{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsedSize: 0s, id: "minecraft:furnace"}},
+        {pos: [4, 4, 3], state: "minecraft:furnace{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:furnace"}},
         {pos: [0, 4, 0], state: "minecraft:air"},
         {pos: [1, 4, 0], state: "minecraft:air"},
         {pos: [13, 4, 0], state: "minecraft:air"},

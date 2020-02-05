@@ -18,6 +18,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ShulkerSharedHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +38,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -86,18 +86,8 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
             Direction direction = blockState.getValue(FACING);
             ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-            boolean bl;
-            if (shulkerBoxBlockEntity.getAnimationStatus() == ShulkerBoxBlockEntity.AnimationStatus.CLOSED) {
-                AABB aABB = Shapes.block()
-                    .bounds()
-                    .expandTowards(0.5F * direction.getStepX(), 0.5F * direction.getStepY(), 0.5F * direction.getStepZ())
-                    .contract(direction.getStepX(), direction.getStepY(), direction.getStepZ());
-                bl = level.noCollision(aABB.move(blockPos.relative(direction)));
-            } else {
-                bl = true;
-            }
-
-            if (bl) {
+            if (shulkerBoxBlockEntity.getAnimationStatus() == ShulkerBoxBlockEntity.AnimationStatus.CLOSED
+                && level.noCollision(ShulkerSharedHelper.openBoundingBox(blockPos, direction))) {
                 player.openMenu(shulkerBoxBlockEntity);
                 player.awardStat(Stats.OPEN_SHULKER_BOX);
             }
@@ -134,7 +124,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
                     itemStack.setHoverName(shulkerBoxBlockEntity.getCustomName());
                 }
 
-                ItemEntity itemEntity = new ItemEntity(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack);
+                ItemEntity itemEntity = new ItemEntity(level, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, itemStack);
                 itemEntity.setDefaultPickUpDelay();
                 level.addFreshEntity(itemEntity);
             } else {

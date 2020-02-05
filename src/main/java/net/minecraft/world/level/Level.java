@@ -9,6 +9,7 @@ import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,6 +26,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -82,16 +84,16 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public final Dimension dimension;
     protected final ChunkSource chunkSource;
     protected final LevelData levelData;
-    private final ProfilerFiller profiler;
+    private final Supplier<ProfilerFiller> profiler;
     public final boolean isClientSide;
     protected boolean updatingBlockEntities;
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
 
     protected Level(
-        LevelData levelData, DimensionType dimensionType, BiFunction<Level, Dimension, ChunkSource> biFunction, ProfilerFiller profilerFiller, boolean bl
+        LevelData levelData, DimensionType dimensionType, BiFunction<Level, Dimension, ChunkSource> biFunction, Supplier<ProfilerFiller> supplier, boolean bl
     ) {
-        this.profiler = profilerFiller;
+        this.profiler = supplier;
         this.levelData = levelData;
         this.dimension = dimensionType.create(this);
         this.chunkSource = biFunction.apply(this, this.dimension);
@@ -185,9 +187,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                     || blockState3.useShapeForLightOcclusion()
                     || blockState2.useShapeForLightOcclusion()
             )) {
-            this.profiler.push("queueCheckLight");
+            this.getProfiler().push("queueCheckLight");
             this.getChunkSource().getLightEngine().checkBlock(blockPos);
-            this.profiler.pop();
+            this.getProfiler().pop();
         }
 
         if (blockState3 == blockState) {
@@ -201,9 +203,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 this.sendBlockUpdated(blockPos, blockState2, blockState, i);
             }
 
-            if (!this.isClientSide && (i & 1) != 0) {
+            if ((i & 1) != 0) {
                 this.blockUpdated(blockPos, blockState2.getBlock());
-                if (blockState.hasAnalogOutputSignal()) {
+                if (!this.isClientSide && blockState.hasAnalogOutputSignal()) {
                     this.updateNeighbourForOutputSignal(blockPos, block);
                 }
             }
@@ -252,13 +254,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public abstract void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i);
-
-    @Override
-    public void blockUpdated(BlockPos blockPos, Block block) {
-        if (this.levelData.getGeneratorType() != LevelType.DEBUG_ALL_BLOCK_STATES) {
-            this.updateNeighborsAt(blockPos, block);
-        }
-    }
 
     public void setBlocksDirty(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
     }
@@ -385,11 +380,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    }
+
+    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
@@ -545,8 +540,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 for (int o = i; o < j; o++) {
                     for (int p = k; p < l; p++) {
                         for (int q = m; q < n; q++) {
-                            Block block = this.getBlockState(pooledMutableBlockPos.set(o, p, q)).getBlock();
-                            if (block == Blocks.FIRE || block == Blocks.LAVA) {
+                            BlockState blockState = this.getBlockState(pooledMutableBlockPos.set(o, p, q));
+                            if (blockState.is(BlockTags.FIRE) || blockState.getBlock() == Blocks.LAVA) {
                                 return true;
                             }
                         }
@@ -556,6 +551,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         return false;
+    }
+
+    public boolean containsMaterial(AABB aABB, Material material) {
+        int i = Mth.floor(aABB.minX);
+        int j = Mth.ceil(aABB.maxX);
+        int k = Mth.floor(aABB.minY);
+        int l = Mth.ceil(aABB.maxY);
+        int m = Mth.floor(aABB.minZ);
+        int n = Mth.ceil(aABB.maxZ);
+        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
+        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> blockMaterialPredicate.test(this.getBlockState(blockPos)));
     }
 
     @Nullable
@@ -585,17 +591,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else {
             return null;
         }
-    }
-
-    public boolean containsMaterial(AABB aABB, Material material) {
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.ceil(aABB.maxY);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
-        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> blockMaterialPredicate.test(this.getBlockState(blockPos)));
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {
@@ -628,13 +623,18 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public boolean extinguishFire(@Nullable Player player, BlockPos blockPos, Direction direction) {
         blockPos = blockPos.relative(direction);
-        if (this.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
+        if (this.getBlockState(blockPos).is(BlockTags.FIRE)) {
             this.levelEvent(player, 1009, blockPos, 0);
             this.removeBlock(blockPos, false);
             return true;
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String gatherChunkSourceStats() {
+        return this.chunkSource.gatherStats();
     }
 
     @Nullable
@@ -662,11 +662,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         return blockEntity;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String gatherChunkSourceStats() {
-        return this.chunkSource.gatherStats();
     }
 
     @Nullable
@@ -725,13 +720,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return isOutsideBuildHeight(blockPos) ? false : this.chunkSource.hasChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
-    public boolean loadedAndEntityCanStandOn(BlockPos blockPos, Entity entity) {
+    public boolean loadedAndEntityCanStandOnFace(BlockPos blockPos, Entity entity, Direction direction) {
         if (isOutsideBuildHeight(blockPos)) {
             return false;
         }
 
         ChunkAccess chunkAccess = this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
-        return chunkAccess == null ? false : chunkAccess.getBlockState(blockPos).entityCanStandOn(this, blockPos, entity);
+        return chunkAccess == null ? false : chunkAccess.getBlockState(blockPos).entityCanStandOnFace(this, blockPos, entity, direction);
+    }
+
+    public boolean loadedAndEntityCanStandOn(BlockPos blockPos, Entity entity) {
+        return this.loadedAndEntityCanStandOnFace(blockPos, entity, Direction.UP);
     }
 
     public void updateSkyBrightness() {
@@ -1176,6 +1175,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public ProfilerFiller getProfiler() {
+        return this.profiler.get();
+    }
+
+    public Supplier<ProfilerFiller> getProfilerSupplier() {
         return this.profiler;
     }
 

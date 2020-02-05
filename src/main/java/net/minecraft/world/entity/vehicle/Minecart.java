@@ -21,7 +21,7 @@ public class Minecart extends AbstractMinecart {
         }
 
         if (this.isVehicle()) {
-            return true;
+            return false;
         }
 
         if (!this.level.isClientSide) {

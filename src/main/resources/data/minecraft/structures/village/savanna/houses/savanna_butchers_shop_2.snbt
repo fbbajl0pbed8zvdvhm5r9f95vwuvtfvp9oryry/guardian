@@ -259,7 +259,7 @@
         {pos: [5, 4, 6], state: "minecraft:acacia_wood{axis:x}"},
         {pos: [6, 4, 6], state: "minecraft:acacia_wood{axis:x}"},
         {pos: [7, 4, 6], state: "minecraft:acacia_wood{axis:y}"},
-        {pos: [8, 4, 3], state: "minecraft:smoker{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsedSize: 0s, id: "minecraft:smoker"}},
+        {pos: [8, 4, 3], state: "minecraft:smoker{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:smoker"}},
         {pos: [6, 4, 5], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_butcher", LootTableSeed: 0L, id: "minecraft:chest"}},
         {pos: [5, 4, 3], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}"},
         {pos: [6, 4, 3], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}"},
