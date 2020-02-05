@@ -21,7 +21,7 @@ public class MinecartEntity extends AbstractMinecartEntity {
         }
 
         if (this.hasPassengers()) {
-            return true;
+            return false;
         }
 
         if (!this.world.isClient) {

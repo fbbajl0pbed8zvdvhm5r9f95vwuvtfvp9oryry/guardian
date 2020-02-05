@@ -18,9 +18,11 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 public class SummonCommand {
     private static final SimpleCommandExceptionType FAILED_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.summon.failed"));
+    private static final SimpleCommandExceptionType field_22254 = new SimpleCommandExceptionType(new TranslatableText("commands.summon.invalidPosition"));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
@@ -67,6 +69,11 @@ public class SummonCommand {
     }
 
     private static int execute(ServerCommandSource source, Identifier entity, Vec3d pos, CompoundTag nbt, boolean initialize) throws CommandSyntaxException {
+        BlockPos blockPos = new BlockPos(pos);
+        if (!World.isValid(blockPos)) {
+            throw field_22254.create();
+        }
+
         CompoundTag compoundTag = nbt.copy();
         compoundTag.putString("id", entity.toString());
         if (EntityType.getId(EntityType.LIGHTNING_BOLT).equals(entity)) {

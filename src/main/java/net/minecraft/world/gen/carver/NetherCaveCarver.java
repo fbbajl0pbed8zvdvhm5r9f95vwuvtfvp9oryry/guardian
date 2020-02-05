@@ -26,7 +26,9 @@ public class NetherCaveCarver extends CaveCarver {
             Blocks.COARSE_DIRT,
             Blocks.PODZOL,
             Blocks.GRASS_BLOCK,
-            Blocks.NETHERRACK
+            Blocks.NETHERRACK,
+            Blocks.SOUL_SAND,
+            Blocks.SOUL_SOIL
         );
         this.carvableFluids = ImmutableSet.of(Fluids.LAVA, Fluids.WATER);
     }

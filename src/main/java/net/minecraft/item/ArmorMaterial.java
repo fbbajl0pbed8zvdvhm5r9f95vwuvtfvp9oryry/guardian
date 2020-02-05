@@ -21,5 +21,7 @@ public interface ArmorMaterial {
     String getName();
 
     float getToughness();
+
+    float method_24355();
 }
 

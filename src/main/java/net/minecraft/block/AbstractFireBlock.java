@@ -1,0 +1,132 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityContext;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+public abstract class AbstractFireBlock extends Block {
+    private final float damage;
+
+    public AbstractFireBlock(Block.Settings settings, float damage) {
+        super(settings);
+        this.damage = damage;
+    }
+
+    public static BlockState getState(BlockView view, BlockPos pos) {
+        BlockPos blockPos = pos.down();
+        BlockState blockState = view.getBlockState(blockPos);
+        return blockState.getBlock() == Blocks.SOUL_SOIL ? Blocks.SOUL_FIRE.getDefaultState() : ((FireBlock)Blocks.FIRE).getStateForPosition(view, pos);
+    }
+
+    @Override
+    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext context) {
+        return VoxelShapes.empty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        if (random.nextInt(24) == 0) {
+            world.playSound(
+                pos.getX() + 0.5F,
+                pos.getY() + 0.5F,
+                pos.getZ() + 0.5F,
+                SoundEvents.BLOCK_FIRE_AMBIENT,
+                SoundCategory.BLOCKS,
+                1.0F + random.nextFloat(),
+                random.nextFloat() * 0.7F + 0.3F,
+                false
+            );
+        }
+
+        BlockPos blockPos = pos.down();
+        BlockState blockState = world.getBlockState(blockPos);
+        if (!this.isFlammable(blockState) && !blockState.isSideSolidFullSquare(world, blockPos, Direction.UP)) {
+            if (this.isFlammable(world.getBlockState(pos.west()))) {
+                for (int j = 0; j < 2; j++) {
+                    double g = pos.getX() + random.nextDouble() * 0.1F;
+                    double h = pos.getY() + random.nextDouble();
+                    double k = pos.getZ() + random.nextDouble();
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.isFlammable(world.getBlockState(pos.east()))) {
+                for (int l = 0; l < 2; l++) {
+                    double m = pos.getX() + 1 - random.nextDouble() * 0.1F;
+                    double n = pos.getY() + random.nextDouble();
+                    double o = pos.getZ() + random.nextDouble();
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.isFlammable(world.getBlockState(pos.north()))) {
+                for (int p = 0; p < 2; p++) {
+                    double q = pos.getX() + random.nextDouble();
+                    double r = pos.getY() + random.nextDouble();
+                    double s = pos.getZ() + random.nextDouble() * 0.1F;
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.isFlammable(world.getBlockState(pos.south()))) {
+                for (int t = 0; t < 2; t++) {
+                    double u = pos.getX() + random.nextDouble();
+                    double v = pos.getY() + random.nextDouble();
+                    double w = pos.getZ() + 1 - random.nextDouble() * 0.1F;
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.isFlammable(world.getBlockState(pos.up()))) {
+                for (int x = 0; x < 2; x++) {
+                    double y = pos.getX() + random.nextDouble();
+                    double z = pos.getY() + 1 - random.nextDouble() * 0.1F;
+                    double ab = pos.getZ() + random.nextDouble();
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
+                }
+            }
+        } else {
+            for (int i = 0; i < 3; i++) {
+                double d = pos.getX() + random.nextDouble();
+                double e = pos.getY() + random.nextDouble() * 0.5 + 0.5;
+                double f = pos.getZ() + random.nextDouble();
+                world.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
+            }
+        }
+    }
+
+    protected abstract boolean isFlammable(BlockState state);
+
+    @Override
+    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+        if (!entity.isFireImmune()
+            && entity instanceof LivingEntity
+            && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)
+            && !entity.isTouchingWaterOrRain()) {
+            entity.setFireTicks(entity.getFireTicks() + 1);
+            if (entity.getFireTicks() == 0) {
+                entity.setOnFireFor(8);
+            }
+
+            entity.damage(DamageSource.IN_FIRE, this.damage);
+        }
+
+        super.onEntityCollision(state, world, pos, entity);
+    }
+}
+

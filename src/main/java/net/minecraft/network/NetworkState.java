@@ -372,8 +372,8 @@ public enum NetworkState {
         return new NetworkState.PacketHandlerInitializer();
     }
 
-    NetworkState(int i, NetworkState.PacketHandlerInitializer packetHandlerInitializer) {
-        this.stateId = i;
+    NetworkState(int id, NetworkState.PacketHandlerInitializer packetHandlerInitializer) {
+        this.stateId = id;
         this.packetHandlers = packetHandlerInitializer.packetHandlers;
     }
 

@@ -430,7 +430,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
                             Block block = blockView.getBlockState(pooledMutable.set(l + i, m + j, n + k)).getBlock();
                             if (block == Blocks.CACTUS) {
                                 pathNodeType = PathNodeType.DANGER_CACTUS;
-                            } else if (block == Blocks.FIRE || block == Blocks.LAVA) {
+                            } else if (block.matches(BlockTags.FIRE) || block == Blocks.LAVA) {
                                 pathNodeType = PathNodeType.DANGER_FIRE;
                             } else if (block == Blocks.SWEET_BERRY_BUSH) {
                                 pathNodeType = PathNodeType.DANGER_OTHER;
@@ -457,7 +457,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return PathNodeType.TRAPDOOR;
         }
 
-        if (block == Blocks.FIRE) {
+        if (blockState.matches(BlockTags.FIRE)) {
             return PathNodeType.DAMAGE_FIRE;
         }
 

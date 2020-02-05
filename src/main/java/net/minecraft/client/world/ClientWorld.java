@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -95,14 +96,14 @@ public class ClientWorld extends World {
         LevelInfo levelInfo,
         DimensionType dimensionType,
         int chunkLoadDistance,
-        Profiler profiler,
+        Supplier<Profiler> supplier,
         WorldRenderer worldRenderer
     ) {
         super(
             new LevelProperties(levelInfo, "MpServer"),
             dimensionType,
             (world, dimension) -> new ClientChunkManager((ClientWorld)world, chunkLoadDistance),
-            profiler,
+            supplier,
             true
         );
         this.netHandler = clientPlayNetworkHandler;
@@ -388,6 +389,26 @@ public class ClientWorld extends World {
 
         if (spawnBarrierParticles && blockState.getBlock() == Blocks.BARRIER) {
             this.addParticle(ParticleTypes.BARRIER, i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
+        }
+
+        if (!blockState.isFullCube(this, pos)) {
+            this.getBiome(pos)
+                .getParticleConfig()
+                .ifPresent(
+                    biomeParticleConfig -> {
+                        if (biomeParticleConfig.shouldAddParticle(this.random)) {
+                            this.addParticle(
+                                biomeParticleConfig.getParticleType(),
+                                pos.getX() + this.random.nextFloat(),
+                                pos.getY() + this.random.nextFloat(),
+                                pos.getZ() + this.random.nextFloat(),
+                                biomeParticleConfig.generateVelocityX(this.random),
+                                biomeParticleConfig.generateVelocityY(this.random),
+                                biomeParticleConfig.generateVelocityZ(this.random)
+                            );
+                        }
+                    }
+                );
         }
     }
 
@@ -714,11 +735,6 @@ public class ClientWorld extends World {
         }
 
         return new Vec3d(h, i, j);
-    }
-
-    public Vec3d getFogColor(float tickDelta) {
-        float f = this.getSkyAngle(tickDelta);
-        return this.dimension.getFogColor(f, tickDelta);
     }
 
     public float method_23787(float f) {

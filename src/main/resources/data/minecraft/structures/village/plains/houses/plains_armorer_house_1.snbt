@@ -105,7 +105,7 @@
         {pos: [3, 1, 7], state: "minecraft:cobblestone"},
         {pos: [4, 1, 7], state: "minecraft:cobblestone"},
         {pos: [5, 1, 7], state: "minecraft:cobblestone"},
-        {pos: [4, 1, 6], state: "minecraft:blast_furnace{lit:false,facing:north}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsedSize: 0s, id: "minecraft:blast_furnace"}},
+        {pos: [4, 1, 6], state: "minecraft:blast_furnace{lit:false,facing:north}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:blast_furnace"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:air"},
         {pos: [2, 1, 0], state: "minecraft:air"},
@@ -563,7 +563,7 @@
         {pos: [1, 7, 6], state: "minecraft:air"},
         {pos: [2, 7, 6], state: "minecraft:air"},
         {pos: [3, 7, 6], state: "minecraft:air"},
-        {pos: [4, 7, 6], state: "minecraft:cobblestone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"},
+        {pos: [4, 7, 6], state: "minecraft:cobblestone_wall{east:none,waterlogged:false,south:none,north:none,west:none,up:true}"},
         {pos: [5, 7, 6], state: "minecraft:air"},
         {pos: [6, 7, 6], state: "minecraft:air"},
         {pos: [7, 7, 6], state: "minecraft:air"},
@@ -611,6 +611,6 @@
         "minecraft:oak_stairs{half:top,waterlogged:false,shape:straight,facing:east}",
         "minecraft:wall_torch{facing:north}",
         "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:south}",
-        "minecraft:cobblestone_wall{east:false,waterlogged:false,south:false,north:false,west:false,up:true}"
+        "minecraft:cobblestone_wall{east:none,waterlogged:false,south:none,north:none,west:none,up:true}"
     ]
 }

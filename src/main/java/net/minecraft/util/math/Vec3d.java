@@ -11,6 +11,14 @@ public class Vec3d implements Position {
     public final double y;
     public final double z;
 
+    @Environment(EnvType.CLIENT)
+    public static Vec3d unpackRgb(int rgb) {
+        double d = (rgb >> 16 & 0xFF) / 255.0;
+        double e = (rgb >> 8 & 0xFF) / 255.0;
+        double f = (rgb & 0xFF) / 255.0;
+        return new Vec3d(d, e, f);
+    }
+
     public Vec3d(double x, double y, double z) {
         this.x = x;
         this.y = y;
@@ -83,13 +91,13 @@ public class Vec3d implements Position {
         return this.multiply(mult, mult, mult);
     }
 
+    public Vec3d multiply(Vec3d mult) {
+        return this.multiply(mult.x, mult.y, mult.z);
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3d negate() {
         return this.multiply(-1.0);
-    }
-
-    public Vec3d multiply(Vec3d mult) {
-        return this.multiply(mult.x, mult.y, mult.z);
     }
 
     public Vec3d multiply(double multX, double multY, double multZ) {
@@ -153,13 +161,6 @@ public class Vec3d implements Position {
         return new Vec3d(d, e, i);
     }
 
-    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> axes) {
-        double d = axes.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
-        double e = axes.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
-        double f = axes.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
-        return new Vec3d(d, e, f);
-    }
-
     @Environment(EnvType.CLIENT)
     public static Vec3d fromPolar(Vec2f polar) {
         return fromPolar(polar.x, polar.y);
@@ -172,6 +173,13 @@ public class Vec3d implements Position {
         float h = -MathHelper.cos(-pitch * (float) (Math.PI / 180.0));
         float i = MathHelper.sin(-pitch * (float) (Math.PI / 180.0));
         return new Vec3d(g * h, i, f * h);
+    }
+
+    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> axes) {
+        double d = axes.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = axes.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = axes.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
     }
 
     public double getComponentAlongAxis(Direction.Axis axis) {

@@ -52,7 +52,7 @@ public class PillagerSpawner {
             return 0;
         }
 
-        if (serverWorld.isNearOccupiedPointOfInterest(playerEntity.getBlockPos())) {
+        if (serverWorld.isNearOccupiedPointOfInterest(playerEntity.getBlockPos(), 2)) {
             return 0;
         }
 

@@ -222,27 +222,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 }
             }
 
-            BlockPos blockPos2 = blockPos.offset(this.getAttachedFace());
-            if (!this.world.isTopSolid(blockPos2, this)) {
-                boolean bl = false;
-
-                for (Direction direction3 : Direction.values()) {
-                    blockPos2 = blockPos.offset(direction3);
-                    if (this.world.isTopSolid(blockPos2, this)) {
-                        this.dataTracker.set(ATTACHED_FACE, direction3);
-                        bl = true;
-                        break;
-                    }
-                }
-
-                if (!bl) {
+            Direction direction3 = this.getAttachedFace();
+            if (!this.method_24350(blockPos, direction3)) {
+                Direction direction4 = this.method_24351(blockPos);
+                if (direction4 != null) {
+                    this.dataTracker.set(ATTACHED_FACE, direction4);
+                } else {
                     this.method_7127();
                 }
-            }
-
-            BlockPos blockPos3 = blockPos.offset(this.getAttachedFace().getOpposite());
-            if (this.world.isTopSolid(blockPos3, this)) {
-                this.method_7127();
             }
         }
 
@@ -266,10 +253,10 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.resetPosition(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
             double d = 0.5 - MathHelper.sin((0.5F + this.field_7337) * (float) Math.PI) * 0.5;
             double e = 0.5 - MathHelper.sin((0.5F + this.field_7339) * (float) Math.PI) * 0.5;
-            Direction direction4 = this.getAttachedFace().getOpposite();
+            Direction direction5 = this.getAttachedFace().getOpposite();
             this.setBoundingBox(
                 new Box(this.getX() - 0.5, this.getY(), this.getZ() - 0.5, this.getX() + 0.5, this.getY() + 1.0, this.getZ() + 0.5)
-                    .stretch(direction4.getOffsetX() * d, direction4.getOffsetY() * d, direction4.getOffsetZ() * d)
+                    .stretch(direction5.getOffsetX() * d, direction5.getOffsetY() * d, direction5.getOffsetZ() * d)
             );
             double h = d - e;
             if (h > 0.0) {
@@ -277,7 +264,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 if (!list.isEmpty()) {
                     for (Entity entity : list) {
                         if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
-                            entity.move(MovementType.SHULKER, new Vec3d(h * direction4.getOffsetX(), h * direction4.getOffsetY(), h * direction4.getOffsetZ()));
+                            entity.move(MovementType.SHULKER, new Vec3d(h * direction5.getOffsetX(), h * direction5.getOffsetY(), h * direction5.getOffsetZ()));
                         }
                     }
                 }
@@ -308,6 +295,22 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
+    @Nullable
+    protected Direction method_24351(BlockPos blockPos) {
+        for (Direction direction : Direction.values()) {
+            if (this.method_24350(blockPos, direction)) {
+                return direction;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean method_24350(BlockPos blockPos, Direction direction) {
+        return this.world.method_24368(blockPos.offset(direction), this, direction.getOpposite())
+            && this.world.doesNotCollide(this, ShulkerLidCollisions.getLidCollisionBox(blockPos, direction.getOpposite()));
+    }
+
     protected boolean method_7127() {
         if (!this.isAiDisabled() && this.isAlive()) {
             BlockPos blockPos = new BlockPos(this);
@@ -318,17 +321,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                     && this.world.isAir(blockPos2)
                     && this.world.getWorldBorder().contains(blockPos2)
                     && this.world.doesNotCollide(this, new Box(blockPos2))) {
-                    boolean bl = false;
-
-                    for (Direction direction : Direction.values()) {
-                        if (this.world.isTopSolid(blockPos2.offset(direction), this)) {
-                            this.dataTracker.set(ATTACHED_FACE, direction);
-                            bl = true;
-                            break;
-                        }
-                    }
-
-                    if (bl) {
+                    Direction direction = this.method_24351(blockPos2);
+                    if (direction != null) {
+                        this.dataTracker.set(ATTACHED_FACE, direction);
                         this.playSound(SoundEvents.ENTITY_SHULKER_TELEPORT, 1.0F, 1.0F);
                         this.dataTracker.set(ATTACHED_BLOCK, Optional.of(blockPos2));
                         this.dataTracker.set(PEEK_AMOUNT, (byte)0);

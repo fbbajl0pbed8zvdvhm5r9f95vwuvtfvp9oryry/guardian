@@ -209,7 +209,11 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
     }
 
     public final boolean hasSolidTopSurface(BlockView view, BlockPos pos, Entity entity) {
-        return Block.isFaceFullSquare(this.getCollisionShape(view, pos, EntityContext.of(entity)), Direction.UP);
+        return this.method_24432(view, pos, entity, Direction.UP);
+    }
+
+    public final boolean method_24432(BlockView blockView, BlockPos blockPos, Entity entity, Direction direction) {
+        return Block.isFaceFullSquare(this.getCollisionShape(blockView, blockPos, EntityContext.of(entity)), direction);
     }
 
     public Vec3d getOffsetPos(BlockView view, BlockPos pos) {
@@ -272,13 +276,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().canSuffocate(this, view, pos);
     }
 
-    public BlockState getStateForNeighborUpdate(Direction facing, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos) {
-        return this.getBlock().getStateForNeighborUpdate(this, facing, neighborState, world, pos, neighborPos);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasInWallOverlay(BlockView view, BlockPos pos) {
         return this.getBlock().hasInWallOverlay(this, view, pos);
+    }
+
+    public BlockState getStateForNeighborUpdate(Direction facing, BlockState neighborState, IWorld world, BlockPos pos, BlockPos neighborPos) {
+        return this.getBlock().getStateForNeighborUpdate(this, facing, neighborState, world, pos, neighborPos);
     }
 
     public boolean canPlaceAtSide(BlockView view, BlockPos pos, BlockPlacementEnvironment env) {
@@ -318,13 +322,13 @@ public class BlockState extends AbstractState<Block, BlockState> implements Stat
         return this.getBlock().hasRandomTicks(this);
     }
 
-    public BlockSoundGroup getSoundGroup() {
-        return this.getBlock().getSoundGroup(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockPos pos) {
         return this.getBlock().getRenderingSeed(this, pos);
+    }
+
+    public BlockSoundGroup getSoundGroup() {
+        return this.getBlock().getSoundGroup(this);
     }
 
     public void onProjectileHit(World world, BlockState state, BlockHitResult hitResult, Entity projectile) {

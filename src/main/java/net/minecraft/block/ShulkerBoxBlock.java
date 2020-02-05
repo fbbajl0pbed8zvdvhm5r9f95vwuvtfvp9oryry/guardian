@@ -12,6 +12,7 @@ import net.minecraft.container.Container;
 import net.minecraft.entity.EntityContext;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.ShulkerLidCollisions;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
@@ -37,7 +38,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -85,18 +85,8 @@ public class ShulkerBoxBlock extends BlockWithEntity {
         if (blockEntity instanceof ShulkerBoxBlockEntity) {
             Direction direction = state.get(FACING);
             ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-            boolean bl;
-            if (shulkerBoxBlockEntity.getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
-                Box box = VoxelShapes.fullCube()
-                    .getBoundingBox()
-                    .stretch(0.5F * direction.getOffsetX(), 0.5F * direction.getOffsetY(), 0.5F * direction.getOffsetZ())
-                    .shrink(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
-                bl = world.doesNotCollide(box.offset(pos.offset(direction)));
-            } else {
-                bl = true;
-            }
-
-            if (bl) {
+            if (shulkerBoxBlockEntity.getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED
+                && world.doesNotCollide(ShulkerLidCollisions.getLidCollisionBox(pos, direction))) {
                 player.openContainer(shulkerBoxBlockEntity);
                 player.incrementStat(Stats.OPEN_SHULKER_BOX);
             }
@@ -133,7 +123,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
                     itemStack.setCustomName(shulkerBoxBlockEntity.getCustomName());
                 }
 
-                ItemEntity itemEntity = new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), itemStack);
+                ItemEntity itemEntity = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, itemStack);
                 itemEntity.setToDefaultPickupDelay();
                 world.spawnEntity(itemEntity);
             } else {

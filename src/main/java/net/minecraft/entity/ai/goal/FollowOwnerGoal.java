@@ -50,7 +50,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        if (this.tameable.isSitting()) {
+        if (this.tameable.method_24345()) {
             return false;
         }
 
@@ -67,7 +67,7 @@ public class FollowOwnerGoal extends Goal {
         if (this.navigation.isIdle()) {
             return false;
         } else {
-            return this.tameable.isSitting() ? false : !(this.tameable.squaredDistanceTo(this.owner) <= this.maxDistance * this.maxDistance);
+            return this.tameable.method_24345() ? false : !(this.tameable.squaredDistanceTo(this.owner) <= this.maxDistance * this.maxDistance);
         }
     }
 
