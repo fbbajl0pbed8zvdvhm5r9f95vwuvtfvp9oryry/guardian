@@ -1196,7 +1196,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void knockback(Entity entity, float f, double d, double e) {
-        if (!(this.random.nextDouble() < this.getAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getValue())) {
+        f = (float)(f * (1.0 - this.getAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getValue()));
+        if (!(f <= 0.0F)) {
             this.hasImpulse = true;
             Vec3 vec3 = this.getDeltaMovement();
             Vec3 vec32 = new Vec3(d, 0.0, e).normalize().scale(f);
@@ -1304,7 +1305,7 @@ public abstract class LivingEntity extends Entity {
         this.hurtDir = 0.0F;
     }
 
-    protected void hurtArmor(float f) {
+    protected void hurtArmor(DamageSource damageSource, float f) {
     }
 
     protected void hurtCurrentlyUsedShield(float f) {
@@ -1312,7 +1313,7 @@ public abstract class LivingEntity extends Entity {
 
     protected float getDamageAfterArmorAbsorb(DamageSource damageSource, float f) {
         if (!damageSource.isBypassArmor()) {
-            this.hurtArmor(f);
+            this.hurtArmor(damageSource, f);
             f = CombatRules.getDamageAfterAbsorb(f, this.getArmorValue(), (float)this.getAttribute(SharedMonsterAttributes.ARMOR_TOUGHNESS).getValue());
         }
 

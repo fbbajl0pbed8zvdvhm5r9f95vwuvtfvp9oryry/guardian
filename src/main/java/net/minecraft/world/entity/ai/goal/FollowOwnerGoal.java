@@ -50,7 +50,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        if (this.tamable.isSitting()) {
+        if (this.tamable.isOrderedToSit()) {
             return false;
         }
 
@@ -67,7 +67,7 @@ public class FollowOwnerGoal extends Goal {
         if (this.navigation.isDone()) {
             return false;
         } else {
-            return this.tamable.isSitting() ? false : !(this.tamable.distanceToSqr(this.owner) <= this.stopDistance * this.stopDistance);
+            return this.tamable.isOrderedToSit() ? false : !(this.tamable.distanceToSqr(this.owner) <= this.stopDistance * this.stopDistance);
         }
     }
 

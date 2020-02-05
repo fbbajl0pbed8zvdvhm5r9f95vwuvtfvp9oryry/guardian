@@ -2,6 +2,7 @@ package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Collections;
@@ -26,10 +27,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class TeleportCommand {
+    private static final SimpleCommandExceptionType INVALID_POSITION = new SimpleCommandExceptionType(
+        new TranslatableComponent("commands.teleport.invalidPosition")
+    );
+
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
             Commands.literal("teleport")
@@ -150,7 +156,7 @@ public class TeleportCommand {
         commandDispatcher.register(Commands.literal("tp").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).redirect(literalCommandNode));
     }
 
-    private static int teleportToEntity(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Entity entity) {
+    private static int teleportToEntity(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Entity entity) throws CommandSyntaxException {
         for (Entity entity2 : collection) {
             performTeleport(
                 commandSourceStack,
@@ -249,7 +255,12 @@ public class TeleportCommand {
         float g,
         float h,
         @Nullable TeleportCommand.LookAt lookAt
-    ) {
+    ) throws CommandSyntaxException {
+        BlockPos blockPos = new BlockPos(d, e, f);
+        if (!Level.isInWorldBounds(blockPos)) {
+            throw INVALID_POSITION.create();
+        }
+
         if (entity instanceof ServerPlayer) {
             ChunkPos chunkPos = new ChunkPos(new BlockPos(d, e, f));
             serverLevel.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 1, entity.getId());

@@ -269,13 +269,10 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
 
-                if (itemStack2.hasTag() && itemStack2.getCount() == 1) {
-                    this.slots.get(0).set(itemStack2.copy());
-                    itemStack2.setCount(0);
-                } else if (!itemStack2.isEmpty()) {
-                    this.slots.get(0).set(new ItemStack(itemStack2.getItem()));
-                    itemStack2.shrink(1);
-                }
+                ItemStack itemStack3 = itemStack2.copy();
+                itemStack3.setCount(1);
+                itemStack2.shrink(1);
+                this.slots.get(0).set(itemStack3);
             }
 
             if (itemStack2.isEmpty()) {

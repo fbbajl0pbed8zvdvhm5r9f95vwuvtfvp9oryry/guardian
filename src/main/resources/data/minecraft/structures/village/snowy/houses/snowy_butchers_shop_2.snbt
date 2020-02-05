@@ -57,7 +57,7 @@
         {pos: [1, 1, 4], state: "minecraft:snow_block"},
         {pos: [2, 1, 4], state: "minecraft:snow_block"},
         {pos: [3, 1, 4], state: "minecraft:snow_block"},
-        {pos: [7, 1, 2], state: "minecraft:smoker{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsedSize: 0s, id: "minecraft:smoker"}},
+        {pos: [7, 1, 2], state: "minecraft:smoker{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:smoker"}},
         {pos: [0, 1, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:snow_block", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
         {pos: [0, 1, 0], state: "minecraft:snow{layers:1}"},
         {pos: [4, 1, 0], state: "minecraft:spruce_fence{east:true,waterlogged:false,south:true,north:false,west:true}"},

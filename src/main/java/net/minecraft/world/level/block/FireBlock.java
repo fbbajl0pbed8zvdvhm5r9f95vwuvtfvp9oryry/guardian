@@ -4,16 +4,10 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import java.util.Random;
-import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
@@ -27,11 +21,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.end.TheEndDimension;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class FireBlock extends Block {
+public class FireBlock extends BaseFireBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -46,8 +37,8 @@ public class FireBlock extends Block {
     private final Object2IntMap<Block> flameOdds = new Object2IntOpenHashMap<>();
     private final Object2IntMap<Block> burnOdds = new Object2IntOpenHashMap<>();
 
-    protected FireBlock(Block.Properties properties) {
-        super(properties);
+    public FireBlock(Block.Properties properties) {
+        super(properties, 1.0F);
         this.registerDefaultState(
             this.stateDefinition
                 .any()
@@ -61,11 +52,6 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return Shapes.empty();
-    }
-
-    @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
     ) {
@@ -74,7 +60,6 @@ public class FireBlock extends Block {
             : Blocks.AIR.defaultBlockState();
     }
 
-    @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         return this.getStateForPlacement(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
@@ -251,7 +236,8 @@ public class FireBlock extends Block {
         return i;
     }
 
-    public boolean canBurn(BlockState blockState) {
+    @Override
+    protected boolean canBurn(BlockState blockState) {
         return this.getFlameOdds(blockState) > 0;
     }
 
@@ -269,85 +255,12 @@ public class FireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        if (random.nextInt(24) == 0) {
-            level.playLocalSound(
-                blockPos.getX() + 0.5F,
-                blockPos.getY() + 0.5F,
-                blockPos.getZ() + 0.5F,
-                SoundEvents.FIRE_AMBIENT,
-                SoundSource.BLOCKS,
-                1.0F + random.nextFloat(),
-                random.nextFloat() * 0.7F + 0.3F,
-                false
-            );
-        }
-
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        if (!this.canBurn(blockState2) && !blockState2.isFaceSturdy(level, blockPos2, Direction.UP)) {
-            if (this.canBurn(level.getBlockState(blockPos.west()))) {
-                for (int j = 0; j < 2; j++) {
-                    double g = blockPos.getX() + random.nextDouble() * 0.1F;
-                    double h = blockPos.getY() + random.nextDouble();
-                    double k = blockPos.getZ() + random.nextDouble();
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (this.canBurn(level.getBlockState(blockPos.east()))) {
-                for (int l = 0; l < 2; l++) {
-                    double m = blockPos.getX() + 1 - random.nextDouble() * 0.1F;
-                    double n = blockPos.getY() + random.nextDouble();
-                    double o = blockPos.getZ() + random.nextDouble();
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (this.canBurn(level.getBlockState(blockPos.north()))) {
-                for (int p = 0; p < 2; p++) {
-                    double q = blockPos.getX() + random.nextDouble();
-                    double r = blockPos.getY() + random.nextDouble();
-                    double s = blockPos.getZ() + random.nextDouble() * 0.1F;
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (this.canBurn(level.getBlockState(blockPos.south()))) {
-                for (int t = 0; t < 2; t++) {
-                    double u = blockPos.getX() + random.nextDouble();
-                    double v = blockPos.getY() + random.nextDouble();
-                    double w = blockPos.getZ() + 1 - random.nextDouble() * 0.1F;
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
-                }
-            }
-
-            if (this.canBurn(level.getBlockState(blockPos.above()))) {
-                for (int x = 0; x < 2; x++) {
-                    double y = blockPos.getX() + random.nextDouble();
-                    double z = blockPos.getY() + 1 - random.nextDouble() * 0.1F;
-                    double ab = blockPos.getZ() + random.nextDouble();
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
-                }
-            }
-        } else {
-            for (int i = 0; i < 3; i++) {
-                double d = blockPos.getX() + random.nextDouble();
-                double e = blockPos.getY() + random.nextDouble() * 0.5 + 0.5;
-                double f = blockPos.getZ() + random.nextDouble();
-                level.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
-            }
-        }
-    }
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE, NORTH, EAST, SOUTH, WEST, UP);
     }
 
-    public void setFlammable(Block block, int i, int j) {
+    private void setFlammable(Block block, int i, int j) {
         this.flameOdds.put(block, i);
         this.burnOdds.put(block, j);
     }
