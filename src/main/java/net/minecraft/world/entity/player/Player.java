@@ -1126,7 +1126,7 @@ public abstract class Player extends LivingEntity {
                         if (j > 0) {
                             if (entity instanceof LivingEntity) {
                                 ((LivingEntity)entity)
-                                    .knockback(this, j * 0.5F, Mth.sin(this.yRot * (float) (Math.PI / 180.0)), -Mth.cos(this.yRot * (float) (Math.PI / 180.0)));
+                                    .knockback(j * 0.5F, Mth.sin(this.yRot * (float) (Math.PI / 180.0)), -Mth.cos(this.yRot * (float) (Math.PI / 180.0)));
                             } else {
                                 entity.push(
                                     -Mth.sin(this.yRot * (float) (Math.PI / 180.0)) * j * 0.5F, 0.1, Mth.cos(this.yRot * (float) (Math.PI / 180.0)) * j * 0.5F
@@ -1147,7 +1147,7 @@ public abstract class Player extends LivingEntity {
                                     && (!(livingEntity instanceof ArmorStand) || !((ArmorStand)livingEntity).isMarker())
                                     && this.distanceToSqr(livingEntity) < 9.0) {
                                     livingEntity.knockback(
-                                        this, 0.4F, Mth.sin(this.yRot * (float) (Math.PI / 180.0)), -Mth.cos(this.yRot * (float) (Math.PI / 180.0))
+                                        0.4F, Mth.sin(this.yRot * (float) (Math.PI / 180.0)), -Mth.cos(this.yRot * (float) (Math.PI / 180.0))
                                     );
                                     livingEntity.hurt(DamageSource.playerAttack(this), m);
                                 }

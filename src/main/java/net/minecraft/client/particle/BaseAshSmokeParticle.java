@@ -25,7 +25,8 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
         SpriteSet spriteSet,
         float n,
         int o,
-        double p
+        double p,
+        boolean bl
     ) {
         super(level, d, e, f, 0.0, 0.0, 0.0);
         this.fallSpeed = p;
@@ -45,6 +46,7 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
         this.lifetime = (int)(this.lifetime * m);
         this.lifetime = Math.max(this.lifetime, 1);
         this.setSpriteFromAge(spriteSet);
+        this.hasPhysics = bl;
     }
 
     @Override

@@ -28,13 +28,13 @@ public class SetHiddenState extends Behavior<LivingEntity> {
         boolean bl = optional.get() + 300L <= l;
         if (this.ticksHidden <= this.stayHiddenTicks && !bl) {
             BlockPos blockPos = brain.getMemory(MemoryModuleType.HIDING_PLACE).get().pos();
-            if (blockPos.closerThan(new BlockPos(livingEntity), this.closeEnoughDist + 1)) {
+            if (blockPos.closerThan(new BlockPos(livingEntity), this.closeEnoughDist)) {
                 this.ticksHidden++;
             }
         } else {
             brain.eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
             brain.eraseMemory(MemoryModuleType.HIDING_PLACE);
-            brain.updateActivity(serverLevel.getDayTime(), serverLevel.getGameTime());
+            brain.updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
             this.ticksHidden = 0;
         }
     }

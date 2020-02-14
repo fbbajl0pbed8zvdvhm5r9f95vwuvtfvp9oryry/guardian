@@ -33,5 +33,7 @@ public abstract class ProjectileWeaponItem extends Item {
     public int getEnchantmentValue() {
         return 1;
     }
+
+    public abstract int getDefaultProjectileRange();
 }
 
