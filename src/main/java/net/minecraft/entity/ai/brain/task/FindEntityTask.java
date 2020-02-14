@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.brain.task;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -35,8 +36,6 @@ public class FindEntityTask<E extends LivingEntity, T extends LivingEntity> exte
                 MemoryModuleState.REGISTERED,
                 MemoryModuleType.WALK_TARGET,
                 MemoryModuleState.VALUE_ABSENT,
-                targetModule,
-                MemoryModuleState.VALUE_ABSENT,
                 MemoryModuleType.VISIBLE_MOBS,
                 MemoryModuleState.VALUE_PRESENT
             )
@@ -58,12 +57,16 @@ public class FindEntityTask<E extends LivingEntity, T extends LivingEntity> exte
 
     @Override
     protected boolean shouldRun(ServerWorld world, E entity) {
-        return this.shouldRunPredicate.test(entity)
-            && entity.getBrain()
-                .getOptionalMemory(MemoryModuleType.VISIBLE_MOBS)
-                .get()
-                .stream()
-                .anyMatch(livingEntity -> this.entityType.equals(livingEntity.getType()) && this.predicate.test((T)livingEntity));
+        return this.shouldRunPredicate.test(entity) && this.method_24582(entity);
+    }
+
+    private boolean method_24582(E livingEntity) {
+        List<LivingEntity> list = livingEntity.getBrain().getOptionalMemory(MemoryModuleType.VISIBLE_MOBS).get();
+        return list.stream().anyMatch(this::method_24583);
+    }
+
+    private boolean method_24583(LivingEntity livingEntity) {
+        return this.entityType.equals(livingEntity.getType()) && this.predicate.test((T)livingEntity);
     }
 
     @Override

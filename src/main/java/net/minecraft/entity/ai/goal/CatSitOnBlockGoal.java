@@ -55,7 +55,7 @@ public class CatSitOnBlockGoal extends MoveToTargetPosGoal {
             } else {
                 return block == Blocks.FURNACE && blockState.get(FurnaceBlock.LIT)
                     ? true
-                    : block.matches(BlockTags.BEDS) && blockState.get(BedBlock.PART) != BedPart.HEAD;
+                    : block.isIn(BlockTags.BEDS) && blockState.get(BedBlock.PART) != BedPart.HEAD;
             }
         }
     }

@@ -30,7 +30,7 @@ public class ForgetBellRingTask extends Task<LivingEntity> {
         boolean bl = optional.get() + 300L <= time;
         if (this.hiddenTicks <= this.maxHiddenTicks && !bl) {
             BlockPos blockPos = brain.getOptionalMemory(MemoryModuleType.HIDING_PLACE).get().getPos();
-            if (blockPos.isWithinDistance(new BlockPos(entity), this.distance + 1)) {
+            if (blockPos.isWithinDistance(new BlockPos(entity), this.distance)) {
                 this.hiddenTicks++;
             }
         } else {

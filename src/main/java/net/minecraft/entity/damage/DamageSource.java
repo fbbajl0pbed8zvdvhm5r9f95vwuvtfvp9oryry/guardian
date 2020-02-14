@@ -103,6 +103,11 @@ public class DamageSource {
         return new NetherBedDamageSource();
     }
 
+    @Override
+    public String toString() {
+        return "DamageSource (" + this.name + ")";
+    }
+
     public boolean isProjectile() {
         return this.projectile;
     }

@@ -84,7 +84,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView view, BlockPos pos, EntityContext context) {
+    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, EntityContext context) {
         return WIRE_CONNECTIONS_TO_SHAPE[getWireConnectionMask(state)];
     }
 
@@ -168,15 +168,15 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private WireConnection getRenderConnectionType(BlockView view, BlockPos pos, Direction dir) {
+    private WireConnection getRenderConnectionType(BlockView world, BlockPos pos, Direction dir) {
         BlockPos blockPos = pos.offset(dir);
-        BlockState blockState = view.getBlockState(blockPos);
+        BlockState blockState = world.getBlockState(blockPos);
         BlockPos blockPos2 = pos.up();
-        BlockState blockState2 = view.getBlockState(blockPos2);
-        if (!blockState2.isSimpleFullBlock(view, blockPos2)) {
-            boolean bl = blockState.isSideSolidFullSquare(view, blockPos, Direction.UP) || blockState.getBlock() == Blocks.HOPPER;
-            if (bl && connectsTo(view.getBlockState(blockPos.up()))) {
-                if (blockState.isFullCube(view, blockPos)) {
+        BlockState blockState2 = world.getBlockState(blockPos2);
+        if (!blockState2.isSimpleFullBlock(world, blockPos2)) {
+            boolean bl = blockState.isSideSolidFullSquare(world, blockPos, Direction.UP) || blockState.getBlock() == Blocks.HOPPER;
+            if (bl && connectsTo(world.getBlockState(blockPos.up()))) {
+                if (blockState.isFullCube(world, blockPos)) {
                     return WireConnection.UP;
                 }
 
@@ -184,7 +184,7 @@ public class RedstoneWireBlock extends Block {
             }
         }
 
-        return !connectsTo(blockState, dir) && (blockState.isSimpleFullBlock(view, blockPos) || !connectsTo(view.getBlockState(blockPos.down())))
+        return !connectsTo(blockState, dir) && (blockState.isSimpleFullBlock(world, blockPos) || !connectsTo(world.getBlockState(blockPos.down())))
             ? WireConnection.NONE
             : WireConnection.SIDE;
     }
@@ -333,12 +333,12 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public int getStrongRedstonePower(BlockState state, BlockView view, BlockPos pos, Direction facing) {
-        return !this.wiresGivePower ? 0 : state.getWeakRedstonePower(view, pos, facing);
+    public int getStrongRedstonePower(BlockState state, BlockView world, BlockPos pos, Direction facing) {
+        return !this.wiresGivePower ? 0 : state.getWeakRedstonePower(world, pos, facing);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockState state, BlockView view, BlockPos pos, Direction facing) {
+    public int getWeakRedstonePower(BlockState state, BlockView world, BlockPos pos, Direction facing) {
         if (!this.wiresGivePower) {
             return 0;
         }
@@ -355,7 +355,7 @@ public class RedstoneWireBlock extends Block {
         EnumSet<Direction> enumSet = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
-            if (this.couldConnectTo(view, pos, direction)) {
+            if (this.couldConnectTo(world, pos, direction)) {
                 enumSet.add(direction);
             }
         }
@@ -367,13 +367,13 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private boolean couldConnectTo(BlockView view, BlockPos pos, Direction dir) {
+    private boolean couldConnectTo(BlockView world, BlockPos pos, Direction dir) {
         BlockPos blockPos = pos.offset(dir);
-        BlockState blockState = view.getBlockState(blockPos);
-        boolean bl = blockState.isSimpleFullBlock(view, blockPos);
+        BlockState blockState = world.getBlockState(blockPos);
+        boolean bl = blockState.isSimpleFullBlock(world, blockPos);
         BlockPos blockPos2 = pos.up();
-        boolean bl2 = view.getBlockState(blockPos2).isSimpleFullBlock(view, blockPos2);
-        if (!bl2 && bl && connectsTo(view, blockPos.up())) {
+        boolean bl2 = world.getBlockState(blockPos2).isSimpleFullBlock(world, blockPos2);
+        if (!bl2 && bl && connectsTo(world, blockPos.up())) {
             return true;
         } else if (connectsTo(blockState, dir)) {
             return true;
@@ -382,12 +382,12 @@ public class RedstoneWireBlock extends Block {
                     && blockState.get(AbstractRedstoneGateBlock.POWERED)
                     && blockState.get(AbstractRedstoneGateBlock.FACING) == dir
                 ? true
-                : !bl && connectsTo(view, blockPos.down());
+                : !bl && connectsTo(world, blockPos.down());
         }
     }
 
-    protected static boolean connectsTo(BlockView view, BlockPos pos) {
-        return connectsTo(view.getBlockState(pos));
+    protected static boolean connectsTo(BlockView world, BlockPos pos) {
+        return connectsTo(world.getBlockState(pos));
     }
 
     protected static boolean connectsTo(BlockState state) {

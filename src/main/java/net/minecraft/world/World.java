@@ -134,8 +134,12 @@ public abstract class World implements IWorld, AutoCloseable {
         return this.getBlockState(blockPos2);
     }
 
+    public static boolean method_24794(BlockPos blockPos) {
+        return !isHeightInvalid(blockPos) && isValid(blockPos);
+    }
+
     public static boolean isValid(BlockPos pos) {
-        return !isHeightInvalid(pos) && pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000;
+        return pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000;
     }
 
     public static boolean isHeightInvalid(BlockPos pos) {
@@ -394,11 +398,11 @@ public abstract class World implements IWorld, AutoCloseable {
     public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
     public void addImportantParticle(
@@ -569,17 +573,6 @@ public abstract class World implements IWorld, AutoCloseable {
         return false;
     }
 
-    public boolean containsBlockWithMaterial(Box area, Material material) {
-        int i = MathHelper.floor(area.x1);
-        int j = MathHelper.ceil(area.x2);
-        int k = MathHelper.floor(area.y1);
-        int l = MathHelper.ceil(area.y2);
-        int m = MathHelper.floor(area.z1);
-        int n = MathHelper.ceil(area.z2);
-        MaterialPredicate materialPredicate = MaterialPredicate.create(material);
-        return BlockPos.stream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.test(this.getBlockState(blockPos)));
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public BlockState getBlockState(Box area, Block block) {
@@ -605,6 +598,17 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return null;
+    }
+
+    public boolean containsBlockWithMaterial(Box area, Material material) {
+        int i = MathHelper.floor(area.x1);
+        int j = MathHelper.ceil(area.x2);
+        int k = MathHelper.floor(area.y1);
+        int l = MathHelper.ceil(area.y2);
+        int m = MathHelper.floor(area.z1);
+        int n = MathHelper.ceil(area.z2);
+        MaterialPredicate materialPredicate = MaterialPredicate.create(material);
+        return BlockPos.stream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.test(this.getBlockState(blockPos)));
     }
 
     public Explosion createExplosion(@Nullable Entity entity, double x, double y, double z, float power, Explosion.DestructionType destructionType) {
@@ -648,11 +652,6 @@ public abstract class World implements IWorld, AutoCloseable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getDebugString() {
-        return this.chunkManager.getDebugString();
-    }
-
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
@@ -678,6 +677,11 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return blockEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugString() {
+        return this.chunkManager.getDebugString();
     }
 
     @Nullable
@@ -742,7 +746,7 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         Chunk chunk = this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
-        return chunk == null ? false : chunk.getBlockState(blockPos).method_24432(this, blockPos, entity, direction);
+        return chunk == null ? false : chunk.getBlockState(blockPos).hasSolidSurface(this, blockPos, entity, direction);
     }
 
     public boolean isTopSolid(BlockPos pos, Entity entity) {
@@ -959,12 +963,12 @@ public abstract class World implements IWorld, AutoCloseable {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void setTime(long time) {
         this.properties.setTime(time);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     @Override
@@ -1036,24 +1040,24 @@ public abstract class World implements IWorld, AutoCloseable {
         return MathHelper.lerp(f, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(f);
     }
 
-    public float getRainGradient(float f) {
-        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float thunderGradient) {
         this.thunderGradientPrev = thunderGradient;
         this.thunderGradient = thunderGradient;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainGradient(float rainGradient) {
-        this.rainGradientPrev = rainGradient;
-        this.rainGradient = rainGradient;
+    public float getRainGradient(float f) {
+        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
     }
 
     public boolean isThundering() {
         return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainGradient(float rainGradient) {
+        this.rainGradientPrev = rainGradient;
+        this.rainGradient = rainGradient;
     }
 
     public boolean isRaining() {
@@ -1063,13 +1067,18 @@ public abstract class World implements IWorld, AutoCloseable {
     public boolean hasRain(BlockPos pos) {
         if (!this.isRaining()) {
             return false;
-        } else if (!this.isSkyVisible(pos)) {
-            return false;
-        } else {
-            return this.getTopPosition(Heightmap.Type.MOTION_BLOCKING, pos).getY() > pos.getY()
-                ? false
-                : this.getBiome(pos).getPrecipitation() == Biome.Precipitation.RAIN;
         }
+
+        if (!this.isSkyVisible(pos)) {
+            return false;
+        }
+
+        if (this.getTopPosition(Heightmap.Type.MOTION_BLOCKING, pos).getY() > pos.getY()) {
+            return false;
+        }
+
+        Biome biome = this.getBiome(pos);
+        return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.getTemperature(pos) >= 0.15F;
     }
 
     public boolean hasHighHumidity(BlockPos blockPos) {
@@ -1108,11 +1117,11 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public abstract void setBlockBreakingInfo(int entityId, BlockPos pos, int progress);
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double x, double y, double z, double velocityX, double velocityY, double velocityZ, @Nullable CompoundTag tag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateHorizontalAdjacent(BlockPos pos, Block block) {
         for (Direction direction : Direction.Type.HORIZONTAL) {

@@ -430,7 +430,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
                             Block block = blockView.getBlockState(pooledMutable.set(l + i, m + j, n + k)).getBlock();
                             if (block == Blocks.CACTUS) {
                                 pathNodeType = PathNodeType.DANGER_CACTUS;
-                            } else if (block.matches(BlockTags.FIRE) || block == Blocks.LAVA) {
+                            } else if (block.isIn(BlockTags.FIRE) || block == Blocks.LAVA) {
                                 pathNodeType = PathNodeType.DANGER_FIRE;
                             } else if (block == Blocks.SWEET_BERRY_BUSH) {
                                 pathNodeType = PathNodeType.DANGER_OTHER;
@@ -453,7 +453,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return PathNodeType.OPEN;
         }
 
-        if (block.matches(BlockTags.TRAPDOORS) || block == Blocks.LILY_PAD) {
+        if (block.isIn(BlockTags.TRAPDOORS) || block == Blocks.LILY_PAD) {
             return PathNodeType.TRAPDOOR;
         }
 
@@ -477,7 +477,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return PathNodeType.COCOA;
         }
 
-        if (block instanceof DoorBlock && material == Material.WOOD && !blockState.get(DoorBlock.OPEN)) {
+        if (DoorBlock.method_24796(blockState) && !blockState.get(DoorBlock.OPEN)) {
             return PathNodeType.DOOR_WOOD_CLOSED;
         }
 
@@ -497,7 +497,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return PathNodeType.LEAVES;
         }
 
-        if (!block.matches(BlockTags.FENCES) && !block.matches(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
+        if (!block.isIn(BlockTags.FENCES) && !block.isIn(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
             FluidState fluidState = blockView.getFluidState(blockPos);
             if (fluidState.matches(FluidTags.WATER)) {
                 return PathNodeType.WATER;

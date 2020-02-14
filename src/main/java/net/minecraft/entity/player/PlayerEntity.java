@@ -1132,10 +1132,7 @@ public abstract class PlayerEntity extends LivingEntity {
                             if (target instanceof LivingEntity) {
                                 ((LivingEntity)target)
                                     .takeKnockback(
-                                        this,
-                                        j * 0.5F,
-                                        MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)),
-                                        -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
+                                        j * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                                     );
                             } else {
                                 target.addVelocity(
@@ -1160,7 +1157,7 @@ public abstract class PlayerEntity extends LivingEntity {
                                     && (!(livingEntity instanceof ArmorStandEntity) || !((ArmorStandEntity)livingEntity).isMarker())
                                     && this.squaredDistanceTo(livingEntity) < 9.0) {
                                     livingEntity.takeKnockback(
-                                        this, 0.4F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
+                                        0.4F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                                     );
                                     livingEntity.damage(DamageSource.player(this), m);
                                 }
@@ -1420,7 +1417,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.sleepTimer;
     }
 
-    public void addChatMessage(Text message, boolean bl) {
+    public void addMessage(Text message, boolean actionBar) {
     }
 
     public BlockPos getSpawnPosition() {

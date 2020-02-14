@@ -527,9 +527,9 @@ public class DebugHud extends DrawableHelper {
             int bb = y >> 8 & 0xFF;
             int cb = y & 0xFF;
             bufferBuilder.vertex(matrix4f, n + 1, v, 0.0F).color(ab, bb, cb, z).next();
-            bufferBuilder.vertex(matrix4f, n, v, 0.0F).color(ab, bb, cb, z).next();
-            bufferBuilder.vertex(matrix4f, n, v - w + 1, 0.0F).color(ab, bb, cb, z).next();
             bufferBuilder.vertex(matrix4f, n + 1, v - w + 1, 0.0F).color(ab, bb, cb, z).next();
+            bufferBuilder.vertex(matrix4f, n, v - w + 1, 0.0F).color(ab, bb, cb, z).next();
+            bufferBuilder.vertex(matrix4f, n, v, 0.0F).color(ab, bb, cb, z).next();
             n++;
             m = metricsData.wrapIndex(m + 1);
         }

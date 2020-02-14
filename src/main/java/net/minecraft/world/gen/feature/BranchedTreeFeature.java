@@ -54,7 +54,7 @@ public abstract class BranchedTreeFeature<T extends BranchedTreeFeatureConfig> e
                     while (p <= n) {
                         if (m + blockPos.getY() >= 0 && m + blockPos.getY() < 256) {
                             mutable.set(o + blockPos.getX(), m + blockPos.getY(), p + blockPos.getZ());
-                            if (canTreeReplace(world, mutable) && (config.noVines || !isLeaves(world, mutable))) {
+                            if (canTreeReplace(world, mutable) && (config.noVines || !isVine(world, mutable))) {
                                 p++;
                                 continue;
                             }

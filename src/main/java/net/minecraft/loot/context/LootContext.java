@@ -204,7 +204,7 @@ public class LootContext {
                 random,
                 this.luck,
                 this.world,
-                minecraftServer.getLootManager()::getSupplier,
+                minecraftServer.getLootManager()::getTable,
                 minecraftServer.getPredicateManager()::get,
                 this.parameters,
                 this.drops

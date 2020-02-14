@@ -38,7 +38,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
         if (this.field_4626.containsKey(dimensionType)) {
             for (BlockBox blockBox : this.field_4626.get(dimensionType).values()) {
-                if (blockPos.isWithinDistance(blockBox.method_22874(), 500.0)) {
+                if (blockPos.isWithinDistance(blockBox.getCenter(), 500.0)) {
                     WorldRenderer.drawBox(
                         vertexConsumer,
                         blockBox.minX - cameraX,
@@ -61,7 +61,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                 String string = entry.getKey();
                 BlockBox blockBox2 = entry.getValue();
                 Boolean boolean_ = this.field_4625.get(dimensionType).get(string);
-                if (blockPos.isWithinDistance(blockBox2.method_22874(), 500.0)) {
+                if (blockPos.isWithinDistance(blockBox2.getCenter(), 500.0)) {
                     if (boolean_) {
                         WorldRenderer.drawBox(
                             vertexConsumer,
