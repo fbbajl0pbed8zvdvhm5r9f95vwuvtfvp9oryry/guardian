@@ -472,7 +472,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return BlockPathTypes.COCOA;
         }
 
-        if (block instanceof DoorBlock && material == Material.WOOD && !blockState.getValue(DoorBlock.OPEN)) {
+        if (DoorBlock.isWoodenDoor(blockState) && !blockState.getValue(DoorBlock.OPEN)) {
             return BlockPathTypes.DOOR_WOOD_CLOSED;
         }
 

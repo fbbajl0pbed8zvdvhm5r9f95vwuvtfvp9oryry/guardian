@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -28,8 +29,6 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.VALUE_ABSENT,
-                memoryModuleType,
-                MemoryStatus.VALUE_ABSENT,
                 MemoryModuleType.VISIBLE_LIVING_ENTITIES,
                 MemoryStatus.VALUE_PRESENT
             )
@@ -51,12 +50,16 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, E livingEntity) {
-        return this.selfFilter.test(livingEntity)
-            && livingEntity.getBrain()
-                .getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
-                .get()
-                .stream()
-                .anyMatch(livingEntityx -> this.type.equals(livingEntityx.getType()) && this.targetFilter.test((T)livingEntityx));
+        return this.selfFilter.test(livingEntity) && this.seesAtLeastOneValidTarget(livingEntity);
+    }
+
+    private boolean seesAtLeastOneValidTarget(E livingEntity) {
+        List<LivingEntity> list = livingEntity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get();
+        return list.stream().anyMatch(this::isTargetValid);
+    }
+
+    private boolean isTargetValid(LivingEntity livingEntity) {
+        return this.type.equals(livingEntity.getType()) && this.targetFilter.test((T)livingEntity);
     }
 
     @Override

@@ -520,9 +520,9 @@ public class DebugScreenOverlay extends GuiComponent {
             int bb = y >> 8 & 0xFF;
             int cb = y & 0xFF;
             bufferBuilder.vertex(matrix4f, n + 1, v, 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, n, v, 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, n, v - w + 1, 0.0F).color(ab, bb, cb, z).endVertex();
             bufferBuilder.vertex(matrix4f, n + 1, v - w + 1, 0.0F).color(ab, bb, cb, z).endVertex();
+            bufferBuilder.vertex(matrix4f, n, v - w + 1, 0.0F).color(ab, bb, cb, z).endVertex();
+            bufferBuilder.vertex(matrix4f, n, v, 0.0F).color(ab, bb, cb, z).endVertex();
             n++;
         }
 
