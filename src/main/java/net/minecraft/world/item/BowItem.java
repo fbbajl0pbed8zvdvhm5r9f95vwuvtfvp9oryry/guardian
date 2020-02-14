@@ -121,5 +121,9 @@ public class BowItem extends ProjectileWeaponItem {
     public Predicate<ItemStack> getAllSupportedProjectiles() {
         return ARROW_ONLY;
     }
+
+    public int getDefaultProjectileRange() {
+        return 15;
+    }
 }
 

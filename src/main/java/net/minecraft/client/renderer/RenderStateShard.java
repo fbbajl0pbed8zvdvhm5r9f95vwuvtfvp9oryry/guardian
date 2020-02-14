@@ -86,8 +86,7 @@ public abstract class RenderStateShard {
     protected static final WriteMaskStateShard DEPTH_WRITE;
     protected static final LayeringStateShard NO_LAYERING;
     protected static final LayeringStateShard POLYGON_OFFSET_LAYERING;
-    protected static final LayeringStateShard SHADOW_LAYERING;
-    protected static final LayeringStateShard PROJECTION_LAYERING;
+    protected static final LayeringStateShard VIEW_OFFSET_Z_LAYERING;
     protected static final FogStateShard NO_FOG;
     protected static final FogStateShard FOG;
     protected static final FogStateShard BLACK_FOG;
@@ -191,20 +190,10 @@ public abstract class RenderStateShard {
             RenderSystem.polygonOffset(0.0F, 0.0F);
             RenderSystem.disablePolygonOffset();
         });
-        SHADOW_LAYERING = new LayeringStateShard("shadow_layering", () -> {
+        VIEW_OFFSET_Z_LAYERING = new LayeringStateShard("view_offset_z_layering", () -> {
             RenderSystem.pushMatrix();
             RenderSystem.scalef(0.99975586F, 0.99975586F, 0.99975586F);
         }, RenderSystem::popMatrix);
-        PROJECTION_LAYERING = new LayeringStateShard("projection_layering", () -> {
-            RenderSystem.matrixMode(5889);
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(1.0F, 1.0F, 0.999F);
-            RenderSystem.matrixMode(5888);
-        }, () -> {
-            RenderSystem.matrixMode(5889);
-            RenderSystem.popMatrix();
-            RenderSystem.matrixMode(5888);
-        });
         NO_FOG = new FogStateShard("no_fog", () -> {
         }, () -> {
         });

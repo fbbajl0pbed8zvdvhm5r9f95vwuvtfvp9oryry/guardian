@@ -27,6 +27,12 @@ public class SetEntityLookTarget extends Behavior<LivingEntity> {
         }, f);
     }
 
+    public SetEntityLookTarget(float f) {
+        this((livingEntity) -> {
+            return true;
+        }, f);
+    }
+
     public SetEntityLookTarget(Predicate<LivingEntity> predicate, float f) {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
         this.predicate = predicate;

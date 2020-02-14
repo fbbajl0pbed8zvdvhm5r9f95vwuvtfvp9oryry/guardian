@@ -11,6 +11,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockPlaceContext;
@@ -43,6 +44,7 @@ public class BarrelBlock extends BaseEntityBlock {
             if (blockEntity instanceof BarrelBlockEntity) {
                 player.openMenu((BarrelBlockEntity)blockEntity);
                 player.awardStat(Stats.OPEN_BARREL);
+                PiglinAi.angerNearbyPiglinsThatSee(player);
             }
 
             return InteractionResult.SUCCESS;
@@ -110,6 +112,11 @@ public class BarrelBlock extends BaseEntityBlock {
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         return (BlockState)this.defaultBlockState().setValue(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
+    }
+
+    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+        super.playerWillDestroy(level, blockPos, blockState, player);
+        PiglinAi.angerNearbyPiglinsThatSee(player);
     }
 
     static {

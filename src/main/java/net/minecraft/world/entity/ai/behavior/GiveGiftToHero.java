@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -82,7 +83,7 @@ public class GiveGiftToHero extends Behavior<Villager> {
                 this.giftGivenDuringThisRun = true;
             }
         } else {
-            BehaviorUtils.walkToEntity(villager, player, 5);
+            BehaviorUtils.setWalkAndLookTargetMemories(villager, (Entity)player, 5);
         }
 
     }
@@ -100,7 +101,7 @@ public class GiveGiftToHero extends Behavior<Villager> {
 
         while(var4.hasNext()) {
             ItemStack itemStack = (ItemStack)var4.next();
-            BehaviorUtils.throwItem(villager, itemStack, livingEntity);
+            BehaviorUtils.throwItem(villager, itemStack, livingEntity.position());
         }
 
     }

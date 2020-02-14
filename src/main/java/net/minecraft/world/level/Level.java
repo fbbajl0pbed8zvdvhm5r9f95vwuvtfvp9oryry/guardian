@@ -124,7 +124,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public static boolean isInWorldBounds(BlockPos blockPos) {
-        return !isOutsideBuildHeight(blockPos) && blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000;
+        return !isOutsideBuildHeight(blockPos) && isInWorldBoundsHorizontal(blockPos);
+    }
+
+    public static boolean isInWorldBoundsHorizontal(BlockPos blockPos) {
+        return blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000;
     }
 
     public static boolean isOutsideBuildHeight(BlockPos blockPos) {
@@ -352,11 +356,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
@@ -572,19 +576,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return false;
     }
 
-    public boolean containsMaterial(AABB aABB, Material material) {
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.ceil(aABB.maxY);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
-        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch((blockPos) -> {
-            return blockMaterialPredicate.test(this.getBlockState(blockPos));
-        });
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public BlockState containsBlock(AABB aABB, Block block) {
@@ -610,8 +601,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
-
-                return null;
             } catch (Throwable var25) {
                 var10 = var25;
                 throw var25;
@@ -629,9 +618,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
-        } else {
-            return null;
         }
+
+        return null;
+    }
+
+    public boolean containsMaterial(AABB aABB, Material material) {
+        int i = Mth.floor(aABB.minX);
+        int j = Mth.ceil(aABB.maxX);
+        int k = Mth.floor(aABB.minY);
+        int l = Mth.ceil(aABB.maxY);
+        int m = Mth.floor(aABB.minZ);
+        int n = Mth.ceil(aABB.maxZ);
+        BlockMaterialPredicate blockMaterialPredicate = BlockMaterialPredicate.forMaterial(material);
+        return BlockPos.betweenClosedStream(i, k, m, j - 1, l - 1, n - 1).anyMatch((blockPos) -> {
+            return blockMaterialPredicate.test(this.getBlockState(blockPos));
+        });
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {
@@ -664,11 +666,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String gatherChunkSourceStats() {
-        return this.chunkSource.gatherStats();
-    }
-
     @Nullable
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         if (isOutsideBuildHeight(blockPos)) {
@@ -691,6 +688,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
             return blockEntity;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String gatherChunkSourceStats() {
+        return this.chunkSource.gatherStats();
     }
 
     @Nullable
@@ -974,12 +976,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void setGameTime(long l) {
         this.levelData.setGameTime(l);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     public long getSeed() {
@@ -1046,20 +1048,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
-    public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainLevel(float f) {
-        this.oRainLevel = f;
-        this.rainLevel = f;
+    public float getRainLevel(float f) {
+        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
     }
 
     public boolean isThundering() {
@@ -1068,6 +1064,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainLevel(float f) {
+        this.oRainLevel = f;
+        this.rainLevel = f;
     }
 
     public boolean isRaining() {
@@ -1082,7 +1084,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).getY() > blockPos.getY()) {
             return false;
         } else {
-            return this.getBiome(blockPos).getPrecipitation() == Biome.Precipitation.RAIN;
+            Biome biome = this.getBiome(blockPos);
+            return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.getTemperature(blockPos) >= 0.15F;
         }
     }
 
@@ -1127,11 +1130,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();

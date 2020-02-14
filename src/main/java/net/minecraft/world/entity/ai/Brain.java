@@ -10,7 +10,9 @@ import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -25,19 +27,22 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Serializable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.memory.ExpirableValue;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
+import org.apache.commons.lang3.mutable.MutableInt;
 
 public class Brain<E extends LivingEntity> implements Serializable {
-    private final Map<MemoryModuleType<?>, Optional<?>> memories = Maps.newHashMap();
+    private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
-    private final Map<Integer, Map<Activity, Set<Behavior<? super E>>>> availableGoalsByPriority = Maps.newTreeMap();
+    private final Map<Integer, Map<Activity, Set<Behavior<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
     private Schedule schedule;
     private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements;
+    private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped;
     private Set<Activity> coreActivities;
     private final Set<Activity> activeActivities;
     private Activity defaultActivity;
@@ -46,6 +51,7 @@ public class Brain<E extends LivingEntity> implements Serializable {
     public <T> Brain(Collection<MemoryModuleType<?>> collection, Collection<SensorType<? extends Sensor<? super E>>> collection2, Dynamic<T> dynamic) {
         this.schedule = Schedule.EMPTY;
         this.activityRequirements = Maps.newHashMap();
+        this.activityMemoriesToEraseWhenStopped = Maps.newHashMap();
         this.coreActivities = Sets.newHashSet();
         this.activeActivities = Sets.newHashSet();
         this.defaultActivity = Activity.IDLE;
@@ -79,7 +85,8 @@ public class Brain<E extends LivingEntity> implements Serializable {
     }
 
     private <T, U> void readMemory(MemoryModuleType<U> memoryModuleType, Dynamic<T> dynamic) {
-        this.setMemory(memoryModuleType, ((Function)memoryModuleType.getDeserializer().orElseThrow(RuntimeException::new)).apply(dynamic));
+        ExpirableValue<U> expirableValue = new ExpirableValue((Function)memoryModuleType.getDeserializer().orElseThrow(RuntimeException::new), dynamic);
+        this.setMemoryInternal(memoryModuleType, Optional.of(expirableValue));
     }
 
     public <U> void eraseMemory(MemoryModuleType<U> memoryModuleType) {
@@ -90,9 +97,18 @@ public class Brain<E extends LivingEntity> implements Serializable {
         this.setMemory(memoryModuleType, Optional.ofNullable(object));
     }
 
+    public <U> void setMemoryWithExpiry(MemoryModuleType<U> memoryModuleType, U object, long l, long m) {
+        long n = l + m;
+        this.setMemoryInternal(memoryModuleType, Optional.of(ExpirableValue.of(object, n)));
+    }
+
     public <U> void setMemory(MemoryModuleType<U> memoryModuleType, Optional<U> optional) {
+        this.setMemoryInternal(memoryModuleType, optional.map(ExpirableValue::of));
+    }
+
+    private <U> void setMemoryInternal(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
         if (this.memories.containsKey(memoryModuleType)) {
-            if (optional.isPresent() && this.isEmptyCollection(optional.get())) {
+            if (optional.isPresent() && this.isEmptyCollection(((ExpirableValue)optional.get()).getValue())) {
                 this.eraseMemory(memoryModuleType);
             } else {
                 this.memories.put(memoryModuleType, optional);
@@ -102,11 +118,11 @@ public class Brain<E extends LivingEntity> implements Serializable {
     }
 
     public <U> Optional<U> getMemory(MemoryModuleType<U> memoryModuleType) {
-        return (Optional)this.memories.get(memoryModuleType);
+        return ((Optional)this.memories.get(memoryModuleType)).map(ExpirableValue::getValue);
     }
 
     public boolean checkMemory(MemoryModuleType<?> memoryModuleType, MemoryStatus memoryStatus) {
-        Optional<?> optional = (Optional)this.memories.get(memoryModuleType);
+        Optional<? extends ExpirableValue<?>> optional = (Optional)this.memories.get(memoryModuleType);
         if (optional == null) {
             return false;
         } else {
@@ -128,43 +144,95 @@ public class Brain<E extends LivingEntity> implements Serializable {
 
     @Deprecated
     public Stream<Behavior<? super E>> getRunningBehaviorsStream() {
-        return this.availableGoalsByPriority.values().stream().flatMap((map) -> {
+        return this.availableBehaviorsByPriority.values().stream().flatMap((map) -> {
             return map.values().stream();
         }).flatMap(Collection::stream).filter((behavior) -> {
             return behavior.getStatus() == Behavior.Status.RUNNING;
         });
     }
 
-    public void setActivity(Activity activity) {
-        this.activeActivities.clear();
-        this.activeActivities.addAll(this.coreActivities);
-        boolean bl = this.activityRequirements.keySet().contains(activity) && this.activityRequirementsAreMet(activity);
-        this.activeActivities.add(bl ? activity : this.defaultActivity);
+    public void useDefaultActivity() {
+        this.setActiveActivity(this.defaultActivity);
     }
 
-    public void updateActivity(long l, long m) {
+    public Optional<Activity> getActiveNonCoreActivity() {
+        return this.activeActivities.stream().filter((activity) -> {
+            return !this.coreActivities.contains(activity);
+        }).findFirst();
+    }
+
+    public void setActiveActivityIfPossible(Activity activity) {
+        if (this.activityRequirementsAreMet(activity)) {
+            this.setActiveActivity(activity);
+        } else {
+            this.useDefaultActivity();
+        }
+
+    }
+
+    private void setActiveActivity(Activity activity) {
+        if (!this.isActive(activity)) {
+            this.eraseMemoriesForOtherActivitesThan(activity);
+            this.activeActivities.clear();
+            this.activeActivities.addAll(this.coreActivities);
+            this.activeActivities.add(activity);
+        }
+    }
+
+    private void eraseMemoriesForOtherActivitesThan(Activity activity) {
+        Stream var10000 = this.activeActivities.stream().filter((activity2) -> {
+            return activity2 != activity;
+        });
+        Map var10001 = this.activityMemoriesToEraseWhenStopped;
+        var10001.getClass();
+        var10000.map(var10001::get).filter(Objects::nonNull).flatMap(Collection::stream).forEach(this::eraseMemory);
+    }
+
+    public void updateActivityFromSchedule(long l, long m) {
         if (m - this.lastScheduleUpdate > 20L) {
             this.lastScheduleUpdate = m;
             Activity activity = this.getSchedule().getActivityAt((int)(l % 24000L));
             if (!this.activeActivities.contains(activity)) {
-                this.setActivity(activity);
+                this.setActiveActivityIfPossible(activity);
             }
         }
 
+    }
+
+    public void setActiveActivityToFirstValid(List<Activity> list) {
+        list.stream().filter(this::activityRequirementsAreMet).findFirst().ifPresent(this::setActiveActivity);
     }
 
     public void setDefaultActivity(Activity activity) {
         this.defaultActivity = activity;
     }
 
-    public void addActivity(Activity activity, ImmutableList<Pair<Integer, ? extends Behavior<? super E>>> immutableList) {
-        this.addActivity(activity, immutableList, ImmutableSet.of());
+    public void addActivity(Activity activity, int i, ImmutableList<? extends Behavior<? super E>> immutableList) {
+        this.addActivity(activity, this.createPriorityPairs(i, immutableList));
     }
 
-    public void addActivity(Activity activity, ImmutableList<Pair<Integer, ? extends Behavior<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set) {
+    public void addActivityAndRemoveMemoryWhenStopped(Activity activity, int i, ImmutableList<? extends Behavior<? super E>> immutableList, MemoryModuleType<?> memoryModuleType) {
+        Set<Pair<MemoryModuleType<?>, MemoryStatus>> set = ImmutableSet.of(Pair.of(memoryModuleType, MemoryStatus.VALUE_PRESENT));
+        Set<MemoryModuleType<?>> set2 = ImmutableSet.of(memoryModuleType);
+        this.addActivityAndRemoveMemoriesWhenStopped(activity, this.createPriorityPairs(i, immutableList), set, set2);
+    }
+
+    public void addActivity(Activity activity, ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList) {
+        this.addActivityAndRemoveMemoriesWhenStopped(activity, immutableList, ImmutableSet.of(), Sets.newHashSet());
+    }
+
+    public void addActivityWithConditions(Activity activity, ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set) {
+        this.addActivityAndRemoveMemoriesWhenStopped(activity, immutableList, set, Sets.newHashSet());
+    }
+
+    private void addActivityAndRemoveMemoriesWhenStopped(Activity activity, ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set, Set<MemoryModuleType<?>> set2) {
         this.activityRequirements.put(activity, set);
+        if (!set2.isEmpty()) {
+            this.activityMemoriesToEraseWhenStopped.put(activity, set2);
+        }
+
         immutableList.forEach((pair) -> {
-            ((Set)((Map)this.availableGoalsByPriority.computeIfAbsent(pair.getFirst(), (integer) -> {
+            ((Set)((Map)this.availableBehaviorsByPriority.computeIfAbsent(pair.getFirst(), (integer) -> {
                 return Maps.newHashMap();
             })).computeIfAbsent(activity, (activityx) -> {
                 return Sets.newLinkedHashSet();
@@ -176,17 +244,18 @@ public class Brain<E extends LivingEntity> implements Serializable {
         return this.activeActivities.contains(activity);
     }
 
-    public Brain<E> copyWithoutGoals() {
+    public Brain<E> copyWithoutBehaviors() {
         Brain<E> brain = new Brain(this.memories.keySet(), this.sensors.keySet(), new Dynamic(NbtOps.INSTANCE, new CompoundTag()));
         this.memories.forEach((memoryModuleType, optional) -> {
-            optional.ifPresent((object) -> {
-                Optional var10000 = (Optional)brain.memories.put(memoryModuleType, Optional.of(object));
+            optional.ifPresent((expirableValue) -> {
+                Optional var10000 = (Optional)brain.memories.put(memoryModuleType, Optional.of(expirableValue));
             });
         });
         return brain;
     }
 
     public void tick(ServerLevel serverLevel, E livingEntity) {
+        this.expireMemories(serverLevel);
         this.tickEachSensor(serverLevel, livingEntity);
         this.startEachNonRunningBehavior(serverLevel, livingEntity);
         this.tickEachRunningBehavior(serverLevel, livingEntity);
@@ -203,7 +272,7 @@ public class Brain<E extends LivingEntity> implements Serializable {
         T object = dynamicOps.createMap((Map)this.memories.entrySet().stream().filter((entry) -> {
             return ((MemoryModuleType)entry.getKey()).getDeserializer().isPresent() && ((Optional)entry.getValue()).isPresent();
         }).map((entry) -> {
-            return Pair.of(dynamicOps.createString(Registry.MEMORY_MODULE_TYPE.getKey(entry.getKey()).toString()), ((Serializable)((Optional)entry.getValue()).get()).serialize(dynamicOps));
+            return Pair.of(dynamicOps.createString(Registry.MEMORY_MODULE_TYPE.getKey(entry.getKey()).toString()), ((ExpirableValue)((Optional)entry.getValue()).get()).serialize(dynamicOps));
         }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)));
         return dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("memories"), object));
     }
@@ -216,7 +285,7 @@ public class Brain<E extends LivingEntity> implements Serializable {
 
     private void startEachNonRunningBehavior(ServerLevel serverLevel, E livingEntity) {
         long l = serverLevel.getGameTime();
-        this.availableGoalsByPriority.values().stream().flatMap((map) -> {
+        this.availableBehaviorsByPriority.values().stream().flatMap((map) -> {
             return map.entrySet().stream();
         }).filter((entry) -> {
             return this.activeActivities.contains(entry.getKey());
@@ -234,8 +303,17 @@ public class Brain<E extends LivingEntity> implements Serializable {
         });
     }
 
+    private void expireMemories(ServerLevel serverLevel) {
+        this.memories.forEach((memoryModuleType, optional) -> {
+            if (optional.isPresent() && ((ExpirableValue)optional.get()).hasExpired(serverLevel.getGameTime())) {
+                this.eraseMemory(memoryModuleType);
+            }
+
+        });
+    }
+
     private boolean activityRequirementsAreMet(Activity activity) {
-        return ((Set)this.activityRequirements.get(activity)).stream().allMatch((pair) -> {
+        return this.activityRequirements.containsKey(activity) && ((Set)this.activityRequirements.get(activity)).stream().allMatch((pair) -> {
             MemoryModuleType<?> memoryModuleType = (MemoryModuleType)pair.getFirst();
             MemoryStatus memoryStatus = (MemoryStatus)pair.getSecond();
             return this.checkMemory(memoryModuleType, memoryStatus);
@@ -244,6 +322,13 @@ public class Brain<E extends LivingEntity> implements Serializable {
 
     private boolean isEmptyCollection(Object object) {
         return object instanceof Collection && ((Collection)object).isEmpty();
+    }
+
+    private ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> createPriorityPairs(int i, ImmutableList<? extends Behavior<? super E>> immutableList) {
+        MutableInt mutableInt = new MutableInt(i);
+        return (ImmutableList)immutableList.stream().map((behavior) -> {
+            return Pair.of(mutableInt.incrementAndGet(), behavior);
+        }).collect(ImmutableList.toImmutableList());
     }
 }
 

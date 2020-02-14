@@ -42,6 +42,14 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         return i >= 0 && i < this.items.size() ? (ItemStack)this.items.get(i) : ItemStack.EMPTY;
     }
 
+    public List<ItemStack> removeAllItems() {
+        List<ItemStack> list = (List)this.items.stream().filter((itemStack) -> {
+            return !itemStack.isEmpty();
+        }).collect(Collectors.toList());
+        this.clearContent();
+        return list;
+    }
+
     public ItemStack removeItem(int i, int j) {
         ItemStack itemStack = ContainerHelper.removeItem(this.items, i, j);
         if (!itemStack.isEmpty()) {

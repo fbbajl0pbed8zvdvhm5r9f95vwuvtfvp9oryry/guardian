@@ -79,6 +79,7 @@ public class BuiltInLootTables {
     public static final ResourceLocation SHEPHERD_GIFT;
     public static final ResourceLocation TOOLSMITH_GIFT;
     public static final ResourceLocation WEAPONSMITH_GIFT;
+    public static final ResourceLocation PIGLIN_BARTERING;
 
     private static ResourceLocation register(String string) {
         return register(new ResourceLocation(string));
@@ -169,6 +170,7 @@ public class BuiltInLootTables {
         SHEPHERD_GIFT = register("gameplay/hero_of_the_village/shepherd_gift");
         TOOLSMITH_GIFT = register("gameplay/hero_of_the_village/toolsmith_gift");
         WEAPONSMITH_GIFT = register("gameplay/hero_of_the_village/weaponsmith_gift");
+        PIGLIN_BARTERING = register("gameplay/piglin_bartering");
     }
 }
 

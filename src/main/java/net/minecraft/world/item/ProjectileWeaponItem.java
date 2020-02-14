@@ -33,6 +33,8 @@ public abstract class ProjectileWeaponItem extends Item {
         return 1;
     }
 
+    public abstract int getDefaultProjectileRange();
+
     static {
         ARROW_OR_FIREWORK = ARROW_ONLY.or((itemStack) -> {
             return itemStack.getItem() == Items.FIREWORK_ROCKET;

@@ -193,6 +193,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             level.setBlock(blockPos, blockState2, 20);
             level.setBlockEntity(blockPos, MovingPistonBlock.newMovingBlockEntity((BlockState)this.defaultBlockState().setValue(FACING, Direction.from3DDataValue(j & 7)), direction, false, true));
             level.blockUpdated(blockPos, blockState2.getBlock());
+            blockState2.updateNeighbourShapes(level, blockPos, 2);
             if (this.isSticky) {
                 BlockPos blockPos2 = blockPos.offset(direction.getStepX() * 2, direction.getStepY() * 2, direction.getStepZ() * 2);
                 BlockState blockState3 = level.getBlockState(blockPos2);

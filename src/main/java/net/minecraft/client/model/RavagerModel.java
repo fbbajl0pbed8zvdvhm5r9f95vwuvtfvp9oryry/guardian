@@ -92,7 +92,7 @@ public class RavagerModel extends ListModel<Ravager> {
         float o;
         float u;
         if (l > 0) {
-            n = this.triangleWave((float)l - h, 10.0F);
+            n = Mth.triangleWave((float)l - h, 10.0F);
             o = (1.0F + n) * 0.5F;
             float p = o * o * o * 12.0F;
             u = p * Mth.sin(this.neck.xRot);
@@ -123,10 +123,6 @@ public class RavagerModel extends ListModel<Ravager> {
             }
         }
 
-    }
-
-    private float triangleWave(float f, float g) {
-        return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
     }
 }
 

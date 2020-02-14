@@ -467,9 +467,9 @@ public class DebugScreenOverlay extends GuiComponent {
             int bb = y >> 8 & 255;
             int cb = y & 255;
             bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)n, (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)n, (float)(v - w + 1), 0.0F).color(ab, bb, cb, z).endVertex();
             bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)(v - w + 1), 0.0F).color(ab, bb, cb, z).endVertex();
+            bufferBuilder.vertex(matrix4f, (float)n, (float)(v - w + 1), 0.0F).color(ab, bb, cb, z).endVertex();
+            bufferBuilder.vertex(matrix4f, (float)n, (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
             ++n;
         }
 

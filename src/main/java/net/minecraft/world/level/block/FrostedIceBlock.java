@@ -103,6 +103,8 @@ public class FrostedIceBlock extends IceBlock {
                     }
                 }
             }
+
+            return true;
         } catch (Throwable var21) {
             var6 = var21;
             throw var21;
@@ -120,8 +122,6 @@ public class FrostedIceBlock extends IceBlock {
             }
 
         }
-
-        return true;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -54,6 +55,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
@@ -484,7 +486,7 @@ public abstract class Mob extends LivingEntity {
 
             while(var2.hasNext()) {
                 ItemEntity itemEntity = (ItemEntity)var2.next();
-                if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay()) {
+                if (!itemEntity.removed && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay() && this.wantsToPickUp(itemEntity.getItem())) {
                     this.pickUpItem(itemEntity);
                 }
             }
@@ -495,6 +497,14 @@ public abstract class Mob extends LivingEntity {
 
     protected void pickUpItem(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
+        if (this.equipItemIfPossible(itemStack)) {
+            this.take(itemEntity, itemStack.getCount());
+            itemEntity.remove();
+        }
+
+    }
+
+    public boolean equipItemIfPossible(ItemStack itemStack) {
         EquipmentSlot equipmentSlot = getEquipmentSlotForItem(itemStack);
         ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
         boolean bl = this.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
@@ -514,10 +524,10 @@ public abstract class Mob extends LivingEntity {
             }
 
             this.persistenceRequired = true;
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.remove();
+            return true;
+        } else {
+            return false;
         }
-
     }
 
     protected boolean canReplaceCurrentItem(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
@@ -557,8 +567,12 @@ public abstract class Mob extends LivingEntity {
         return bl;
     }
 
-    protected boolean canHoldItem(ItemStack itemStack) {
+    public boolean canHoldItem(ItemStack itemStack) {
         return true;
+    }
+
+    public boolean wantsToPickUp(ItemStack itemStack) {
+        return this.canHoldItem(itemStack);
     }
 
     public boolean removeWhenFarAway(double d) {
@@ -976,7 +990,20 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
+    protected void onOffspringSpawnedFromEgg(Player player, Mob mob) {
+    }
+
     protected boolean mobInteract(Player player, InteractionHand interactionHand) {
+        ItemStack itemStack = player.getItemInHand(interactionHand);
+        Item item = itemStack.getItem();
+        if (!this.level.isClientSide && item instanceof SpawnEggItem) {
+            SpawnEggItem spawnEggItem = (SpawnEggItem)item;
+            Optional<Mob> optional = spawnEggItem.spawnOffspringFromSpawnEgg(player, this.getType(), this.level, this.position(), itemStack);
+            optional.ifPresent((mob) -> {
+                this.onOffspringSpawnedFromEgg(player, mob);
+            });
+        }
+
         return false;
     }
 
@@ -1075,12 +1102,6 @@ public abstract class Mob extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
-    }
-
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
@@ -1088,6 +1109,12 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {
@@ -1178,6 +1205,9 @@ public abstract class Mob extends LivingEntity {
         return ((Byte)this.entityData.get(DATA_MOB_FLAGS_ID) & 4) != 0;
     }
 
+    public void setBaby(boolean bl) {
+    }
+
     public HumanoidArm getMainArm() {
         return this.isLeftHanded() ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
@@ -1202,21 +1232,13 @@ public abstract class Mob extends LivingEntity {
         boolean bl = entity.hurt(DamageSource.mobAttack(this), f);
         if (bl) {
             if (g > 0.0F && entity instanceof LivingEntity) {
-                ((LivingEntity)entity).knockback(this, g * 0.5F, (double)Mth.sin(this.yRot * 0.017453292F), (double)(-Mth.cos(this.yRot * 0.017453292F)));
+                ((LivingEntity)entity).knockback(g * 0.5F, (double)Mth.sin(this.yRot * 0.017453292F), (double)(-Mth.cos(this.yRot * 0.017453292F)));
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
             }
 
             if (entity instanceof Player) {
                 Player player = (Player)entity;
-                ItemStack itemStack = this.getMainHandItem();
-                ItemStack itemStack2 = player.isUsingItem() ? player.getUseItem() : ItemStack.EMPTY;
-                if (!itemStack.isEmpty() && !itemStack2.isEmpty() && itemStack.getItem() instanceof AxeItem && itemStack2.getItem() == Items.SHIELD) {
-                    float h = 0.25F + (float)EnchantmentHelper.getBlockEfficiency(this) * 0.05F;
-                    if (this.random.nextFloat() < h) {
-                        player.getCooldowns().addCooldown(Items.SHIELD, 100);
-                        this.level.broadcastEntityEvent(player, (byte)30);
-                    }
-                }
+                this.maybeDisableShield(player, this.getMainHandItem(), player.isUsingItem() ? player.getUseItem() : ItemStack.EMPTY);
             }
 
             this.doEnchantDamageEffects(this, entity);
@@ -1224,6 +1246,17 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl;
+    }
+
+    private void maybeDisableShield(Player player, ItemStack itemStack, ItemStack itemStack2) {
+        if (!itemStack.isEmpty() && !itemStack2.isEmpty() && itemStack.getItem() instanceof AxeItem && itemStack2.getItem() == Items.SHIELD) {
+            float f = 0.25F + (float)EnchantmentHelper.getBlockEfficiency(this) * 0.05F;
+            if (this.random.nextFloat() < f) {
+                player.getCooldowns().addCooldown(Items.SHIELD, 100);
+                this.level.broadcastEntityEvent(player, (byte)30);
+            }
+        }
+
     }
 
     protected boolean isSunBurnTick() {
@@ -1245,10 +1278,6 @@ public abstract class Mob extends LivingEntity {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.3, 0.0));
         }
 
-    }
-
-    public boolean isHolding(Item item) {
-        return this.getMainHandItem().getItem() == item || this.getOffhandItem().getItem() == item;
     }
 
     static {

@@ -21,29 +21,28 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
-import net.minecraft.core.SectionPos;
-import net.minecraft.network.protocol.game.DebugMobNameGenerator;
+import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final Map<BlockPos, PoiInfo> pois = Maps.newHashMap();
-    private final Set<SectionPos> villageSections = Sets.newHashSet();
     private final Map<UUID, BrainDump> brainDumpsPerEntity = Maps.newHashMap();
+    @Nullable
     private UUID lastLookedAtUuid;
 
-    public VillageDebugRenderer(Minecraft minecraft) {
+    public BrainDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     public void clear() {
         this.pois.clear();
-        this.villageSections.clear();
         this.brainDumpsPerEntity.clear();
         this.lastLookedAtUuid = null;
     }
@@ -65,14 +64,6 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    public void setVillageSection(SectionPos sectionPos) {
-        this.villageSections.add(sectionPos);
-    }
-
-    public void setNotVillageSection(SectionPos sectionPos) {
-        this.villageSections.remove(sectionPos);
-    }
-
     public void addOrUpdateBrainDump(BrainDump brainDump) {
         this.brainDumpsPerEntity.put(brainDump.uuid, brainDump);
     }
@@ -82,6 +73,7 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
+        this.clearRemovedEntities();
         this.doRender(d, e, f);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
@@ -92,17 +84,18 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     }
 
+    private void clearRemovedEntities() {
+        this.brainDumpsPerEntity.entrySet().removeIf((entry) -> {
+            Entity entity = this.minecraft.level.getEntity(((BrainDump)entry.getValue()).id);
+            return entity == null || entity.removed;
+        });
+    }
+
     private void doRender(double d, double e, double f) {
         BlockPos blockPos = new BlockPos(d, e, f);
-        this.villageSections.forEach((sectionPos) -> {
-            if (blockPos.closerThan(sectionPos.center(), 60.0)) {
-                highlightVillageSection(sectionPos);
-            }
-
-        });
         this.brainDumpsPerEntity.values().forEach((brainDump) -> {
             if (this.isPlayerCloseEnoughToMob(brainDump)) {
-                this.renderVillagerInfo(brainDump, d, e, f);
+                this.renderBrainInfo(brainDump, d, e, f);
             }
 
         });
@@ -127,14 +120,6 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
 
         });
-    }
-
-    private static void highlightVillageSection(SectionPos sectionPos) {
-        float f = 1.0F;
-        BlockPos blockPos = sectionPos.center();
-        BlockPos blockPos2 = blockPos.offset(-1.0, -1.0, -1.0);
-        BlockPos blockPos3 = blockPos.offset(1.0, 1.0, 1.0);
-        DebugRenderer.renderFilledBox(blockPos2, blockPos3, 0.2F, 1.0F, 0.2F, 0.15F);
     }
 
     private static void highlightPoi(BlockPos blockPos) {
@@ -174,13 +159,19 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     }
 
-    private void renderVillagerInfo(BrainDump brainDump, double d, double e, double f) {
-        boolean bl = this.isVillagerSelected(brainDump);
+    private void renderBrainInfo(BrainDump brainDump, double d, double e, double f) {
+        boolean bl = this.isMobSelected(brainDump);
         int i = 0;
         renderTextOverMob(brainDump.pos, i, brainDump.name, -1, 0.03F);
         ++i;
         if (bl) {
-            renderTextOverMob(brainDump.pos, i, brainDump.profession + " " + brainDump.xp + "xp", -1, 0.02F);
+            renderTextOverMob(brainDump.pos, i, brainDump.profession + " " + brainDump.xp + " xp", -1, 0.02F);
+            ++i;
+        }
+
+        if (bl) {
+            int j = brainDump.health < brainDump.maxHealth ? -23296 : -1;
+            renderTextOverMob(brainDump.pos, i, "health: " + String.format("%.1f", brainDump.health) + " / " + String.format("%.1f", brainDump.maxHealth), j, 0.02F);
             ++i;
         }
 
@@ -189,18 +180,18 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             ++i;
         }
 
-        Iterator var10;
         String string4;
+        Iterator var12;
         if (bl) {
-            for(var10 = brainDump.behaviors.iterator(); var10.hasNext(); ++i) {
-                string4 = (String)var10.next();
+            for(var12 = brainDump.behaviors.iterator(); var12.hasNext(); ++i) {
+                string4 = (String)var12.next();
                 renderTextOverMob(brainDump.pos, i, string4, -16711681, 0.02F);
             }
         }
 
         if (bl) {
-            for(var10 = brainDump.activities.iterator(); var10.hasNext(); ++i) {
-                string4 = (String)var10.next();
+            for(var12 = brainDump.activities.iterator(); var12.hasNext(); ++i) {
+                string4 = (String)var12.next();
                 renderTextOverMob(brainDump.pos, i, string4, -16711936, 0.02F);
             }
         }
@@ -211,8 +202,8 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl) {
-            for(var10 = brainDump.gossips.iterator(); var10.hasNext(); ++i) {
-                string4 = (String)var10.next();
+            for(var12 = brainDump.gossips.iterator(); var12.hasNext(); ++i) {
+                string4 = (String)var12.next();
                 if (string4.startsWith(brainDump.name)) {
                     renderTextOverMob(brainDump.pos, i, string4, -1, 0.02F);
                 } else {
@@ -222,8 +213,8 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl) {
-            for(var10 = Lists.reverse(brainDump.memories).iterator(); var10.hasNext(); ++i) {
-                string4 = (String)var10.next();
+            for(var12 = Lists.reverse(brainDump.memories).iterator(); var12.hasNext(); ++i) {
+                string4 = (String)var12.next();
                 renderTextOverMob(brainDump.pos, i, string4, -3355444, 0.02F);
             }
         }
@@ -260,10 +251,10 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private Set<String> getTicketHolderNames(PoiInfo poiInfo) {
-        return (Set)this.getTicketHolders(poiInfo.pos).stream().map(DebugMobNameGenerator::getMobName).collect(Collectors.toSet());
+        return (Set)this.getTicketHolders(poiInfo.pos).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
     }
 
-    private boolean isVillagerSelected(BrainDump brainDump) {
+    private boolean isMobSelected(BrainDump brainDump) {
         return Objects.equals(this.lastLookedAtUuid, brainDump.uuid);
     }
 
@@ -318,6 +309,8 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final String name;
         public final String profession;
         public final int xp;
+        public final float health;
+        public final float maxHealth;
         public final Position pos;
         public final String inventory;
         public final Path path;
@@ -328,12 +321,14 @@ public class VillageDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final List<String> gossips = Lists.newArrayList();
         public final Set<BlockPos> pois = Sets.newHashSet();
 
-        public BrainDump(UUID uUID, int i, String string, String string2, int j, Position position, String string3, @Nullable Path path, boolean bl) {
+        public BrainDump(UUID uUID, int i, String string, String string2, int j, float f, float g, Position position, String string3, @Nullable Path path, boolean bl) {
             this.uuid = uUID;
             this.id = i;
             this.name = string;
             this.profession = string2;
             this.xp = j;
+            this.health = f;
+            this.maxHealth = g;
             this.pos = position;
             this.inventory = string3;
             this.path = path;

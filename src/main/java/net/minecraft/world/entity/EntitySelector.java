@@ -4,6 +4,7 @@ import com.google.common.base.Predicates;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.world.Container;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Team;
@@ -19,6 +20,9 @@ public final class EntitySelector {
     };
     public static final Predicate<Entity> NO_CREATIVE_OR_SPECTATOR = (entity) -> {
         return !(entity instanceof Player) || !entity.isSpectator() && !((Player)entity).isCreative();
+    };
+    public static final Predicate<Entity> ATTACK_ALLOWED = (entity) -> {
+        return !(entity instanceof Player) || !entity.isSpectator() && !((Player)entity).isCreative() && entity.level.getDifficulty() != Difficulty.PEACEFUL;
     };
     public static final Predicate<Entity> NO_SPECTATORS = (entity) -> {
         return !entity.isSpectator();

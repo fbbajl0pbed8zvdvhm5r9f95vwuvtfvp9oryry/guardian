@@ -468,6 +468,10 @@ public class EnderMan extends Monster {
         }
 
         public void tick() {
+            if (this.enderman.getTarget() == null) {
+                super.setTarget((LivingEntity)null);
+            }
+
             if (this.pendingTarget != null) {
                 if (--this.aggroTime <= 0) {
                     this.target = this.pendingTarget;

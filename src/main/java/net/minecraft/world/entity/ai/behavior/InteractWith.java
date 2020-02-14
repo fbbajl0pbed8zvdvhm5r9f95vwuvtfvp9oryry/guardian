@@ -21,7 +21,7 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
     private final MemoryModuleType<T> memory;
 
     public InteractWith(EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, MemoryModuleType<T> memoryModuleType, float f, int j) {
-        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, memoryModuleType, MemoryStatus.VALUE_ABSENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
+        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
         this.type = entityType;
         this.speed = f;
         this.interactionRangeSqr = i * i;
@@ -40,9 +40,16 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, E livingEntity) {
-        return this.selfFilter.test(livingEntity) && ((List)livingEntity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get()).stream().anyMatch((livingEntityx) -> {
-            return this.type.equals(livingEntityx.getType()) && this.targetFilter.test(livingEntityx);
-        });
+        return this.selfFilter.test(livingEntity) && this.seesAtLeastOneValidTarget(livingEntity);
+    }
+
+    private boolean seesAtLeastOneValidTarget(E livingEntity) {
+        List<LivingEntity> list = (List)livingEntity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get();
+        return list.stream().anyMatch(this::isTargetValid);
+    }
+
+    private boolean isTargetValid(LivingEntity livingEntity) {
+        return this.type.equals(livingEntity.getType()) && this.targetFilter.test(livingEntity);
     }
 
     protected void start(ServerLevel serverLevel, E livingEntity, long l) {
