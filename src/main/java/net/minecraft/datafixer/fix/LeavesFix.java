@@ -14,6 +14,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List.ListType;
 import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntIterator;
@@ -28,13 +30,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.class_1191$class_1192;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.PackedIntegerArray;
 
 public class LeavesFix extends DataFix {
     private static final int[][] field_5687 = new int[][]{{-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}};
-    private static final Object2IntMap<String> field_5688 = DataFixUtils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
+    private static final Object2IntMap<String> LEAVES_MAP = DataFixUtils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
         object2IntOpenHashMap.put("minecraft:acacia_leaves", 0);
         object2IntOpenHashMap.put("minecraft:birch_leaves", 1);
         object2IntOpenHashMap.put("minecraft:dark_oak_leaves", 2);
@@ -42,7 +43,7 @@ public class LeavesFix extends DataFix {
         object2IntOpenHashMap.put("minecraft:oak_leaves", 4);
         object2IntOpenHashMap.put("minecraft:spruce_leaves", 5);
     });
-    private static final Set<String> field_5686 = ImmutableSet.of(
+    private static final Set<String> LOGS_MAP = ImmutableSet.of(
         "minecraft:acacia_bark",
         "minecraft:birch_bark",
         "minecraft:dark_oak_bark",
@@ -89,13 +90,13 @@ public class LeavesFix extends DataFix {
                     Typed<?> typed2 = typedx.updateTyped(
                         opticFinder2,
                         typedxx -> {
-                            Int2ObjectMap<class_1191$class_1192> int2ObjectMap = new Int2ObjectOpenHashMap<>(
+                            Int2ObjectMap<LeavesFix.LeavesLogFixer> int2ObjectMap = new Int2ObjectOpenHashMap<>(
                                 typedxx.getAllTyped(opticFinder3)
                                     .stream()
-                                    .map(typedxxx -> new class_1191$class_1192(typedxxx, this.getInputSchema()))
-                                    .collect(Collectors.toMap(LeavesFix.ListFixer::method_5077, listFixer -> (class_1191$class_1192)listFixer))
+                                    .map(typedxxx -> new LeavesFix.LeavesLogFixer(typedxxx, this.getInputSchema()))
+                                    .collect(Collectors.toMap(LeavesFix.ListFixer::method_5077, leavesLogFixer -> (LeavesFix.LeavesLogFixer)leavesLogFixer))
                             );
-                            if (int2ObjectMap.values().stream().allMatch(LeavesFix.ListFixer::method_5079)) {
+                            if (int2ObjectMap.values().stream().allMatch(LeavesFix.ListFixer::isFixed)) {
                                 return typedxx;
                             }
 
@@ -105,13 +106,13 @@ public class LeavesFix extends DataFix {
                                 list.add(new IntOpenHashSet());
                             }
 
-                            for (class_1191$class_1192 listFixer : int2ObjectMap.values()) {
-                                if (!listFixer.method_5079()) {
+                            for (LeavesFix.LeavesLogFixer leavesLogFixer : int2ObjectMap.values()) {
+                                if (!leavesLogFixer.isFixed()) {
                                     for (int j = 0; j < 4096; j++) {
-                                        int k = listFixer.method_5075(j);
-                                        if (listFixer.method_5068(k)) {
-                                            list.get(0).add(listFixer.method_5077() << 12 | j);
-                                        } else if (listFixer.method_5071(k)) {
+                                        int k = leavesLogFixer.needsFix(j);
+                                        if (leavesLogFixer.isLog(k)) {
+                                            list.get(0).add(leavesLogFixer.method_5077() << 12 | j);
+                                        } else if (leavesLogFixer.isLeaf(k)) {
                                             int l = this.method_5052(j);
                                             int m = this.method_5050(j);
                                             is[0] |= method_5061(l == 0, l == 15, m == 0, m == 15);
@@ -136,14 +137,14 @@ public class LeavesFix extends DataFix {
                                         int t = q + js[1];
                                         int u = r + js[2];
                                         if (s >= 0 && s <= 15 && u >= 0 && u <= 15 && t >= 0 && t <= 255) {
-                                            class_1191$class_1192 listFixer2 = int2ObjectMap.get(t >> 4);
-                                            if (listFixer2 != null && !listFixer2.method_5079()) {
+                                            LeavesFix.LeavesLogFixer leavesLogFixer2 = int2ObjectMap.get(t >> 4);
+                                            if (leavesLogFixer2 != null && !leavesLogFixer2.isFixed()) {
                                                 int v = method_5051(s, t & 15, u);
-                                                int w = listFixer2.method_5075(v);
-                                                if (listFixer2.method_5071(w)) {
-                                                    int x = class_1191$class_1192.method_5069(listFixer2, w);
+                                                int w = leavesLogFixer2.needsFix(v);
+                                                if (leavesLogFixer2.isLeaf(w)) {
+                                                    int x = leavesLogFixer2.getDistanceToLog(w);
                                                     if (x > n) {
-                                                        class_1191$class_1192.method_5066(listFixer2, v, w, n);
+                                                        leavesLogFixer2.computeLeafStates(v, w, n);
                                                         intSet2.add(method_5051(s, t, u));
                                                     }
                                                 }
@@ -214,13 +215,97 @@ public class LeavesFix extends DataFix {
         return i;
     }
 
+    public static final class LeavesLogFixer extends LeavesFix.ListFixer {
+        @Nullable
+        private IntSet leafIndices;
+        @Nullable
+        private IntSet logIndices;
+        @Nullable
+        private Int2IntMap leafStates;
+
+        public LeavesLogFixer(Typed<?> typed, Schema schema) {
+            super(typed, schema);
+        }
+
+        @Override
+        protected boolean needsFix() {
+            this.leafIndices = new IntOpenHashSet();
+            this.logIndices = new IntOpenHashSet();
+            this.leafStates = new Int2IntOpenHashMap();
+
+            for (int i = 0; i < this.properties.size(); i++) {
+                Dynamic<?> dynamic = this.properties.get(i);
+                String string = dynamic.get("Name").asString("");
+                if (LeavesFix.LEAVES_MAP.containsKey(string)) {
+                    boolean bl = Objects.equals(dynamic.get("Properties").get("decayable").asString(""), "false");
+                    this.leafIndices.add(i);
+                    this.leafStates.put(this.computeFlags(string, bl, 7), i);
+                    this.properties.set(i, this.createLeafProperties(dynamic, string, bl, 7));
+                }
+
+                if (LeavesFix.LOGS_MAP.contains(string)) {
+                    this.logIndices.add(i);
+                }
+            }
+
+            return this.leafIndices.isEmpty() && this.logIndices.isEmpty();
+        }
+
+        private Dynamic<?> createLeafProperties(Dynamic<?> dynamic, String string, boolean bl, int i) {
+            Dynamic<?> dynamic2 = dynamic.emptyMap();
+            dynamic2 = dynamic2.set("persistent", dynamic2.createString(bl ? "true" : "false"));
+            dynamic2 = dynamic2.set("distance", dynamic2.createString(Integer.toString(i)));
+            Dynamic<?> dynamic3 = dynamic.emptyMap();
+            dynamic3 = dynamic3.set("Properties", dynamic2);
+            return dynamic3.set("Name", dynamic3.createString(string));
+        }
+
+        public boolean isLog(int i) {
+            return this.logIndices.contains(i);
+        }
+
+        public boolean isLeaf(int i) {
+            return this.leafIndices.contains(i);
+        }
+
+        private int getDistanceToLog(int i) {
+            return this.isLog(i) ? 0 : Integer.parseInt(this.properties.get(i).get("Properties").get("distance").asString(""));
+        }
+
+        private void computeLeafStates(int i, int j, int k) {
+            Dynamic<?> dynamic = this.properties.get(j);
+            String string = dynamic.get("Name").asString("");
+            boolean bl = Objects.equals(dynamic.get("Properties").get("persistent").asString(""), "true");
+            int l = this.computeFlags(string, bl, k);
+            if (!this.leafStates.containsKey(l)) {
+                int m = this.properties.size();
+                this.leafIndices.add(m);
+                this.leafStates.put(l, m);
+                this.properties.add(this.createLeafProperties(dynamic, string, bl, k));
+            }
+
+            int n = this.leafStates.get(l);
+            if (1 << this.blockStateMap.getElementBits() <= n) {
+                PackedIntegerArray packedIntegerArray = new PackedIntegerArray(this.blockStateMap.getElementBits() + 1, 4096);
+
+                for (int o = 0; o < 4096; o++) {
+                    packedIntegerArray.set(o, this.blockStateMap.get(o));
+                }
+
+                this.blockStateMap = packedIntegerArray;
+            }
+
+            this.blockStateMap.set(i, n);
+        }
+    }
+
     public abstract static class ListFixer {
         private final Type<Pair<String, Dynamic<?>>> field_5695 = DSL.named(TypeReferences.BLOCK_STATE.typeName(), DSL.remainderType());
         protected final OpticFinder<List<Pair<String, Dynamic<?>>>> field_5693 = DSL.fieldFinder("Palette", DSL.list(this.field_5695));
-        protected final List<Dynamic<?>> data;
+        protected final List<Dynamic<?>> properties;
         protected final int field_5694;
         @Nullable
-        protected PackedIntegerArray field_5696;
+        protected PackedIntegerArray blockStateMap;
 
         public ListFixer(Typed<?> typed, Schema schema) {
             if (!Objects.equals(schema.getType(TypeReferences.BLOCK_STATE), this.field_5695)) {
@@ -228,44 +313,44 @@ public class LeavesFix extends DataFix {
             }
 
             Optional<List<Pair<String, Dynamic<?>>>> optional = typed.getOptional(this.field_5693);
-            this.data = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
+            this.properties = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
             Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
             this.field_5694 = dynamic.get("Y").asInt(0);
-            this.method_5074(dynamic);
+            this.computeFixableBlockStates(dynamic);
         }
 
-        protected void method_5074(Dynamic<?> dynamic) {
+        protected void computeFixableBlockStates(Dynamic<?> dynamic) {
             if (this.needsFix()) {
-                this.field_5696 = null;
+                this.blockStateMap = null;
             } else {
                 long[] ls = dynamic.get("BlockStates").asLongStreamOpt().get().toArray();
-                int i = Math.max(4, DataFixUtils.ceillog2(this.data.size()));
-                this.field_5696 = new PackedIntegerArray(i, 4096, ls);
+                int i = Math.max(4, DataFixUtils.ceillog2(this.properties.size()));
+                this.blockStateMap = new PackedIntegerArray(i, 4096, ls);
             }
         }
 
         public Typed<?> method_5083(Typed<?> typed) {
-            return this.method_5079()
+            return this.isFixed()
                 ? typed
                 : typed.update(
-                        DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.field_5696.getStorage())))
+                        DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.blockStateMap.getStorage())))
                     )
                     .set(
                         this.field_5693,
-                        this.data.stream().map(dynamic -> Pair.of(TypeReferences.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())
+                        this.properties.stream().map(dynamic -> Pair.of(TypeReferences.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())
                     );
         }
 
-        public boolean method_5079() {
-            return this.field_5696 == null;
+        public boolean isFixed() {
+            return this.blockStateMap == null;
         }
 
-        public int method_5075(int i) {
-            return this.field_5696.get(i);
+        public int needsFix(int i) {
+            return this.blockStateMap.get(i);
         }
 
-        protected int method_5082(String string, boolean bl, int i) {
-            return LeavesFix.field_5688.get(string) << 5 | (bl ? 16 : 0) | i;
+        protected int computeFlags(String leafBlockName, boolean persistent, int i) {
+            return LeavesFix.LEAVES_MAP.get(leafBlockName) << 5 | (persistent ? 16 : 0) | i;
         }
 
         int method_5077() {

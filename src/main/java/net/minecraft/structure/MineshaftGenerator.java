@@ -28,22 +28,22 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.MineshaftFeature;
 
 public class MineshaftGenerator {
-    private static MineshaftGenerator.MineshaftPart method_14712(
+    private static MineshaftGenerator.MineshaftPart getRandomJigsaw(
         List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l, MineshaftFeature.Type type
     ) {
         int m = random.nextInt(100);
         if (m >= 80) {
-            BlockBox blockBox = MineshaftGenerator.MineshaftCrossing.method_14717(list, random, i, j, k, direction);
+            BlockBox blockBox = MineshaftGenerator.MineshaftCrossing.getBoundingBox(list, random, i, j, k, direction);
             if (blockBox != null) {
                 return new MineshaftGenerator.MineshaftCrossing(l, blockBox, direction, type);
             }
         } else if (m >= 70) {
-            BlockBox blockBox2 = MineshaftGenerator.MineshaftStairs.method_14720(list, random, i, j, k, direction);
+            BlockBox blockBox2 = MineshaftGenerator.MineshaftStairs.getBoundingBox(list, random, i, j, k, direction);
             if (blockBox2 != null) {
                 return new MineshaftGenerator.MineshaftStairs(l, blockBox2, direction, type);
             }
         } else {
-            BlockBox blockBox3 = MineshaftGenerator.MineshaftCorridor.method_14714(list, random, i, j, k, direction);
+            BlockBox blockBox3 = MineshaftGenerator.MineshaftCorridor.getBoundingBox(list, random, i, j, k, direction);
             if (blockBox3 != null) {
                 return new MineshaftGenerator.MineshaftCorridor(l, random, blockBox3, direction, type);
             }
@@ -52,7 +52,7 @@ public class MineshaftGenerator {
         return null;
     }
 
-    private static MineshaftGenerator.MineshaftPart method_14711(
+    private static MineshaftGenerator.MineshaftPart tryGenerateJigsaw(
         StructurePiece structurePiece, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
     ) {
         if (l > 8) {
@@ -61,10 +61,10 @@ public class MineshaftGenerator {
 
         if (Math.abs(i - structurePiece.getBoundingBox().minX) <= 80 && Math.abs(k - structurePiece.getBoundingBox().minZ) <= 80) {
             MineshaftFeature.Type type = ((MineshaftGenerator.MineshaftPart)structurePiece).mineshaftType;
-            MineshaftGenerator.MineshaftPart mineshaftPart = method_14712(list, random, i, j, k, direction, l + 1, type);
+            MineshaftGenerator.MineshaftPart mineshaftPart = getRandomJigsaw(list, random, i, j, k, direction, l + 1, type);
             if (mineshaftPart != null) {
                 list.add(mineshaftPart);
-                mineshaftPart.method_14918(structurePiece, list, random);
+                mineshaftPart.placeJigsaw(structurePiece, list, random);
             }
 
             return mineshaftPart;
@@ -109,7 +109,7 @@ public class MineshaftGenerator {
             }
         }
 
-        public static BlockBox method_14714(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
+        public static BlockBox getBoundingBox(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
             BlockBox blockBox = new BlockBox(i, j, k, i, j + 3 - 1, k);
 
             int l;
@@ -134,7 +134,7 @@ public class MineshaftGenerator {
                         blockBox.maxZ = k + 3 - 1;
                 }
 
-                if (StructurePiece.method_14932(list, blockBox) == null) {
+                if (StructurePiece.getOverlappingPiece(list, blockBox) == null) {
                     break;
                 }
             }
@@ -143,8 +143,8 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public void method_14918(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            int i = this.method_14923();
+        public void placeJigsaw(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
+            int i = this.getLength();
             int j = random.nextInt(4);
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -152,7 +152,7 @@ public class MineshaftGenerator {
                     case NORTH:
                     default:
                         if (j <= 1) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -163,7 +163,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else if (j == 2) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -174,7 +174,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -188,7 +188,7 @@ public class MineshaftGenerator {
                         break;
                     case SOUTH:
                         if (j <= 1) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -199,7 +199,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else if (j == 2) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -210,7 +210,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -224,7 +224,7 @@ public class MineshaftGenerator {
                         break;
                     case WEST:
                         if (j <= 1) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -235,7 +235,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else if (j == 2) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -246,7 +246,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -260,7 +260,7 @@ public class MineshaftGenerator {
                         break;
                     case EAST:
                         if (j <= 1) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -271,7 +271,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else if (j == 2) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -282,7 +282,7 @@ public class MineshaftGenerator {
                                 i
                             );
                         } else {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece,
                                 list,
                                 random,
@@ -301,11 +301,11 @@ public class MineshaftGenerator {
                     for (int m = this.boundingBox.minX + 3; m + 3 <= this.boundingBox.maxX; m += 5) {
                         int n = random.nextInt(5);
                         if (n == 0) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece, list, random, m, this.boundingBox.minY, this.boundingBox.minZ - 1, Direction.NORTH, i + 1
                             );
                         } else if (n == 1) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece, list, random, m, this.boundingBox.minY, this.boundingBox.maxZ + 1, Direction.SOUTH, i + 1
                             );
                         }
@@ -314,11 +314,11 @@ public class MineshaftGenerator {
                     for (int k = this.boundingBox.minZ + 3; k + 3 <= this.boundingBox.maxZ; k += 5) {
                         int l = random.nextInt(5);
                         if (l == 0) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece, list, random, this.boundingBox.minX - 1, this.boundingBox.minY, k, Direction.WEST, i + 1
                             );
                         } else if (l == 1) {
-                            MineshaftGenerator.method_14711(
+                            MineshaftGenerator.tryGenerateJigsaw(
                                 structurePiece, list, random, this.boundingBox.maxX + 1, this.boundingBox.minY, k, Direction.EAST, i + 1
                             );
                         }
@@ -355,7 +355,7 @@ public class MineshaftGenerator {
             int k = 0;
             int l = 2;
             int m = this.length * 5 - 1;
-            BlockState blockState = this.method_16443();
+            BlockState blockState = this.getPlanksType();
             this.fillWithOutline(world, box, 0, 0, 0, 2, 1, m, AIR, AIR, false);
             this.fillWithOutlineUnderSealevel(world, box, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
             if (this.hasCobwebs) {
@@ -427,8 +427,8 @@ public class MineshaftGenerator {
 
         private void method_14713(IWorld iWorld, BlockBox blockBox, int i, int j, int k, int l, int m, Random random) {
             if (this.method_14719(iWorld, blockBox, i, m, l, k)) {
-                BlockState blockState = this.method_16443();
-                BlockState blockState2 = this.method_14718();
+                BlockState blockState = this.getPlanksType();
+                BlockState blockState2 = this.getFenceType();
                 this.fillWithOutline(iWorld, blockBox, i, j, k, i, l - 1, k, blockState2.with(FenceBlock.WEST, true), AIR, false);
                 this.fillWithOutline(iWorld, blockBox, m, j, k, m, l - 1, k, blockState2.with(FenceBlock.EAST, true), AIR, false);
                 if (random.nextInt(4) == 0) {
@@ -477,7 +477,7 @@ public class MineshaftGenerator {
             this.twoFloors = blockBox.getBlockCountY() > 3;
         }
 
-        public static BlockBox method_14717(List<StructurePiece> list, Random random, int i, int j, int k, Direction facing) {
+        public static BlockBox getBoundingBox(List<StructurePiece> list, Random random, int i, int j, int k, Direction facing) {
             BlockBox blockBox = new BlockBox(i, j, k, i, j + 3 - 1, k);
             if (random.nextInt(4) == 0) {
                 blockBox.maxY += 4;
@@ -506,80 +506,80 @@ public class MineshaftGenerator {
                     blockBox.maxZ = k + 3;
             }
 
-            return StructurePiece.method_14932(list, blockBox) != null ? null : blockBox;
+            return StructurePiece.getOverlappingPiece(list, blockBox) != null ? null : blockBox;
         }
 
         @Override
-        public void method_14918(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            int i = this.method_14923();
+        public void placeJigsaw(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
+            int i = this.getLength();
             switch (this.direction) {
                 case NORTH:
                 default:
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ - 1, Direction.NORTH, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, Direction.WEST, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, Direction.EAST, i
                     );
                     break;
                 case SOUTH:
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ + 1, Direction.SOUTH, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, Direction.WEST, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, Direction.EAST, i
                     );
                     break;
                 case WEST:
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ - 1, Direction.NORTH, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ + 1, Direction.SOUTH, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, Direction.WEST, i
                     );
                     break;
                 case EAST:
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ - 1, Direction.NORTH, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ + 1, Direction.SOUTH, i
                     );
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, Direction.EAST, i
                     );
             }
 
             if (this.twoFloors) {
                 if (random.nextBoolean()) {
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY + 3 + 1, this.boundingBox.minZ - 1, Direction.NORTH, i
                     );
                 }
 
                 if (random.nextBoolean()) {
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX - 1, this.boundingBox.minY + 3 + 1, this.boundingBox.minZ + 1, Direction.WEST, i
                     );
                 }
 
                 if (random.nextBoolean()) {
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.maxX + 1, this.boundingBox.minY + 3 + 1, this.boundingBox.minZ + 1, Direction.EAST, i
                     );
                 }
 
                 if (random.nextBoolean()) {
-                    MineshaftGenerator.method_14711(
+                    MineshaftGenerator.tryGenerateJigsaw(
                         structurePiece, list, random, this.boundingBox.minX + 1, this.boundingBox.minY + 3 + 1, this.boundingBox.maxZ + 1, Direction.SOUTH, i
                     );
                 }
@@ -592,7 +592,7 @@ public class MineshaftGenerator {
                 return false;
             }
 
-            BlockState blockState = this.method_16443();
+            BlockState blockState = this.getPlanksType();
             if (this.twoFloors) {
                 this.fillWithOutline(
                     world,
@@ -707,7 +707,7 @@ public class MineshaftGenerator {
 
         private void method_14716(IWorld iWorld, BlockBox blockBox, int i, int j, int k, int l) {
             if (!this.getBlockAt(iWorld, i, l + 1, k, blockBox).isAir()) {
-                this.fillWithOutline(iWorld, blockBox, i, j, k, i, l, k, this.method_16443(), AIR, false);
+                this.fillWithOutline(iWorld, blockBox, i, j, k, i, l, k, this.getPlanksType(), AIR, false);
             }
         }
     }
@@ -730,7 +730,7 @@ public class MineshaftGenerator {
             tag.putInt("MST", this.mineshaftType.ordinal());
         }
 
-        protected BlockState method_16443() {
+        protected BlockState getPlanksType() {
             switch (this.mineshaftType) {
                 case NORMAL:
                 default:
@@ -740,7 +740,7 @@ public class MineshaftGenerator {
             }
         }
 
-        protected BlockState method_14718() {
+        protected BlockState getFenceType() {
             switch (this.mineshaftType) {
                 case NORMAL:
                 default:
@@ -780,8 +780,8 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public void method_14918(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            int i = this.method_14923();
+        public void placeJigsaw(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
+            int i = this.getLength();
             int j = this.boundingBox.getBlockCountY() - 3 - 1;
             if (j <= 0) {
                 j = 1;
@@ -795,7 +795,7 @@ public class MineshaftGenerator {
                     break;
                 }
 
-                MineshaftGenerator.MineshaftPart mineshaftPart = MineshaftGenerator.method_14711(
+                MineshaftGenerator.MineshaftPart mineshaftPart = MineshaftGenerator.tryGenerateJigsaw(
                     structurePiece,
                     list,
                     random,
@@ -822,7 +822,7 @@ public class MineshaftGenerator {
                     break;
                 }
 
-                MineshaftGenerator.MineshaftPart mineshaftPart2 = MineshaftGenerator.method_14711(
+                MineshaftGenerator.MineshaftPart mineshaftPart2 = MineshaftGenerator.tryGenerateJigsaw(
                     structurePiece,
                     list,
                     random,
@@ -849,7 +849,7 @@ public class MineshaftGenerator {
                     break;
                 }
 
-                MineshaftGenerator.MineshaftPart mineshaftPart3 = MineshaftGenerator.method_14711(
+                MineshaftGenerator.MineshaftPart mineshaftPart3 = MineshaftGenerator.tryGenerateJigsaw(
                     structurePiece,
                     list,
                     random,
@@ -876,7 +876,7 @@ public class MineshaftGenerator {
                     break;
                 }
 
-                StructurePiece structurePiece2 = MineshaftGenerator.method_14711(
+                StructurePiece structurePiece2 = MineshaftGenerator.tryGenerateJigsaw(
                     structurePiece,
                     list,
                     random,
@@ -981,7 +981,7 @@ public class MineshaftGenerator {
             super(StructurePieceType.MINESHAFT_STAIRS, compoundTag);
         }
 
-        public static BlockBox method_14720(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
+        public static BlockBox getBoundingBox(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
             BlockBox blockBox = new BlockBox(i, j - 5, k, i, j + 3 - 1, k);
             switch (direction) {
                 case NORTH:
@@ -1002,33 +1002,33 @@ public class MineshaftGenerator {
                     blockBox.maxZ = k + 3 - 1;
             }
 
-            return StructurePiece.method_14932(list, blockBox) != null ? null : blockBox;
+            return StructurePiece.getOverlappingPiece(list, blockBox) != null ? null : blockBox;
         }
 
         @Override
-        public void method_14918(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            int i = this.method_14923();
+        public void placeJigsaw(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
+            int i = this.getLength();
             Direction direction = this.getFacing();
             if (direction != null) {
                 switch (direction) {
                     case NORTH:
                     default:
-                        MineshaftGenerator.method_14711(
+                        MineshaftGenerator.tryGenerateJigsaw(
                             structurePiece, list, random, this.boundingBox.minX, this.boundingBox.minY, this.boundingBox.minZ - 1, Direction.NORTH, i
                         );
                         break;
                     case SOUTH:
-                        MineshaftGenerator.method_14711(
+                        MineshaftGenerator.tryGenerateJigsaw(
                             structurePiece, list, random, this.boundingBox.minX, this.boundingBox.minY, this.boundingBox.maxZ + 1, Direction.SOUTH, i
                         );
                         break;
                     case WEST:
-                        MineshaftGenerator.method_14711(
+                        MineshaftGenerator.tryGenerateJigsaw(
                             structurePiece, list, random, this.boundingBox.minX - 1, this.boundingBox.minY, this.boundingBox.minZ, Direction.WEST, i
                         );
                         break;
                     case EAST:
-                        MineshaftGenerator.method_14711(
+                        MineshaftGenerator.tryGenerateJigsaw(
                             structurePiece, list, random, this.boundingBox.maxX + 1, this.boundingBox.minY, this.boundingBox.minZ, Direction.EAST, i
                         );
                 }

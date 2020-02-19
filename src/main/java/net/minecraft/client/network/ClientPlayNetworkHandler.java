@@ -1881,13 +1881,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 int o = packetByteBuf.readInt();
 
                 for (int p = 0; p < o; p++) {
-                    this.client.debugRenderer.field_22408.method_24808(packetByteBuf.readChunkSectionPos());
+                    this.client.debugRenderer.villageSectionsDebugRenderer.addSection(packetByteBuf.readChunkSectionPos());
                 }
 
                 int q = packetByteBuf.readInt();
 
                 for (int r = 0; r < q; r++) {
-                    this.client.debugRenderer.field_22408.method_24809(packetByteBuf.readChunkSectionPos());
+                    this.client.debugRenderer.villageSectionsDebugRenderer.removeSection(packetByteBuf.readChunkSectionPos());
                 }
             } else if (CustomPayloadS2CPacket.DEBUG_POI_ADDED.equals(identifier)) {
                 BlockPos blockPos3 = packetByteBuf.readBlockPos();
