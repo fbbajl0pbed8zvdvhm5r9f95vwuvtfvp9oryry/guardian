@@ -510,6 +510,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                     }
                 }
             }
+
+            return false;
         } catch (Throwable var24) {
             var9 = var24;
             throw var24;
@@ -527,8 +529,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             }
 
         }
-
-        return false;
     }
 
     public boolean containsFireBlock(AABB aABB) {
@@ -554,6 +554,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
+
+                return false;
             } catch (Throwable var24) {
                 var9 = var24;
                 throw var24;
@@ -571,9 +573,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
+        } else {
+            return false;
         }
-
-        return false;
     }
 
     @Nullable
@@ -601,6 +603,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                         }
                     }
                 }
+
+                return null;
             } catch (Throwable var25) {
                 var10 = var25;
                 throw var25;
@@ -618,9 +622,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
 
             }
+        } else {
+            return null;
         }
-
-        return null;
     }
 
     public boolean containsMaterial(AABB aABB, Material material) {
