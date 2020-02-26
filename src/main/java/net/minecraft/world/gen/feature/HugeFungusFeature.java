@@ -1,0 +1,205 @@
+package net.minecraft.world.gen.feature;
+
+import com.mojang.datafixers.Dynamic;
+import java.util.Random;
+import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.Material;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.IWorld;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
+
+public class HugeFungusFeature extends Feature<HugeFungusFeatureConfig> {
+    public HugeFungusFeature(Function<Dynamic<?>, ? extends HugeFungusFeatureConfig> function) {
+        super(function);
+    }
+
+    public boolean generate(
+        IWorld iWorld,
+        ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        HugeFungusFeatureConfig hugeFungusFeatureConfig
+    ) {
+        Block block = hugeFungusFeatureConfig.field_22435.getBlock();
+        BlockPos blockPos2 = null;
+        if (hugeFungusFeatureConfig.planted) {
+            Block block2 = iWorld.getBlockState(blockPos.down()).getBlock();
+            if (block2 == block) {
+                blockPos2 = blockPos;
+            }
+        } else {
+            blockPos2 = getStartPos(iWorld, blockPos, block);
+        }
+
+        if (blockPos2 == null) {
+            return false;
+        }
+
+        int i = MathHelper.nextInt(random, 4, 13);
+        if (random.nextInt(12) == 0) {
+            i *= 2;
+        }
+
+        if (!hugeFungusFeatureConfig.planted) {
+            int j = iWorld.method_24853();
+            if (blockPos2.getY() + i + 1 >= j) {
+                return false;
+            }
+        }
+
+        boolean bl = !hugeFungusFeatureConfig.planted && random.nextFloat() < 0.06F;
+        iWorld.setBlockState(blockPos, Blocks.AIR.getDefaultState(), 4);
+        this.generateHat(iWorld, random, hugeFungusFeatureConfig, blockPos2, i, bl);
+        this.generateStem(iWorld, random, hugeFungusFeatureConfig, blockPos2, i, bl);
+        return true;
+    }
+
+    public static boolean method_24866(IWorld iWorld, BlockPos blockPos) {
+        return iWorld.testBlockState(blockPos, blockState -> {
+            Material material = blockState.getMaterial();
+            return material == Material.REPLACEABLE_PLANT;
+        });
+    }
+
+    private static boolean method_24868(IWorld iWorld, BlockPos blockPos) {
+        return iWorld.getBlockState(blockPos).isAir() || !iWorld.getFluidState(blockPos).isEmpty() || method_24866(iWorld, blockPos);
+    }
+
+    private void generateStem(IWorld world, Random random, HugeFungusFeatureConfig config, BlockPos blockPos, int stemHeight, boolean thickStem) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        BlockState blockState = config.stemState;
+        int i = thickStem ? 1 : 0;
+
+        for (int j = -i; j <= i; j++) {
+            for (int k = -i; k <= i; k++) {
+                boolean bl = thickStem && MathHelper.abs(j) == i && MathHelper.abs(k) == i;
+
+                for (int l = 0; l < stemHeight; l++) {
+                    mutable.set(blockPos).setOffset(j, l, k);
+                    if (method_24868(world, mutable)) {
+                        if (config.planted) {
+                            if (!world.getBlockState(mutable.down()).isAir()) {
+                                world.breakBlock(mutable, true);
+                            }
+
+                            world.setBlockState(mutable, blockState, 3);
+                        } else if (bl) {
+                            if (random.nextFloat() < 0.1F) {
+                                this.setBlockState(world, mutable, blockState);
+                            }
+                        } else {
+                            this.setBlockState(world, mutable, blockState);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void generateHat(IWorld world, Random random, HugeFungusFeatureConfig config, BlockPos blockPos, int hatHeight, boolean thickStem) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        boolean bl = config.hatState.getBlock() == Blocks.NETHER_WART_BLOCK;
+        int i = Math.min(random.nextInt(1 + hatHeight / 3) + 5, hatHeight);
+        int j = hatHeight - i;
+
+        for (int k = j; k <= hatHeight; k++) {
+            int l = k < hatHeight - random.nextInt(3) ? 2 : 1;
+            if (i > 8 && k < j + 4) {
+                l = 3;
+            }
+
+            if (thickStem) {
+                l++;
+            }
+
+            for (int m = -l; m <= l; m++) {
+                for (int n = -l; n <= l; n++) {
+                    boolean bl2 = m == -l || m == l;
+                    boolean bl3 = n == -l || n == l;
+                    boolean bl4 = !bl2 && !bl3 && k != hatHeight;
+                    boolean bl5 = bl2 && bl3;
+                    boolean bl6 = k < j + 3;
+                    mutable.set(blockPos).setOffset(m, k, n);
+                    if (method_24868(world, mutable)) {
+                        if (config.planted && !world.getBlockState(mutable.down()).isAir()) {
+                            world.breakBlock(mutable, true);
+                        }
+
+                        if (bl6) {
+                            if (!bl4) {
+                                this.tryGenerateVines(world, random, mutable, config.hatState, bl);
+                            }
+                        } else if (bl4) {
+                            this.generateHatBlock(world, random, config, mutable, 0.1F, 0.2F, bl ? 0.1F : 0.0F);
+                        } else if (bl5) {
+                            this.generateHatBlock(world, random, config, mutable, 0.01F, 0.7F, bl ? 0.083F : 0.0F);
+                        } else {
+                            this.generateHatBlock(world, random, config, mutable, 5.0E-4F, 0.98F, bl ? 0.07F : 0.0F);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void generateHatBlock(
+        IWorld world, Random random, HugeFungusFeatureConfig config, BlockPos.Mutable pos, float decorationChance, float generationChance, float vineChance
+    ) {
+        if (random.nextFloat() < decorationChance) {
+            this.setBlockState(world, pos, config.decorationState);
+        } else if (random.nextFloat() < generationChance) {
+            this.setBlockState(world, pos, config.hatState);
+            if (random.nextFloat() < vineChance) {
+                generateVines(pos, world, random);
+            }
+        }
+    }
+
+    private void tryGenerateVines(IWorld world, Random random, BlockPos pos, BlockState state, boolean bl) {
+        if (world.getBlockState(pos.down()).getBlock() == state.getBlock()) {
+            this.setBlockState(world, pos, state);
+        } else if (random.nextFloat() < 0.15) {
+            this.setBlockState(world, pos, state);
+            if (bl && random.nextInt(11) == 0) {
+                generateVines(pos, world, random);
+            }
+        }
+    }
+
+    @Nullable
+    private static BlockPos.Mutable getStartPos(IWorld world, BlockPos pos, Block block) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable(pos);
+
+        for (int i = pos.getY(); i >= 1; i--) {
+            mutable.setY(i);
+            Block block2 = world.getBlockState(mutable.down()).getBlock();
+            if (block2 == block) {
+                return mutable;
+            }
+        }
+
+        return null;
+    }
+
+    private static void generateVines(BlockPos blockPos, IWorld iWorld, Random random) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos).setOffset(Direction.DOWN);
+        if (iWorld.isAir(mutable)) {
+            int i = MathHelper.nextInt(random, 1, 5);
+            if (random.nextInt(7) == 0) {
+                i *= 2;
+            }
+
+            int j = 23;
+            int k = 25;
+            WeepingVinesFeature.generateVines(iWorld, random, mutable, i, 23, 25);
+        }
+    }
+}
+

@@ -13,12 +13,15 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.source.BiomeAccess;
+import net.minecraft.world.dimension.Dimension;
 
 @Environment(EnvType.CLIENT)
 public class BackgroundRenderer {
@@ -70,27 +73,31 @@ public class BackgroundRenderer {
             float v = (float)vec3d.x;
             float w = (float)vec3d.y;
             float x = (float)vec3d.z;
-            int y = clientWorld.getBiome(camera.getBlockPos()).getFogColor();
-            float z = MathHelper.cos(clientWorld.getSkyAngle(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-            Vec3d vec3d2 = clientWorld.getDimension().modifyFogColor(y, MathHelper.clamp(z, 0.0F, 1.0F));
-            red = (float)vec3d2.x;
-            green = (float)vec3d2.y;
-            blue = (float)vec3d2.z;
+            float y = MathHelper.clamp(MathHelper.cos(clientWorld.getSkyAngle(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
+            BiomeAccess biomeAccess = clientWorld.getBiomeAccess();
+            Dimension dimension = clientWorld.getDimension();
+            Vec3d vec3d2 = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
+            Vec3d vec3d3 = CubicSampler.sampleColor(
+                vec3d2, (ix, j, k) -> dimension.modifyFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(ix, j, k).getFogColor()), y)
+            );
+            red = (float)vec3d3.getX();
+            green = (float)vec3d3.getY();
+            blue = (float)vec3d3.getZ();
             if (i >= 4) {
-                float ab = MathHelper.sin(clientWorld.getSkyAngleRadians(f)) > 0.0F ? -1.0F : 1.0F;
-                Vector3f vector3f = new Vector3f(ab, 0.0F, 0.0F);
-                float bb = camera.getHorizontalPlane().dot(vector3f);
-                if (bb < 0.0F) {
-                    bb = 0.0F;
+                float z = MathHelper.sin(clientWorld.getSkyAngleRadians(f)) > 0.0F ? -1.0F : 1.0F;
+                Vector3f vector3f = new Vector3f(z, 0.0F, 0.0F);
+                float ab = camera.getHorizontalPlane().dot(vector3f);
+                if (ab < 0.0F) {
+                    ab = 0.0F;
                 }
 
-                if (bb > 0.0F) {
+                if (ab > 0.0F) {
                     float[] fs = clientWorld.dimension.getBackgroundColor(clientWorld.getSkyAngle(f), f);
                     if (fs != null) {
-                        bb *= fs[3];
-                        red = red * (1.0F - bb) + fs[0] * bb;
-                        green = green * (1.0F - bb) + fs[1] * bb;
-                        blue = blue * (1.0F - bb) + fs[2] * bb;
+                        ab *= fs[3];
+                        red = red * (1.0F - ab) + fs[0] * ab;
+                        green = green * (1.0F - ab) + fs[1] * ab;
+                        blue = blue * (1.0F - ab) + fs[2] * ab;
                     }
                 }
             }
@@ -98,21 +105,21 @@ public class BackgroundRenderer {
             red = red + (v - red) * u;
             green = green + (w - green) * u;
             blue = blue + (x - blue) * u;
-            float cb = clientWorld.getRainGradient(f);
-            if (cb > 0.0F) {
-                float db = 1.0F - cb * 0.5F;
-                float eb = 1.0F - cb * 0.4F;
-                red *= db;
-                green *= db;
-                blue *= eb;
+            float bb = clientWorld.getRainGradient(f);
+            if (bb > 0.0F) {
+                float cb = 1.0F - bb * 0.5F;
+                float db = 1.0F - bb * 0.4F;
+                red *= cb;
+                green *= cb;
+                blue *= db;
             }
 
-            float fb = clientWorld.getThunderGradient(f);
-            if (fb > 0.0F) {
-                float gb = 1.0F - fb * 0.5F;
-                red *= gb;
-                green *= gb;
-                blue *= gb;
+            float eb = clientWorld.getThunderGradient(f);
+            if (eb > 0.0F) {
+                float fb = 1.0F - eb * 0.5F;
+                red *= fb;
+                green *= fb;
+                blue *= fb;
             }
 
             lastWaterFogColorUpdateTime = -1L;
@@ -120,9 +127,9 @@ public class BackgroundRenderer {
 
         double d = camera.getPos().y * clientWorld.dimension.getHorizonShadingRatio();
         if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int hb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
-            if (hb < 20) {
-                d *= 1.0F - hb / 20.0F;
+            int gb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
+            if (gb < 20) {
+                d *= 1.0F - gb / 20.0F;
             } else {
                 d = 0.0;
             }
@@ -146,22 +153,22 @@ public class BackgroundRenderer {
         }
 
         if (fluidState.matches(FluidTags.WATER)) {
-            float ib = 0.0F;
+            float hb = 0.0F;
             if (camera.getFocusedEntity() instanceof ClientPlayerEntity) {
                 ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)camera.getFocusedEntity();
-                ib = clientPlayerEntity.method_3140();
+                hb = clientPlayerEntity.method_3140();
             }
 
-            float jb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
-            red = red * (1.0F - ib) + red * jb * ib;
-            green = green * (1.0F - ib) + green * jb * ib;
-            blue = blue * (1.0F - ib) + blue * jb * ib;
+            float ib = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
+            red = red * (1.0F - hb) + red * ib * hb;
+            green = green * (1.0F - hb) + green * ib * hb;
+            blue = blue * (1.0F - hb) + blue * ib * hb;
         } else if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            float kb = GameRenderer.getNightVisionStrength((LivingEntity)camera.getFocusedEntity(), f);
-            float lb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
-            red = red * (1.0F - kb) + red * lb * kb;
-            green = green * (1.0F - kb) + green * lb * kb;
-            blue = blue * (1.0F - kb) + blue * lb * kb;
+            float jb = GameRenderer.getNightVisionStrength((LivingEntity)camera.getFocusedEntity(), f);
+            float kb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
+            red = red * (1.0F - jb) + red * kb * jb;
+            green = green * (1.0F - jb) + green * kb * jb;
+            blue = blue * (1.0F - jb) + blue * kb * jb;
         }
 
         RenderSystem.clearColor(red, green, blue, 0.0F);

@@ -86,7 +86,7 @@ public class TridentItem extends Item {
                         l *= n / m;
                         playerEntity.addVelocity(h, k, l);
                         playerEntity.setPushCooldown(20);
-                        if (playerEntity.onGround) {
+                        if (playerEntity.method_24828()) {
                             float o = 1.1999999F;
                             playerEntity.move(MovementType.SELF, new Vec3d(0.0, 1.1999999F, 0.0));
                         }

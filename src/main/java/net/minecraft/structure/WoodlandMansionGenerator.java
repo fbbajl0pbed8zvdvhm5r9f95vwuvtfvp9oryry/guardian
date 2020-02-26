@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_3471$class_3478;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
@@ -71,6 +70,48 @@ public class WoodlandMansionGenerator {
         }
     }
 
+    static class FlagMatrix {
+        private final int[][] array;
+        private final int n;
+        private final int m;
+        private final int fallback;
+
+        public FlagMatrix(int n, int m, int fallback) {
+            this.n = n;
+            this.m = m;
+            this.fallback = fallback;
+            this.array = new int[n][m];
+        }
+
+        public void set(int i, int j, int value) {
+            if (i >= 0 && i < this.n && j >= 0 && j < this.m) {
+                this.array[i][j] = value;
+            }
+        }
+
+        public void fill(int i0, int j0, int i1, int j1, int value) {
+            for (int i = j0; i <= j1; i++) {
+                for (int j = i0; j <= i1; j++) {
+                    this.set(j, i, value);
+                }
+            }
+        }
+
+        public int get(int i, int j) {
+            return i >= 0 && i < this.n && j >= 0 && j < this.m ? this.array[i][j] : this.fallback;
+        }
+
+        public void update(int i, int j, int expected, int newValue) {
+            if (this.get(i, j) == expected) {
+                this.set(i, j, newValue);
+            }
+        }
+
+        public boolean anyMatchAround(int i, int j, int value) {
+            return this.get(i - 1, j) == value || this.get(i + 1, j) == value || this.get(i, j + 1) == value || this.get(i, j - 1) == value;
+        }
+    }
+
     static class GenerationPiece {
         public BlockRotation rotation;
         public BlockPos position;
@@ -106,34 +147,34 @@ public class WoodlandMansionGenerator {
             if (!pieces.isEmpty()) {
             }
 
-            class_3471$class_3478 lvt7 = mansionParameters.field_15440;
-            class_3471$class_3478 lvt8 = mansionParameters.field_15439;
+            WoodlandMansionGenerator.FlagMatrix flagMatrix = mansionParameters.field_15440;
+            WoodlandMansionGenerator.FlagMatrix flagMatrix2 = mansionParameters.field_15439;
             this.field_15446 = mansionParameters.field_15442 + 1;
             this.field_15445 = mansionParameters.field_15441 + 1;
             int i = mansionParameters.field_15442 + 1;
             int j = mansionParameters.field_15441;
-            this.addRoof(pieces, generationPiece, lvt7, Direction.SOUTH, this.field_15446, this.field_15445, i, j);
-            this.addRoof(pieces, generationPiece2, lvt7, Direction.SOUTH, this.field_15446, this.field_15445, i, j);
+            this.addRoof(pieces, generationPiece, flagMatrix, Direction.SOUTH, this.field_15446, this.field_15445, i, j);
+            this.addRoof(pieces, generationPiece2, flagMatrix, Direction.SOUTH, this.field_15446, this.field_15445, i, j);
             WoodlandMansionGenerator.GenerationPiece generationPiece3 = new WoodlandMansionGenerator.GenerationPiece();
             generationPiece3.position = generationPiece.position.up(19);
             generationPiece3.rotation = generationPiece.rotation;
             generationPiece3.template = "wall_window";
             boolean bl = false;
 
-            for (int k = 0; k < class_3471$class_3478.method_15064(lvt8) && !bl; k++) {
-                for (int l = class_3471$class_3478.method_15063(lvt8) - 1; l >= 0 && !bl; l--) {
-                    if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt8, l, k)) {
+            for (int k = 0; k < flagMatrix2.m && !bl; k++) {
+                for (int l = flagMatrix2.n - 1; l >= 0 && !bl; l--) {
+                    if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix2, l, k)) {
                         generationPiece3.position = generationPiece3.position.offset(rotation.rotate(Direction.SOUTH), 8 + (k - this.field_15445) * 8);
                         generationPiece3.position = generationPiece3.position.offset(rotation.rotate(Direction.EAST), (l - this.field_15446) * 8);
                         this.method_15052(pieces, generationPiece3);
-                        this.addRoof(pieces, generationPiece3, lvt8, Direction.SOUTH, l, k, l, k);
+                        this.addRoof(pieces, generationPiece3, flagMatrix2, Direction.SOUTH, l, k, l, k);
                         bl = true;
                     }
                 }
             }
 
-            this.method_15055(pieces, pos.up(16), rotation, lvt7, lvt8);
-            this.method_15055(pieces, pos.up(27), rotation, lvt8, null);
+            this.method_15055(pieces, pos.up(16), rotation, flagMatrix, flagMatrix2);
+            this.method_15055(pieces, pos.up(27), rotation, flagMatrix2, null);
             if (!pieces.isEmpty()) {
             }
 
@@ -145,18 +186,18 @@ public class WoodlandMansionGenerator {
 
             for (int m = 0; m < 3; m++) {
                 BlockPos blockPos = pos.up(8 * m + (m == 2 ? 3 : 0));
-                class_3471$class_3478 lvt16 = mansionParameters.field_15443[m];
-                class_3471$class_3478 lvt17 = m == 2 ? lvt8 : lvt7;
+                WoodlandMansionGenerator.FlagMatrix flagMatrix3 = mansionParameters.field_15443[m];
+                WoodlandMansionGenerator.FlagMatrix flagMatrix4 = m == 2 ? flagMatrix2 : flagMatrix;
                 String string = m == 0 ? "carpet_south_1" : "carpet_south_2";
                 String string2 = m == 0 ? "carpet_west_1" : "carpet_west_2";
 
-                for (int n = 0; n < class_3471$class_3478.method_15064(lvt17); n++) {
-                    for (int o = 0; o < class_3471$class_3478.method_15063(lvt17); o++) {
-                        if (lvt17.method_15066(o, n) == 1) {
+                for (int n = 0; n < flagMatrix4.m; n++) {
+                    for (int o = 0; o < flagMatrix4.n; o++) {
+                        if (flagMatrix4.get(o, n) == 1) {
                             BlockPos blockPos2 = blockPos.offset(rotation.rotate(Direction.SOUTH), 8 + (n - this.field_15445) * 8);
                             blockPos2 = blockPos2.offset(rotation.rotate(Direction.EAST), (o - this.field_15446) * 8);
                             pieces.add(new WoodlandMansionGenerator.Piece(this.manager, "corridor_floor", blockPos2, rotation));
-                            if (lvt17.method_15066(o, n - 1) == 1 || (lvt16.method_15066(o, n - 1) & 8388608) == 8388608) {
+                            if (flagMatrix4.get(o, n - 1) == 1 || (flagMatrix3.get(o, n - 1) & 8388608) == 8388608) {
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager, "carpet_north", blockPos2.offset(rotation.rotate(Direction.EAST), 1).up(), rotation
@@ -164,7 +205,7 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (lvt17.method_15066(o + 1, n) == 1 || (lvt16.method_15066(o + 1, n) & 8388608) == 8388608) {
+                            if (flagMatrix4.get(o + 1, n) == 1 || (flagMatrix3.get(o + 1, n) & 8388608) == 8388608) {
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager,
@@ -175,7 +216,7 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (lvt17.method_15066(o, n + 1) == 1 || (lvt16.method_15066(o, n + 1) & 8388608) == 8388608) {
+                            if (flagMatrix4.get(o, n + 1) == 1 || (flagMatrix3.get(o, n + 1) & 8388608) == 8388608) {
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager,
@@ -186,7 +227,7 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (lvt17.method_15066(o - 1, n) == 1 || (lvt16.method_15066(o - 1, n) & 8388608) == 8388608) {
+                            if (flagMatrix4.get(o - 1, n) == 1 || (flagMatrix3.get(o - 1, n) & 8388608) == 8388608) {
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager,
@@ -204,18 +245,18 @@ public class WoodlandMansionGenerator {
                 String string4 = m == 0 ? "indoors_door_1" : "indoors_door_2";
                 List<Direction> list = Lists.newArrayList();
 
-                for (int p = 0; p < class_3471$class_3478.method_15064(lvt17); p++) {
-                    for (int q = 0; q < class_3471$class_3478.method_15063(lvt17); q++) {
-                        boolean bl2 = m == 2 && lvt17.method_15066(q, p) == 3;
-                        if (lvt17.method_15066(q, p) == 2 || bl2) {
-                            int r = lvt16.method_15066(q, p);
+                for (int p = 0; p < flagMatrix4.m; p++) {
+                    for (int q = 0; q < flagMatrix4.n; q++) {
+                        boolean bl2 = m == 2 && flagMatrix4.get(q, p) == 3;
+                        if (flagMatrix4.get(q, p) == 2 || bl2) {
+                            int r = flagMatrix3.get(q, p);
                             int s = r & 983040;
                             int t = r & 65535;
                             bl2 = bl2 && (r & 8388608) == 8388608;
                             list.clear();
                             if ((r & 2097152) == 2097152) {
                                 for (Direction direction : Direction.Type.HORIZONTAL) {
-                                    if (lvt17.method_15066(q + direction.getOffsetX(), p + direction.getOffsetZ()) == 1) {
+                                    if (flagMatrix4.get(q + direction.getOffsetX(), p + direction.getOffsetZ()) == 1) {
                                         list.add(direction);
                                     }
                                 }
@@ -230,22 +271,22 @@ public class WoodlandMansionGenerator {
 
                             BlockPos blockPos3 = blockPos.offset(rotation.rotate(Direction.SOUTH), 8 + (p - this.field_15445) * 8);
                             blockPos3 = blockPos3.offset(rotation.rotate(Direction.EAST), -1 + (q - this.field_15446) * 8);
-                            if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt17, q - 1, p)
-                                && !mansionParameters.method_15039(lvt17, q - 1, p, m, t)) {
+                            if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix4, q - 1, p)
+                                && !mansionParameters.method_15039(flagMatrix4, q - 1, p, m, t)) {
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(this.manager, direction2 == Direction.WEST ? string4 : string3, blockPos3, rotation)
                                 );
                             }
 
-                            if (lvt17.method_15066(q + 1, p) == 1 && !bl2) {
+                            if (flagMatrix4.get(q + 1, p) == 1 && !bl2) {
                                 BlockPos blockPos4 = blockPos3.offset(rotation.rotate(Direction.EAST), 8);
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(this.manager, direction2 == Direction.EAST ? string4 : string3, blockPos4, rotation)
                                 );
                             }
 
-                            if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt17, q, p + 1)
-                                && !mansionParameters.method_15039(lvt17, q, p + 1, m, t)) {
+                            if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix4, q, p + 1)
+                                && !mansionParameters.method_15039(flagMatrix4, q, p + 1, m, t)) {
                                 BlockPos blockPos5 = blockPos3.offset(rotation.rotate(Direction.SOUTH), 7);
                                 blockPos5 = blockPos5.offset(rotation.rotate(Direction.EAST), 7);
                                 pieces.add(
@@ -255,7 +296,7 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (lvt17.method_15066(q, p - 1) == 1 && !bl2) {
+                            if (flagMatrix4.get(q, p - 1) == 1 && !bl2) {
                                 BlockPos blockPos6 = blockPos3.offset(rotation.rotate(Direction.NORTH), 1);
                                 blockPos6 = blockPos6.offset(rotation.rotate(Direction.EAST), 7);
                                 pieces.add(
@@ -268,12 +309,12 @@ public class WoodlandMansionGenerator {
                             if (s == 65536) {
                                 this.addSmallRoom(pieces, blockPos3, rotation, direction2, roomPools[m]);
                             } else if (s == 131072 && direction2 != null) {
-                                Direction direction3 = mansionParameters.method_15040(lvt17, q, p, m, t);
+                                Direction direction3 = mansionParameters.method_15040(flagMatrix4, q, p, m, t);
                                 boolean bl3 = (r & 4194304) == 4194304;
                                 this.addMediumRoom(pieces, blockPos3, rotation, direction3, direction2, roomPools[m], bl3);
                             } else if (s == 262144 && direction2 != null && direction2 != Direction.UP) {
                                 Direction direction4 = direction2.rotateYClockwise();
-                                if (!mansionParameters.method_15039(lvt17, q + direction4.getOffsetX(), p + direction4.getOffsetZ(), m, t)) {
+                                if (!mansionParameters.method_15039(flagMatrix4, q + direction4.getOffsetX(), p + direction4.getOffsetZ(), m, t)) {
                                     direction4 = direction4.getOpposite();
                                 }
 
@@ -290,7 +331,7 @@ public class WoodlandMansionGenerator {
         private void addRoof(
             List<WoodlandMansionGenerator.Piece> list,
             WoodlandMansionGenerator.GenerationPiece generationPiece,
-            class_3471$class_3478 lvt3,
+            WoodlandMansionGenerator.FlagMatrix flagMatrix,
             Direction direction,
             int i,
             int j,
@@ -302,15 +343,15 @@ public class WoodlandMansionGenerator {
             Direction direction2 = direction;
 
             do {
-                if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt3, m + direction.getOffsetX(), n + direction.getOffsetZ())) {
+                if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, m + direction.getOffsetX(), n + direction.getOffsetZ())) {
                     this.method_15058(list, generationPiece);
                     direction = direction.rotateYClockwise();
                     if (m != k || n != l || direction2 != direction) {
                         this.method_15052(list, generationPiece);
                     }
-                } else if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt3, m + direction.getOffsetX(), n + direction.getOffsetZ())
+                } else if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, m + direction.getOffsetX(), n + direction.getOffsetZ())
                     && WoodlandMansionGenerator.MansionParameters.method_15047(
-                        lvt3,
+                        flagMatrix,
                         m + direction.getOffsetX() + direction.rotateYCounterclockwise().getOffsetX(),
                         n + direction.getOffsetZ() + direction.rotateYCounterclockwise().getOffsetZ()
                     )) {
@@ -332,23 +373,23 @@ public class WoodlandMansionGenerator {
             List<WoodlandMansionGenerator.Piece> list,
             BlockPos blockPos,
             BlockRotation blockRotation,
-            class_3471$class_3478 lvt4,
-            @Nullable class_3471$class_3478 lvt5
+            WoodlandMansionGenerator.FlagMatrix flagMatrix,
+            @Nullable WoodlandMansionGenerator.FlagMatrix flagMatrix2
         ) {
-            for (int i = 0; i < class_3471$class_3478.method_15064(lvt4); i++) {
-                for (int j = 0; j < class_3471$class_3478.method_15063(lvt4); j++) {
+            for (int i = 0; i < flagMatrix.m; i++) {
+                for (int j = 0; j < flagMatrix.n; j++) {
                     BlockPos blockPos2 = blockPos;
                     blockPos2 = blockPos2.offset(blockRotation.rotate(Direction.SOUTH), 8 + (i - this.field_15445) * 8);
                     blockPos2 = blockPos2.offset(blockRotation.rotate(Direction.EAST), (j - this.field_15446) * 8);
-                    boolean bl = lvt5 != null && WoodlandMansionGenerator.MansionParameters.method_15047(lvt5, j, i);
-                    if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, j, i) && !bl) {
+                    boolean bl = flagMatrix2 != null && WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix2, j, i);
+                    if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, j, i) && !bl) {
                         list.add(new WoodlandMansionGenerator.Piece(this.manager, "roof", blockPos2.up(3), blockRotation));
-                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, j + 1, i)) {
+                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, j + 1, i)) {
                             BlockPos blockPos3 = blockPos2.offset(blockRotation.rotate(Direction.EAST), 6);
                             list.add(new WoodlandMansionGenerator.Piece(this.manager, "roof_front", blockPos3, blockRotation));
                         }
 
-                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, j - 1, i)) {
+                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, j - 1, i)) {
                             BlockPos blockPos4 = blockPos2.offset(blockRotation.rotate(Direction.EAST), 0);
                             blockPos4 = blockPos4.offset(blockRotation.rotate(Direction.SOUTH), 7);
                             list.add(
@@ -356,7 +397,7 @@ public class WoodlandMansionGenerator {
                             );
                         }
 
-                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, j, i - 1)) {
+                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, j, i - 1)) {
                             BlockPos blockPos5 = blockPos2.offset(blockRotation.rotate(Direction.WEST), 1);
                             list.add(
                                 new WoodlandMansionGenerator.Piece(
@@ -365,7 +406,7 @@ public class WoodlandMansionGenerator {
                             );
                         }
 
-                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, j, i + 1)) {
+                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, j, i + 1)) {
                             BlockPos blockPos6 = blockPos2.offset(blockRotation.rotate(Direction.EAST), 6);
                             blockPos6 = blockPos6.offset(blockRotation.rotate(Direction.SOUTH), 6);
                             list.add(
@@ -376,20 +417,20 @@ public class WoodlandMansionGenerator {
                 }
             }
 
-            if (lvt5 != null) {
-                for (int k = 0; k < class_3471$class_3478.method_15064(lvt4); k++) {
-                    for (int l = 0; l < class_3471$class_3478.method_15063(lvt4); l++) {
+            if (flagMatrix2 != null) {
+                for (int k = 0; k < flagMatrix.m; k++) {
+                    for (int l = 0; l < flagMatrix.n; l++) {
                         BlockPos blockPos7 = blockPos;
                         blockPos7 = blockPos7.offset(blockRotation.rotate(Direction.SOUTH), 8 + (k - this.field_15445) * 8);
                         blockPos7 = blockPos7.offset(blockRotation.rotate(Direction.EAST), (l - this.field_15446) * 8);
-                        boolean bl2 = WoodlandMansionGenerator.MansionParameters.method_15047(lvt5, l, k);
-                        if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k) && bl2) {
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l + 1, k)) {
+                        boolean bl2 = WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix2, l, k);
+                        if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k) && bl2) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l + 1, k)) {
                                 BlockPos blockPos8 = blockPos7.offset(blockRotation.rotate(Direction.EAST), 7);
                                 list.add(new WoodlandMansionGenerator.Piece(this.manager, "small_wall", blockPos8, blockRotation));
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l - 1, k)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l - 1, k)) {
                                 BlockPos blockPos9 = blockPos7.offset(blockRotation.rotate(Direction.WEST), 1);
                                 blockPos9 = blockPos9.offset(blockRotation.rotate(Direction.SOUTH), 6);
                                 list.add(
@@ -397,7 +438,7 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k - 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k - 1)) {
                                 BlockPos blockPos10 = blockPos7.offset(blockRotation.rotate(Direction.WEST), 0);
                                 blockPos10 = blockPos10.offset(blockRotation.rotate(Direction.NORTH), 1);
                                 list.add(
@@ -407,7 +448,7 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k + 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k + 1)) {
                                 BlockPos blockPos11 = blockPos7.offset(blockRotation.rotate(Direction.EAST), 6);
                                 blockPos11 = blockPos11.offset(blockRotation.rotate(Direction.SOUTH), 7);
                                 list.add(
@@ -415,14 +456,14 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l + 1, k)) {
-                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k - 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l + 1, k)) {
+                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k - 1)) {
                                     BlockPos blockPos12 = blockPos7.offset(blockRotation.rotate(Direction.EAST), 7);
                                     blockPos12 = blockPos12.offset(blockRotation.rotate(Direction.NORTH), 2);
                                     list.add(new WoodlandMansionGenerator.Piece(this.manager, "small_wall_corner", blockPos12, blockRotation));
                                 }
 
-                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k + 1)) {
+                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k + 1)) {
                                     BlockPos blockPos13 = blockPos7.offset(blockRotation.rotate(Direction.EAST), 8);
                                     blockPos13 = blockPos13.offset(blockRotation.rotate(Direction.SOUTH), 7);
                                     list.add(
@@ -433,8 +474,8 @@ public class WoodlandMansionGenerator {
                                 }
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l - 1, k)) {
-                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k - 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l - 1, k)) {
+                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k - 1)) {
                                     BlockPos blockPos14 = blockPos7.offset(blockRotation.rotate(Direction.WEST), 2);
                                     blockPos14 = blockPos14.offset(blockRotation.rotate(Direction.NORTH), 1);
                                     list.add(
@@ -444,7 +485,7 @@ public class WoodlandMansionGenerator {
                                     );
                                 }
 
-                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, l, k + 1)) {
+                                if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, l, k + 1)) {
                                     BlockPos blockPos15 = blockPos7.offset(blockRotation.rotate(Direction.WEST), 1);
                                     blockPos15 = blockPos15.offset(blockRotation.rotate(Direction.SOUTH), 8);
                                     list.add(
@@ -459,30 +500,30 @@ public class WoodlandMansionGenerator {
                 }
             }
 
-            for (int m = 0; m < class_3471$class_3478.method_15064(lvt4); m++) {
-                for (int n = 0; n < class_3471$class_3478.method_15063(lvt4); n++) {
+            for (int m = 0; m < flagMatrix.m; m++) {
+                for (int n = 0; n < flagMatrix.n; n++) {
                     BlockPos blockPos16 = blockPos;
                     blockPos16 = blockPos16.offset(blockRotation.rotate(Direction.SOUTH), 8 + (m - this.field_15445) * 8);
                     blockPos16 = blockPos16.offset(blockRotation.rotate(Direction.EAST), (n - this.field_15446) * 8);
-                    boolean bl3 = lvt5 != null && WoodlandMansionGenerator.MansionParameters.method_15047(lvt5, n, m);
-                    if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n, m) && !bl3) {
-                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n + 1, m)) {
+                    boolean bl3 = flagMatrix2 != null && WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix2, n, m);
+                    if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n, m) && !bl3) {
+                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n + 1, m)) {
                             BlockPos blockPos17 = blockPos16.offset(blockRotation.rotate(Direction.EAST), 6);
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n, m + 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n, m + 1)) {
                                 BlockPos blockPos18 = blockPos17.offset(blockRotation.rotate(Direction.SOUTH), 6);
                                 list.add(new WoodlandMansionGenerator.Piece(this.manager, "roof_corner", blockPos18, blockRotation));
-                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n + 1, m + 1)) {
+                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n + 1, m + 1)) {
                                 BlockPos blockPos19 = blockPos17.offset(blockRotation.rotate(Direction.SOUTH), 5);
                                 list.add(new WoodlandMansionGenerator.Piece(this.manager, "roof_inner_corner", blockPos19, blockRotation));
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n, m - 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n, m - 1)) {
                                 list.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager, "roof_corner", blockPos17, blockRotation.rotate(BlockRotation.COUNTERCLOCKWISE_90)
                                     )
                                 );
-                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n + 1, m - 1)) {
+                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n + 1, m - 1)) {
                                 BlockPos blockPos20 = blockPos16.offset(blockRotation.rotate(Direction.EAST), 9);
                                 blockPos20 = blockPos20.offset(blockRotation.rotate(Direction.NORTH), 2);
                                 list.add(
@@ -493,17 +534,17 @@ public class WoodlandMansionGenerator {
                             }
                         }
 
-                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n - 1, m)) {
+                        if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n - 1, m)) {
                             BlockPos blockPos21 = blockPos16.offset(blockRotation.rotate(Direction.EAST), 0);
                             blockPos21 = blockPos21.offset(blockRotation.rotate(Direction.SOUTH), 0);
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n, m + 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n, m + 1)) {
                                 BlockPos blockPos22 = blockPos21.offset(blockRotation.rotate(Direction.SOUTH), 6);
                                 list.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager, "roof_corner", blockPos22, blockRotation.rotate(BlockRotation.CLOCKWISE_90)
                                     )
                                 );
-                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n - 1, m + 1)) {
+                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n - 1, m + 1)) {
                                 BlockPos blockPos23 = blockPos21.offset(blockRotation.rotate(Direction.SOUTH), 8);
                                 blockPos23 = blockPos23.offset(blockRotation.rotate(Direction.WEST), 3);
                                 list.add(
@@ -513,13 +554,13 @@ public class WoodlandMansionGenerator {
                                 );
                             }
 
-                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n, m - 1)) {
+                            if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n, m - 1)) {
                                 list.add(
                                     new WoodlandMansionGenerator.Piece(
                                         this.manager, "roof_corner", blockPos21, blockRotation.rotate(BlockRotation.CLOCKWISE_180)
                                     )
                                 );
-                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(lvt4, n - 1, m - 1)) {
+                            } else if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, n - 1, m - 1)) {
                                 BlockPos blockPos24 = blockPos21.offset(blockRotation.rotate(Direction.SOUTH), 1);
                                 list.add(
                                     new WoodlandMansionGenerator.Piece(
@@ -773,9 +814,9 @@ public class WoodlandMansionGenerator {
 
     static class MansionParameters {
         private final Random random;
-        private final class_3471$class_3478 field_15440;
-        private final class_3471$class_3478 field_15439;
-        private final class_3471$class_3478[] field_15443;
+        private final WoodlandMansionGenerator.FlagMatrix field_15440;
+        private final WoodlandMansionGenerator.FlagMatrix field_15439;
+        private final WoodlandMansionGenerator.FlagMatrix[] field_15443;
         private final int field_15442;
         private final int field_15441;
 
@@ -784,16 +825,16 @@ public class WoodlandMansionGenerator {
             int i = 11;
             this.field_15442 = 7;
             this.field_15441 = 4;
-            this.field_15440 = new class_3471$class_3478(11, 11, 5);
-            this.field_15440.method_15062(this.field_15442, this.field_15441, this.field_15442 + 1, this.field_15441 + 1, 3);
-            this.field_15440.method_15062(this.field_15442 - 1, this.field_15441, this.field_15442 - 1, this.field_15441 + 1, 2);
-            this.field_15440.method_15062(this.field_15442 + 2, this.field_15441 - 2, this.field_15442 + 3, this.field_15441 + 3, 5);
-            this.field_15440.method_15062(this.field_15442 + 1, this.field_15441 - 2, this.field_15442 + 1, this.field_15441 - 1, 1);
-            this.field_15440.method_15062(this.field_15442 + 1, this.field_15441 + 2, this.field_15442 + 1, this.field_15441 + 3, 1);
-            this.field_15440.method_15065(this.field_15442 - 1, this.field_15441 - 1, 1);
-            this.field_15440.method_15065(this.field_15442 - 1, this.field_15441 + 2, 1);
-            this.field_15440.method_15062(0, 0, 11, 1, 5);
-            this.field_15440.method_15062(0, 9, 11, 11, 5);
+            this.field_15440 = new WoodlandMansionGenerator.FlagMatrix(11, 11, 5);
+            this.field_15440.fill(this.field_15442, this.field_15441, this.field_15442 + 1, this.field_15441 + 1, 3);
+            this.field_15440.fill(this.field_15442 - 1, this.field_15441, this.field_15442 - 1, this.field_15441 + 1, 2);
+            this.field_15440.fill(this.field_15442 + 2, this.field_15441 - 2, this.field_15442 + 3, this.field_15441 + 3, 5);
+            this.field_15440.fill(this.field_15442 + 1, this.field_15441 - 2, this.field_15442 + 1, this.field_15441 - 1, 1);
+            this.field_15440.fill(this.field_15442 + 1, this.field_15441 + 2, this.field_15442 + 1, this.field_15441 + 3, 1);
+            this.field_15440.set(this.field_15442 - 1, this.field_15441 - 1, 1);
+            this.field_15440.set(this.field_15442 - 1, this.field_15441 + 2, 1);
+            this.field_15440.fill(0, 0, 11, 1, 5);
+            this.field_15440.fill(0, 9, 11, 11, 5);
             this.method_15045(this.field_15440, this.field_15442, this.field_15441 - 2, Direction.WEST, 6);
             this.method_15045(this.field_15440, this.field_15442, this.field_15441 + 3, Direction.WEST, 6);
             this.method_15045(this.field_15440, this.field_15442 - 2, this.field_15441 - 1, Direction.WEST, 3);
@@ -802,34 +843,32 @@ public class WoodlandMansionGenerator {
             while (this.method_15046(this.field_15440)) {
             }
 
-            this.field_15443 = new class_3471$class_3478[3];
-            this.field_15443[0] = new class_3471$class_3478(11, 11, 5);
-            this.field_15443[1] = new class_3471$class_3478(11, 11, 5);
-            this.field_15443[2] = new class_3471$class_3478(11, 11, 5);
+            this.field_15443 = new WoodlandMansionGenerator.FlagMatrix[3];
+            this.field_15443[0] = new WoodlandMansionGenerator.FlagMatrix(11, 11, 5);
+            this.field_15443[1] = new WoodlandMansionGenerator.FlagMatrix(11, 11, 5);
+            this.field_15443[2] = new WoodlandMansionGenerator.FlagMatrix(11, 11, 5);
             this.method_15042(this.field_15440, this.field_15443[0]);
             this.method_15042(this.field_15440, this.field_15443[1]);
-            this.field_15443[0].method_15062(this.field_15442 + 1, this.field_15441, this.field_15442 + 1, this.field_15441 + 1, 8388608);
-            this.field_15443[1].method_15062(this.field_15442 + 1, this.field_15441, this.field_15442 + 1, this.field_15441 + 1, 8388608);
-            this.field_15439 = new class_3471$class_3478(
-                class_3471$class_3478.method_15063(this.field_15440), class_3471$class_3478.method_15064(this.field_15440), 5
-            );
+            this.field_15443[0].fill(this.field_15442 + 1, this.field_15441, this.field_15442 + 1, this.field_15441 + 1, 8388608);
+            this.field_15443[1].fill(this.field_15442 + 1, this.field_15441, this.field_15442 + 1, this.field_15441 + 1, 8388608);
+            this.field_15439 = new WoodlandMansionGenerator.FlagMatrix(this.field_15440.n, this.field_15440.m, 5);
             this.method_15048();
             this.method_15042(this.field_15439, this.field_15443[2]);
         }
 
-        public static boolean method_15047(class_3471$class_3478 lvt0, int i, int j) {
-            int k = lvt0.method_15066(i, j);
+        public static boolean method_15047(WoodlandMansionGenerator.FlagMatrix flagMatrix, int i, int j) {
+            int k = flagMatrix.get(i, j);
             return k == 1 || k == 2 || k == 3 || k == 4;
         }
 
-        public boolean method_15039(class_3471$class_3478 lvt1, int i, int j, int k, int l) {
-            return (this.field_15443[k].method_15066(i, j) & 65535) == l;
+        public boolean method_15039(WoodlandMansionGenerator.FlagMatrix flagMatrix, int i, int j, int k, int l) {
+            return (this.field_15443[k].get(i, j) & 65535) == l;
         }
 
         @Nullable
-        public Direction method_15040(class_3471$class_3478 lvt1, int i, int j, int k, int l) {
+        public Direction method_15040(WoodlandMansionGenerator.FlagMatrix flagMatrix, int i, int j, int k, int l) {
             for (Direction direction : Direction.Type.HORIZONTAL) {
-                if (this.method_15039(lvt1, i + direction.getOffsetX(), j + direction.getOffsetZ(), k, l)) {
+                if (this.method_15039(flagMatrix, i + direction.getOffsetX(), j + direction.getOffsetZ(), k, l)) {
                     return direction;
                 }
             }
@@ -837,20 +876,20 @@ public class WoodlandMansionGenerator {
             return null;
         }
 
-        private void method_15045(class_3471$class_3478 lvt1, int i, int j, Direction direction, int k) {
+        private void method_15045(WoodlandMansionGenerator.FlagMatrix flagMatrix, int i, int j, Direction direction, int k) {
             if (k > 0) {
-                lvt1.method_15065(i, j, 1);
-                lvt1.method_15061(i + direction.getOffsetX(), j + direction.getOffsetZ(), 0, 1);
+                flagMatrix.set(i, j, 1);
+                flagMatrix.update(i + direction.getOffsetX(), j + direction.getOffsetZ(), 0, 1);
 
                 for (int l = 0; l < 8; l++) {
                     Direction direction2 = Direction.fromHorizontal(this.random.nextInt(4));
                     if (direction2 != direction.getOpposite() && (direction2 != Direction.EAST || !this.random.nextBoolean())) {
                         int m = i + direction.getOffsetX();
                         int n = j + direction.getOffsetZ();
-                        if (lvt1.method_15066(m + direction2.getOffsetX(), n + direction2.getOffsetZ()) == 0
-                            && lvt1.method_15066(m + direction2.getOffsetX() * 2, n + direction2.getOffsetZ() * 2) == 0) {
+                        if (flagMatrix.get(m + direction2.getOffsetX(), n + direction2.getOffsetZ()) == 0
+                            && flagMatrix.get(m + direction2.getOffsetX() * 2, n + direction2.getOffsetZ() * 2) == 0) {
                             this.method_15045(
-                                lvt1,
+                                flagMatrix,
                                 i + direction.getOffsetX() + direction2.getOffsetX(),
                                 j + direction.getOffsetZ() + direction2.getOffsetZ(),
                                 direction2,
@@ -863,38 +902,38 @@ public class WoodlandMansionGenerator {
 
                 Direction direction3 = direction.rotateYClockwise();
                 Direction direction4 = direction.rotateYCounterclockwise();
-                lvt1.method_15061(i + direction3.getOffsetX(), j + direction3.getOffsetZ(), 0, 2);
-                lvt1.method_15061(i + direction4.getOffsetX(), j + direction4.getOffsetZ(), 0, 2);
-                lvt1.method_15061(i + direction.getOffsetX() + direction3.getOffsetX(), j + direction.getOffsetZ() + direction3.getOffsetZ(), 0, 2);
-                lvt1.method_15061(i + direction.getOffsetX() + direction4.getOffsetX(), j + direction.getOffsetZ() + direction4.getOffsetZ(), 0, 2);
-                lvt1.method_15061(i + direction.getOffsetX() * 2, j + direction.getOffsetZ() * 2, 0, 2);
-                lvt1.method_15061(i + direction3.getOffsetX() * 2, j + direction3.getOffsetZ() * 2, 0, 2);
-                lvt1.method_15061(i + direction4.getOffsetX() * 2, j + direction4.getOffsetZ() * 2, 0, 2);
+                flagMatrix.update(i + direction3.getOffsetX(), j + direction3.getOffsetZ(), 0, 2);
+                flagMatrix.update(i + direction4.getOffsetX(), j + direction4.getOffsetZ(), 0, 2);
+                flagMatrix.update(i + direction.getOffsetX() + direction3.getOffsetX(), j + direction.getOffsetZ() + direction3.getOffsetZ(), 0, 2);
+                flagMatrix.update(i + direction.getOffsetX() + direction4.getOffsetX(), j + direction.getOffsetZ() + direction4.getOffsetZ(), 0, 2);
+                flagMatrix.update(i + direction.getOffsetX() * 2, j + direction.getOffsetZ() * 2, 0, 2);
+                flagMatrix.update(i + direction3.getOffsetX() * 2, j + direction3.getOffsetZ() * 2, 0, 2);
+                flagMatrix.update(i + direction4.getOffsetX() * 2, j + direction4.getOffsetZ() * 2, 0, 2);
             }
         }
 
-        private boolean method_15046(class_3471$class_3478 lvt1) {
+        private boolean method_15046(WoodlandMansionGenerator.FlagMatrix flagMatrix) {
             boolean bl = false;
 
-            for (int i = 0; i < class_3471$class_3478.method_15064(lvt1); i++) {
-                for (int j = 0; j < class_3471$class_3478.method_15063(lvt1); j++) {
-                    if (lvt1.method_15066(j, i) == 0) {
+            for (int i = 0; i < flagMatrix.m; i++) {
+                for (int j = 0; j < flagMatrix.n; j++) {
+                    if (flagMatrix.get(j, i) == 0) {
                         int k = 0;
-                        k += method_15047(lvt1, j + 1, i) ? 1 : 0;
-                        k += method_15047(lvt1, j - 1, i) ? 1 : 0;
-                        k += method_15047(lvt1, j, i + 1) ? 1 : 0;
-                        k += method_15047(lvt1, j, i - 1) ? 1 : 0;
+                        k += method_15047(flagMatrix, j + 1, i) ? 1 : 0;
+                        k += method_15047(flagMatrix, j - 1, i) ? 1 : 0;
+                        k += method_15047(flagMatrix, j, i + 1) ? 1 : 0;
+                        k += method_15047(flagMatrix, j, i - 1) ? 1 : 0;
                         if (k >= 3) {
-                            lvt1.method_15065(j, i, 2);
+                            flagMatrix.set(j, i, 2);
                             bl = true;
                         } else if (k == 2) {
                             int l = 0;
-                            l += method_15047(lvt1, j + 1, i + 1) ? 1 : 0;
-                            l += method_15047(lvt1, j - 1, i + 1) ? 1 : 0;
-                            l += method_15047(lvt1, j + 1, i - 1) ? 1 : 0;
-                            l += method_15047(lvt1, j - 1, i - 1) ? 1 : 0;
+                            l += method_15047(flagMatrix, j + 1, i + 1) ? 1 : 0;
+                            l += method_15047(flagMatrix, j - 1, i + 1) ? 1 : 0;
+                            l += method_15047(flagMatrix, j + 1, i - 1) ? 1 : 0;
+                            l += method_15047(flagMatrix, j - 1, i - 1) ? 1 : 0;
                             if (l <= 1) {
-                                lvt1.method_15065(j, i, 2);
+                                flagMatrix.set(j, i, 2);
                                 bl = true;
                             }
                         }
@@ -907,11 +946,11 @@ public class WoodlandMansionGenerator {
 
         private void method_15048() {
             List<Pair<Integer, Integer>> list = Lists.newArrayList();
-            class_3471$class_3478 lvt2 = this.field_15443[1];
+            WoodlandMansionGenerator.FlagMatrix flagMatrix = this.field_15443[1];
 
-            for (int i = 0; i < class_3471$class_3478.method_15064(this.field_15439); i++) {
-                for (int j = 0; j < class_3471$class_3478.method_15063(this.field_15439); j++) {
-                    int k = lvt2.method_15066(j, i);
+            for (int i = 0; i < this.field_15439.m; i++) {
+                for (int j = 0; j < this.field_15439.n; j++) {
+                    int k = flagMatrix.get(j, i);
                     int l = k & 983040;
                     if (l == 131072 && (k & 2097152) == 2097152) {
                         list.add(new Pair<>(j, i));
@@ -920,25 +959,24 @@ public class WoodlandMansionGenerator {
             }
 
             if (list.isEmpty()) {
-                this.field_15439
-                    .method_15062(0, 0, class_3471$class_3478.method_15063(this.field_15439), class_3471$class_3478.method_15064(this.field_15439), 5);
+                this.field_15439.fill(0, 0, this.field_15439.n, this.field_15439.m, 5);
             } else {
                 Pair<Integer, Integer> pair = list.get(this.random.nextInt(list.size()));
-                int m = lvt2.method_15066(pair.getLeft(), pair.getRight());
-                lvt2.method_15065(pair.getLeft(), pair.getRight(), m | 4194304);
+                int m = flagMatrix.get(pair.getLeft(), pair.getRight());
+                flagMatrix.set(pair.getLeft(), pair.getRight(), m | 4194304);
                 Direction direction = this.method_15040(this.field_15440, pair.getLeft(), pair.getRight(), 1, m & 65535);
                 int n = pair.getLeft() + direction.getOffsetX();
                 int o = pair.getRight() + direction.getOffsetZ();
 
-                for (int p = 0; p < class_3471$class_3478.method_15064(this.field_15439); p++) {
-                    for (int q = 0; q < class_3471$class_3478.method_15063(this.field_15439); q++) {
+                for (int p = 0; p < this.field_15439.m; p++) {
+                    for (int q = 0; q < this.field_15439.n; q++) {
                         if (!method_15047(this.field_15440, q, p)) {
-                            this.field_15439.method_15065(q, p, 5);
+                            this.field_15439.set(q, p, 5);
                         } else if (q == pair.getLeft() && p == pair.getRight()) {
-                            this.field_15439.method_15065(q, p, 3);
+                            this.field_15439.set(q, p, 3);
                         } else if (q == n && p == o) {
-                            this.field_15439.method_15065(q, p, 3);
-                            this.field_15443[2].method_15065(q, p, 8388608);
+                            this.field_15439.set(q, p, 3);
+                            this.field_15443[2].set(q, p, 8388608);
                         }
                     }
                 }
@@ -946,15 +984,14 @@ public class WoodlandMansionGenerator {
                 List<Direction> list2 = Lists.newArrayList();
 
                 for (Direction direction2 : Direction.Type.HORIZONTAL) {
-                    if (this.field_15439.method_15066(n + direction2.getOffsetX(), o + direction2.getOffsetZ()) == 0) {
+                    if (this.field_15439.get(n + direction2.getOffsetX(), o + direction2.getOffsetZ()) == 0) {
                         list2.add(direction2);
                     }
                 }
 
                 if (list2.isEmpty()) {
-                    this.field_15439
-                        .method_15062(0, 0, class_3471$class_3478.method_15063(this.field_15439), class_3471$class_3478.method_15064(this.field_15439), 5);
-                    lvt2.method_15065(pair.getLeft(), pair.getRight(), m);
+                    this.field_15439.fill(0, 0, this.field_15439.n, this.field_15439.m, 5);
+                    flagMatrix.set(pair.getLeft(), pair.getRight(), m);
                 } else {
                     Direction direction3 = list2.get(this.random.nextInt(list2.size()));
                     this.method_15045(this.field_15439, n + direction3.getOffsetX(), o + direction3.getOffsetZ(), direction3, 4);
@@ -965,12 +1002,12 @@ public class WoodlandMansionGenerator {
             }
         }
 
-        private void method_15042(class_3471$class_3478 lvt1, class_3471$class_3478 lvt2) {
+        private void method_15042(WoodlandMansionGenerator.FlagMatrix flagMatrix, WoodlandMansionGenerator.FlagMatrix flagMatrix2) {
             List<Pair<Integer, Integer>> list = Lists.newArrayList();
 
-            for (int i = 0; i < class_3471$class_3478.method_15064(lvt1); i++) {
-                for (int j = 0; j < class_3471$class_3478.method_15063(lvt1); j++) {
-                    if (lvt1.method_15066(j, i) == 2) {
+            for (int i = 0; i < flagMatrix.m; i++) {
+                for (int j = 0; j < flagMatrix.n; j++) {
+                    if (flagMatrix.get(j, i) == 2) {
                         list.add(new Pair<>(j, i));
                     }
                 }
@@ -982,49 +1019,49 @@ public class WoodlandMansionGenerator {
             for (Pair<Integer, Integer> pair : list) {
                 int l = pair.getLeft();
                 int m = pair.getRight();
-                if (lvt2.method_15066(l, m) == 0) {
+                if (flagMatrix2.get(l, m) == 0) {
                     int n = l;
                     int o = l;
                     int p = m;
                     int q = m;
                     int r = 65536;
-                    if (lvt2.method_15066(l + 1, m) == 0
-                        && lvt2.method_15066(l, m + 1) == 0
-                        && lvt2.method_15066(l + 1, m + 1) == 0
-                        && lvt1.method_15066(l + 1, m) == 2
-                        && lvt1.method_15066(l, m + 1) == 2
-                        && lvt1.method_15066(l + 1, m + 1) == 2) {
+                    if (flagMatrix2.get(l + 1, m) == 0
+                        && flagMatrix2.get(l, m + 1) == 0
+                        && flagMatrix2.get(l + 1, m + 1) == 0
+                        && flagMatrix.get(l + 1, m) == 2
+                        && flagMatrix.get(l, m + 1) == 2
+                        && flagMatrix.get(l + 1, m + 1) == 2) {
                         o++;
                         q++;
                         r = 262144;
-                    } else if (lvt2.method_15066(l - 1, m) == 0
-                        && lvt2.method_15066(l, m + 1) == 0
-                        && lvt2.method_15066(l - 1, m + 1) == 0
-                        && lvt1.method_15066(l - 1, m) == 2
-                        && lvt1.method_15066(l, m + 1) == 2
-                        && lvt1.method_15066(l - 1, m + 1) == 2) {
+                    } else if (flagMatrix2.get(l - 1, m) == 0
+                        && flagMatrix2.get(l, m + 1) == 0
+                        && flagMatrix2.get(l - 1, m + 1) == 0
+                        && flagMatrix.get(l - 1, m) == 2
+                        && flagMatrix.get(l, m + 1) == 2
+                        && flagMatrix.get(l - 1, m + 1) == 2) {
                         n--;
                         q++;
                         r = 262144;
-                    } else if (lvt2.method_15066(l - 1, m) == 0
-                        && lvt2.method_15066(l, m - 1) == 0
-                        && lvt2.method_15066(l - 1, m - 1) == 0
-                        && lvt1.method_15066(l - 1, m) == 2
-                        && lvt1.method_15066(l, m - 1) == 2
-                        && lvt1.method_15066(l - 1, m - 1) == 2) {
+                    } else if (flagMatrix2.get(l - 1, m) == 0
+                        && flagMatrix2.get(l, m - 1) == 0
+                        && flagMatrix2.get(l - 1, m - 1) == 0
+                        && flagMatrix.get(l - 1, m) == 2
+                        && flagMatrix.get(l, m - 1) == 2
+                        && flagMatrix.get(l - 1, m - 1) == 2) {
                         n--;
                         p--;
                         r = 262144;
-                    } else if (lvt2.method_15066(l + 1, m) == 0 && lvt1.method_15066(l + 1, m) == 2) {
+                    } else if (flagMatrix2.get(l + 1, m) == 0 && flagMatrix.get(l + 1, m) == 2) {
                         o++;
                         r = 131072;
-                    } else if (lvt2.method_15066(l, m + 1) == 0 && lvt1.method_15066(l, m + 1) == 2) {
+                    } else if (flagMatrix2.get(l, m + 1) == 0 && flagMatrix.get(l, m + 1) == 2) {
                         q++;
                         r = 131072;
-                    } else if (lvt2.method_15066(l - 1, m) == 0 && lvt1.method_15066(l - 1, m) == 2) {
+                    } else if (flagMatrix2.get(l - 1, m) == 0 && flagMatrix.get(l - 1, m) == 2) {
                         n--;
                         r = 131072;
-                    } else if (lvt2.method_15066(l, m - 1) == 0 && lvt1.method_15066(l, m - 1) == 2) {
+                    } else if (flagMatrix2.get(l, m - 1) == 0 && flagMatrix.get(l, m - 1) == 2) {
                         p--;
                         r = 131072;
                     }
@@ -1032,15 +1069,15 @@ public class WoodlandMansionGenerator {
                     int s = this.random.nextBoolean() ? n : o;
                     int t = this.random.nextBoolean() ? p : q;
                     int u = 2097152;
-                    if (!lvt1.method_15067(s, t, 1)) {
+                    if (!flagMatrix.anyMatchAround(s, t, 1)) {
                         s = s == n ? o : n;
                         t = t == p ? q : p;
-                        if (!lvt1.method_15067(s, t, 1)) {
+                        if (!flagMatrix.anyMatchAround(s, t, 1)) {
                             t = t == p ? q : p;
-                            if (!lvt1.method_15067(s, t, 1)) {
+                            if (!flagMatrix.anyMatchAround(s, t, 1)) {
                                 s = s == n ? o : n;
                                 t = t == p ? q : p;
-                                if (!lvt1.method_15067(s, t, 1)) {
+                                if (!flagMatrix.anyMatchAround(s, t, 1)) {
                                     u = 0;
                                     s = n;
                                     t = p;
@@ -1052,9 +1089,9 @@ public class WoodlandMansionGenerator {
                     for (int v = p; v <= q; v++) {
                         for (int w = n; w <= o; w++) {
                             if (w == s && v == t) {
-                                lvt2.method_15065(w, v, 1048576 | u | r | k);
+                                flagMatrix2.set(w, v, 1048576 | u | r | k);
                             } else {
-                                lvt2.method_15065(w, v, r | k);
+                                flagMatrix2.set(w, v, r | k);
                             }
                         }
                     }
@@ -1080,7 +1117,7 @@ public class WoodlandMansionGenerator {
             this.pos = blockPos;
             this.rotation = blockRotation;
             this.mirror = blockMirror;
-            this.method_15068(structureManager);
+            this.setupPlacement(structureManager);
         }
 
         public Piece(StructureManager structureManager, CompoundTag compoundTag) {
@@ -1088,15 +1125,15 @@ public class WoodlandMansionGenerator {
             this.template = compoundTag.getString("Template");
             this.rotation = BlockRotation.valueOf(compoundTag.getString("Rot"));
             this.mirror = BlockMirror.valueOf(compoundTag.getString("Mi"));
-            this.method_15068(structureManager);
+            this.setupPlacement(structureManager);
         }
 
-        private void method_15068(StructureManager structureManager) {
+        private void setupPlacement(StructureManager structureManager) {
             Structure structure = structureManager.getStructureOrBlank(new Identifier("woodland_mansion/" + this.template));
             StructurePlacementData structurePlacementData = new StructurePlacementData()
                 .setIgnoreEntities(true)
                 .setRotation(this.rotation)
-                .setMirrored(this.mirror)
+                .setMirror(this.mirror)
                 .addProcessor(BlockIgnoreStructureProcessor.IGNORE_STRUCTURE_BLOCKS);
             this.setStructureData(structure, this.pos, structurePlacementData);
         }

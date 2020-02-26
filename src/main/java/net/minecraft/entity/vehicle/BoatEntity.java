@@ -9,6 +9,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LilyPadBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityContext;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
@@ -678,6 +680,37 @@ public class BoatEntity extends Entity {
         }
     }
 
+    @Override
+    public Vec3d method_24829(LivingEntity livingEntity) {
+        Vec3d vec3d = method_24826(Math.sqrt(this.getWidth() * this.getWidth() * 2.0), livingEntity.getWidth(), this.yaw);
+        double d = this.getX() + vec3d.x;
+        double e = this.getBoundingBox().y2 + 0.001;
+        double f = this.getZ() + vec3d.z;
+        BlockPos blockPos = new BlockPos(d, e, f);
+        BlockPos blockPos2 = blockPos.down();
+        if (!this.world.isWater(blockPos2)) {
+            EntityContext entityContext = EntityContext.of(livingEntity);
+            Box box = livingEntity.method_24833(EntityPose.SWIMMING).offset(d, e, f);
+            double g = method_24827(this.world, blockPos, entityContext);
+            if (!Double.isInfinite(g) && g < 1.0) {
+                Box box2 = box.offset(d, blockPos.getY() + g, f);
+                if (this.world.getBlockCollisions(livingEntity, box2).allMatch(VoxelShape::isEmpty)) {
+                    return new Vec3d(d, blockPos.getY() + g, f);
+                }
+            } else if (g < 1.0) {
+                double h = method_24827(this.world, blockPos2, entityContext);
+                if (!Double.isInfinite(h) && h <= 0.5) {
+                    Box box3 = box.offset(d, blockPos2.getY() + h, f);
+                    if (this.world.getBlockCollisions(livingEntity, box3).allMatch(VoxelShape::isEmpty)) {
+                        return new Vec3d(d, blockPos2.getY() + h, f);
+                    }
+                }
+            }
+        }
+
+        return new Vec3d(this.getX(), e, this.getZ());
+    }
+
     protected void copyEntityData(Entity entity) {
         entity.setYaw(this.yaw);
         float f = MathHelper.wrapDegrees(entity.yaw - this.yaw);
@@ -687,15 +720,15 @@ public class BoatEntity extends Entity {
         entity.setHeadYaw(entity.yaw);
     }
 
+    @Override
+    protected void writeCustomDataToTag(CompoundTag tag) {
+        tag.putString("Type", this.getBoatType().getName());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerLookAround(Entity passenger) {
         this.copyEntityData(passenger);
-    }
-
-    @Override
-    protected void writeCustomDataToTag(CompoundTag tag) {
-        tag.putString("Type", this.getBoatType().getName());
     }
 
     @Override
@@ -775,13 +808,13 @@ public class BoatEntity extends Entity {
         return this.dataTracker.get(BUBBLE_WOBBLE_TICKS);
     }
 
-    public void setDamageWobbleSide(int side) {
-        this.dataTracker.set(DAMAGE_WOBBLE_SIDE, side);
-    }
-
     @Environment(EnvType.CLIENT)
     public float interpolateBubbleWobble(float tickDelta) {
         return MathHelper.lerp(tickDelta, this.lastBubbleWobble, this.bubbleWobble);
+    }
+
+    public void setDamageWobbleSide(int side) {
+        this.dataTracker.set(DAMAGE_WOBBLE_SIDE, side);
     }
 
     public int getDamageWobbleSide() {
@@ -808,17 +841,17 @@ public class BoatEntity extends Entity {
         return list.isEmpty() ? null : list.get(0);
     }
 
-    @Override
-    public Packet<?> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setInputs(boolean pressingLeft, boolean pressingRight, boolean pressingForward, boolean pressingBack) {
         this.pressingLeft = pressingLeft;
         this.pressingRight = pressingRight;
         this.pressingForward = pressingForward;
         this.pressingBack = pressingBack;
+    }
+
+    @Override
+    public Packet<?> createSpawnPacket() {
+        return new EntitySpawnS2CPacket(this);
     }
 
     public enum Location {

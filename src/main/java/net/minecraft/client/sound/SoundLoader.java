@@ -29,22 +29,22 @@ public class SoundLoader {
             try (
                 Resource resource = this.resourceManager.getResource(identifier);
                 InputStream inputStream = resource.getInputStream();
-                AudioStream audioStream = new OggAudioStream(inputStream);
+                OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
             ) {
-                ByteBuffer byteBuffer = audioStream.getBuffer();
-                return new StaticSound(byteBuffer, audioStream.getFormat());
+                ByteBuffer byteBuffer = oggAudioStream.getBuffer();
+                return new StaticSound(byteBuffer, oggAudioStream.getFormat());
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
         }, Util.getServerWorkerExecutor()));
     }
 
-    public CompletableFuture<AudioStream> loadStreamed(Identifier id) {
+    public CompletableFuture<AudioStream> loadStreamed(Identifier id, boolean repeatInstantly) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 Resource resource = this.resourceManager.getResource(id);
                 InputStream inputStream = resource.getInputStream();
-                return new OggAudioStream(inputStream);
+                return repeatInstantly ? new RepeatingAudioStream(OggAudioStream::new, inputStream) : new OggAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }

@@ -340,16 +340,16 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
             float j = -12.0F;
             float k = 1.5F;
             double[] ds = this.dragon.method_6817(6, this.field_21442);
-            float l = MathHelper.method_22860(this.dragon.method_6817(5, this.field_21442)[0] - this.dragon.method_6817(10, this.field_21442)[0]);
-            float m = MathHelper.method_22860(this.dragon.method_6817(5, this.field_21442)[0] + l / 2.0F);
+            float l = MathHelper.fwrapDegrees(this.dragon.method_6817(5, this.field_21442)[0] - this.dragon.method_6817(10, this.field_21442)[0]);
+            float m = MathHelper.fwrapDegrees(this.dragon.method_6817(5, this.field_21442)[0] + l / 2.0F);
             float n = f * (float) (Math.PI * 2);
 
             for (int o = 0; o < 5; o++) {
                 double[] es = this.dragon.method_6817(5 - o, this.field_21442);
                 float p = (float)Math.cos(o * 0.45F + n) * 0.15F;
-                this.neck.yaw = MathHelper.method_22860(es[0] - ds[0]) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.yaw = MathHelper.fwrapDegrees(es[0] - ds[0]) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.pitch = p + this.dragon.method_6823(o, ds, es) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-                this.neck.roll = -MathHelper.method_22860(es[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.roll = -MathHelper.fwrapDegrees(es[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.pivotY = i;
                 this.neck.pivotZ = j;
                 this.neck.pivotX = h;
@@ -363,9 +363,9 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
             this.head.pivotZ = j;
             this.head.pivotX = h;
             double[] fs = this.dragon.method_6817(0, this.field_21442);
-            this.head.yaw = MathHelper.method_22860(fs[0] - ds[0]) * (float) (Math.PI / 180.0);
-            this.head.pitch = MathHelper.method_22860(this.dragon.method_6823(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-            this.head.roll = -MathHelper.method_22860(fs[0] - m) * (float) (Math.PI / 180.0);
+            this.head.yaw = MathHelper.fwrapDegrees(fs[0] - ds[0]) * (float) (Math.PI / 180.0);
+            this.head.pitch = MathHelper.fwrapDegrees(this.dragon.method_6823(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+            this.head.roll = -MathHelper.fwrapDegrees(fs[0] - m) * (float) (Math.PI / 180.0);
             this.head.render(matrices, vertexConsumer, light, overlay);
             matrices.push();
             matrices.translate(0.0, 1.0, 0.0);
@@ -421,9 +421,9 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
             for (int s = 0; s < 12; s++) {
                 fs = this.dragon.method_6817(12 + s, this.field_21442);
                 r = (float)(r + Math.sin(s * 0.45F + n) * 0.05F);
-                this.neck.yaw = (MathHelper.method_22860(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
+                this.neck.yaw = (MathHelper.fwrapDegrees(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
                 this.neck.pitch = r + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-                this.neck.roll = MathHelper.method_22860(fs[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.roll = MathHelper.fwrapDegrees(fs[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.pivotY = i;
                 this.neck.pivotZ = j;
                 this.neck.pivotX = h;

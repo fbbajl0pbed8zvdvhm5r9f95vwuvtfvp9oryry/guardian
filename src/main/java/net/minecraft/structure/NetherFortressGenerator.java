@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_3390$class_3404;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
@@ -23,28 +22,28 @@ import net.minecraft.world.IWorld;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class NetherFortressGenerator {
-    private static final class_3390$class_3404[] field_14494 = new class_3390$class_3404[]{
-        new class_3390$class_3404(NetherFortressGenerator.Bridge.class, 30, 0, true),
-        new class_3390$class_3404(NetherFortressGenerator.BridgeCrossing.class, 10, 4),
-        new class_3390$class_3404(NetherFortressGenerator.BridgeSmallCrossing.class, 10, 4),
-        new class_3390$class_3404(NetherFortressGenerator.BridgeStairs.class, 10, 3),
-        new class_3390$class_3404(NetherFortressGenerator.BridgePlatform.class, 5, 2),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorExit.class, 5, 1)
+    private static final NetherFortressGenerator.PieceData[] field_14494 = new NetherFortressGenerator.PieceData[]{
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.Bridge.class, 30, 0, true),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.BridgeCrossing.class, 10, 4),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.BridgeSmallCrossing.class, 10, 4),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.BridgeStairs.class, 10, 3),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.BridgePlatform.class, 5, 2),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorExit.class, 5, 1)
     };
-    private static final class_3390$class_3404[] field_14493 = new class_3390$class_3404[]{
-        new class_3390$class_3404(NetherFortressGenerator.SmallCorridor.class, 25, 0, true),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorCrossing.class, 15, 5),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorRightTurn.class, 5, 10),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorLeftTurn.class, 5, 10),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorStairs.class, 10, 3, true),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorBalcony.class, 7, 2),
-        new class_3390$class_3404(NetherFortressGenerator.CorridorNetherWartsRoom.class, 5, 2)
+    private static final NetherFortressGenerator.PieceData[] field_14493 = new NetherFortressGenerator.PieceData[]{
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.SmallCorridor.class, 25, 0, true),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorCrossing.class, 15, 5),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorRightTurn.class, 5, 10),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorLeftTurn.class, 5, 10),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorStairs.class, 10, 3, true),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorBalcony.class, 7, 2),
+        new NetherFortressGenerator.PieceData(NetherFortressGenerator.CorridorNetherWartsRoom.class, 5, 2)
     };
 
     private static NetherFortressGenerator.Piece generatePiece(
-        class_3390$class_3404 lvt0, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
+        NetherFortressGenerator.PieceData pieceData, List<StructurePiece> list, Random random, int i, int j, int k, Direction direction, int l
     ) {
-        Class<? extends NetherFortressGenerator.Piece> class_ = lvt0.field_14501;
+        Class<? extends NetherFortressGenerator.Piece> class_ = pieceData.pieceType;
         NetherFortressGenerator.Piece piece = null;
         if (class_ == NetherFortressGenerator.Bridge.class) {
             piece = NetherFortressGenerator.Bridge.method_14798(list, random, i, j, k, direction, l);
@@ -1032,16 +1031,16 @@ public class NetherFortressGenerator {
         protected void toNbt(CompoundTag tag) {
         }
 
-        private int method_14810(List<class_3390$class_3404> list) {
+        private int method_14810(List<NetherFortressGenerator.PieceData> list) {
             boolean bl = false;
             int i = 0;
 
-            for (class_3390$class_3404 lvt5 : list) {
-                if (lvt5.field_14499 > 0 && lvt5.field_14502 < lvt5.field_14499) {
+            for (NetherFortressGenerator.PieceData pieceData : list) {
+                if (pieceData.field_14499 > 0 && pieceData.field_14502 < pieceData.field_14499) {
                     bl = true;
                 }
 
-                i += lvt5.field_14503;
+                i += pieceData.field_14503;
             }
 
             return bl ? i : -1;
@@ -1049,7 +1048,7 @@ public class NetherFortressGenerator {
 
         private NetherFortressGenerator.Piece method_14811(
             NetherFortressGenerator.Start start,
-            List<class_3390$class_3404> list,
+            List<NetherFortressGenerator.PieceData> list,
             List<StructurePiece> list2,
             Random random,
             int i,
@@ -1066,19 +1065,19 @@ public class NetherFortressGenerator {
                 n++;
                 int o = random.nextInt(m);
 
-                for (class_3390$class_3404 lvt15 : list) {
-                    o -= lvt15.field_14503;
+                for (NetherFortressGenerator.PieceData pieceData : list) {
+                    o -= pieceData.field_14503;
                     if (o < 0) {
-                        if (!lvt15.method_14816(l) || lvt15 == start.field_14506 && !lvt15.field_14500) {
+                        if (!pieceData.method_14816(l) || pieceData == start.field_14506 && !pieceData.field_14500) {
                             break;
                         }
 
-                        NetherFortressGenerator.Piece piece = NetherFortressGenerator.generatePiece(lvt15, list2, random, i, j, k, direction, l);
+                        NetherFortressGenerator.Piece piece = NetherFortressGenerator.generatePiece(pieceData, list2, random, i, j, k, direction, l);
                         if (piece != null) {
-                            lvt15.field_14502++;
-                            start.field_14506 = lvt15;
-                            if (!lvt15.method_14815()) {
-                                list.remove(lvt15);
+                            pieceData.field_14502++;
+                            start.field_14506 = pieceData;
+                            if (!pieceData.method_14815()) {
+                                list.remove(pieceData);
                             }
 
                             return piece;
@@ -1102,7 +1101,7 @@ public class NetherFortressGenerator {
             boolean bl
         ) {
             if (Math.abs(i - start.getBoundingBox().minX) <= 112 && Math.abs(k - start.getBoundingBox().minZ) <= 112) {
-                List<class_3390$class_3404> list2 = start.bridgePieces;
+                List<NetherFortressGenerator.PieceData> list2 = start.bridgePieces;
                 if (bl) {
                     list2 = start.corridorPieces;
                 }
@@ -1301,6 +1300,33 @@ public class NetherFortressGenerator {
         }
     }
 
+    static class PieceData {
+        public final Class<? extends NetherFortressGenerator.Piece> pieceType;
+        public final int field_14503;
+        public int field_14502;
+        public final int field_14499;
+        public final boolean field_14500;
+
+        public PieceData(Class<? extends NetherFortressGenerator.Piece> class_, int i, int j, boolean bl) {
+            this.pieceType = class_;
+            this.field_14503 = i;
+            this.field_14499 = j;
+            this.field_14500 = bl;
+        }
+
+        public PieceData(Class<? extends NetherFortressGenerator.Piece> class_, int i, int j) {
+            this(class_, i, j, false);
+        }
+
+        public boolean method_14816(int i) {
+            return this.field_14499 == 0 || this.field_14502 < this.field_14499;
+        }
+
+        public boolean method_14815() {
+            return this.field_14499 == 0 || this.field_14502 < this.field_14499;
+        }
+    }
+
     public static class SmallCorridor extends NetherFortressGenerator.Piece {
         public SmallCorridor(int i, BlockBox blockBox, Direction direction) {
             super(StructurePieceType.NETHER_FORTRESS_SMALL_CORRIDOR, i);
@@ -1348,25 +1374,25 @@ public class NetherFortressGenerator {
     }
 
     public static class Start extends NetherFortressGenerator.BridgeCrossing {
-        public class_3390$class_3404 field_14506;
-        public List<class_3390$class_3404> bridgePieces;
-        public List<class_3390$class_3404> corridorPieces;
+        public NetherFortressGenerator.PieceData field_14506;
+        public List<NetherFortressGenerator.PieceData> bridgePieces;
+        public List<NetherFortressGenerator.PieceData> corridorPieces;
         public final List<StructurePiece> field_14505 = Lists.newArrayList();
 
         public Start(Random random, int i, int j) {
             super(random, i, j);
             this.bridgePieces = Lists.newArrayList();
 
-            for (class_3390$class_3404 lvt7 : NetherFortressGenerator.field_14494) {
-                lvt7.field_14502 = 0;
-                this.bridgePieces.add(lvt7);
+            for (NetherFortressGenerator.PieceData pieceData : NetherFortressGenerator.field_14494) {
+                pieceData.field_14502 = 0;
+                this.bridgePieces.add(pieceData);
             }
 
             this.corridorPieces = Lists.newArrayList();
 
-            for (class_3390$class_3404 lvt7 : NetherFortressGenerator.field_14493) {
-                lvt7.field_14502 = 0;
-                this.corridorPieces.add(lvt7);
+            for (NetherFortressGenerator.PieceData pieceData2 : NetherFortressGenerator.field_14493) {
+                pieceData2.field_14502 = 0;
+                this.corridorPieces.add(pieceData2);
             }
         }
 

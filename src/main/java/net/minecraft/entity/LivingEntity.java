@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.Dynamic;
 import java.util.Collection;
@@ -50,11 +49,9 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectUtil;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntityWithAi;
-import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
@@ -186,6 +183,7 @@ public abstract class LivingEntity extends Entity {
     protected int itemUseTimeLeft;
     protected int roll;
     private BlockPos lastBlockPos;
+    private Optional<BlockPos> field_22418 = Optional.empty();
     private DamageSource lastDamageSource;
     private long lastDamageTime;
     protected int pushCooldown;
@@ -1252,16 +1250,35 @@ public abstract class LivingEntity extends Entity {
         return stack.getEatSound();
     }
 
+    @Override
+    public void method_24830(boolean bl) {
+        super.method_24830(bl);
+        if (bl) {
+            this.field_22418 = Optional.empty();
+        }
+    }
+
+    public Optional<BlockPos> method_24832() {
+        return this.field_22418;
+    }
+
     public boolean isClimbing() {
         if (this.isSpectator()) {
             return false;
+        } else {
+            BlockPos blockPos = this.getSenseCenterPos();
+            BlockState blockState = this.getBlockState();
+            Block block = blockState.getBlock();
+            if (block.isIn(BlockTags.CLIMBABLE)) {
+                this.field_22418 = Optional.of(blockPos);
+                return true;
+            } else if (block instanceof TrapdoorBlock && this.canEnterTrapdoor(blockPos, blockState)) {
+                this.field_22418 = Optional.of(blockPos);
+                return true;
+            } else {
+                return false;
+            }
         }
-
-        BlockState blockState = this.getBlockState();
-        Block block = blockState.getBlock();
-        return block != Blocks.LADDER && block != Blocks.VINE && block != Blocks.SCAFFOLDING
-            ? block instanceof TrapdoorBlock && this.canEnterTrapdoor(new BlockPos(this), blockState)
-            : true;
     }
 
     public BlockState getBlockState() {
@@ -1734,95 +1751,14 @@ public abstract class LivingEntity extends Entity {
     }
 
     private void onDismounted(Entity vehicle) {
+        Vec3d vec3d;
         if (this.world.getBlockState(new BlockPos(vehicle)).getBlock().isIn(BlockTags.PORTALS)) {
-            this.updatePosition(vehicle.getX(), vehicle.getBodyY(1.0) + 0.001, vehicle.getZ());
-        } else if (!(vehicle instanceof BoatEntity) && !(vehicle instanceof HorseBaseEntity)) {
-            double t = vehicle.getX();
-            double u = vehicle.getBodyY(1.0);
-            double v = vehicle.getZ();
-            Direction direction = vehicle.getMovementDirection();
-            if (direction != null && direction.getAxis() != Direction.Axis.Y) {
-                Direction direction2 = direction.rotateYClockwise();
-                int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
-                double w = Math.floor(this.getX()) + 0.5;
-                double x = Math.floor(this.getZ()) + 0.5;
-                double y = this.getBoundingBox().x2 - this.getBoundingBox().x1;
-                double z = this.getBoundingBox().z2 - this.getBoundingBox().z1;
-                Box box3 = new Box(
-                    w - y / 2.0, vehicle.getBoundingBox().y1, x - z / 2.0, w + y / 2.0, Math.floor(vehicle.getBoundingBox().y1) + this.getHeight(), x + z / 2.0
-                );
-
-                for (int[] js : is) {
-                    double ab = direction.getOffsetX() * js[0] + direction2.getOffsetX() * js[1];
-                    double bb = direction.getOffsetZ() * js[0] + direction2.getOffsetZ() * js[1];
-                    double cb = w + ab;
-                    double db = x + bb;
-                    Box box4 = box3.offset(ab, 0.0, bb);
-                    if (this.world.doesNotCollide(this, box4)) {
-                        BlockPos blockPos = new BlockPos(cb, this.getY(), db);
-                        if (this.world.getBlockState(blockPos).hasSolidTopSurface(this.world, blockPos, this)) {
-                            this.requestTeleport(cb, this.getY() + 1.0, db);
-                            return;
-                        }
-
-                        BlockPos blockPos2 = new BlockPos(cb, this.getY() - 1.0, db);
-                        if (this.world.getBlockState(blockPos2).hasSolidTopSurface(this.world, blockPos2, this)
-                            || this.world.getFluidState(blockPos2).matches(FluidTags.WATER)) {
-                            t = cb;
-                            u = this.getY() + 1.0;
-                            v = db;
-                        }
-                    } else {
-                        BlockPos blockPos3 = new BlockPos(cb, this.getY() + 1.0, db);
-                        if (this.world.doesNotCollide(this, box4.offset(0.0, 1.0, 0.0))
-                            && this.world.getBlockState(blockPos3).hasSolidTopSurface(this.world, blockPos3, this)) {
-                            t = cb;
-                            u = this.getY() + 2.0;
-                            v = db;
-                        }
-                    }
-                }
-            }
-
-            this.requestTeleport(t, u, v);
+            vec3d = new Vec3d(vehicle.getX(), vehicle.getY() + vehicle.getHeight(), vehicle.getZ());
         } else {
-            double d = this.getWidth() / 2.0F + vehicle.getWidth() / 2.0F + 0.4;
-            Box box = vehicle.getBoundingBox();
-            float f;
-            double e;
-            int i;
-            if (vehicle instanceof BoatEntity) {
-                e = box.y2;
-                i = 2;
-                f = 0.0F;
-            } else {
-                e = box.y1;
-                i = 3;
-                f = (float) (Math.PI / 2) * (this.getMainArm() == Arm.RIGHT ? -1 : 1);
-            }
-
-            float k = -this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI + f;
-            float l = -MathHelper.sin(k);
-            float m = -MathHelper.cos(k);
-            double n = Math.abs(l) > Math.abs(m) ? d / Math.abs(l) : d / Math.abs(m);
-            Box box2 = this.getBoundingBox().offset(-this.getX(), -this.getY(), -this.getZ());
-            ImmutableSet<Entity> immutableSet = ImmutableSet.of(this, vehicle);
-            double o = this.getX() + l * n;
-            double p = this.getZ() + m * n;
-            double q = 0.001;
-
-            for (int r = 0; r < i; r++) {
-                double s = e + q;
-                if (this.world.doesNotCollide(this, box2.offset(o, s, p), immutableSet)) {
-                    this.updatePosition(o, s, p);
-                    return;
-                }
-
-                q++;
-            }
-
-            this.updatePosition(vehicle.getX(), vehicle.getBodyY(1.0) + 0.001, vehicle.getZ());
+            vec3d = vehicle.method_24829(this);
         }
+
+        this.updatePosition(vec3d.x, vec3d.y, vec3d.z);
     }
 
     protected float getJumpVelocity() {
@@ -2302,10 +2238,11 @@ public abstract class LivingEntity extends Entity {
         this.world.getProfiler().pop();
         this.world.getProfiler().push("jump");
         if (this.jumping) {
-            if (!(this.waterHeight > 0.0) || this.onGround && !(this.waterHeight > 0.4)) {
+            boolean bl = this.isTouchingWater() && this.waterHeight > 0.0;
+            if (!bl || this.onGround && !(this.waterHeight > 0.4)) {
                 if (this.isInLava()) {
                     this.swimUpward(FluidTags.LAVA);
-                } else if ((this.onGround || this.waterHeight > 0.0 && this.waterHeight <= 0.4) && this.jumpingCooldown == 0) {
+                } else if ((this.onGround || bl && this.waterHeight <= 0.4) && this.jumpingCooldown == 0) {
                     this.jump();
                     this.jumpingCooldown = 10;
                 }
@@ -2815,6 +2752,22 @@ public abstract class LivingEntity extends Entity {
     @Override
     public EntityDimensions getDimensions(EntityPose pose) {
         return pose == EntityPose.SLEEPING ? SLEEPING_DIMENSIONS : super.getDimensions(pose).scaled(this.getScaleFactor());
+    }
+
+    public ImmutableList<EntityPose> method_24831() {
+        return ImmutableList.of(EntityPose.STANDING);
+    }
+
+    public Box method_24833(EntityPose entityPose) {
+        EntityDimensions entityDimensions = this.getDimensions(entityPose);
+        return new Box(
+            -entityDimensions.width / 2.0F,
+            0.0,
+            -entityDimensions.width / 2.0F,
+            entityDimensions.width / 2.0F,
+            entityDimensions.height,
+            entityDimensions.width / 2.0F
+        );
     }
 
     public Optional<BlockPos> getSleepingPosition() {

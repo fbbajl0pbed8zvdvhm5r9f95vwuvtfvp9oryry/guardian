@@ -8,7 +8,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
@@ -64,8 +63,8 @@ public class ServerConfigHandler {
             if (bannedPlayerList.getFile().exists()) {
                 try {
                     bannedPlayerList.load();
-                } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file {}", bannedPlayerList.getFile().getName(), fileNotFoundException);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Could not load existing file {}", bannedPlayerList.getFile().getName(), iOException);
                 }
             }
 
@@ -103,8 +102,8 @@ public class ServerConfigHandler {
                 bannedPlayerList.save();
                 markFileConverted(BANNED_PLAYERS_FILE);
                 return true;
-            } catch (IOException iOException) {
-                LOGGER.warn("Could not read old user banlist to convert it!", iOException);
+            } catch (IOException iOException2) {
+                LOGGER.warn("Could not read old user banlist to convert it!", iOException2);
                 return false;
             } catch (ServerConfigHandler.ServerConfigException serverConfigException) {
                 LOGGER.error("Conversion failed, please try again later", serverConfigException);
@@ -121,8 +120,8 @@ public class ServerConfigHandler {
             if (bannedIpList.getFile().exists()) {
                 try {
                     bannedIpList.load();
-                } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file {}", bannedIpList.getFile().getName(), fileNotFoundException);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Could not load existing file {}", bannedIpList.getFile().getName(), iOException);
                 }
             }
 
@@ -142,8 +141,8 @@ public class ServerConfigHandler {
                 bannedIpList.save();
                 markFileConverted(BANNED_IPS_FILE);
                 return true;
-            } catch (IOException iOException) {
-                LOGGER.warn("Could not parse old ip banlist to convert it!", iOException);
+            } catch (IOException iOException2) {
+                LOGGER.warn("Could not parse old ip banlist to convert it!", iOException2);
                 return false;
             }
         } else {
@@ -157,8 +156,8 @@ public class ServerConfigHandler {
             if (operatorList.getFile().exists()) {
                 try {
                     operatorList.load();
-                } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file {}", operatorList.getFile().getName(), fileNotFoundException);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Could not load existing file {}", operatorList.getFile().getName(), iOException);
                 }
             }
 
@@ -185,8 +184,8 @@ public class ServerConfigHandler {
                 operatorList.save();
                 markFileConverted(OPERATORS_FILE);
                 return true;
-            } catch (IOException iOException) {
-                LOGGER.warn("Could not read old oplist to convert it!", iOException);
+            } catch (IOException iOException2) {
+                LOGGER.warn("Could not read old oplist to convert it!", iOException2);
                 return false;
             } catch (ServerConfigHandler.ServerConfigException serverConfigException) {
                 LOGGER.error("Conversion failed, please try again later", serverConfigException);
@@ -203,8 +202,8 @@ public class ServerConfigHandler {
             if (whitelist.getFile().exists()) {
                 try {
                     whitelist.load();
-                } catch (FileNotFoundException fileNotFoundException) {
-                    LOGGER.warn("Could not load existing file {}", whitelist.getFile().getName(), fileNotFoundException);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Could not load existing file {}", whitelist.getFile().getName(), iOException);
                 }
             }
 
@@ -231,8 +230,8 @@ public class ServerConfigHandler {
                 whitelist.save();
                 markFileConverted(WHITE_LIST_FILE);
                 return true;
-            } catch (IOException iOException) {
-                LOGGER.warn("Could not read old whitelist to convert it!", iOException);
+            } catch (IOException iOException2) {
+                LOGGER.warn("Could not read old whitelist to convert it!", iOException2);
                 return false;
             } catch (ServerConfigHandler.ServerConfigException serverConfigException) {
                 LOGGER.error("Conversion failed, please try again later", serverConfigException);

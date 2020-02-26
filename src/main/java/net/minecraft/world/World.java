@@ -1096,10 +1096,6 @@ public abstract class World implements IWorld, AutoCloseable {
     public void playGlobalEvent(int type, BlockPos pos, int data) {
     }
 
-    public int getEffectiveHeight() {
-        return this.dimension.isNether() ? 128 : 256;
-    }
-
     public CrashReportSection addDetailsToCrashReport(CrashReport report) {
         CrashReportSection crashReportSection = report.addElement("Affected level", 1);
         crashReportSection.add("All players", () -> this.getPlayers().size() + " total; " + this.getPlayers());
@@ -1117,11 +1113,11 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public abstract void setBlockBreakingInfo(int entityId, BlockPos pos, int progress);
 
+    public abstract Scoreboard getScoreboard();
+
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double x, double y, double z, double velocityX, double velocityY, double velocityZ, @Nullable CompoundTag tag) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateHorizontalAdjacent(BlockPos pos, Block block) {
         for (Direction direction : Direction.Type.HORIZONTAL) {

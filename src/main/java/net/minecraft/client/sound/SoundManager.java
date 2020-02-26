@@ -3,11 +3,11 @@ package net.minecraft.client.sound;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Map;
@@ -28,7 +28,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -40,22 +39,7 @@ public class SoundManager extends SinglePreparationResourceReloadListener<SoundM
         .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
         .registerTypeAdapter(SoundEntry.class, new SoundEntryDeserializer())
         .create();
-    private static final ParameterizedType TYPE = new ParameterizedType() {
-        @Override
-        public Type[] getActualTypeArguments() {
-            return new Type[]{String.class, SoundEntry.class};
-        }
-
-        @Override
-        public Type getRawType() {
-            return Map.class;
-        }
-
-        @Override
-        public Type getOwnerType() {
-            return null;
-        }
-    };
+    private static final TypeToken<Map<String, SoundEntry>> TYPE = new TypeToken<Map<String, SoundEntry>>() {};
     private final Map<Identifier, WeightedSoundSet> sounds = Maps.newHashMap();
     private final SoundSystem soundSystem;
 
@@ -74,9 +58,12 @@ public class SoundManager extends SinglePreparationResourceReloadListener<SoundM
                 for (Resource resource : resourceManager.getAllResources(new Identifier(string, "sounds.json"))) {
                     profiler.push(resource.getResourcePackName());
 
-                    try {
+                    try (
+                        InputStream inputStream = resource.getInputStream();
+                        Reader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+                    ) {
                         profiler.push("parse");
-                        Map<String, SoundEntry> map = readSounds(resource.getInputStream());
+                        Map<String, SoundEntry> map = JsonHelper.deserialize(GSON, reader, TYPE);
                         profiler.swap("register");
 
                         for (Entry<String, SoundEntry> entry : map.entrySet()) {
@@ -90,7 +77,7 @@ public class SoundManager extends SinglePreparationResourceReloadListener<SoundM
 
                     profiler.pop();
                 }
-            } catch (IOException var13) {
+            } catch (IOException var46) {
             }
 
             profiler.pop();
@@ -122,15 +109,6 @@ public class SoundManager extends SinglePreparationResourceReloadListener<SoundM
         }
 
         this.soundSystem.reloadSounds();
-    }
-
-    @Nullable
-    protected static Map<String, SoundEntry> readSounds(InputStream inputStream) {
-        try {
-            return JsonHelper.deserialize(GSON, new InputStreamReader(inputStream, StandardCharsets.UTF_8), TYPE);
-        } finally {
-            IOUtils.closeQuietly(inputStream);
-        }
     }
 
     private static boolean isSoundResourcePresent(Sound sound, Identifier identifier, ResourceManager resourceManager) {
