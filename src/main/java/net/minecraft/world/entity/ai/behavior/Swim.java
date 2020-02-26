@@ -15,7 +15,7 @@ public class Swim extends Behavior<Mob> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, Mob mob) {
-        return mob.isInWater() && mob.getWaterHeight() > this.height || mob.isInLava();
+        return mob.isInWater() && mob.getFluidHeight() > this.height || mob.isInLava();
     }
 
     protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {

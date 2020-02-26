@@ -117,7 +117,7 @@ public abstract class Dimension {
     public abstract boolean mayRespawn();
 
     @Environment(EnvType.CLIENT)
-    public abstract Vec3 getBrightnessDependentFogColor(int i, float f);
+    public abstract Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f);
 
     @Environment(EnvType.CLIENT)
     public abstract boolean isFoggyAt(int i, int j);

@@ -266,7 +266,7 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
     @Override
     public void fillFromNoise(LevelAccessor levelAccessor, ChunkAccess chunkAccess) {
         int i = this.getSeaLevel();
-        ObjectList<PoolElementStructurePiece> objectList = new ObjectArrayList<>(10);
+        ObjectList<StructurePiece> objectList = new ObjectArrayList<>(10);
         ObjectList<JigsawJunction> objectList2 = new ObjectArrayList<>(32);
         ChunkPos chunkPos = chunkAccess.getPos();
         int j = chunkPos.x;
@@ -285,19 +285,23 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
                 StructureStart structureStart = chunkAccess2.getStartForFeature(string);
                 if (structureStart != null && structureStart.isValid()) {
                     for (StructurePiece structurePiece : structureStart.getPieces()) {
-                        if (structurePiece.isCloseToChunk(chunkPos, 12) && structurePiece instanceof PoolElementStructurePiece) {
-                            PoolElementStructurePiece poolElementStructurePiece = (PoolElementStructurePiece)structurePiece;
-                            StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
-                            if (projection == StructureTemplatePool.Projection.RIGID) {
-                                objectList.add(poolElementStructurePiece);
-                            }
-
-                            for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
-                                int o = jigsawJunction.getSourceX();
-                                int p = jigsawJunction.getSourceZ();
-                                if (o > l - 12 && p > m - 12 && o < l + 15 + 12 && p < m + 15 + 12) {
-                                    objectList2.add(jigsawJunction);
+                        if (structurePiece.isCloseToChunk(chunkPos, 12)) {
+                            if (structurePiece instanceof PoolElementStructurePiece) {
+                                PoolElementStructurePiece poolElementStructurePiece = (PoolElementStructurePiece)structurePiece;
+                                StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
+                                if (projection == StructureTemplatePool.Projection.RIGID) {
+                                    objectList.add(poolElementStructurePiece);
                                 }
+
+                                for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
+                                    int o = jigsawJunction.getSourceX();
+                                    int p = jigsawJunction.getSourceZ();
+                                    if (o > l - 12 && p > m - 12 && o < l + 15 + 12 && p < m + 15 + 12) {
+                                        objectList2.add(jigsawJunction);
+                                    }
+                                }
+                            } else {
+                                objectList.add(structurePiece);
                             }
                         }
                     }
@@ -317,7 +321,7 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
         Heightmap heightmap = protoChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap heightmap2 = protoChunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        ObjectListIterator<PoolElementStructurePiece> objectListIterator = objectList.iterator();
+        ObjectListIterator<StructurePiece> objectListIterator = objectList.iterator();
         ObjectListIterator<JigsawJunction> objectListIterator2 = objectList2.iterator();
 
         for (int r = 0; r < this.chunkCountX; r++) {
@@ -371,10 +375,18 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
                                 sb = sb / 2.0 - sb * sb * sb / 24.0;
 
                                 while (objectListIterator.hasNext()) {
-                                    PoolElementStructurePiece poolElementStructurePiece2 = objectListIterator.next();
-                                    BoundingBox boundingBox = poolElementStructurePiece2.getBoundingBox();
+                                    StructurePiece structurePiece2 = objectListIterator.next();
+                                    BoundingBox boundingBox = structurePiece2.getBoundingBox();
                                     int tb = Math.max(0, Math.max(boundingBox.x0 - ib, ib - boundingBox.x1));
-                                    int ub = z - (boundingBox.y0 + poolElementStructurePiece2.getGroundLevelDelta());
+                                    int ub = z
+                                        - (
+                                            boundingBox.y0
+                                                + (
+                                                    structurePiece2 instanceof PoolElementStructurePiece
+                                                        ? ((PoolElementStructurePiece)structurePiece2).getGroundLevelDelta()
+                                                        : 0
+                                                )
+                                        );
                                     int vb = Math.max(0, Math.max(boundingBox.z0 - ob, ob - boundingBox.z1));
                                     sb += getContribution(tb, ub, vb) * 0.8;
                                 }

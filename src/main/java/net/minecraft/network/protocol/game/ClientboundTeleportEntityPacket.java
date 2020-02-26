@@ -26,7 +26,7 @@ public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketL
         this.z = entity.getZ();
         this.yRot = (byte)(entity.yRot * 256.0F / 360.0F);
         this.xRot = (byte)(entity.xRot * 256.0F / 360.0F);
-        this.onGround = entity.onGround;
+        this.onGround = entity.isOnGround();
     }
 
     @Override
