@@ -3,17 +3,21 @@ package net.minecraft.world.level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
 public interface BlockAndTintGetter extends BlockGetter {
-    LevelLightEngine getLightEngine();
-
     @Environment(EnvType.CLIENT)
-    int getBlockTint(BlockPos var1, ColorResolver var2);
+    float getShade(Direction var1, boolean var2);
+
+    LevelLightEngine getLightEngine();
 
     default int getBrightness(LightLayer lightLayer, BlockPos blockPos) {
         return this.getLightEngine().getLayerListener(lightLayer).getLightValue(blockPos);
     }
+
+    @Environment(EnvType.CLIENT)
+    int getBlockTint(BlockPos var1, ColorResolver var2);
 
     default int getRawBrightness(BlockPos blockPos, int i) {
         return this.getLightEngine().getRawBrightness(blockPos, i);

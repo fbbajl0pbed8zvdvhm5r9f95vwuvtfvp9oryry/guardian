@@ -18,12 +18,12 @@ import net.minecraft.world.level.block.Blocks;
 
 public class HoglinSpecificSensor extends Sensor<Hoglin> {
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_WARPED_FUNGI, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT);
+        return ImmutableSet.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_WARPED_FUNGUS, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT);
     }
 
     protected void doTick(ServerLevel serverLevel, Hoglin hoglin) {
         Brain<?> brain = hoglin.getBrain();
-        brain.setMemory(MemoryModuleType.NEAREST_WARPED_FUNGI, this.findNearestWarpedFungi(serverLevel, hoglin));
+        brain.setMemory(MemoryModuleType.NEAREST_WARPED_FUNGUS, this.findNearestWarpedFungus(serverLevel, hoglin));
         Optional<Piglin> optional = Optional.empty();
         int i = 0;
         List<Hoglin> list = Lists.newArrayList();
@@ -51,9 +51,9 @@ public class HoglinSpecificSensor extends Sensor<Hoglin> {
         brain.setMemory(MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, (Object)list.size());
     }
 
-    private Optional<BlockPos> findNearestWarpedFungi(ServerLevel serverLevel, Hoglin hoglin) {
+    private Optional<BlockPos> findNearestWarpedFungus(ServerLevel serverLevel, Hoglin hoglin) {
         return BlockFinder.findClosestMatchingBlockPos(hoglin.getBlockPos(), 8, 4, (blockPos) -> {
-            return serverLevel.getBlockState(blockPos).getBlock() == Blocks.WARPED_FUNGI;
+            return serverLevel.getBlockState(blockPos).getBlock() == Blocks.WARPED_FUNGUS;
         });
     }
 }

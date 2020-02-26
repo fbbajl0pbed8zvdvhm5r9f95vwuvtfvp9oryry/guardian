@@ -10,15 +10,7 @@ public class UserWhiteListEntry extends StoredUserEntry<GameProfile> {
     }
 
     public UserWhiteListEntry(JsonObject jsonObject) {
-        super(createGameProfile(jsonObject), jsonObject);
-    }
-
-    protected void serialize(JsonObject jsonObject) {
-        if (this.getUser() != null) {
-            jsonObject.addProperty("uuid", ((GameProfile)this.getUser()).getId() == null ? "" : ((GameProfile)this.getUser()).getId().toString());
-            jsonObject.addProperty("name", ((GameProfile)this.getUser()).getName());
-            super.serialize(jsonObject);
-        }
+        super(createGameProfile(jsonObject));
     }
 
     private static GameProfile createGameProfile(JsonObject jsonObject) {

@@ -18,11 +18,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -165,6 +167,7 @@ public class Sheep extends Animal {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             this.shear();
+            this.level.playSound((Player)null, (Entity)this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
             if (!this.level.isClientSide) {
                 itemStack.hurtAndBreak(1, player, (playerx) -> {
                     playerx.broadcastBreakEvent(interactionHand);
@@ -221,7 +224,6 @@ public class Sheep extends Animal {
             }
         }
 
-        this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {

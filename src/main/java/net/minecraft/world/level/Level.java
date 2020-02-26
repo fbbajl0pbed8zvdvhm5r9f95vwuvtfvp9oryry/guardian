@@ -1108,10 +1108,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
     }
 
-    public int getHeight() {
-        return this.dimension.isHasCeiling() ? 128 : 256;
-    }
-
     public CrashReportCategory fillReportDetails(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.setDetail("All players", () -> {
@@ -1134,11 +1130,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
+    public abstract Scoreboard getScoreboard();
+
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();

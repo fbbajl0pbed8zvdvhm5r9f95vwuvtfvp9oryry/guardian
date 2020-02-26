@@ -449,6 +449,7 @@ public interface DispenseItemBehavior {
                         Sheep sheep = (Sheep)var6.next();
                         if (sheep.isAlive() && !sheep.isSheared() && !sheep.isBaby()) {
                             sheep.shear();
+                            level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                             if (itemStack.hurt(1, level.random, (ServerPlayer)null)) {
                                 itemStack.setCount(0);
                             }

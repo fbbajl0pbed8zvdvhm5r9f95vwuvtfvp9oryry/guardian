@@ -27,7 +27,7 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
 
     public void tick() {
         boolean bl = this.shouldSwitchSounds();
-        if (bl && !this.stopped) {
+        if (bl && !this.isStopped()) {
             Minecraft.getInstance().getSoundManager().queueTickingSound(this.getAlternativeSoundInstance());
             this.hasSwitched = true;
         }
@@ -46,7 +46,7 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
             }
 
         } else {
-            this.stopped = true;
+            this.stop();
         }
     }
 

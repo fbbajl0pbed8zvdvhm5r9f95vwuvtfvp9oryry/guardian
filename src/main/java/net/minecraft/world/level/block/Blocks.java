@@ -6,7 +6,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.biome.BiomeDefaultFeatures;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.grower.AcaciaTreeGrower;
 import net.minecraft.world.level.block.grower.BirchTreeGrower;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.block.piston.PistonHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.HugeFungusConfiguration;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.material.MaterialColor;
@@ -707,14 +707,14 @@ public class Blocks {
     public static final Block WARPED_STEM;
     public static final Block STRIPPED_WARPED_STEM;
     public static final Block WARPED_NYLIUM;
-    public static final Block WARPED_FUNGI;
+    public static final Block WARPED_FUNGUS;
     public static final Block WARPED_WART_BLOCK;
     public static final Block WARPED_ROOTS;
     public static final Block NETHER_SPROUTS;
     public static final Block CRIMSON_STEM;
     public static final Block STRIPPED_CRIMSON_STEM;
     public static final Block CRIMSON_NYLIUM;
-    public static final Block CRIMSON_FUNGI;
+    public static final Block CRIMSON_FUNGUS;
     public static final Block SHROOMLIGHT;
     public static final Block WEEPING_VINES;
     public static final Block WEEPING_VINES_PLANT;
@@ -744,12 +744,18 @@ public class Blocks {
     public static final Block STRUCTURE_BLOCK;
     public static final Block JIGSAW;
     public static final Block COMPOSTER;
+    public static final Block TARGET;
     public static final Block BEE_NEST;
     public static final Block BEEHIVE;
     public static final Block HONEY_BLOCK;
     public static final Block HONEYCOMB_BLOCK;
     public static final Block NETHERITE_BLOCK;
     public static final Block ANCIENT_DEBRIS;
+    public static final Block CRYING_OBSIDIAN;
+    public static final Block POTTED_CRIMSON_FUNGUS;
+    public static final Block POTTED_WARPED_FUNGUS;
+    public static final Block POTTED_CRIMSON_ROOTS;
+    public static final Block POTTED_WARPED_ROOTS;
 
     private static Block register(String string, Block block) {
         return (Block)Registry.register(Registry.BLOCK, (String)string, block);
@@ -1439,22 +1445,22 @@ public class Blocks {
         SWEET_BERRY_BUSH = register("sweet_berry_bush", new SweetBerryBushBlock(Block.Properties.of(Material.PLANT).randomTicks().noCollission().sound(SoundType.SWEET_BERRY_BUSH)));
         WARPED_STEM = register("warped_stem", new LogBlock(MaterialColor.COLOR_CYAN, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.STEM)));
         STRIPPED_WARPED_STEM = register("stripped_warped_stem", new LogBlock(MaterialColor.COLOR_CYAN, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.STEM)));
-        WARPED_NYLIUM = register("warped_nylium", new Block(Block.Properties.of(Material.STONE, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.NYLIUM)));
-        WARPED_FUNGI = register("warped_fungi", new FungiBlock(Block.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.FUNGI), () -> {
-            return Feature.HUGE_FUNGI.configured(BiomeDefaultFeatures.HUGE_WARPED_FUNGI_CONFIG);
+        WARPED_NYLIUM = register("warped_nylium", new NyliumBlock(Block.Properties.of(Material.STONE, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.NYLIUM).randomTicks()));
+        WARPED_FUNGUS = register("warped_fungus", new FungusBlock(Block.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.FUNGUS), () -> {
+            return Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_WARPED_FUNGI_PLANTED_CONFIG);
         }));
         WARPED_WART_BLOCK = register("warped_wart_block", new Block(Block.Properties.of(Material.GRASS, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.WART_BLOCK)));
-        WARPED_ROOTS = register("warped_roots", new RootsBlock(Block.Properties.of(Material.PLANT, MaterialColor.COLOR_CYAN).noCollission().instabreak().sound(SoundType.ROOTS)));
-        NETHER_SPROUTS = register("nether_sprouts", new NetherSproutsBlock(Block.Properties.of(Material.PLANT, MaterialColor.COLOR_CYAN).noCollission().instabreak().sound(SoundType.NETHER_SPROUTS)));
+        WARPED_ROOTS = register("warped_roots", new RootsBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.COLOR_CYAN).noCollission().instabreak().sound(SoundType.ROOTS)));
+        NETHER_SPROUTS = register("nether_sprouts", new NetherSproutsBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.COLOR_CYAN).noCollission().instabreak().sound(SoundType.NETHER_SPROUTS)));
         CRIMSON_STEM = register("crimson_stem", new LogBlock(MaterialColor.COLOR_RED, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.STEM)));
         STRIPPED_CRIMSON_STEM = register("stripped_crimson_stem", new LogBlock(MaterialColor.COLOR_RED, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.STEM)));
-        CRIMSON_NYLIUM = register("crimson_nylium", new Block(Block.Properties.of(Material.STONE, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.NYLIUM)));
-        CRIMSON_FUNGI = register("crimson_fungi", new FungiBlock(Block.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.FUNGI), () -> {
-            return Feature.HUGE_FUNGI.configured(BiomeDefaultFeatures.HUGE_CRIMSON_FUNGI_CONFIG);
+        CRIMSON_NYLIUM = register("crimson_nylium", new NyliumBlock(Block.Properties.of(Material.STONE, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.NYLIUM).randomTicks()));
+        CRIMSON_FUNGUS = register("crimson_fungus", new FungusBlock(Block.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.FUNGUS), () -> {
+            return Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_CRIMSON_FUNGI_PLANTED_CONFIG);
         }));
         SHROOMLIGHT = register("shroomlight", new Block(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(15)));
-        WEEPING_VINES = register("weeping_vines", new WeepingVines(Block.Properties.of(Material.PLANT).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
-        WEEPING_VINES_PLANT = register("weeping_vines_plant", new WeepingVinesPlant((WeepingVines)WEEPING_VINES, Block.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
+        WEEPING_VINES = register("weeping_vines", new WeepingVines(Block.Properties.of(Material.REPLACEABLE_PLANT).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
+        WEEPING_VINES_PLANT = register("weeping_vines_plant", new WeepingVinesPlant((WeepingVines)WEEPING_VINES, Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
         CRIMSON_ROOTS = register("crimson_roots", new RootsBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.NETHER).noCollission().instabreak().sound(SoundType.ROOTS)));
         CRIMSON_PLANKS = register("crimson_planks", new Block(Block.Properties.of(Material.NETHER_WOOD, MaterialColor.NETHER).strength(2.0F, 3.0F).sound(SoundType.WOOD)));
         WARPED_PLANKS = register("warped_planks", new Block(Block.Properties.of(Material.NETHER_WOOD, MaterialColor.COLOR_CYAN).strength(2.0F, 3.0F).sound(SoundType.WOOD)));
@@ -1481,12 +1487,18 @@ public class Blocks {
         STRUCTURE_BLOCK = register("structure_block", new StructureBlock(Block.Properties.of(Material.METAL, MaterialColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).noDrops()));
         JIGSAW = register("jigsaw", new JigsawBlock(Block.Properties.of(Material.METAL, MaterialColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).noDrops()));
         COMPOSTER = register("composter", new ComposterBlock(Block.Properties.of(Material.WOOD).strength(0.6F).sound(SoundType.WOOD)));
+        TARGET = register("target", new TargetBlock(Block.Properties.of(Material.GRASS, MaterialColor.QUARTZ).strength(0.5F).sound(SoundType.GRASS)));
         BEE_NEST = register("bee_nest", new BeehiveBlock(Block.Properties.of(Material.WOOD).strength(0.3F).sound(SoundType.WOOD)));
         BEEHIVE = register("beehive", new BeehiveBlock(Block.Properties.of(Material.WOOD).strength(0.6F).sound(SoundType.WOOD)));
         HONEY_BLOCK = register("honey_block", new HoneyBlock(Block.Properties.of(Material.CLAY, MaterialColor.COLOR_ORANGE).speedFactor(0.4F).jumpFactor(0.5F).noOcclusion().sound(SoundType.HONEY_BLOCK)));
         HONEYCOMB_BLOCK = register("honeycomb_block", new Block(Block.Properties.of(Material.CLAY, MaterialColor.COLOR_ORANGE).strength(0.6F).sound(SoundType.CORAL_BLOCK)));
         NETHERITE_BLOCK = register("netherite_block", new Block(Block.Properties.of(Material.METAL, MaterialColor.COLOR_BLACK).strength(50.0F, 1200.0F).sound(SoundType.NETHERITE_BLOCK)));
         ANCIENT_DEBRIS = register("ancient_debris", new Block(Block.Properties.of(Material.METAL, MaterialColor.COLOR_BLACK).strength(30.0F, 1200.0F).sound(SoundType.ANCIENT_DEBRIS)));
+        CRYING_OBSIDIAN = register("crying_obsidian", new CryingObsidianBlock(Block.Properties.of(Material.STONE, MaterialColor.COLOR_BLACK).strength(50.0F, 1200.0F).lightLevel(10)));
+        POTTED_CRIMSON_FUNGUS = register("potted_crimson_fungus", new FlowerPotBlock(CRIMSON_FUNGUS, Block.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
+        POTTED_WARPED_FUNGUS = register("potted_warped_fungus", new FlowerPotBlock(WARPED_FUNGUS, Block.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
+        POTTED_CRIMSON_ROOTS = register("potted_crimson_roots", new FlowerPotBlock(CRIMSON_ROOTS, Block.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
+        POTTED_WARPED_ROOTS = register("potted_warped_roots", new FlowerPotBlock(WARPED_ROOTS, Block.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
         Iterator var0 = Registry.BLOCK.iterator();
 
         while(var0.hasNext()) {

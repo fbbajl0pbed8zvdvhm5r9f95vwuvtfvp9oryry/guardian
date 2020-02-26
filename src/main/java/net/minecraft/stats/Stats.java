@@ -87,6 +87,7 @@ public class Stats {
     public static final ResourceLocation RAID_WIN;
     public static final ResourceLocation INTERACT_WITH_ANVIL;
     public static final ResourceLocation INTERACT_WITH_GRINDSTONE;
+    public static final ResourceLocation TARGET_HIT;
 
     private static ResourceLocation makeCustomStat(String string, StatFormatter statFormatter) {
         ResourceLocation resourceLocation = new ResourceLocation(string);
@@ -180,6 +181,7 @@ public class Stats {
         RAID_WIN = makeCustomStat("raid_win", StatFormatter.DEFAULT);
         INTERACT_WITH_ANVIL = makeCustomStat("interact_with_anvil", StatFormatter.DEFAULT);
         INTERACT_WITH_GRINDSTONE = makeCustomStat("interact_with_grindstone", StatFormatter.DEFAULT);
+        TARGET_HIT = makeCustomStat("target_hit", StatFormatter.DEFAULT);
     }
 }
 

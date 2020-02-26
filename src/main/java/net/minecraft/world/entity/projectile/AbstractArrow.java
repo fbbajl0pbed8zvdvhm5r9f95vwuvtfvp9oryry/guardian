@@ -114,7 +114,7 @@ public abstract class AbstractArrow extends Entity implements Projectile {
         float l = -Mth.sin(f * 0.017453292F);
         float m = Mth.cos(g * 0.017453292F) * Mth.cos(f * 0.017453292F);
         this.shoot((double)k, (double)l, (double)m, i, j);
-        this.setDeltaMovement(this.getDeltaMovement().add(entity.getDeltaMovement().x, entity.onGround ? 0.0 : entity.getDeltaMovement().y, entity.getDeltaMovement().z));
+        this.setDeltaMovement(this.getDeltaMovement().add(entity.getDeltaMovement().x, entity.isOnGround() ? 0.0 : entity.getDeltaMovement().y, entity.getDeltaMovement().z));
     }
 
     public void shoot(double d, double e, double f, float g, float h) {

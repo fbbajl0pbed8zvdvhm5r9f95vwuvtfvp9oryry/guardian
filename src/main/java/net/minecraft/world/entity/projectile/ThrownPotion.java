@@ -93,17 +93,22 @@ public class ThrownPotion extends ThrowableProjectile implements ItemSupplier {
             Potion potion = PotionUtils.getPotion(itemStack);
             List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
             boolean bl = potion == Potions.WATER && list.isEmpty();
-            if (hitResult.getType() == HitResult.Type.BLOCK && bl) {
+            if (hitResult.getType() == HitResult.Type.BLOCK) {
                 BlockHitResult blockHitResult = (BlockHitResult)hitResult;
                 Direction direction = blockHitResult.getDirection();
-                BlockPos blockPos = blockHitResult.getBlockPos().relative(direction);
-                this.dowseFire(blockPos, direction);
-                this.dowseFire(blockPos.relative(direction.getOpposite()), direction);
-                Iterator var9 = Direction.Plane.HORIZONTAL.iterator();
+                BlockPos blockPos = blockHitResult.getBlockPos();
+                BlockPos blockPos2 = blockPos.relative(direction);
+                BlockState blockState = this.level.getBlockState(blockPos);
+                blockState.onProjectileHit(this.level, blockState, blockHitResult, this);
+                if (bl) {
+                    this.dowseFire(blockPos2, direction);
+                    this.dowseFire(blockPos2.relative(direction.getOpposite()), direction);
+                    Iterator var11 = Direction.Plane.HORIZONTAL.iterator();
 
-                while(var9.hasNext()) {
-                    Direction direction2 = (Direction)var9.next();
-                    this.dowseFire(blockPos.relative(direction2), direction2);
+                    while(var11.hasNext()) {
+                        Direction direction2 = (Direction)var11.next();
+                        this.dowseFire(blockPos2.relative(direction2), direction2);
+                    }
                 }
             }
 

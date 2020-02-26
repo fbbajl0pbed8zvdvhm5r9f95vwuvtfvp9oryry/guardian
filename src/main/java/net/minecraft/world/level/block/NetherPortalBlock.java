@@ -58,8 +58,8 @@ public class NetherPortalBlock extends Block {
                 blockPos = blockPos.below();
             }
 
-            if (serverLevel.getBlockState(blockPos).isValidSpawn(serverLevel, blockPos, EntityType.ZOMBIE_PIGMAN)) {
-                Entity entity = EntityType.ZOMBIE_PIGMAN.spawn(serverLevel, (CompoundTag)null, (Component)null, (Player)null, blockPos.above(), MobSpawnType.STRUCTURE, false, false);
+            if (serverLevel.getBlockState(blockPos).isValidSpawn(serverLevel, blockPos, EntityType.ZOMBIFIED_PIGLIN)) {
+                Entity entity = EntityType.ZOMBIFIED_PIGLIN.spawn(serverLevel, (CompoundTag)null, (Component)null, (Player)null, blockPos.above(), MobSpawnType.STRUCTURE, false, false);
                 if (entity != null) {
                     entity.changingDimensionDelay = entity.getDimensionChangingDelay();
                 }

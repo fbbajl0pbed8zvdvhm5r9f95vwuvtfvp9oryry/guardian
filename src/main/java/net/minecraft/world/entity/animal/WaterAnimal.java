@@ -54,7 +54,7 @@ public abstract class WaterAnimal extends PathfinderMob {
         this.handleAirSupply(i);
     }
 
-    public boolean isPushedByWater() {
+    public boolean isPushedByFluid() {
         return false;
     }
 

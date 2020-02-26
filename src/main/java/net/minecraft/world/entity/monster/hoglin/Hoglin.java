@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgableMob;
 import net.minecraft.world.entity.Entity;
@@ -125,10 +126,6 @@ public class Hoglin extends Animal implements Enemy {
         this.level.getProfiler().pop();
         HoglinAi.updateActivity(this);
         HoglinAi.maybePlayActivitySound(this);
-        if (HoglinAi.seesPlayer(this)) {
-            this.setPersistenceRequired();
-        }
-
     }
 
     public void aiStep() {
@@ -157,11 +154,20 @@ public class Hoglin extends Animal implements Enemy {
     }
 
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        if (HoglinAi.isPosNearNearestWarpedFungi(this, blockPos)) {
+        if (HoglinAi.isPosNearNearestWarpedFungus(this, blockPos)) {
             return -1.0F;
         } else {
             return levelReader.getBlockState(blockPos.below()).getBlock() == Blocks.CRIMSON_NYLIUM ? 10.0F : 0.0F;
         }
+    }
+
+    public boolean mobInteract(Player player, InteractionHand interactionHand) {
+        boolean bl = super.mobInteract(player, interactionHand);
+        if (bl) {
+            this.setPersistenceRequired();
+        }
+
+        return bl;
     }
 
     @Environment(EnvType.CLIENT)
@@ -185,7 +191,7 @@ public class Hoglin extends Animal implements Enemy {
     }
 
     public boolean isFood(ItemStack itemStack) {
-        return itemStack.getItem() == Items.CRIMSON_FUNGI;
+        return itemStack.getItem() == Items.CRIMSON_FUNGUS;
     }
 
     public boolean isAdult() {
@@ -194,7 +200,12 @@ public class Hoglin extends Animal implements Enemy {
 
     @Nullable
     public AgableMob getBreedOffspring(AgableMob agableMob) {
-        return (AgableMob)EntityType.HOGLIN.create(this.level);
+        Hoglin hoglin = (Hoglin)EntityType.HOGLIN.create(this.level);
+        if (hoglin != null) {
+            hoglin.setPersistenceRequired();
+        }
+
+        return hoglin;
     }
 
     public boolean canFallInLove() {
@@ -240,10 +251,6 @@ public class Hoglin extends Animal implements Enemy {
         this.playSound(SoundEvents.HOGLIN_ANGRY, 1.0F, this.getVoicePitch());
     }
 
-    protected void playHurtSound() {
-        this.playRetreatSound();
-    }
-
     protected void playRetreatSound() {
         this.playSound(SoundEvents.HOGLIN_RETREAT, 1.0F, this.getVoicePitch());
     }
@@ -255,7 +262,7 @@ public class Hoglin extends Animal implements Enemy {
 
     static {
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HOGLIN_SPECIFIC_SENSOR);
-        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, MemoryModuleType.AVOID_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS, MemoryModuleType.NEAREST_WARPED_FUNGI, MemoryModuleType.PACIFIED);
+        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, MemoryModuleType.AVOID_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS, MemoryModuleType.NEAREST_WARPED_FUNGUS, MemoryModuleType.PACIFIED);
     }
 }
 

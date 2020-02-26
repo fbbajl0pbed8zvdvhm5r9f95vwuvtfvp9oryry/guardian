@@ -52,7 +52,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
 
             --k;
-        } else if (this.mob.onGround) {
+        } else if (this.mob.isOnGround()) {
             k = Mth.floor(this.mob.getY() + 0.5);
         } else {
             for(blockPos2 = new BlockPos(this.mob); (this.level.getBlockState(blockPos2).isAir() || this.level.getBlockState(blockPos2).isPathfindable(this.level, blockPos2, PathComputationType.LAND)) && blockPos2.getY() > 0; blockPos2 = blockPos2.below()) {
@@ -458,9 +458,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                return BlockPathTypes.FENCE;
-            } else {
+            } else if (!block.is(BlockTags.FENCES) && !block.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
                 if (fluidState.is(FluidTags.WATER)) {
                     return BlockPathTypes.WATER;
@@ -469,6 +467,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 } else {
                     return blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
                 }
+            } else {
+                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

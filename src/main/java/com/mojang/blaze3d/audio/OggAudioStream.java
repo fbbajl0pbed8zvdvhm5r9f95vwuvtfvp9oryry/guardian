@@ -8,7 +8,6 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.List;
-import javax.annotation.Nullable;
 import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -213,7 +212,6 @@ public class OggAudioStream implements AudioStream {
         return this.audioFormat;
     }
 
-    @Nullable
     public ByteBuffer read(int i) throws IOException {
         OutputConcat outputConcat = new OutputConcat(i + 8192);
 

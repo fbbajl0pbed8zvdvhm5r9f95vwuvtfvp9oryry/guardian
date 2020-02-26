@@ -69,7 +69,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         this.goalSelector.addGoal(5, new DrownedGoToBeachGoal(this, 1.0));
         this.goalSelector.addGoal(6, new DrownedSwimUpGoal(this, 1.0, this.level.getSeaLevel()));
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 1.0));
-        this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, new Class[]{Drowned.class})).setAlertOthers(PigZombie.class));
+        this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, new Class[]{Drowned.class})).setAlertOthers(ZombifiedPiglin.class));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, 10, true, false, this::okTarget));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, AbstractVillager.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, IronGolem.class, true));
@@ -170,7 +170,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    public boolean isPushedByWater() {
+    public boolean isPushedByFluid() {
         return !this.isSwimming();
     }
 

@@ -69,7 +69,7 @@ public abstract class ThrowableProjectile extends Entity implements Projectile {
         float m = Mth.cos(g * 0.017453292F) * Mth.cos(f * 0.017453292F);
         this.shoot((double)k, (double)l, (double)m, i, j);
         Vec3 vec3 = entity.getDeltaMovement();
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, entity.onGround ? 0.0 : vec3.y, vec3.z));
+        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, entity.isOnGround() ? 0.0 : vec3.y, vec3.z));
     }
 
     public void shoot(double d, double e, double f, float g, float h) {

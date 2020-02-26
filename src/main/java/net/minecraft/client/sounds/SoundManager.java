@@ -3,12 +3,11 @@ package net.minecraft.client.sounds;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Iterator;
@@ -35,7 +34,6 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -44,7 +42,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
     public static final Sound EMPTY_SOUND;
     private static final Logger LOGGER;
     private static final Gson GSON;
-    private static final ParameterizedType SOUND_EVENT_REGISTRATION_TYPE;
+    private static final TypeToken<Map<String, SoundEventRegistration>> SOUND_EVENT_REGISTRATION_TYPE;
     private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
     private final SoundEngine soundEngine;
 
@@ -68,22 +66,64 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
                     profilerFiller.push(resource.getSourceName());
 
                     try {
-                        profilerFiller.push("parse");
-                        Map<String, SoundEventRegistration> map = getEventFromJson(resource.getInputStream());
-                        profilerFiller.popPush("register");
-                        Iterator var10 = map.entrySet().iterator();
+                        InputStream inputStream = resource.getInputStream();
+                        Throwable var10 = null;
 
-                        while(var10.hasNext()) {
-                            Map.Entry<String, SoundEventRegistration> entry = (Map.Entry)var10.next();
-                            preparations.handleRegistration(new ResourceLocation(string, (String)entry.getKey()), (SoundEventRegistration)entry.getValue(), resourceManager);
+                        try {
+                            Reader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+                            Throwable var12 = null;
+
+                            try {
+                                profilerFiller.push("parse");
+                                Map<String, SoundEventRegistration> map = (Map)GsonHelper.fromJson(GSON, (Reader)reader, (TypeToken)SOUND_EVENT_REGISTRATION_TYPE);
+                                profilerFiller.popPush("register");
+                                Iterator var14 = map.entrySet().iterator();
+
+                                while(var14.hasNext()) {
+                                    Map.Entry<String, SoundEventRegistration> entry = (Map.Entry)var14.next();
+                                    preparations.handleRegistration(new ResourceLocation(string, (String)entry.getKey()), (SoundEventRegistration)entry.getValue(), resourceManager);
+                                }
+
+                                profilerFiller.pop();
+                            } catch (Throwable var41) {
+                                var12 = var41;
+                                throw var41;
+                            } finally {
+                                if (reader != null) {
+                                    if (var12 != null) {
+                                        try {
+                                            reader.close();
+                                        } catch (Throwable var40) {
+                                            var12.addSuppressed(var40);
+                                        }
+                                    } else {
+                                        reader.close();
+                                    }
+                                }
+
+                            }
+                        } catch (Throwable var43) {
+                            var10 = var43;
+                            throw var43;
+                        } finally {
+                            if (inputStream != null) {
+                                if (var10 != null) {
+                                    try {
+                                        inputStream.close();
+                                    } catch (Throwable var39) {
+                                        var10.addSuppressed(var39);
+                                    }
+                                } else {
+                                    inputStream.close();
+                                }
+                            }
+
                         }
-
-                        profilerFiller.pop();
-                    } catch (RuntimeException var12) {
-                        LOGGER.warn((String)"Invalid sounds.json in resourcepack: '{}'", (Object)resource.getSourceName(), (Object)var12);
+                    } catch (RuntimeException var45) {
+                        LOGGER.warn((String)"Invalid sounds.json in resourcepack: '{}'", (Object)resource.getSourceName(), (Object)var45);
                     }
                 }
-            } catch (IOException var13) {
+            } catch (IOException var46) {
             }
         }
 
@@ -119,18 +159,6 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
         }
 
         this.soundEngine.reload();
-    }
-
-    @Nullable
-    protected static Map<String, SoundEventRegistration> getEventFromJson(InputStream inputStream) {
-        Map var1;
-        try {
-            var1 = (Map)GsonHelper.fromJson(GSON, (Reader)(new InputStreamReader(inputStream, StandardCharsets.UTF_8)), (Type)SOUND_EVENT_REGISTRATION_TYPE);
-        } finally {
-            IOUtils.closeQuietly(inputStream);
-        }
-
-        return var1;
     }
 
     private static boolean validateSoundResource(Sound sound, ResourceLocation resourceLocation, ResourceManager resourceManager) {
@@ -224,18 +252,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
         EMPTY_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false, 16);
         LOGGER = LogManager.getLogger();
         GSON = (new GsonBuilder()).registerTypeHierarchyAdapter(Component.class, new Component.Serializer()).registerTypeAdapter(SoundEventRegistration.class, new SoundEventRegistrationSerializer()).create();
-        SOUND_EVENT_REGISTRATION_TYPE = new ParameterizedType() {
-            public Type[] getActualTypeArguments() {
-                return new Type[]{String.class, SoundEventRegistration.class};
-            }
-
-            public Type getRawType() {
-                return Map.class;
-            }
-
-            public Type getOwnerType() {
-                return null;
-            }
+        SOUND_EVENT_REGISTRATION_TYPE = new TypeToken<Map<String, SoundEventRegistration>>() {
         };
     }
 

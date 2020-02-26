@@ -135,8 +135,8 @@ public class Items {
     public static final Item WITHER_ROSE;
     public static final Item BROWN_MUSHROOM;
     public static final Item RED_MUSHROOM;
-    public static final Item CRIMSON_FUNGI;
-    public static final Item WARPED_FUNGI;
+    public static final Item CRIMSON_FUNGUS;
+    public static final Item WARPED_FUNGUS;
     public static final Item CRIMSON_ROOTS;
     public static final Item WARPED_ROOTS;
     public static final Item NETHER_SPROUTS;
@@ -805,7 +805,7 @@ public class Items {
     public static final Item WOLF_SPAWN_EGG;
     public static final Item ZOMBIE_SPAWN_EGG;
     public static final Item ZOMBIE_HORSE_SPAWN_EGG;
-    public static final Item ZOMBIE_PIGMAN_SPAWN_EGG;
+    public static final Item ZOMBIFIED_PIGLIN_SPAWN_EGG;
     public static final Item ZOMBIE_VILLAGER_SPAWN_EGG;
     public static final Item EXPERIENCE_BOTTLE;
     public static final Item FIRE_CHARGE;
@@ -951,6 +951,8 @@ public class Items {
     public static final Item NETHERITE_CHESTPLATE;
     public static final Item NETHERITE_LEGGINGS;
     public static final Item NETHERITE_BOOTS;
+    public static final Item TARGET;
+    public static final Item CRYING_OBSIDIAN;
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -1102,8 +1104,8 @@ public class Items {
         WITHER_ROSE = registerBlock(Blocks.WITHER_ROSE, CreativeModeTab.TAB_DECORATIONS);
         BROWN_MUSHROOM = registerBlock(Blocks.BROWN_MUSHROOM, CreativeModeTab.TAB_DECORATIONS);
         RED_MUSHROOM = registerBlock(Blocks.RED_MUSHROOM, CreativeModeTab.TAB_DECORATIONS);
-        CRIMSON_FUNGI = registerBlock(Blocks.CRIMSON_FUNGI, CreativeModeTab.TAB_DECORATIONS);
-        WARPED_FUNGI = registerBlock(Blocks.WARPED_FUNGI, CreativeModeTab.TAB_DECORATIONS);
+        CRIMSON_FUNGUS = registerBlock(Blocks.CRIMSON_FUNGUS, CreativeModeTab.TAB_DECORATIONS);
+        WARPED_FUNGUS = registerBlock(Blocks.WARPED_FUNGUS, CreativeModeTab.TAB_DECORATIONS);
         CRIMSON_ROOTS = registerBlock(Blocks.CRIMSON_ROOTS, CreativeModeTab.TAB_DECORATIONS);
         WARPED_ROOTS = registerBlock(Blocks.WARPED_ROOTS, CreativeModeTab.TAB_DECORATIONS);
         NETHER_SPROUTS = registerBlock(Blocks.NETHER_SPROUTS, CreativeModeTab.TAB_DECORATIONS);
@@ -1772,7 +1774,7 @@ public class Items {
         WOLF_SPAWN_EGG = registerItem((String)"wolf_spawn_egg", new SpawnEggItem(EntityType.WOLF, 14144467, 13545366, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ZOMBIE_SPAWN_EGG = registerItem((String)"zombie_spawn_egg", new SpawnEggItem(EntityType.ZOMBIE, 44975, 7969893, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ZOMBIE_HORSE_SPAWN_EGG = registerItem((String)"zombie_horse_spawn_egg", new SpawnEggItem(EntityType.ZOMBIE_HORSE, 3232308, 9945732, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
-        ZOMBIE_PIGMAN_SPAWN_EGG = registerItem((String)"zombie_pigman_spawn_egg", new SpawnEggItem(EntityType.ZOMBIE_PIGMAN, 15373203, 5009705, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        ZOMBIFIED_PIGLIN_SPAWN_EGG = registerItem((String)"zombified_piglin_spawn_egg", new SpawnEggItem(EntityType.ZOMBIFIED_PIGLIN, 15373203, 5009705, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ZOMBIE_VILLAGER_SPAWN_EGG = registerItem((String)"zombie_villager_spawn_egg", new SpawnEggItem(EntityType.ZOMBIE_VILLAGER, 5651507, 7969893, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         EXPERIENCE_BOTTLE = registerItem((String)"experience_bottle", new ExperienceBottleItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
         FIRE_CHARGE = registerItem((String)"fire_charge", new FireChargeItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1918,6 +1920,8 @@ public class Items {
         NETHERITE_CHESTPLATE = registerItem((String)"netherite_chestplate", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.CHEST, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
         NETHERITE_LEGGINGS = registerItem((String)"netherite_leggings", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.LEGS, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
         NETHERITE_BOOTS = registerItem((String)"netherite_boots", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.FEET, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
+        TARGET = registerBlock(Blocks.TARGET, CreativeModeTab.TAB_REDSTONE);
+        CRYING_OBSIDIAN = registerBlock(Blocks.CRYING_OBSIDIAN, CreativeModeTab.TAB_BUILDING_BLOCKS);
     }
 }
 

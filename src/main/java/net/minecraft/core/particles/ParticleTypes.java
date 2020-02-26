@@ -69,6 +69,9 @@ public class ParticleTypes {
     public static final SimpleParticleType ASH;
     public static final SimpleParticleType CRIMSON_SPORE;
     public static final SimpleParticleType WARPED_SPORE;
+    public static final SimpleParticleType DRIPPING_OBSIDIAN_TEAR;
+    public static final SimpleParticleType FALLING_OBSIDIAN_TEAR;
+    public static final SimpleParticleType LANDING_OBSIDIAN_TEAR;
 
     private static SimpleParticleType register(String string, boolean bl) {
         return (SimpleParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new SimpleParticleType(bl));
@@ -142,6 +145,9 @@ public class ParticleTypes {
         ASH = register("ash", false);
         CRIMSON_SPORE = register("crimson_spore", false);
         WARPED_SPORE = register("warped_spore", false);
+        DRIPPING_OBSIDIAN_TEAR = register("dripping_obsidian_tear", false);
+        FALLING_OBSIDIAN_TEAR = register("falling_obsidian_tear", false);
+        LANDING_OBSIDIAN_TEAR = register("landing_obsidian_tear", false);
     }
 }
 
