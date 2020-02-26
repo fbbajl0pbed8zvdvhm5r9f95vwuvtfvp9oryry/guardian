@@ -60,7 +60,7 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     private boolean isSlidingDown(BlockPos blockPos, Entity entity) {
-        if (entity.onGround) {
+        if (entity.isOnGround()) {
             return false;
         }
 

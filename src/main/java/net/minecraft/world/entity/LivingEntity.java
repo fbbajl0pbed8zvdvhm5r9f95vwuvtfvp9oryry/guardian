@@ -2,7 +2,6 @@ package net.minecraft.world.entity;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.Dynamic;
 import java.util.Collection;
@@ -66,13 +65,11 @@ import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.Wolf;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.SharedMonsterAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ElytraItem;
@@ -186,6 +183,7 @@ public abstract class LivingEntity extends Entity {
     protected int useItemRemaining;
     protected int fallFlyTicks;
     private BlockPos lastPos;
+    private Optional<BlockPos> lastLadderPos = Optional.empty();
     private DamageSource lastDamageSource;
     private long lastDamageStamp;
     protected int autoSpinAttackTicks;
@@ -246,7 +244,7 @@ public abstract class LivingEntity extends Entity {
     @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
         if (!this.isInWater()) {
-            this.updateInWaterState();
+            this.updateInWaterStateAndDoWaterCurrentPushing();
         }
 
         if (!this.level.isClientSide && this.fallDistance > 3.0F && bl) {
@@ -1228,16 +1226,35 @@ public abstract class LivingEntity extends Entity {
         return itemStack.getEatingSound();
     }
 
+    @Override
+    public void setOnGround(boolean bl) {
+        super.setOnGround(bl);
+        if (bl) {
+            this.lastLadderPos = Optional.empty();
+        }
+    }
+
+    public Optional<BlockPos> lastLadderPos() {
+        return this.lastLadderPos;
+    }
+
     public boolean onLadder() {
         if (this.isSpectator()) {
             return false;
+        } else {
+            BlockPos blockPos = this.getBlockPos();
+            BlockState blockState = this.getFeetBlockState();
+            Block block = blockState.getBlock();
+            if (block.is(BlockTags.CLIMBABLE)) {
+                this.lastLadderPos = Optional.of(blockPos);
+                return true;
+            } else if (block instanceof TrapDoorBlock && this.trapdoorUsableAsLadder(blockPos, blockState)) {
+                this.lastLadderPos = Optional.of(blockPos);
+                return true;
+            } else {
+                return false;
+            }
         }
-
-        BlockState blockState = this.getFeetBlockState();
-        Block block = blockState.getBlock();
-        return block != Blocks.LADDER && block != Blocks.VINE && block != Blocks.SCAFFOLDING
-            ? block instanceof TrapDoorBlock && this.trapdoorUsableAsLadder(new BlockPos(this), blockState)
-            : true;
     }
 
     public BlockState getFeetBlockState() {
@@ -1709,101 +1726,15 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    private void findStandUpPosition(Entity entity) {
+    private void dismountVehicle(Entity entity) {
+        Vec3 vec3;
         if (this.level.getBlockState(new BlockPos(entity)).getBlock().is(BlockTags.PORTALS)) {
-            this.setPos(entity.getX(), entity.getY(1.0) + 0.001, entity.getZ());
-        } else if (!(entity instanceof Boat) && !(entity instanceof AbstractHorse)) {
-            double t = entity.getX();
-            double u = entity.getY(1.0);
-            double v = entity.getZ();
-            Direction direction = entity.getMotionDirection();
-            if (direction != null && direction.getAxis() != Direction.Axis.Y) {
-                Direction direction2 = direction.getClockWise();
-                int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
-                double w = Math.floor(this.getX()) + 0.5;
-                double x = Math.floor(this.getZ()) + 0.5;
-                double y = this.getBoundingBox().maxX - this.getBoundingBox().minX;
-                double z = this.getBoundingBox().maxZ - this.getBoundingBox().minZ;
-                AABB aABB3 = new AABB(
-                    w - y / 2.0,
-                    entity.getBoundingBox().minY,
-                    x - z / 2.0,
-                    w + y / 2.0,
-                    Math.floor(entity.getBoundingBox().minY) + this.getBbHeight(),
-                    x + z / 2.0
-                );
-
-                for (int[] js : is) {
-                    double ab = direction.getStepX() * js[0] + direction2.getStepX() * js[1];
-                    double bb = direction.getStepZ() * js[0] + direction2.getStepZ() * js[1];
-                    double cb = w + ab;
-                    double db = x + bb;
-                    AABB aABB4 = aABB3.move(ab, 0.0, bb);
-                    if (this.level.noCollision(this, aABB4)) {
-                        BlockPos blockPos = new BlockPos(cb, this.getY(), db);
-                        if (this.level.getBlockState(blockPos).entityCanStandOn(this.level, blockPos, this)) {
-                            this.teleportTo(cb, this.getY() + 1.0, db);
-                            return;
-                        }
-
-                        BlockPos blockPos2 = new BlockPos(cb, this.getY() - 1.0, db);
-                        if (this.level.getBlockState(blockPos2).entityCanStandOn(this.level, blockPos2, this)
-                            || this.level.getFluidState(blockPos2).is(FluidTags.WATER)) {
-                            t = cb;
-                            u = this.getY() + 1.0;
-                            v = db;
-                        }
-                    } else {
-                        BlockPos blockPos3 = new BlockPos(cb, this.getY() + 1.0, db);
-                        if (this.level.noCollision(this, aABB4.move(0.0, 1.0, 0.0))
-                            && this.level.getBlockState(blockPos3).entityCanStandOn(this.level, blockPos3, this)) {
-                            t = cb;
-                            u = this.getY() + 2.0;
-                            v = db;
-                        }
-                    }
-                }
-            }
-
-            this.teleportTo(t, u, v);
+            vec3 = new Vec3(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
         } else {
-            double d = this.getBbWidth() / 2.0F + entity.getBbWidth() / 2.0F + 0.4;
-            AABB aABB = entity.getBoundingBox();
-            float f;
-            double e;
-            int i;
-            if (entity instanceof Boat) {
-                e = aABB.maxY;
-                i = 2;
-                f = 0.0F;
-            } else {
-                e = aABB.minY;
-                i = 3;
-                f = (float) (Math.PI / 2) * (this.getMainArm() == HumanoidArm.RIGHT ? -1 : 1);
-            }
-
-            float k = -this.yRot * (float) (Math.PI / 180.0) - (float) Math.PI + f;
-            float l = -Mth.sin(k);
-            float m = -Mth.cos(k);
-            double n = Math.abs(l) > Math.abs(m) ? d / Math.abs(l) : d / Math.abs(m);
-            AABB aABB2 = this.getBoundingBox().move(-this.getX(), -this.getY(), -this.getZ());
-            ImmutableSet<Entity> immutableSet = ImmutableSet.of(this, entity);
-            double o = this.getX() + l * n;
-            double p = this.getZ() + m * n;
-            double q = 0.001;
-
-            for (int r = 0; r < i; r++) {
-                double s = e + q;
-                if (this.level.noCollision(this, aABB2.move(o, s, p), immutableSet)) {
-                    this.setPos(o, s, p);
-                    return;
-                }
-
-                q++;
-            }
-
-            this.setPos(entity.getX(), entity.getY(1.0) + 0.001, entity.getZ());
+            vec3 = entity.getDismountLocationForPassenger(this);
         }
+
+        this.setPos(vec3.x, vec3.y, vec3.z);
     }
 
     protected float getJumpPower() {
@@ -2281,10 +2212,11 @@ public abstract class LivingEntity extends Entity {
         this.level.getProfiler().pop();
         this.level.getProfiler().push("jump");
         if (this.jumping) {
-            if (!(this.waterHeight > 0.0) || this.onGround && !(this.waterHeight > 0.4)) {
+            boolean bl = this.isInWater() && this.fluidHeight > 0.0;
+            if (!bl || this.onGround && !(this.fluidHeight > 0.4)) {
                 if (this.isInLava()) {
                     this.jumpInLiquid(FluidTags.LAVA);
-                } else if ((this.onGround || this.waterHeight > 0.0 && this.waterHeight <= 0.4) && this.noJumpDelay == 0) {
+                } else if ((this.onGround || bl && this.fluidHeight <= 0.4) && this.noJumpDelay == 0) {
                     this.jumpFromGround();
                     this.noJumpDelay = 10;
                 }
@@ -2407,7 +2339,7 @@ public abstract class LivingEntity extends Entity {
         Entity entity = this.getVehicle();
         super.stopRiding();
         if (entity != null && entity != this.getVehicle() && !this.level.isClientSide) {
-            this.findStandUpPosition(entity);
+            this.dismountVehicle(entity);
         }
     }
 
@@ -2791,6 +2723,22 @@ public abstract class LivingEntity extends Entity {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return pose == Pose.SLEEPING ? SLEEPING_DIMENSIONS : super.getDimensions(pose).scale(this.getScale());
+    }
+
+    public ImmutableList<Pose> getDismountPoses() {
+        return ImmutableList.of(Pose.STANDING);
+    }
+
+    public AABB getLocalBoundsForPose(Pose pose) {
+        EntityDimensions entityDimensions = this.getDimensions(pose);
+        return new AABB(
+            -entityDimensions.width / 2.0F,
+            0.0,
+            -entityDimensions.width / 2.0F,
+            entityDimensions.width / 2.0F,
+            entityDimensions.height,
+            entityDimensions.width / 2.0F
+        );
     }
 
     public Optional<BlockPos> getSleepingPos() {

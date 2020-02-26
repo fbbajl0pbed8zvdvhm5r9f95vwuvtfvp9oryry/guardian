@@ -5,58 +5,31 @@ import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class StoredUserList<K, V extends StoredUserEntry<K>> {
+public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     protected static final Logger LOGGER = LogManager.getLogger();
-    protected final Gson gson;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final File file;
     private final Map<String, V> map = Maps.newHashMap();
     private boolean enabled = true;
-    private static final ParameterizedType USERLIST_ENTRY_TYPE = new ParameterizedType() {
-        @Override
-        public Type[] getActualTypeArguments() {
-            return new Type[]{StoredUserEntry.class};
-        }
-
-        @Override
-        public Type getRawType() {
-            return List.class;
-        }
-
-        @Override
-        public Type getOwnerType() {
-            return null;
-        }
-    };
 
     public StoredUserList(File file) {
         this.file = file;
-        GsonBuilder gsonBuilder = new GsonBuilder().setPrettyPrinting();
-        gsonBuilder.registerTypeHierarchyAdapter(StoredUserEntry.class, new StoredUserList.Serializer());
-        this.gson = gsonBuilder.create();
     }
 
     public boolean isEnabled() {
@@ -131,9 +104,7 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    protected StoredUserEntry<K> createEntry(JsonObject jsonObject) {
-        return new StoredUserEntry<>(null, jsonObject);
-    }
+    protected abstract StoredUserEntry<K> createEntry(JsonObject jsonObject);
 
     public Collection<V> getEntries() {
         return this.map.values();
@@ -141,55 +112,25 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
 
     public void save() throws IOException {
         Collection<V> collection = this.map.values();
-        String string = this.gson.toJson(collection);
-        BufferedWriter bufferedWriter = null;
 
-        try {
-            bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8);
-            bufferedWriter.write(string);
-        } finally {
-            IOUtils.closeQuietly(bufferedWriter);
+        try (BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
+            GSON.toJson(collection, bufferedWriter);
         }
     }
 
-    public void load() throws FileNotFoundException {
+    public void load() throws IOException {
         if (this.file.exists()) {
-            BufferedReader bufferedReader = null;
+            try (BufferedReader bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
+                JsonArray jsonArray = GSON.fromJson(bufferedReader, JsonArray.class);
+                this.map.clear();
 
-            try {
-                bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
-                Collection<StoredUserEntry<K>> collection = GsonHelper.fromJson(this.gson, bufferedReader, USERLIST_ENTRY_TYPE);
-                if (collection != null) {
-                    this.map.clear();
-
-                    for (StoredUserEntry<K> storedUserEntry : collection) {
-                        if (storedUserEntry.getUser() != null) {
-                            this.map.put(this.getKeyForUser(storedUserEntry.getUser()), (V)storedUserEntry);
-                        }
+                for (JsonElement jsonElement : jsonArray) {
+                    JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "entry");
+                    StoredUserEntry<K> storedUserEntry = this.createEntry(jsonObject);
+                    if (storedUserEntry.getUser() != null) {
+                        this.map.put(this.getKeyForUser(storedUserEntry.getUser()), (V)storedUserEntry);
                     }
                 }
-            } finally {
-                IOUtils.closeQuietly(bufferedReader);
-            }
-        }
-    }
-
-    class Serializer implements JsonDeserializer<StoredUserEntry<K>>, JsonSerializer<StoredUserEntry<K>> {
-        private Serializer() {
-        }
-
-        public JsonElement serialize(StoredUserEntry<K> storedUserEntry, Type type, JsonSerializationContext jsonSerializationContext) {
-            JsonObject jsonObject = new JsonObject();
-            storedUserEntry.serialize(jsonObject);
-            return jsonObject;
-        }
-
-        public StoredUserEntry<K> deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            if (jsonElement.isJsonObject()) {
-                JsonObject jsonObject = jsonElement.getAsJsonObject();
-                return StoredUserList.this.createEntry(jsonObject);
-            } else {
-                return null;
             }
         }
     }

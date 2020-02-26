@@ -32,22 +32,22 @@ public class SoundBufferLibrary {
             try (
                 Resource resource = this.resourceManager.getResource(resourceLocationx);
                 InputStream inputStream = resource.getInputStream();
-                AudioStream audioStream = new OggAudioStream(inputStream);
+                OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
             ) {
-                ByteBuffer byteBuffer = audioStream.readAll();
-                return new SoundBuffer(byteBuffer, audioStream.getFormat());
+                ByteBuffer byteBuffer = oggAudioStream.readAll();
+                return new SoundBuffer(byteBuffer, oggAudioStream.getFormat());
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
         }, Util.backgroundExecutor()));
     }
 
-    public CompletableFuture<AudioStream> getStream(ResourceLocation resourceLocation) {
+    public CompletableFuture<AudioStream> getStream(ResourceLocation resourceLocation, boolean bl) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 Resource resource = this.resourceManager.getResource(resourceLocation);
                 InputStream inputStream = resource.getInputStream();
-                return new OggAudioStream(inputStream);
+                return bl ? new LoopingAudioStream(OggAudioStream::new, inputStream) : new OggAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }

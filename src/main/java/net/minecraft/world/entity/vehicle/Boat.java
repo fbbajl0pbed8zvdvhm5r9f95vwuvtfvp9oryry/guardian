@@ -26,6 +26,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -673,6 +675,37 @@ public class Boat extends Entity {
         }
     }
 
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
+        Vec3 vec3 = getCollisionHorizontalEscapeVector(Math.sqrt(this.getBbWidth() * this.getBbWidth() * 2.0), livingEntity.getBbWidth(), this.yRot);
+        double d = this.getX() + vec3.x;
+        double e = this.getBoundingBox().maxY + 0.001;
+        double f = this.getZ() + vec3.z;
+        BlockPos blockPos = new BlockPos(d, e, f);
+        BlockPos blockPos2 = blockPos.below();
+        if (!this.level.isWaterAt(blockPos2)) {
+            CollisionContext collisionContext = CollisionContext.of(livingEntity);
+            AABB aABB = livingEntity.getLocalBoundsForPose(Pose.SWIMMING).move(d, e, f);
+            double g = getDismountTargetFloorHeight(this.level, blockPos, collisionContext);
+            if (!Double.isInfinite(g) && g < 1.0) {
+                AABB aABB2 = aABB.move(d, blockPos.getY() + g, f);
+                if (this.level.getBlockCollisions(livingEntity, aABB2).allMatch(VoxelShape::isEmpty)) {
+                    return new Vec3(d, blockPos.getY() + g, f);
+                }
+            } else if (g < 1.0) {
+                double h = getDismountTargetFloorHeight(this.level, blockPos2, collisionContext);
+                if (!Double.isInfinite(h) && h <= 0.5) {
+                    AABB aABB3 = aABB.move(d, blockPos2.getY() + h, f);
+                    if (this.level.getBlockCollisions(livingEntity, aABB3).allMatch(VoxelShape::isEmpty)) {
+                        return new Vec3(d, blockPos2.getY() + h, f);
+                    }
+                }
+            }
+        }
+
+        return new Vec3(this.getX(), e, this.getZ());
+    }
+
     protected void clampRotation(Entity entity) {
         entity.setYBodyRot(this.yRot);
         float f = Mth.wrapDegrees(entity.yRot - this.yRot);
@@ -682,15 +715,15 @@ public class Boat extends Entity {
         entity.setYHeadRot(entity.yRot);
     }
 
+    @Override
+    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+        compoundTag.putString("Type", this.getBoatType().getName());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerTurned(Entity entity) {
         this.clampRotation(entity);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putString("Type", this.getBoatType().getName());
     }
 
     @Override
@@ -770,13 +803,13 @@ public class Boat extends Entity {
         return this.entityData.get(DATA_ID_BUBBLE_TIME);
     }
 
-    public void setHurtDir(int i) {
-        this.entityData.set(DATA_ID_HURTDIR, i);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getBubbleAngle(float f) {
         return Mth.lerp(f, this.bubbleAngleO, this.bubbleAngle);
+    }
+
+    public void setHurtDir(int i) {
+        this.entityData.set(DATA_ID_HURTDIR, i);
     }
 
     public int getHurtDir() {
@@ -803,17 +836,17 @@ public class Boat extends Entity {
         return list.isEmpty() ? null : list.get(0);
     }
 
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setInput(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         this.inputLeft = bl;
         this.inputRight = bl2;
         this.inputUp = bl3;
         this.inputDown = bl4;
+    }
+
+    @Override
+    public Packet<?> getAddEntityPacket() {
+        return new ClientboundAddEntityPacket(this);
     }
 
     public enum Status {
