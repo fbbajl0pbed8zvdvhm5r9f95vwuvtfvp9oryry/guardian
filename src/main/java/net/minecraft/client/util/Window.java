@@ -177,7 +177,7 @@ public final class Window implements AutoCloseable {
         ByteBuffer byteBuffer = null;
 
         try {
-            byteBuffer = TextureUtil.readResource(in);
+            byteBuffer = TextureUtil.method_24962(in);
             ((java.nio.Buffer)byteBuffer).rewind();
             return STBImage.stbi_load_from_memory(byteBuffer, x, y, channels, 0);
         } finally {

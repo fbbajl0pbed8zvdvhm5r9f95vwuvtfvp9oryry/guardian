@@ -18,39 +18,46 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
 
     @Override
     public void generate(
-        ModifiableTestableWorld world, Random random, BranchedTreeFeatureConfig config, int i, int j, int k, BlockPos pos, Set<BlockPos> positions
+        ModifiableTestableWorld world,
+        Random random,
+        BranchedTreeFeatureConfig config,
+        int baseHeight,
+        int trunkHeight,
+        int radius,
+        BlockPos pos,
+        Set<BlockPos> leaves
     ) {
-        config.foliagePlacer.generate(world, random, config, i, pos, 0, k, positions);
-        config.foliagePlacer.generate(world, random, config, i, pos, 1, 1, positions);
+        config.foliagePlacer.generate(world, random, config, baseHeight, pos, 0, radius, leaves);
+        config.foliagePlacer.generate(world, random, config, baseHeight, pos, 1, 1, leaves);
         BlockPos blockPos = pos.up();
 
-        for (int l = -1; l <= 1; l++) {
-            for (int m = -1; m <= 1; m++) {
-                this.method_23450(world, random, blockPos.add(l, 0, m), config, positions);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                this.placeLeaves(world, random, blockPos.add(i, 0, j), config, leaves);
             }
         }
 
-        for (int n = 2; n <= k - 1; n++) {
-            this.method_23450(world, random, blockPos.east(n), config, positions);
-            this.method_23450(world, random, blockPos.west(n), config, positions);
-            this.method_23450(world, random, blockPos.south(n), config, positions);
-            this.method_23450(world, random, blockPos.north(n), config, positions);
+        for (int k = 2; k <= radius - 1; k++) {
+            this.placeLeaves(world, random, blockPos.east(k), config, leaves);
+            this.placeLeaves(world, random, blockPos.west(k), config, leaves);
+            this.placeLeaves(world, random, blockPos.south(k), config, leaves);
+            this.placeLeaves(world, random, blockPos.north(k), config, leaves);
         }
     }
 
     @Override
-    public int getRadius(Random random, int i, int j, BranchedTreeFeatureConfig config) {
+    public int getRadius(Random random, int baseHeight, int trunkHeight, BranchedTreeFeatureConfig config) {
         return this.radius + random.nextInt(this.randomRadius + 1);
     }
 
     @Override
-    protected boolean method_23451(Random random, int i, int j, int k, int l, int m) {
-        return Math.abs(j) == m && Math.abs(l) == m && m > 0;
+    protected boolean isInvalidForLeaves(Random random, int baseHeight, int x, int y, int z, int radius) {
+        return Math.abs(x) == radius && Math.abs(z) == radius && radius > 0;
     }
 
     @Override
-    public int method_23447(int i, int j, int k, int l) {
-        return l == 0 ? 0 : 2;
+    public int getRadiusForPlacement(int trunkHeight, int baseHeight, int radius, int currentTreeHeight) {
+        return currentTreeHeight == 0 ? 0 : 2;
     }
 }
 

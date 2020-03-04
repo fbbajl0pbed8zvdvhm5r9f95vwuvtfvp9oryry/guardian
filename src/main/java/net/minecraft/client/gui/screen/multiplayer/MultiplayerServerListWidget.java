@@ -108,8 +108,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return super.getScrollbarPosition() + 30;
+    protected int getScrollbarPositionX() {
+        return super.getScrollbarPositionX() + 30;
     }
 
     @Override

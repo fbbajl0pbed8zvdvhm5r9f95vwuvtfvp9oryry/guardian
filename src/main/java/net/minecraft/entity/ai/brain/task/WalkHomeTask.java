@@ -38,9 +38,9 @@ public class WalkHomeTask extends Task<LivingEntity> {
         MobEntityWithAi mobEntityWithAi = (MobEntityWithAi)entity;
         PointOfInterestStorage pointOfInterestStorage = world.getPointOfInterestStorage();
         Optional<BlockPos> optional = pointOfInterestStorage.getNearestPosition(
-            PointOfInterestType.HOME.getCompletionCondition(), new BlockPos(entity), 48, PointOfInterestStorage.OccupationStatus.ANY
+            PointOfInterestType.HOME.getCompletionCondition(), entity.getSenseCenterPos(), 48, PointOfInterestStorage.OccupationStatus.ANY
         );
-        return optional.isPresent() && !(optional.get().getSquaredDistance(new BlockPos(mobEntityWithAi)) <= 4.0);
+        return optional.isPresent() && !(optional.get().getSquaredDistance(mobEntityWithAi.getSenseCenterPos()) <= 4.0);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class WalkHomeTask extends Task<LivingEntity> {
             return true;
         };
         Stream<BlockPos> stream = pointOfInterestStorage.getPositions(
-            PointOfInterestType.HOME.getCompletionCondition(), predicate, new BlockPos(entity), 48, PointOfInterestStorage.OccupationStatus.ANY
+            PointOfInterestType.HOME.getCompletionCondition(), predicate, entity.getSenseCenterPos(), 48, PointOfInterestStorage.OccupationStatus.ANY
         );
         Path path = mobEntityWithAi.getNavigation().findPathToAny(stream, PointOfInterestType.HOME.getSearchDistance());
         if (path != null && path.reachesTarget()) {

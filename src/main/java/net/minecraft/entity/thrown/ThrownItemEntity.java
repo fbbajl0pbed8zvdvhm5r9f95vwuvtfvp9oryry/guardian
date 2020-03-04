@@ -1,7 +1,6 @@
 package net.minecraft.entity.thrown;
 
 import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.entity.EntityType;
@@ -20,16 +19,16 @@ import net.minecraft.world.World;
 public abstract class ThrownItemEntity extends ThrownEntity implements FlyingItemEntity {
     private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(ThrownItemEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
 
-    public ThrownItemEntity(EntityType<? extends ThrownItemEntity> type, World world) {
-        super(type, world);
+    public ThrownItemEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
+        super(entityType, world);
     }
 
-    public ThrownItemEntity(EntityType<? extends ThrownItemEntity> type, double d, double e, double f, World world) {
-        super(type, d, e, f, world);
+    public ThrownItemEntity(EntityType<? extends ThrownItemEntity> entityType, double d, double e, double f, World world) {
+        super(entityType, d, e, f, world);
     }
 
-    public ThrownItemEntity(EntityType<? extends ThrownItemEntity> type, LivingEntity owner, World world) {
-        super(type, owner, world);
+    public ThrownItemEntity(EntityType<? extends ThrownItemEntity> entityType, LivingEntity livingEntity, World world) {
+        super(entityType, livingEntity, world);
     }
 
     public void setItem(ItemStack item) {
@@ -44,7 +43,6 @@ public abstract class ThrownItemEntity extends ThrownEntity implements FlyingIte
         return this.getDataTracker().get(ITEM);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getStack() {
         ItemStack itemStack = this.getItem();

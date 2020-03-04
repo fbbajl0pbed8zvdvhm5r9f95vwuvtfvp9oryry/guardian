@@ -25,7 +25,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.entity.projectile.Projectile;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.context.LootContext;
@@ -326,13 +326,24 @@ public class Explosion {
     public LivingEntity getCausingEntity() {
         if (this.entity == null) {
             return null;
-        } else if (this.entity instanceof TntEntity) {
-            return ((TntEntity)this.entity).getCausingEntity();
-        } else if (this.entity instanceof LivingEntity) {
-            return (LivingEntity)this.entity;
-        } else {
-            return this.entity instanceof ExplosiveProjectileEntity ? ((ExplosiveProjectileEntity)this.entity).owner : null;
         }
+
+        if (this.entity instanceof TntEntity) {
+            return ((TntEntity)this.entity).getCausingEntity();
+        }
+
+        if (this.entity instanceof LivingEntity) {
+            return (LivingEntity)this.entity;
+        }
+
+        if (this.entity instanceof Projectile) {
+            Entity entity = ((Projectile)this.entity).getOwner();
+            if (entity instanceof LivingEntity) {
+                return (LivingEntity)entity;
+            }
+        }
+
+        return null;
     }
 
     public void clearAffectedBlocks() {

@@ -8,8 +8,8 @@ import java.util.List;
 public class SimpleRandomFeatureConfig implements FeatureConfig {
     public final List<ConfiguredFeature<?, ?>> features;
 
-    public SimpleRandomFeatureConfig(List<ConfiguredFeature<?, ?>> list) {
-        this.features = list;
+    public SimpleRandomFeatureConfig(List<ConfiguredFeature<?, ?>> features) {
+        this.features = features;
     }
 
     @Override
@@ -17,9 +17,7 @@ public class SimpleRandomFeatureConfig implements FeatureConfig {
         return new Dynamic<>(
             ops,
             ops.createMap(
-                ImmutableMap.of(
-                    ops.createString("features"), ops.createList(this.features.stream().map(configuredFeature -> configuredFeature.serialize(ops).getValue()))
-                )
+                ImmutableMap.of(ops.createString("features"), ops.createList(this.features.stream().map(feature -> feature.serialize(ops).getValue())))
             )
         );
     }

@@ -142,17 +142,17 @@ public abstract class NbtText extends BaseText implements ParsableText {
         }
 
         @Override
-        public boolean equals(Object o) {
-            if (this == o) {
+        public boolean equals(Object obj) {
+            if (this == obj) {
                 return true;
             }
 
-            if (!(o instanceof NbtText.BlockNbtText)) {
+            if (!(obj instanceof NbtText.BlockNbtText)) {
                 return false;
             }
 
-            NbtText.BlockNbtText blockNbtText = (NbtText.BlockNbtText)o;
-            return Objects.equals(this.rawPos, blockNbtText.rawPos) && Objects.equals(this.rawPath, blockNbtText.rawPath) && super.equals(o);
+            NbtText.BlockNbtText blockNbtText = (NbtText.BlockNbtText)obj;
+            return Objects.equals(this.rawPos, blockNbtText.rawPos) && Objects.equals(this.rawPath, blockNbtText.rawPath) && super.equals(obj);
         }
 
         @Override
@@ -220,17 +220,17 @@ public abstract class NbtText extends BaseText implements ParsableText {
         }
 
         @Override
-        public boolean equals(Object o) {
-            if (this == o) {
+        public boolean equals(Object obj) {
+            if (this == obj) {
                 return true;
             }
 
-            if (!(o instanceof NbtText.EntityNbtText)) {
+            if (!(obj instanceof NbtText.EntityNbtText)) {
                 return false;
             }
 
-            NbtText.EntityNbtText entityNbtText = (NbtText.EntityNbtText)o;
-            return Objects.equals(this.rawSelector, entityNbtText.rawSelector) && Objects.equals(this.rawPath, entityNbtText.rawPath) && super.equals(o);
+            NbtText.EntityNbtText entityNbtText = (NbtText.EntityNbtText)obj;
+            return Objects.equals(this.rawSelector, entityNbtText.rawSelector) && Objects.equals(this.rawPath, entityNbtText.rawPath) && super.equals(obj);
         }
 
         @Override

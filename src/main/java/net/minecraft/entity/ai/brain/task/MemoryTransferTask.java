@@ -31,7 +31,7 @@ public class MemoryTransferTask<E extends MobEntity, T> extends Task<E> {
 
     protected void run(ServerWorld serverWorld, E mobEntity, long l) {
         Brain<?> brain = mobEntity.getBrain();
-        brain.remember(this.targetType, (T)brain.getOptionalMemory(this.sourceType).get(), l, this.duration.choose(serverWorld.random));
+        brain.remember(this.targetType, (T)brain.getOptionalMemory(this.sourceType).get(), this.duration.choose(serverWorld.random));
     }
 }
 

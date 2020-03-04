@@ -9,8 +9,8 @@ import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class PositionedSoundInstance extends AbstractSoundInstance {
-    public PositionedSoundInstance(SoundEvent sound, SoundCategory category, float volume, float pitch, BlockPos blockPos) {
-        this(sound, category, volume, pitch, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F);
+    public PositionedSoundInstance(SoundEvent sound, SoundCategory category, float volume, float pitch, BlockPos pos) {
+        this(sound, category, volume, pitch, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F);
     }
 
     public static PositionedSoundInstance master(SoundEvent sound, float volume) {
@@ -31,10 +31,18 @@ public class PositionedSoundInstance extends AbstractSoundInstance {
         return new PositionedSoundInstance(sound, SoundCategory.RECORDS, 4.0F, 1.0F, false, 0, SoundInstance.AttenuationType.LINEAR, x, y, z);
     }
 
-    public static PositionedSoundInstance method_24877(SoundEvent soundEvent, float f, float g) {
+    public static PositionedSoundInstance ambient(SoundEvent sound, float volume, float pitch) {
         return new PositionedSoundInstance(
-            soundEvent.getId(), SoundCategory.AMBIENT, g, f, false, 0, SoundInstance.AttenuationType.NONE, 0.0F, 0.0F, 0.0F, true
+            sound.getId(), SoundCategory.AMBIENT, pitch, volume, false, 0, SoundInstance.AttenuationType.NONE, 0.0F, 0.0F, 0.0F, true
         );
+    }
+
+    public static PositionedSoundInstance ambient(SoundEvent sound) {
+        return ambient(sound, 1.0F, 1.0F);
+    }
+
+    public static PositionedSoundInstance ambient(SoundEvent sound, float x, float y, float z) {
+        return new PositionedSoundInstance(sound, SoundCategory.AMBIENT, 1.0F, 1.0F, false, 0, SoundInstance.AttenuationType.LINEAR, x, y, z);
     }
 
     public PositionedSoundInstance(SoundEvent sound, SoundCategory category, float volume, float pitch, float x, float y, float z) {

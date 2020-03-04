@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -111,10 +112,11 @@ public abstract class ServerConfigList<K, V extends ServerConfigEntry<K>> {
     }
 
     public void save() throws IOException {
-        Collection<V> collection = this.map.values();
+        JsonArray jsonArray = new JsonArray();
+        this.map.values().stream().map(serverConfigEntry -> Util.make(new JsonObject(), serverConfigEntry::method_24896)).forEach(jsonArray::add);
 
         try (BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
-            GSON.toJson(collection, bufferedWriter);
+            GSON.toJson(jsonArray, bufferedWriter);
         }
     }
 

@@ -26,17 +26,17 @@ public class KeybindText extends BaseText {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
 
-        if (!(o instanceof KeybindText)) {
+        if (!(obj instanceof KeybindText)) {
             return false;
         }
 
-        KeybindText keybindText = (KeybindText)o;
-        return this.key.equals(keybindText.key) && super.equals(o);
+        KeybindText keybindText = (KeybindText)obj;
+        return this.key.equals(keybindText.key) && super.equals(obj);
     }
 
     @Override

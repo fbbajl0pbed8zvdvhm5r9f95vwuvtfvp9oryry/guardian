@@ -32,19 +32,19 @@ public class MultiplayerWarningScreen extends Screen {
     protected void init() {
         super.init();
         this.lines.clear();
-        this.lines.addAll(this.font.wrapStringToWidthAsList(this.message.asFormattedString(), this.width - 50));
+        this.lines.addAll(this.textRenderer.wrapStringToWidthAsList(this.message.asFormattedString(), this.width - 50));
         int i = (this.lines.size() + 1) * 9;
         this.addButton(new ButtonWidget(this.width / 2 - 155, 100 + i, 150, 20, this.proceedText.asFormattedString(), buttonWidget -> {
             if (this.checkbox.isChecked()) {
-                this.minecraft.options.skipMultiplayerWarning = true;
-                this.minecraft.options.write();
+                this.client.options.skipMultiplayerWarning = true;
+                this.client.options.write();
             }
 
-            this.minecraft.openScreen(new MultiplayerScreen(this.parent));
+            this.client.openScreen(new MultiplayerScreen(this.parent));
         }));
         this.addButton(
             new ButtonWidget(
-                this.width / 2 - 155 + 160, 100 + i, 150, 20, this.backText.asFormattedString(), buttonWidget -> this.minecraft.openScreen(this.parent)
+                this.width / 2 - 155 + 160, 100 + i, 150, 20, this.backText.asFormattedString(), buttonWidget -> this.client.openScreen(this.parent)
             )
         );
         this.checkbox = new CheckboxWidget(this.width / 2 - 155 + 80, 76 + i, 150, 20, this.checkMessage.asFormattedString(), false);
@@ -59,11 +59,11 @@ public class MultiplayerWarningScreen extends Screen {
     @Override
     public void render(int mouseX, int mouseY, float delta) {
         this.renderDirtBackground(0);
-        this.drawCenteredString(this.font, this.header.asFormattedString(), this.width / 2, 30, 16777215);
+        this.drawCenteredString(this.textRenderer, this.header.asFormattedString(), this.width / 2, 30, 16777215);
         int i = 70;
 
         for (String string : this.lines) {
-            this.drawCenteredString(this.font, string, this.width / 2, i, 16777215);
+            this.drawCenteredString(this.textRenderer, string, this.width / 2, i, 16777215);
             i += 9;
         }
 

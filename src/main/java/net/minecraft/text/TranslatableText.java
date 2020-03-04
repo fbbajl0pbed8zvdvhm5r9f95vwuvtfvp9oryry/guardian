@@ -195,17 +195,17 @@ public class TranslatableText extends BaseText implements ParsableText {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
 
-        if (!(o instanceof TranslatableText)) {
+        if (!(obj instanceof TranslatableText)) {
             return false;
         }
 
-        TranslatableText translatableText = (TranslatableText)o;
-        return Arrays.equals(this.args, translatableText.args) && this.key.equals(translatableText.key) && super.equals(o);
+        TranslatableText translatableText = (TranslatableText)obj;
+        return Arrays.equals(this.args, translatableText.args) && this.key.equals(translatableText.key) && super.equals(obj);
     }
 
     @Override

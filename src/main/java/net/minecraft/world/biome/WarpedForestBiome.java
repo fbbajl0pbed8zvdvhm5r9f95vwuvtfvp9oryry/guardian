@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.entity.EntityType;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.ProbabilityConfig;
 import net.minecraft.world.gen.carver.Carver;
@@ -42,6 +43,9 @@ public class WarpedForestBiome extends Biome {
                                 random -> 0.0
                             )
                         )
+                        .loopSound(SoundEvents.AMBIENT_WARPED_FOREST_LOOP)
+                        .moodSound(SoundEvents.AMBIENT_WARPED_FOREST_MOOD)
+                        .additionsSound(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS)
                         .build()
                 )
                 .parent(null)

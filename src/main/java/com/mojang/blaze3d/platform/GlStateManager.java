@@ -1416,10 +1416,10 @@ public class GlStateManager {
         SRC_COLOR(768),
         ZERO(0);
 
-        public final int value;
+        public final int field_22528;
 
         DstFactor(int i) {
-            this.value = i;
+            this.field_22528 = i;
         }
     }
 
@@ -1521,10 +1521,10 @@ public class GlStateManager {
         SRC_COLOR(768),
         ZERO(0);
 
-        public final int value;
+        public final int field_22545;
 
         SrcFactor(int i) {
-            this.value = i;
+            this.field_22545 = i;
         }
     }
 

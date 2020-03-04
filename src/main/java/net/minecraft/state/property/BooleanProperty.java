@@ -30,11 +30,11 @@ public class BooleanProperty extends AbstractProperty<Boolean> {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
-        } else if (o instanceof BooleanProperty && super.equals(o)) {
-            BooleanProperty booleanProperty = (BooleanProperty)o;
+        } else if (obj instanceof BooleanProperty && super.equals(obj)) {
+            BooleanProperty booleanProperty = (BooleanProperty)obj;
             return this.values.equals(booleanProperty.values);
         } else {
             return false;

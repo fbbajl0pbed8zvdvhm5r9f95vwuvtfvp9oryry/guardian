@@ -1,7 +1,6 @@
 package net.minecraft.block.dispenser;
 
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.projectile.Projectile;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPointer;
@@ -17,7 +16,7 @@ public abstract class ProjectileDispenserBehavior extends ItemDispenserBehavior 
         Direction direction = pointer.getBlockState().get(DispenserBlock.FACING);
         Projectile projectile = this.createProjectile(world, position, stack);
         projectile.setVelocity(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
-        world.spawnEntity((Entity)projectile);
+        world.spawnEntity(projectile);
         stack.decrement(1);
         return stack;
     }

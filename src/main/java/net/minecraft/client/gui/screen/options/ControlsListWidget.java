@@ -44,8 +44,8 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return super.getScrollbarPosition() + 15;
+    protected int getScrollbarPositionX() {
+        return super.getScrollbarPositionX() + 15;
     }
 
     @Override
@@ -60,14 +60,14 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
 
         public CategoryEntry(String translationKey) {
             this.name = I18n.translate(translationKey);
-            this.nameWidth = ControlsListWidget.this.minecraft.textRenderer.getStringWidth(this.name);
+            this.nameWidth = ControlsListWidget.this.client.textRenderer.getStringWidth(this.name);
         }
 
         @Override
         public void render(int index, int y, int x, int width, int height, int mouseX, int mouseY, boolean hovering, float delta) {
-            ControlsListWidget.this.minecraft
+            ControlsListWidget.this.client
                 .textRenderer
-                .draw(this.name, ControlsListWidget.this.minecraft.currentScreen.width / 2 - this.nameWidth / 2, y + height - 9 - 1, 16777215);
+                .draw(this.name, ControlsListWidget.this.client.currentScreen.width / 2 - this.nameWidth / 2, y + height - 9 - 1, 16777215);
         }
 
         @Override
@@ -104,7 +104,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
                 }
             };
             this.resetButton = new ButtonWidget(0, 0, 50, 20, I18n.translate("controls.reset"), buttonWidget -> {
-                ControlsListWidget.this.minecraft.options.setKeyCode(binding, binding.getDefaultKeyCode());
+                ControlsListWidget.this.client.options.setKeyCode(binding, binding.getDefaultKeyCode());
                 KeyBinding.updateKeysByCode();
             }) {
                 @Override
@@ -117,7 +117,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         @Override
         public void render(int index, int y, int x, int width, int height, int mouseX, int mouseY, boolean hovering, float delta) {
             boolean bl = ControlsListWidget.this.gui.focusedBinding == this.binding;
-            ControlsListWidget.this.minecraft
+            ControlsListWidget.this.client
                 .textRenderer
                 .draw(this.bindingName, x + 90 - ControlsListWidget.this.maxKeyNameLength, y + height / 2 - 9 / 2, 16777215);
             this.resetButton.x = x + 190;
@@ -129,7 +129,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             this.editButton.setMessage(this.binding.getLocalizedName());
             boolean bl2 = false;
             if (!this.binding.isNotBound()) {
-                for (KeyBinding keyBinding : ControlsListWidget.this.minecraft.options.keysAll) {
+                for (KeyBinding keyBinding : ControlsListWidget.this.client.options.keysAll) {
                     if (keyBinding != this.binding && this.binding.equals(keyBinding)) {
                         bl2 = true;
                         break;

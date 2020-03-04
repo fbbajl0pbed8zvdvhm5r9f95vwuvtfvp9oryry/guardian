@@ -76,7 +76,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
             matrixStack.translate(0.0, 0.8F * bb, 0.0);
             matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F)));
             matrixStack.translate(0.0, -1.0F * bb, 0.0);
-            if (pandaEntity.method_6524()) {
+            if (pandaEntity.isScaredByThunderstorm()) {
                 float cb = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
                 matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(cb));
                 if (pandaEntity.isBaby()) {

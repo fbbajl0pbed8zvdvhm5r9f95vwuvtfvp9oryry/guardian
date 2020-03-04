@@ -46,11 +46,11 @@ public class SignEditScreen extends Screen {
 
     @Override
     protected void init() {
-        this.minecraft.keyboard.enableRepeatEvents(true);
+        this.client.keyboard.enableRepeatEvents(true);
         this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120, 200, 20, I18n.translate("gui.done"), buttonWidget -> this.finishEditing()));
         this.sign.setEditable(false);
         this.selectionManager = new SelectionManager(
-            this.minecraft,
+            this.client,
             () -> this.sign.getTextOnRow(this.currentRow).getString(),
             string -> this.sign.setTextOnRow(this.currentRow, new LiteralText(string)),
             90
@@ -59,8 +59,8 @@ public class SignEditScreen extends Screen {
 
     @Override
     public void removed() {
-        this.minecraft.keyboard.enableRepeatEvents(false);
-        ClientPlayNetworkHandler clientPlayNetworkHandler = this.minecraft.getNetworkHandler();
+        this.client.keyboard.enableRepeatEvents(false);
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.getNetworkHandler();
         if (clientPlayNetworkHandler != null) {
             clientPlayNetworkHandler.sendPacket(
                 new UpdateSignC2SPacket(
@@ -82,7 +82,7 @@ public class SignEditScreen extends Screen {
 
     private void finishEditing() {
         this.sign.markDirty();
-        this.minecraft.openScreen(null);
+        this.client.openScreen(null);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class SignEditScreen extends Screen {
     public void render(int mouseX, int mouseY, float delta) {
         DiffuseLighting.disableGuiDepthLighting();
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title.asFormattedString(), this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title.asFormattedString(), this.width / 2, 40, 16777215);
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.push();
         matrixStack.translate(this.width / 2, 0.0, 50.0);
@@ -132,7 +132,7 @@ public class SignEditScreen extends Screen {
         float g = 0.6666667F;
         matrixStack.push();
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumerProvider.Immediate immediate = this.minecraft.getBufferBuilders().getEntityVertexConsumers();
+        VertexConsumerProvider.Immediate immediate = this.client.getBufferBuilders().getEntityVertexConsumers();
         SpriteIdentifier spriteIdentifier = SignBlockEntityRenderer.getModelTexture(blockState.getBlock());
         VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(immediate, this.field_21525::getLayer);
         this.field_21525.field.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
@@ -149,7 +149,7 @@ public class SignEditScreen extends Screen {
 
         for (int j = 0; j < strings.length; j++) {
             strings[j] = this.sign.getTextBeingEditedOnRow(j, text -> {
-                List<Text> list = Texts.wrapLines(text, 90, this.minecraft.textRenderer, false, true);
+                List<Text> list = Texts.wrapLines(text, 90, this.client.textRenderer, false, true);
                 return list.isEmpty() ? "" : list.get(0).asFormattedString();
             });
         }
@@ -157,19 +157,19 @@ public class SignEditScreen extends Screen {
         Matrix4f matrix4f = matrixStack.peek().getModel();
         int k = this.selectionManager.getSelectionStart();
         int l = this.selectionManager.getSelectionEnd();
-        int m = this.minecraft.textRenderer.isRightToLeft() ? -1 : 1;
+        int m = this.client.textRenderer.isRightToLeft() ? -1 : 1;
         int n = this.currentRow * 10 - this.sign.text.length * 5;
 
         for (int o = 0; o < strings.length; o++) {
             String string = strings[o];
             if (string != null) {
-                float p = -this.minecraft.textRenderer.getStringWidth(string) / 2;
-                this.minecraft.textRenderer.draw(string, p, o * 10 - this.sign.text.length * 5, i, false, matrix4f, immediate, false, 0, 15728880);
+                float p = -this.client.textRenderer.getStringWidth(string) / 2;
+                this.client.textRenderer.draw(string, p, o * 10 - this.sign.text.length * 5, i, false, matrix4f, immediate, false, 0, 15728880);
                 if (o == this.currentRow && k >= 0 && bl2) {
-                    int q = this.minecraft.textRenderer.getStringWidth(string.substring(0, Math.max(Math.min(k, string.length()), 0)));
-                    int r = (q - this.minecraft.textRenderer.getStringWidth(string) / 2) * m;
+                    int q = this.client.textRenderer.getStringWidth(string.substring(0, Math.max(Math.min(k, string.length()), 0)));
+                    int r = (q - this.client.textRenderer.getStringWidth(string) / 2) * m;
                     if (k >= string.length()) {
-                        this.minecraft.textRenderer.draw("_", r, n, i, false, matrix4f, immediate, false, 0, 15728880);
+                        this.client.textRenderer.draw("_", r, n, i, false, matrix4f, immediate, false, 0, 15728880);
                     }
                 }
             }
@@ -180,8 +180,8 @@ public class SignEditScreen extends Screen {
         for (int s = 0; s < strings.length; s++) {
             String string2 = strings[s];
             if (string2 != null && s == this.currentRow && k >= 0) {
-                int t = this.minecraft.textRenderer.getStringWidth(string2.substring(0, Math.max(Math.min(k, string2.length()), 0)));
-                int u = (t - this.minecraft.textRenderer.getStringWidth(string2) / 2) * m;
+                int t = this.client.textRenderer.getStringWidth(string2.substring(0, Math.max(Math.min(k, string2.length()), 0)));
+                int u = (t - this.client.textRenderer.getStringWidth(string2) / 2) * m;
                 if (bl2 && k < string2.length()) {
                     fill(matrix4f, u, n - 1, u + 1, n + 9, 0xFF000000 | i);
                 }
@@ -189,8 +189,8 @@ public class SignEditScreen extends Screen {
                 if (l != k) {
                     int v = Math.min(k, l);
                     int w = Math.max(k, l);
-                    int x = (this.minecraft.textRenderer.getStringWidth(string2.substring(0, v)) - this.minecraft.textRenderer.getStringWidth(string2) / 2) * m;
-                    int y = (this.minecraft.textRenderer.getStringWidth(string2.substring(0, w)) - this.minecraft.textRenderer.getStringWidth(string2) / 2) * m;
+                    int x = (this.client.textRenderer.getStringWidth(string2.substring(0, v)) - this.client.textRenderer.getStringWidth(string2) / 2) * m;
+                    int y = (this.client.textRenderer.getStringWidth(string2.substring(0, w)) - this.client.textRenderer.getStringWidth(string2) / 2) * m;
                     int z = Math.min(x, y);
                     int ab = Math.max(x, y);
                     Tessellator tessellator = Tessellator.getInstance();

@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
@@ -44,12 +43,12 @@ import net.minecraft.entity.ai.brain.task.RemoveOffHandItemTask;
 import net.minecraft.entity.ai.brain.task.RidingTask;
 import net.minecraft.entity.ai.brain.task.StartRidingTask;
 import net.minecraft.entity.ai.brain.task.StrollTask;
+import net.minecraft.entity.ai.brain.task.Task;
 import net.minecraft.entity.ai.brain.task.TimeLimitedTask;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
 import net.minecraft.entity.ai.brain.task.WalkToNearestVisibleWantedItemTask;
 import net.minecraft.entity.ai.brain.task.WanderAroundTask;
-import net.minecraft.entity.ai.brain.task.WanderWithOffHandItemTask;
 import net.minecraft.entity.ai.brain.task.WantNewItemTask;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
@@ -66,14 +65,15 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.DynamicSerializableBoolean;
 import net.minecraft.util.DynamicSerializableUuid;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.IntRange;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 public class PiglinBrain {
+    private static final IntRange field_22477 = IntRange.between(10, 20);
     private static final IntRange HUNT_MEMORY_DURATION = Durations.betweenSeconds(30, 120);
     private static final IntRange MEMORY_TRANSFER_TASK_DURATION = Durations.betweenSeconds(10, 40);
     private static final IntRange RIDE_TARGET_MEMORY_DURATION = Durations.betweenSeconds(10, 30);
@@ -106,13 +106,12 @@ public class PiglinBrain {
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.resetPossibleActivities();
-        setHuntedRecently(piglin.world, brain);
         return brain;
     }
 
-    private static void setHuntedRecently(World world, Brain<PiglinEntity> brain) {
-        int i = HUNT_MEMORY_DURATION.choose(world.random);
-        brain.remember(MemoryModuleType.HUNTED_RECENTLY, true, world.getTime(), i);
+    protected static void setHuntedRecently(PiglinEntity piglin) {
+        int i = HUNT_MEMORY_DURATION.choose(piglin.world.random);
+        piglin.getBrain().remember(MemoryModuleType.HUNTED_RECENTLY, DynamicSerializableBoolean.of(true), i);
     }
 
     private static void addCoreActivities(PiglinEntity piglin, Brain<PiglinEntity> brain) {
@@ -194,7 +193,9 @@ public class PiglinBrain {
             Activity.ADMIRE_ITEM,
             10,
             ImmutableList.of(
-                new WalkToNearestVisibleWantedItemTask<>(PiglinBrain::method_24850, 9, true), new WanderWithOffHandItemTask(f * 0.5F), new WantNewItemTask(9)
+                new WalkToNearestVisibleWantedItemTask<>(PiglinBrain::doesNotHaveGoldInOffHand, 9, true),
+                new ConditionalTask(PiglinBrain::hasItemInOffHand, method_24916(f)),
+                new WantNewItemTask(9)
             ),
             MemoryModuleType.ADMIRING_ITEM
         );
@@ -222,7 +223,7 @@ public class PiglinBrain {
             ImmutableList.of(
                 new StartRidingTask<>(),
                 new FollowMobTask(PiglinBrain::isGoldHoldingPlayer, 8.0F),
-                new ConditionalTask(PiglinEntity::isRiding, makeRandomFollowTask()),
+                new ConditionalTask(Entity::hasVehicle, makeRandomFollowTask()),
                 new RidingTask(8, PiglinBrain::canRide)
             ),
             MemoryModuleType.RIDE_TARGET
@@ -251,8 +252,12 @@ public class PiglinBrain {
         );
     }
 
+    private static Task<PiglinEntity> method_24916(float f) {
+        return new TimeLimitedTask<>(new StrollTask(f * 0.5F, 1, 0), field_22477);
+    }
+
     private static GoToRememberedPositionTask<BlockPos> makeGoToSoulFireTask(float speed) {
-        return GoToRememberedPositionTask.toBlock(MemoryModuleType.NEAREST_VISIBLE_SOUL_FIRE_ITEM, speed * 1.5F, 8, false);
+        return GoToRememberedPositionTask.toBlock(MemoryModuleType.NEAREST_REPELLENT, speed * 1.5F, 8, false);
     }
 
     private static GoToRememberedPositionTask<?> makeGoToZombifiedPiglinTask(float speed) {
@@ -273,7 +278,7 @@ public class PiglinBrain {
             piglin.stopRiding();
         }
 
-        if (piglin.isRiding() && hasPlayerHoldingWantedItemNearby(piglin)) {
+        if (piglin.hasVehicle() && hasPlayerHoldingWantedItemNearby(piglin)) {
             piglin.stopRiding();
             piglin.getBrain().forget(MemoryModuleType.RIDE_TARGET);
         }
@@ -285,11 +290,11 @@ public class PiglinBrain {
         ItemStack itemStack = method_24848(drop);
         Item item = itemStack.getItem();
         if (isGoldenItem(item)) {
-            if (!piglin.getOffHandStack().isEmpty()) {
+            if (hasItemInOffHand(piglin)) {
                 piglin.dropStack(piglin.getStackInHand(Hand.OFF_HAND));
             }
 
-            piglin.method_24845(itemStack);
+            piglin.equipToOffHand(itemStack);
             setAdmiringItem(piglin);
         } else if (isFood(item) && !hasAteRecently(piglin)) {
             setEatenRecently(piglin);
@@ -301,19 +306,19 @@ public class PiglinBrain {
         }
     }
 
-    private static ItemStack method_24848(ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getStack();
+    private static ItemStack method_24848(ItemEntity stack) {
+        ItemStack itemStack = stack.getStack();
         ItemStack itemStack2 = itemStack.split(1);
         if (itemStack.isEmpty()) {
-            itemEntity.remove();
+            stack.remove();
         } else {
-            itemEntity.setStack(itemStack);
+            stack.setStack(itemStack);
         }
 
         return itemStack2;
     }
 
-    public static void consumeOffHandItem(PiglinEntity piglin, boolean bl) {
+    protected static void consumeOffHandItem(PiglinEntity piglin, boolean bl) {
         ItemStack itemStack = piglin.getStackInHand(Hand.OFF_HAND);
         piglin.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
         if (piglin.isAdult()) {
@@ -335,37 +340,37 @@ public class PiglinBrain {
                     doBarter(piglin, itemStack2);
                 }
 
-                piglin.method_24844(itemStack);
+                piglin.equipToMainHand(itemStack);
             }
         }
     }
 
-    private static void method_24849(PiglinEntity piglinEntity, ItemStack itemStack) {
-        ItemStack itemStack2 = piglinEntity.addItem(itemStack);
-        dropBarteredItem(piglinEntity, itemStack2);
+    private static void method_24849(PiglinEntity piglin, ItemStack stack) {
+        ItemStack itemStack = piglin.addItem(stack);
+        dropBarteredItem(piglin, itemStack);
     }
 
-    private static void doBarter(PiglinEntity piglin, ItemStack itemStack) {
+    private static void doBarter(PiglinEntity piglin, ItemStack stack) {
         Optional<PlayerEntity> optional = piglin.getBrain().getOptionalMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER);
         if (optional.isPresent()) {
-            dropBarteredItem(piglin, optional.get(), itemStack);
+            dropBarteredItem(piglin, optional.get(), stack);
         } else {
-            dropBarteredItem(piglin, itemStack);
+            dropBarteredItem(piglin, stack);
         }
     }
 
-    private static void dropBarteredItem(PiglinEntity piglinEntity, ItemStack itemStack) {
-        drop(piglinEntity, itemStack, findGround(piglinEntity));
+    private static void dropBarteredItem(PiglinEntity piglin, ItemStack stack) {
+        drop(piglin, stack, findGround(piglin));
     }
 
-    private static void dropBarteredItem(PiglinEntity piglinEntity, PlayerEntity player, ItemStack itemStack) {
-        drop(piglinEntity, itemStack, player.getPos());
+    private static void dropBarteredItem(PiglinEntity piglin, PlayerEntity player, ItemStack stack) {
+        drop(piglin, stack, player.getPos());
     }
 
-    private static void drop(PiglinEntity piglinEntity, ItemStack itemStack, Vec3d pos) {
-        if (!itemStack.isEmpty()) {
-            piglinEntity.swingHand(Hand.OFF_HAND);
-            LookTargetUtil.give(piglinEntity, itemStack, pos.add(0.0, 1.0, 0.0));
+    private static void drop(PiglinEntity piglin, ItemStack stack, Vec3d pos) {
+        if (!stack.isEmpty()) {
+            piglin.swingHand(Hand.OFF_HAND);
+            LookTargetUtil.give(piglin, stack, pos.add(0.0, 1.0, 0.0));
         }
     }
 
@@ -389,11 +394,11 @@ public class PiglinBrain {
         } else if (isFood(item)) {
             return !hasAteRecently(piglin);
         } else {
-            return isGoldenItem(item) ? method_24850(piglin) : piglin.method_24846(stack);
+            return isGoldenItem(item) ? doesNotHaveGoldInOffHand(piglin) : piglin.method_24846(stack);
         }
     }
 
-    public static boolean isGoldenItem(Item item) {
+    protected static boolean isGoldenItem(Item item) {
         return GOLDEN_ITEMS.contains(item)
             || item instanceof ToolItem && ((ToolItem)item).getMaterial() == ToolMaterials.GOLD
             || item instanceof ArmorItem && ((ArmorItem)item).getMaterial() == ArmorMaterials.GOLD;
@@ -437,8 +442,8 @@ public class PiglinBrain {
             List<PiglinEntity> list = player.world.getNonSpectatingEntities(PiglinEntity.class, player.getBoundingBox().expand(16.0));
             list.stream()
                 .filter(PiglinBrain::hasIdleActivity)
-                .filter(piglinEntity -> LookTargetUtil.isVisibleInMemory(piglinEntity, player))
-                .forEach(piglinEntity -> angerAt(piglinEntity, player));
+                .filter(piglin -> LookTargetUtil.isVisibleInMemory(piglin, player))
+                .forEach(piglin -> angerAt(piglin, player));
         }
     }
 
@@ -446,8 +451,8 @@ public class PiglinBrain {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
         if (!isAdmiringItem(piglin) && piglin.isAdult() && acceptsForBarter(item) && !hasBeenHitByPlayer(piglin)) {
-            itemStack.decrement(1);
-            piglin.method_24845(new ItemStack(item, 1));
+            ItemStack itemStack2 = itemStack.split(1);
+            piglin.equipToOffHand(itemStack2);
             setAdmiringItem(piglin);
             return true;
         } else {
@@ -457,7 +462,7 @@ public class PiglinBrain {
 
     protected static void onAttacked(PiglinEntity piglin, LivingEntity attacker) {
         if (!(attacker instanceof PiglinEntity)) {
-            if (!piglin.getOffHandStack().isEmpty()) {
+            if (hasItemInOffHand(piglin)) {
                 consumeOffHandItem(piglin, false);
             }
 
@@ -465,11 +470,14 @@ public class PiglinBrain {
             brain.forget(MemoryModuleType.CELEBRATE_LOCATION);
             brain.forget(MemoryModuleType.ADMIRING_ITEM);
             if (attacker instanceof PlayerEntity) {
-                brain.remember(MemoryModuleType.WAS_HIT_BY_PLAYER, (PlayerEntity)attacker, piglin.world.getTime(), 400L);
+                brain.remember(MemoryModuleType.ADMIRING_DISABLED, DynamicSerializableBoolean.of(true), 400L);
             }
 
             if (piglin.isBaby()) {
-                brain.remember(MemoryModuleType.AVOID_TARGET, attacker, piglin.world.getTime(), 100L);
+                brain.remember(MemoryModuleType.AVOID_TARGET, attacker, 100L);
+                if (shouldAttack(attacker)) {
+                    angerAtCloserTargets(piglin, attacker);
+                }
             } else if (attacker.getType() == EntityType.HOGLIN && hasOutnumberedHoglins(piglin)) {
                 runAwayFrom(piglin, attacker);
                 groupRunAwayFrom(piglin, attacker);
@@ -514,15 +522,13 @@ public class PiglinBrain {
         }
     }
 
-    public static boolean haveHuntedHoglinsRecently(PiglinEntity piglin) {
+    protected static boolean haveHuntedHoglinsRecently(PiglinEntity piglin) {
         return piglin.getBrain().hasMemoryModule(MemoryModuleType.HUNTED_RECENTLY)
             || getNearbyPiglins(piglin).stream().anyMatch(piglinEntity -> piglinEntity.getBrain().hasMemoryModule(MemoryModuleType.HUNTED_RECENTLY));
     }
 
     private static List<PiglinEntity> getNearbyPiglins(PiglinEntity piglin) {
-        return piglin.getBrain().hasMemoryModule(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS)
-            ? piglin.getBrain().getOptionalMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS).get()
-            : Lists.newArrayList();
+        return piglin.getBrain().getOptionalMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS).orElse(ImmutableList.of());
     }
 
     public static boolean wearsGoldArmor(LivingEntity entity) {
@@ -550,17 +556,17 @@ public class PiglinBrain {
         );
     }
 
-    public static void angerAtCloserTargets(PiglinEntity piglin, LivingEntity target) {
-        getNearbyPiglins(piglin).forEach(piglinEntity -> angerAtIfCloser(piglinEntity, target));
+    protected static void angerAtCloserTargets(PiglinEntity piglin, LivingEntity target) {
+        getNearbyPiglins(piglin).forEach(piglinx -> angerAtIfCloser(piglinx, target));
     }
 
-    public static void rememberGroupHunting(PiglinEntity piglin) {
-        getNearbyPiglins(piglin).forEach(piglinEntity -> rememberHunting(piglinEntity));
+    protected static void rememberGroupHunting(PiglinEntity piglin) {
+        getNearbyPiglins(piglin).forEach(PiglinBrain::rememberHunting);
     }
 
-    public static void angerAt(PiglinEntity piglin, LivingEntity target) {
+    protected static void angerAt(PiglinEntity piglin, LivingEntity target) {
         piglin.getBrain().forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        piglin.getBrain().remember(MemoryModuleType.ANGRY_AT, new DynamicSerializableUuid(target.getUuid()), piglin.world.getTime(), 600L);
+        piglin.getBrain().remember(MemoryModuleType.ANGRY_AT, new DynamicSerializableUuid(target.getUuid()), 600L);
         if (target.getType() == EntityType.HOGLIN) {
             rememberHunting(piglin);
         }
@@ -569,7 +575,9 @@ public class PiglinBrain {
     private static void angerAtIfCloser(PiglinEntity piglin, LivingEntity target) {
         Optional<LivingEntity> optional = getAngryAt(piglin);
         LivingEntity livingEntity = LookTargetUtil.getCloserEntity(piglin, optional, target);
-        angerAt(piglin, livingEntity);
+        if (!optional.isPresent() || optional.get() != livingEntity) {
+            angerAt(piglin, livingEntity);
+        }
     }
 
     private static Optional<LivingEntity> getAngryAt(PiglinEntity piglin) {
@@ -577,7 +585,7 @@ public class PiglinBrain {
     }
 
     private static void groupRunAwayFrom(PiglinEntity piglin, LivingEntity target) {
-        getNearbyPiglins(piglin).forEach(piglinEntity -> runAwayFromClosestTarget(piglinEntity, target));
+        getNearbyPiglins(piglin).forEach(piglinx -> runAwayFromClosestTarget(piglinx, target));
     }
 
     private static void runAwayFromClosestTarget(PiglinEntity piglin, LivingEntity target) {
@@ -605,12 +613,12 @@ public class PiglinBrain {
     private static void runAwayFrom(PiglinEntity piglin, LivingEntity target) {
         piglin.getBrain().forget(MemoryModuleType.ANGRY_AT);
         piglin.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
-        piglin.getBrain().remember(MemoryModuleType.AVOID_TARGET, target, piglin.world.getTime(), AVOID_MEMORY_DURATION.choose(piglin.world.random));
+        piglin.getBrain().remember(MemoryModuleType.AVOID_TARGET, target, AVOID_MEMORY_DURATION.choose(piglin.world.random));
         rememberHunting(piglin);
     }
 
-    public static void rememberHunting(PiglinEntity piglin) {
-        piglin.getBrain().remember(MemoryModuleType.HUNTED_RECENTLY, true, piglin.world.getTime(), HUNT_MEMORY_DURATION.choose(piglin.world.random));
+    protected static void rememberHunting(PiglinEntity piglin) {
+        piglin.getBrain().remember(MemoryModuleType.HUNTED_RECENTLY, DynamicSerializableBoolean.of(true), HUNT_MEMORY_DURATION.choose(piglin.world.random));
     }
 
     private static boolean hasPlayerHoldingWantedItemNearby(PiglinEntity piglin) {
@@ -618,7 +626,7 @@ public class PiglinBrain {
     }
 
     private static void setEatenRecently(PiglinEntity piglin) {
-        piglin.getBrain().remember(MemoryModuleType.ATE_RECENTLY, true, piglin.world.getTime(), 200L);
+        piglin.getBrain().remember(MemoryModuleType.ATE_RECENTLY, true, 200L);
     }
 
     private static Vec3d findGround(PiglinEntity piglin) {
@@ -630,7 +638,7 @@ public class PiglinBrain {
         return piglin.getBrain().hasMemoryModule(MemoryModuleType.ATE_RECENTLY);
     }
 
-    static boolean hasIdleActivity(PiglinEntity piglin) {
+    protected static boolean hasIdleActivity(PiglinEntity piglin) {
         return piglin.getBrain().hasActivity(Activity.IDLE);
     }
 
@@ -639,7 +647,7 @@ public class PiglinBrain {
     }
 
     private static void setAdmiringItem(LivingEntity entity) {
-        entity.getBrain().remember(MemoryModuleType.ADMIRING_ITEM, true, entity.world.getTime(), 120L);
+        entity.getBrain().remember(MemoryModuleType.ADMIRING_ITEM, DynamicSerializableBoolean.of(true), 120L);
     }
 
     private static boolean isAdmiringItem(PiglinEntity entity) {
@@ -659,7 +667,7 @@ public class PiglinBrain {
     }
 
     private static boolean hasSoulFireNearby(PiglinEntity piglin) {
-        return piglin.getBrain().hasMemoryModule(MemoryModuleType.NEAREST_VISIBLE_SOUL_FIRE_ITEM);
+        return piglin.getBrain().hasMemoryModule(MemoryModuleType.NEAREST_REPELLENT);
     }
 
     private static boolean hasZombifiedPiglinNearby(PiglinEntity piglin) {
@@ -679,15 +687,19 @@ public class PiglinBrain {
     }
 
     private static boolean hasBeenHitByPlayer(PiglinEntity piglin) {
-        return piglin.getBrain().hasMemoryModule(MemoryModuleType.WAS_HIT_BY_PLAYER);
+        return piglin.getBrain().hasMemoryModule(MemoryModuleType.ADMIRING_DISABLED);
     }
 
     private static boolean hasBeenHurt(LivingEntity piglin) {
         return piglin.getBrain().hasMemoryModule(MemoryModuleType.HURT_BY);
     }
 
-    private static boolean method_24850(PiglinEntity piglinEntity) {
-        return piglinEntity.getOffHandStack().isEmpty() || !isGoldenItem(piglinEntity.getOffHandStack().getItem());
+    private static boolean hasItemInOffHand(PiglinEntity piglin) {
+        return !piglin.getOffHandStack().isEmpty();
+    }
+
+    private static boolean doesNotHaveGoldInOffHand(PiglinEntity piglin) {
+        return piglin.getOffHandStack().isEmpty() || !isGoldenItem(piglin.getOffHandStack().getItem());
     }
 }
 

@@ -10,10 +10,10 @@ import net.minecraft.world.World;
 
 public class ItemDispenserBehavior implements DispenserBehavior {
     @Override
-    public final ItemStack dispense(BlockPointer location, ItemStack stack) {
-        ItemStack itemStack = this.dispenseSilently(location, stack);
-        this.playSound(location);
-        this.spawnParticles(location, location.getBlockState().get(DispenserBlock.FACING));
+    public final ItemStack dispense(BlockPointer pointer, ItemStack stack) {
+        ItemStack itemStack = this.dispenseSilently(pointer, stack);
+        this.playSound(pointer);
+        this.spawnParticles(pointer, pointer.getBlockState().get(DispenserBlock.FACING));
         return itemStack;
     }
 

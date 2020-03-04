@@ -18,8 +18,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
-    public CapeFeatureRenderer(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> context) {
-        super(context);
+    public CapeFeatureRenderer(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> featureRendererContext) {
+        super(featureRendererContext);
     }
 
     public void render(
@@ -42,11 +42,11 @@ public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEnt
             if (itemStack.getItem() != Items.ELYTRA) {
                 matrixStack.push();
                 matrixStack.translate(0.0, 0.0, 0.125);
-                double d = MathHelper.lerp(h, abstractClientPlayerEntity.field_7524, abstractClientPlayerEntity.field_7500)
+                double d = MathHelper.lerp(h, abstractClientPlayerEntity.prevCapeX, abstractClientPlayerEntity.capeX)
                     - MathHelper.lerp(h, abstractClientPlayerEntity.prevX, abstractClientPlayerEntity.getX());
-                double e = MathHelper.lerp(h, abstractClientPlayerEntity.field_7502, abstractClientPlayerEntity.field_7521)
+                double e = MathHelper.lerp(h, abstractClientPlayerEntity.prevCapeY, abstractClientPlayerEntity.capeY)
                     - MathHelper.lerp(h, abstractClientPlayerEntity.prevY, abstractClientPlayerEntity.getY());
-                double m = MathHelper.lerp(h, abstractClientPlayerEntity.field_7522, abstractClientPlayerEntity.field_7499)
+                double m = MathHelper.lerp(h, abstractClientPlayerEntity.prevCapeZ, abstractClientPlayerEntity.capeZ)
                     - MathHelper.lerp(h, abstractClientPlayerEntity.prevZ, abstractClientPlayerEntity.getZ());
                 float n = abstractClientPlayerEntity.prevBodyYaw + (abstractClientPlayerEntity.bodyYaw - abstractClientPlayerEntity.prevBodyYaw);
                 double o = MathHelper.sin(n * (float) (Math.PI / 180.0));
@@ -61,7 +61,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEnt
                     r = 0.0F;
                 }
 
-                float t = MathHelper.lerp(h, abstractClientPlayerEntity.field_7505, abstractClientPlayerEntity.field_7483);
+                float t = MathHelper.lerp(h, abstractClientPlayerEntity.prevStrideDistance, abstractClientPlayerEntity.strideDistance);
                 q += MathHelper.sin(MathHelper.lerp(h, abstractClientPlayerEntity.prevHorizontalSpeed, abstractClientPlayerEntity.horizontalSpeed) * 6.0F)
                     * 32.0F
                     * t;

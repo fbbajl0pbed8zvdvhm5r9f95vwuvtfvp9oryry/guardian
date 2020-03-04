@@ -86,7 +86,7 @@ public final class NativeImage implements AutoCloseable {
         ByteBuffer byteBuffer = null;
 
         try {
-            byteBuffer = TextureUtil.readResource(inputStream);
+            byteBuffer = TextureUtil.method_24962(inputStream);
             ((Buffer)byteBuffer).rewind();
             return read(format, byteBuffer);
         } finally {

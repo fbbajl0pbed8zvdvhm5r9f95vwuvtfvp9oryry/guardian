@@ -78,13 +78,13 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
     public void filter(Supplier<String> filter, boolean load) {
         this.clearEntries();
-        LevelStorage levelStorage = this.minecraft.getLevelStorage();
+        LevelStorage levelStorage = this.client.getLevelStorage();
         if (this.levels == null || load) {
             try {
                 this.levels = levelStorage.getLevelList();
             } catch (LevelStorageException levelStorageException) {
                 LOGGER.error("Couldn't load level list", levelStorageException);
-                this.minecraft.openScreen(new FatalErrorScreen(new TranslatableText("selectWorld.unable_to_load"), levelStorageException.getMessage()));
+                this.client.openScreen(new FatalErrorScreen(new TranslatableText("selectWorld.unable_to_load"), levelStorageException.getMessage()));
                 return;
             }
 
@@ -95,14 +95,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         for (LevelSummary levelSummary : this.levels) {
             if (levelSummary.getDisplayName().toLowerCase(Locale.ROOT).contains(string) || levelSummary.getName().toLowerCase(Locale.ROOT).contains(string)) {
-                this.addEntry(new WorldListWidget.Entry(this, levelSummary, this.minecraft.getLevelStorage()));
+                this.addEntry(new WorldListWidget.Entry(this, levelSummary, this.client.getLevelStorage()));
             }
         }
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return super.getScrollbarPosition() + 20;
+    protected int getScrollbarPositionX() {
+        return super.getScrollbarPositionX() + 20;
     }
 
     @Override

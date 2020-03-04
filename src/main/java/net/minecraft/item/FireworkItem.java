@@ -36,7 +36,12 @@ public class FireworkItem extends Item {
             Vec3d vec3d = context.getHitPos();
             Direction direction = context.getSide();
             FireworkEntity fireworkEntity = new FireworkEntity(
-                world, vec3d.x + direction.getOffsetX() * 0.15, vec3d.y + direction.getOffsetY() * 0.15, vec3d.z + direction.getOffsetZ() * 0.15, itemStack
+                world,
+                context.getPlayer(),
+                vec3d.x + direction.getOffsetX() * 0.15,
+                vec3d.y + direction.getOffsetY() * 0.15,
+                vec3d.z + direction.getOffsetZ() * 0.15,
+                itemStack
             );
             world.spawnEntity(fireworkEntity);
             itemStack.decrement(1);

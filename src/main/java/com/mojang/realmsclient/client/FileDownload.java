@@ -8,7 +8,6 @@ import com.mojang.realmsclient.gui.screens.RealmsDownloadLatestWorldScreen;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -19,10 +18,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.realms.Realms;
-import net.minecraft.realms.RealmsAnvilLevelStorageSource;
-import net.minecraft.realms.RealmsLevelSummary;
-import net.minecraft.realms.RealmsSharedConstants;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
@@ -106,10 +107,7 @@ public class FileDownload {
     }
 
     public void method_22100(
-        WorldDownload worldDownload,
-        String string,
-        RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus,
-        RealmsAnvilLevelStorageSource realmsAnvilLevelStorageSource
+        WorldDownload worldDownload, String string, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, LevelStorage levelStorage
     ) {
         if (this.currentThread == null) {
             this.currentThread = new Thread(
@@ -125,7 +123,7 @@ public class FileDownload {
                         if (httpResponse.getStatusLine().getStatusCode() == 200) {
                             OutputStream outputStream2 = new FileOutputStream(this.field_20490);
                             FileDownload.ProgressListener progressListener = new FileDownload.ProgressListener(
-                                string.trim(), this.field_20490, realmsAnvilLevelStorageSource, downloadStatus, worldDownload
+                                string.trim(), this.field_20490, levelStorage, downloadStatus
                             );
                             FileDownload.DownloadCountingOutputStream downloadCountingOutputStream2 = new FileDownload.DownloadCountingOutputStream(
                                 outputStream2
@@ -234,11 +232,11 @@ public class FileDownload {
         return folder;
     }
 
-    private void untarGzipArchive(String name, File file, RealmsAnvilLevelStorageSource levelStorageSource) throws IOException {
+    private void untarGzipArchive(String name, File file, LevelStorage levelStorage) throws IOException {
         Pattern pattern = Pattern.compile(".*-([0-9]+)$");
         int i = 1;
 
-        for (char c : RealmsSharedConstants.ILLEGAL_FILE_CHARACTERS) {
+        for (char c : SharedConstants.INVALID_CHARS_LEVEL_NAME) {
             name = name.replace(c, '_');
         }
 
@@ -249,9 +247,9 @@ public class FileDownload {
         name = findAvailableFolderName(name);
 
         try {
-            for (RealmsLevelSummary realmsLevelSummary : levelStorageSource.getLevelList()) {
-                if (realmsLevelSummary.getLevelId().toLowerCase(Locale.ROOT).startsWith(name.toLowerCase(Locale.ROOT))) {
-                    Matcher matcher = pattern.matcher(realmsLevelSummary.getLevelId());
+            for (LevelSummary levelSummary : levelStorage.getLevelList()) {
+                if (levelSummary.getName().toLowerCase(Locale.ROOT).startsWith(name.toLowerCase(Locale.ROOT))) {
+                    Matcher matcher = pattern.matcher(levelSummary.getName());
                     if (matcher.matches()) {
                         if (Integer.valueOf(matcher.group(1)) > i) {
                             i = Integer.valueOf(matcher.group(1));
@@ -268,16 +266,16 @@ public class FileDownload {
         }
 
         String string2;
-        if (levelStorageSource.isNewLevelIdAcceptable(name) && i <= 1) {
+        if (levelStorage.isLevelNameValid(name) && i <= 1) {
             string2 = name;
         } else {
             string2 = name + (i == 1 ? "" : "-" + i);
-            if (!levelStorageSource.isNewLevelIdAcceptable(string2)) {
+            if (!levelStorage.isLevelNameValid(string2)) {
                 boolean bl = false;
 
                 while (!bl) {
                     string2 = name + (++i == 1 ? "" : "-" + i);
-                    if (levelStorageSource.isNewLevelIdAcceptable(string2)) {
+                    if (levelStorage.isLevelNameValid(string2)) {
                         bl = true;
                     }
                 }
@@ -285,7 +283,7 @@ public class FileDownload {
         }
 
         TarArchiveInputStream tarArchiveInputStream = null;
-        File file2 = new File(Realms.getGameDirectoryPath(), "saves");
+        File file2 = new File(MinecraftClient.getInstance().runDirectory.getAbsolutePath(), "saves");
 
         try {
             file2.mkdir();
@@ -300,16 +298,10 @@ public class FileDownload {
                     file3.mkdirs();
                 } else {
                     file3.createNewFile();
-                    byte[] bs = new byte[1024];
-                    BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(new FileOutputStream(file3));
-                    int j = 0;
 
-                    while ((j = tarArchiveInputStream.read(bs)) != -1) {
-                        bufferedOutputStream.write(bs, 0, j);
+                    try (FileOutputStream fileOutputStream = new FileOutputStream(file3)) {
+                        IOUtils.copy(tarArchiveInputStream, fileOutputStream);
                     }
-
-                    bufferedOutputStream.close();
-                    Object var32 = null;
                 }
             }
         } catch (Exception exception2) {
@@ -324,11 +316,24 @@ public class FileDownload {
                 file.delete();
             }
 
-            RealmsAnvilLevelStorageSource realmsAnvilLevelStorageSource3 = levelStorageSource;
-            realmsAnvilLevelStorageSource3.renameLevel(string2, string2.trim());
+            LevelStorage levelStorage4 = levelStorage;
+            levelStorage4.renameLevel(string2, string2.trim());
             File file6 = new File(file2, string2 + File.separator + "level.dat");
-            Realms.deletePlayerTag(file6);
+            method_25031(file6);
             this.resourcePackPath = new File(file2, string2 + File.separator + "resources.zip");
+        }
+    }
+
+    private static void method_25031(File file) {
+        if (file.exists()) {
+            try {
+                CompoundTag compoundTag = NbtIo.readCompressed(new FileInputStream(file));
+                CompoundTag compoundTag2 = compoundTag.getCompound("Data");
+                compoundTag2.remove("Player");
+                NbtIo.writeCompressed(compoundTag, new FileOutputStream(file));
+            } catch (Exception exception) {
+                exception.printStackTrace();
+            }
         }
     }
 
@@ -357,22 +362,14 @@ public class FileDownload {
     class ProgressListener implements ActionListener {
         private final String worldName;
         private final File tempFile;
-        private final RealmsAnvilLevelStorageSource levelStorageSource;
+        private final LevelStorage levelStorageSource;
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
-        private final WorldDownload worldDownload;
 
-        private ProgressListener(
-            String worldName,
-            File tempFile,
-            RealmsAnvilLevelStorageSource levelStorageSource,
-            RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus,
-            WorldDownload worldDownload
-        ) {
+        private ProgressListener(String worldName, File tempFile, LevelStorage levelStorage, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
             this.worldName = worldName;
             this.tempFile = tempFile;
-            this.levelStorageSource = levelStorageSource;
+            this.levelStorageSource = levelStorage;
             this.downloadStatus = downloadStatus;
-            this.worldDownload = worldDownload;
         }
 
         @Override

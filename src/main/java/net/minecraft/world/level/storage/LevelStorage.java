@@ -71,11 +71,6 @@ public class LevelStorage {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getName() {
-        return "Anvil";
-    }
-
-    @Environment(EnvType.CLIENT)
     public List<LevelSummary> getLevelList() throws LevelStorageException {
         if (!Files.isDirectory(this.savesDirectory)) {
             throw new LevelStorageException(new TranslatableText("selectWorld.load_folder_access").getString());

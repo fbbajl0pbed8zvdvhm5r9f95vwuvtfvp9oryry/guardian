@@ -25,22 +25,22 @@ public class CompassItem extends Item {
 
             @Environment(EnvType.CLIENT)
             @Override
-            public float call(ItemStack stack, @Nullable World world, @Nullable LivingEntity user) {
-                if (user == null && !stack.isInFrame()) {
+            public float call(ItemStack stack, @Nullable World world, @Nullable LivingEntity entity) {
+                if (entity == null && !stack.isInFrame()) {
                     return 0.0F;
                 }
 
-                boolean bl = user != null;
-                Entity entity = bl ? user : stack.getFrame();
+                boolean bl = entity != null;
+                Entity entity2 = bl ? entity : stack.getFrame();
                 if (world == null) {
-                    world = entity.world;
+                    world = entity2.world;
                 }
 
                 double f;
                 if (world.dimension.hasVisibleSky()) {
-                    double d = bl ? entity.yaw : this.getYaw((ItemFrameEntity)entity);
+                    double d = bl ? entity2.yaw : this.getYaw((ItemFrameEntity)entity2);
                     d = MathHelper.floorMod(d / 360.0, 1.0);
-                    double e = this.getAngleToSpawn(world, entity) / (float) (Math.PI * 2);
+                    double e = this.getAngleToSpawn(world, entity2) / (float) (Math.PI * 2);
                     f = 0.5 - (d - 0.25 - e);
                 } else {
                     f = Math.random();

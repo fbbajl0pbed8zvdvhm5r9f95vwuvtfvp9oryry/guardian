@@ -14,8 +14,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntity, PandaEntityModel<PandaEntity>> {
-    public PandaHeldItemFeatureRenderer(FeatureRendererContext<PandaEntity, PandaEntityModel<PandaEntity>> context) {
-        super(context);
+    public PandaHeldItemFeatureRenderer(FeatureRendererContext<PandaEntity, PandaEntityModel<PandaEntity>> featureRendererContext) {
+        super(featureRendererContext);
     }
 
     public void render(
@@ -31,7 +31,7 @@ public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntity, P
         float l
     ) {
         ItemStack itemStack = pandaEntity.getEquippedStack(EquipmentSlot.MAINHAND);
-        if (pandaEntity.isScared() && !pandaEntity.method_6524()) {
+        if (pandaEntity.isScared() && !pandaEntity.isScaredByThunderstorm()) {
             float m = -0.6F;
             float n = 1.4F;
             if (pandaEntity.isEating()) {

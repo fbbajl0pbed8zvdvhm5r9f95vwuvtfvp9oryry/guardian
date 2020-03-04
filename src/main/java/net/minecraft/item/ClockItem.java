@@ -22,11 +22,11 @@ public class ClockItem extends Item {
 
             @Environment(EnvType.CLIENT)
             @Override
-            public float call(ItemStack stack, @Nullable World world, @Nullable LivingEntity user) {
-                boolean bl = user != null;
-                Entity entity = bl ? user : stack.getFrame();
-                if (world == null && entity != null) {
-                    world = entity.world;
+            public float call(ItemStack stack, @Nullable World world, @Nullable LivingEntity entity) {
+                boolean bl = entity != null;
+                Entity entity2 = bl ? entity : stack.getFrame();
+                if (world == null && entity2 != null) {
+                    world = entity2.world;
                 }
 
                 if (world == null) {

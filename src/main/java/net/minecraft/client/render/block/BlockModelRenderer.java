@@ -363,29 +363,29 @@ public class BlockModelRenderer {
             BlockModelRenderer.NeighborData neighborData = BlockModelRenderer.NeighborData.getData(direction);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
             BlockModelRenderer.BrightnessCache brightnessCache = BlockModelRenderer.brightnessCache.get();
-            mutable.set(blockPos).setOffset(neighborData.faces[0]);
+            mutable.move(blockPos, neighborData.faces[0]);
             BlockState blockState = world.getBlockState(mutable);
             int i = brightnessCache.getInt(blockState, world, mutable);
             float f = brightnessCache.getFloat(blockState, world, mutable);
-            mutable.set(blockPos).setOffset(neighborData.faces[1]);
+            mutable.move(blockPos, neighborData.faces[1]);
             BlockState blockState2 = world.getBlockState(mutable);
             int j = brightnessCache.getInt(blockState2, world, mutable);
             float g = brightnessCache.getFloat(blockState2, world, mutable);
-            mutable.set(blockPos).setOffset(neighborData.faces[2]);
+            mutable.move(blockPos, neighborData.faces[2]);
             BlockState blockState3 = world.getBlockState(mutable);
             int k = brightnessCache.getInt(blockState3, world, mutable);
             float h = brightnessCache.getFloat(blockState3, world, mutable);
-            mutable.set(blockPos).setOffset(neighborData.faces[3]);
+            mutable.move(blockPos, neighborData.faces[3]);
             BlockState blockState4 = world.getBlockState(mutable);
             int l = brightnessCache.getInt(blockState4, world, mutable);
             float m = brightnessCache.getFloat(blockState4, world, mutable);
-            mutable.set(blockPos).setOffset(neighborData.faces[0]).setOffset(direction);
+            mutable.move(blockPos, neighborData.faces[0]).setOffset(direction);
             boolean bl2 = world.getBlockState(mutable).getOpacity(world, mutable) == 0;
-            mutable.set(blockPos).setOffset(neighborData.faces[1]).setOffset(direction);
+            mutable.move(blockPos, neighborData.faces[1]).setOffset(direction);
             boolean bl3 = world.getBlockState(mutable).getOpacity(world, mutable) == 0;
-            mutable.set(blockPos).setOffset(neighborData.faces[2]).setOffset(direction);
+            mutable.move(blockPos, neighborData.faces[2]).setOffset(direction);
             boolean bl4 = world.getBlockState(mutable).getOpacity(world, mutable) == 0;
-            mutable.set(blockPos).setOffset(neighborData.faces[3]).setOffset(direction);
+            mutable.move(blockPos, neighborData.faces[3]).setOffset(direction);
             boolean bl5 = world.getBlockState(mutable).getOpacity(world, mutable) == 0;
             float p;
             int q;
@@ -393,7 +393,7 @@ public class BlockModelRenderer {
                 p = f;
                 q = i;
             } else {
-                mutable.set(blockPos).setOffset(neighborData.faces[0]).setOffset(neighborData.faces[2]);
+                mutable.move(blockPos, neighborData.faces[0]).setOffset(neighborData.faces[2]);
                 BlockState blockState5 = world.getBlockState(mutable);
                 p = brightnessCache.getFloat(blockState5, world, mutable);
                 q = brightnessCache.getInt(blockState5, world, mutable);
@@ -405,7 +405,7 @@ public class BlockModelRenderer {
                 t = f;
                 u = i;
             } else {
-                mutable.set(blockPos).setOffset(neighborData.faces[0]).setOffset(neighborData.faces[3]);
+                mutable.move(blockPos, neighborData.faces[0]).setOffset(neighborData.faces[3]);
                 BlockState blockState6 = world.getBlockState(mutable);
                 t = brightnessCache.getFloat(blockState6, world, mutable);
                 u = brightnessCache.getInt(blockState6, world, mutable);
@@ -417,7 +417,7 @@ public class BlockModelRenderer {
                 x = f;
                 y = i;
             } else {
-                mutable.set(blockPos).setOffset(neighborData.faces[1]).setOffset(neighborData.faces[2]);
+                mutable.move(blockPos, neighborData.faces[1]).setOffset(neighborData.faces[2]);
                 BlockState blockState7 = world.getBlockState(mutable);
                 x = brightnessCache.getFloat(blockState7, world, mutable);
                 y = brightnessCache.getInt(blockState7, world, mutable);
@@ -429,14 +429,14 @@ public class BlockModelRenderer {
                 bb = f;
                 cb = i;
             } else {
-                mutable.set(blockPos).setOffset(neighborData.faces[1]).setOffset(neighborData.faces[3]);
+                mutable.move(blockPos, neighborData.faces[1]).setOffset(neighborData.faces[3]);
                 BlockState blockState8 = world.getBlockState(mutable);
                 bb = brightnessCache.getFloat(blockState8, world, mutable);
                 cb = brightnessCache.getInt(blockState8, world, mutable);
             }
 
             int db = brightnessCache.getInt(state, world, pos);
-            mutable.set(pos).setOffset(direction);
+            mutable.move(pos, direction);
             BlockState blockState9 = world.getBlockState(mutable);
             if (flags.get(0) || !blockState9.isFullOpaque(world, mutable)) {
                 db = brightnessCache.getInt(blockState9, world, mutable);

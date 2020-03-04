@@ -93,7 +93,8 @@ public class SummonCommand {
         }
 
         if (initialize && entity2 instanceof MobEntity) {
-            ((MobEntity)entity2).initialize(source.getWorld(), source.getWorld().getLocalDifficulty(new BlockPos(entity2)), SpawnType.COMMAND, null, null);
+            ((MobEntity)entity2)
+                .initialize(source.getWorld(), source.getWorld().getLocalDifficulty(entity2.getSenseCenterPos()), SpawnType.COMMAND, null, null);
         }
 
         source.sendFeedback(new TranslatableText("commands.summon.success", entity2.getDisplayName()), true);

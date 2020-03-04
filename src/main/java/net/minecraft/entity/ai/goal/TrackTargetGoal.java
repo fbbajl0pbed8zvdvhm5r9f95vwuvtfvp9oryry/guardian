@@ -10,7 +10,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.scoreboard.AbstractTeam;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class TrackTargetGoal extends Goal {
@@ -102,7 +101,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.isInWalkTargetRange(new BlockPos(target))) {
+        if (!this.mob.isInWalkTargetRange(target.getSenseCenterPos())) {
             return false;
         }
 

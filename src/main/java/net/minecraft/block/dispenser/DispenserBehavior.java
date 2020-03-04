@@ -134,13 +134,13 @@ public interface DispenserBehavior {
             Items.SPLASH_POTION,
             new DispenserBehavior() {
                 @Override
-                public ItemStack dispense(BlockPointer location, ItemStack stack) {
+                public ItemStack dispense(BlockPointer pointer, ItemStack stack) {
                     return (new ProjectileDispenserBehavior() {
                             @Override
                             protected Projectile createProjectile(World position, Position stackx, ItemStack itemStack) {
                                 return Util.make(
                                     new ThrownPotionEntity(position, stackx.getX(), stackx.getY(), stackx.getZ()),
-                                    thrownPotionEntity -> thrownPotionEntity.setItemStack(itemStack)
+                                    thrownPotionEntity -> thrownPotionEntity.setItem(itemStack)
                                 );
                             }
 
@@ -154,7 +154,7 @@ public interface DispenserBehavior {
                                 return super.getForce() * 1.25F;
                             }
                         })
-                        .dispense(location, stack);
+                        .dispense(pointer, stack);
                 }
             }
         );
@@ -162,13 +162,13 @@ public interface DispenserBehavior {
             Items.LINGERING_POTION,
             new DispenserBehavior() {
                 @Override
-                public ItemStack dispense(BlockPointer location, ItemStack stack) {
+                public ItemStack dispense(BlockPointer pointer, ItemStack stack) {
                     return (new ProjectileDispenserBehavior() {
                             @Override
                             protected Projectile createProjectile(World position, Position stackx, ItemStack itemStack) {
                                 return Util.make(
                                     new ThrownPotionEntity(position, stackx.getX(), stackx.getY(), stackx.getZ()),
-                                    thrownPotionEntity -> thrownPotionEntity.setItemStack(itemStack)
+                                    thrownPotionEntity -> thrownPotionEntity.setItem(itemStack)
                                 );
                             }
 
@@ -182,7 +182,7 @@ public interface DispenserBehavior {
                                 return super.getForce() * 1.25F;
                             }
                         })
-                        .dispense(location, stack);
+                        .dispense(pointer, stack);
                 }
             }
         );

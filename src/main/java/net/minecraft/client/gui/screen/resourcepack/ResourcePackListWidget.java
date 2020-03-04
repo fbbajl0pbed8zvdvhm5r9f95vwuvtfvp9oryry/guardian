@@ -52,7 +52,7 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    protected int getScrollbarPositionX() {
         return this.right - 6;
     }
 

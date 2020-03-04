@@ -42,18 +42,14 @@ public class CommandBlockBlockEntity extends BlockEntity {
         @Environment(EnvType.CLIENT)
         @Override
         public Vec3d getPos() {
-            return new Vec3d(
-                CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
-            );
+            return Vec3d.method_24953(CommandBlockBlockEntity.this.pos);
         }
 
         @Override
         public ServerCommandSource getSource() {
             return new ServerCommandSource(
                 this,
-                new Vec3d(
-                    CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
-                ),
+                Vec3d.method_24953(CommandBlockBlockEntity.this.pos),
                 Vec2f.ZERO,
                 this.getWorld(),
                 2,

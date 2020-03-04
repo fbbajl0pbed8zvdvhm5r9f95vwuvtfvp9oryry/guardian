@@ -21,17 +21,17 @@ public class LiteralText extends BaseText {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
 
-        if (!(o instanceof LiteralText)) {
+        if (!(obj instanceof LiteralText)) {
             return false;
         }
 
-        LiteralText literalText = (LiteralText)o;
-        return this.string.equals(literalText.getRawString()) && super.equals(o);
+        LiteralText literalText = (LiteralText)obj;
+        return this.string.equals(literalText.getRawString()) && super.equals(obj);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.decoration.LeadKnotEntity;
+import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.tag.BlockTags;
@@ -33,7 +33,7 @@ public class LeadItem extends Item {
     }
 
     public static ActionResult attachHeldMobsToBlock(PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        LeadKnotEntity leadKnotEntity = null;
+        LeashKnotEntity leashKnotEntity = null;
         boolean bl = false;
         double d = 7.0;
         int i = blockPos.getX();
@@ -42,11 +42,11 @@ public class LeadItem extends Item {
 
         for (MobEntity mobEntity : world.getNonSpectatingEntities(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
             if (mobEntity.getHoldingEntity() == playerEntity) {
-                if (leadKnotEntity == null) {
-                    leadKnotEntity = LeadKnotEntity.getOrCreate(world, blockPos);
+                if (leashKnotEntity == null) {
+                    leashKnotEntity = LeashKnotEntity.getOrCreate(world, blockPos);
                 }
 
-                mobEntity.attachLeash(leadKnotEntity, true);
+                mobEntity.attachLeash(leashKnotEntity, true);
                 bl = true;
             }
         }

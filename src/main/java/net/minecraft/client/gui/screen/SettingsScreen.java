@@ -42,12 +42,12 @@ public class SettingsScreen extends Screen {
         for (Option option : OPTIONS) {
             int j = this.width / 2 - 155 + i % 2 * 160;
             int k = this.height / 6 - 12 + 24 * (i >> 1);
-            this.addButton(option.createButton(this.minecraft.options, j, k, 150));
+            this.addButton(option.createButton(this.client.options, j, k, 150));
             i++;
         }
 
-        if (this.minecraft.world != null) {
-            this.difficulty = this.minecraft.world.getDifficulty();
+        if (this.client.world != null) {
+            this.difficulty = this.client.world.getDifficulty();
             this.difficultyButton = this.addButton(
                 new ButtonWidget(
                     this.width / 2 - 155 + i % 2 * 160,
@@ -57,31 +57,31 @@ public class SettingsScreen extends Screen {
                     this.getDifficultyButtonText(this.difficulty),
                     buttonWidget -> {
                         this.difficulty = Difficulty.byOrdinal(this.difficulty.getId() + 1);
-                        this.minecraft.getNetworkHandler().sendPacket(new UpdateDifficultyC2SPacket(this.difficulty));
+                        this.client.getNetworkHandler().sendPacket(new UpdateDifficultyC2SPacket(this.difficulty));
                         this.difficultyButton.setMessage(this.getDifficultyButtonText(this.difficulty));
                     }
                 )
             );
-            if (this.minecraft.isIntegratedServerRunning() && !this.minecraft.world.getLevelProperties().isHardcore()) {
+            if (this.client.isIntegratedServerRunning() && !this.client.world.getLevelProperties().isHardcore()) {
                 this.difficultyButton.setWidth(this.difficultyButton.getWidth() - 20);
                 this.lockDifficultyButton = this.addButton(
                     new LockButtonWidget(
                         this.difficultyButton.x + this.difficultyButton.getWidth(),
                         this.difficultyButton.y,
-                        buttonWidget -> this.minecraft
+                        buttonWidget -> this.client
                             .openScreen(
                                 new ConfirmScreen(
                                     this::lockDifficulty,
                                     new TranslatableText("difficulty.lock.title"),
                                     new TranslatableText(
                                         "difficulty.lock.question",
-                                        new TranslatableText("options.difficulty." + this.minecraft.world.getLevelProperties().getDifficulty().getName())
+                                        new TranslatableText("options.difficulty." + this.client.world.getLevelProperties().getDifficulty().getName())
                                     )
                                 )
                             )
                     )
                 );
-                this.lockDifficultyButton.setLocked(this.minecraft.world.getLevelProperties().isDifficultyLocked());
+                this.lockDifficultyButton.setLocked(this.client.world.getLevelProperties().isDifficultyLocked());
                 this.lockDifficultyButton.active = !this.lockDifficultyButton.isLocked();
                 this.difficultyButton.active = !this.lockDifficultyButton.isLocked();
             } else {
@@ -112,7 +112,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.skinCustomisation"),
-                buttonWidget -> this.minecraft.openScreen(new SkinOptionsScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new SkinOptionsScreen(this, this.settings))
             )
         );
         this.addButton(
@@ -122,7 +122,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.sounds"),
-                buttonWidget -> this.minecraft.openScreen(new SoundOptionsScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new SoundOptionsScreen(this, this.settings))
             )
         );
         this.addButton(
@@ -132,7 +132,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.video"),
-                buttonWidget -> this.minecraft.openScreen(new VideoOptionsScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new VideoOptionsScreen(this, this.settings))
             )
         );
         this.addButton(
@@ -142,7 +142,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.controls"),
-                buttonWidget -> this.minecraft.openScreen(new ControlsOptionsScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new ControlsOptionsScreen(this, this.settings))
             )
         );
         this.addButton(
@@ -152,7 +152,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.language"),
-                buttonWidget -> this.minecraft.openScreen(new LanguageOptionsScreen(this, this.settings, this.minecraft.getLanguageManager()))
+                buttonWidget -> this.client.openScreen(new LanguageOptionsScreen(this, this.settings, this.client.getLanguageManager()))
             )
         );
         this.addButton(
@@ -162,7 +162,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.chat.title"),
-                buttonWidget -> this.minecraft.openScreen(new ChatOptionsScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new ChatOptionsScreen(this, this.settings))
             )
         );
         this.addButton(
@@ -172,7 +172,7 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.resourcepack"),
-                buttonWidget -> this.minecraft.openScreen(new ResourcePackOptionsScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new ResourcePackOptionsScreen(this, this.settings))
             )
         );
         this.addButton(
@@ -182,12 +182,12 @@ public class SettingsScreen extends Screen {
                 150,
                 20,
                 I18n.translate("options.accessibility.title"),
-                buttonWidget -> this.minecraft.openScreen(new AccessibilityScreen(this, this.settings))
+                buttonWidget -> this.client.openScreen(new AccessibilityScreen(this, this.settings))
             )
         );
         this.addButton(
             new ButtonWidget(
-                this.width / 2 - 100, this.height / 6 + 168, 200, 20, I18n.translate("gui.done"), buttonWidget -> this.minecraft.openScreen(this.parent)
+                this.width / 2 - 100, this.height / 6 + 168, 200, 20, I18n.translate("gui.done"), buttonWidget -> this.client.openScreen(this.parent)
             )
         );
     }
@@ -197,9 +197,9 @@ public class SettingsScreen extends Screen {
     }
 
     private void lockDifficulty(boolean difficultyLocked) {
-        this.minecraft.openScreen(this);
-        if (difficultyLocked && this.minecraft.world != null) {
-            this.minecraft.getNetworkHandler().sendPacket(new UpdateDifficultyLockC2SPacket(true));
+        this.client.openScreen(this);
+        if (difficultyLocked && this.client.world != null) {
+            this.client.getNetworkHandler().sendPacket(new UpdateDifficultyLockC2SPacket(true));
             this.lockDifficultyButton.setLocked(true);
             this.lockDifficultyButton.active = false;
             this.difficultyButton.active = false;
@@ -214,7 +214,7 @@ public class SettingsScreen extends Screen {
     @Override
     public void render(int mouseX, int mouseY, float delta) {
         this.renderBackground();
-        this.drawCenteredString(this.font, this.title.asFormattedString(), this.width / 2, 15, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title.asFormattedString(), this.width / 2, 15, 16777215);
         super.render(mouseX, mouseY, delta);
     }
 }

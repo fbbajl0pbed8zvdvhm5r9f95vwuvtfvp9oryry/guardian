@@ -212,7 +212,7 @@ public abstract class World implements IWorld, AutoCloseable {
             if ((flags & 1) != 0) {
                 this.updateNeighbors(pos, blockState.getBlock());
                 if (!this.isClient && state.hasComparatorOutput()) {
-                    this.updateHorizontalAdjacent(pos, block);
+                    this.updateComparators(pos, block);
                 }
             }
 
@@ -531,15 +531,14 @@ public abstract class World implements IWorld, AutoCloseable {
         int l = MathHelper.ceil(box.y2);
         int m = MathHelper.floor(box.z1);
         int n = MathHelper.ceil(box.z2);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.get()) {
-            for (int o = i; o < j; o++) {
-                for (int p = k; p < l; p++) {
-                    for (int q = m; q < n; q++) {
-                        BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                        if (!blockState.isAir()) {
-                            return true;
-                        }
+        for (int o = i; o < j; o++) {
+            for (int p = k; p < l; p++) {
+                for (int q = m; q < n; q++) {
+                    BlockState blockState = this.getBlockState(mutable.set(o, p, q));
+                    if (!blockState.isAir()) {
+                        return true;
                     }
                 }
             }
@@ -556,14 +555,14 @@ public abstract class World implements IWorld, AutoCloseable {
         int m = MathHelper.floor(box.z1);
         int n = MathHelper.ceil(box.z2);
         if (this.isRegionLoaded(i, k, m, j, l, n)) {
-            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.get()) {
-                for (int o = i; o < j; o++) {
-                    for (int p = k; p < l; p++) {
-                        for (int q = m; q < n; q++) {
-                            BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                            if (blockState.matches(BlockTags.FIRE) || blockState.getBlock() == Blocks.LAVA) {
-                                return true;
-                            }
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        BlockState blockState = this.getBlockState(mutable.set(o, p, q));
+                        if (blockState.matches(BlockTags.FIRE) || blockState.getBlock() == Blocks.LAVA) {
+                            return true;
                         }
                     }
                 }
@@ -583,14 +582,14 @@ public abstract class World implements IWorld, AutoCloseable {
         int m = MathHelper.floor(area.z1);
         int n = MathHelper.ceil(area.z2);
         if (this.isRegionLoaded(i, k, m, j, l, n)) {
-            try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.get()) {
-                for (int o = i; o < j; o++) {
-                    for (int p = k; p < l; p++) {
-                        for (int q = m; q < n; q++) {
-                            BlockState blockState = this.getBlockState(pooledMutable.set(o, p, q));
-                            if (blockState.getBlock() == block) {
-                                return blockState;
-                            }
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+            for (int o = i; o < j; o++) {
+                for (int p = k; p < l; p++) {
+                    for (int q = m; q < n; q++) {
+                        BlockState blockState = this.getBlockState(mutable.set(o, p, q));
+                        if (blockState.getBlock() == block) {
+                            return blockState;
                         }
                     }
                 }
@@ -641,15 +640,9 @@ public abstract class World implements IWorld, AutoCloseable {
         return explosion;
     }
 
-    public boolean extinguishFire(@Nullable PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {
-        blockPos = blockPos.offset(direction);
-        if (this.getBlockState(blockPos).matches(BlockTags.FIRE)) {
-            this.playLevelEvent(playerEntity, 1009, blockPos, 0);
-            this.removeBlock(blockPos, false);
-            return true;
-        } else {
-            return false;
-        }
+    @Environment(EnvType.CLIENT)
+    public String getDebugString() {
+        return this.chunkManager.getDebugString();
     }
 
     @Nullable
@@ -677,11 +670,6 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return blockEntity;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugString() {
-        return this.chunkManager.getDebugString();
     }
 
     @Nullable
@@ -746,7 +734,7 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         Chunk chunk = this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
-        return chunk == null ? false : chunk.getBlockState(blockPos).hasSolidSurface(this, blockPos, entity, direction);
+        return chunk == null ? false : chunk.getBlockState(blockPos).isSideOpaque(this, blockPos, entity, direction);
     }
 
     public boolean isTopSolid(BlockPos pos, Entity entity) {
@@ -963,12 +951,12 @@ public abstract class World implements IWorld, AutoCloseable {
         return i;
     }
 
-    public void setTime(long time) {
-        this.properties.setTime(time);
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
+    }
+
+    public void setTime(long time) {
+        this.properties.setTime(time);
     }
 
     @Override
@@ -1040,24 +1028,24 @@ public abstract class World implements IWorld, AutoCloseable {
         return MathHelper.lerp(f, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(f);
     }
 
+    public float getRainGradient(float f) {
+        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float thunderGradient) {
         this.thunderGradientPrev = thunderGradient;
         this.thunderGradient = thunderGradient;
     }
 
-    public float getRainGradient(float f) {
-        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
-    }
-
-    public boolean isThundering() {
-        return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRainGradient(float rainGradient) {
         this.rainGradientPrev = rainGradient;
         this.rainGradient = rainGradient;
+    }
+
+    public boolean isThundering() {
+        return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
     }
 
     public boolean isRaining() {
@@ -1113,13 +1101,13 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public abstract void setBlockBreakingInfo(int entityId, BlockPos pos, int progress);
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double x, double y, double z, double velocityX, double velocityY, double velocityZ, @Nullable CompoundTag tag) {
     }
 
-    public void updateHorizontalAdjacent(BlockPos pos, Block block) {
+    public abstract Scoreboard getScoreboard();
+
+    public void updateComparators(BlockPos pos, Block block) {
         for (Direction direction : Direction.Type.HORIZONTAL) {
             BlockPos blockPos = pos.offset(direction);
             if (this.isChunkLoaded(blockPos)) {

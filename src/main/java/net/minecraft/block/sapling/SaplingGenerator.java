@@ -23,7 +23,7 @@ public abstract class SaplingGenerator {
         }
 
         iWorld.setBlockState(blockPos, Blocks.AIR.getDefaultState(), 4);
-        configuredFeature.config.method_23916();
+        configuredFeature.config.ignoreFluidCheck();
         if (configuredFeature.generate(iWorld, (ChunkGenerator<? extends ChunkGeneratorConfig>)chunkGenerator, random, blockPos)) {
             return true;
         }

@@ -29,16 +29,16 @@ public class VillagerResourceMetadata {
             .collect(Collectors.toMap(VillagerResourceMetadata.HatType::getName, hatType -> (VillagerResourceMetadata.HatType)hatType));
         private final String name;
 
-        HatType(String string) {
-            this.name = string;
+        HatType(String name) {
+            this.name = name;
         }
 
         public String getName() {
             return this.name;
         }
 
-        public static VillagerResourceMetadata.HatType from(String string) {
-            return byName.getOrDefault(string, NONE);
+        public static VillagerResourceMetadata.HatType from(String name) {
+            return byName.getOrDefault(name, NONE);
         }
     }
 }

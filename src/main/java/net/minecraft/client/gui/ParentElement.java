@@ -81,6 +81,7 @@ public interface ParentElement extends Element {
 
     default void setInitialFocus(@Nullable Element element) {
         this.setFocused(element);
+        element.changeFocus(true);
     }
 
     default void focusOn(@Nullable Element element) {

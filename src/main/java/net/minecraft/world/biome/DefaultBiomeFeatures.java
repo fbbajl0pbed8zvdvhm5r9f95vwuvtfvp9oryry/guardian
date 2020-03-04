@@ -233,7 +233,7 @@ public class DefaultBiomeFeatures {
         .baseHeight(5)
         .heightRandA(3)
         .foliageHeight(3)
-        .maxWaterDepth(1)
+        .maxFluidDepth(1)
         .treeDecorators(ImmutableList.of(new LeaveVineTreeDecorator()))
         .build();
     public static final BranchedTreeFeatureConfig FANCY_TREE_CONFIG = new BranchedTreeFeatureConfig.Builder(
@@ -1509,7 +1509,7 @@ public class DefaultBiomeFeatures {
         biome.addFeature(
             GenerationStep.Feature.VEGETAL_DECORATION,
             Feature.HUGE_FUNGUS
-                .configure(HugeFungusFeatureConfig.field_22432)
+                .configure(HugeFungusFeatureConfig.CRIMSON_FUNGUS_NOT_PLANTED_CONFIG)
                 .createDecoratedFeature(Decorator.COUNT_HEIGHTMAP.configure(new CountDecoratorConfig(8)))
         );
         biome.addFeature(
@@ -1524,7 +1524,7 @@ public class DefaultBiomeFeatures {
         biome.addFeature(
             GenerationStep.Feature.VEGETAL_DECORATION,
             Feature.HUGE_FUNGUS
-                .configure(HugeFungusFeatureConfig.field_22434)
+                .configure(HugeFungusFeatureConfig.WARPED_FUNGUS_NOT_PLANTED_CONFIG)
                 .createDecoratedFeature(Decorator.COUNT_HEIGHTMAP.configure(new CountDecoratorConfig(8)))
         );
         biome.addFeature(

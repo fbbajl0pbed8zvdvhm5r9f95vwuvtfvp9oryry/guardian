@@ -66,7 +66,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             this.headTrackingIncrements--;
         }
 
-        this.field_7505 = this.field_7483;
+        this.prevStrideDistance = this.strideDistance;
         this.tickHandSwing();
         float h;
         if (this.onGround && !(this.getHealth() <= 0.0F)) {
@@ -81,7 +81,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             float i = 0.0F;
         }
 
-        this.field_7483 = this.field_7483 + (h - this.field_7483) * 0.4F;
+        this.strideDistance = this.strideDistance + (h - this.strideDistance) * 0.4F;
         this.world.getProfiler().push("push");
         this.tickCramming();
         this.world.getProfiler().pop();

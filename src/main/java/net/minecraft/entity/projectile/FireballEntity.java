@@ -33,12 +33,6 @@ public class FireballEntity extends AbstractFireballEntity {
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
         if (!this.world.isClient) {
-            if (hitResult.getType() == HitResult.Type.ENTITY) {
-                Entity entity = ((EntityHitResult)hitResult).getEntity();
-                entity.damage(DamageSource.explosiveProjectile(this, this.owner), 6.0F);
-                this.dealDamage(this.owner, entity);
-            }
-
             boolean bl = this.world.getGameRules().getBoolean(GameRules.MOB_GRIEFING);
             this.world
                 .createExplosion(
@@ -51,6 +45,19 @@ public class FireballEntity extends AbstractFireballEntity {
                     bl ? Explosion.DestructionType.DESTROY : Explosion.DestructionType.NONE
                 );
             this.remove();
+        }
+    }
+
+    @Override
+    protected void onEntityHit(EntityHitResult entityHitResult) {
+        super.onEntityHit(entityHitResult);
+        if (!this.world.isClient) {
+            Entity entity = entityHitResult.getEntity();
+            Entity entity2 = this.getOwner();
+            entity.damage(DamageSource.explosiveProjectile(this, entity2), 6.0F);
+            if (entity2 instanceof LivingEntity) {
+                this.dealDamage((LivingEntity)entity2, entity);
+            }
         }
     }
 

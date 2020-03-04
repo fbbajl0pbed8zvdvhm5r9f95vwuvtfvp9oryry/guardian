@@ -88,7 +88,7 @@ public class LightmapTextureManager implements AutoCloseable {
                     g = f * 0.95F + 0.05F;
                 }
 
-                float i = this.client.player.method_3140();
+                float i = this.client.player.getUnderwaterVisibility();
                 float j;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
                     j = GameRenderer.getNightVisionStrength(this.client.player, delta);
