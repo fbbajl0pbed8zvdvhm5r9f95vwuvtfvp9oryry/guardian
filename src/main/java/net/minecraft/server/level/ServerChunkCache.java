@@ -339,7 +339,6 @@ public class ServerChunkCache extends ChunkSource {
         if (!bl) {
             this.level.getProfiler().push("pollingChunks");
             int i = this.level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-            BlockPos blockPos = this.level.getSharedSpawnPos();
             boolean bl3 = levelData.getGameTime() % 400L == 0L;
             this.level.getProfiler().push("naturalSpawnCount");
             int j = this.distanceManager.getNaturalSpawnChunkCount();
@@ -358,15 +357,15 @@ public class ServerChunkCache extends ChunkSource {
                         levelChunk.setInhabitedTime(levelChunk.getInhabitedTime() + m);
                         if (bl2 && (this.spawnEnemies || this.spawnFriendlies) && this.level.getWorldBorder().isWithinBounds(levelChunk.getPos())) {
                             this.level.getProfiler().push("spawner");
-                            MobCategory[] var14 = mobCategorys;
-                            int var15 = mobCategorys.length;
+                            MobCategory[] var13 = mobCategorys;
+                            int var14 = mobCategorys.length;
 
-                            for(int var16 = 0; var16 < var15; ++var16) {
-                                MobCategory mobCategory = var14[var16];
+                            for(int var15 = 0; var15 < var14; ++var15) {
+                                MobCategory mobCategory = var13[var15];
                                 if (mobCategory != MobCategory.MISC && (!mobCategory.isFriendly() || this.spawnFriendlies) && (mobCategory.isFriendly() || this.spawnEnemies) && (!mobCategory.isPersistent() || bl3)) {
                                     int k = mobCategory.getMaxInstancesPerChunk() * j / MAGIC_NUMBER;
                                     if (object2IntMap.getInt(mobCategory) <= k) {
-                                        NaturalSpawner.spawnCategoryForChunk(mobCategory, this.level, levelChunk, blockPos);
+                                        NaturalSpawner.spawnCategoryForChunk(mobCategory, this.level, levelChunk);
                                     }
                                 }
                             }

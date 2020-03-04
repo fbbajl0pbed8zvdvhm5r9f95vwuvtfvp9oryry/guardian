@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
@@ -34,7 +33,7 @@ public class NoSurfaceOreFeature extends Feature<OreConfiguration> {
         int j = this.getRandomPlacementInOneAxisRelativeToOrigin(random, i);
         int k = this.getRandomPlacementInOneAxisRelativeToOrigin(random, i);
         int l = this.getRandomPlacementInOneAxisRelativeToOrigin(random, i);
-        mutableBlockPos.set((Vec3i)blockPos).move(j, k, l);
+        mutableBlockPos.setWithOffset(blockPos, j, k, l);
     }
 
     private int getRandomPlacementInOneAxisRelativeToOrigin(Random random, int i) {
@@ -48,7 +47,7 @@ public class NoSurfaceOreFeature extends Feature<OreConfiguration> {
 
         for(int var6 = 0; var6 < var5; ++var6) {
             Direction direction = var4[var6];
-            mutableBlockPos.set((Vec3i)blockPos).move(direction);
+            mutableBlockPos.setWithOffset(blockPos, direction);
             if (levelAccessor.getBlockState(mutableBlockPos).isAir()) {
                 return true;
             }

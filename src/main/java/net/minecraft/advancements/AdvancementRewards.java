@@ -14,7 +14,6 @@ import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +43,7 @@ public class AdvancementRewards {
 
     public void grant(ServerPlayer serverPlayer) {
         serverPlayer.giveExperiencePoints(this.experience);
-        LootContext lootContext = (new LootContext.Builder(serverPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.BLOCK_POS, new BlockPos(serverPlayer)).withRandom(serverPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_REWARD);
+        LootContext lootContext = (new LootContext.Builder(serverPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.BLOCK_POS, serverPlayer.blockPosition()).withRandom(serverPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean bl = false;
         ResourceLocation[] var4 = this.loot;
         int var5 = var4.length;

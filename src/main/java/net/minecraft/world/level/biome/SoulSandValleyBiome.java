@@ -2,6 +2,7 @@ package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Blocks;
@@ -26,7 +27,7 @@ public class SoulSandValleyBiome extends Biome {
             return 0.0;
         }, (random) -> {
             return 0.0;
-        })).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.5F, 1.0F))));
+        })).ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP).ambientMoodSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD).ambientAdditionsSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.5F, 1.0F))));
         this.addStructureStart(Feature.NETHER_BRIDGE.configured(FeatureConfiguration.NONE));
         this.addStructureStart(Feature.NETHER_FOSSIL.configured(FeatureConfiguration.NONE));
         this.addCarver(GenerationStep.Carving.AIR, makeCarver(WorldCarver.NETHER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));

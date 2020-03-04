@@ -16,7 +16,7 @@ public class EntityPosWrapper implements PositionWrapper {
     }
 
     public BlockPos getPos() {
-        return new BlockPos(this.entity);
+        return this.entity.blockPosition();
     }
 
     public Vec3 getLookAtPos() {

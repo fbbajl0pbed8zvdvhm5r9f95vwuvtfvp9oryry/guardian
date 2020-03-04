@@ -4,7 +4,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -114,7 +113,7 @@ public abstract class HangingEntity extends Entity {
                 for(int l = 0; l < j; ++l) {
                     int m = (i - 1) / -2;
                     int n = (j - 1) / -2;
-                    mutableBlockPos.set((Vec3i)blockPos).move(direction, k + m).move(Direction.UP, l + n);
+                    mutableBlockPos.set(blockPos).move(direction, k + m).move(Direction.UP, l + n);
                     BlockState blockState = this.level.getBlockState(mutableBlockPos);
                     if (!blockState.getMaterial().isSolid() && !DiodeBlock.isDiode(blockState)) {
                         return false;

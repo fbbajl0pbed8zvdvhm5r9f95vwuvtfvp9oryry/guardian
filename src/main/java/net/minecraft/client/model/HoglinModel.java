@@ -79,18 +79,9 @@ public class HoglinModel extends AgeableListModel<Hoglin> {
         this.rightEar.zRot = -0.6981317F - g * Mth.sin(f);
         this.leftEar.zRot = 0.6981317F + g * Mth.sin(f);
         this.head.yRot = i * 0.017453292F;
-        int k = hoglin.getAttackAnimationRemainingTicks();
-        if (k > 0) {
-            int l = 10 - k;
-            float m = Mth.triangleWave((float)l, 10.0F);
-            float n = (-m + 1.0F) / 2.0F;
-            float o = -1.2217305F * n;
-            this.head.xRot = 0.87266463F + o;
-        } else {
-            this.head.xRot = 0.87266463F;
-        }
-
-        float p = 1.2F;
+        float k = 1.0F - (float)Mth.abs(10 - 2 * hoglin.getAttackAnimationRemainingTicks()) / 10.0F;
+        this.head.xRot = Mth.lerp(k, 0.87266463F, -0.34906584F);
+        float l = 1.2F;
         this.frontRightLeg.xRot = Mth.cos(f) * 1.2F * g;
         this.frontLeftLeg.xRot = Mth.cos(f + 3.1415927F) * 1.2F * g;
         this.backRightLeg.xRot = this.frontLeftLeg.xRot;

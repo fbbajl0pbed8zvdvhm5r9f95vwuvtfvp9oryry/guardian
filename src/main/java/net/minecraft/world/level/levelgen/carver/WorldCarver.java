@@ -10,7 +10,6 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.Vec3i;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
@@ -107,7 +106,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             bitSet.set(q);
             mutableBlockPos.set(l, o, m);
             BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
-            BlockState blockState2 = chunkAccess.getBlockState(mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.UP));
+            BlockState blockState2 = chunkAccess.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.UP));
             if (blockState.getBlock() == Blocks.GRASS_BLOCK || blockState.getBlock() == Blocks.MYCELIUM) {
                 atomicBoolean.set(true);
             }
@@ -120,7 +119,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
                 } else {
                     chunkAccess.setBlockState(mutableBlockPos, CAVE_AIR, false);
                     if (atomicBoolean.get()) {
-                        mutableBlockPos3.set((Vec3i)mutableBlockPos).move(Direction.DOWN);
+                        mutableBlockPos3.setWithOffset(mutableBlockPos, Direction.DOWN);
                         if (chunkAccess.getBlockState(mutableBlockPos3).getBlock() == Blocks.DIRT) {
                             chunkAccess.setBlockState(mutableBlockPos3, ((Biome)function.apply(mutableBlockPos)).getSurfaceBuilderConfig().getTopMaterial(), false);
                         }

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 
 public final class OceanBiome extends Biome {
     public OceanBiome() {
-        super((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilder.DEFAULT, SurfaceBuilder.CONFIG_GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.OCEAN).depth(-1.0F).scale(0.1F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.0F, -0.5F, 0.0F, 1.0F))));
+        super((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilder.DEFAULT, SurfaceBuilder.CONFIG_GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.OCEAN).depth(-1.0F).scale(0.1F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(SoundEvents.AMBIENT_CAVE).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.0F, -0.5F, 0.0F, 1.0F))));
         this.addStructureStart(Feature.MINESHAFT.configured(new MineshaftConfiguration(0.004, MineshaftFeature.Type.NORMAL)));
         this.addStructureStart(Feature.SHIPWRECK.configured(new ShipwreckConfiguration(false)));
         this.addStructureStart(Feature.OCEAN_RUIN.configured(new OceanRuinConfiguration(OceanRuinFeature.Type.COLD, 0.3F, 0.9F)));

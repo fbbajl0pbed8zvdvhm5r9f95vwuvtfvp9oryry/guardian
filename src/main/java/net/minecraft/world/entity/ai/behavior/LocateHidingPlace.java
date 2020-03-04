@@ -31,7 +31,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
             return poiType == PoiType.HOME;
         }, (blockPos) -> {
             return true;
-        }, new BlockPos(livingEntity), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
+        }, livingEntity.blockPosition(), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
         if (optional.isPresent() && ((BlockPos)optional.get()).closerThan(livingEntity.position(), (double)this.closeEnoughDist)) {
             this.currentPos = optional;
         } else {
@@ -49,7 +49,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
                 return poiType == PoiType.HOME;
             }, (blockPos) -> {
                 return true;
-            }, PoiManager.Occupancy.ANY, new BlockPos(livingEntity), this.radius, livingEntity.getRandom());
+            }, PoiManager.Occupancy.ANY, livingEntity.blockPosition(), this.radius, livingEntity.getRandom());
             if (!optional.isPresent()) {
                 Optional<GlobalPos> optional2 = brain.getMemory(MemoryModuleType.HOME);
                 if (optional2.isPresent()) {

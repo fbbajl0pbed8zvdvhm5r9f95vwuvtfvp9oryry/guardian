@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -26,37 +25,17 @@ public class FrostedIceBlock extends IceBlock {
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if ((random.nextInt(3) == 0 || this.fewerNeigboursThan(serverLevel, blockPos, 4)) && serverLevel.getMaxLocalRawBrightness(blockPos) > 11 - (Integer)blockState.getValue(AGE) - blockState.getLightBlock(serverLevel, blockPos) && this.slightlyMelt(blockState, serverLevel, blockPos)) {
-            BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-            Throwable var6 = null;
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            Direction[] var6 = Direction.values();
+            int var7 = var6.length;
 
-            try {
-                Direction[] var7 = Direction.values();
-                int var8 = var7.length;
-
-                for(int var9 = 0; var9 < var8; ++var9) {
-                    Direction direction = var7[var9];
-                    pooledMutableBlockPos.set((Vec3i)blockPos).move(direction);
-                    BlockState blockState2 = serverLevel.getBlockState(pooledMutableBlockPos);
-                    if (blockState2.getBlock() == this && !this.slightlyMelt(blockState2, serverLevel, pooledMutableBlockPos)) {
-                        serverLevel.getBlockTicks().scheduleTick(pooledMutableBlockPos, this, Mth.nextInt(random, 20, 40));
-                    }
+            for(int var8 = 0; var8 < var7; ++var8) {
+                Direction direction = var6[var8];
+                mutableBlockPos.setWithOffset(blockPos, direction);
+                BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos);
+                if (blockState2.getBlock() == this && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
+                    serverLevel.getBlockTicks().scheduleTick(mutableBlockPos, this, Mth.nextInt(random, 20, 40));
                 }
-            } catch (Throwable var19) {
-                var6 = var19;
-                throw var19;
-            } finally {
-                if (pooledMutableBlockPos != null) {
-                    if (var6 != null) {
-                        try {
-                            pooledMutableBlockPos.close();
-                        } catch (Throwable var18) {
-                            var6.addSuppressed(var18);
-                        }
-                    } else {
-                        pooledMutableBlockPos.close();
-                    }
-                }
-
             }
 
         } else {
@@ -85,40 +64,19 @@ public class FrostedIceBlock extends IceBlock {
 
     private boolean fewerNeigboursThan(BlockGetter blockGetter, BlockPos blockPos, int i) {
         int j = 0;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var6 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Direction[] var6 = Direction.values();
+        int var7 = var6.length;
 
-        try {
-            Direction[] var7 = Direction.values();
-            int var8 = var7.length;
-
-            for(int var9 = 0; var9 < var8; ++var9) {
-                Direction direction = var7[var9];
-                pooledMutableBlockPos.set((Vec3i)blockPos).move(direction);
-                if (blockGetter.getBlockState(pooledMutableBlockPos).getBlock() == this) {
-                    ++j;
-                    if (j >= i) {
-                        boolean var11 = false;
-                        return var11;
-                    }
+        for(int var8 = 0; var8 < var7; ++var8) {
+            Direction direction = var6[var8];
+            mutableBlockPos.setWithOffset(blockPos, direction);
+            if (blockGetter.getBlockState(mutableBlockPos).getBlock() == this) {
+                ++j;
+                if (j >= i) {
+                    return false;
                 }
             }
-        } catch (Throwable var21) {
-            var6 = var21;
-            throw var21;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var6 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var20) {
-                        var6.addSuppressed(var20);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
         return true;

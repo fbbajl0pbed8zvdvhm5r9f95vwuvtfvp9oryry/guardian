@@ -412,55 +412,32 @@ public class Boat extends Entity {
         int l = Mth.ceil(aABB.maxY - this.lastYd);
         int m = Mth.floor(aABB.minZ);
         int n = Mth.ceil(aABB.maxZ);
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var9 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        float var25;
-        try {
-            label161:
-            for(int o = k; o < l; ++o) {
-                float f = 0.0F;
+        label39:
+        for(int o = k; o < l; ++o) {
+            float f = 0.0F;
 
-                for(int p = i; p < j; ++p) {
-                    for(int q = m; q < n; ++q) {
-                        pooledMutableBlockPos.set(p, o, q);
-                        FluidState fluidState = this.level.getFluidState(pooledMutableBlockPos);
-                        if (fluidState.is(FluidTags.WATER)) {
-                            f = Math.max(f, fluidState.getHeight(this.level, pooledMutableBlockPos));
-                        }
-
-                        if (f >= 1.0F) {
-                            continue label161;
-                        }
+            for(int p = i; p < j; ++p) {
+                for(int q = m; q < n; ++q) {
+                    mutableBlockPos.set(p, o, q);
+                    FluidState fluidState = this.level.getFluidState(mutableBlockPos);
+                    if (fluidState.is(FluidTags.WATER)) {
+                        f = Math.max(f, fluidState.getHeight(this.level, mutableBlockPos));
                     }
-                }
 
-                if (f < 1.0F) {
-                    float var26 = (float)pooledMutableBlockPos.getY() + f;
-                    return var26;
+                    if (f >= 1.0F) {
+                        continue label39;
+                    }
                 }
             }
 
-            var25 = (float)(l + 1);
-        } catch (Throwable var23) {
-            var9 = var23;
-            throw var23;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var9 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var22) {
-                        var9.addSuppressed(var22);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
+            if (f < 1.0F) {
+                return (float)mutableBlockPos.getY() + f;
             }
-
         }
 
-        return var25;
+        return (float)(l + 1);
     }
 
     public float getGroundFriction() {
@@ -475,43 +452,24 @@ public class Boat extends Entity {
         VoxelShape voxelShape = Shapes.create(aABB2);
         float f = 0.0F;
         int o = 0;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var13 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        try {
-            for(int p = i; p < j; ++p) {
-                for(int q = m; q < n; ++q) {
-                    int r = (p != i && p != j - 1 ? 0 : 1) + (q != m && q != n - 1 ? 0 : 1);
-                    if (r != 2) {
-                        for(int s = k; s < l; ++s) {
-                            if (r <= 0 || s != k && s != l - 1) {
-                                pooledMutableBlockPos.set(p, s, q);
-                                BlockState blockState = this.level.getBlockState(pooledMutableBlockPos);
-                                if (!(blockState.getBlock() instanceof WaterlilyBlock) && Shapes.joinIsNotEmpty(blockState.getCollisionShape(this.level, pooledMutableBlockPos).move((double)p, (double)s, (double)q), voxelShape, BooleanOp.AND)) {
-                                    f += blockState.getBlock().getFriction();
-                                    ++o;
-                                }
+        for(int p = i; p < j; ++p) {
+            for(int q = m; q < n; ++q) {
+                int r = (p != i && p != j - 1 ? 0 : 1) + (q != m && q != n - 1 ? 0 : 1);
+                if (r != 2) {
+                    for(int s = k; s < l; ++s) {
+                        if (r <= 0 || s != k && s != l - 1) {
+                            mutableBlockPos.set(p, s, q);
+                            BlockState blockState = this.level.getBlockState(mutableBlockPos);
+                            if (!(blockState.getBlock() instanceof WaterlilyBlock) && Shapes.joinIsNotEmpty(blockState.getCollisionShape(this.level, mutableBlockPos).move((double)p, (double)s, (double)q), voxelShape, BooleanOp.AND)) {
+                                f += blockState.getBlock().getFriction();
+                                ++o;
                             }
                         }
                     }
                 }
             }
-        } catch (Throwable var26) {
-            var13 = var26;
-            throw var26;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var13 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var25) {
-                        var13.addSuppressed(var25);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
         return f / (float)o;
@@ -527,39 +485,20 @@ public class Boat extends Entity {
         int n = Mth.ceil(aABB.maxZ);
         boolean bl = false;
         this.waterLevel = Double.MIN_VALUE;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var10 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        try {
-            for(int o = i; o < j; ++o) {
-                for(int p = k; p < l; ++p) {
-                    for(int q = m; q < n; ++q) {
-                        pooledMutableBlockPos.set(o, p, q);
-                        FluidState fluidState = this.level.getFluidState(pooledMutableBlockPos);
-                        if (fluidState.is(FluidTags.WATER)) {
-                            float f = (float)p + fluidState.getHeight(this.level, pooledMutableBlockPos);
-                            this.waterLevel = Math.max((double)f, this.waterLevel);
-                            bl |= aABB.minY < (double)f;
-                        }
+        for(int o = i; o < j; ++o) {
+            for(int p = k; p < l; ++p) {
+                for(int q = m; q < n; ++q) {
+                    mutableBlockPos.set(o, p, q);
+                    FluidState fluidState = this.level.getFluidState(mutableBlockPos);
+                    if (fluidState.is(FluidTags.WATER)) {
+                        float f = (float)p + fluidState.getHeight(this.level, mutableBlockPos);
+                        this.waterLevel = Math.max((double)f, this.waterLevel);
+                        bl |= aABB.minY < (double)f;
                     }
                 }
             }
-        } catch (Throwable var23) {
-            var10 = var23;
-            throw var23;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var10 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var22) {
-                        var10.addSuppressed(var22);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
         return bl;
@@ -576,42 +515,22 @@ public class Boat extends Entity {
         int m = Mth.floor(aABB.minZ);
         int n = Mth.ceil(aABB.maxZ);
         boolean bl = false;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var12 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        try {
-            for(int o = i; o < j; ++o) {
-                for(int p = k; p < l; ++p) {
-                    for(int q = m; q < n; ++q) {
-                        pooledMutableBlockPos.set(o, p, q);
-                        FluidState fluidState = this.level.getFluidState(pooledMutableBlockPos);
-                        if (fluidState.is(FluidTags.WATER) && d < (double)((float)pooledMutableBlockPos.getY() + fluidState.getHeight(this.level, pooledMutableBlockPos))) {
-                            if (!fluidState.isSource()) {
-                                Status var17 = Boat.Status.UNDER_FLOWING_WATER;
-                                return var17;
-                            }
-
-                            bl = true;
+        for(int o = i; o < j; ++o) {
+            for(int p = k; p < l; ++p) {
+                for(int q = m; q < n; ++q) {
+                    mutableBlockPos.set(o, p, q);
+                    FluidState fluidState = this.level.getFluidState(mutableBlockPos);
+                    if (fluidState.is(FluidTags.WATER) && d < (double)((float)mutableBlockPos.getY() + fluidState.getHeight(this.level, mutableBlockPos))) {
+                        if (!fluidState.isSource()) {
+                            return Boat.Status.UNDER_FLOWING_WATER;
                         }
-                    }
-                }
-            }
-        } catch (Throwable var27) {
-            var12 = var27;
-            throw var27;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var12 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var26) {
-                        var12.addSuppressed(var26);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
 
+                        bl = true;
+                    }
+                }
+            }
         }
 
         return bl ? Boat.Status.UNDER_WATER : null;
@@ -808,7 +727,7 @@ public class Boat extends Entity {
                 }
 
                 this.fallDistance = 0.0F;
-            } else if (!this.level.getFluidState((new BlockPos(this)).below()).is(FluidTags.WATER) && d < 0.0) {
+            } else if (!this.level.getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && d < 0.0) {
                 this.fallDistance = (float)((double)this.fallDistance - d);
             }
 

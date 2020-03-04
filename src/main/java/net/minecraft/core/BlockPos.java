@@ -1,10 +1,8 @@
 package net.minecraft.core;
 
 import com.google.common.collect.AbstractIterator;
-import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
-import java.util.List;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
@@ -14,7 +12,6 @@ import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Serializable;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
@@ -40,10 +37,6 @@ public class BlockPos extends Vec3i implements Serializable {
 
     public BlockPos(double d, double e, double f) {
         super(d, e, f);
-    }
-
-    public BlockPos(Entity entity) {
-        this(entity.getX(), entity.getY(), entity.getZ());
     }
 
     public BlockPos(Vec3 vec3) {
@@ -212,6 +205,10 @@ public class BlockPos extends Vec3i implements Serializable {
         return this;
     }
 
+    public MutableBlockPos mutable() {
+        return new MutableBlockPos(this.getX(), this.getY(), this.getZ());
+    }
+
     public static Iterable<BlockPos> betweenClosed(BlockPos blockPos, BlockPos blockPos2) {
         return betweenClosed(Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ()), Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ()));
     }
@@ -263,106 +260,17 @@ public class BlockPos extends Vec3i implements Serializable {
         X_OFFSET = PACKED_Y_LENGTH + PACKED_Z_LENGTH;
     }
 
-    public static final class PooledMutableBlockPos extends MutableBlockPos implements AutoCloseable {
-        private boolean free;
-        private static final List<PooledMutableBlockPos> POOL = Lists.newArrayList();
-
-        private PooledMutableBlockPos(int i, int j, int k) {
-            super(i, j, k);
-        }
-
-        public static PooledMutableBlockPos acquire() {
-            return acquire(0, 0, 0);
-        }
-
-        public static PooledMutableBlockPos acquire(Entity entity) {
-            return acquire(entity.getX(), entity.getY(), entity.getZ());
-        }
-
-        public static PooledMutableBlockPos acquire(double d, double e, double f) {
-            return acquire(Mth.floor(d), Mth.floor(e), Mth.floor(f));
-        }
-
-        public static PooledMutableBlockPos acquire(int i, int j, int k) {
-            synchronized(POOL) {
-                if (!POOL.isEmpty()) {
-                    PooledMutableBlockPos pooledMutableBlockPos = (PooledMutableBlockPos)POOL.remove(POOL.size() - 1);
-                    if (pooledMutableBlockPos != null && pooledMutableBlockPos.free) {
-                        pooledMutableBlockPos.free = false;
-                        pooledMutableBlockPos.set(i, j, k);
-                        return pooledMutableBlockPos;
-                    }
-                }
-            }
-
-            return new PooledMutableBlockPos(i, j, k);
-        }
-
-        public PooledMutableBlockPos set(int i, int j, int k) {
-            return (PooledMutableBlockPos)super.set(i, j, k);
-        }
-
-        public PooledMutableBlockPos set(Entity entity) {
-            return (PooledMutableBlockPos)super.set(entity);
-        }
-
-        public PooledMutableBlockPos set(double d, double e, double f) {
-            return (PooledMutableBlockPos)super.set(d, e, f);
-        }
-
-        public PooledMutableBlockPos set(Vec3i vec3i) {
-            return (PooledMutableBlockPos)super.set(vec3i);
-        }
-
-        public PooledMutableBlockPos move(Direction direction) {
-            return (PooledMutableBlockPos)super.move(direction);
-        }
-
-        public PooledMutableBlockPos move(Direction direction, int i) {
-            return (PooledMutableBlockPos)super.move(direction, i);
-        }
-
-        public PooledMutableBlockPos move(int i, int j, int k) {
-            return (PooledMutableBlockPos)super.move(i, j, k);
-        }
-
-        public void close() {
-            synchronized(POOL) {
-                if (POOL.size() < 100) {
-                    POOL.add(this);
-                }
-
-                this.free = true;
-            }
-        }
-    }
-
     public static class MutableBlockPos extends BlockPos {
-        protected int x;
-        protected int y;
-        protected int z;
-
         public MutableBlockPos() {
             this(0, 0, 0);
         }
 
-        public MutableBlockPos(BlockPos blockPos) {
-            this(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        }
-
         public MutableBlockPos(int i, int j, int k) {
-            super(0, 0, 0);
-            this.x = i;
-            this.y = j;
-            this.z = k;
+            super(i, j, k);
         }
 
         public MutableBlockPos(double d, double e, double f) {
             this(Mth.floor(d), Mth.floor(e), Mth.floor(f));
-        }
-
-        public MutableBlockPos(Entity entity) {
-            this(entity.getX(), entity.getY(), entity.getZ());
         }
 
         public BlockPos offset(double d, double e, double f) {
@@ -381,27 +289,11 @@ public class BlockPos extends Vec3i implements Serializable {
             return super.rotate(rotation).immutable();
         }
 
-        public int getX() {
-            return this.x;
-        }
-
-        public int getY() {
-            return this.y;
-        }
-
-        public int getZ() {
-            return this.z;
-        }
-
         public MutableBlockPos set(int i, int j, int k) {
-            this.x = i;
-            this.y = j;
-            this.z = k;
+            this.setX(i);
+            this.setY(j);
+            this.setZ(k);
             return this;
-        }
-
-        public MutableBlockPos set(Entity entity) {
-            return this.set(entity.getX(), entity.getY(), entity.getZ());
         }
 
         public MutableBlockPos set(double d, double e, double f) {
@@ -420,28 +312,36 @@ public class BlockPos extends Vec3i implements Serializable {
             return this.set(axisCycle.cycle(i, j, k, Direction.Axis.X), axisCycle.cycle(i, j, k, Direction.Axis.Y), axisCycle.cycle(i, j, k, Direction.Axis.Z));
         }
 
+        public MutableBlockPos setWithOffset(Vec3i vec3i, Direction direction) {
+            return this.set(vec3i.getX() + direction.getStepX(), vec3i.getY() + direction.getStepY(), vec3i.getZ() + direction.getStepZ());
+        }
+
+        public MutableBlockPos setWithOffset(Vec3i vec3i, int i, int j, int k) {
+            return this.set(vec3i.getX() + i, vec3i.getY() + j, vec3i.getZ() + k);
+        }
+
         public MutableBlockPos move(Direction direction) {
             return this.move(direction, 1);
         }
 
         public MutableBlockPos move(Direction direction, int i) {
-            return this.set(this.x + direction.getStepX() * i, this.y + direction.getStepY() * i, this.z + direction.getStepZ() * i);
+            return this.set(this.getX() + direction.getStepX() * i, this.getY() + direction.getStepY() * i, this.getZ() + direction.getStepZ() * i);
         }
 
         public MutableBlockPos move(int i, int j, int k) {
-            return this.set(this.x + i, this.y + j, this.z + k);
+            return this.set(this.getX() + i, this.getY() + j, this.getZ() + k);
         }
 
         public void setX(int i) {
-            this.x = i;
+            super.setX(i);
         }
 
         public void setY(int i) {
-            this.y = i;
+            super.setY(i);
         }
 
         public void setZ(int i) {
-            this.z = i;
+            super.setZ(i);
         }
 
         public BlockPos immutable() {

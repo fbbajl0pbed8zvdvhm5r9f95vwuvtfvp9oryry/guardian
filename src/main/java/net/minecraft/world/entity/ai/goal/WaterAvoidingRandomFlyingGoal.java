@@ -4,7 +4,6 @@ import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
@@ -34,7 +33,7 @@ public class WaterAvoidingRandomFlyingGoal extends WaterAvoidingRandomStrollGoal
 
     @Nullable
     private Vec3 getTreePos() {
-        BlockPos blockPos = new BlockPos(this.mob);
+        BlockPos blockPos = this.mob.blockPosition();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
         Iterable<BlockPos> iterable = BlockPos.betweenClosed(Mth.floor(this.mob.getX() - 3.0), Mth.floor(this.mob.getY() - 6.0), Mth.floor(this.mob.getZ() - 3.0), Mth.floor(this.mob.getX() + 3.0), Mth.floor(this.mob.getY() + 6.0), Mth.floor(this.mob.getZ() + 3.0));
@@ -51,11 +50,11 @@ public class WaterAvoidingRandomFlyingGoal extends WaterAvoidingRandomStrollGoal
                 blockPos2 = (BlockPos)var5.next();
             } while(blockPos.equals(blockPos2));
 
-            Block block = this.mob.level.getBlockState(mutableBlockPos2.set((Vec3i)blockPos2).move(Direction.DOWN)).getBlock();
+            Block block = this.mob.level.getBlockState(mutableBlockPos2.setWithOffset(blockPos2, Direction.DOWN)).getBlock();
             bl = block instanceof LeavesBlock || block.is(BlockTags.LOGS);
-        } while(!bl || !this.mob.level.isEmptyBlock(blockPos2) || !this.mob.level.isEmptyBlock(mutableBlockPos.set((Vec3i)blockPos2).move(Direction.UP)));
+        } while(!bl || !this.mob.level.isEmptyBlock(blockPos2) || !this.mob.level.isEmptyBlock(mutableBlockPos.setWithOffset(blockPos2, Direction.UP)));
 
-        return new Vec3(blockPos2);
+        return Vec3.atBottomCenterOf(blockPos2);
     }
 }
 

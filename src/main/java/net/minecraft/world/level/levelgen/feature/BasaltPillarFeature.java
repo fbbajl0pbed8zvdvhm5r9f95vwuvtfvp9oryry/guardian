@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -20,8 +19,8 @@ public class BasaltPillarFeature extends Feature<NoneFeatureConfiguration> {
 
     public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         if (levelAccessor.isEmptyBlock(blockPos) && !levelAccessor.isEmptyBlock(blockPos.above())) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(blockPos);
-            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos(blockPos);
+            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+            BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable();
             boolean bl = true;
             boolean bl2 = true;
             boolean bl3 = true;
@@ -29,28 +28,28 @@ public class BasaltPillarFeature extends Feature<NoneFeatureConfiguration> {
 
             while(levelAccessor.isEmptyBlock(mutableBlockPos)) {
                 levelAccessor.setBlock(mutableBlockPos, Blocks.BASALT.defaultBlockState(), 2);
-                bl = bl && this.placeHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.NORTH));
-                bl2 = bl2 && this.placeHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.SOUTH));
-                bl3 = bl3 && this.placeHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.WEST));
-                bl4 = bl4 && this.placeHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.EAST));
+                bl = bl && this.placeHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.NORTH));
+                bl2 = bl2 && this.placeHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.SOUTH));
+                bl3 = bl3 && this.placeHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.WEST));
+                bl4 = bl4 && this.placeHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.EAST));
                 mutableBlockPos.move(Direction.DOWN);
             }
 
             mutableBlockPos.move(Direction.UP);
-            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.NORTH));
-            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.SOUTH));
-            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.WEST));
-            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.EAST));
+            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.NORTH));
+            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.SOUTH));
+            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.WEST));
+            this.placeBaseHangOff(levelAccessor, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.EAST));
             BlockPos.MutableBlockPos mutableBlockPos3 = new BlockPos.MutableBlockPos();
 
             for(int i = -3; i < 4; ++i) {
                 for(int j = -3; j < 4; ++j) {
                     int k = Mth.abs(i) * Mth.abs(j);
                     if (random.nextInt(10) < 10 - k) {
-                        mutableBlockPos3.set((Vec3i)mutableBlockPos.offset(i, 0, j));
+                        mutableBlockPos3.set(mutableBlockPos.offset(i, 0, j));
                         int l = 3;
 
-                        while(levelAccessor.isEmptyBlock(mutableBlockPos2.set((Vec3i)mutableBlockPos3).move(Direction.DOWN))) {
+                        while(levelAccessor.isEmptyBlock(mutableBlockPos2.setWithOffset(mutableBlockPos3, Direction.DOWN))) {
                             mutableBlockPos3.move(Direction.DOWN);
                             --l;
                             if (l <= 0) {
@@ -58,7 +57,7 @@ public class BasaltPillarFeature extends Feature<NoneFeatureConfiguration> {
                             }
                         }
 
-                        if (!levelAccessor.isEmptyBlock(mutableBlockPos2.set((Vec3i)mutableBlockPos3).move(Direction.DOWN))) {
+                        if (!levelAccessor.isEmptyBlock(mutableBlockPos2.setWithOffset(mutableBlockPos3, Direction.DOWN))) {
                             levelAccessor.setBlock(mutableBlockPos3, Blocks.BASALT.defaultBlockState(), 2);
                         }
                     }

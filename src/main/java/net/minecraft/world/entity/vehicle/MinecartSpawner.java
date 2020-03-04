@@ -21,7 +21,7 @@ public class MinecartSpawner extends AbstractMinecart {
         }
 
         public BlockPos getPos() {
-            return new BlockPos(MinecartSpawner.this);
+            return MinecartSpawner.this.blockPosition();
         }
     };
 

@@ -75,7 +75,7 @@ public class VillageSiege {
         while(var2.hasNext()) {
             Player player = (Player)var2.next();
             if (!player.isSpectator()) {
-                BlockPos blockPos = player.getCommandSenderBlockPosition();
+                BlockPos blockPos = player.blockPosition();
                 if (serverLevel.isVillage(blockPos) && serverLevel.getBiome(blockPos).getBiomeCategory() != Biome.BiomeCategory.MUSHROOM) {
                     for(int i = 0; i < 10; ++i) {
                         float f = serverLevel.random.nextFloat() * 6.2831855F;
@@ -103,7 +103,7 @@ public class VillageSiege {
             Zombie zombie2;
             try {
                 zombie2 = new Zombie(serverLevel);
-                zombie2.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(new BlockPos(zombie2)), MobSpawnType.EVENT, (SpawnGroupData)null, (CompoundTag)null);
+                zombie2.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombie2.blockPosition()), MobSpawnType.EVENT, (SpawnGroupData)null, (CompoundTag)null);
             } catch (Exception var5) {
                 var5.printStackTrace();
                 return;
@@ -122,7 +122,7 @@ public class VillageSiege {
             int l = serverLevel.getHeight(Heightmap.Types.WORLD_SURFACE, j, k);
             BlockPos blockPos2 = new BlockPos(j, l, k);
             if (serverLevel.isVillage(blockPos2) && Monster.checkMonsterSpawnRules(EntityType.ZOMBIE, serverLevel, MobSpawnType.EVENT, blockPos2, serverLevel.random)) {
-                return new Vec3((double)blockPos2.getX() + 0.5, (double)blockPos2.getY(), (double)blockPos2.getZ() + 0.5);
+                return Vec3.atBottomCenterOf(blockPos2);
             }
         }
 

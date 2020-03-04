@@ -237,7 +237,7 @@ public class Zombie extends Monster {
 
     protected void doUnderWaterConversion() {
         this.convertTo(EntityType.DROWNED);
-        this.level.levelEvent((Player)null, 1040, new BlockPos(this), 0);
+        this.level.levelEvent((Player)null, 1040, this.blockPosition(), 0);
     }
 
     protected void convertTo(EntityType<? extends Zombie> entityType) {
@@ -246,7 +246,7 @@ public class Zombie extends Monster {
             zombie.copyPosition(this);
             zombie.setCanPickUpLoot(this.canPickUpLoot());
             zombie.setCanBreakDoors(zombie.supportsBreakDoorGoal() && this.canBreakDoors());
-            zombie.handleAttributes(zombie.level.getCurrentDifficultyAt(new BlockPos(zombie)).getSpecialMultiplier());
+            zombie.handleAttributes(zombie.level.getCurrentDifficultyAt(zombie.blockPosition()).getSpecialMultiplier());
             zombie.setBaby(this.isBaby());
             zombie.setNoAi(this.isNoAi());
             EquipmentSlot[] var3 = EquipmentSlot.values();
@@ -304,7 +304,7 @@ public class Zombie extends Monster {
                         if (!this.level.hasNearbyAlivePlayer((double)m, (double)n, (double)o, 7.0) && this.level.isUnobstructed(zombie) && this.level.noCollision(zombie) && !this.level.containsAnyLiquid(zombie.getBoundingBox())) {
                             this.level.addFreshEntity(zombie);
                             zombie.setTarget(livingEntity);
-                            zombie.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(new BlockPos(zombie)), MobSpawnType.REINFORCEMENT, (SpawnGroupData)null, (CompoundTag)null);
+                            zombie.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(zombie.blockPosition()), MobSpawnType.REINFORCEMENT, (SpawnGroupData)null, (CompoundTag)null);
                             this.getAttribute(SPAWN_REINFORCEMENTS_CHANCE).addModifier(new AttributeModifier("Zombie reinforcement caller charge", -0.05000000074505806, AttributeModifier.Operation.ADDITION));
                             zombie.getAttribute(SPAWN_REINFORCEMENTS_CHANCE).addModifier(new AttributeModifier("Zombie reinforcement callee charge", -0.05000000074505806, AttributeModifier.Operation.ADDITION));
                             break;
@@ -322,7 +322,7 @@ public class Zombie extends Monster {
     public boolean doHurtTarget(Entity entity) {
         boolean bl = super.doHurtTarget(entity);
         if (bl) {
-            float f = this.level.getCurrentDifficultyAt(new BlockPos(this)).getEffectiveDifficulty();
+            float f = this.level.getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
             if (this.getMainHandItem().isEmpty() && this.isOnFire() && this.random.nextFloat() < f * 0.3F) {
                 entity.setSecondsOnFire(2 * (int)f);
             }
@@ -404,7 +404,7 @@ public class Zombie extends Monster {
             ZombieVillager zombieVillager = (ZombieVillager)EntityType.ZOMBIE_VILLAGER.create(this.level);
             zombieVillager.copyPosition(villager);
             villager.remove();
-            zombieVillager.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(new BlockPos(zombieVillager)), MobSpawnType.CONVERSION, new ZombieGroupData(false), (CompoundTag)null);
+            zombieVillager.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(zombieVillager.blockPosition()), MobSpawnType.CONVERSION, new ZombieGroupData(false), (CompoundTag)null);
             zombieVillager.setVillagerData(villager.getVillagerData());
             zombieVillager.setGossips((Tag)villager.getGossips().store(NbtOps.INSTANCE).getValue());
             zombieVillager.setTradeOffers(villager.getOffers().createTag());
@@ -422,7 +422,7 @@ public class Zombie extends Monster {
 
             zombieVillager.setInvulnerable(this.isInvulnerable());
             this.level.addFreshEntity(zombieVillager);
-            this.level.levelEvent((Player)null, 1026, new BlockPos(this), 0);
+            this.level.levelEvent((Player)null, 1026, this.blockPosition(), 0);
         }
 
     }

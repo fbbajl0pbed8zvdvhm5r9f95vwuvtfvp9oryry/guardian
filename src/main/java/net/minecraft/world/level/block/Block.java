@@ -18,7 +18,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
-import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -38,6 +37,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.item.CreativeModeTab;
@@ -169,36 +169,16 @@ public class Block implements ItemLike {
 
     @Deprecated
     public void updateNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i) {
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var6 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Direction[] var6 = UPDATE_SHAPE_ORDER;
+        int var7 = var6.length;
 
-        try {
-            Direction[] var7 = UPDATE_SHAPE_ORDER;
-            int var8 = var7.length;
-
-            for(int var9 = 0; var9 < var8; ++var9) {
-                Direction direction = var7[var9];
-                pooledMutableBlockPos.set((Vec3i)blockPos).move(direction);
-                BlockState blockState2 = levelAccessor.getBlockState(pooledMutableBlockPos);
-                BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, levelAccessor, pooledMutableBlockPos, blockPos);
-                updateOrDestroy(blockState2, blockState3, levelAccessor, pooledMutableBlockPos, i);
-            }
-        } catch (Throwable var20) {
-            var6 = var20;
-            throw var20;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var6 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var19) {
-                        var6.addSuppressed(var19);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
+        for(int var8 = 0; var8 < var7; ++var8) {
+            Direction direction = var6[var8];
+            mutableBlockPos.setWithOffset(blockPos, direction);
+            BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
+            BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, levelAccessor, mutableBlockPos, blockPos);
+            updateOrDestroy(blockState2, blockState3, levelAccessor, mutableBlockPos, i);
         }
 
     }
@@ -215,7 +195,7 @@ public class Block implements ItemLike {
 
         for(int var7 = 0; var7 < var6; ++var7) {
             Direction direction = var5[var7];
-            mutableBlockPos.set((Vec3i)blockPos).move(direction);
+            mutableBlockPos.setWithOffset(blockPos, direction);
             blockState2 = blockState2.updateShape(direction, levelAccessor.getBlockState(mutableBlockPos), levelAccessor, blockPos, mutableBlockPos);
         }
 
@@ -720,7 +700,7 @@ public class Block implements ItemLike {
         return this.jumpFactor;
     }
 
-    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
     }
 
     @Deprecated

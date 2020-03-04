@@ -55,13 +55,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         } else if (this.mob.isOnGround()) {
             k = Mth.floor(this.mob.getY() + 0.5);
         } else {
-            for(blockPos2 = new BlockPos(this.mob); (this.level.getBlockState(blockPos2).isAir() || this.level.getBlockState(blockPos2).isPathfindable(this.level, blockPos2, PathComputationType.LAND)) && blockPos2.getY() > 0; blockPos2 = blockPos2.below()) {
+            for(blockPos2 = this.mob.blockPosition(); (this.level.getBlockState(blockPos2).isAir() || this.level.getBlockState(blockPos2).isPathfindable(this.level, blockPos2, PathComputationType.LAND)) && blockPos2.getY() > 0; blockPos2 = blockPos2.below()) {
             }
 
             k = blockPos2.above().getY();
         }
 
-        blockPos2 = new BlockPos(this.mob);
+        blockPos2 = this.mob.blockPosition();
         BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos2.getX(), k, blockPos2.getZ());
         if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
             Set<BlockPos> set = Sets.newHashSet();
@@ -276,7 +276,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         EnumSet<BlockPathTypes> enumSet = EnumSet.noneOf(BlockPathTypes.class);
         BlockPathTypes blockPathTypes = BlockPathTypes.BLOCKED;
         double d = (double)mob.getBbWidth() / 2.0;
-        BlockPos blockPos = new BlockPos(mob);
+        BlockPos blockPos = mob.blockPosition();
         blockPathTypes = this.getBlockPathTypes(blockGetter, i, j, k, l, m, n, bl, bl2, enumSet, blockPathTypes, blockPos);
         if (enumSet.contains(BlockPathTypes.FENCE)) {
             return BlockPathTypes.FENCE;
@@ -387,44 +387,25 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     public static BlockPathTypes checkNeighbourBlocks(BlockGetter blockGetter, int i, int j, int k, BlockPathTypes blockPathTypes) {
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var6 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        try {
-            for(int l = -1; l <= 1; ++l) {
-                for(int m = -1; m <= 1; ++m) {
-                    for(int n = -1; n <= 1; ++n) {
-                        if (l != 0 || n != 0) {
-                            Block block = blockGetter.getBlockState(pooledMutableBlockPos.set(l + i, m + j, n + k)).getBlock();
-                            if (block == Blocks.CACTUS) {
-                                blockPathTypes = BlockPathTypes.DANGER_CACTUS;
-                            } else if (!block.is(BlockTags.FIRE) && block != Blocks.LAVA) {
-                                if (block == Blocks.SWEET_BERRY_BUSH) {
-                                    blockPathTypes = BlockPathTypes.DANGER_OTHER;
-                                }
-                            } else {
-                                blockPathTypes = BlockPathTypes.DANGER_FIRE;
+        for(int l = -1; l <= 1; ++l) {
+            for(int m = -1; m <= 1; ++m) {
+                for(int n = -1; n <= 1; ++n) {
+                    if (l != 0 || n != 0) {
+                        Block block = blockGetter.getBlockState(mutableBlockPos.set(l + i, m + j, n + k)).getBlock();
+                        if (block == Blocks.CACTUS) {
+                            blockPathTypes = BlockPathTypes.DANGER_CACTUS;
+                        } else if (!block.is(BlockTags.FIRE) && block != Blocks.LAVA) {
+                            if (block == Blocks.SWEET_BERRY_BUSH) {
+                                blockPathTypes = BlockPathTypes.DANGER_OTHER;
                             }
+                        } else {
+                            blockPathTypes = BlockPathTypes.DANGER_FIRE;
                         }
                     }
                 }
             }
-        } catch (Throwable var18) {
-            var6 = var18;
-            throw var18;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var6 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var17) {
-                        var6.addSuppressed(var17);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
         return blockPathTypes;

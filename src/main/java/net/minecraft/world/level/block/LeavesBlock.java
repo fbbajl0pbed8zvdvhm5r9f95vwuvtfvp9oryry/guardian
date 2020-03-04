@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -60,37 +59,17 @@ public class LeavesBlock extends Block {
 
     private static BlockState updateDistance(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
         int i = 7;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var5 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Direction[] var5 = Direction.values();
+        int var6 = var5.length;
 
-        try {
-            Direction[] var6 = Direction.values();
-            int var7 = var6.length;
-
-            for(int var8 = 0; var8 < var7; ++var8) {
-                Direction direction = var6[var8];
-                pooledMutableBlockPos.set((Vec3i)blockPos).move(direction);
-                i = Math.min(i, getDistanceAt(levelAccessor.getBlockState(pooledMutableBlockPos)) + 1);
-                if (i == 1) {
-                    break;
-                }
+        for(int var7 = 0; var7 < var6; ++var7) {
+            Direction direction = var5[var7];
+            mutableBlockPos.setWithOffset(blockPos, direction);
+            i = Math.min(i, getDistanceAt(levelAccessor.getBlockState(mutableBlockPos)) + 1);
+            if (i == 1) {
+                break;
             }
-        } catch (Throwable var17) {
-            var5 = var17;
-            throw var17;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var5 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var16) {
-                        var5.addSuppressed(var16);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
         return (BlockState)blockState.setValue(DISTANCE, i);

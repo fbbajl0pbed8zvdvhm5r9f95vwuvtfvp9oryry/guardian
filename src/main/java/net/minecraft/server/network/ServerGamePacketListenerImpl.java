@@ -340,7 +340,7 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
                 boolean bl2 = false;
                 if (p > 0.0625) {
                     bl2 = true;
-                    LOGGER.warn((String)"{} moved wrongly!", (Object)entity.getName().getString());
+                    LOGGER.warn((String)"{} (vehicle of {}) moved wrongly! {}", (Object)entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
                 }
 
                 entity.absMoveTo(g, h, i, j, k);

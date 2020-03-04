@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -31,7 +30,7 @@ public class SnowAndFreezeFeature extends Feature<NoneFeatureConfiguration> {
                 int l = blockPos.getZ() + j;
                 int m = levelAccessor.getHeight(Heightmap.Types.MOTION_BLOCKING, k, l);
                 mutableBlockPos.set(k, m, l);
-                mutableBlockPos2.set((Vec3i)mutableBlockPos).move(Direction.DOWN, 1);
+                mutableBlockPos2.set(mutableBlockPos).move(Direction.DOWN, 1);
                 Biome biome = levelAccessor.getBiome(mutableBlockPos);
                 if (biome.shouldFreeze(levelAccessor, mutableBlockPos2, false)) {
                     levelAccessor.setBlock(mutableBlockPos2, Blocks.ICE.defaultBlockState(), 2);

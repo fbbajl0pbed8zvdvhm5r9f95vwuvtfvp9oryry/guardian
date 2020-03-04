@@ -5,6 +5,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.StackedContentsCompatible;
@@ -205,6 +207,29 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
             this.setChanged();
         }
 
+    }
+
+    public void fromTag(ListTag listTag) {
+        for(int i = 0; i < listTag.size(); ++i) {
+            ItemStack itemStack = ItemStack.of(listTag.getCompound(i));
+            if (!itemStack.isEmpty()) {
+                this.addItem(itemStack);
+            }
+        }
+
+    }
+
+    public ListTag createTag() {
+        ListTag listTag = new ListTag();
+
+        for(int i = 0; i < this.getContainerSize(); ++i) {
+            ItemStack itemStack = this.getItem(i);
+            if (!itemStack.isEmpty()) {
+                listTag.add(itemStack.save(new CompoundTag()));
+            }
+        }
+
+        return listTag;
     }
 }
 

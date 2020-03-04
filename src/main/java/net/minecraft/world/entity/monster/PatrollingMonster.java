@@ -117,7 +117,7 @@ public abstract class PatrollingMonster extends Monster {
     }
 
     public void findPatrolTarget() {
-        this.patrolTarget = (new BlockPos(this)).offset(-500 + this.random.nextInt(1000), 0, -500 + this.random.nextInt(1000));
+        this.patrolTarget = this.blockPosition().offset(-500 + this.random.nextInt(1000), 0, -500 + this.random.nextInt(1000));
         this.patrolling = true;
     }
 
@@ -164,7 +164,7 @@ public abstract class PatrollingMonster extends Monster {
                 } else if (bl && this.mob.getPatrolTarget().closerThan(this.mob.position(), 10.0)) {
                     this.mob.findPatrolTarget();
                 } else {
-                    Vec3 vec3 = new Vec3(this.mob.getPatrolTarget());
+                    Vec3 vec3 = Vec3.atBottomCenterOf(this.mob.getPatrolTarget());
                     Vec3 vec32 = this.mob.position();
                     Vec3 vec33 = vec32.subtract(vec3);
                     vec3 = vec33.yRot(90.0F).scale(0.4).add(vec3);
@@ -195,7 +195,7 @@ public abstract class PatrollingMonster extends Monster {
 
         private boolean moveRandomly() {
             Random random = this.mob.getRandom();
-            BlockPos blockPos = this.mob.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (new BlockPos(this.mob)).offset(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
+            BlockPos blockPos = this.mob.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.mob.blockPosition().offset(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
             return this.mob.getNavigation().moveTo((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), this.speedModifier);
         }
     }

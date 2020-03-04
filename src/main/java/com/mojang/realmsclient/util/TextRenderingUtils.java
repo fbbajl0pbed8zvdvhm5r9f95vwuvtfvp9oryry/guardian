@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.util;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -10,7 +11,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderingUtils {
-    static List<String> lineBreak(String string) {
+    @VisibleForTesting
+    protected static List<String> lineBreak(String string) {
         return Arrays.asList(string.split("\\n"));
     }
 
@@ -36,7 +38,7 @@ public class TextRenderingUtils {
 
             while(var8.hasNext()) {
                 String string2 = (String)var8.next();
-                if (string2.equals("%link")) {
+                if ("%link".equals(string2)) {
                     list4.add(list2.get(i++));
                 } else {
                     list4.add(TextRenderingUtils.LineSegment.text(string2));
@@ -75,9 +77,9 @@ public class TextRenderingUtils {
 
     @Environment(EnvType.CLIENT)
     public static class LineSegment {
-        final String fullText;
-        final String linkTitle;
-        final String linkUrl;
+        private final String fullText;
+        private final String linkTitle;
+        private final String linkUrl;
 
         private LineSegment(String string) {
             this.fullText = string;
@@ -130,7 +132,8 @@ public class TextRenderingUtils {
             return new LineSegment((String)null, string, string2);
         }
 
-        static LineSegment text(String string) {
+        @VisibleForTesting
+        protected static LineSegment text(String string) {
             return new LineSegment(string);
         }
     }

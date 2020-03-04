@@ -205,7 +205,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
             boolean bl2 = itemStack2.getItem() == Items.FIREWORK_ROCKET;
             Object projectile2;
             if (bl2) {
-                projectile2 = new FireworkRocketEntity(level, itemStack2, livingEntity.getX(), livingEntity.getEyeY() - 0.15000000596046448, livingEntity.getZ(), true);
+                projectile2 = new FireworkRocketEntity(level, itemStack2, livingEntity, livingEntity.getX(), livingEntity.getEyeY() - 0.15000000596046448, livingEntity.getZ(), true);
             } else {
                 projectile2 = getArrow(level, livingEntity, itemStack, itemStack2);
                 if (bl || i != 0.0F) {

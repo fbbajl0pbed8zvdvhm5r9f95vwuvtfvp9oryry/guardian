@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.levelgen.feature.configurations.MegaTreeConfiguration;
@@ -101,23 +100,23 @@ public abstract class MegaTreeFeature<T extends TreeConfiguration> extends Abstr
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for(int j = 0; j < i; ++j) {
-            mutableBlockPos.set((Vec3i)blockPos).move(0, j, 0);
+            mutableBlockPos.setWithOffset(blockPos, 0, j, 0);
             if (isFree(levelSimulatedRW, mutableBlockPos)) {
                 this.placeLog(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, megaTreeConfiguration);
             }
 
             if (j < i - 1) {
-                mutableBlockPos.set((Vec3i)blockPos).move(1, j, 0);
+                mutableBlockPos.setWithOffset(blockPos, 1, j, 0);
                 if (isFree(levelSimulatedRW, mutableBlockPos)) {
                     this.placeLog(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, megaTreeConfiguration);
                 }
 
-                mutableBlockPos.set((Vec3i)blockPos).move(1, j, 1);
+                mutableBlockPos.setWithOffset(blockPos, 1, j, 1);
                 if (isFree(levelSimulatedRW, mutableBlockPos)) {
                     this.placeLog(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, megaTreeConfiguration);
                 }
 
-                mutableBlockPos.set((Vec3i)blockPos).move(0, j, 1);
+                mutableBlockPos.setWithOffset(blockPos, 0, j, 1);
                 if (isFree(levelSimulatedRW, mutableBlockPos)) {
                     this.placeLog(levelSimulatedRW, random, mutableBlockPos, set, boundingBox, megaTreeConfiguration);
                 }

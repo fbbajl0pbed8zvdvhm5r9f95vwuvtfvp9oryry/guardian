@@ -6,7 +6,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -502,7 +501,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     private void brokenByPlayer(DamageSource damageSource) {
-        Block.popResource(this.level, new BlockPos(this), new ItemStack(Items.ARMOR_STAND));
+        Block.popResource(this.level, this.blockPosition(), new ItemStack(Items.ARMOR_STAND));
         this.brokenByAnything(damageSource);
     }
 
@@ -515,7 +514,7 @@ public class ArmorStand extends LivingEntity {
         for(j = 0; j < this.handItems.size(); ++j) {
             itemStack2 = (ItemStack)this.handItems.get(j);
             if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level, (new BlockPos(this)).above(), itemStack2);
+                Block.popResource(this.level, this.blockPosition().above(), itemStack2);
                 this.handItems.set(j, ItemStack.EMPTY);
             }
         }
@@ -523,7 +522,7 @@ public class ArmorStand extends LivingEntity {
         for(j = 0; j < this.armorItems.size(); ++j) {
             itemStack2 = (ItemStack)this.armorItems.get(j);
             if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level, (new BlockPos(this)).above(), itemStack2);
+                Block.popResource(this.level, this.blockPosition().above(), itemStack2);
                 this.armorItems.set(j, ItemStack.EMPTY);
             }
         }
@@ -728,7 +727,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     public boolean skipAttackInteraction(Entity entity) {
-        return entity instanceof Player && !this.level.mayInteract((Player)entity, new BlockPos(this));
+        return entity instanceof Player && !this.level.mayInteract((Player)entity, this.blockPosition());
     }
 
     public HumanoidArm getMainArm() {

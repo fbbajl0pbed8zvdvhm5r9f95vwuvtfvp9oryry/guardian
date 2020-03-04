@@ -28,7 +28,7 @@ public class DolphinJumpGoal extends JumpGoal {
             Direction direction = this.dolphin.getMotionDirection();
             int i = direction.getStepX();
             int j = direction.getStepZ();
-            BlockPos blockPos = new BlockPos(this.dolphin);
+            BlockPos blockPos = this.dolphin.blockPosition();
             int[] var5 = STEPS_TO_CHECK;
             int var6 = var5.length;
 
@@ -74,7 +74,7 @@ public class DolphinJumpGoal extends JumpGoal {
     public void tick() {
         boolean bl = this.breached;
         if (!bl) {
-            FluidState fluidState = this.dolphin.level.getFluidState(new BlockPos(this.dolphin));
+            FluidState fluidState = this.dolphin.level.getFluidState(this.dolphin.blockPosition());
             this.breached = fluidState.is(FluidTags.WATER);
         }
 

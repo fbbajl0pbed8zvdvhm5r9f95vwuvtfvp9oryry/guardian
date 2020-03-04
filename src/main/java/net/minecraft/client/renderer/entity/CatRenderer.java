@@ -37,7 +37,7 @@ public class CatRenderer extends MobRenderer<Cat, CatModel<Cat>> {
         if (i > 0.0F) {
             poseStack.translate((double)(0.4F * i), (double)(0.15F * i), (double)(0.1F * i));
             poseStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.rotLerp(i, 0.0F, 90.0F)));
-            BlockPos blockPos = new BlockPos(cat);
+            BlockPos blockPos = cat.blockPosition();
             List<Player> list = cat.level.getEntitiesOfClass(Player.class, (new AABB(blockPos)).inflate(2.0, 2.0, 2.0));
             Iterator var9 = list.iterator();
 

@@ -68,7 +68,7 @@ public class FlintAndSteelItem extends Item {
 
         while(var5.hasNext()) {
             Direction direction = (Direction)var5.next();
-            if (levelAccessor.getBlockState(blockPos.relative(direction)).getBlock() == Blocks.OBSIDIAN && ((NetherPortalBlock)Blocks.NETHER_PORTAL).isPortal(levelAccessor, blockPos) != null) {
+            if (levelAccessor.getBlockState(blockPos.relative(direction)).getBlock() == Blocks.OBSIDIAN && NetherPortalBlock.isPortal(levelAccessor, blockPos) != null) {
                 bl = true;
             }
         }

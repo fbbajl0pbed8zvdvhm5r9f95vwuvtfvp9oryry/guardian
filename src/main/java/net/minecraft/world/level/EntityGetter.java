@@ -106,34 +106,6 @@ public interface EntityGetter {
         return this.getNearestPlayer(d, e, f, g, predicate);
     }
 
-    @Nullable
-    default Player getNearestPlayerIgnoreY(double d, double e, double f) {
-        double g = -1.0;
-        Player player = null;
-        Iterator var10 = this.players().iterator();
-
-        while(true) {
-            Player player2;
-            double h;
-            do {
-                do {
-                    do {
-                        if (!var10.hasNext()) {
-                            return player;
-                        }
-
-                        player2 = (Player)var10.next();
-                    } while(!EntitySelector.NO_SPECTATORS.test(player2));
-
-                    h = player2.distanceToSqr(d, player2.getY(), e);
-                } while(!(f < 0.0) && !(h < f * f));
-            } while(g != -1.0 && !(h < g));
-
-            g = h;
-            player = player2;
-        }
-    }
-
     default boolean hasNearbyAlivePlayer(double d, double e, double f, double g) {
         Iterator var9 = this.players().iterator();
 

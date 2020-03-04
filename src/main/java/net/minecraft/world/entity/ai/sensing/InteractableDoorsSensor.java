@@ -16,7 +16,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 public class InteractableDoorsSensor extends Sensor<LivingEntity> {
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
         DimensionType dimensionType = serverLevel.getDimension().getType();
-        BlockPos blockPos = new BlockPos(livingEntity);
+        BlockPos blockPos = livingEntity.blockPosition();
         List<GlobalPos> list = Lists.newArrayList();
 
         for(int i = -1; i <= 1; ++i) {

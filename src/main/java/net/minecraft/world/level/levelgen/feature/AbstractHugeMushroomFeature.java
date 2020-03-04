@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -21,7 +20,7 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
 
     protected void placeTrunk(LevelAccessor levelAccessor, Random random, BlockPos blockPos, HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration, int i, BlockPos.MutableBlockPos mutableBlockPos) {
         for(int j = 0; j < i; ++j) {
-            mutableBlockPos.set((Vec3i)blockPos).move(Direction.UP, j);
+            mutableBlockPos.set(blockPos).move(Direction.UP, j);
             if (!levelAccessor.getBlockState(mutableBlockPos).isSolidRender(levelAccessor, mutableBlockPos)) {
                 this.setBlock(levelAccessor, mutableBlockPos, hugeMushroomFeatureConfiguration.stemProvider.getState(random, blockPos));
             }
@@ -50,7 +49,7 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
 
                     for(int m = -l; m <= l; ++m) {
                         for(int n = -l; n <= l; ++n) {
-                            BlockState blockState = levelAccessor.getBlockState(mutableBlockPos.set((Vec3i)blockPos).move(m, k, n));
+                            BlockState blockState = levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, m, k, n));
                             if (!blockState.isAir() && !blockState.is(BlockTags.LEAVES)) {
                                 return false;
                             }

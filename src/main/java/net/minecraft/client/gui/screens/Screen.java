@@ -107,8 +107,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
     protected <T extends AbstractWidget> T addButton(T abstractWidget) {
         this.buttons.add(abstractWidget);
-        this.children.add(abstractWidget);
-        return abstractWidget;
+        return (AbstractWidget)this.addWidget(abstractWidget);
+    }
+
+    protected <T extends GuiEventListener> T addWidget(T guiEventListener) {
+        this.children.add(guiEventListener);
+        return guiEventListener;
     }
 
     protected void renderTooltip(ItemStack itemStack, int i, int j) {
@@ -330,11 +334,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.children.clear();
         this.setFocused((GuiEventListener)null);
         this.init();
-    }
-
-    public void setSize(int i, int j) {
-        this.width = i;
-        this.height = j;
     }
 
     public List<? extends GuiEventListener> children() {

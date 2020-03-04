@@ -71,7 +71,7 @@ public class FallingBlockEntity extends Entity {
         this.xo = d;
         this.yo = e;
         this.zo = f;
-        this.setStartPos(new BlockPos(this));
+        this.setStartPos(this.blockPosition());
     }
 
     public boolean isAttackable() {
@@ -106,7 +106,7 @@ public class FallingBlockEntity extends Entity {
             Block block = this.blockState.getBlock();
             BlockPos blockPos2;
             if (this.time++ == 0) {
-                blockPos2 = new BlockPos(this);
+                blockPos2 = this.blockPosition();
                 if (this.level.getBlockState(blockPos2).getBlock() == block) {
                     this.level.removeBlock(blockPos2, false);
                 } else if (!this.level.isClientSide) {
@@ -121,7 +121,7 @@ public class FallingBlockEntity extends Entity {
 
             this.move(MoverType.SELF, this.getDeltaMovement());
             if (!this.level.isClientSide) {
-                blockPos2 = new BlockPos(this);
+                blockPos2 = this.blockPosition();
                 boolean bl = this.blockState.getBlock() instanceof ConcretePowderBlock;
                 boolean bl2 = bl && this.level.getFluidState(blockPos2).is(FluidTags.WATER);
                 double d = this.getDeltaMovement().lengthSqr();

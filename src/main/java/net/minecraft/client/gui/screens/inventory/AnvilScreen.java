@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -14,21 +13,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
-import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements ContainerListener {
+public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     private static final ResourceLocation ANVIL_LOCATION = new ResourceLocation("textures/gui/container/anvil.png");
     private EditBox name;
 
     public AnvilScreen(AnvilMenu anvilMenu, Inventory inventory, Component component) {
-        super(anvilMenu, inventory, component);
+        super(anvilMenu, inventory, component, ANVIL_LOCATION);
     }
 
-    protected void init() {
-        super.init();
+    protected void subInit() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
@@ -41,7 +38,6 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
         this.name.setMaxLength(35);
         this.name.setResponder(this::onNameChanged);
         this.children.add(this.name);
-        ((AnvilMenu)this.menu).addSlotListener(this);
         this.setInitialFocus(this.name);
     }
 
@@ -54,7 +50,6 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
     public void removed() {
         super.removed();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
-        ((AnvilMenu)this.menu).removeSlotListener(this);
     }
 
     public boolean keyPressed(int i, int j, int k) {
@@ -63,6 +58,19 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
         }
 
         return !this.name.keyPressed(i, j, k) && !this.name.canConsumeInput() ? super.keyPressed(i, j, k) : true;
+    }
+
+    private void onNameChanged(String string) {
+        if (!string.isEmpty()) {
+            String string2 = string;
+            Slot slot = ((AnvilMenu)this.menu).getSlot(0);
+            if (slot != null && slot.hasItem() && !slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
+                string2 = "";
+            }
+
+            ((AnvilMenu)this.menu).setItemName(string2);
+            this.minecraft.player.connection.send((Packet)(new ServerboundRenameItemPacket(string2)));
+        }
     }
 
     protected void renderLabels(int i, int j) {
@@ -92,42 +100,8 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
 
     }
 
-    private void onNameChanged(String string) {
-        if (!string.isEmpty()) {
-            String string2 = string;
-            Slot slot = ((AnvilMenu)this.menu).getSlot(0);
-            if (slot != null && slot.hasItem() && !slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
-                string2 = "";
-            }
-
-            ((AnvilMenu)this.menu).setItemName(string2);
-            this.minecraft.player.connection.send((Packet)(new ServerboundRenameItemPacket(string2)));
-        }
-    }
-
-    public void render(int i, int j, float f) {
-        this.renderBackground();
-        super.render(i, j, f);
-        RenderSystem.disableBlend();
+    public void renderFg(int i, int j, float f) {
         this.name.render(i, j, f);
-        this.renderTooltip(i, j);
-    }
-
-    protected void renderBg(float f, int i, int j) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(ANVIL_LOCATION);
-        int k = (this.width - this.imageWidth) / 2;
-        int l = (this.height - this.imageHeight) / 2;
-        this.blit(k, l, 0, 0, this.imageWidth, this.imageHeight);
-        this.blit(k + 59, l + 20, 0, this.imageHeight + (((AnvilMenu)this.menu).getSlot(0).hasItem() ? 0 : 16), 110, 16);
-        if ((((AnvilMenu)this.menu).getSlot(0).hasItem() || ((AnvilMenu)this.menu).getSlot(1).hasItem()) && !((AnvilMenu)this.menu).getSlot(2).hasItem()) {
-            this.blit(k + 99, l + 45, this.imageWidth, 0, 28, 21);
-        }
-
-    }
-
-    public void refreshContainer(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList) {
-        this.slotChanged(abstractContainerMenu, 0, abstractContainerMenu.getSlot(0).getItem());
     }
 
     public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
@@ -136,9 +110,6 @@ public class AnvilScreen extends AbstractContainerScreen<AnvilMenu> implements C
             this.name.setEditable(!itemStack.isEmpty());
         }
 
-    }
-
-    public void setContainerData(AbstractContainerMenu abstractContainerMenu, int i, int j) {
     }
 }
 

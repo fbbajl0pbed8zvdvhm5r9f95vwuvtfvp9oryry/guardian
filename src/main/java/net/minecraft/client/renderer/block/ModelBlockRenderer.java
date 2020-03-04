@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
@@ -343,29 +342,29 @@ public class ModelBlockRenderer {
             AdjacencyInfo adjacencyInfo = ModelBlockRenderer.AdjacencyInfo.fromFacing(direction);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             Cache cache = (Cache)ModelBlockRenderer.CACHE.get();
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]);
             BlockState blockState2 = blockAndTintGetter.getBlockState(mutableBlockPos);
             int i = cache.getLightColor(blockState2, blockAndTintGetter, mutableBlockPos);
             float f = cache.getShadeBrightness(blockState2, blockAndTintGetter, mutableBlockPos);
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]);
             BlockState blockState3 = blockAndTintGetter.getBlockState(mutableBlockPos);
             int j = cache.getLightColor(blockState3, blockAndTintGetter, mutableBlockPos);
             float g = cache.getShadeBrightness(blockState3, blockAndTintGetter, mutableBlockPos);
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[2]);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[2]);
             BlockState blockState4 = blockAndTintGetter.getBlockState(mutableBlockPos);
             int k = cache.getLightColor(blockState4, blockAndTintGetter, mutableBlockPos);
             float h = cache.getShadeBrightness(blockState4, blockAndTintGetter, mutableBlockPos);
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[3]);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[3]);
             BlockState blockState5 = blockAndTintGetter.getBlockState(mutableBlockPos);
             int l = cache.getLightColor(blockState5, blockAndTintGetter, mutableBlockPos);
             float m = cache.getShadeBrightness(blockState5, blockAndTintGetter, mutableBlockPos);
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]).move(direction);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(direction);
             boolean bl2 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]).move(direction);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(direction);
             boolean bl3 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[2]).move(direction);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[2]).move(direction);
             boolean bl4 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
-            mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[3]).move(direction);
+            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[3]).move(direction);
             boolean bl5 = blockAndTintGetter.getBlockState(mutableBlockPos).getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
             float p;
             int q;
@@ -374,7 +373,7 @@ public class ModelBlockRenderer {
                 p = f;
                 q = i;
             } else {
-                mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]).move(adjacencyInfo.corners[2]);
+                mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(adjacencyInfo.corners[2]);
                 blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
                 p = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
                 q = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
@@ -386,7 +385,7 @@ public class ModelBlockRenderer {
                 t = f;
                 u = i;
             } else {
-                mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[0]).move(adjacencyInfo.corners[3]);
+                mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(adjacencyInfo.corners[3]);
                 blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
                 t = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
                 u = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
@@ -398,7 +397,7 @@ public class ModelBlockRenderer {
                 x = f;
                 y = i;
             } else {
-                mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]).move(adjacencyInfo.corners[2]);
+                mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(adjacencyInfo.corners[2]);
                 blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
                 x = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
                 y = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
@@ -410,14 +409,14 @@ public class ModelBlockRenderer {
                 bb = f;
                 cb = i;
             } else {
-                mutableBlockPos.set((Vec3i)blockPos2).move(adjacencyInfo.corners[1]).move(adjacencyInfo.corners[3]);
+                mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(adjacencyInfo.corners[3]);
                 blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
                 bb = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
                 cb = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
             }
 
             int db = cache.getLightColor(blockState, blockAndTintGetter, blockPos);
-            mutableBlockPos.set((Vec3i)blockPos).move(direction);
+            mutableBlockPos.setWithOffset(blockPos, direction);
             BlockState blockState10 = blockAndTintGetter.getBlockState(mutableBlockPos);
             if (bitSet.get(0) || !blockState10.isSolidRender(blockAndTintGetter, mutableBlockPos)) {
                 db = cache.getLightColor(blockState10, blockAndTintGetter, mutableBlockPos);

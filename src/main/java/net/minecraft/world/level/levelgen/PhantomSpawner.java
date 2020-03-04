@@ -61,7 +61,7 @@ public class PhantomSpawner {
                                             player = (Player)var6.next();
                                         } while(player.isSpectator());
 
-                                        blockPos = new BlockPos(player);
+                                        blockPos = player.blockPosition();
                                     } while(serverLevel.dimension.isHasSkyLight() && (blockPos.getY() < serverLevel.getSeaLevel() || !serverLevel.canSeeSky(blockPos)));
 
                                     difficultyInstance = serverLevel.getCurrentDifficultyAt(blockPos);

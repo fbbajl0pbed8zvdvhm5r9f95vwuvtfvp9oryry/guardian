@@ -15,7 +15,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockPlaceContext;
@@ -93,49 +92,29 @@ public class RedStoneWireBlock extends Block {
     }
 
     public void updateIndirectNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i) {
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var6 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Iterator var6 = Direction.Plane.HORIZONTAL.iterator();
 
-        try {
-            Iterator var7 = Direction.Plane.HORIZONTAL.iterator();
+        while(var6.hasNext()) {
+            Direction direction = (Direction)var6.next();
+            RedstoneSide redstoneSide = (RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction));
+            if (redstoneSide != RedstoneSide.NONE && levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction)).getBlock() != this) {
+                mutableBlockPos.move(Direction.DOWN);
+                BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
+                if (blockState2.getBlock() != Blocks.OBSERVER) {
+                    BlockPos blockPos2 = mutableBlockPos.relative(direction.getOpposite());
+                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), levelAccessor.getBlockState(blockPos2), levelAccessor, mutableBlockPos, blockPos2);
+                    updateOrDestroy(blockState2, blockState3, levelAccessor, mutableBlockPos, i);
+                }
 
-            while(var7.hasNext()) {
-                Direction direction = (Direction)var7.next();
-                RedstoneSide redstoneSide = (RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction));
-                if (redstoneSide != RedstoneSide.NONE && levelAccessor.getBlockState(pooledMutableBlockPos.set((Vec3i)blockPos).move(direction)).getBlock() != this) {
-                    pooledMutableBlockPos.move(Direction.DOWN);
-                    BlockState blockState2 = levelAccessor.getBlockState(pooledMutableBlockPos);
-                    if (blockState2.getBlock() != Blocks.OBSERVER) {
-                        BlockPos blockPos2 = pooledMutableBlockPos.relative(direction.getOpposite());
-                        BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), levelAccessor.getBlockState(blockPos2), levelAccessor, pooledMutableBlockPos, blockPos2);
-                        updateOrDestroy(blockState2, blockState3, levelAccessor, pooledMutableBlockPos, i);
-                    }
-
-                    pooledMutableBlockPos.set((Vec3i)blockPos).move(direction).move(Direction.UP);
-                    BlockState blockState4 = levelAccessor.getBlockState(pooledMutableBlockPos);
-                    if (blockState4.getBlock() != Blocks.OBSERVER) {
-                        BlockPos blockPos3 = pooledMutableBlockPos.relative(direction.getOpposite());
-                        BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), levelAccessor.getBlockState(blockPos3), levelAccessor, pooledMutableBlockPos, blockPos3);
-                        updateOrDestroy(blockState4, blockState5, levelAccessor, pooledMutableBlockPos, i);
-                    }
+                mutableBlockPos.setWithOffset(blockPos, direction).move(Direction.UP);
+                BlockState blockState4 = levelAccessor.getBlockState(mutableBlockPos);
+                if (blockState4.getBlock() != Blocks.OBSERVER) {
+                    BlockPos blockPos3 = mutableBlockPos.relative(direction.getOpposite());
+                    BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), levelAccessor.getBlockState(blockPos3), levelAccessor, mutableBlockPos, blockPos3);
+                    updateOrDestroy(blockState4, blockState5, levelAccessor, mutableBlockPos, i);
                 }
             }
-        } catch (Throwable var21) {
-            var6 = var21;
-            throw var21;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var6 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var20) {
-                        var6.addSuppressed(var20);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
     }

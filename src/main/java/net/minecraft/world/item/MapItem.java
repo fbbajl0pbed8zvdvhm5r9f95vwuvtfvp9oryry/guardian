@@ -11,7 +11,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -143,7 +142,7 @@ public class MapItem extends ComplexItem {
 
                                                 if (ab > 0 && !blockState.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
-                                                    mutableBlockPos2.set((Vec3i)mutableBlockPos);
+                                                    mutableBlockPos2.set(mutableBlockPos);
 
                                                     BlockState blockState2;
                                                     do {

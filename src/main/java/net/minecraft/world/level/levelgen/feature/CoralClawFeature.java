@@ -31,7 +31,7 @@ public class CoralClawFeature extends CoralFeature {
 
             while(var9.hasNext()) {
                 Direction direction2 = (Direction)var9.next();
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(blockPos);
+                BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
                 int j = random.nextInt(2) + 1;
                 mutableBlockPos.move(direction2);
                 int l;

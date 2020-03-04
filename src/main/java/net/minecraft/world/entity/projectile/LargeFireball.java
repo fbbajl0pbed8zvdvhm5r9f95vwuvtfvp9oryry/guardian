@@ -32,17 +32,24 @@ public class LargeFireball extends Fireball {
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);
         if (!this.level.isClientSide) {
-            if (hitResult.getType() == HitResult.Type.ENTITY) {
-                Entity entity = ((EntityHitResult)hitResult).getEntity();
-                entity.hurt(DamageSource.fireball(this, this.owner), 6.0F);
-                this.doEnchantDamageEffects(this.owner, entity);
-            }
-
             boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
             this.level.explode((Entity)null, this.getX(), this.getY(), this.getZ(), (float)this.explosionPower, bl, bl ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE);
             this.remove();
         }
 
+    }
+
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        super.onHitEntity(entityHitResult);
+        if (!this.level.isClientSide) {
+            Entity entity = entityHitResult.getEntity();
+            Entity entity2 = this.getOwner();
+            entity.hurt(DamageSource.fireball(this, entity2), 6.0F);
+            if (entity2 instanceof LivingEntity) {
+                this.doEnchantDamageEffects((LivingEntity)entity2, entity);
+            }
+
+        }
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {

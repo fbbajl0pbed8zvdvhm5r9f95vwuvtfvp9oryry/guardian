@@ -3,7 +3,6 @@ package net.minecraft.util;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
 
 public class BlockFinder {
     public static Optional<BlockPos> findClosestMatchingBlockPos(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
@@ -11,7 +10,7 @@ public class BlockFinder {
             return Optional.of(blockPos);
         } else {
             int k = Math.max(i, j);
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(blockPos);
+            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
             for(int l = 1; l <= k; ++l) {
                 for(int m = -l; m <= l; ++m) {
@@ -25,7 +24,7 @@ public class BlockFinder {
                                 for(int o = -l; o <= l; ++o) {
                                     if (o <= i && o >= -i) {
                                         boolean bl3 = o == -l || o == l;
-                                        if ((bl || bl2 || bl3) && predicate.test(mutableBlockPos.set((Vec3i)blockPos).move(m, n, o))) {
+                                        if ((bl || bl2 || bl3) && predicate.test(mutableBlockPos.setWithOffset(blockPos, m, n, o))) {
                                             return Optional.of(blockPos.offset(m, n, o));
                                         }
                                     }

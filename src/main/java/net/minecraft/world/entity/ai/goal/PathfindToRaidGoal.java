@@ -22,11 +22,11 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
     }
 
     public boolean canUse() {
-        return this.mob.getTarget() == null && !this.mob.isVehicle() && this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && !((ServerLevel)this.mob.level).isVillage(new BlockPos(this.mob));
+        return this.mob.getTarget() == null && !this.mob.isVehicle() && this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && !((ServerLevel)this.mob.level).isVillage(this.mob.blockPosition());
     }
 
     public boolean canContinueToUse() {
-        return this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && this.mob.level instanceof ServerLevel && !((ServerLevel)this.mob.level).isVillage(new BlockPos(this.mob));
+        return this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && this.mob.level instanceof ServerLevel && !((ServerLevel)this.mob.level).isVillage(this.mob.blockPosition());
     }
 
     public void tick() {
@@ -37,7 +37,7 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
             }
 
             if (!this.mob.isPathFinding()) {
-                Vec3 vec3 = RandomPos.getPosTowards(this.mob, 15, 4, new Vec3(raid.getCenter()));
+                Vec3 vec3 = RandomPos.getPosTowards(this.mob, 15, 4, Vec3.atBottomCenterOf(raid.getCenter()));
                 if (vec3 != null) {
                     this.mob.getNavigation().moveTo(vec3.x, vec3.y, vec3.z, 1.0);
                 }

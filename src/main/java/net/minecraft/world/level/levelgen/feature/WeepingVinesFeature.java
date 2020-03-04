@@ -5,7 +5,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -44,7 +43,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
 
         for(int i = 0; i < 200; ++i) {
-            mutableBlockPos.set((Vec3i)blockPos).move(random.nextInt(6) - random.nextInt(6), random.nextInt(2) - random.nextInt(5), random.nextInt(6) - random.nextInt(6));
+            mutableBlockPos.setWithOffset(blockPos, random.nextInt(6) - random.nextInt(6), random.nextInt(2) - random.nextInt(5), random.nextInt(6) - random.nextInt(6));
             if (levelAccessor.isEmptyBlock(mutableBlockPos)) {
                 int j = 0;
                 Direction[] var8 = DIRECTIONS;
@@ -52,7 +51,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
 
                 for(int var10 = 0; var10 < var9; ++var10) {
                     Direction direction = var8[var10];
-                    Block block = levelAccessor.getBlockState(mutableBlockPos2.set((Vec3i)mutableBlockPos).move(direction)).getBlock();
+                    Block block = levelAccessor.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, direction)).getBlock();
                     if (block == Blocks.NETHERRACK || block == Blocks.NETHER_WART_BLOCK) {
                         ++j;
                     }
@@ -74,7 +73,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for(int i = 0; i < 100; ++i) {
-            mutableBlockPos.set((Vec3i)blockPos).move(random.nextInt(8) - random.nextInt(8), random.nextInt(2) - random.nextInt(7), random.nextInt(8) - random.nextInt(8));
+            mutableBlockPos.setWithOffset(blockPos, random.nextInt(8) - random.nextInt(8), random.nextInt(2) - random.nextInt(7), random.nextInt(8) - random.nextInt(8));
             if (levelAccessor.isEmptyBlock(mutableBlockPos)) {
                 Block block = levelAccessor.getBlockState(mutableBlockPos.above()).getBlock();
                 if (block == Blocks.NETHERRACK || block == Blocks.NETHER_WART_BLOCK) {

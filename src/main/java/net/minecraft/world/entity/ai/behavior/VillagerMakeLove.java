@@ -91,7 +91,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
     private Optional<BlockPos> takeVacantBed(ServerLevel serverLevel, Villager villager) {
         return serverLevel.getPoiManager().take(PoiType.HOME.getPredicate(), (blockPos) -> {
             return this.canReach(villager, blockPos);
-        }, new BlockPos(villager), 48);
+        }, villager.blockPosition(), 48);
     }
 
     private boolean canReach(Villager villager, BlockPos blockPos) {

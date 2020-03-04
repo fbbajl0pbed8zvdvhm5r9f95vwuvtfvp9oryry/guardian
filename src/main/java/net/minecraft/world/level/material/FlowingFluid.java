@@ -11,7 +11,6 @@ import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -43,79 +42,56 @@ public abstract class FlowingFluid extends Fluid {
     public Vec3 getFlow(BlockGetter blockGetter, BlockPos blockPos, FluidState fluidState) {
         double d = 0.0;
         double e = 0.0;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var9 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Iterator var9 = Direction.Plane.HORIZONTAL.iterator();
 
-        try {
-            Iterator var10 = Direction.Plane.HORIZONTAL.iterator();
-
-            while(var10.hasNext()) {
-                Direction direction = (Direction)var10.next();
-                pooledMutableBlockPos.set((Vec3i)blockPos).move(direction);
-                FluidState fluidState2 = blockGetter.getFluidState(pooledMutableBlockPos);
-                if (this.affectsFlow(fluidState2)) {
-                    float f = fluidState2.getOwnHeight();
-                    float g = 0.0F;
-                    if (f == 0.0F) {
-                        if (!blockGetter.getBlockState(pooledMutableBlockPos).getMaterial().blocksMotion()) {
-                            BlockPos blockPos2 = pooledMutableBlockPos.below();
-                            FluidState fluidState3 = blockGetter.getFluidState(blockPos2);
-                            if (this.affectsFlow(fluidState3)) {
-                                f = fluidState3.getOwnHeight();
-                                if (f > 0.0F) {
-                                    g = fluidState.getOwnHeight() - (f - 0.8888889F);
-                                }
+        while(var9.hasNext()) {
+            Direction direction = (Direction)var9.next();
+            mutableBlockPos.setWithOffset(blockPos, direction);
+            FluidState fluidState2 = blockGetter.getFluidState(mutableBlockPos);
+            if (this.affectsFlow(fluidState2)) {
+                float f = fluidState2.getOwnHeight();
+                float g = 0.0F;
+                if (f == 0.0F) {
+                    if (!blockGetter.getBlockState(mutableBlockPos).getMaterial().blocksMotion()) {
+                        BlockPos blockPos2 = mutableBlockPos.below();
+                        FluidState fluidState3 = blockGetter.getFluidState(blockPos2);
+                        if (this.affectsFlow(fluidState3)) {
+                            f = fluidState3.getOwnHeight();
+                            if (f > 0.0F) {
+                                g = fluidState.getOwnHeight() - (f - 0.8888889F);
                             }
                         }
-                    } else if (f > 0.0F) {
-                        g = fluidState.getOwnHeight() - f;
                     }
+                } else if (f > 0.0F) {
+                    g = fluidState.getOwnHeight() - f;
+                }
 
-                    if (g != 0.0F) {
-                        d += (double)((float)direction.getStepX() * g);
-                        e += (double)((float)direction.getStepZ() * g);
-                    }
+                if (g != 0.0F) {
+                    d += (double)((float)direction.getStepX() * g);
+                    e += (double)((float)direction.getStepZ() * g);
                 }
             }
-
-            Vec3 vec3 = new Vec3(d, 0.0, e);
-            if ((Boolean)fluidState.getValue(FALLING)) {
-                label164: {
-                    Iterator var27 = Direction.Plane.HORIZONTAL.iterator();
-
-                    Direction direction2;
-                    do {
-                        if (!var27.hasNext()) {
-                            break label164;
-                        }
-
-                        direction2 = (Direction)var27.next();
-                        pooledMutableBlockPos.set((Vec3i)blockPos).move(direction2);
-                    } while(!this.isSolidFace(blockGetter, pooledMutableBlockPos, direction2) && !this.isSolidFace(blockGetter, pooledMutableBlockPos.above(), direction2));
-
-                    vec3 = vec3.normalize().add(0.0, -6.0, 0.0);
-                }
-            }
-
-            Vec3 var28 = vec3.normalize();
-            return var28;
-        } catch (Throwable var24) {
-            var9 = var24;
-            throw var24;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var9 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var23) {
-                        var9.addSuppressed(var23);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
+
+        Vec3 vec3 = new Vec3(d, 0.0, e);
+        if ((Boolean)fluidState.getValue(FALLING)) {
+            Iterator var17 = Direction.Plane.HORIZONTAL.iterator();
+
+            Direction direction2;
+            do {
+                if (!var17.hasNext()) {
+                    return vec3.normalize();
+                }
+
+                direction2 = (Direction)var17.next();
+                mutableBlockPos.setWithOffset(blockPos, direction2);
+            } while(!this.isSolidFace(blockGetter, mutableBlockPos, direction2) && !this.isSolidFace(blockGetter, mutableBlockPos.above(), direction2));
+
+            vec3 = vec3.normalize().add(0.0, -6.0, 0.0);
+        }
+
+        return vec3.normalize();
     }
 
     private boolean affectsFlow(FluidState fluidState) {
@@ -210,7 +186,11 @@ public abstract class FlowingFluid extends Fluid {
             return this.getFlowing(8, true);
         } else {
             int k = i - this.getDropOff(levelReader);
-            return k <= 0 ? Fluids.EMPTY.defaultFluidState() : this.getFlowing(k, false);
+            if (k <= 0) {
+                return Fluids.EMPTY.defaultFluidState();
+            } else {
+                return this.getFlowing(k, false);
+            }
         }
     }
 

@@ -9,7 +9,6 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -20,7 +19,7 @@ public class CoralTreeFeature extends CoralFeature {
     }
 
     protected boolean placeFeature(LevelAccessor levelAccessor, Random random, BlockPos blockPos, BlockState blockState) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(blockPos);
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         int i = random.nextInt(3) + 1;
 
         for(int j = 0; j < i; ++j) {
@@ -40,7 +39,7 @@ public class CoralTreeFeature extends CoralFeature {
 
         while(var11.hasNext()) {
             Direction direction = (Direction)var11.next();
-            mutableBlockPos.set((Vec3i)blockPos2);
+            mutableBlockPos.set(blockPos2);
             mutableBlockPos.move(direction);
             int l = random.nextInt(5) + 2;
             int m = 0;

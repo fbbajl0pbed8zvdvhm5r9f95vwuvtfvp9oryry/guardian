@@ -116,40 +116,20 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         int l = Mth.ceil(aABB.maxY);
         int m = Mth.floor(aABB.minZ);
         int n = Mth.ceil(aABB.maxZ);
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var9 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        try {
-            for(int o = i; o < j; ++o) {
-                for(int p = k; p < l; ++p) {
-                    for(int q = m; q < n; ++q) {
-                        BlockState blockState = this.getBlockState(pooledMutableBlockPos.set(o, p, q));
-                        if (!blockState.getFluidState().isEmpty()) {
-                            boolean var14 = true;
-                            return var14;
-                        }
+        for(int o = i; o < j; ++o) {
+            for(int p = k; p < l; ++p) {
+                for(int q = m; q < n; ++q) {
+                    BlockState blockState = this.getBlockState(mutableBlockPos.set(o, p, q));
+                    if (!blockState.getFluidState().isEmpty()) {
+                        return true;
                     }
                 }
             }
-
-            return false;
-        } catch (Throwable var24) {
-            var9 = var24;
-            throw var24;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var9 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var23) {
-                        var9.addSuppressed(var23);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
+
+        return false;
     }
 
     default int getMaxLocalRawBrightness(BlockPos blockPos) {

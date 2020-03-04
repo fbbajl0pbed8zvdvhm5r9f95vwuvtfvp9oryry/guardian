@@ -66,7 +66,7 @@ public abstract class AbstractArmorLayer<T extends LivingEntity, M extends Human
     }
 
     private void renderModel(EquipmentSlot equipmentSlot, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ArmorItem armorItem, boolean bl, A humanoidModel, boolean bl2, float f, float g, float h, @Nullable String string) {
-        VertexConsumer vertexConsumer = ItemRenderer.getFoilBuffer(multiBufferSource, RenderType.entityCutoutNoCull(this.getArmorLocation(equipmentSlot, armorItem, bl2, string)), false, bl);
+        VertexConsumer vertexConsumer = ItemRenderer.getFoilBuffer(multiBufferSource, RenderType.armorCutoutNoCull(this.getArmorLocation(equipmentSlot, armorItem, bl2, string)), false, bl);
         humanoidModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
     }
 

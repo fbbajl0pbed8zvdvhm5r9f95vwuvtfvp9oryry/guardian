@@ -36,7 +36,7 @@ public class ScaffoldingBlockItem extends BlockItem {
             }
 
             int i = 0;
-            BlockPos.MutableBlockPos mutableBlockPos = (new BlockPos.MutableBlockPos(blockPos)).move(direction2);
+            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(direction2);
 
             while(i < 7) {
                 if (!level.isClientSide && !Level.isInWorldBounds(mutableBlockPos)) {

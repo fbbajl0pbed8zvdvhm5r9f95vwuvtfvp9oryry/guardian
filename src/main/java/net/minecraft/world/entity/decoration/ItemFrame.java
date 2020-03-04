@@ -17,6 +17,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -38,6 +40,7 @@ public class ItemFrame extends HangingEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM;
     private static final EntityDataAccessor<Integer> DATA_ROTATION;
     private float dropChance = 1.0F;
+    private boolean fixed;
 
     public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level) {
         super(entityType, level);
@@ -103,12 +106,28 @@ public class ItemFrame extends HangingEntity {
     }
 
     public boolean survives() {
-        if (!this.level.noCollision(this)) {
+        if (this.fixed) {
+            return true;
+        } else if (!this.level.noCollision(this)) {
             return false;
         } else {
             BlockState blockState = this.level.getBlockState(this.pos.relative(this.direction.getOpposite()));
             return blockState.getMaterial().isSolid() || this.direction.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState) ? this.level.getEntities((Entity)this, this.getBoundingBox(), HANGING_ENTITY).isEmpty() : false;
         }
+    }
+
+    public void move(MoverType moverType, Vec3 vec3) {
+        if (!this.fixed) {
+            super.move(moverType, vec3);
+        }
+
+    }
+
+    public void push(double d, double e, double f) {
+        if (!this.fixed) {
+            super.push(d, e, f);
+        }
+
     }
 
     public float getPickRadius() {
@@ -121,7 +140,9 @@ public class ItemFrame extends HangingEntity {
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
-        if (this.isInvulnerableTo(damageSource)) {
+        if (this.fixed) {
+            return false;
+        } else if (this.isInvulnerableTo(damageSource)) {
             return false;
         } else if (!damageSource.isExplosion() && !this.getItem().isEmpty()) {
             if (!this.level.isClientSide) {
@@ -271,6 +292,8 @@ public class ItemFrame extends HangingEntity {
         }
 
         compoundTag.putByte("Facing", (byte)this.direction.get3DDataValue());
+        compoundTag.putBoolean("Invisible", this.isInvisible());
+        compoundTag.putBoolean("Fixed", this.fixed);
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
@@ -295,14 +318,18 @@ public class ItemFrame extends HangingEntity {
         }
 
         this.setDirection(Direction.from3DDataValue(compoundTag.getByte("Facing")));
+        this.setInvisible(compoundTag.getBoolean("Invisible"));
+        this.fixed = compoundTag.getBoolean("Fixed");
     }
 
     public boolean interact(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         boolean bl = !this.getItem().isEmpty();
         boolean bl2 = !itemStack.isEmpty();
-        if (!this.level.isClientSide) {
-            if (!bl) {
+        if (this.level.isClientSide) {
+            return bl || bl2;
+        } else {
+            if (!this.fixed && !bl) {
                 if (bl2 && !this.removed) {
                     this.setItem(itemStack);
                     if (!player.abilities.instabuild) {
@@ -315,8 +342,6 @@ public class ItemFrame extends HangingEntity {
             }
 
             return true;
-        } else {
-            return bl || bl2;
         }
     }
 

@@ -30,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
     value = EnvType.CLIENT,
     itf = ItemSupplier.class
 )})
-public class FireworkRocketEntity extends Entity implements ItemSupplier, Projectile {
+public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ID_FIREWORKS_ITEM;
     private static final EntityDataAccessor<OptionalInt> DATA_ATTACHED_TO_TARGET;
     private static final EntityDataAccessor<Boolean> DATA_SHOT_AT_ANGLE;
@@ -47,22 +48,6 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
 
     public FireworkRocketEntity(EntityType<? extends FireworkRocketEntity> entityType, Level level) {
         super(entityType, level);
-    }
-
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_ID_FIREWORKS_ITEM, ItemStack.EMPTY);
-        this.entityData.define(DATA_ATTACHED_TO_TARGET, OptionalInt.empty());
-        this.entityData.define(DATA_SHOT_AT_ANGLE, false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderAtSqrDistance(double d) {
-        return d < 4096.0 && !this.isAttachedToEntity();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRender(double d, double e, double f) {
-        return super.shouldRender(d, e, f) && !this.isAttachedToEntity();
     }
 
     public FireworkRocketEntity(Level level, double d, double e, double f, ItemStack itemStack) {
@@ -79,8 +64,13 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
         this.lifetime = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
     }
 
+    public FireworkRocketEntity(Level level, Entity entity, double d, double e, double f, ItemStack itemStack) {
+        this(level, d, e, f, itemStack);
+        this.setOwner(entity);
+    }
+
     public FireworkRocketEntity(Level level, ItemStack itemStack, LivingEntity livingEntity) {
-        this(level, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), itemStack);
+        this(level, livingEntity, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), itemStack);
         this.entityData.set(DATA_ATTACHED_TO_TARGET, OptionalInt.of(livingEntity.getId()));
         this.attachedToEntity = livingEntity;
     }
@@ -88,6 +78,27 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
     public FireworkRocketEntity(Level level, ItemStack itemStack, double d, double e, double f, boolean bl) {
         this(level, d, e, f, itemStack);
         this.entityData.set(DATA_SHOT_AT_ANGLE, bl);
+    }
+
+    public FireworkRocketEntity(Level level, ItemStack itemStack, Entity entity, double d, double e, double f, boolean bl) {
+        this(level, itemStack, d, e, f, bl);
+        this.setOwner(entity);
+    }
+
+    protected void defineSynchedData() {
+        this.entityData.define(DATA_ID_FIREWORKS_ITEM, ItemStack.EMPTY);
+        this.entityData.define(DATA_ATTACHED_TO_TARGET, OptionalInt.empty());
+        this.entityData.define(DATA_SHOT_AT_ANGLE, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderAtSqrDistance(double d) {
+        return d < 4096.0 && !this.isAttachedToEntity();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRender(double d, double e, double f) {
+        return super.shouldRender(d, e, f) && !this.isAttachedToEntity();
     }
 
     public void tick() {
@@ -129,7 +140,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
             return !entity.isSpectator() && entity.isAlive() && entity.isPickable();
         }, ClipContext.Block.COLLIDER, true);
         if (!this.noPhysics) {
-            this.performHitChecks(hitResult);
+            this.onHit(hitResult);
             this.hasImpulse = true;
         }
 
@@ -168,37 +179,24 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public void lerpMotion(double d, double e, double f) {
-        this.setDeltaMovement(d, e, f);
-        if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float g = Mth.sqrt(d * d + f * f);
-            this.yRot = (float)(Mth.atan2(d, f) * 57.2957763671875);
-            this.xRot = (float)(Mth.atan2(e, (double)g) * 57.2957763671875);
-            this.yRotO = this.yRot;
-            this.xRotO = this.xRot;
-        }
-
-    }
-
     private void explode() {
         this.level.broadcastEntityEvent(this, (byte)17);
         this.dealExplosionDamage();
         this.remove();
     }
 
-    protected void performHitChecks(HitResult hitResult) {
-        if (hitResult.getType() == HitResult.Type.ENTITY && !this.level.isClientSide) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        super.onHitEntity(entityHitResult);
+        if (!this.level.isClientSide) {
             this.explode();
-        } else if (this.collision) {
-            BlockPos blockPos2;
-            if (hitResult.getType() == HitResult.Type.BLOCK) {
-                blockPos2 = new BlockPos(((BlockHitResult)hitResult).getBlockPos());
-            } else {
-                blockPos2 = new BlockPos(this);
-            }
+        }
+    }
 
-            this.level.getBlockState(blockPos2).entityInside(this.level, blockPos2, this);
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        super.onHitBlock(blockHitResult);
+        if (this.collision) {
+            BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
+            this.level.getBlockState(blockPos).entityInside(this.level, blockPos, this);
             if (this.hasExplosion()) {
                 this.explode();
             }
@@ -224,7 +222,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
 
         if (f > 0.0F) {
             if (this.attachedToEntity != null) {
-                this.attachedToEntity.hurt(DamageSource.FIREWORKS, 5.0F + (float)(listTag.size() * 2));
+                this.attachedToEntity.hurt(DamageSource.fireworks(this, this.getOwner()), 5.0F + (float)(listTag.size() * 2));
             }
 
             double d = 5.0;
@@ -257,7 +255,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
 
                 if (bl) {
                     float g = f * (float)Math.sqrt((5.0 - (double)this.distanceTo(livingEntity)) / 5.0);
-                    livingEntity.hurt(DamageSource.FIREWORKS, g);
+                    livingEntity.hurt(DamageSource.fireworks(this, this.getOwner()), g);
                 }
             }
         }
@@ -290,6 +288,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
+        super.addAdditionalSaveData(compoundTag);
         compoundTag.putInt("Life", this.life);
         compoundTag.putInt("LifeTime", this.lifetime);
         ItemStack itemStack = (ItemStack)this.entityData.get(DATA_ID_FIREWORKS_ITEM);
@@ -301,6 +300,7 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
+        super.readAdditionalSaveData(compoundTag);
         this.life = compoundTag.getInt("Life");
         this.lifetime = compoundTag.getInt("LifeTime");
         ItemStack itemStack = ItemStack.of(compoundTag.getCompound("FireworksItem"));
@@ -326,20 +326,6 @@ public class FireworkRocketEntity extends Entity implements ItemSupplier, Projec
 
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
-    }
-
-    public void shoot(double d, double e, double f, float g, float h) {
-        float i = Mth.sqrt(d * d + e * e + f * f);
-        d /= (double)i;
-        e /= (double)i;
-        f /= (double)i;
-        d += this.random.nextGaussian() * 0.007499999832361937 * (double)h;
-        e += this.random.nextGaussian() * 0.007499999832361937 * (double)h;
-        f += this.random.nextGaussian() * 0.007499999832361937 * (double)h;
-        d *= (double)g;
-        e *= (double)g;
-        f *= (double)g;
-        this.setDeltaMovement(d, e, f);
     }
 
     static {

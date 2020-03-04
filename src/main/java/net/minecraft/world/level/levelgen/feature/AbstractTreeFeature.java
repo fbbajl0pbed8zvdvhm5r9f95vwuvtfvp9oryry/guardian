@@ -165,98 +165,78 @@ public abstract class AbstractTreeFeature<T extends TreeConfiguration> extends F
             list.add(Sets.newHashSet());
         }
 
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var9 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Iterator var9 = Lists.newArrayList((Iterable)set2).iterator();
 
-        try {
-            Iterator var10 = Lists.newArrayList((Iterable)set2).iterator();
+        BlockPos blockPos2;
+        while(var9.hasNext()) {
+            blockPos2 = (BlockPos)var9.next();
+            if (boundingBox.isInside(blockPos2)) {
+                discreteVoxelShape.setFull(blockPos2.getX() - boundingBox.x0, blockPos2.getY() - boundingBox.y0, blockPos2.getZ() - boundingBox.z0, true, true);
+            }
+        }
 
-            BlockPos blockPos2;
-            while(var10.hasNext()) {
-                blockPos2 = (BlockPos)var10.next();
-                if (boundingBox.isInside(blockPos2)) {
-                    discreteVoxelShape.setFull(blockPos2.getX() - boundingBox.x0, blockPos2.getY() - boundingBox.y0, blockPos2.getZ() - boundingBox.z0, true, true);
-                }
+        var9 = Lists.newArrayList((Iterable)set).iterator();
+
+        while(var9.hasNext()) {
+            blockPos2 = (BlockPos)var9.next();
+            if (boundingBox.isInside(blockPos2)) {
+                discreteVoxelShape.setFull(blockPos2.getX() - boundingBox.x0, blockPos2.getY() - boundingBox.y0, blockPos2.getZ() - boundingBox.z0, true, true);
             }
 
-            var10 = Lists.newArrayList((Iterable)set).iterator();
+            Direction[] var11 = Direction.values();
+            int var12 = var11.length;
 
-            while(var10.hasNext()) {
-                blockPos2 = (BlockPos)var10.next();
-                if (boundingBox.isInside(blockPos2)) {
-                    discreteVoxelShape.setFull(blockPos2.getX() - boundingBox.x0, blockPos2.getY() - boundingBox.y0, blockPos2.getZ() - boundingBox.z0, true, true);
-                }
-
-                Direction[] var12 = Direction.values();
-                int var13 = var12.length;
-
-                for(int var14 = 0; var14 < var13; ++var14) {
-                    Direction direction = var12[var14];
-                    pooledMutableBlockPos.set((Vec3i)blockPos2).move(direction);
-                    if (!set.contains(pooledMutableBlockPos)) {
-                        BlockState blockState = levelAccessor.getBlockState(pooledMutableBlockPos);
-                        if (blockState.hasProperty(BlockStateProperties.DISTANCE)) {
-                            ((Set)list.get(0)).add(pooledMutableBlockPos.immutable());
-                            this.setBlockKnownShape(levelAccessor, pooledMutableBlockPos, (BlockState)blockState.setValue(BlockStateProperties.DISTANCE, 1));
-                            if (boundingBox.isInside(pooledMutableBlockPos)) {
-                                discreteVoxelShape.setFull(pooledMutableBlockPos.getX() - boundingBox.x0, pooledMutableBlockPos.getY() - boundingBox.y0, pooledMutableBlockPos.getZ() - boundingBox.z0, true, true);
-                            }
+            for(int var13 = 0; var13 < var12; ++var13) {
+                Direction direction = var11[var13];
+                mutableBlockPos.setWithOffset(blockPos2, direction);
+                if (!set.contains(mutableBlockPos)) {
+                    BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);
+                    if (blockState.hasProperty(BlockStateProperties.DISTANCE)) {
+                        ((Set)list.get(0)).add(mutableBlockPos.immutable());
+                        this.setBlockKnownShape(levelAccessor, mutableBlockPos, (BlockState)blockState.setValue(BlockStateProperties.DISTANCE, 1));
+                        if (boundingBox.isInside(mutableBlockPos)) {
+                            discreteVoxelShape.setFull(mutableBlockPos.getX() - boundingBox.x0, mutableBlockPos.getY() - boundingBox.y0, mutableBlockPos.getZ() - boundingBox.z0, true, true);
                         }
                     }
                 }
             }
+        }
 
-            for(int k = 1; k < 6; ++k) {
-                Set<BlockPos> set3 = (Set)list.get(k - 1);
-                Set<BlockPos> set4 = (Set)list.get(k);
-                Iterator var35 = set3.iterator();
+        for(int k = 1; k < 6; ++k) {
+            Set<BlockPos> set3 = (Set)list.get(k - 1);
+            Set<BlockPos> set4 = (Set)list.get(k);
+            Iterator var25 = set3.iterator();
 
-                while(var35.hasNext()) {
-                    BlockPos blockPos3 = (BlockPos)var35.next();
-                    if (boundingBox.isInside(blockPos3)) {
-                        discreteVoxelShape.setFull(blockPos3.getX() - boundingBox.x0, blockPos3.getY() - boundingBox.y0, blockPos3.getZ() - boundingBox.z0, true, true);
-                    }
+            while(var25.hasNext()) {
+                BlockPos blockPos3 = (BlockPos)var25.next();
+                if (boundingBox.isInside(blockPos3)) {
+                    discreteVoxelShape.setFull(blockPos3.getX() - boundingBox.x0, blockPos3.getY() - boundingBox.y0, blockPos3.getZ() - boundingBox.z0, true, true);
+                }
 
-                    Direction[] var37 = Direction.values();
-                    int var38 = var37.length;
+                Direction[] var27 = Direction.values();
+                int var28 = var27.length;
 
-                    for(int var17 = 0; var17 < var38; ++var17) {
-                        Direction direction2 = var37[var17];
-                        pooledMutableBlockPos.set((Vec3i)blockPos3).move(direction2);
-                        if (!set3.contains(pooledMutableBlockPos) && !set4.contains(pooledMutableBlockPos)) {
-                            BlockState blockState2 = levelAccessor.getBlockState(pooledMutableBlockPos);
-                            if (blockState2.hasProperty(BlockStateProperties.DISTANCE)) {
-                                int l = (Integer)blockState2.getValue(BlockStateProperties.DISTANCE);
-                                if (l > k + 1) {
-                                    BlockState blockState3 = (BlockState)blockState2.setValue(BlockStateProperties.DISTANCE, k + 1);
-                                    this.setBlockKnownShape(levelAccessor, pooledMutableBlockPos, blockState3);
-                                    if (boundingBox.isInside(pooledMutableBlockPos)) {
-                                        discreteVoxelShape.setFull(pooledMutableBlockPos.getX() - boundingBox.x0, pooledMutableBlockPos.getY() - boundingBox.y0, pooledMutableBlockPos.getZ() - boundingBox.z0, true, true);
-                                    }
-
-                                    set4.add(pooledMutableBlockPos.immutable());
+                for(int var16 = 0; var16 < var28; ++var16) {
+                    Direction direction2 = var27[var16];
+                    mutableBlockPos.setWithOffset(blockPos3, direction2);
+                    if (!set3.contains(mutableBlockPos) && !set4.contains(mutableBlockPos)) {
+                        BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
+                        if (blockState2.hasProperty(BlockStateProperties.DISTANCE)) {
+                            int l = (Integer)blockState2.getValue(BlockStateProperties.DISTANCE);
+                            if (l > k + 1) {
+                                BlockState blockState3 = (BlockState)blockState2.setValue(BlockStateProperties.DISTANCE, k + 1);
+                                this.setBlockKnownShape(levelAccessor, mutableBlockPos, blockState3);
+                                if (boundingBox.isInside(mutableBlockPos)) {
+                                    discreteVoxelShape.setFull(mutableBlockPos.getX() - boundingBox.x0, mutableBlockPos.getY() - boundingBox.y0, mutableBlockPos.getZ() - boundingBox.z0, true, true);
                                 }
+
+                                set4.add(mutableBlockPos.immutable());
                             }
                         }
                     }
                 }
             }
-        } catch (Throwable var29) {
-            var9 = var29;
-            throw var29;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var9 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var28) {
-                        var9.addSuppressed(var28);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
-
         }
 
         return discreteVoxelShape;

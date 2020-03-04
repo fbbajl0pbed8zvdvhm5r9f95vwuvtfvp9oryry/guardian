@@ -63,7 +63,7 @@ public class SummonCommand {
                     throw ERROR_FAILED.create();
                 } else {
                     if (bl && entity instanceof Mob) {
-                        ((Mob)entity).finalizeSpawn(commandSourceStack.getLevel(), commandSourceStack.getLevel().getCurrentDifficultyAt(new BlockPos(entity)), MobSpawnType.COMMAND, (SpawnGroupData)null, (CompoundTag)null);
+                        ((Mob)entity).finalizeSpawn(commandSourceStack.getLevel(), commandSourceStack.getLevel().getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.COMMAND, (SpawnGroupData)null, (CompoundTag)null);
                     }
 
                     commandSourceStack.sendSuccess(new TranslatableComponent("commands.summon.success", new Object[]{entity.getDisplayName()}), true);

@@ -76,7 +76,7 @@ public class WanderingTraderSpawner {
         } else if (this.random.nextInt(10) != 0) {
             return false;
         } else {
-            BlockPos blockPos = player.getCommandSenderBlockPosition();
+            BlockPos blockPos = player.blockPosition();
             int i = true;
             PoiManager poiManager = this.level.getPoiManager();
             Optional<BlockPos> optional = poiManager.find(PoiType.MEETING.getPredicate(), (blockPosx) -> {
@@ -108,7 +108,7 @@ public class WanderingTraderSpawner {
     }
 
     private void tryToSpawnLlamaFor(WanderingTrader wanderingTrader, int i) {
-        BlockPos blockPos = this.findSpawnPositionNear(new BlockPos(wanderingTrader), i);
+        BlockPos blockPos = this.findSpawnPositionNear(wanderingTrader.blockPosition(), i);
         if (blockPos != null) {
             TraderLlama traderLlama = (TraderLlama)EntityType.TRADER_LLAMA.spawn(this.level, (CompoundTag)null, (Component)null, (Player)null, blockPos, MobSpawnType.EVENT, false, false);
             if (traderLlama != null) {

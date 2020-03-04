@@ -40,7 +40,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -321,7 +320,7 @@ public class ChunkRenderDispatcher {
 
                 for(int var6 = 0; var6 < var5; ++var6) {
                     Direction direction = var4[var6];
-                    this.relativeOrigins[direction.ordinal()].set((Vec3i)this.origin).move(direction, 16);
+                    this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
                 }
 
             }

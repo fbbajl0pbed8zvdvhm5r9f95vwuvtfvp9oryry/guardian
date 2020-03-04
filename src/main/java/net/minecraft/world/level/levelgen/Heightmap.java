@@ -39,56 +39,37 @@ public class Heightmap {
         ObjectList<Heightmap> objectList = new ObjectArrayList(i);
         ObjectListIterator<Heightmap> objectListIterator = objectList.iterator();
         int j = chunkAccess.getHighestSectionPosition() + 16;
-        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.acquire();
-        Throwable var7 = null;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        try {
-            for(int k = 0; k < 16; ++k) {
-                for(int l = 0; l < 16; ++l) {
-                    Iterator var10 = set.iterator();
+        for(int k = 0; k < 16; ++k) {
+            for(int l = 0; l < 16; ++l) {
+                Iterator var9 = set.iterator();
 
-                    while(var10.hasNext()) {
-                        Types types = (Types)var10.next();
-                        objectList.add(chunkAccess.getOrCreateHeightmapUnprimed(types));
-                    }
+                while(var9.hasNext()) {
+                    Types types = (Types)var9.next();
+                    objectList.add(chunkAccess.getOrCreateHeightmapUnprimed(types));
+                }
 
-                    for(int m = j - 1; m >= 0; --m) {
-                        pooledMutableBlockPos.set(k, m, l);
-                        BlockState blockState = chunkAccess.getBlockState(pooledMutableBlockPos);
-                        if (blockState.getBlock() != Blocks.AIR) {
-                            while(objectListIterator.hasNext()) {
-                                Heightmap heightmap = (Heightmap)objectListIterator.next();
-                                if (heightmap.isOpaque.test(blockState)) {
-                                    heightmap.setHeight(k, l, m + 1);
-                                    objectListIterator.remove();
-                                }
+                for(int m = j - 1; m >= 0; --m) {
+                    mutableBlockPos.set(k, m, l);
+                    BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
+                    if (blockState.getBlock() != Blocks.AIR) {
+                        while(objectListIterator.hasNext()) {
+                            Heightmap heightmap = (Heightmap)objectListIterator.next();
+                            if (heightmap.isOpaque.test(blockState)) {
+                                heightmap.setHeight(k, l, m + 1);
+                                objectListIterator.remove();
                             }
-
-                            if (objectList.isEmpty()) {
-                                break;
-                            }
-
-                            objectListIterator.back(i);
                         }
-                    }
-                }
-            }
-        } catch (Throwable var20) {
-            var7 = var20;
-            throw var20;
-        } finally {
-            if (pooledMutableBlockPos != null) {
-                if (var7 != null) {
-                    try {
-                        pooledMutableBlockPos.close();
-                    } catch (Throwable var19) {
-                        var7.addSuppressed(var19);
-                    }
-                } else {
-                    pooledMutableBlockPos.close();
-                }
-            }
 
+                        if (objectList.isEmpty()) {
+                            break;
+                        }
+
+                        objectListIterator.back(i);
+                    }
+                }
+            }
         }
 
     }

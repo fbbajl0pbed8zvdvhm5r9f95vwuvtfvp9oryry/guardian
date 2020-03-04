@@ -12,7 +12,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.CrossbowItem;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> implements ArmedModel, HeadedModel {
@@ -27,7 +26,6 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
     public ArmPose rightArmPose;
     public boolean crouching;
     public float swimAmount;
-    private float itemUseTicks;
 
     public HumanoidModel(float f) {
         this(RenderType::entityCutoutNoCull, f, 0.0F, 64, 32);
@@ -78,7 +76,6 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
 
     public void prepareMobModel(T livingEntity, float f, float g, float h) {
         this.swimAmount = livingEntity.getSwimAmount(h);
-        this.itemUseTicks = (float)livingEntity.getTicksUsingItem();
         super.prepareMobModel(livingEntity, f, g, h);
     }
 
@@ -175,14 +172,13 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             this.leftArm.yRot = 0.0F;
         }
 
-        float s;
-        float u;
-        float w;
+        float r;
+        float t;
         if (this.attackTime > 0.0F) {
             HumanoidArm humanoidArm = this.getAttackArm(livingEntity);
             ModelPart modelPart = this.getArm(humanoidArm);
-            s = this.attackTime;
-            this.body.yRot = Mth.sin(Mth.sqrt(s) * 6.2831855F) * 0.2F;
+            r = this.attackTime;
+            this.body.yRot = Mth.sin(Mth.sqrt(r) * 6.2831855F) * 0.2F;
             if (humanoidArm == HumanoidArm.LEFT) {
                 var10000 = this.body;
                 var10000.yRot *= -1.0F;
@@ -198,13 +194,13 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             var10000.yRot += this.body.yRot;
             var10000 = this.leftArm;
             var10000.xRot += this.body.yRot;
-            s = 1.0F - this.attackTime;
-            s *= s;
-            s *= s;
-            s = 1.0F - s;
-            u = Mth.sin(s * 3.1415927F);
-            w = Mth.sin(this.attackTime * 3.1415927F) * -(this.head.xRot - 0.7F) * 0.75F;
-            modelPart.xRot = (float)((double)modelPart.xRot - ((double)u * 1.2 + (double)w));
+            r = 1.0F - this.attackTime;
+            r *= r;
+            r *= r;
+            r = 1.0F - r;
+            t = Mth.sin(r * 3.1415927F);
+            float n = Mth.sin(this.attackTime * 3.1415927F) * -(this.head.xRot - 0.7F) * 0.75F;
+            modelPart.xRot = (float)((double)modelPart.xRot - ((double)t * 1.2 + (double)n));
             modelPart.yRot += this.body.yRot * 2.0F;
             modelPart.zRot += Mth.sin(this.attackTime * 3.1415927F) * -0.4F;
         }
@@ -255,66 +251,48 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             this.leftArm.xRot = -1.5707964F + this.head.xRot;
         }
 
-        float o = (float)CrossbowItem.getChargeDuration(livingEntity.getUseItem());
-        float r;
         if (this.rightArmPose == HumanoidModel.ArmPose.CROSSBOW_CHARGE) {
-            this.rightArm.yRot = -0.8F;
-            this.rightArm.xRot = -0.97079635F;
-            this.leftArm.xRot = -0.97079635F;
-            r = Mth.clamp(this.itemUseTicks, 0.0F, o);
-            this.leftArm.yRot = Mth.lerp(r / o, 0.4F, 0.85F);
-            this.leftArm.xRot = Mth.lerp(r / o, this.leftArm.xRot, -1.5707964F);
+            AnimationUtils.animateCrossbowCharge(this.rightArm, this.leftArm, livingEntity, true);
         } else if (this.leftArmPose == HumanoidModel.ArmPose.CROSSBOW_CHARGE) {
-            this.leftArm.yRot = 0.8F;
-            this.rightArm.xRot = -0.97079635F;
-            this.leftArm.xRot = -0.97079635F;
-            r = Mth.clamp(this.itemUseTicks, 0.0F, o);
-            this.rightArm.yRot = Mth.lerp(r / o, -0.4F, -0.85F);
-            this.rightArm.xRot = Mth.lerp(r / o, this.rightArm.xRot, -1.5707964F);
+            AnimationUtils.animateCrossbowCharge(this.leftArm, this.rightArm, livingEntity, false);
         }
 
         if (this.rightArmPose == HumanoidModel.ArmPose.CROSSBOW_HOLD && this.attackTime <= 0.0F) {
-            this.rightArm.yRot = -0.3F + this.head.yRot;
-            this.leftArm.yRot = 0.6F + this.head.yRot;
-            this.rightArm.xRot = -1.5707964F + this.head.xRot + 0.1F;
-            this.leftArm.xRot = -1.5F + this.head.xRot;
+            AnimationUtils.animateCrossbowHold(this.rightArm, this.leftArm, this.head, true);
         } else if (this.leftArmPose == HumanoidModel.ArmPose.CROSSBOW_HOLD) {
-            this.rightArm.yRot = -0.6F + this.head.yRot;
-            this.leftArm.yRot = 0.3F + this.head.yRot;
-            this.rightArm.xRot = -1.5F + this.head.xRot;
-            this.leftArm.xRot = -1.5707964F + this.head.xRot + 0.1F;
+            AnimationUtils.animateCrossbowHold(this.leftArm, this.rightArm, this.head, false);
         }
 
         if (this.swimAmount > 0.0F) {
-            r = f % 26.0F;
-            s = this.attackTime > 0.0F ? 0.0F : this.swimAmount;
-            if (r < 14.0F) {
+            float o = f % 26.0F;
+            float p = this.attackTime > 0.0F ? 0.0F : this.swimAmount;
+            if (o < 14.0F) {
                 this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 0.0F, this.swimAmount);
-                this.rightArm.xRot = Mth.lerp(s, this.rightArm.xRot, 0.0F);
+                this.rightArm.xRot = Mth.lerp(p, this.rightArm.xRot, 0.0F);
                 this.leftArm.yRot = this.rotlerpRad(this.leftArm.yRot, 3.1415927F, this.swimAmount);
-                this.rightArm.yRot = Mth.lerp(s, this.rightArm.yRot, 3.1415927F);
-                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 3.1415927F + 1.8707964F * this.quadraticArmUpdate(r) / this.quadraticArmUpdate(14.0F), this.swimAmount);
-                this.rightArm.zRot = Mth.lerp(s, this.rightArm.zRot, 3.1415927F - 1.8707964F * this.quadraticArmUpdate(r) / this.quadraticArmUpdate(14.0F));
-            } else if (r >= 14.0F && r < 22.0F) {
-                u = (r - 14.0F) / 8.0F;
-                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 1.5707964F * u, this.swimAmount);
-                this.rightArm.xRot = Mth.lerp(s, this.rightArm.xRot, 1.5707964F * u);
+                this.rightArm.yRot = Mth.lerp(p, this.rightArm.yRot, 3.1415927F);
+                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 3.1415927F + 1.8707964F * this.quadraticArmUpdate(o) / this.quadraticArmUpdate(14.0F), this.swimAmount);
+                this.rightArm.zRot = Mth.lerp(p, this.rightArm.zRot, 3.1415927F - 1.8707964F * this.quadraticArmUpdate(o) / this.quadraticArmUpdate(14.0F));
+            } else if (o >= 14.0F && o < 22.0F) {
+                r = (o - 14.0F) / 8.0F;
+                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 1.5707964F * r, this.swimAmount);
+                this.rightArm.xRot = Mth.lerp(p, this.rightArm.xRot, 1.5707964F * r);
                 this.leftArm.yRot = this.rotlerpRad(this.leftArm.yRot, 3.1415927F, this.swimAmount);
-                this.rightArm.yRot = Mth.lerp(s, this.rightArm.yRot, 3.1415927F);
-                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 5.012389F - 1.8707964F * u, this.swimAmount);
-                this.rightArm.zRot = Mth.lerp(s, this.rightArm.zRot, 1.2707963F + 1.8707964F * u);
-            } else if (r >= 22.0F && r < 26.0F) {
-                u = (r - 22.0F) / 4.0F;
-                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 1.5707964F - 1.5707964F * u, this.swimAmount);
-                this.rightArm.xRot = Mth.lerp(s, this.rightArm.xRot, 1.5707964F - 1.5707964F * u);
+                this.rightArm.yRot = Mth.lerp(p, this.rightArm.yRot, 3.1415927F);
+                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 5.012389F - 1.8707964F * r, this.swimAmount);
+                this.rightArm.zRot = Mth.lerp(p, this.rightArm.zRot, 1.2707963F + 1.8707964F * r);
+            } else if (o >= 22.0F && o < 26.0F) {
+                r = (o - 22.0F) / 4.0F;
+                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 1.5707964F - 1.5707964F * r, this.swimAmount);
+                this.rightArm.xRot = Mth.lerp(p, this.rightArm.xRot, 1.5707964F - 1.5707964F * r);
                 this.leftArm.yRot = this.rotlerpRad(this.leftArm.yRot, 3.1415927F, this.swimAmount);
-                this.rightArm.yRot = Mth.lerp(s, this.rightArm.yRot, 3.1415927F);
+                this.rightArm.yRot = Mth.lerp(p, this.rightArm.yRot, 3.1415927F);
                 this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 3.1415927F, this.swimAmount);
-                this.rightArm.zRot = Mth.lerp(s, this.rightArm.zRot, 3.1415927F);
+                this.rightArm.zRot = Mth.lerp(p, this.rightArm.zRot, 3.1415927F);
             }
 
-            u = 0.3F;
-            w = 0.33333334F;
+            r = 0.3F;
+            t = 0.33333334F;
             this.leftLeg.xRot = Mth.lerp(this.swimAmount, this.leftLeg.xRot, 0.3F * Mth.cos(f * 0.33333334F + 3.1415927F));
             this.rightLeg.xRot = Mth.lerp(this.swimAmount, this.rightLeg.xRot, 0.3F * Mth.cos(f * 0.33333334F));
         }

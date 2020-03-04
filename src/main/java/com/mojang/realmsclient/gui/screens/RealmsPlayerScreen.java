@@ -1,39 +1,47 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Ops;
 import com.mojang.realmsclient.dto.PlayerInfo;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import com.mojang.realmsclient.gui.RealmsConstants;
 import com.mojang.realmsclient.util.RealmsTextureManager;
 import java.util.Iterator;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.realms.RealmListEntry;
-import net.minecraft.realms.Realms;
-import net.minecraft.realms.RealmsButton;
-import net.minecraft.realms.RealmsDefaultVertexFormat;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.realms.Tezzelator;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsPlayerScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final ResourceLocation OP_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/op_icon.png");
+    private static final ResourceLocation USER_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/user_icon.png");
+    private static final ResourceLocation CROSS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/cross_player_icon.png");
+    private static final ResourceLocation OPTIONS_BACKGROUND = new ResourceLocation("minecraft", "textures/gui/options_background.png");
     private String toolTip;
     private final RealmsConfigureWorldScreen lastScreen;
     private final RealmsServer serverData;
     private InvitedObjectSelectionList invitedObjectSelectionList;
-    private int column1_x;
-    private int column_width;
-    private int column2_x;
-    private RealmsButton removeButton;
-    private RealmsButton opdeopButton;
+    private int column1X;
+    private int columnWidth;
+    private int column2X;
+    private Button removeButton;
+    private Button opdeopButton;
     private int selectedInvitedIndex = -1;
     private String selectedInvited;
     private int player = -1;
@@ -45,42 +53,13 @@ public class RealmsPlayerScreen extends RealmsScreen {
         this.serverData = realmsServer;
     }
 
-    public void tick() {
-        super.tick();
-    }
-
     public void init() {
-        this.column1_x = this.width() / 2 - 160;
-        this.column_width = 150;
-        this.column2_x = this.width() / 2 + 12;
-        this.setKeyboardHandlerSendRepeatsToGui(true);
-        this.buttonsAdd(new RealmsButton(1, this.column2_x, RealmsConstants.row(1), this.column_width + 10, 20, getLocalizedString("mco.configure.world.buttons.invite")) {
-            public void onPress() {
-                Realms.setScreen(new RealmsInviteScreen(RealmsPlayerScreen.this.lastScreen, RealmsPlayerScreen.this, RealmsPlayerScreen.this.serverData));
-            }
-        });
-        this.buttonsAdd(this.removeButton = new RealmsButton(4, this.column2_x, RealmsConstants.row(7), this.column_width + 10, 20, getLocalizedString("mco.configure.world.invites.remove.tooltip")) {
-            public void onPress() {
-                RealmsPlayerScreen.this.uninvite(RealmsPlayerScreen.this.player);
-            }
-        });
-        this.buttonsAdd(this.opdeopButton = new RealmsButton(5, this.column2_x, RealmsConstants.row(9), this.column_width + 10, 20, getLocalizedString("mco.configure.world.invites.ops.tooltip")) {
-            public void onPress() {
-                if (((PlayerInfo)RealmsPlayerScreen.this.serverData.players.get(RealmsPlayerScreen.this.player)).isOperator()) {
-                    RealmsPlayerScreen.this.deop(RealmsPlayerScreen.this.player);
-                } else {
-                    RealmsPlayerScreen.this.op(RealmsPlayerScreen.this.player);
-                }
-
-            }
-        });
-        this.buttonsAdd(new RealmsButton(0, this.column2_x + this.column_width / 2 + 2, RealmsConstants.row(12), this.column_width / 2 + 10 - 2, 20, getLocalizedString("gui.back")) {
-            public void onPress() {
-                RealmsPlayerScreen.this.backButtonClicked();
-            }
-        });
+        this.column1X = this.width / 2 - 160;
+        this.columnWidth = 150;
+        this.column2X = this.width / 2 + 12;
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.invitedObjectSelectionList = new InvitedObjectSelectionList();
-        this.invitedObjectSelectionList.setLeftPos(this.column1_x);
+        this.invitedObjectSelectionList.setLeftPos(this.column1X);
         this.addWidget(this.invitedObjectSelectionList);
         Iterator var1 = this.serverData.players.iterator();
 
@@ -89,14 +68,31 @@ public class RealmsPlayerScreen extends RealmsScreen {
             this.invitedObjectSelectionList.addEntry(playerInfo);
         }
 
-        this.addWidget(this.titleLabel = new RealmsLabel(getLocalizedString("mco.configure.world.players.title"), this.width() / 2, 17, 16777215));
+        this.addButton(new Button(this.column2X, row(1), this.columnWidth + 10, 20, I18n.get("mco.configure.world.buttons.invite"), (button) -> {
+            this.minecraft.setScreen(new RealmsInviteScreen(this.lastScreen, this, this.serverData));
+        }));
+        this.removeButton = (Button)this.addButton(new Button(this.column2X, row(7), this.columnWidth + 10, 20, I18n.get("mco.configure.world.invites.remove.tooltip"), (button) -> {
+            this.uninvite(this.player);
+        }));
+        this.opdeopButton = (Button)this.addButton(new Button(this.column2X, row(9), this.columnWidth + 10, 20, I18n.get("mco.configure.world.invites.ops.tooltip"), (button) -> {
+            if (((PlayerInfo)this.serverData.players.get(this.player)).isOperator()) {
+                this.deop(this.player);
+            } else {
+                this.op(this.player);
+            }
+
+        }));
+        this.addButton(new Button(this.column2X + this.columnWidth / 2 + 2, row(12), this.columnWidth / 2 + 10 - 2, 20, I18n.get("gui.back"), (button) -> {
+            this.backButtonClicked();
+        }));
+        this.titleLabel = (RealmsLabel)this.addWidget(new RealmsLabel(I18n.get("mco.configure.world.players.title"), this.width / 2, 17, 16777215));
         this.narrateLabels();
         this.updateButtonStates();
     }
 
     private void updateButtonStates() {
-        this.removeButton.setVisible(this.shouldRemoveAndOpdeopButtonBeVisible(this.player));
-        this.opdeopButton.setVisible(this.shouldRemoveAndOpdeopButtonBeVisible(this.player));
+        this.removeButton.visible = this.shouldRemoveAndOpdeopButtonBeVisible(this.player);
+        this.opdeopButton.visible = this.shouldRemoveAndOpdeopButtonBeVisible(this.player);
     }
 
     private boolean shouldRemoveAndOpdeopButtonBeVisible(int i) {
@@ -104,7 +100,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
     }
 
     public void removed() {
-        this.setKeyboardHandlerSendRepeatsToGui(false);
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {
@@ -118,16 +114,16 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
     private void backButtonClicked() {
         if (this.stateChanged) {
-            Realms.setScreen(this.lastScreen.getNewScreen());
+            this.minecraft.setScreen(this.lastScreen.getNewScreen());
         } else {
-            Realms.setScreen(this.lastScreen);
+            this.minecraft.setScreen(this.lastScreen);
         }
 
     }
 
     private void op(int i) {
         this.updateButtonStates();
-        RealmsClient realmsClient = RealmsClient.createRealmsClient();
+        RealmsClient realmsClient = RealmsClient.create();
         String string = ((PlayerInfo)this.serverData.players.get(i)).getUuid();
 
         try {
@@ -140,7 +136,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
     private void deop(int i) {
         this.updateButtonStates();
-        RealmsClient realmsClient = RealmsClient.createRealmsClient();
+        RealmsClient realmsClient = RealmsClient.create();
         String string = ((PlayerInfo)this.serverData.players.get(i)).getUuid();
 
         try {
@@ -167,30 +163,25 @@ public class RealmsPlayerScreen extends RealmsScreen {
             PlayerInfo playerInfo = (PlayerInfo)this.serverData.players.get(i);
             this.selectedInvited = playerInfo.getUuid();
             this.selectedInvitedIndex = i;
-            RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(this, "Question", getLocalizedString("mco.configure.world.uninvite.question") + " '" + playerInfo.getName() + "' ?", 2);
-            Realms.setScreen(realmsConfirmScreen);
-        }
+            RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen((bl) -> {
+                if (bl) {
+                    RealmsClient realmsClient = RealmsClient.create();
 
-    }
+                    try {
+                        realmsClient.uninvite(this.serverData.id, this.selectedInvited);
+                    } catch (RealmsServiceException var4) {
+                        LOGGER.error("Couldn't uninvite user");
+                    }
 
-    public void confirmResult(boolean bl, int i) {
-        if (i == 2) {
-            if (bl) {
-                RealmsClient realmsClient = RealmsClient.createRealmsClient();
-
-                try {
-                    realmsClient.uninvite(this.serverData.id, this.selectedInvited);
-                } catch (RealmsServiceException var5) {
-                    LOGGER.error("Couldn't uninvite user");
+                    this.deleteFromInvitedList(this.selectedInvitedIndex);
+                    this.player = -1;
+                    this.updateButtonStates();
                 }
 
-                this.deleteFromInvitedList(this.selectedInvitedIndex);
-                this.player = -1;
-                this.updateButtonStates();
-            }
-
-            this.stateChanged = true;
-            Realms.setScreen(this);
+                this.stateChanged = true;
+                this.minecraft.setScreen(this);
+            }, "Question", I18n.get("mco.configure.world.uninvite.question") + " '" + playerInfo.getName() + "' ?");
+            this.minecraft.setScreen(realmsConfirmScreen);
         }
 
     }
@@ -206,22 +197,23 @@ public class RealmsPlayerScreen extends RealmsScreen {
             this.invitedObjectSelectionList.render(i, j, f);
         }
 
-        int k = RealmsConstants.row(12) + 20;
-        Tezzelator tezzelator = Tezzelator.instance;
-        bind("textures/gui/options_background.png");
+        int k = row(12) + 20;
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuilder();
+        this.minecraft.getTextureManager().bind(OPTIONS_BACKGROUND);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float g = 32.0F;
-        tezzelator.begin(7, RealmsDefaultVertexFormat.POSITION_TEX_COLOR);
-        tezzelator.vertex(0.0, (double)this.height(), 0.0).tex(0.0F, (float)(this.height() - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
-        tezzelator.vertex((double)this.width(), (double)this.height(), 0.0).tex((float)this.width() / 32.0F, (float)(this.height() - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
-        tezzelator.vertex((double)this.width(), (double)k, 0.0).tex((float)this.width() / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
-        tezzelator.vertex(0.0, (double)k, 0.0).tex(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
-        tezzelator.end();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.vertex(0.0, (double)this.height, 0.0).uv(0.0F, (float)(this.height - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
+        bufferBuilder.vertex((double)this.width, (double)this.height, 0.0).uv((float)this.width / 32.0F, (float)(this.height - k) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
+        bufferBuilder.vertex((double)this.width, (double)k, 0.0).uv((float)this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
+        bufferBuilder.vertex(0.0, (double)k, 0.0).uv(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
+        tesselator.end();
         this.titleLabel.render(this);
         if (this.serverData != null && this.serverData.players != null) {
-            this.drawString(getLocalizedString("mco.configure.world.invited") + " (" + this.serverData.players.size() + ")", this.column1_x, RealmsConstants.row(0), 10526880);
+            this.font.draw(I18n.get("mco.configure.world.invited") + " (" + this.serverData.players.size() + ")", (float)this.column1X, (float)row(0), 10526880);
         } else {
-            this.drawString(getLocalizedString("mco.configure.world.invited"), this.column1_x, RealmsConstants.row(0), 10526880);
+            this.font.draw(I18n.get("mco.configure.world.invited"), (float)this.column1X, (float)row(0), 10526880);
         }
 
         super.render(i, j, f);
@@ -237,61 +229,58 @@ public class RealmsPlayerScreen extends RealmsScreen {
         if (string != null) {
             int k = i + 12;
             int l = j - 12;
-            int m = this.fontWidth(string);
+            int m = this.font.width(string);
             this.fillGradient(k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-            this.fontDrawShadow(string, k, l, 16777215);
+            this.font.drawShadow(string, (float)k, (float)l, 16777215);
         }
     }
 
     private void drawRemoveIcon(int i, int j, int k, int l) {
-        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < RealmsConstants.row(12) + 20 && l > RealmsConstants.row(1);
-        bind("realms:textures/gui/realms/cross_player_icon.png");
+        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
+        this.minecraft.getTextureManager().bind(CROSS_ICON_LOCATION);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.pushMatrix();
-        RealmsScreen.blit(i, j, 0.0F, bl ? 7.0F : 0.0F, 8, 7, 8, 14);
-        RenderSystem.popMatrix();
+        float f = bl ? 7.0F : 0.0F;
+        GuiComponent.blit(i, j, 0.0F, f, 8, 7, 8, 14);
         if (bl) {
-            this.toolTip = getLocalizedString("mco.configure.world.invites.remove.tooltip");
+            this.toolTip = I18n.get("mco.configure.world.invites.remove.tooltip");
         }
 
     }
 
     private void drawOpped(int i, int j, int k, int l) {
-        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < RealmsConstants.row(12) + 20 && l > RealmsConstants.row(1);
-        bind("realms:textures/gui/realms/op_icon.png");
+        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
+        this.minecraft.getTextureManager().bind(OP_ICON_LOCATION);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.pushMatrix();
-        RealmsScreen.blit(i, j, 0.0F, bl ? 8.0F : 0.0F, 8, 8, 8, 16);
-        RenderSystem.popMatrix();
+        float f = bl ? 8.0F : 0.0F;
+        GuiComponent.blit(i, j, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
-            this.toolTip = getLocalizedString("mco.configure.world.invites.ops.tooltip");
+            this.toolTip = I18n.get("mco.configure.world.invites.ops.tooltip");
         }
 
     }
 
     private void drawNormal(int i, int j, int k, int l) {
-        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < RealmsConstants.row(12) + 20 && l > RealmsConstants.row(1);
-        bind("realms:textures/gui/realms/user_icon.png");
+        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
+        this.minecraft.getTextureManager().bind(USER_ICON_LOCATION);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.pushMatrix();
-        RealmsScreen.blit(i, j, 0.0F, bl ? 8.0F : 0.0F, 8, 8, 8, 16);
-        RenderSystem.popMatrix();
+        float f = bl ? 8.0F : 0.0F;
+        GuiComponent.blit(i, j, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
-            this.toolTip = getLocalizedString("mco.configure.world.invites.normal.tooltip");
+            this.toolTip = I18n.get("mco.configure.world.invites.normal.tooltip");
         }
 
     }
 
     @Environment(EnvType.CLIENT)
-    class InvitedObjectSelectionListEntry extends RealmListEntry {
-        final PlayerInfo mPlayerInfo;
+    class Entry extends ObjectSelectionList.Entry<Entry> {
+        private final PlayerInfo playerInfo;
 
-        public InvitedObjectSelectionListEntry(PlayerInfo playerInfo) {
-            this.mPlayerInfo = playerInfo;
+        public Entry(PlayerInfo playerInfo) {
+            this.playerInfo = playerInfo;
         }
 
         public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.renderInvitedItem(this.mPlayerInfo, k, j, n, o);
+            this.renderInvitedItem(this.playerInfo, k, j, n, o);
         }
 
         private void renderInvitedItem(PlayerInfo playerInfo, int i, int j, int k, int l) {
@@ -304,50 +293,50 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 o = 16777215;
             }
 
-            RealmsPlayerScreen.this.drawString(playerInfo.getName(), RealmsPlayerScreen.this.column1_x + 3 + 12, j + 1, o);
+            RealmsPlayerScreen.this.font.draw(playerInfo.getName(), (float)(RealmsPlayerScreen.this.column1X + 3 + 12), (float)(j + 1), o);
             if (playerInfo.isOperator()) {
-                RealmsPlayerScreen.this.drawOpped(RealmsPlayerScreen.this.column1_x + RealmsPlayerScreen.this.column_width - 10, j + 1, k, l);
+                RealmsPlayerScreen.this.drawOpped(RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 10, j + 1, k, l);
             } else {
-                RealmsPlayerScreen.this.drawNormal(RealmsPlayerScreen.this.column1_x + RealmsPlayerScreen.this.column_width - 10, j + 1, k, l);
+                RealmsPlayerScreen.this.drawNormal(RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 10, j + 1, k, l);
             }
 
-            RealmsPlayerScreen.this.drawRemoveIcon(RealmsPlayerScreen.this.column1_x + RealmsPlayerScreen.this.column_width - 22, j + 2, k, l);
-            RealmsPlayerScreen.this.drawString(RealmsScreen.getLocalizedString("mco.configure.world.activityfeed.disabled"), RealmsPlayerScreen.this.column2_x, RealmsConstants.row(5), 10526880);
+            RealmsPlayerScreen.this.drawRemoveIcon(RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 22, j + 2, k, l);
+            RealmsPlayerScreen.this.font.draw(I18n.get("mco.configure.world.activityfeed.disabled"), (float)RealmsPlayerScreen.this.column2X, (float)RealmsPlayerScreen.row(5), 10526880);
             RealmsTextureManager.withBoundFace(playerInfo.getUuid(), () -> {
                 RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                RealmsScreen.blit(RealmsPlayerScreen.this.column1_x + 2 + 2, j + 1, 8.0F, 8.0F, 8, 8, 8, 8, 64, 64);
-                RealmsScreen.blit(RealmsPlayerScreen.this.column1_x + 2 + 2, j + 1, 40.0F, 8.0F, 8, 8, 8, 8, 64, 64);
+                GuiComponent.blit(RealmsPlayerScreen.this.column1X + 2 + 2, j + 1, 8, 8, 8.0F, 8.0F, 8, 8, 64, 64);
+                GuiComponent.blit(RealmsPlayerScreen.this.column1X + 2 + 2, j + 1, 8, 8, 40.0F, 8.0F, 8, 8, 64, 64);
             });
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class InvitedObjectSelectionList extends RealmsObjectSelectionList {
+    class InvitedObjectSelectionList extends RealmsObjectSelectionList<Entry> {
         public InvitedObjectSelectionList() {
-            super(RealmsPlayerScreen.this.column_width + 10, RealmsConstants.row(12) + 20, RealmsConstants.row(1), RealmsConstants.row(12) + 20, 13);
+            super(RealmsPlayerScreen.this.columnWidth + 10, RealmsPlayerScreen.row(12) + 20, RealmsPlayerScreen.row(1), RealmsPlayerScreen.row(12) + 20, 13);
         }
 
         public void addEntry(PlayerInfo playerInfo) {
-            this.addEntry(RealmsPlayerScreen.this.new InvitedObjectSelectionListEntry(playerInfo));
+            this.addEntry(RealmsPlayerScreen.this.new Entry(playerInfo));
         }
 
         public int getRowWidth() {
-            return (int)((double)this.width() * 1.0);
+            return (int)((double)this.width * 1.0);
         }
 
         public boolean isFocused() {
-            return RealmsPlayerScreen.this.isFocused(this);
+            return RealmsPlayerScreen.this.getFocused() == this;
         }
 
         public boolean mouseClicked(double d, double e, int i) {
-            if (i == 0 && d < (double)this.getScrollbarPosition() && e >= (double)this.y0() && e <= (double)this.y1()) {
-                int j = RealmsPlayerScreen.this.column1_x;
-                int k = RealmsPlayerScreen.this.column1_x + RealmsPlayerScreen.this.column_width;
-                int l = (int)Math.floor(e - (double)this.y0()) - this.headerHeight() + this.getScroll() - 4;
-                int m = l / this.itemHeight();
+            if (i == 0 && d < (double)this.getScrollbarPosition() && e >= (double)this.y0 && e <= (double)this.y1) {
+                int j = RealmsPlayerScreen.this.column1X;
+                int k = RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth;
+                int l = (int)Math.floor(e - (double)this.y0) - this.headerHeight + (int)this.getScrollAmount() - 4;
+                int m = l / this.itemHeight;
                 if (d >= (double)j && d <= (double)k && m >= 0 && l >= 0 && m < this.getItemCount()) {
                     this.selectItem(m);
-                    this.itemClicked(l, m, d, e, this.width());
+                    this.itemClicked(l, m, d, e, this.width);
                 }
 
                 return true;
@@ -358,8 +347,8 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
         public void itemClicked(int i, int j, double d, double e, int k) {
             if (j >= 0 && j <= RealmsPlayerScreen.this.serverData.players.size() && RealmsPlayerScreen.this.toolTip != null) {
-                if (!RealmsPlayerScreen.this.toolTip.equals(RealmsScreen.getLocalizedString("mco.configure.world.invites.ops.tooltip")) && !RealmsPlayerScreen.this.toolTip.equals(RealmsScreen.getLocalizedString("mco.configure.world.invites.normal.tooltip"))) {
-                    if (RealmsPlayerScreen.this.toolTip.equals(RealmsScreen.getLocalizedString("mco.configure.world.invites.remove.tooltip"))) {
+                if (!RealmsPlayerScreen.this.toolTip.equals(I18n.get("mco.configure.world.invites.ops.tooltip")) && !RealmsPlayerScreen.this.toolTip.equals(I18n.get("mco.configure.world.invites.normal.tooltip"))) {
+                    if (RealmsPlayerScreen.this.toolTip.equals(I18n.get("mco.configure.world.invites.remove.tooltip"))) {
                         RealmsPlayerScreen.this.uninvite(j);
                     }
                 } else if (((PlayerInfo)RealmsPlayerScreen.this.serverData.players.get(j)).isOperator()) {
@@ -372,9 +361,9 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
 
         public void selectItem(int i) {
-            this.setSelected(i);
+            this.setSelectedItem(i);
             if (i != -1) {
-                Realms.narrateNow(RealmsScreen.getLocalizedString("narrator.select", ((PlayerInfo)RealmsPlayerScreen.this.serverData.players.get(i)).getName()));
+                NarrationHelper.now(I18n.get("narrator.select", ((PlayerInfo)RealmsPlayerScreen.this.serverData.players.get(i)).getName()));
             }
 
             this.selectInviteListItem(i);
@@ -385,16 +374,18 @@ public class RealmsPlayerScreen extends RealmsScreen {
             RealmsPlayerScreen.this.updateButtonStates();
         }
 
+        public void setSelected(@Nullable Entry entry) {
+            super.setSelected(entry);
+            RealmsPlayerScreen.this.player = this.children().indexOf(entry);
+            RealmsPlayerScreen.this.updateButtonStates();
+        }
+
         public void renderBackground() {
             RealmsPlayerScreen.this.renderBackground();
         }
 
         public int getScrollbarPosition() {
-            return RealmsPlayerScreen.this.column1_x + this.width() - 5;
-        }
-
-        public int getItemCount() {
-            return RealmsPlayerScreen.this.serverData == null ? 1 : RealmsPlayerScreen.this.serverData.players.size();
+            return RealmsPlayerScreen.this.column1X + this.width - 5;
         }
 
         public int getMaxPosition() {

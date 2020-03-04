@@ -56,7 +56,7 @@ public class TripWireHookBlock extends Block {
         Direction direction = (Direction)blockState.getValue(FACING);
         BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
         BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return direction.getAxis().isHorizontal() && blockState2.isFaceSturdy(levelReader, blockPos2, direction) && !blockState2.isSignalSource();
+        return direction.getAxis().isHorizontal() && blockState2.isFaceSturdy(levelReader, blockPos2, direction);
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {

@@ -706,6 +706,8 @@ public class Blocks {
     public static final Block SWEET_BERRY_BUSH;
     public static final Block WARPED_STEM;
     public static final Block STRIPPED_WARPED_STEM;
+    public static final Block WARPED_HYPHAE;
+    public static final Block STRIPPED_WARPED_HYPHAE;
     public static final Block WARPED_NYLIUM;
     public static final Block WARPED_FUNGUS;
     public static final Block WARPED_WART_BLOCK;
@@ -713,6 +715,8 @@ public class Blocks {
     public static final Block NETHER_SPROUTS;
     public static final Block CRIMSON_STEM;
     public static final Block STRIPPED_CRIMSON_STEM;
+    public static final Block CRIMSON_HYPHAE;
+    public static final Block STRIPPED_CRIMSON_HYPHAE;
     public static final Block CRIMSON_NYLIUM;
     public static final Block CRIMSON_FUNGUS;
     public static final Block SHROOMLIGHT;
@@ -1336,7 +1340,7 @@ public class Blocks {
         RED_CONCRETE_POWDER = register("red_concrete_powder", new ConcretePowderBlock(RED_CONCRETE, Block.Properties.of(Material.SAND, DyeColor.RED).strength(0.5F).sound(SoundType.SAND)));
         BLACK_CONCRETE_POWDER = register("black_concrete_powder", new ConcretePowderBlock(BLACK_CONCRETE, Block.Properties.of(Material.SAND, DyeColor.BLACK).strength(0.5F).sound(SoundType.SAND)));
         KELP = register("kelp", new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollission().randomTicks().instabreak().sound(SoundType.WET_GRASS)));
-        KELP_PLANT = register("kelp_plant", new KelpPlantBlock((KelpBlock)KELP, Block.Properties.of(Material.WATER_PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS)));
+        KELP_PLANT = register("kelp_plant", new KelpPlantBlock(Block.Properties.of(Material.WATER_PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS)));
         DRIED_KELP_BLOCK = register("dried_kelp_block", new Block(Block.Properties.of(Material.GRASS, MaterialColor.COLOR_GREEN).strength(0.5F, 2.5F).sound(SoundType.GRASS)));
         TURTLE_EGG = register("turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MaterialColor.SAND).strength(0.5F).sound(SoundType.METAL).randomTicks().noOcclusion()));
         DEAD_TUBE_CORAL_BLOCK = register("dead_tube_coral_block", new Block(Block.Properties.of(Material.STONE, MaterialColor.COLOR_GRAY).strength(1.5F, 6.0F)));
@@ -1445,6 +1449,8 @@ public class Blocks {
         SWEET_BERRY_BUSH = register("sweet_berry_bush", new SweetBerryBushBlock(Block.Properties.of(Material.PLANT).randomTicks().noCollission().sound(SoundType.SWEET_BERRY_BUSH)));
         WARPED_STEM = register("warped_stem", new LogBlock(MaterialColor.COLOR_CYAN, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.STEM)));
         STRIPPED_WARPED_STEM = register("stripped_warped_stem", new LogBlock(MaterialColor.COLOR_CYAN, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.STEM)));
+        WARPED_HYPHAE = register("warped_hyphae", new RotatedPillarBlock(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_CYAN).strength(2.0F).sound(SoundType.STEM)));
+        STRIPPED_WARPED_HYPHAE = register("stripped_warped_hyphae", new RotatedPillarBlock(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_CYAN).strength(2.0F).sound(SoundType.STEM)));
         WARPED_NYLIUM = register("warped_nylium", new NyliumBlock(Block.Properties.of(Material.STONE, MaterialColor.COLOR_CYAN).strength(1.0F).sound(SoundType.NYLIUM).randomTicks()));
         WARPED_FUNGUS = register("warped_fungus", new FungusBlock(Block.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.FUNGUS), () -> {
             return Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_WARPED_FUNGI_PLANTED_CONFIG);
@@ -1454,13 +1460,15 @@ public class Blocks {
         NETHER_SPROUTS = register("nether_sprouts", new NetherSproutsBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.COLOR_CYAN).noCollission().instabreak().sound(SoundType.NETHER_SPROUTS)));
         CRIMSON_STEM = register("crimson_stem", new LogBlock(MaterialColor.COLOR_RED, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.STEM)));
         STRIPPED_CRIMSON_STEM = register("stripped_crimson_stem", new LogBlock(MaterialColor.COLOR_RED, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.STEM)));
+        CRIMSON_HYPHAE = register("crimson_hyphae", new RotatedPillarBlock(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(2.0F).sound(SoundType.STEM)));
+        STRIPPED_CRIMSON_HYPHAE = register("stripped_crimson_hyphae", new RotatedPillarBlock(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(2.0F).sound(SoundType.STEM)));
         CRIMSON_NYLIUM = register("crimson_nylium", new NyliumBlock(Block.Properties.of(Material.STONE, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.NYLIUM).randomTicks()));
         CRIMSON_FUNGUS = register("crimson_fungus", new FungusBlock(Block.Properties.of(Material.PLANT).instabreak().noCollission().sound(SoundType.FUNGUS), () -> {
             return Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_CRIMSON_FUNGI_PLANTED_CONFIG);
         }));
         SHROOMLIGHT = register("shroomlight", new Block(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(15)));
         WEEPING_VINES = register("weeping_vines", new WeepingVines(Block.Properties.of(Material.REPLACEABLE_PLANT).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
-        WEEPING_VINES_PLANT = register("weeping_vines_plant", new WeepingVinesPlant((WeepingVines)WEEPING_VINES, Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
+        WEEPING_VINES_PLANT = register("weeping_vines_plant", new WeepingVinesPlant(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
         CRIMSON_ROOTS = register("crimson_roots", new RootsBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.NETHER).noCollission().instabreak().sound(SoundType.ROOTS)));
         CRIMSON_PLANKS = register("crimson_planks", new Block(Block.Properties.of(Material.NETHER_WOOD, MaterialColor.NETHER).strength(2.0F, 3.0F).sound(SoundType.WOOD)));
         WARPED_PLANKS = register("warped_planks", new Block(Block.Properties.of(Material.NETHER_WOOD, MaterialColor.COLOR_CYAN).strength(2.0F, 3.0F).sound(SoundType.WOOD)));

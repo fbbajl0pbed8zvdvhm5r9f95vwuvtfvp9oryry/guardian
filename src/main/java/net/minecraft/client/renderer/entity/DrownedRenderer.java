@@ -25,7 +25,7 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, DrownedMode
     }
 
     protected void setupRotations(Drowned drowned, PoseStack poseStack, float f, float g, float h) {
-        super.setupRotations((Zombie)drowned, poseStack, f, g, h);
+        super.setupRotations(drowned, poseStack, f, g, h);
         float i = drowned.getSwimAmount(h);
         if (i > 0.0F) {
             poseStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(i, drowned.xRot, -10.0F - drowned.xRot)));

@@ -111,30 +111,25 @@ public abstract class Request<T extends Request<T>> {
         byte[] bs = new byte[1024];
 
         try {
-            InputStream inputStream2;
+            InputStream inputStream = this.connection.getInputStream();
+
+            while(inputStream.read(bs) > 0) {
+            }
+
+            inputStream.close();
+            return;
+        } catch (Exception var9) {
             try {
-                int i = false;
-                inputStream2 = this.connection.getInputStream();
-
-                while(inputStream2.read(bs) > 0) {
-                }
-
-                inputStream2.close();
-                return;
-            } catch (Exception var10) {
-                try {
-                    inputStream2 = this.connection.getErrorStream();
-                    int j = false;
-                    if (inputStream2 != null) {
-                        while(inputStream2.read(bs) > 0) {
-                        }
-
-                        inputStream2.close();
-                        return;
+                InputStream inputStream2 = this.connection.getErrorStream();
+                if (inputStream2 != null) {
+                    while(inputStream2.read(bs) > 0) {
                     }
-                } catch (IOException var9) {
+
+                    inputStream2.close();
                     return;
                 }
+            } catch (IOException var8) {
+                return;
             }
         } finally {
             if (this.connection != null) {

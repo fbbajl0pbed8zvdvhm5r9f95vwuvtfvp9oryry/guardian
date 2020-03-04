@@ -164,7 +164,7 @@ public class Raid {
 
     private Predicate<ServerPlayer> validPlayer() {
         return (serverPlayer) -> {
-            BlockPos blockPos = new BlockPos(serverPlayer);
+            BlockPos blockPos = serverPlayer.blockPosition();
             return serverPlayer.isAlive() && this.level.getRaidAt(blockPos) == this;
         };
     }
@@ -430,7 +430,7 @@ public class Raid {
                     }
 
                     Raider raider = (Raider)var4.next();
-                    BlockPos blockPos = new BlockPos(raider);
+                    BlockPos blockPos = raider.blockPosition();
                     if (!raider.removed && raider.dimension == this.level.getDimension().getType() && !(this.center.distSqr(blockPos) >= 12544.0)) {
                         if (raider.tickCount > 600) {
                             if (this.level.getEntity(raider.getUUID()) == null) {
@@ -479,7 +479,7 @@ public class Raid {
 
                 serverPlayer = (ServerPlayer)var5.next();
                 Vec3 vec3 = serverPlayer.position();
-                Vec3 vec32 = new Vec3(blockPos);
+                Vec3 vec32 = Vec3.atCenterOf(blockPos);
                 g = Mth.sqrt((vec32.x - vec3.x) * (vec32.x - vec3.x) + (vec32.z - vec3.z) * (vec32.z - vec3.z));
                 d = vec3.x + (double)(13.0F / g) * (vec32.x - vec3.x);
                 e = vec3.z + (double)(13.0F / g) * (vec32.z - vec3.z);

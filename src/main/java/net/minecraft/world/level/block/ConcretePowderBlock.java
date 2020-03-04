@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -40,7 +39,7 @@ public class ConcretePowderBlock extends FallingBlock {
 
     private static boolean touchesLiquid(BlockGetter blockGetter, BlockPos blockPos) {
         boolean bl = false;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(blockPos);
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         Direction[] var4 = Direction.values();
         int var5 = var4.length;
 
@@ -48,7 +47,7 @@ public class ConcretePowderBlock extends FallingBlock {
             Direction direction = var4[var6];
             BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
             if (direction != Direction.DOWN || canSolidify(blockState)) {
-                mutableBlockPos.set((Vec3i)blockPos).move(direction);
+                mutableBlockPos.setWithOffset(blockPos, direction);
                 blockState = blockGetter.getBlockState(mutableBlockPos);
                 if (canSolidify(blockState) && !blockState.isFaceSturdy(blockGetter, blockPos, direction.getOpposite())) {
                     bl = true;
