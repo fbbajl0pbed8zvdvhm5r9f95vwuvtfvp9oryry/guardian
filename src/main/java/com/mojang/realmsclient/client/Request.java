@@ -110,7 +110,6 @@ public abstract class Request<T extends Request<T>> {
         byte[] bs = new byte[1024];
 
         try {
-            int i = 0;
             InputStream inputStream = this.connection.getInputStream();
 
             while (inputStream.read(bs) > 0) {
@@ -121,7 +120,6 @@ public abstract class Request<T extends Request<T>> {
         } catch (Exception exception) {
             try {
                 InputStream inputStream2 = this.connection.getErrorStream();
-                int j = 0;
                 if (inputStream2 != null) {
                     while (inputStream2.read(bs) > 0) {
                     }
@@ -129,7 +127,7 @@ public abstract class Request<T extends Request<T>> {
                     inputStream2.close();
                     return;
                 }
-            } catch (IOException var9) {
+            } catch (IOException var8) {
                 return;
             }
         } finally {

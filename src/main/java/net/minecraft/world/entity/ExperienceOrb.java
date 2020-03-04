@@ -65,7 +65,7 @@ public class ExperienceOrb extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.03, 0.0));
         }
 
-        if (this.level.getFluidState(new BlockPos(this)).is(FluidTags.LAVA)) {
+        if (this.level.getFluidState(this.blockPosition()).is(FluidTags.LAVA)) {
             this.setDeltaMovement((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
             this.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }

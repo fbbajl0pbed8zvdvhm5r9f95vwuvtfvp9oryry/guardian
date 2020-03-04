@@ -143,7 +143,7 @@ public class SignBlockEntity extends BlockEntity {
         Component component = serverPlayer == null ? new TextComponent("Sign") : serverPlayer.getDisplayName();
         return new CommandSourceStack(
             CommandSource.NULL,
-            new Vec3(this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5),
+            Vec3.atCenterOf(this.worldPosition),
             Vec2.ZERO,
             (ServerLevel)this.level,
             2,

@@ -36,7 +36,7 @@ public interface CrossbowAttackMob extends RangedAttackMob {
     }
 
     default void shootCrossbowProjectile(LivingEntity livingEntity, LivingEntity livingEntity2, Projectile projectile, float f, float g) {
-        Entity entity = (Entity)projectile;
+        Entity entity = projectile;
         double d = livingEntity2.getX() - livingEntity.getX();
         double e = livingEntity2.getZ() - livingEntity.getZ();
         double h = Mth.sqrt(d * d + e * e);

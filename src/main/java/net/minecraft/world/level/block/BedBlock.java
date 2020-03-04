@@ -274,7 +274,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             return Optional.empty();
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(blockPos);
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
         while (
             mutableBlockPos.getY() >= 0

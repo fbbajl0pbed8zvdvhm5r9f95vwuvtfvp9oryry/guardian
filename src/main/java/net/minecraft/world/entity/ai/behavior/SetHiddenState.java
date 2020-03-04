@@ -28,7 +28,7 @@ public class SetHiddenState extends Behavior<LivingEntity> {
         boolean bl = optional.get() + 300L <= l;
         if (this.ticksHidden <= this.stayHiddenTicks && !bl) {
             BlockPos blockPos = brain.getMemory(MemoryModuleType.HIDING_PLACE).get().pos();
-            if (blockPos.closerThan(new BlockPos(livingEntity), this.closeEnoughDist)) {
+            if (blockPos.closerThan(livingEntity.blockPosition(), this.closeEnoughDist)) {
                 this.ticksHidden++;
             }
         } else {

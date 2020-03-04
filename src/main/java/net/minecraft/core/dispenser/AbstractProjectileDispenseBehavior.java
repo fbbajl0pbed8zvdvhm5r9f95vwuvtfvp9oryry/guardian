@@ -3,7 +3,6 @@ package net.minecraft.core.dispenser;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -17,7 +16,7 @@ public abstract class AbstractProjectileDispenseBehavior extends DefaultDispense
         Direction direction = blockSource.getBlockState().getValue(DispenserBlock.FACING);
         Projectile projectile = this.getProjectile(level, position, itemStack);
         projectile.shoot(direction.getStepX(), direction.getStepY() + 0.1F, direction.getStepZ(), this.getPower(), this.getUncertainty());
-        level.addFreshEntity((Entity)projectile);
+        level.addFreshEntity(projectile);
         itemStack.shrink(1);
         return itemStack;
     }

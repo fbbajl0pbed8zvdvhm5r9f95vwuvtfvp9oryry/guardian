@@ -65,7 +65,7 @@ public class FlintAndSteelItem extends Item {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (levelAccessor.getBlockState(blockPos.relative(direction)).getBlock() == Blocks.OBSIDIAN
-                && ((NetherPortalBlock)Blocks.NETHER_PORTAL).isPortal(levelAccessor, blockPos) != null) {
+                && NetherPortalBlock.isPortal(levelAccessor, blockPos) != null) {
                 bl = true;
             }
         }

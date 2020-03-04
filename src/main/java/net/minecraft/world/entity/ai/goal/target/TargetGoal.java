@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.goal.target;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -103,7 +102,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.isWithinRestriction(new BlockPos(livingEntity))) {
+        if (!this.mob.isWithinRestriction(livingEntity.blockPosition())) {
             return false;
         }
 

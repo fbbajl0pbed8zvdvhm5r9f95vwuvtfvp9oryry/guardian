@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -64,7 +63,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                         double r = this.attackTarget.getX() - o;
                         double s = this.attackTarget.getY(0.5) - p;
                         double t = this.attackTarget.getZ() - q;
-                        this.dragon.level.levelEvent(null, 1017, new BlockPos(this.dragon), 0);
+                        this.dragon.level.levelEvent(null, 1017, this.dragon.blockPosition(), 0);
                         DragonFireball dragonFireball = new DragonFireball(this.dragon.level, this.dragon, r, s, t);
                         dragonFireball.moveTo(o, p, q, 0.0F, 0.0F);
                         this.dragon.level.addFreshEntity(dragonFireball);
