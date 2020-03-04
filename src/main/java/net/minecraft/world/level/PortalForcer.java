@@ -35,7 +35,7 @@ public class PortalForcer {
         Vec3 vec3 = entity.getPortalEntranceOffset();
         Direction direction = entity.getPortalEntranceForwards();
         BlockPattern.PortalInfo portalInfo = this.findPortal(
-            new BlockPos(entity), entity.getDeltaMovement(), direction, vec3.x, vec3.y, entity instanceof Player
+            entity.blockPosition(), entity.getDeltaMovement(), direction, vec3.x, vec3.y, entity instanceof Player
         );
         if (portalInfo == null) {
             return false;

@@ -29,7 +29,7 @@ public class GoToCelebrateLocation<E extends Mob> extends Behavior<E> {
 
     protected void start(ServerLevel serverLevel, Mob mob, long l) {
         BlockPos blockPos = getCelebrateLocation(mob);
-        boolean bl = blockPos.closerThan(mob.getBlockPos(), this.closeEnoughDist);
+        boolean bl = blockPos.closerThan(mob.blockPosition(), this.closeEnoughDist);
         if (!bl) {
             BehaviorUtils.setWalkAndLookTargetMemories(mob, getNearbyPos(mob, blockPos), this.closeEnoughDist);
         }

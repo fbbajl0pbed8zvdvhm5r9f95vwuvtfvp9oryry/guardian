@@ -38,7 +38,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
         Optional<BlockPos> optional = serverLevel.getPoiManager()
-            .find(poiType -> poiType == PoiType.HOME, blockPos -> true, new BlockPos(livingEntity), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
+            .find(poiType -> poiType == PoiType.HOME, blockPos -> true, livingEntity.blockPosition(), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
         if (optional.isPresent() && optional.get().closerThan(livingEntity.position(), this.closeEnoughDist)) {
             this.currentPos = optional;
         } else {
@@ -58,7 +58,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
                     poiType -> poiType == PoiType.HOME,
                     blockPos -> true,
                     PoiManager.Occupancy.ANY,
-                    new BlockPos(livingEntity),
+                    livingEntity.blockPosition(),
                     this.radius,
                     livingEntity.getRandom()
                 );

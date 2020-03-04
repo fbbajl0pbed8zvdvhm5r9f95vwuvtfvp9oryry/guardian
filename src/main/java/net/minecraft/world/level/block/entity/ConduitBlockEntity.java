@@ -158,7 +158,7 @@ public class ConduitBlockEntity extends BlockEntity implements TickableBlockEnti
         List<Player> list = this.level.getEntitiesOfClass(Player.class, aABB);
         if (!list.isEmpty()) {
             for (Player player : list) {
-                if (this.worldPosition.closerThan(new BlockPos(player), j) && player.isInWaterOrRain()) {
+                if (this.worldPosition.closerThan(player.blockPosition(), j) && player.isInWaterOrRain()) {
                     player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 260, 0, true, true));
                 }
             }
@@ -181,7 +181,7 @@ public class ConduitBlockEntity extends BlockEntity implements TickableBlockEnti
             if (!list.isEmpty()) {
                 this.destroyTarget = list.get(this.level.random.nextInt(list.size()));
             }
-        } else if (!this.destroyTarget.isAlive() || !this.worldPosition.closerThan(new BlockPos(this.destroyTarget), 8.0)) {
+        } else if (!this.destroyTarget.isAlive() || !this.worldPosition.closerThan(this.destroyTarget.blockPosition(), 8.0)) {
             this.destroyTarget = null;
         }
 
