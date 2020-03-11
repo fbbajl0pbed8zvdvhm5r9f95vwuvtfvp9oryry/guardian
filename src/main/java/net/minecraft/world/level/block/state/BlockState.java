@@ -203,6 +203,10 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().getCollisionShape(this, blockGetter, blockPos, collisionContext);
     }
 
+    public VoxelShape getBlockSupportShape(BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getBlock().getBlockSupportShape(this, blockGetter, blockPos);
+    }
+
     public VoxelShape getOcclusionShape(BlockGetter blockGetter, BlockPos blockPos) {
         return this.getBlock().getOcclusionShape(this, blockGetter, blockPos);
     }
@@ -279,13 +283,13 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().isSuffocating(this, blockGetter, blockPos);
     }
 
+    public BlockState updateShape(Direction direction, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        return this.getBlock().updateShape(this, direction, blockState, levelAccessor, blockPos, blockPos2);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isViewBlocking(BlockGetter blockGetter, BlockPos blockPos) {
         return this.getBlock().isViewBlocking(this, blockGetter, blockPos);
-    }
-
-    public BlockState updateShape(Direction direction, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return this.getBlock().updateShape(this, direction, blockState, levelAccessor, blockPos, blockPos2);
     }
 
     public boolean isPathfindable(BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
@@ -325,13 +329,13 @@ public class BlockState extends AbstractStateHolder<Block, BlockState> implement
         return this.getBlock().isRandomlyTicking(this);
     }
 
+    public SoundType getSoundType() {
+        return this.getBlock().getSoundType(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockPos blockPos) {
         return this.getBlock().getSeed(this, blockPos);
-    }
-
-    public SoundType getSoundType() {
-        return this.getBlock().getSoundType(this);
     }
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {

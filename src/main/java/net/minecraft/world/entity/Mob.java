@@ -53,6 +53,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -182,6 +183,10 @@ public abstract class Mob extends LivingEntity {
     @Override
     public boolean canAttackType(EntityType<?> entityType) {
         return entityType != EntityType.GHAST;
+    }
+
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
+        return false;
     }
 
     public void ate() {
@@ -513,6 +518,11 @@ public abstract class Mob extends LivingEntity {
 
     protected void setItemSlotAndDropWhenKilled(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.setItemSlot(equipmentSlot, itemStack);
+        this.setGuaranteedDrop(equipmentSlot);
+        this.persistenceRequired = true;
+    }
+
+    public void setGuaranteedDrop(EquipmentSlot equipmentSlot) {
         switch (equipmentSlot.getType()) {
             case HAND:
                 this.handDropChances[equipmentSlot.getIndex()] = 2.0F;
@@ -520,8 +530,6 @@ public abstract class Mob extends LivingEntity {
             case ARMOR:
                 this.armorDropChances[equipmentSlot.getIndex()] = 2.0F;
         }
-
-        this.persistenceRequired = true;
     }
 
     protected boolean canReplaceCurrentItem(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
@@ -1094,12 +1102,6 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
-    }
-
     @Override
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
@@ -1108,6 +1110,12 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {
