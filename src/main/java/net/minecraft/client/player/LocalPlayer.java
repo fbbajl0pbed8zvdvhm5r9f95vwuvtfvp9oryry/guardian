@@ -91,6 +91,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private float yRotLast;
     private float xRotLast;
     private boolean lastOnGround;
+    private boolean crouching;
     private boolean wasShiftKeyDown;
     private boolean wasSprinting;
     private int positionReminder;
@@ -599,9 +600,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     public boolean isCrouching() {
-        return !this.abilities.flying && !this.isSwimming() && this.canEnterPose(Pose.CROUCHING)
-            ? this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING)
-            : false;
+        return this.crouching;
     }
 
     public boolean isMovingSlowly() {
@@ -637,6 +636,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.shiftKeyDown;
         boolean bl3 = this.hasEnoughImpulseToStartSprinting();
+        this.crouching = !this.abilities.flying
+            && !this.isSwimming()
+            && this.canEnterPose(Pose.CROUCHING)
+            && (this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING));
         this.input.tick(this.isMovingSlowly());
         this.minecraft.getTutorial().onInput(this.input);
         if (this.isUsingItem() && !this.isPassenger()) {
@@ -717,7 +720,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        if (this.input.jumping && !bl8 && !bl && !this.abilities.flying && !this.isPassenger() && !this.onLadder()) {
+        if (this.input.jumping && !bl8 && !bl && !this.abilities.flying && !this.isPassenger() && !this.onClimbable()) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
             if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
                 this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));

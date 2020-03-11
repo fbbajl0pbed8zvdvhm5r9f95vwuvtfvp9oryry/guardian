@@ -351,7 +351,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 clientboundLoginPacket.getGameType(),
                 false,
                 clientboundLoginPacket.isHardcore(),
-                clientboundLoginPacket.getLevelType()
+                clientboundLoginPacket.getLevelType().getDefaultProvider()
             ),
             clientboundLoginPacket.getDimension(),
             this.serverChunkRadius,
@@ -1062,7 +1062,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     clientboundRespawnPacket.getPlayerGameType(),
                     false,
                     this.minecraft.level.getLevelData().isHardcore(),
-                    clientboundRespawnPacket.getLevelType()
+                    clientboundRespawnPacket.getLevelType().getDefaultProvider()
                 ),
                 clientboundRespawnPacket.getDimension(),
                 this.serverChunkRadius,
