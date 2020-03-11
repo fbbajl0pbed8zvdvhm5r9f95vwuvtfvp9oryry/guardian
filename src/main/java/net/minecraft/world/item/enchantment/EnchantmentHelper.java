@@ -228,6 +228,10 @@ public class EnchantmentHelper {
         return getEnchantmentLevel(Enchantments.FROST_WALKER, livingEntity) > 0;
     }
 
+    public static boolean hasSoulSpeed(LivingEntity livingEntity) {
+        return getEnchantmentLevel(Enchantments.SOUL_SPEED, livingEntity) > 0;
+    }
+
     public static boolean hasBindingCurse(ItemStack itemStack) {
         return getItemEnchantmentLevel(Enchantments.BINDING_CURSE, itemStack) > 0;
     }
@@ -382,12 +386,14 @@ public class EnchantmentHelper {
                 Enchantment enchantment;
                 do {
                     do {
-                        if (!var6.hasNext()) {
-                            return list;
-                        }
+                        do {
+                            if (!var6.hasNext()) {
+                                return list;
+                            }
 
-                        enchantment = (Enchantment)var6.next();
-                    } while(enchantment.isTreasureOnly() && !bl);
+                            enchantment = (Enchantment)var6.next();
+                        } while(enchantment.isTreasureOnly() && !bl);
+                    } while(!enchantment.isDiscoverable());
                 } while(!enchantment.category.canEnchant(item) && !bl2);
 
                 for(int j = enchantment.getMaxLevel(); j > enchantment.getMinLevel() - 1; --j) {

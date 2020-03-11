@@ -143,9 +143,11 @@ public abstract class BaseFireBlock extends Block {
         }
     }
 
-    public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
-        level.levelEvent((Player)null, 1009, blockPos, 0);
+    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+        if (!level.isClientSide()) {
+            level.levelEvent((Player)null, 1009, blockPos, 0);
+        }
+
     }
 }
 

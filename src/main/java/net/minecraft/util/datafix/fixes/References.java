@@ -75,5 +75,8 @@ public class References {
     public static final DSL.TypeReference BIOME = () -> {
         return "biome";
     };
+    public static final DSL.TypeReference CHUNK_GENERATOR_SETTINGS = () -> {
+        return "chunk_generator_settings";
+    };
 }
 

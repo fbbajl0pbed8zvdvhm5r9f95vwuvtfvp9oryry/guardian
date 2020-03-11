@@ -439,7 +439,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (!block.is(BlockTags.FENCES) && !block.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
+            } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
+                return BlockPathTypes.FENCE;
+            } else {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
                 if (fluidState.is(FluidTags.WATER)) {
                     return BlockPathTypes.WATER;
@@ -448,8 +450,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 } else {
                     return blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
                 }
-            } else {
-                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

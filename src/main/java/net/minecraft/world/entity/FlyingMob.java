@@ -56,7 +56,7 @@ public abstract class FlyingMob extends Mob {
         this.animationPosition += this.animationSpeed;
     }
 
-    public boolean onLadder() {
+    public boolean onClimbable() {
         return false;
     }
 }

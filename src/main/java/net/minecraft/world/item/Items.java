@@ -50,6 +50,7 @@ public class Items {
     public static final Item GOLD_ORE;
     public static final Item IRON_ORE;
     public static final Item COAL_ORE;
+    public static final Item NETHER_GOLD_ORE;
     public static final Item OAK_LOG;
     public static final Item SPRUCE_LOG;
     public static final Item BIRCH_LOG;
@@ -145,6 +146,7 @@ public class Items {
     public static final Item WARPED_ROOTS;
     public static final Item NETHER_SPROUTS;
     public static final Item WEEPING_VINES;
+    public static final Item TWISTING_VINES;
     public static final Item GOLD_BLOCK;
     public static final Item IRON_BLOCK;
     public static final Item OAK_SLAB;
@@ -603,6 +605,10 @@ public class Items {
     public static final Item GOLDEN_SHOVEL;
     public static final Item GOLDEN_PICKAXE;
     public static final Item GOLDEN_AXE;
+    public static final Item NETHERITE_SWORD;
+    public static final Item NETHERITE_SHOVEL;
+    public static final Item NETHERITE_PICKAXE;
+    public static final Item NETHERITE_AXE;
     public static final Item STRING;
     public static final Item FEATHER;
     public static final Item GUNPOWDER;
@@ -611,6 +617,7 @@ public class Items {
     public static final Item IRON_HOE;
     public static final Item DIAMOND_HOE;
     public static final Item GOLDEN_HOE;
+    public static final Item NETHERITE_HOE;
     public static final Item WHEAT_SEEDS;
     public static final Item WHEAT;
     public static final Item BREAD;
@@ -634,6 +641,10 @@ public class Items {
     public static final Item GOLDEN_CHESTPLATE;
     public static final Item GOLDEN_LEGGINGS;
     public static final Item GOLDEN_BOOTS;
+    public static final Item NETHERITE_HELMET;
+    public static final Item NETHERITE_CHESTPLATE;
+    public static final Item NETHERITE_LEGGINGS;
+    public static final Item NETHERITE_BOOTS;
     public static final Item FLINT;
     public static final Item PORKCHOP;
     public static final Item COOKED_PORKCHOP;
@@ -946,15 +957,6 @@ public class Items {
     public static final Item ANCIENT_DEBRIS;
     public static final Item NETHERITE_INGOT;
     public static final Item NETHERITE_SCRAP;
-    public static final Item NETHERITE_SWORD;
-    public static final Item NETHERITE_SHOVEL;
-    public static final Item NETHERITE_PICKAXE;
-    public static final Item NETHERITE_AXE;
-    public static final Item NETHERITE_HOE;
-    public static final Item NETHERITE_HELMET;
-    public static final Item NETHERITE_CHESTPLATE;
-    public static final Item NETHERITE_LEGGINGS;
-    public static final Item NETHERITE_BOOTS;
     public static final Item TARGET;
     public static final Item CRYING_OBSIDIAN;
 
@@ -1023,6 +1025,7 @@ public class Items {
         GOLD_ORE = registerBlock(Blocks.GOLD_ORE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         IRON_ORE = registerBlock(Blocks.IRON_ORE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COAL_ORE = registerBlock(Blocks.COAL_ORE, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        NETHER_GOLD_ORE = registerBlock(Blocks.NETHER_GOLD_ORE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_LOG = registerBlock(Blocks.OAK_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SPRUCE_LOG = registerBlock(Blocks.SPRUCE_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BIRCH_LOG = registerBlock(Blocks.BIRCH_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1118,6 +1121,7 @@ public class Items {
         WARPED_ROOTS = registerBlock(Blocks.WARPED_ROOTS, CreativeModeTab.TAB_DECORATIONS);
         NETHER_SPROUTS = registerBlock(Blocks.NETHER_SPROUTS, CreativeModeTab.TAB_DECORATIONS);
         WEEPING_VINES = registerBlock(Blocks.WEEPING_VINES, CreativeModeTab.TAB_DECORATIONS);
+        TWISTING_VINES = registerBlock(Blocks.TWISTING_VINES, CreativeModeTab.TAB_DECORATIONS);
         GOLD_BLOCK = registerBlock(Blocks.GOLD_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         IRON_BLOCK = registerBlock(Blocks.IRON_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_SLAB = registerBlock(Blocks.OAK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1576,6 +1580,10 @@ public class Items {
         GOLDEN_SHOVEL = registerItem((String)"golden_shovel", new ShovelItem(Tiers.GOLD, 1.5F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
         GOLDEN_PICKAXE = registerItem((String)"golden_pickaxe", new PickaxeItem(Tiers.GOLD, 1, -2.8F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
         GOLDEN_AXE = registerItem((String)"golden_axe", new AxeItem(Tiers.GOLD, 6.0F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
+        NETHERITE_SWORD = registerItem((String)"netherite_sword", new SwordItem(Tiers.NETHERITE, 3, -2.4F, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
+        NETHERITE_SHOVEL = registerItem((String)"netherite_shovel", new ShovelItem(Tiers.NETHERITE, 1.5F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
+        NETHERITE_PICKAXE = registerItem((String)"netherite_pickaxe", new PickaxeItem(Tiers.NETHERITE, 1, -2.8F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
+        NETHERITE_AXE = registerItem((String)"netherite_axe", new AxeItem(Tiers.NETHERITE, 5.0F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
         STRING = registerItem((String)"string", new ItemNameBlockItem(Blocks.TRIPWIRE, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         FEATHER = registerItem("feather", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         GUNPOWDER = registerItem("gunpowder", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
@@ -1584,6 +1592,7 @@ public class Items {
         IRON_HOE = registerItem((String)"iron_hoe", new HoeItem(Tiers.IRON, -2, -1.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
         DIAMOND_HOE = registerItem((String)"diamond_hoe", new HoeItem(Tiers.DIAMOND, -3, 0.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
         GOLDEN_HOE = registerItem((String)"golden_hoe", new HoeItem(Tiers.GOLD, 0, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
+        NETHERITE_HOE = registerItem((String)"netherite_hoe", new HoeItem(Tiers.NETHERITE, -4, 0.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
         WHEAT_SEEDS = registerItem((String)"wheat_seeds", new ItemNameBlockItem(Blocks.WHEAT, (new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         WHEAT = registerItem("wheat", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         BREAD = registerItem("bread", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.BREAD)));
@@ -1607,6 +1616,10 @@ public class Items {
         GOLDEN_CHESTPLATE = registerItem((String)"golden_chestplate", new ArmorItem(ArmorMaterials.GOLD, EquipmentSlot.CHEST, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
         GOLDEN_LEGGINGS = registerItem((String)"golden_leggings", new ArmorItem(ArmorMaterials.GOLD, EquipmentSlot.LEGS, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
         GOLDEN_BOOTS = registerItem((String)"golden_boots", new ArmorItem(ArmorMaterials.GOLD, EquipmentSlot.FEET, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
+        NETHERITE_HELMET = registerItem((String)"netherite_helmet", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
+        NETHERITE_CHESTPLATE = registerItem((String)"netherite_chestplate", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.CHEST, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
+        NETHERITE_LEGGINGS = registerItem((String)"netherite_leggings", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.LEGS, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
+        NETHERITE_BOOTS = registerItem((String)"netherite_boots", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.FEET, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
         FLINT = registerItem("flint", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         PORKCHOP = registerItem("porkchop", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.PORKCHOP)));
         COOKED_PORKCHOP = registerItem("cooked_porkchop", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.COOKED_PORKCHOP)));
@@ -1919,15 +1932,6 @@ public class Items {
         ANCIENT_DEBRIS = registerBlock(new BlockItem(Blocks.ANCIENT_DEBRIS, (new Item.Properties()).tab(CreativeModeTab.TAB_BUILDING_BLOCKS).fireResistant()));
         NETHERITE_INGOT = registerItem("netherite_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
         NETHERITE_SCRAP = registerItem("netherite_scrap", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
-        NETHERITE_SWORD = registerItem((String)"netherite_sword", new SwordItem(Tiers.NETHERITE, 3, -2.4F, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
-        NETHERITE_SHOVEL = registerItem((String)"netherite_shovel", new ShovelItem(Tiers.NETHERITE, 1.5F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
-        NETHERITE_PICKAXE = registerItem((String)"netherite_pickaxe", new PickaxeItem(Tiers.NETHERITE, 1, -2.8F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
-        NETHERITE_AXE = registerItem((String)"netherite_axe", new AxeItem(Tiers.NETHERITE, 5.0F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
-        NETHERITE_HOE = registerItem((String)"netherite_hoe", new HoeItem(Tiers.NETHERITE, -4, 0.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).fireResistant()));
-        NETHERITE_HELMET = registerItem((String)"netherite_helmet", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
-        NETHERITE_CHESTPLATE = registerItem((String)"netherite_chestplate", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.CHEST, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
-        NETHERITE_LEGGINGS = registerItem((String)"netherite_leggings", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.LEGS, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
-        NETHERITE_BOOTS = registerItem((String)"netherite_boots", new ArmorItem(ArmorMaterials.NETHERITE, EquipmentSlot.FEET, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT).fireResistant()));
         TARGET = registerBlock(Blocks.TARGET, CreativeModeTab.TAB_REDSTONE);
         CRYING_OBSIDIAN = registerBlock(Blocks.CRYING_OBSIDIAN, CreativeModeTab.TAB_BUILDING_BLOCKS);
     }

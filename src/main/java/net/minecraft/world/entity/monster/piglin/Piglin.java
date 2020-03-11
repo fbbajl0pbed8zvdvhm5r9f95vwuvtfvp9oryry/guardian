@@ -46,6 +46,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -151,10 +153,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         PiglinAi.initMemories(this);
         this.populateDefaultEquipmentSlots(difficultyInstance);
         return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
-    }
-
-    public boolean isLeftHanded() {
-        return false;
     }
 
     protected boolean shouldDespawnInPeaceful() {
@@ -264,13 +262,33 @@ public class Piglin extends Monster implements CrossbowAttackMob {
             zombifiedPiglin.copyPosition(this);
             zombifiedPiglin.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombifiedPiglin.blockPosition()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
             zombifiedPiglin.setBaby(this.isBaby());
-            this.remove();
             zombifiedPiglin.setNoAi(this.isNoAi());
+            PiglinAi.cancelAdmiring(this);
+            EquipmentSlot[] var3 = EquipmentSlot.values();
+            int var4 = var3.length;
+
+            for(int var5 = 0; var5 < var4; ++var5) {
+                EquipmentSlot equipmentSlot = var3[var5];
+                if (!this.isAdult() || equipmentSlot != EquipmentSlot.MAINHAND) {
+                    ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+                    if (!itemStack.isEmpty()) {
+                        zombifiedPiglin.setItemSlot(equipmentSlot, itemStack.copy());
+                        zombifiedPiglin.setDropChance(equipmentSlot, this.getEquipmentDropChance(equipmentSlot));
+                        itemStack.setCount(0);
+                    }
+                }
+            }
+
             if (this.hasCustomName()) {
                 zombifiedPiglin.setCustomName(this.getCustomName());
                 zombifiedPiglin.setCustomNameVisible(this.isCustomNameVisible());
             }
 
+            if (this.isPersistenceRequired()) {
+                zombifiedPiglin.setPersistenceRequired();
+            }
+
+            this.remove();
             serverLevel.addFreshEntity(zombifiedPiglin);
             zombifiedPiglin.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
         }
@@ -332,6 +350,10 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.shootCrossbowProjectile(this, livingEntity, projectile, f, 1.6F);
     }
 
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
+        return projectileWeaponItem == Items.CROSSBOW;
+    }
+
     protected void holdInMainHand(ItemStack itemStack) {
         this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, itemStack);
     }
@@ -339,6 +361,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     protected void holdInOffHand(ItemStack itemStack) {
         if (itemStack.getItem() == Items.GOLD_INGOT) {
             this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
+            this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         } else {
             this.setItemSlotAndDropWhenKilled(EquipmentSlot.OFFHAND, itemStack);
         }
@@ -346,7 +369,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     }
 
     public boolean wantsToPickUp(ItemStack itemStack) {
-        return PiglinAi.wantsToPickup(this, itemStack);
+        return this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && PiglinAi.wantsToPickup(this, itemStack);
     }
 
     protected boolean canReplaceCurrentItem(ItemStack itemStack) {

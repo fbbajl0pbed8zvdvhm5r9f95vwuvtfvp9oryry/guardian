@@ -12,6 +12,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
 import net.minecraft.world.level.timers.TimerQueue;
 
 public class DerivedLevelData extends LevelData {
@@ -137,7 +138,7 @@ public class DerivedLevelData extends LevelData {
         return this.wrapped.getGeneratorType();
     }
 
-    public void setGenerator(LevelType levelType) {
+    public void setGeneratorProvider(ChunkGeneratorProvider chunkGeneratorProvider) {
     }
 
     public boolean getAllowCommands() {

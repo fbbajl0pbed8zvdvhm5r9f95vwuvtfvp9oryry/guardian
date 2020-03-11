@@ -55,7 +55,7 @@ public class MoveControl {
     }
 
     public void tick() {
-        float n;
+        float q;
         if (this.operation == MoveControl.Operation.STRAFE) {
             float f = (float)this.mob.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue();
             float g = (float)this.speedModifier * f;
@@ -72,15 +72,10 @@ public class MoveControl {
             float k = Mth.sin(this.mob.yRot * 0.017453292F);
             float l = Mth.cos(this.mob.yRot * 0.017453292F);
             float m = h * l - i * k;
-            n = i * l + h * k;
-            PathNavigation pathNavigation = this.mob.getNavigation();
-            if (pathNavigation != null) {
-                NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
-                if (nodeEvaluator != null && nodeEvaluator.getBlockPathType(this.mob.level, Mth.floor(this.mob.getX() + (double)m), Mth.floor(this.mob.getY()), Mth.floor(this.mob.getZ() + (double)n)) != BlockPathTypes.WALKABLE) {
-                    this.strafeForwards = 1.0F;
-                    this.strafeRight = 0.0F;
-                    g = f;
-                }
+            q = i * l + h * k;
+            if (!this.isWalkable(m, q)) {
+                this.strafeForwards = 1.0F;
+                this.strafeRight = 0.0F;
             }
 
             this.mob.setSpeed(g);
@@ -98,8 +93,8 @@ public class MoveControl {
                 return;
             }
 
-            n = (float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F;
-            this.mob.yRot = this.rotlerp(this.mob.yRot, n, 90.0F);
+            q = (float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F;
+            this.mob.yRot = this.rotlerp(this.mob.yRot, q, 90.0F);
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue()));
             BlockPos blockPos = this.mob.blockPosition();
             BlockState blockState = this.mob.level.getBlockState(blockPos);
@@ -118,6 +113,18 @@ public class MoveControl {
             this.mob.setZza(0.0F);
         }
 
+    }
+
+    private boolean isWalkable(float f, float g) {
+        PathNavigation pathNavigation = this.mob.getNavigation();
+        if (pathNavigation != null) {
+            NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
+            if (nodeEvaluator != null && nodeEvaluator.getBlockPathType(this.mob.level, Mth.floor(this.mob.getX() + (double)f), Mth.floor(this.mob.getY()), Mth.floor(this.mob.getZ() + (double)g)) != BlockPathTypes.WALKABLE) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     protected float rotlerp(float f, float g, float h) {

@@ -59,6 +59,7 @@ public class Blocks {
     public static final Block GOLD_ORE;
     public static final Block IRON_ORE;
     public static final Block COAL_ORE;
+    public static final Block NETHER_GOLD_ORE;
     public static final Block OAK_LOG;
     public static final Block SPRUCE_LOG;
     public static final Block BIRCH_LOG;
@@ -722,6 +723,8 @@ public class Blocks {
     public static final Block SHROOMLIGHT;
     public static final Block WEEPING_VINES;
     public static final Block WEEPING_VINES_PLANT;
+    public static final Block TWISTING_VINES;
+    public static final Block TWISTING_VINES_PLANT;
     public static final Block CRIMSON_ROOTS;
     public static final Block CRIMSON_PLANKS;
     public static final Block WARPED_PLANKS;
@@ -800,6 +803,7 @@ public class Blocks {
         GOLD_ORE = register("gold_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
         IRON_ORE = register("iron_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
         COAL_ORE = register("coal_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
+        NETHER_GOLD_ORE = register("nether_gold_ore", new OreBlock(Block.Properties.of(Material.STONE).strength(3.0F, 3.0F)));
         OAK_LOG = register("oak_log", new LogBlock(MaterialColor.WOOD, Block.Properties.of(Material.WOOD, MaterialColor.PODZOL).strength(2.0F).sound(SoundType.WOOD)));
         SPRUCE_LOG = register("spruce_log", new LogBlock(MaterialColor.PODZOL, Block.Properties.of(Material.WOOD, MaterialColor.COLOR_BROWN).strength(2.0F).sound(SoundType.WOOD)));
         BIRCH_LOG = register("birch_log", new LogBlock(MaterialColor.SAND, Block.Properties.of(Material.WOOD, MaterialColor.QUARTZ).strength(2.0F).sound(SoundType.WOOD)));
@@ -908,8 +912,8 @@ public class Blocks {
         OBSIDIAN = register("obsidian", new Block(Block.Properties.of(Material.STONE, MaterialColor.COLOR_BLACK).strength(50.0F, 1200.0F)));
         TORCH = register("torch", new TorchBlock(Block.Properties.of(Material.DECORATION).noCollission().instabreak().lightLevel(14).sound(SoundType.WOOD), ParticleTypes.FLAME));
         WALL_TORCH = register("wall_torch", new WallTorchBlock(Block.Properties.of(Material.DECORATION).noCollission().instabreak().lightLevel(14).sound(SoundType.WOOD).dropsLike(TORCH), ParticleTypes.FLAME));
-        FIRE = register("fire", new FireBlock(Block.Properties.of(Material.FIRE, MaterialColor.FIRE).noCollission().randomTicks().instabreak().lightLevel(15).sound(SoundType.WOOL).noDrops()));
-        SOUL_FIRE = register("soul_fire", new SoulFireBlock(Block.Properties.of(Material.FIRE, MaterialColor.COLOR_LIGHT_BLUE).noCollission().randomTicks().instabreak().lightLevel(10).sound(SoundType.WOOL).noDrops()));
+        FIRE = register("fire", new FireBlock(Block.Properties.of(Material.FIRE, MaterialColor.FIRE).noCollission().randomTicks().instabreak().lightLevel(15).sound(SoundType.WOOL)));
+        SOUL_FIRE = register("soul_fire", new SoulFireBlock(Block.Properties.of(Material.FIRE, MaterialColor.COLOR_LIGHT_BLUE).noCollission().randomTicks().instabreak().lightLevel(10).sound(SoundType.WOOL)));
         SPAWNER = register("spawner", new SpawnerBlock(Block.Properties.of(Material.STONE).strength(5.0F).sound(SoundType.METAL).noOcclusion()));
         OAK_STAIRS = register("oak_stairs", new StairBlock(OAK_PLANKS.defaultBlockState(), Block.Properties.copy(OAK_PLANKS)));
         CHEST = register("chest", new ChestBlock(Block.Properties.of(Material.WOOD).strength(2.5F).sound(SoundType.WOOD), () -> {
@@ -1014,7 +1018,7 @@ public class Blocks {
         ATTACHED_MELON_STEM = register("attached_melon_stem", new AttachedStemBlock((StemGrownBlock)MELON, Block.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.WOOD)));
         PUMPKIN_STEM = register("pumpkin_stem", new StemBlock((StemGrownBlock)PUMPKIN, Block.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.HARD_CROP)));
         MELON_STEM = register("melon_stem", new StemBlock((StemGrownBlock)MELON, Block.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.HARD_CROP)));
-        VINE = register("vine", new VineBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().randomTicks().strength(0.2F).sound(SoundType.GRASS)));
+        VINE = register("vine", new VineBlock(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().randomTicks().strength(0.2F).sound(SoundType.VINE)));
         OAK_FENCE_GATE = register("oak_fence_gate", new FenceGateBlock(Block.Properties.of(Material.WOOD, OAK_PLANKS.materialColor).strength(2.0F, 3.0F).sound(SoundType.WOOD)));
         BRICK_STAIRS = register("brick_stairs", new StairBlock(BRICKS.defaultBlockState(), Block.Properties.copy(BRICKS)));
         STONE_BRICK_STAIRS = register("stone_brick_stairs", new StairBlock(STONE_BRICKS.defaultBlockState(), Block.Properties.copy(STONE_BRICKS)));
@@ -1469,6 +1473,8 @@ public class Blocks {
         SHROOMLIGHT = register("shroomlight", new Block(Block.Properties.of(Material.WOOD, MaterialColor.COLOR_RED).strength(1.0F).sound(SoundType.SHROOMLIGHT).lightLevel(15)));
         WEEPING_VINES = register("weeping_vines", new WeepingVines(Block.Properties.of(Material.REPLACEABLE_PLANT).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
         WEEPING_VINES_PLANT = register("weeping_vines_plant", new WeepingVinesPlant(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
+        TWISTING_VINES = register("twisting_vines", new TwistingVines(Block.Properties.of(Material.REPLACEABLE_PLANT).randomTicks().noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
+        TWISTING_VINES_PLANT = register("twisting_vines_plant", new TwistingVinesPlant(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.WEEPING_VINES)));
         CRIMSON_ROOTS = register("crimson_roots", new RootsBlock(Block.Properties.of(Material.REPLACEABLE_PLANT, MaterialColor.NETHER).noCollission().instabreak().sound(SoundType.ROOTS)));
         CRIMSON_PLANKS = register("crimson_planks", new Block(Block.Properties.of(Material.NETHER_WOOD, MaterialColor.NETHER).strength(2.0F, 3.0F).sound(SoundType.WOOD)));
         WARPED_PLANKS = register("warped_planks", new Block(Block.Properties.of(Material.NETHER_WOOD, MaterialColor.COLOR_CYAN).strength(2.0F, 3.0F).sound(SoundType.WOOD)));

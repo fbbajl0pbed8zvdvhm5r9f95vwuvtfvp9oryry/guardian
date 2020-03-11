@@ -378,6 +378,11 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
+    public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getCollisionShape(blockState, blockGetter, blockPos, CollisionContext.empty());
+    }
+
+    @Deprecated
     public VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.getShape(blockGetter, blockPos);
     }
@@ -389,16 +394,16 @@ public class Block implements ItemLike {
 
     public static boolean canSupportRigidBlock(BlockGetter blockGetter, BlockPos blockPos) {
         BlockState blockState = blockGetter.getBlockState(blockPos);
-        return !blockState.is(BlockTags.LEAVES) && !Shapes.joinIsNotEmpty(blockState.getCollisionShape(blockGetter, blockPos).getFaceShape(Direction.UP), RIGID_SUPPORT_SHAPE, BooleanOp.ONLY_SECOND);
+        return !Shapes.joinIsNotEmpty(blockState.getBlockSupportShape(blockGetter, blockPos).getFaceShape(Direction.UP), RIGID_SUPPORT_SHAPE, BooleanOp.ONLY_SECOND);
     }
 
     public static boolean canSupportCenter(LevelReader levelReader, BlockPos blockPos, Direction direction) {
         BlockState blockState = levelReader.getBlockState(blockPos);
-        return !blockState.is(BlockTags.LEAVES) && !Shapes.joinIsNotEmpty(blockState.getCollisionShape(levelReader, blockPos).getFaceShape(direction), CENTER_SUPPORT_SHAPE, BooleanOp.ONLY_SECOND);
+        return !Shapes.joinIsNotEmpty(blockState.getBlockSupportShape(levelReader, blockPos).getFaceShape(direction), CENTER_SUPPORT_SHAPE, BooleanOp.ONLY_SECOND);
     }
 
     public static boolean isFaceSturdy(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return !blockState.is(BlockTags.LEAVES) && isFaceFull(blockState.getCollisionShape(blockGetter, blockPos), direction);
+        return isFaceFull(blockState.getBlockSupportShape(blockGetter, blockPos), direction);
     }
 
     public static boolean isFaceFull(VoxelShape voxelShape, Direction direction) {
@@ -442,11 +447,11 @@ public class Block implements ItemLike {
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    @Environment(EnvType.CLIENT)
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
     }
 
     @Deprecated
@@ -637,17 +642,17 @@ public class Block implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public Component getName() {
+        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
+    }
+
     public String getDescriptionId() {
         if (this.descriptionId == null) {
             this.descriptionId = Util.makeDescriptionId("block", Registry.BLOCK.getKey(this));
         }
 
         return this.descriptionId;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
     }
 
     @Deprecated
@@ -660,27 +665,27 @@ public class Block implements ItemLike {
         return this.material.getPushReaction();
     }
 
+    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+        entity.causeFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F);
-    }
-
     public void updateEntityAfterFallOn(BlockGetter blockGetter, Entity entity) {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+    }
+
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        nonNullList.add(new ItemStack(this));
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
-    }
-
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        nonNullList.add(new ItemStack(this));
     }
 
     @Deprecated
@@ -700,13 +705,13 @@ public class Block implements ItemLike {
         return this.jumpFactor;
     }
 
-    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos);
+    }
+
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
     }
 
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {

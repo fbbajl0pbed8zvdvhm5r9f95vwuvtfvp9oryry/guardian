@@ -5,8 +5,6 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -49,7 +47,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class AbstractArrow extends Projectile {
     private static final EntityDataAccessor<Byte> ID_FLAGS;
-    protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID;
     private static final EntityDataAccessor<Byte> PIERCE_LEVEL;
     @Nullable
     private BlockState lastState;
@@ -103,7 +100,6 @@ public abstract class AbstractArrow extends Projectile {
 
     protected void defineSynchedData() {
         this.entityData.define(ID_FLAGS, (byte)0);
-        this.entityData.define(DATA_OWNERUUID_ID, Optional.empty());
         this.entityData.define(PIERCE_LEVEL, (byte)0);
     }
 
@@ -602,7 +598,6 @@ public abstract class AbstractArrow extends Projectile {
 
     static {
         ID_FLAGS = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
-        DATA_OWNERUUID_ID = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.OPTIONAL_UUID);
         PIERCE_LEVEL = SynchedEntityData.defineId(AbstractArrow.class, EntityDataSerializers.BYTE);
     }
 

@@ -143,7 +143,8 @@ public class VillagerTrades {
         }
 
         public MerchantOffer getOffer(Entity entity, Random random) {
-            Enchantment enchantment = (Enchantment)Registry.ENCHANTMENT.getRandom(random);
+            List<Enchantment> list = (List)Registry.ENCHANTMENT.stream().filter(Enchantment::isTradeable).collect(Collectors.toList());
+            Enchantment enchantment = (Enchantment)list.get(random.nextInt(list.size()));
             int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
             int j = 2 + random.nextInt(5 + i * 10) + 3 * i;

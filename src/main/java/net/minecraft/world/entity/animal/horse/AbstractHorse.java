@@ -899,7 +899,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return (0.44999998807907104 + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3) * 0.25;
     }
 
-    public boolean onLadder() {
+    public boolean onClimbable() {
         return false;
     }
 

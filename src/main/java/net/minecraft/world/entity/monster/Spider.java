@@ -102,7 +102,7 @@ public class Spider extends Monster {
         this.playSound(SoundEvents.SPIDER_STEP, 0.15F, 1.0F);
     }
 
-    public boolean onLadder() {
+    public boolean onClimbable() {
         return this.isClimbing();
     }
 

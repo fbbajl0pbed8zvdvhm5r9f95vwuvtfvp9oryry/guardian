@@ -5,7 +5,6 @@ import com.google.common.collect.Sets;
 import com.google.common.hash.Hashing;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.JsonOps;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -25,12 +24,14 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
 
@@ -40,8 +41,7 @@ public class LevelData {
     private boolean snapshot;
     public static final Difficulty DEFAULT_DIFFICULTY;
     private long seed;
-    private LevelType generator;
-    private CompoundTag generatorOptions;
+    private ChunkGeneratorProvider generatorProvider;
     @Nullable
     private String legacyCustomOptions;
     private int xSpawn;
@@ -92,8 +92,7 @@ public class LevelData {
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
     protected LevelData() {
-        this.generator = LevelType.NORMAL;
-        this.generatorOptions = new CompoundTag();
+        this.generatorProvider = LevelType.NORMAL.getDefaultProvider();
         this.borderSize = 6.0E7;
         this.borderSafeZone = 5.0;
         this.borderDamagePerBlock = 0.2;
@@ -107,12 +106,10 @@ public class LevelData {
         this.scheduledEvents = new TimerQueue(TimerCallbacks.SERVER_CALLBACKS);
         this.fixerUpper = null;
         this.playerDataVersion = SharedConstants.getCurrentVersion().getWorldVersion();
-        this.setGeneratorOptions(new CompoundTag());
     }
 
     public LevelData(CompoundTag compoundTag, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag2) {
-        this.generator = LevelType.NORMAL;
-        this.generatorOptions = new CompoundTag();
+        this.generatorProvider = LevelType.NORMAL.getDefaultProvider();
         this.borderSize = 6.0E7;
         this.borderSafeZone = 5.0;
         this.borderDamagePerBlock = 0.2;
@@ -132,32 +129,36 @@ public class LevelData {
         }
 
         this.wasModded = compoundTag.getBoolean("WasModded");
-        CompoundTag compoundTag5;
+        CompoundTag compoundTag6;
         if (compoundTag.contains("Version", 10)) {
-            compoundTag5 = compoundTag.getCompound("Version");
-            this.minecraftVersionName = compoundTag5.getString("Name");
-            this.minecraftVersion = compoundTag5.getInt("Id");
-            this.snapshot = compoundTag5.getBoolean("Snapshot");
+            compoundTag6 = compoundTag.getCompound("Version");
+            this.minecraftVersionName = compoundTag6.getString("Name");
+            this.minecraftVersion = compoundTag6.getInt("Id");
+            this.snapshot = compoundTag6.getBoolean("Snapshot");
         }
 
         this.seed = compoundTag.getLong("RandomSeed");
+        int l;
         if (compoundTag.contains("generatorName", 8)) {
             String string = compoundTag.getString("generatorName");
-            this.generator = LevelType.getLevelType(string);
-            if (this.generator == null) {
-                this.generator = LevelType.NORMAL;
-            } else if (this.generator == LevelType.CUSTOMIZED) {
+            LevelType levelType = LevelType.getLevelType(string);
+            if (levelType == null) {
+                levelType = LevelType.NORMAL;
+            } else if (levelType == LevelType.CUSTOMIZED) {
                 this.legacyCustomOptions = compoundTag.getString("generatorOptions");
-            } else if (this.generator.hasReplacement()) {
-                int k = 0;
+            } else if (levelType.hasReplacement()) {
+                l = 0;
                 if (compoundTag.contains("generatorVersion", 99)) {
-                    k = compoundTag.getInt("generatorVersion");
+                    l = compoundTag.getInt("generatorVersion");
                 }
 
-                this.generator = this.generator.getReplacementForVersion(k);
+                levelType = levelType.getReplacementForVersion(l);
             }
 
-            this.setGeneratorOptions(compoundTag.getCompound("generatorOptions"));
+            CompoundTag compoundTag4 = compoundTag.getCompound("generatorOptions");
+            Dynamic<?> dynamic = new Dynamic(NbtOps.INSTANCE, compoundTag4);
+            Dynamic<?> dynamic2 = datafixGeneratorOptions(levelType, dynamic, i, dataFixer);
+            this.generatorProvider = levelType.createProvider(dynamic2);
         }
 
         this.gameType = GameType.byId(compoundTag.getInt("GameType"));
@@ -257,24 +258,24 @@ public class LevelData {
         }
 
         if (compoundTag.contains("DimensionData", 10)) {
-            compoundTag5 = compoundTag.getCompound("DimensionData");
-            Iterator var12 = compoundTag5.getAllKeys().iterator();
+            compoundTag6 = compoundTag.getCompound("DimensionData");
+            Iterator var13 = compoundTag6.getAllKeys().iterator();
 
-            while(var12.hasNext()) {
-                String string2 = (String)var12.next();
-                this.dimensionData.put(DimensionType.getById(Integer.parseInt(string2)), compoundTag5.getCompound(string2));
+            while(var13.hasNext()) {
+                String string2 = (String)var13.next();
+                this.dimensionData.put(DimensionType.getById(Integer.parseInt(string2)), compoundTag6.getCompound(string2));
             }
         }
 
         if (compoundTag.contains("DataPacks", 10)) {
-            compoundTag5 = compoundTag.getCompound("DataPacks");
-            ListTag listTag2 = compoundTag5.getList("Disabled", 8);
+            compoundTag6 = compoundTag.getCompound("DataPacks");
+            ListTag listTag2 = compoundTag6.getList("Disabled", 8);
 
-            for(int l = 0; l < listTag2.size(); ++l) {
+            for(l = 0; l < listTag2.size(); ++l) {
                 this.disabledDataPacks.add(listTag2.getString(l));
             }
 
-            ListTag listTag3 = compoundTag5.getList("Enabled", 8);
+            ListTag listTag3 = compoundTag6.getList("Enabled", 8);
 
             for(int m = 0; m < listTag3.size(); ++m) {
                 this.enabledDataPacks.add(listTag3.getString(m));
@@ -303,9 +304,14 @@ public class LevelData {
 
     }
 
+    private static <T> Dynamic<T> datafixGeneratorOptions(LevelType levelType, Dynamic<T> dynamic, int i, DataFixer dataFixer) {
+        int j = Math.max(i, 2501);
+        Dynamic<T> dynamic2 = dynamic.merge(dynamic.createString("levelType"), dynamic.createString(levelType.getSerialization()));
+        return dataFixer.update(References.CHUNK_GENERATOR_SETTINGS, dynamic2, j, SharedConstants.getCurrentVersion().getWorldVersion()).remove("levelType");
+    }
+
     public LevelData(LevelSettings levelSettings, String string) {
-        this.generator = LevelType.NORMAL;
-        this.generatorOptions = new CompoundTag();
+        this.generatorProvider = LevelType.NORMAL.getDefaultProvider();
         this.borderSize = 6.0E7;
         this.borderSafeZone = 5.0;
         this.borderDamagePerBlock = 0.2;
@@ -330,8 +336,7 @@ public class LevelData {
         this.gameType = levelSettings.getGameType();
         this.generateMapFeatures = levelSettings.isGenerateMapFeatures();
         this.hardcore = levelSettings.isHardcore();
-        this.generator = levelSettings.getLevelType();
-        this.setGeneratorOptions((CompoundTag)Dynamic.convert(JsonOps.INSTANCE, NbtOps.INSTANCE, levelSettings.getLevelTypeOptions()));
+        this.generatorProvider = levelSettings.getGeneratorProvider();
         this.allowCommands = levelSettings.getAllowCommands();
     }
 
@@ -358,10 +363,11 @@ public class LevelData {
         compoundTag.put("Version", compoundTag3);
         compoundTag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
         compoundTag.putLong("RandomSeed", this.seed);
-        compoundTag.putString("generatorName", this.generator.getSerialization());
-        compoundTag.putInt("generatorVersion", this.generator.getVersion());
-        if (!this.generatorOptions.isEmpty()) {
-            compoundTag.put("generatorOptions", this.generatorOptions);
+        compoundTag.putString("generatorName", this.generatorProvider.getType().getSerialization());
+        compoundTag.putInt("generatorVersion", this.generatorProvider.getType().getVersion());
+        CompoundTag compoundTag4 = (CompoundTag)this.generatorProvider.getSettings().convert(NbtOps.INSTANCE).getValue();
+        if (!compoundTag4.isEmpty()) {
+            compoundTag.put("generatorOptions", compoundTag4);
         }
 
         if (this.legacyCustomOptions != null) {
@@ -402,39 +408,39 @@ public class LevelData {
 
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
         compoundTag.put("GameRules", this.gameRules.createTag());
-        CompoundTag compoundTag4 = new CompoundTag();
-        Iterator var6 = this.dimensionData.entrySet().iterator();
+        CompoundTag compoundTag5 = new CompoundTag();
+        Iterator var7 = this.dimensionData.entrySet().iterator();
 
-        while(var6.hasNext()) {
-            Map.Entry<DimensionType, CompoundTag> entry = (Map.Entry)var6.next();
-            compoundTag4.put(String.valueOf(((DimensionType)entry.getKey()).getId()), (Tag)entry.getValue());
+        while(var7.hasNext()) {
+            Map.Entry<DimensionType, CompoundTag> entry = (Map.Entry)var7.next();
+            compoundTag5.put(String.valueOf(((DimensionType)entry.getKey()).getId()), (Tag)entry.getValue());
         }
 
-        compoundTag.put("DimensionData", compoundTag4);
+        compoundTag.put("DimensionData", compoundTag5);
         if (compoundTag2 != null) {
             compoundTag.put("Player", compoundTag2);
         }
 
-        CompoundTag compoundTag5 = new CompoundTag();
+        CompoundTag compoundTag6 = new CompoundTag();
         ListTag listTag2 = new ListTag();
-        Iterator var8 = this.enabledDataPacks.iterator();
+        Iterator var9 = this.enabledDataPacks.iterator();
 
-        while(var8.hasNext()) {
-            String string = (String)var8.next();
+        while(var9.hasNext()) {
+            String string = (String)var9.next();
             listTag2.add(StringTag.valueOf(string));
         }
 
-        compoundTag5.put("Enabled", listTag2);
+        compoundTag6.put("Enabled", listTag2);
         ListTag listTag3 = new ListTag();
-        Iterator var14 = this.disabledDataPacks.iterator();
+        Iterator var12 = this.disabledDataPacks.iterator();
 
-        while(var14.hasNext()) {
-            String string2 = (String)var14.next();
+        while(var12.hasNext()) {
+            String string2 = (String)var12.next();
             listTag3.add(StringTag.valueOf(string2));
         }
 
-        compoundTag5.put("Disabled", listTag3);
-        compoundTag.put("DataPacks", compoundTag5);
+        compoundTag6.put("Disabled", listTag3);
+        compoundTag.put("DataPacks", compoundTag6);
         if (this.customBossEvents != null) {
             compoundTag.put("CustomBossEvents", this.customBossEvents);
         }
@@ -610,19 +616,15 @@ public class LevelData {
     }
 
     public LevelType getGeneratorType() {
-        return this.generator;
+        return this.generatorProvider.getType();
     }
 
-    public void setGenerator(LevelType levelType) {
-        this.generator = levelType;
+    public ChunkGeneratorProvider getGeneratorProvider() {
+        return this.generatorProvider;
     }
 
-    public CompoundTag getGeneratorOptions() {
-        return this.generatorOptions;
-    }
-
-    public void setGeneratorOptions(CompoundTag compoundTag) {
-        this.generatorOptions = compoundTag;
+    public void setGeneratorProvider(ChunkGeneratorProvider chunkGeneratorProvider) {
+        this.generatorProvider = chunkGeneratorProvider;
     }
 
     public boolean getAllowCommands() {
@@ -745,10 +747,10 @@ public class LevelData {
             return String.valueOf(this.seed);
         });
         crashReportCategory.setDetail("Level generator", () -> {
-            return String.format("ID %02d - %s, ver %d. Features enabled: %b", this.generator.getId(), this.generator.getName(), this.generator.getVersion(), this.generateMapFeatures);
+            return String.format("ID %02d - %s, ver %d. Features enabled: %b", this.generatorProvider.getType().getId(), this.generatorProvider.getType().getName(), this.generatorProvider.getType().getVersion(), this.generateMapFeatures);
         });
         crashReportCategory.setDetail("Level generator options", () -> {
-            return this.generatorOptions.toString();
+            return this.generatorProvider.getSettings().toString();
         });
         crashReportCategory.setDetail("Level spawn location", () -> {
             return CrashReportCategory.formatLocation(this.xSpawn, this.ySpawn, this.zSpawn);
@@ -795,6 +797,10 @@ public class LevelData {
         this.dimensionData.put(dimensionType, compoundTag);
     }
 
+    public Set<String> getDisabledDataPacks() {
+        return this.disabledDataPacks;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getMinecraftVersion() {
         return this.minecraftVersion;
@@ -808,10 +814,6 @@ public class LevelData {
     @Environment(EnvType.CLIENT)
     public String getMinecraftVersionName() {
         return this.minecraftVersionName;
-    }
-
-    public Set<String> getDisabledDataPacks() {
-        return this.disabledDataPacks;
     }
 
     public Set<String> getEnabledDataPacks() {

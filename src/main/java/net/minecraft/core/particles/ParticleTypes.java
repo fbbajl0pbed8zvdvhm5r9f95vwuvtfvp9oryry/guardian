@@ -31,6 +31,7 @@ public class ParticleTypes {
     public static final SimpleParticleType FISHING;
     public static final SimpleParticleType FLAME;
     public static final SimpleParticleType SOUL_FIRE_FLAME;
+    public static final SimpleParticleType SOUL;
     public static final SimpleParticleType FLASH;
     public static final SimpleParticleType HAPPY_VILLAGER;
     public static final SimpleParticleType COMPOSTER;
@@ -107,6 +108,7 @@ public class ParticleTypes {
         FISHING = register("fishing", false);
         FLAME = register("flame", false);
         SOUL_FIRE_FLAME = register("soul_fire_flame", false);
+        SOUL = register("soul", false);
         FLASH = register("flash", false);
         HAPPY_VILLAGER = register("happy_villager", false);
         COMPOSTER = register("composter", false);

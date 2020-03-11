@@ -1062,7 +1062,7 @@ public abstract class Player extends LivingEntity {
                         bl2 = true;
                     }
 
-                    boolean bl3 = bl && this.fallDistance > 0.0F && !this.onGround && !this.onLadder() && !this.isInWater() && !this.hasEffect(MobEffects.BLINDNESS) && !this.isPassenger() && entity instanceof LivingEntity;
+                    boolean bl3 = bl && this.fallDistance > 0.0F && !this.onGround && !this.onClimbable() && !this.isInWater() && !this.hasEffect(MobEffects.BLINDNESS) && !this.isPassenger() && entity instanceof LivingEntity;
                     bl3 = bl3 && !this.isSprinting();
                     if (bl3) {
                         f *= 1.5F;
@@ -1493,7 +1493,7 @@ public abstract class Player extends LivingEntity {
                     this.awardStat(Stats.WALK_ON_WATER_ONE_CM, l);
                     this.causeFoodExhaustion(0.01F * (float)l * 0.01F);
                 }
-            } else if (this.onLadder()) {
+            } else if (this.onClimbable()) {
                 if (e > 0.0) {
                     this.awardStat(Stats.CLIMB_ONE_CM, (int)Math.round(e * 100.0));
                 }

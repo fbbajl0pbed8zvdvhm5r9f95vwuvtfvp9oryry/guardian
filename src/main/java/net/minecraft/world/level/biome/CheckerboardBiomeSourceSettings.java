@@ -1,12 +1,10 @@
 package net.minecraft.world.level.biome;
 
-import net.minecraft.world.level.storage.LevelData;
-
 public class CheckerboardBiomeSourceSettings implements BiomeSourceSettings {
     private Biome[] allowedBiomes;
     private int size;
 
-    public CheckerboardBiomeSourceSettings(LevelData levelData) {
+    public CheckerboardBiomeSourceSettings(long l) {
         this.allowedBiomes = new Biome[]{Biomes.PLAINS};
         this.size = 1;
     }

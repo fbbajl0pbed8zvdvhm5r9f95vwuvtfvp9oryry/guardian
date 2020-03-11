@@ -49,6 +49,10 @@ public class SnowLayerBlock extends Block {
         return SHAPE_BY_LAYER[(Integer)blockState.getValue(LAYERS) - 1];
     }
 
+    public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return SHAPE_BY_LAYER[(Integer)blockState.getValue(LAYERS)];
+    }
+
     public boolean useShapeForLightOcclusion(BlockState blockState) {
         return true;
     }

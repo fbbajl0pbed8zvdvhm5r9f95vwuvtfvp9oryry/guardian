@@ -2,16 +2,21 @@ package net.minecraft.world.level.biome;
 
 import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.levelgen.OverworldGeneratorSettings;
-import net.minecraft.world.level.storage.LevelData;
 
 public class OverworldBiomeSourceSettings implements BiomeSourceSettings {
     private final long seed;
-    private final LevelType generatorType;
-    private OverworldGeneratorSettings generatorSettings = new OverworldGeneratorSettings();
+    private LevelType generatorType;
+    private OverworldGeneratorSettings generatorSettings;
 
-    public OverworldBiomeSourceSettings(LevelData levelData) {
-        this.seed = levelData.getSeed();
-        this.generatorType = levelData.getGeneratorType();
+    public OverworldBiomeSourceSettings(long l) {
+        this.generatorType = LevelType.NORMAL;
+        this.generatorSettings = new OverworldGeneratorSettings();
+        this.seed = l;
+    }
+
+    public OverworldBiomeSourceSettings setLevelType(LevelType levelType) {
+        this.generatorType = levelType;
+        return this;
     }
 
     public OverworldBiomeSourceSettings setGeneratorSettings(OverworldGeneratorSettings overworldGeneratorSettings) {
