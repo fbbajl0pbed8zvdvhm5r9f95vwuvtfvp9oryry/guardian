@@ -505,7 +505,7 @@ public class Raid {
                 raider.updatePosition(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
                 raider.initialize(this.world, this.world.getLocalDifficulty(pos), SpawnType.EVENT, null, null);
                 raider.addBonusForWave(wave, false);
-                raider.method_24830(true);
+                raider.setOnGround(true);
                 this.world.spawnEntity(raider);
             }
         }

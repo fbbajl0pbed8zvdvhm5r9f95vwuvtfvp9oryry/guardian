@@ -20,7 +20,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 public class StonecutterScreenHandler extends ScreenHandler {
-    private final BlockContext context;
+    private final ScreenHandlerContext context;
     private final Property selectedRecipe = Property.create();
     private final World world;
     private List<StonecuttingRecipe> availableRecipes = Lists.newArrayList();
@@ -29,7 +29,7 @@ public class StonecutterScreenHandler extends ScreenHandler {
     final Slot inputSlot;
     final Slot outputSlot;
     private Runnable contentsChangedListener = () -> {};
-    public final Inventory inventory = new BasicInventory(1) {
+    public final Inventory input = new BasicInventory(1) {
         @Override
         public void markDirty() {
             super.markDirty();
@@ -37,18 +37,18 @@ public class StonecutterScreenHandler extends ScreenHandler {
             StonecutterScreenHandler.this.contentsChangedListener.run();
         }
     };
-    private final CraftingResultInventory field_19173 = new CraftingResultInventory();
+    private final CraftingResultInventory output = new CraftingResultInventory();
 
     public StonecutterScreenHandler(int syncId, PlayerInventory playerInventory) {
-        this(syncId, playerInventory, BlockContext.EMPTY);
+        this(syncId, playerInventory, ScreenHandlerContext.EMPTY);
     }
 
-    public StonecutterScreenHandler(int syncId, PlayerInventory playerInventory, final BlockContext blockContext) {
+    public StonecutterScreenHandler(int syncId, PlayerInventory playerInventory, final ScreenHandlerContext context) {
         super(ScreenHandlerType.STONECUTTER, syncId);
-        this.context = blockContext;
+        this.context = context;
         this.world = playerInventory.player.world;
-        this.inputSlot = this.addSlot(new Slot(this.inventory, 0, 20, 33));
-        this.outputSlot = this.addSlot(new Slot(this.field_19173, 1, 143, 33) {
+        this.inputSlot = this.addSlot(new Slot(this.input, 0, 20, 33));
+        this.outputSlot = this.addSlot(new Slot(this.output, 1, 143, 33) {
             @Override
             public boolean canInsert(ItemStack stack) {
                 return false;
@@ -62,7 +62,7 @@ public class StonecutterScreenHandler extends ScreenHandler {
                 }
 
                 stack.getItem().onCraft(stack, player.world, player);
-                blockContext.run((world, blockPos) -> {
+                context.run((world, blockPos) -> {
                     long l = world.getTime();
                     if (StonecutterScreenHandler.this.lastTakeTime != l) {
                         world.playSound(null, blockPos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F);
@@ -130,19 +130,19 @@ public class StonecutterScreenHandler extends ScreenHandler {
         }
     }
 
-    private void updateInput(Inventory inventory, ItemStack itemStack) {
+    private void updateInput(Inventory input, ItemStack stack) {
         this.availableRecipes.clear();
         this.selectedRecipe.set(-1);
         this.outputSlot.setStack(ItemStack.EMPTY);
-        if (!itemStack.isEmpty()) {
-            this.availableRecipes = this.world.getRecipeManager().getAllMatches(RecipeType.STONECUTTING, inventory, this.world);
+        if (!stack.isEmpty()) {
+            this.availableRecipes = this.world.getRecipeManager().getAllMatches(RecipeType.STONECUTTING, input, this.world);
         }
     }
 
     private void populateResult() {
         if (!this.availableRecipes.isEmpty()) {
             StonecuttingRecipe stonecuttingRecipe = this.availableRecipes.get(this.selectedRecipe.get());
-            this.outputSlot.setStack(stonecuttingRecipe.craft(this.inventory));
+            this.outputSlot.setStack(stonecuttingRecipe.craft(this.input));
         } else {
             this.outputSlot.setStack(ItemStack.EMPTY);
         }
@@ -162,25 +162,25 @@ public class StonecutterScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
-        return slot.inventory != this.field_19173 && super.canInsertIntoSlot(stack, slot);
+        return slot.inventory != this.output && super.canInsertIntoSlot(stack, slot);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+    public ItemStack transferSlot(PlayerEntity player, int index) {
         ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(invSlot);
+        Slot slot = this.slots.get(index);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
             Item item = itemStack2.getItem();
             itemStack = itemStack2.copy();
-            if (invSlot == 1) {
+            if (index == 1) {
                 item.onCraft(itemStack2, player.world, player);
                 if (!this.insertItem(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
 
                 slot.onStackChanged(itemStack2, itemStack);
-            } else if (invSlot == 0) {
+            } else if (index == 0) {
                 if (!this.insertItem(itemStack2, 2, 38, false)) {
                     return ItemStack.EMPTY;
                 }
@@ -188,11 +188,11 @@ public class StonecutterScreenHandler extends ScreenHandler {
                 if (!this.insertItem(itemStack2, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (invSlot >= 2 && invSlot < 29) {
+            } else if (index >= 2 && index < 29) {
                 if (!this.insertItem(itemStack2, 29, 38, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (invSlot >= 29 && invSlot < 38 && !this.insertItem(itemStack2, 2, 29, false)) {
+            } else if (index >= 29 && index < 38 && !this.insertItem(itemStack2, 2, 29, false)) {
                 return ItemStack.EMPTY;
             }
 
@@ -215,8 +215,8 @@ public class StonecutterScreenHandler extends ScreenHandler {
     @Override
     public void close(PlayerEntity player) {
         super.close(player);
-        this.field_19173.removeInvStack(1);
-        this.context.run((world, blockPos) -> this.dropInventory(player, player.world, this.inventory));
+        this.output.removeInvStack(1);
+        this.context.run((world, blockPos) -> this.dropInventory(player, player.world, this.input));
     }
 }
 

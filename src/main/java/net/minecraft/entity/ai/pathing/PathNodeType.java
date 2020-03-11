@@ -26,8 +26,8 @@ public enum PathNodeType {
 
     private final float defaultPenalty;
 
-    PathNodeType(float f) {
-        this.defaultPenalty = f;
+    PathNodeType(float defaultPenalty) {
+        this.defaultPenalty = defaultPenalty;
     }
 
     public float getDefaultPenalty() {

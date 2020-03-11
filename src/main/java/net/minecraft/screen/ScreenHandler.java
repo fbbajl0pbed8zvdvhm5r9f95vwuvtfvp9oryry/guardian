@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.DefaultedList;
+import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -43,7 +43,7 @@ public abstract class ScreenHandler {
         this.syncId = syncId;
     }
 
-    protected static boolean canUse(BlockContext context, PlayerEntity player, Block block) {
+    protected static boolean canUse(ScreenHandlerContext context, PlayerEntity player, Block block) {
         return context.run(
             (world, blockPos) -> world.getBlockState(blockPos).getBlock() != block
                 ? false
@@ -65,7 +65,7 @@ public abstract class ScreenHandler {
      * 
      * @throws IllegalArgumentException if the inventory size is smaller than {@code exceptedSize}
      */
-    protected static void checkContainerSize(Inventory inventory, int expectedSize) {
+    protected static void checkSize(Inventory inventory, int expectedSize) {
         int i = inventory.getInvSize();
         if (i < expectedSize) {
             throw new IllegalArgumentException("Container size " + i + " is smaller than expected " + expectedSize);
@@ -77,7 +77,7 @@ public abstract class ScreenHandler {
      * 
      * @throws IllegalArgumentException if the {@code data} has a smaller size than {@code exceptedCount}
      */
-    protected static void checkContainerDataCount(PropertyDelegate data, int expectedCount) {
+    protected static void checkDataCount(PropertyDelegate data, int expectedCount) {
         int i = data.size();
         if (i < expectedCount) {
             throw new IllegalArgumentException("Container data count " + i + " is smaller than expected " + expectedCount);
@@ -132,7 +132,7 @@ public abstract class ScreenHandler {
         for (int i = 0; i < this.slots.size(); i++) {
             ItemStack itemStack = this.slots.get(i).getStack();
             ItemStack itemStack2 = this.trackedStacks.get(i);
-            if (!ItemStack.areEqualIgnoreDamage(itemStack2, itemStack)) {
+            if (!ItemStack.areEqual(itemStack2, itemStack)) {
                 ItemStack itemStack3 = itemStack.copy();
                 this.trackedStacks.set(i, itemStack3);
 
@@ -160,14 +160,14 @@ public abstract class ScreenHandler {
         return this.slots.get(index);
     }
 
-    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
-        Slot slot = this.slots.get(invSlot);
+    public ItemStack transferSlot(PlayerEntity player, int index) {
+        Slot slot = this.slots.get(index);
         return slot != null ? slot.getStack() : ItemStack.EMPTY;
     }
 
-    public ItemStack onSlotClick(int slotId, int clickData, SlotActionType actionType, PlayerEntity playerEntity) {
+    public ItemStack onSlotClick(int slotId, int clickData, SlotActionType actionType, PlayerEntity player) {
         ItemStack itemStack = ItemStack.EMPTY;
-        PlayerInventory playerInventory = playerEntity.inventory;
+        PlayerInventory playerInventory = player.inventory;
         if (actionType == SlotActionType.QUICK_CRAFT) {
             int i = this.quickCraftButton;
             this.quickCraftButton = unpackButtonId(clickData);
@@ -177,7 +177,7 @@ public abstract class ScreenHandler {
                 this.endQuickCraft();
             } else if (this.quickCraftButton == 0) {
                 this.quickCraftStage = unpackQuickCraftStage(clickData);
-                if (shouldQuickCraftContinue(this.quickCraftStage, playerEntity)) {
+                if (shouldQuickCraftContinue(this.quickCraftStage, player)) {
                     this.quickCraftButton = 1;
                     this.quickCraftSlots.clear();
                 } else {
@@ -232,12 +232,12 @@ public abstract class ScreenHandler {
             if (slotId == -999) {
                 if (!playerInventory.getCursorStack().isEmpty()) {
                     if (clickData == 0) {
-                        playerEntity.dropItem(playerInventory.getCursorStack(), true);
+                        player.dropItem(playerInventory.getCursorStack(), true);
                         playerInventory.setCursorStack(ItemStack.EMPTY);
                     }
 
                     if (clickData == 1) {
-                        playerEntity.dropItem(playerInventory.getCursorStack().split(1), true);
+                        player.dropItem(playerInventory.getCursorStack().split(1), true);
                     }
                 }
             } else if (actionType == SlotActionType.QUICK_MOVE) {
@@ -246,13 +246,13 @@ public abstract class ScreenHandler {
                 }
 
                 Slot slot3 = this.slots.get(slotId);
-                if (slot3 == null || !slot3.canTakeItems(playerEntity)) {
+                if (slot3 == null || !slot3.canTakeItems(player)) {
                     return ItemStack.EMPTY;
                 }
 
-                for (ItemStack itemStack6 = this.transferSlot(playerEntity, slotId);
+                for (ItemStack itemStack6 = this.transferSlot(player, slotId);
                     !itemStack6.isEmpty() && ItemStack.areItemsEqualIgnoreDamage(slot3.getStack(), itemStack6);
-                    itemStack6 = this.transferSlot(playerEntity, slotId)
+                    itemStack6 = this.transferSlot(player, slotId)
                 ) {
                     itemStack = itemStack6.copy();
                 }
@@ -278,7 +278,7 @@ public abstract class ScreenHandler {
 
                             slot4.setStack(itemStack8.split(m));
                         }
-                    } else if (slot4.canTakeItems(playerEntity)) {
+                    } else if (slot4.canTakeItems(player)) {
                         if (itemStack8.isEmpty()) {
                             if (itemStack7.isEmpty()) {
                                 slot4.setStack(ItemStack.EMPTY);
@@ -290,7 +290,7 @@ public abstract class ScreenHandler {
                                     slot4.setStack(ItemStack.EMPTY);
                                 }
 
-                                slot4.onTakeItem(playerEntity, playerInventory.getCursorStack());
+                                slot4.onTakeItem(player, playerInventory.getCursorStack());
                             }
                         } else if (slot4.canInsert(itemStack8)) {
                             if (canStacksCombine(itemStack7, itemStack8)) {
@@ -318,7 +318,7 @@ public abstract class ScreenHandler {
                                     slot4.setStack(ItemStack.EMPTY);
                                 }
 
-                                slot4.onTakeItem(playerEntity, playerInventory.getCursorStack());
+                                slot4.onTakeItem(player, playerInventory.getCursorStack());
                             }
                         }
                     }
@@ -332,11 +332,11 @@ public abstract class ScreenHandler {
             ItemStack itemStack10 = slot5.getStack();
             if (!itemStack9.isEmpty() || !itemStack10.isEmpty()) {
                 if (itemStack9.isEmpty()) {
-                    if (slot5.canTakeItems(playerEntity)) {
+                    if (slot5.canTakeItems(player)) {
                         playerInventory.setInvStack(clickData, itemStack10);
                         slot5.onTake(itemStack10.getCount());
                         slot5.setStack(ItemStack.EMPTY);
-                        slot5.onTakeItem(playerEntity, itemStack10);
+                        slot5.onTakeItem(player, itemStack10);
                     }
                 } else if (itemStack10.isEmpty()) {
                     if (slot5.canInsert(itemStack9)) {
@@ -348,22 +348,22 @@ public abstract class ScreenHandler {
                             playerInventory.setInvStack(clickData, ItemStack.EMPTY);
                         }
                     }
-                } else if (slot5.canTakeItems(playerEntity) && slot5.canInsert(itemStack9)) {
+                } else if (slot5.canTakeItems(player) && slot5.canInsert(itemStack9)) {
                     int r = slot5.getMaxStackAmount(itemStack9);
                     if (itemStack9.getCount() > r) {
                         slot5.setStack(itemStack9.split(r));
-                        slot5.onTakeItem(playerEntity, itemStack10);
+                        slot5.onTakeItem(player, itemStack10);
                         if (!playerInventory.insertStack(itemStack10)) {
-                            playerEntity.dropItem(itemStack10, true);
+                            player.dropItem(itemStack10, true);
                         }
                     } else {
                         slot5.setStack(itemStack9);
                         playerInventory.setInvStack(clickData, itemStack10);
-                        slot5.onTakeItem(playerEntity, itemStack10);
+                        slot5.onTakeItem(player, itemStack10);
                     }
                 }
             }
-        } else if (actionType == SlotActionType.CLONE && playerEntity.abilities.creativeMode && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
+        } else if (actionType == SlotActionType.CLONE && player.abilities.creativeMode && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
             Slot slot6 = this.slots.get(slotId);
             if (slot6 != null && slot6.hasStack()) {
                 ItemStack itemStack11 = slot6.getStack().copy();
@@ -372,15 +372,15 @@ public abstract class ScreenHandler {
             }
         } else if (actionType == SlotActionType.THROW && playerInventory.getCursorStack().isEmpty() && slotId >= 0) {
             Slot slot7 = this.slots.get(slotId);
-            if (slot7 != null && slot7.hasStack() && slot7.canTakeItems(playerEntity)) {
+            if (slot7 != null && slot7.hasStack() && slot7.canTakeItems(player)) {
                 ItemStack itemStack12 = slot7.takeStack(clickData == 0 ? 1 : slot7.getStack().getCount());
-                slot7.onTakeItem(playerEntity, itemStack12);
-                playerEntity.dropItem(itemStack12, true);
+                slot7.onTakeItem(player, itemStack12);
+                player.dropItem(itemStack12, true);
             }
         } else if (actionType == SlotActionType.PICKUP_ALL && slotId >= 0) {
             Slot slot8 = this.slots.get(slotId);
             ItemStack itemStack13 = playerInventory.getCursorStack();
-            if (!itemStack13.isEmpty() && (slot8 == null || !slot8.hasStack() || !slot8.canTakeItems(playerEntity))) {
+            if (!itemStack13.isEmpty() && (slot8 == null || !slot8.hasStack() || !slot8.canTakeItems(player))) {
                 int s = clickData == 0 ? 0 : this.slots.size() - 1;
                 int t = clickData == 0 ? 1 : -1;
 
@@ -389,7 +389,7 @@ public abstract class ScreenHandler {
                         Slot slot9 = this.slots.get(v);
                         if (slot9.hasStack()
                             && canInsertItemIntoSlot(slot9, itemStack13, true)
-                            && slot9.canTakeItems(playerEntity)
+                            && slot9.canTakeItems(player)
                             && this.canInsertIntoSlot(itemStack13, slot9)) {
                             ItemStack itemStack14 = slot9.getStack();
                             if (u != 0 || itemStack14.getCount() != itemStack14.getMaxCount()) {
@@ -400,7 +400,7 @@ public abstract class ScreenHandler {
                                     slot9.setStack(ItemStack.EMPTY);
                                 }
 
-                                slot9.onTakeItem(playerEntity, itemStack15);
+                                slot9.onTakeItem(player, itemStack15);
                             }
                         }
                     }
@@ -555,11 +555,11 @@ public abstract class ScreenHandler {
         return clickData & 3;
     }
 
-    public static boolean shouldQuickCraftContinue(int i, PlayerEntity playerEntity) {
-        if (i == 0) {
+    public static boolean shouldQuickCraftContinue(int stage, PlayerEntity player) {
+        if (stage == 0) {
             return true;
         } else {
-            return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
+            return stage == 1 ? true : stage == 2 && player.abilities.creativeMode;
         }
     }
 
@@ -573,11 +573,11 @@ public abstract class ScreenHandler {
         this.quickCraftSlots.clear();
     }
 
-    public static boolean canInsertItemIntoSlot(@Nullable Slot slot, ItemStack stack, boolean bl) {
-        boolean bl2 = slot == null || !slot.hasStack();
-        return !bl2 && stack.isItemEqualIgnoreDamage(slot.getStack()) && ItemStack.areTagsEqual(slot.getStack(), stack)
-            ? slot.getStack().getCount() + (bl ? 0 : stack.getCount()) <= stack.getMaxCount()
-            : bl2;
+    public static boolean canInsertItemIntoSlot(@Nullable Slot slot, ItemStack stack, boolean allowOverflow) {
+        boolean bl = slot == null || !slot.hasStack();
+        return !bl && stack.isItemEqualIgnoreDamage(slot.getStack()) && ItemStack.areTagsEqual(slot.getStack(), stack)
+            ? slot.getStack().getCount() + (allowOverflow ? 0 : stack.getCount()) <= stack.getMaxCount()
+            : bl;
     }
 
     public static void calculateStackSize(Set<Slot> slots, int rmode, ItemStack stack, int stackSize) {

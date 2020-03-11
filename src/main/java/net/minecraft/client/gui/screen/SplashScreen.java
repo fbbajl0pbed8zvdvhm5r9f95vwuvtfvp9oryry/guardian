@@ -78,7 +78,7 @@ public class SplashScreen extends Overlay {
         this.client.getTextureManager().bindTexture(LOGO);
         RenderSystem.enableBlend();
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, h);
-        this.blit(p, q, 0, 0, 256, 256);
+        this.drawTexture(p, q, 0, 0, 256, 256);
         float r = this.reloadMonitor.getProgress();
         this.progress = MathHelper.clamp(this.progress * 0.95F + r * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {

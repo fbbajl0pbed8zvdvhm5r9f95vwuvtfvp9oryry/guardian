@@ -79,8 +79,8 @@ public class RepairItemRecipe extends SpecialCraftingRecipe {
                 ItemStack itemStack5 = new ItemStack(itemStack3.getItem());
                 itemStack5.setDamage(m);
                 Map<Enchantment, Integer> map = Maps.newHashMap();
-                Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
-                Map<Enchantment, Integer> map3 = EnchantmentHelper.getEnchantments(itemStack4);
+                Map<Enchantment, Integer> map2 = EnchantmentHelper.get(itemStack3);
+                Map<Enchantment, Integer> map3 = EnchantmentHelper.get(itemStack4);
                 Registry.ENCHANTMENT.stream().filter(Enchantment::isCursed).forEach(enchantment -> {
                     int i = Math.max(map2.getOrDefault(enchantment, 0), map3.getOrDefault(enchantment, 0));
                     if (i > 0) {

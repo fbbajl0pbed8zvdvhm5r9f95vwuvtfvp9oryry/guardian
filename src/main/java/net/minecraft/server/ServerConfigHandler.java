@@ -44,10 +44,10 @@ public class ServerConfigHandler {
         return list;
     }
 
-    private static void lookupProfile(MinecraftServer minecraftServer, Collection<String> bannedPlayers, ProfileLookupCallback callback) {
+    private static void lookupProfile(MinecraftServer server, Collection<String> bannedPlayers, ProfileLookupCallback callback) {
         String[] strings = bannedPlayers.stream().filter(stringx -> !ChatUtil.isEmpty(stringx)).toArray(String[]::new);
-        if (minecraftServer.isOnlineMode()) {
-            minecraftServer.getGameProfileRepo().findProfilesByNames(strings, Agent.MINECRAFT, callback);
+        if (server.isOnlineMode()) {
+            server.getGameProfileRepo().findProfilesByNames(strings, Agent.MINECRAFT, callback);
         } else {
             for (String string : strings) {
                 UUID uUID = PlayerEntity.getUuidFromProfile(new GameProfile(null, string));
@@ -57,7 +57,7 @@ public class ServerConfigHandler {
         }
     }
 
-    public static boolean convertBannedPlayers(final MinecraftServer minecraftServer) {
+    public static boolean convertBannedPlayers(final MinecraftServer server) {
         final BannedPlayerList bannedPlayerList = new BannedPlayerList(PlayerManager.BANNED_PLAYERS_FILE);
         if (BANNED_PLAYERS_FILE.exists() && BANNED_PLAYERS_FILE.isFile()) {
             if (bannedPlayerList.getFile().exists()) {
@@ -74,16 +74,16 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        minecraftServer.getUserCache().add(profile);
+                        server.getUserCache().add(profile);
                         String[] strings = map.get(profile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
                             ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", profile.getName());
                             throw new ServerConfigHandler.ServerConfigException("Profile not in the conversionlist");
                         }
 
-                        Date date = strings.length > 1 ? ServerConfigHandler.stringToDate(strings[1], null) : null;
+                        Date date = strings.length > 1 ? ServerConfigHandler.parseDate(strings[1], null) : null;
                         String string = strings.length > 2 ? strings[2] : null;
-                        Date date2 = strings.length > 3 ? ServerConfigHandler.stringToDate(strings[3], null) : null;
+                        Date date2 = strings.length > 3 ? ServerConfigHandler.parseDate(strings[3], null) : null;
                         String string2 = strings.length > 4 ? strings[4] : null;
                         bannedPlayerList.add(new BannedPlayerEntry(profile, date, string, date2, string2));
                     }
@@ -98,7 +98,7 @@ public class ServerConfigHandler {
                         }
                     }
                 };
-                lookupProfile(minecraftServer, map.keySet(), profileLookupCallback);
+                lookupProfile(server, map.keySet(), profileLookupCallback);
                 bannedPlayerList.save();
                 markFileConverted(BANNED_PLAYERS_FILE);
                 return true;
@@ -114,7 +114,7 @@ public class ServerConfigHandler {
         }
     }
 
-    public static boolean convertBannedIps(MinecraftServer minecraftServer) {
+    public static boolean convertBannedIps(MinecraftServer server) {
         BannedIpList bannedIpList = new BannedIpList(PlayerManager.BANNED_IPS_FILE);
         if (BANNED_IPS_FILE.exists() && BANNED_IPS_FILE.isFile()) {
             if (bannedIpList.getFile().exists()) {
@@ -131,9 +131,9 @@ public class ServerConfigHandler {
 
                 for (String string : map.keySet()) {
                     String[] strings = map.get(string);
-                    Date date = strings.length > 1 ? stringToDate(strings[1], null) : null;
+                    Date date = strings.length > 1 ? parseDate(strings[1], null) : null;
                     String string2 = strings.length > 2 ? strings[2] : null;
-                    Date date2 = strings.length > 3 ? stringToDate(strings[3], null) : null;
+                    Date date2 = strings.length > 3 ? parseDate(strings[3], null) : null;
                     String string3 = strings.length > 4 ? strings[4] : null;
                     bannedIpList.add(new BannedIpEntry(string, date, string2, date2, string3));
                 }
@@ -150,7 +150,7 @@ public class ServerConfigHandler {
         }
     }
 
-    public static boolean convertOperators(final MinecraftServer minecraftServer) {
+    public static boolean convertOperators(final MinecraftServer server) {
         final OperatorList operatorList = new OperatorList(PlayerManager.OPERATORS_FILE);
         if (OPERATORS_FILE.exists() && OPERATORS_FILE.isFile()) {
             if (operatorList.getFile().exists()) {
@@ -166,8 +166,8 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        minecraftServer.getUserCache().add(profile);
-                        operatorList.add(new OperatorEntry(profile, minecraftServer.getOpPermissionLevel(), false));
+                        server.getUserCache().add(profile);
+                        operatorList.add(new OperatorEntry(profile, server.getOpPermissionLevel(), false));
                     }
 
                     @Override
@@ -180,7 +180,7 @@ public class ServerConfigHandler {
                         }
                     }
                 };
-                lookupProfile(minecraftServer, list, profileLookupCallback);
+                lookupProfile(server, list, profileLookupCallback);
                 operatorList.save();
                 markFileConverted(OPERATORS_FILE);
                 return true;
@@ -196,7 +196,7 @@ public class ServerConfigHandler {
         }
     }
 
-    public static boolean convertWhitelist(final MinecraftServer minecraftServer) {
+    public static boolean convertWhitelist(final MinecraftServer server) {
         final Whitelist whitelist = new Whitelist(PlayerManager.WHITELIST_FILE);
         if (WHITE_LIST_FILE.exists() && WHITE_LIST_FILE.isFile()) {
             if (whitelist.getFile().exists()) {
@@ -212,7 +212,7 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        minecraftServer.getUserCache().add(profile);
+                        server.getUserCache().add(profile);
                         whitelist.add(new WhitelistEntry(profile));
                     }
 
@@ -226,7 +226,7 @@ public class ServerConfigHandler {
                         }
                     }
                 };
-                lookupProfile(minecraftServer, list, profileLookupCallback);
+                lookupProfile(server, list, profileLookupCallback);
                 whitelist.save();
                 markFileConverted(WHITE_LIST_FILE);
                 return true;
@@ -242,17 +242,17 @@ public class ServerConfigHandler {
         }
     }
 
-    public static String getPlayerUuidByName(final MinecraftServer minecraftServer, String name) {
+    public static String getPlayerUuidByName(final MinecraftServer server, String name) {
         if (!ChatUtil.isEmpty(name) && name.length() <= 16) {
-            GameProfile gameProfile = minecraftServer.getUserCache().findByName(name);
+            GameProfile gameProfile = server.getUserCache().findByName(name);
             if (gameProfile != null && gameProfile.getId() != null) {
                 return gameProfile.getId().toString();
-            } else if (!minecraftServer.isSinglePlayer() && minecraftServer.isOnlineMode()) {
+            } else if (!server.isSinglePlayer() && server.isOnlineMode()) {
                 final List<GameProfile> list = Lists.newArrayList();
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        minecraftServer.getUserCache().add(profile);
+                        server.getUserCache().add(profile);
                         list.add(profile);
                     }
 
@@ -261,7 +261,7 @@ public class ServerConfigHandler {
                         ServerConfigHandler.LOGGER.warn("Could not lookup user whitelist entry for {}", profile.getName(), exception);
                     }
                 };
-                lookupProfile(minecraftServer, Lists.newArrayList(name), profileLookupCallback);
+                lookupProfile(server, Lists.newArrayList(name), profileLookupCallback);
                 return !list.isEmpty() && list.get(0).getId() != null ? list.get(0).getId().toString() : "";
             } else {
                 return PlayerEntity.getUuidFromProfile(new GameProfile(null, name)).toString();
@@ -365,9 +365,9 @@ public class ServerConfigHandler {
         }
     }
 
-    public static boolean checkSuccess(MinecraftServer minecraftServer) {
+    public static boolean checkSuccess(MinecraftServer server) {
         boolean bl = checkListConversionSuccess();
-        return bl && checkPlayerConversionSuccess(minecraftServer);
+        return bl && checkPlayerConversionSuccess(server);
     }
 
     private static boolean checkListConversionSuccess() {
@@ -416,8 +416,8 @@ public class ServerConfigHandler {
         return false;
     }
 
-    private static boolean checkPlayerConversionSuccess(MinecraftServer minecraftServer) {
-        File file = getLevelPlayersFolder(minecraftServer);
+    private static boolean checkPlayerConversionSuccess(MinecraftServer server) {
+        File file = getLevelPlayersFolder(server);
         if (!file.exists() || !file.isDirectory() || file.list().length <= 0 && file.delete()) {
             return true;
         }
@@ -428,8 +428,8 @@ public class ServerConfigHandler {
         return false;
     }
 
-    private static File getLevelPlayersFolder(MinecraftServer minecraftServer) {
-        String string = minecraftServer.getLevelName();
+    private static File getLevelPlayersFolder(MinecraftServer server) {
+        String string = server.getLevelName();
         File file = new File(string);
         return new File(file, "players");
     }
@@ -439,10 +439,10 @@ public class ServerConfigHandler {
         file.renameTo(file2);
     }
 
-    private static Date stringToDate(String string, Date fallback) {
+    private static Date parseDate(String dateString, Date fallback) {
         Date date;
         try {
-            date = BanEntry.DATE_FORMAT.parse(string);
+            date = BanEntry.DATE_FORMAT.parse(dateString);
         } catch (ParseException parseException) {
             date = fallback;
         }

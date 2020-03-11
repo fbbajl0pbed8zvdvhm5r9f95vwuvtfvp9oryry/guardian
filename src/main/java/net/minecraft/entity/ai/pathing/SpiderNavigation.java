@@ -6,7 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SpiderNavigation extends MobNavigation {
-    private BlockPos field_6687;
+    private BlockPos targetPos;
 
     public SpiderNavigation(MobEntity mobEntity, World world) {
         super(mobEntity, world);
@@ -14,13 +14,13 @@ public class SpiderNavigation extends MobNavigation {
 
     @Override
     public Path findPathTo(BlockPos target, int distance) {
-        this.field_6687 = target;
+        this.targetPos = target;
         return super.findPathTo(target, distance);
     }
 
     @Override
     public Path findPathTo(Entity entity, int distance) {
-        this.field_6687 = entity.getSenseCenterPos();
+        this.targetPos = entity.getSenseCenterPos();
         return super.findPathTo(entity, distance);
     }
 
@@ -31,7 +31,7 @@ public class SpiderNavigation extends MobNavigation {
             return this.startMovingAlong(path, speed);
         }
 
-        this.field_6687 = entity.getSenseCenterPos();
+        this.targetPos = entity.getSenseCenterPos();
         this.speed = speed;
         return true;
     }
@@ -41,16 +41,16 @@ public class SpiderNavigation extends MobNavigation {
         if (!this.isIdle()) {
             super.tick();
         } else {
-            if (this.field_6687 != null) {
-                if (!this.field_6687.isWithinDistance(this.entity.getPos(), this.entity.getWidth())
+            if (this.targetPos != null) {
+                if (!this.targetPos.isWithinDistance(this.entity.getPos(), this.entity.getWidth())
                     && (
-                        !(this.entity.getY() > this.field_6687.getY())
-                            || !new BlockPos(this.field_6687.getX(), this.entity.getY(), this.field_6687.getZ())
+                        !(this.entity.getY() > this.targetPos.getY())
+                            || !new BlockPos(this.targetPos.getX(), this.entity.getY(), this.targetPos.getZ())
                                 .isWithinDistance(this.entity.getPos(), this.entity.getWidth())
                     )) {
-                    this.entity.getMoveControl().moveTo(this.field_6687.getX(), this.field_6687.getY(), this.field_6687.getZ(), this.speed);
+                    this.entity.getMoveControl().moveTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), this.speed);
                 } else {
-                    this.field_6687 = null;
+                    this.targetPos = null;
                 }
             }
         }

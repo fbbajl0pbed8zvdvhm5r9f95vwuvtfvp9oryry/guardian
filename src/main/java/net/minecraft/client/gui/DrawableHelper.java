@@ -15,9 +15,21 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class DrawableHelper {
-    public static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/options_background.png");
-    public static final Identifier STATS_ICON_LOCATION = new Identifier("textures/gui/container/stats_icons.png");
-    public static final Identifier GUI_ICONS_LOCATION = new Identifier("textures/gui/icons.png");
+    /**
+     * The texture used by options for background.
+     */
+    public static final Identifier BACKGROUND_TEXTURE = new Identifier("textures/gui/options_background.png");
+    /**
+     * The texture of icons used in the stats screen.
+     */
+    public static final Identifier STATS_ICON_TEXTURE = new Identifier("textures/gui/container/stats_icons.png");
+    /**
+     * The texture of various icons and widgets used for rendering ingame indicators.
+     */
+    public static final Identifier GUI_ICONS_TEXTURE = new Identifier("textures/gui/icons.png");
+    /**
+     * The z offset used by {@link DrawableHelper}.
+     */
     private int zOffset;
 
     protected void drawHorizontalLine(int x1, int x2, int y, int color) {
@@ -44,7 +56,7 @@ public abstract class DrawableHelper {
         fill(Rotation3.identity().getMatrix(), x1, y1, x2, y2, color);
     }
 
-    public static void fill(Matrix4f matrix4f, int x1, int y1, int x2, int y2, int color) {
+    public static void fill(Matrix4f matrix, int x1, int y1, int x2, int y2, int color) {
         if (x1 < x2) {
             int i = x1;
             x1 = x2;
@@ -66,25 +78,25 @@ public abstract class DrawableHelper {
         RenderSystem.disableTexture();
         RenderSystem.defaultBlendFunc();
         bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
-        bufferBuilder.vertex(matrix4f, x1, y2, 0.0F).color(g, h, k, f).next();
-        bufferBuilder.vertex(matrix4f, x2, y2, 0.0F).color(g, h, k, f).next();
-        bufferBuilder.vertex(matrix4f, x2, y1, 0.0F).color(g, h, k, f).next();
-        bufferBuilder.vertex(matrix4f, x1, y1, 0.0F).color(g, h, k, f).next();
+        bufferBuilder.vertex(matrix, x1, y2, 0.0F).color(g, h, k, f).next();
+        bufferBuilder.vertex(matrix, x2, y2, 0.0F).color(g, h, k, f).next();
+        bufferBuilder.vertex(matrix, x2, y1, 0.0F).color(g, h, k, f).next();
+        bufferBuilder.vertex(matrix, x1, y1, 0.0F).color(g, h, k, f).next();
         bufferBuilder.end();
         BufferRenderer.draw(bufferBuilder);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
     }
 
-    protected void fillGradient(int top, int left, int right, int bottom, int color1, int color2) {
-        float f = (color1 >> 24 & 0xFF) / 255.0F;
-        float g = (color1 >> 16 & 0xFF) / 255.0F;
-        float h = (color1 >> 8 & 0xFF) / 255.0F;
-        float i = (color1 & 0xFF) / 255.0F;
-        float j = (color2 >> 24 & 0xFF) / 255.0F;
-        float k = (color2 >> 16 & 0xFF) / 255.0F;
-        float l = (color2 >> 8 & 0xFF) / 255.0F;
-        float m = (color2 & 0xFF) / 255.0F;
+    protected void fillGradient(int xStart, int yStart, int xEnd, int yEnd, int colorStart, int colorEnd) {
+        float f = (colorStart >> 24 & 0xFF) / 255.0F;
+        float g = (colorStart >> 16 & 0xFF) / 255.0F;
+        float h = (colorStart >> 8 & 0xFF) / 255.0F;
+        float i = (colorStart & 0xFF) / 255.0F;
+        float j = (colorEnd >> 24 & 0xFF) / 255.0F;
+        float k = (colorEnd >> 16 & 0xFF) / 255.0F;
+        float l = (colorEnd >> 8 & 0xFF) / 255.0F;
+        float m = (colorEnd & 0xFF) / 255.0F;
         RenderSystem.disableTexture();
         RenderSystem.enableBlend();
         RenderSystem.disableAlphaTest();
@@ -93,10 +105,10 @@ public abstract class DrawableHelper {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
-        bufferBuilder.vertex(right, left, this.zOffset).color(g, h, i, f).next();
-        bufferBuilder.vertex(top, left, this.zOffset).color(g, h, i, f).next();
-        bufferBuilder.vertex(top, bottom, this.zOffset).color(k, l, m, j).next();
-        bufferBuilder.vertex(right, bottom, this.zOffset).color(k, l, m, j).next();
+        bufferBuilder.vertex(xEnd, yStart, this.zOffset).color(g, h, i, f).next();
+        bufferBuilder.vertex(xStart, yStart, this.zOffset).color(g, h, i, f).next();
+        bufferBuilder.vertex(xStart, yEnd, this.zOffset).color(k, l, m, j).next();
+        bufferBuilder.vertex(xEnd, yEnd, this.zOffset).color(k, l, m, j).next();
         tessellator.draw();
         RenderSystem.shadeModel(7424);
         RenderSystem.disableBlend();
@@ -112,31 +124,35 @@ public abstract class DrawableHelper {
         textRenderer.drawWithShadow(str, x, y, color);
     }
 
-    public static void blit(int x, int y, int z, int width, int height, Sprite sprite) {
-        innerBlit(x, x + width, y, y + height, z, sprite.getMinU(), sprite.getMaxU(), sprite.getMinV(), sprite.getMaxV());
+    public static void drawSprite(int x, int y, int z, int width, int height, Sprite sprite) {
+        drawTexturedQuad(x, x + width, y, y + height, z, sprite.getMinU(), sprite.getMaxU(), sprite.getMinV(), sprite.getMaxV());
     }
 
-    public void blit(int x, int y, int u, int v, int width, int height) {
-        blit(x, y, this.zOffset, u, v, width, height, 256, 256);
+    public void drawTexture(int x, int y, int u, int v, int width, int height) {
+        drawTexture(x, y, this.zOffset, u, v, width, height, 256, 256);
     }
 
-    public static void blit(int x, int y, int z, float u, float v, int width, int height, int texHeight, int texWidth) {
-        innerBlit(x, x + width, y, y + height, z, width, height, u, v, texWidth, texHeight);
+    public static void drawTexture(int x, int y, int z, float u, float v, int width, int height, int textureHeight, int textureWidth) {
+        drawTexture(x, x + width, y, y + height, z, width, height, u, v, textureWidth, textureHeight);
     }
 
-    public static void blit(int x, int y, int width, int height, float u, float v, int uWidth, int vHeight, int texWidth, int texHeight) {
-        innerBlit(x, x + width, y, y + height, 0, uWidth, vHeight, u, v, texWidth, texHeight);
+    public static void drawTexture(int x, int y, int width, int height, float u, float v, int uWidth, int vHeight, int textureWidth, int textureHeight) {
+        drawTexture(x, x + width, y, y + height, 0, uWidth, vHeight, u, v, textureWidth, textureHeight);
     }
 
-    public static void blit(int x, int y, float u, float v, int width, int height, int texWidth, int texHeight) {
-        blit(x, y, width, height, u, v, width, height, texWidth, texHeight);
+    public static void drawTexture(int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
+        drawTexture(x, y, width, height, u, v, width, height, textureWidth, textureHeight);
     }
 
-    private static void innerBlit(int xStart, int xEnd, int yStart, int yEnd, int z, int width, int height, float u, float v, int texWidth, int texHeight) {
-        innerBlit(xStart, xEnd, yStart, yEnd, z, (u + 0.0F) / texWidth, (u + width) / texWidth, (v + 0.0F) / texHeight, (v + height) / texHeight);
+    private static void drawTexture(
+        int xStart, int xEnd, int yStart, int yEnd, int z, int uWidth, int vHeight, float u, float v, int textureWidth, int textureHeight
+    ) {
+        drawTexturedQuad(
+            xStart, xEnd, yStart, yEnd, z, (u + 0.0F) / textureWidth, (u + uWidth) / textureWidth, (v + 0.0F) / textureHeight, (v + vHeight) / textureHeight
+        );
     }
 
-    protected static void innerBlit(int xStart, int xEnd, int yStart, int yEnd, int z, float uStart, float uEnd, float vStart, float vEnd) {
+    protected static void drawTexturedQuad(int xStart, int xEnd, int yStart, int yEnd, int z, float uStart, float uEnd, float vStart, float vEnd) {
         BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
         bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
         bufferBuilder.vertex(xStart, yEnd, z).texture(uStart, vEnd).next();
