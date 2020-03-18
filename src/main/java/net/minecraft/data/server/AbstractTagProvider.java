@@ -38,7 +38,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     protected abstract void configure();
 
     @Override
-    public void run(DataCache dataCache) {
+    public void run(DataCache cache) {
         this.tagBuilders.clear();
         this.configure();
         TagContainer<T> tagContainer = new TagContainer<>(identifier -> Optional.empty(), "", false, "generated");
@@ -51,7 +51,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
             try {
                 String string = GSON.toJson(jsonObject);
                 String string2 = SHA1.hashUnencodedChars(string).toString();
-                if (!Objects.equals(dataCache.getOldSha1(path), string2) || !Files.exists(path)) {
+                if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
                     Files.createDirectories(path.getParent());
 
                     try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
@@ -59,7 +59,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
                     }
                 }
 
-                dataCache.updateSha1(path, string2);
+                cache.updateSha1(path, string2);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't save tags to {}", path, iOException);
             }

@@ -297,31 +297,31 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void itemClicked(int i, int j, double d, double e, int k) {
-            int l = this.width - 35;
-            int m = j * this.itemHeight + 36 - (int)this.getScrollAmount();
-            int n = l + 10;
-            int o = m - 3;
-            if (d >= l && d <= l + 9 && e >= m && e <= m + 9) {
-                if (!RealmsBackupScreen.this.backups.get(j).changeList.isEmpty()) {
+        public void itemClicked(int cursorY, int selectionIndex, double mouseX, double mouseY, int listWidth) {
+            int i = this.width - 35;
+            int j = selectionIndex * this.itemHeight + 36 - (int)this.getScrollAmount();
+            int k = i + 10;
+            int l = j - 3;
+            if (mouseX >= i && mouseX <= i + 9 && mouseY >= j && mouseY <= j + 9) {
+                if (!RealmsBackupScreen.this.backups.get(selectionIndex).changeList.isEmpty()) {
                     RealmsBackupScreen.this.selectedBackup = -1;
                     RealmsBackupScreen.lastScrollPosition = (int)this.getScrollAmount();
-                    this.client.openScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, RealmsBackupScreen.this.backups.get(j)));
+                    this.client.openScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, RealmsBackupScreen.this.backups.get(selectionIndex)));
                 }
-            } else if (d >= n && d < n + 13 && e >= o && e < o + 15) {
+            } else if (mouseX >= k && mouseX < k + 13 && mouseY >= l && mouseY < l + 15) {
                 RealmsBackupScreen.lastScrollPosition = (int)this.getScrollAmount();
-                RealmsBackupScreen.this.restoreClicked(j);
+                RealmsBackupScreen.this.restoreClicked(selectionIndex);
             }
         }
 
         @Override
-        public void setSelected(int i) {
-            this.setSelectedItem(i);
-            if (i != -1) {
-                Realms.narrateNow(I18n.translate("narrator.select", RealmsBackupScreen.this.backups.get(i).lastModifiedDate.toString()));
+        public void setSelected(int index) {
+            this.setSelectedItem(index);
+            if (index != -1) {
+                Realms.narrateNow(I18n.translate("narrator.select", RealmsBackupScreen.this.backups.get(index).lastModifiedDate.toString()));
             }
 
-            this.selectInviteListItem(i);
+            this.selectInviteListItem(index);
         }
 
         public void selectInviteListItem(int item) {

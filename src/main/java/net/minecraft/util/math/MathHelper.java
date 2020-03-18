@@ -305,7 +305,6 @@ public class MathHelper {
         return (i << 8) + b;
     }
 
-    @Environment(EnvType.CLIENT)
     public static float fractionalPart(float value) {
         return value - floor(value);
     }
@@ -396,14 +395,6 @@ public class MathHelper {
         return n;
     }
 
-    public static double fastInverseSqrt(double x) {
-        double d = 0.5 * x;
-        long l = Double.doubleToRawLongBits(x);
-        l = 6910469410427058090L - (l >> 1);
-        x = Double.longBitsToDouble(l);
-        return x * (1.5 - d * x * x);
-    }
-
     @Environment(EnvType.CLIENT)
     public static float fastInverseSqrt(float x) {
         float f = 0.5F * x;
@@ -413,13 +404,12 @@ public class MathHelper {
         return x * (1.5F - f * x * x);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float fastInverseCbrt(float x) {
-        int i = Float.floatToIntBits(x);
-        i = 1419967116 - i / 3;
-        float f = Float.intBitsToFloat(i);
-        f = 0.6666667F * f + 1.0F / (3.0F * f * f * x);
-        return 0.6666667F * f + 1.0F / (3.0F * f * f * x);
+    public static double fastInverseSqrt(double x) {
+        double d = 0.5 * x;
+        long l = Double.doubleToRawLongBits(x);
+        l = 6910469410427058090L - (l >> 1);
+        x = Double.longBitsToDouble(l);
+        return x * (1.5 - d * x * x);
     }
 
     public static int hsvToRgb(float hue, float saturation, float value) {
@@ -470,6 +460,15 @@ public class MathHelper {
         int gb = clamp((int)(l * 255.0F), 0, 255);
         int hb = clamp((int)(m * 255.0F), 0, 255);
         return fb << 16 | gb << 8 | hb;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float fastInverseCbrt(float x) {
+        int i = Float.floatToIntBits(x);
+        i = 1419967116 - i / 3;
+        float f = Float.intBitsToFloat(i);
+        f = 0.6666667F * f + 1.0F / (3.0F * f * f * x);
+        return 0.6666667F * f + 1.0F / (3.0F * f * f * x);
     }
 
     public static int idealHash(int i) {
@@ -562,6 +561,11 @@ public class MathHelper {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static float lerpAngleDegrees(float delta, float start, float end) {
+        return start + delta * wrapDegrees(end - start);
+    }
+
     @Deprecated
     public static float lerpAngle(float start, float end, float delta) {
         float f = end - start;
@@ -575,11 +579,6 @@ public class MathHelper {
         }
 
         return start + delta * f;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static float lerpAngleDegrees(float delta, float start, float end) {
-        return start + delta * wrapDegrees(end - start);
     }
 
     @Deprecated

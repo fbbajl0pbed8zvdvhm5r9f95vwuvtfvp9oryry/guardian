@@ -445,20 +445,15 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     private static void dropExperience(PlayerEntity player, int totalExperience, float experienceFraction) {
-        if (experienceFraction == 0.0F) {
-            totalExperience = 0;
-        } else if (experienceFraction < 1.0F) {
-            int i = MathHelper.floor(totalExperience * experienceFraction);
-            if (i < MathHelper.ceil(totalExperience * experienceFraction) && Math.random() < totalExperience * experienceFraction - i) {
-                i++;
-            }
-
-            totalExperience = i;
+        int i = MathHelper.floor(totalExperience * experienceFraction);
+        float f = MathHelper.fractionalPart(totalExperience * experienceFraction);
+        if (f != 0.0F && Math.random() < f) {
+            i++;
         }
 
-        while (totalExperience > 0) {
-            int j = ExperienceOrbEntity.roundToOrbSize(totalExperience);
-            totalExperience -= j;
+        while (i > 0) {
+            int j = ExperienceOrbEntity.roundToOrbSize(i);
+            i -= j;
             player.world.spawnEntity(new ExperienceOrbEntity(player.world, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, j));
         }
     }

@@ -128,19 +128,34 @@ public class BoneMealItem extends Item {
 
         BlockState blockState = world.getBlockState(pos);
         if (!blockState.isAir()) {
+            double d = 0.5;
+            double e;
+            if (!blockState.getFluidState().isEmpty()) {
+                count *= 3;
+                e = 1.0;
+                d = 3.0;
+            } else if (blockState.isOpaqueFullCube(world, pos)) {
+                pos = pos.up();
+                count *= 3;
+                d = 3.0;
+                e = 1.0;
+            } else {
+                e = blockState.getOutlineShape(world, pos).getMaximum(Direction.Axis.Y);
+            }
+
+            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+
             for (int i = 0; i < count; i++) {
-                double d = RANDOM.nextGaussian() * 0.02;
-                double e = RANDOM.nextGaussian() * 0.02;
-                double f = RANDOM.nextGaussian() * 0.02;
-                world.addParticle(
-                    ParticleTypes.HAPPY_VILLAGER,
-                    pos.getX() + RANDOM.nextFloat(),
-                    pos.getY() + RANDOM.nextFloat() * blockState.getOutlineShape(world, pos).getMaximum(Direction.Axis.Y),
-                    pos.getZ() + RANDOM.nextFloat(),
-                    d,
-                    e,
-                    f
-                );
+                double h = RANDOM.nextGaussian() * 0.02;
+                double j = RANDOM.nextGaussian() * 0.02;
+                double k = RANDOM.nextGaussian() * 0.02;
+                double l = 0.5 - d;
+                double m = pos.getX() + l + RANDOM.nextDouble() * d * 2.0;
+                double n = pos.getY() + RANDOM.nextDouble() * e;
+                double o = pos.getZ() + l + RANDOM.nextDouble() * d * 2.0;
+                if (!world.getBlockState(new BlockPos(m, n, o).down()).isAir()) {
+                    world.addParticle(ParticleTypes.HAPPY_VILLAGER, m, n, o, h, j, k);
+                }
             }
         }
     }

@@ -50,6 +50,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.border.WorldBorder;
@@ -120,11 +121,6 @@ public abstract class World implements IWorld, AutoCloseable {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setDefaultSpawnClient() {
-        this.setSpawnPos(new BlockPos(8, 64, 8));
-    }
-
     public BlockState getTopNonAirState(BlockPos blockPos) {
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), this.getSeaLevel(), blockPos.getZ());
 
@@ -157,6 +153,36 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public static boolean isHeightInvalid(int y) {
         return y < 0 || y >= 256;
+    }
+
+    public double method_26097(BlockPos blockPos) {
+        VoxelShape voxelShape = this.getBlockState(blockPos).getCollisionShape(this, blockPos);
+        if (voxelShape.isEmpty()) {
+            BlockPos blockPos2 = blockPos.down();
+            VoxelShape voxelShape2 = this.getBlockState(blockPos2).getCollisionShape(this, blockPos2);
+            double d = voxelShape2.getMaximum(Direction.Axis.Y);
+            return d >= 1.0 ? d - 1.0 : Double.NEGATIVE_INFINITY;
+        } else {
+            return voxelShape.getMaximum(Direction.Axis.Y);
+        }
+    }
+
+    public double method_26096(BlockPos blockPos, double d) {
+        BlockPos.Mutable mutable = blockPos.mutableCopy();
+        int i = MathHelper.ceil(d);
+        int j = 0;
+
+        while (j < i) {
+            VoxelShape voxelShape = this.getBlockState(mutable).getCollisionShape(this, mutable);
+            if (!voxelShape.isEmpty()) {
+                return j + voxelShape.getMinimum(Direction.Axis.Y);
+            }
+
+            j++;
+            mutable.move(Direction.UP);
+        }
+
+        return Double.POSITIVE_INFINITY;
     }
 
     public WorldChunk getWorldChunk(BlockPos blockPos) {
@@ -227,9 +253,9 @@ public abstract class World implements IWorld, AutoCloseable {
 
             if ((flags & 16) == 0) {
                 int i = flags & -2;
-                blockState.method_11637(this, pos, i);
-                state.updateNeighborStates(this, pos, i);
-                state.method_11637(this, pos, i);
+                blockState.prepare(this, pos, i);
+                state.updateNeighbors(this, pos, i);
+                state.prepare(this, pos, i);
             }
 
             this.onBlockChanged(pos, blockState, blockState2);
@@ -410,11 +436,11 @@ public abstract class World implements IWorld, AutoCloseable {
     public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    }
+
+    public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
     public void addImportantParticle(
@@ -573,7 +599,7 @@ public abstract class World implements IWorld, AutoCloseable {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         BlockState blockState = this.getBlockState(mutable.set(o, p, q));
-                        if (blockState.matches(BlockTags.FIRE) || blockState.getBlock() == Blocks.LAVA) {
+                        if (blockState.isIn(BlockTags.FIRE) || blockState.getBlock() == Blocks.LAVA) {
                             return true;
                         }
                     }
@@ -582,6 +608,17 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return false;
+    }
+
+    public boolean containsBlockWithMaterial(Box area, Material material) {
+        int i = MathHelper.floor(area.x1);
+        int j = MathHelper.ceil(area.x2);
+        int k = MathHelper.floor(area.y1);
+        int l = MathHelper.ceil(area.y2);
+        int m = MathHelper.floor(area.z1);
+        int n = MathHelper.ceil(area.z2);
+        MaterialPredicate materialPredicate = MaterialPredicate.create(material);
+        return BlockPos.stream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.test(this.getBlockState(blockPos)));
     }
 
     @Nullable
@@ -609,17 +646,6 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return null;
-    }
-
-    public boolean containsBlockWithMaterial(Box area, Material material) {
-        int i = MathHelper.floor(area.x1);
-        int j = MathHelper.ceil(area.x2);
-        int k = MathHelper.floor(area.y1);
-        int l = MathHelper.ceil(area.y2);
-        int m = MathHelper.floor(area.z1);
-        int n = MathHelper.ceil(area.z2);
-        MaterialPredicate materialPredicate = MaterialPredicate.create(material);
-        return BlockPos.stream(i, k, m, j - 1, l - 1, n - 1).anyMatch(blockPos -> materialPredicate.test(this.getBlockState(blockPos)));
     }
 
     public Explosion createExplosion(@Nullable Entity entity, double x, double y, double z, float power, Explosion.DestructionType destructionType) {
@@ -652,11 +678,6 @@ public abstract class World implements IWorld, AutoCloseable {
         return explosion;
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getDebugString() {
-        return this.chunkManager.getDebugString();
-    }
-
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
@@ -682,6 +703,11 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         return blockEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugString() {
+        return this.chunkManager.getDebugString();
     }
 
     @Nullable
@@ -746,7 +772,7 @@ public abstract class World implements IWorld, AutoCloseable {
         }
 
         Chunk chunk = this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
-        return chunk == null ? false : chunk.getBlockState(blockPos).isSideOpaque(this, blockPos, entity, direction);
+        return chunk == null ? false : chunk.getBlockState(blockPos).hasSolidTopSurface(this, blockPos, entity, direction);
     }
 
     public boolean isTopSolid(BlockPos pos, Entity entity) {
@@ -929,7 +955,7 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public int getEmittedRedstonePower(BlockPos pos, Direction direction) {
         BlockState blockState = this.getBlockState(pos);
-        return blockState.isSimpleFullBlock(this, pos) ? this.getReceivedStrongRedstonePower(pos) : blockState.getWeakRedstonePower(this, pos, direction);
+        return blockState.isSolidBlock(this, pos) ? this.getReceivedStrongRedstonePower(pos) : blockState.getWeakRedstonePower(this, pos, direction);
     }
 
     public boolean isReceivingRedstonePower(BlockPos blockPos) {
@@ -963,12 +989,12 @@ public abstract class World implements IWorld, AutoCloseable {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void setTime(long time) {
         this.properties.setTime(time);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     @Override
@@ -1040,24 +1066,24 @@ public abstract class World implements IWorld, AutoCloseable {
         return MathHelper.lerp(f, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(f);
     }
 
-    public float getRainGradient(float f) {
-        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float thunderGradient) {
         this.thunderGradientPrev = thunderGradient;
         this.thunderGradient = thunderGradient;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainGradient(float rainGradient) {
-        this.rainGradientPrev = rainGradient;
-        this.rainGradient = rainGradient;
+    public float getRainGradient(float f) {
+        return MathHelper.lerp(f, this.rainGradientPrev, this.rainGradient);
     }
 
     public boolean isThundering() {
         return this.dimension.hasSkyLight() && !this.dimension.isNether() ? this.getThunderGradient(1.0F) > 0.9 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainGradient(float rainGradient) {
+        this.rainGradientPrev = rainGradient;
+        this.rainGradient = rainGradient;
     }
 
     public boolean isRaining() {
@@ -1113,11 +1139,11 @@ public abstract class World implements IWorld, AutoCloseable {
 
     public abstract void setBlockBreakingInfo(int entityId, BlockPos pos, int progress);
 
+    public abstract Scoreboard getScoreboard();
+
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double x, double y, double z, double velocityX, double velocityY, double velocityZ, @Nullable CompoundTag tag) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateComparators(BlockPos pos, Block block) {
         for (Direction direction : Direction.Type.HORIZONTAL) {
@@ -1126,7 +1152,7 @@ public abstract class World implements IWorld, AutoCloseable {
                 BlockState blockState = this.getBlockState(blockPos);
                 if (blockState.getBlock() == Blocks.COMPARATOR) {
                     blockState.neighborUpdate(this, blockPos, block, pos, false);
-                } else if (blockState.isSimpleFullBlock(this, blockPos)) {
+                } else if (blockState.isSolidBlock(this, blockPos)) {
                     blockPos = blockPos.offset(direction);
                     blockState = this.getBlockState(blockPos);
                     if (blockState.getBlock() == Blocks.COMPARATOR) {

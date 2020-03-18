@@ -1158,7 +1158,7 @@
         {pos: [6, 10, 14], state: "minecraft:air"}
     ],
     entities: [
-        {blockPos: [3, 2, 11], pos: [3.5780850719075943d, 2.0d, 11.830212797203558d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:oxeye_daisy"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-961.4219149280924d, 9.0d, -1038.1697872027964d], Rotation: [14.423854f, 0.0f], UUIDLeast: -5094612254750546258L, UUIDMost: -5060876034727916964L, id: "minecraft:item"}}
+        {blockPos: [3, 2, 11], pos: [3.5780850719075943d, 2.0d, 11.830212797203558d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:oxeye_daisy"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-961.4219149280924d, 9.0d, -1038.1697872027964d], Rotation: [14.423854f, 0.0f], UUID: [I; -1178327025, 1640057436, -1186181851, -1891768658], id: "minecraft:item"}}
     ],
     palette: [
         "minecraft:birch_planks",

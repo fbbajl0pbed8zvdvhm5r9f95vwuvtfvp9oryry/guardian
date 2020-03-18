@@ -105,21 +105,6 @@ public class UnmodifiableLevelProperties extends LevelProperties {
     public void setTime(long time) {
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setSpawnX(int spawnX) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setSpawnY(int spawnY) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setSpawnZ(int spawnZ) {
-    }
-
     @Override
     public void setTimeOfDay(long timeOfDay) {
     }

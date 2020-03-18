@@ -1471,7 +1471,7 @@ public class OceanMonumentGenerator {
                 ElderGuardianEntity elderGuardianEntity = EntityType.ELDER_GUARDIAN.create(iWorld.getWorld());
                 elderGuardianEntity.heal(elderGuardianEntity.getMaximumHealth());
                 elderGuardianEntity.refreshPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
-                elderGuardianEntity.initialize(iWorld, iWorld.getLocalDifficulty(elderGuardianEntity.getSenseCenterPos()), SpawnType.STRUCTURE, null, null);
+                elderGuardianEntity.initialize(iWorld, iWorld.getLocalDifficulty(elderGuardianEntity.getBlockPos()), SpawnType.STRUCTURE, null, null);
                 iWorld.spawnEntity(elderGuardianEntity);
                 return true;
             } else {

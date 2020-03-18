@@ -266,8 +266,8 @@ public class LevelProperties {
             this.wanderingTraderSpawnChance = tag.getInt("WanderingTraderSpawnChance");
         }
 
-        if (tag.contains("WanderingTraderId", 8)) {
-            this.wanderingTraderId = UUID.fromString(tag.getString("WanderingTraderId"));
+        if (tag.containsUuidNew("WanderingTraderId")) {
+            this.wanderingTraderId = tag.getUuidNew("WanderingTraderId");
         }
     }
 
@@ -398,7 +398,7 @@ public class LevelProperties {
         levelTag.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
         levelTag.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
         if (this.wanderingTraderId != null) {
-            levelTag.putString("WanderingTraderId", this.wanderingTraderId.toString());
+            levelTag.putUuidNew("WanderingTraderId", this.wanderingTraderId);
         }
     }
 
@@ -451,21 +451,6 @@ public class LevelProperties {
         return this.playerData;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setSpawnX(int spawnX) {
-        this.spawnX = spawnX;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setSpawnY(int spawnY) {
-        this.spawnY = spawnY;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setSpawnZ(int spawnZ) {
-        this.spawnZ = spawnZ;
-    }
-
     public void setTime(long time) {
         this.time = time;
     }
@@ -496,13 +481,13 @@ public class LevelProperties {
         this.version = version;
     }
 
-    public int getClearWeatherTime() {
-        return this.clearWeatherTime;
-    }
-
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
+    }
+
+    public int getClearWeatherTime() {
+        return this.clearWeatherTime;
     }
 
     public void setClearWeatherTime(int clearWeatherTime) {
@@ -744,10 +729,6 @@ public class LevelProperties {
         this.worldData.put(type, tag);
     }
 
-    public Set<String> getDisabledDataPacks() {
-        return this.disabledDataPacks;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getVersionId() {
         return this.versionId;
@@ -761,6 +742,10 @@ public class LevelProperties {
     @Environment(EnvType.CLIENT)
     public String getVersionName() {
         return this.versionName;
+    }
+
+    public Set<String> getDisabledDataPacks() {
+        return this.disabledDataPacks;
     }
 
     public Set<String> getEnabledDataPacks() {

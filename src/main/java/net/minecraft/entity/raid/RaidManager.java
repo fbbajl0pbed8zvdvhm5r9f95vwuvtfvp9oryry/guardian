@@ -91,7 +91,7 @@ public class RaidManager extends PersistentState {
             return null;
         }
 
-        BlockPos blockPos = player.getSenseCenterPos();
+        BlockPos blockPos = player.getBlockPos();
         List<PointOfInterest> list = this.world
             .getPointOfInterestStorage()
             .getInCircle(PointOfInterestType.ALWAYS_TRUE, blockPos, 64, PointOfInterestStorage.OccupationStatus.IS_OCCUPIED)

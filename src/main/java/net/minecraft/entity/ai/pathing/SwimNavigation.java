@@ -8,6 +8,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.RayTraceContext;
 import net.minecraft.world.World;
 
@@ -74,7 +75,7 @@ public class SwimNavigation extends EntityNavigation {
             }
 
             int i = 6;
-            Vec3d vec3d3 = this.currentPath.getCurrentPosition();
+            Vec3d vec3d3 = Vec3d.method_24953(this.currentPath.getCurrentPosition());
             if (Math.abs(this.entity.getX() - (vec3d3.x + 0.5)) < g
                 && Math.abs(this.entity.getZ() - (vec3d3.z + 0.5)) < g
                 && Math.abs(this.entity.getY() - vec3d3.y) < g * 2.0F) {
@@ -108,17 +109,17 @@ public class SwimNavigation extends EntityNavigation {
         }
 
         if (this.currentPath != null && !this.currentPath.isFinished()) {
-            Vec3d vec3d = this.currentPath.getCurrentPosition();
-            if (vec3d.equals(this.lastNodePosition)) {
+            Vec3i vec3i = this.currentPath.getCurrentPosition();
+            if (vec3i.equals(this.lastNodePosition)) {
                 this.currentNodeMs = this.currentNodeMs + (Util.getMeasuringTimeMs() - this.lastActiveTickMs);
             } else {
-                this.lastNodePosition = vec3d;
-                double d = currentPos.distanceTo(this.lastNodePosition);
+                this.lastNodePosition = vec3i;
+                double d = currentPos.distanceTo(Vec3d.method_24953(this.lastNodePosition));
                 this.currentNodeTimeout = this.entity.getMovementSpeed() > 0.0F ? d / this.entity.getMovementSpeed() * 100.0 : 0.0;
             }
 
             if (this.currentNodeTimeout > 0.0 && this.currentNodeMs > this.currentNodeTimeout * 2.0) {
-                this.lastNodePosition = Vec3d.ZERO;
+                this.lastNodePosition = Vec3i.ZERO;
                 this.currentNodeMs = 0L;
                 this.currentNodeTimeout = 0.0;
                 this.stop();
@@ -139,7 +140,7 @@ public class SwimNavigation extends EntityNavigation {
 
     @Override
     public boolean isValidPosition(BlockPos pos) {
-        return !this.world.getBlockState(pos).isFullOpaque(this.world, pos);
+        return !this.world.getBlockState(pos).isOpaqueFullCube(this.world, pos);
     }
 
     @Override

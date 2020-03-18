@@ -843,8 +843,8 @@
         {pos: [6, 7, 14], state: "minecraft:air"}
     ],
     entities: [
-        {blockPos: [3, 2, 8], pos: [3.4739853901409106d, 2.0d, 8.875d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:ender_pearl"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-950.5260146098591d, 9.0d, -1041.125d], Rotation: [214.57658f, 0.0f], UUIDLeast: -8482458497227259800L, UUIDMost: 1752754402206043638L, id: "minecraft:item"}},
-        {blockPos: [3, 5, 5], pos: [3.978117080785296d, 5.0d, 5.119263775540958d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:ender_pearl"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-950.0218829192147d, 12.0d, -1044.880736224459d], Rotation: [81.46249f, 0.0f], UUIDLeast: -7928504131397203862L, UUIDMost: 9107475123564859116L, id: "minecraft:item"}}
+        {blockPos: [3, 2, 8], pos: [3.4739853901409106d, 2.0d, 8.875d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:ender_pearl"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-950.5260146098591d, 9.0d, -1041.125d], Rotation: [214.57658f, 0.0f], UUID: [I; 408094935, -1577169418, -1974976272, 1388740712], id: "minecraft:item"}},
+        {blockPos: [3, 5, 5], pos: [3.978117080785296d, 5.0d, 5.119263775540958d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:ender_pearl"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-950.0218829192147d, 12.0d, -1044.880736224459d], Rotation: [81.46249f, 0.0f], UUID: [I; 2120499295, 348802796, -1845998721, -539342742], id: "minecraft:item"}}
     ],
     palette: [
         "minecraft:birch_planks",

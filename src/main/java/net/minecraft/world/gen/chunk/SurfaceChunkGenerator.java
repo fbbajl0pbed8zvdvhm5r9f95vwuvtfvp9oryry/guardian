@@ -5,7 +5,9 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Random;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.JigsawJunction;
@@ -22,6 +24,7 @@ import net.minecraft.util.math.noise.NoiseSampler;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
 import net.minecraft.util.math.noise.PerlinNoiseSampler;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.IWorld;
@@ -157,48 +160,67 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
     }
 
     @Override
-    public int getHeightOnGround(int x, int z, Heightmap.Type heightmapType) {
-        int i = Math.floorDiv(x, this.horizontalNoiseResolution);
-        int j = Math.floorDiv(z, this.horizontalNoiseResolution);
-        int k = Math.floorMod(x, this.horizontalNoiseResolution);
-        int l = Math.floorMod(z, this.horizontalNoiseResolution);
-        double d = (double)k / this.horizontalNoiseResolution;
-        double e = (double)l / this.horizontalNoiseResolution;
+    public int getHeight(int x, int z, Heightmap.Type heightmapType) {
+        return this.method_26263(x, z, null, heightmapType.getBlockPredicate());
+    }
+
+    @Override
+    public BlockView getColumnSample(int x, int z) {
+        BlockState[] blockStates = new BlockState[this.noiseSizeY * this.verticalNoiseResolution];
+        this.method_26263(x, z, blockStates, null);
+        return new VerticalBlockSample(blockStates);
+    }
+
+    private int method_26263(int i, int j, @Nullable BlockState[] blockStates, @Nullable Predicate<BlockState> predicate) {
+        int k = Math.floorDiv(i, this.horizontalNoiseResolution);
+        int l = Math.floorDiv(j, this.horizontalNoiseResolution);
+        int m = Math.floorMod(i, this.horizontalNoiseResolution);
+        int n = Math.floorMod(j, this.horizontalNoiseResolution);
+        double d = (double)m / this.horizontalNoiseResolution;
+        double e = (double)n / this.horizontalNoiseResolution;
         double[][] ds = new double[][]{
-            this.sampleNoiseColumn(i, j), this.sampleNoiseColumn(i, j + 1), this.sampleNoiseColumn(i + 1, j), this.sampleNoiseColumn(i + 1, j + 1)
+            this.sampleNoiseColumn(k, l), this.sampleNoiseColumn(k, l + 1), this.sampleNoiseColumn(k + 1, l), this.sampleNoiseColumn(k + 1, l + 1)
         };
-        int m = this.getSeaLevel();
 
-        for (int n = this.noiseSizeY - 1; n >= 0; n--) {
-            double f = ds[0][n];
-            double g = ds[1][n];
-            double h = ds[2][n];
-            double o = ds[3][n];
-            double p = ds[0][n + 1];
-            double q = ds[1][n + 1];
-            double r = ds[2][n + 1];
-            double s = ds[3][n + 1];
+        for (int o = this.noiseSizeY - 1; o >= 0; o--) {
+            double f = ds[0][o];
+            double g = ds[1][o];
+            double h = ds[2][o];
+            double p = ds[3][o];
+            double q = ds[0][o + 1];
+            double r = ds[1][o + 1];
+            double s = ds[2][o + 1];
+            double t = ds[3][o + 1];
 
-            for (int t = this.verticalNoiseResolution - 1; t >= 0; t--) {
-                double u = (double)t / this.verticalNoiseResolution;
-                double v = MathHelper.lerp3(u, d, e, f, p, h, r, g, q, o, s);
-                int w = n * this.verticalNoiseResolution + t;
-                if (v > 0.0 || w < m) {
-                    BlockState blockState;
-                    if (v > 0.0) {
-                        blockState = this.defaultBlock;
-                    } else {
-                        blockState = this.defaultFluid;
-                    }
+            for (int u = this.verticalNoiseResolution - 1; u >= 0; u--) {
+                double v = (double)u / this.verticalNoiseResolution;
+                double w = MathHelper.lerp3(v, d, e, f, q, h, s, g, r, p, t);
+                int x = o * this.verticalNoiseResolution + u;
+                BlockState blockState = this.method_26262(w, x);
+                if (blockStates != null) {
+                    blockStates[x] = blockState;
+                }
 
-                    if (heightmapType.getBlockPredicate().test(blockState)) {
-                        return w + 1;
-                    }
+                if (predicate != null && predicate.test(blockState)) {
+                    return x + 1;
                 }
             }
         }
 
         return 0;
+    }
+
+    protected BlockState method_26262(double d, int i) {
+        BlockState blockState;
+        if (d > 0.0) {
+            blockState = this.defaultBlock;
+        } else if (i < this.getSeaLevel()) {
+            blockState = this.defaultFluid;
+        } else {
+            blockState = AIR;
+        }
+
+        return blockState;
     }
 
     protected abstract void sampleNoiseColumn(double[] buffer, int x, int z);
@@ -208,7 +230,7 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
     }
 
     @Override
-    public void buildSurface(ChunkRegion chunkRegion, Chunk chunk) {
+    public void buildSurface(ChunkRegion region, Chunk chunk) {
         ChunkPos chunkPos = chunk.getPos();
         int i = chunkPos.x;
         int j = chunkPos.z;
@@ -226,7 +248,7 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
                 int p = l + n;
                 int q = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE_WG, m, n) + 1;
                 double e = this.surfaceDepthNoise.sample(o * 0.0625, p * 0.0625, 0.0625, m * 0.0625) * 15.0;
-                chunkRegion.getBiome(mutable.set(k + m, q, l + n))
+                region.getBiome(mutable.set(k + m, q, l + n))
                     .buildSurface(
                         chunkRandom,
                         chunk,
@@ -274,22 +296,21 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
 
     @Override
     public void populateNoise(IWorld world, Chunk chunk) {
-        int i = this.getSeaLevel();
         ObjectList<StructurePiece> objectList = new ObjectArrayList<>(10);
         ObjectList<JigsawJunction> objectList2 = new ObjectArrayList<>(32);
         ChunkPos chunkPos = chunk.getPos();
-        int j = chunkPos.x;
-        int k = chunkPos.z;
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        int k = i << 4;
         int l = j << 4;
-        int m = k << 4;
 
         for (StructureFeature<?> structureFeature : Feature.JIGSAW_STRUCTURES) {
             String string = structureFeature.getName();
             LongIterator longIterator = chunk.getStructureReferences(string).iterator();
 
             while (longIterator.hasNext()) {
-                long n = longIterator.nextLong();
-                ChunkPos chunkPos2 = new ChunkPos(n);
+                long m = longIterator.nextLong();
+                ChunkPos chunkPos2 = new ChunkPos(m);
                 Chunk chunk2 = world.getChunk(chunkPos2.x, chunkPos2.z);
                 StructureStart structureStart = chunk2.getStructureStart(string);
                 if (structureStart != null && structureStart.hasChildren()) {
@@ -303,9 +324,9 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
                                 }
 
                                 for (JigsawJunction jigsawJunction : poolStructurePiece.getJunctions()) {
-                                    int o = jigsawJunction.getSourceX();
-                                    int p = jigsawJunction.getSourceZ();
-                                    if (o > l - 12 && p > m - 12 && o < l + 15 + 12 && p < m + 15 + 12) {
+                                    int n = jigsawJunction.getSourceX();
+                                    int o = jigsawJunction.getSourceZ();
+                                    if (n > k - 12 && o > l - 12 && n < k + 15 + 12 && o < l + 15 + 12) {
                                         objectList2.add(jigsawJunction);
                                     }
                                 }
@@ -320,10 +341,10 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
 
         double[][][] ds = new double[2][this.noiseSizeZ + 1][this.noiseSizeY + 1];
 
-        for (int q = 0; q < this.noiseSizeZ + 1; q++) {
-            ds[0][q] = new double[this.noiseSizeY + 1];
-            this.sampleNoiseColumn(ds[0][q], j * this.noiseSizeX, k * this.noiseSizeZ + q);
-            ds[1][q] = new double[this.noiseSizeY + 1];
+        for (int p = 0; p < this.noiseSizeZ + 1; p++) {
+            ds[0][p] = new double[this.noiseSizeY + 1];
+            this.sampleNoiseColumn(ds[0][p], i * this.noiseSizeX, j * this.noiseSizeZ + p);
+            ds[1][p] = new double[this.noiseSizeY + 1];
         }
 
         ProtoChunk protoChunk = (ProtoChunk)chunk;
@@ -333,61 +354,61 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
         ObjectListIterator<StructurePiece> objectListIterator = objectList.iterator();
         ObjectListIterator<JigsawJunction> objectListIterator2 = objectList2.iterator();
 
-        for (int r = 0; r < this.noiseSizeX; r++) {
-            for (int s = 0; s < this.noiseSizeZ + 1; s++) {
-                this.sampleNoiseColumn(ds[1][s], j * this.noiseSizeX + r + 1, k * this.noiseSizeZ + s);
+        for (int q = 0; q < this.noiseSizeX; q++) {
+            for (int r = 0; r < this.noiseSizeZ + 1; r++) {
+                this.sampleNoiseColumn(ds[1][r], i * this.noiseSizeX + q + 1, j * this.noiseSizeZ + r);
             }
 
-            for (int t = 0; t < this.noiseSizeZ; t++) {
+            for (int s = 0; s < this.noiseSizeZ; s++) {
                 ChunkSection chunkSection = protoChunk.getSection(15);
                 chunkSection.lock();
 
-                for (int u = this.noiseSizeY - 1; u >= 0; u--) {
-                    double d = ds[0][t][u];
-                    double e = ds[0][t + 1][u];
-                    double f = ds[1][t][u];
-                    double g = ds[1][t + 1][u];
-                    double h = ds[0][t][u + 1];
-                    double v = ds[0][t + 1][u + 1];
-                    double w = ds[1][t][u + 1];
-                    double x = ds[1][t + 1][u + 1];
+                for (int t = this.noiseSizeY - 1; t >= 0; t--) {
+                    double d = ds[0][s][t];
+                    double e = ds[0][s + 1][t];
+                    double f = ds[1][s][t];
+                    double g = ds[1][s + 1][t];
+                    double h = ds[0][s][t + 1];
+                    double u = ds[0][s + 1][t + 1];
+                    double v = ds[1][s][t + 1];
+                    double w = ds[1][s + 1][t + 1];
 
-                    for (int y = this.verticalNoiseResolution - 1; y >= 0; y--) {
-                        int z = u * this.verticalNoiseResolution + y;
-                        int ab = z & 15;
-                        int bb = z >> 4;
-                        if (chunkSection.getYOffset() >> 4 != bb) {
+                    for (int x = this.verticalNoiseResolution - 1; x >= 0; x--) {
+                        int y = t * this.verticalNoiseResolution + x;
+                        int z = y & 15;
+                        int ab = y >> 4;
+                        if (chunkSection.getYOffset() >> 4 != ab) {
                             chunkSection.unlock();
-                            chunkSection = protoChunk.getSection(bb);
+                            chunkSection = protoChunk.getSection(ab);
                             chunkSection.lock();
                         }
 
-                        double cb = (double)y / this.verticalNoiseResolution;
-                        double db = MathHelper.lerp(cb, d, h);
-                        double eb = MathHelper.lerp(cb, f, w);
-                        double fb = MathHelper.lerp(cb, e, v);
-                        double gb = MathHelper.lerp(cb, g, x);
+                        double bb = (double)x / this.verticalNoiseResolution;
+                        double cb = MathHelper.lerp(bb, d, h);
+                        double db = MathHelper.lerp(bb, f, v);
+                        double eb = MathHelper.lerp(bb, e, u);
+                        double fb = MathHelper.lerp(bb, g, w);
 
-                        for (int hb = 0; hb < this.horizontalNoiseResolution; hb++) {
-                            int ib = l + r * this.horizontalNoiseResolution + hb;
-                            int jb = ib & 15;
-                            double kb = (double)hb / this.horizontalNoiseResolution;
-                            double lb = MathHelper.lerp(kb, db, eb);
-                            double mb = MathHelper.lerp(kb, fb, gb);
+                        for (int gb = 0; gb < this.horizontalNoiseResolution; gb++) {
+                            int hb = k + q * this.horizontalNoiseResolution + gb;
+                            int ib = hb & 15;
+                            double jb = (double)gb / this.horizontalNoiseResolution;
+                            double kb = MathHelper.lerp(jb, cb, db);
+                            double lb = MathHelper.lerp(jb, eb, fb);
 
-                            for (int nb = 0; nb < this.horizontalNoiseResolution; nb++) {
-                                int ob = m + t * this.horizontalNoiseResolution + nb;
-                                int pb = ob & 15;
-                                double qb = (double)nb / this.horizontalNoiseResolution;
-                                double rb = MathHelper.lerp(qb, lb, mb);
-                                double sb = MathHelper.clamp(rb / 200.0, -1.0, 1.0);
-                                sb = sb / 2.0 - sb * sb * sb / 24.0;
+                            for (int mb = 0; mb < this.horizontalNoiseResolution; mb++) {
+                                int nb = l + s * this.horizontalNoiseResolution + mb;
+                                int ob = nb & 15;
+                                double pb = (double)mb / this.horizontalNoiseResolution;
+                                double qb = MathHelper.lerp(pb, kb, lb);
+                                double rb = MathHelper.clamp(qb / 200.0, -1.0, 1.0);
+                                rb = rb / 2.0 - rb * rb * rb / 24.0;
 
                                 while (objectListIterator.hasNext()) {
                                     StructurePiece structurePiece2 = objectListIterator.next();
                                     BlockBox blockBox = structurePiece2.getBoundingBox();
-                                    int tb = Math.max(0, Math.max(blockBox.minX - ib, ib - blockBox.maxX));
-                                    int ub = z
+                                    int sb = Math.max(0, Math.max(blockBox.minX - hb, hb - blockBox.maxX));
+                                    int tb = y
                                         - (
                                             blockBox.minY
                                                 + (
@@ -396,39 +417,31 @@ public abstract class SurfaceChunkGenerator<T extends ChunkGeneratorConfig> exte
                                                         : 0
                                                 )
                                         );
-                                    int vb = Math.max(0, Math.max(blockBox.minZ - ob, ob - blockBox.maxZ));
-                                    sb += method_16572(tb, ub, vb) * 0.8;
+                                    int ub = Math.max(0, Math.max(blockBox.minZ - nb, nb - blockBox.maxZ));
+                                    rb += method_16572(sb, tb, ub) * 0.8;
                                 }
 
                                 objectListIterator.back(objectList.size());
 
                                 while (objectListIterator2.hasNext()) {
                                     JigsawJunction jigsawJunction2 = objectListIterator2.next();
-                                    int wb = ib - jigsawJunction2.getSourceX();
-                                    int xb = z - jigsawJunction2.getSourceGroundY();
-                                    int yb = ob - jigsawJunction2.getSourceZ();
-                                    sb += method_16572(wb, xb, yb) * 0.4;
+                                    int vb = hb - jigsawJunction2.getSourceX();
+                                    int wb = y - jigsawJunction2.getSourceGroundY();
+                                    int xb = nb - jigsawJunction2.getSourceZ();
+                                    rb += method_16572(vb, wb, xb) * 0.4;
                                 }
 
                                 objectListIterator2.back(objectList2.size());
-                                BlockState blockState;
-                                if (sb > 0.0) {
-                                    blockState = this.defaultBlock;
-                                } else if (z < i) {
-                                    blockState = this.defaultFluid;
-                                } else {
-                                    blockState = AIR;
-                                }
-
+                                BlockState blockState = this.method_26262(rb, y);
                                 if (blockState != AIR) {
                                     if (blockState.getLuminance() != 0) {
-                                        mutable.set(ib, z, ob);
+                                        mutable.set(hb, y, nb);
                                         protoChunk.addLightSource(mutable);
                                     }
 
-                                    chunkSection.setBlockState(jb, ab, pb, blockState, false);
-                                    heightmap.trackUpdate(jb, z, pb, blockState);
-                                    heightmap2.trackUpdate(jb, z, pb, blockState);
+                                    chunkSection.setBlockState(ib, z, ob, blockState, false);
+                                    heightmap.trackUpdate(ib, y, ob, blockState);
+                                    heightmap2.trackUpdate(ib, y, ob, blockState);
                                 }
                             }
                         }

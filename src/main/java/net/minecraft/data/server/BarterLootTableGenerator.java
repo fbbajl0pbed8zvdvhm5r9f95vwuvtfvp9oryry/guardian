@@ -27,9 +27,7 @@ public class BarterLootTableGenerator implements Consumer<BiConsumer<Identifier,
                         .withRolls(ConstantLootTableRange.create(1))
                         .withEntry(ItemEntry.builder(Items.NETHERITE_HOE).setWeight(1))
                         .withEntry(
-                            ItemEntry.builder(Items.ENCHANTED_BOOK)
-                                .setWeight(1)
-                                .withFunction(new EnchantRandomlyLootFunction.Builder().add(Enchantments.SOUL_SPEED))
+                            ItemEntry.builder(Items.BOOK).setWeight(1).withFunction(new EnchantRandomlyLootFunction.Builder().add(Enchantments.SOUL_SPEED))
                         )
                         .withEntry(
                             ItemEntry.builder(Items.IRON_BOOTS)

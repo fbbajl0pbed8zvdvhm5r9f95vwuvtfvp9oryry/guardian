@@ -108,7 +108,7 @@ public class StructurePoolBasedGenerator {
             BlockBox blockBox = poolStructurePiece.getBoundingBox();
             int i = (blockBox.maxX + blockBox.minX) / 2;
             int j = (blockBox.maxZ + blockBox.minZ) / 2;
-            int k = chunkGenerator.method_20402(i, j, Heightmap.Type.WORLD_SURFACE_WG);
+            int k = chunkGenerator.getHeightOnGround(i, j, Heightmap.Type.WORLD_SURFACE_WG);
             poolStructurePiece.translate(0, k - (blockBox.minY + poolStructurePiece.getGroundLevelDelta()), 0);
             children.add(poolStructurePiece);
             if (maxSize > 0) {
@@ -224,7 +224,7 @@ public class StructurePoolBasedGenerator {
                                         s = i + r;
                                     } else {
                                         if (k == -1) {
-                                            k = this.chunkGenerator.method_20402(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
+                                            k = this.chunkGenerator.getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
                                         }
 
                                         s = k - q;
@@ -261,7 +261,7 @@ public class StructurePoolBasedGenerator {
                                             z = s + q;
                                         } else {
                                             if (k == -1) {
-                                                k = this.chunkGenerator.method_20402(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
+                                                k = this.chunkGenerator.getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
                                             }
 
                                             z = k + r / 2;

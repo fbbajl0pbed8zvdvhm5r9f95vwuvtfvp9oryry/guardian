@@ -43,7 +43,7 @@ public class EffectsChangedCriterion extends AbstractCriterion<EffectsChangedCri
         @Override
         public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.add("effects", this.effects.serialize());
+            jsonObject.add("effects", this.effects.toJson());
             return jsonObject;
         }
     }
