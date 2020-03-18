@@ -41,6 +41,10 @@ public interface SoundInstance {
         return false;
     }
 
+    default boolean canPlaySound() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     enum Attenuation {
         NONE,

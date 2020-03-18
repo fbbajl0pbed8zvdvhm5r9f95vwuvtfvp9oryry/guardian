@@ -78,7 +78,7 @@ public class Camera {
             Vec3 vec32 = new Vec3(
                 this.position.x - this.forwards.x() * d + f + h, this.position.y - this.forwards.y() * d + g, this.position.z - this.forwards.z() * d + h
             );
-            HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.entity));
+            HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, this.entity));
             if (hitResult.getType() != HitResult.Type.MISS) {
                 double e = hitResult.getLocation().distanceTo(this.position);
                 if (e < d) {

@@ -155,7 +155,7 @@ public class FallingBlockEntity extends Entity {
 
                                 if (this.level.setBlock(blockPos2, this.blockState, 3)) {
                                     if (block instanceof FallingBlock) {
-                                        ((FallingBlock)block).onLand(this.level, blockPos2, this.blockState, blockState);
+                                        ((FallingBlock)block).onLand(this.level, blockPos2, this.blockState, blockState, this);
                                     }
 
                                     if (this.blockData != null && block instanceof EntityBlock) {
@@ -181,7 +181,7 @@ public class FallingBlockEntity extends Entity {
                                 this.spawnAtLocation(block);
                             }
                         } else if (block instanceof FallingBlock) {
-                            ((FallingBlock)block).onBroken(this.level, blockPos2);
+                            ((FallingBlock)block).onBroken(this.level, blockPos2, this);
                         }
                     }
                 } else if (!this.level.isClientSide && (this.time > 100 && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.time > 600)) {

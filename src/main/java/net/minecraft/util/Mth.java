@@ -306,7 +306,6 @@ public class Mth {
         return (l << 8) + k;
     }
 
-    @Environment(EnvType.CLIENT)
     public static float frac(float f) {
         return f - floor(f);
     }
@@ -388,14 +387,6 @@ public class Mth {
         return p;
     }
 
-    public static double fastInvSqrt(double d) {
-        double e = 0.5 * d;
-        long l = Double.doubleToRawLongBits(d);
-        l = 6910469410427058090L - (l >> 1);
-        d = Double.longBitsToDouble(l);
-        return d * (1.5 - e * d * d);
-    }
-
     @Environment(EnvType.CLIENT)
     public static float fastInvSqrt(float f) {
         float g = 0.5F * f;
@@ -405,13 +396,12 @@ public class Mth {
         return f * (1.5F - g * f * f);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float fastInvCubeRoot(float f) {
-        int i = Float.floatToIntBits(f);
-        i = 1419967116 - i / 3;
-        float g = Float.intBitsToFloat(i);
-        g = 0.6666667F * g + 1.0F / (3.0F * g * g * f);
-        return 0.6666667F * g + 1.0F / (3.0F * g * g * f);
+    public static double fastInvSqrt(double d) {
+        double e = 0.5 * d;
+        long l = Double.doubleToRawLongBits(d);
+        l = 6910469410427058090L - (l >> 1);
+        d = Double.longBitsToDouble(l);
+        return d * (1.5 - e * d * d);
     }
 
     public static int hsvToRgb(float f, float g, float h) {
@@ -462,6 +452,15 @@ public class Mth {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float fastInvCubeRoot(float f) {
+        int i = Float.floatToIntBits(f);
+        i = 1419967116 - i / 3;
+        float g = Float.intBitsToFloat(i);
+        g = 0.6666667F * g + 1.0F / (3.0F * g * g * f);
+        return 0.6666667F * g + 1.0F / (3.0F * g * g * f);
     }
 
     public static int murmurHash3Mixer(int i) {
@@ -517,6 +516,11 @@ public class Mth {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static float rotLerp(float f, float g, float h) {
+        return g + f * wrapDegrees(h - g);
+    }
+
     @Deprecated
     public static float rotlerp(float f, float g, float h) {
         float i = g - f;
@@ -530,11 +534,6 @@ public class Mth {
         }
 
         return f + h * i;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static float rotLerp(float f, float g, float h) {
-        return g + f * wrapDegrees(h - g);
     }
 
     @Deprecated

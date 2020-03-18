@@ -395,7 +395,7 @@
         {pos: [6, 7, 6], state: "minecraft:dark_oak_stairs{half:top,waterlogged:false,shape:inner_left,facing:south}"}
     ],
     entities: [
-        {blockPos: [1, 1, 3], pos: [1.144003620400781d, 1.5d, 3.875d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:white_tulip"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-987.8559963795992d, 8.5d, -982.125d], Rotation: [288.33353f, 0.0f], UUIDLeast: -7702843651282805456L, UUIDMost: 9163551863655845517L, id: "minecraft:item"}}
+        {blockPos: [1, 1, 3], pos: [1.144003620400781d, 1.5d, 3.875d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:white_tulip"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-987.8559963795992d, 8.5d, -982.125d], Rotation: [288.33353f, 0.0f], UUID: [I; 2133555678, -1844228467, -1793458046, -1259709136], id: "minecraft:item"}}
     ],
     palette: [
         "minecraft:birch_planks",

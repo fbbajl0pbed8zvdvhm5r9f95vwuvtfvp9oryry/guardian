@@ -449,20 +449,15 @@ public abstract class AbstractFurnaceBlockEntity
     }
 
     private static void createExperience(Player player, int i, float f) {
-        if (f == 0.0F) {
-            i = 0;
-        } else if (f < 1.0F) {
-            int j = Mth.floor(i * f);
-            if (j < Mth.ceil(i * f) && Math.random() < i * f - j) {
-                j++;
-            }
-
-            i = j;
+        int j = Mth.floor(i * f);
+        float g = Mth.frac(i * f);
+        if (g != 0.0F && Math.random() < g) {
+            j++;
         }
 
-        while (i > 0) {
-            int k = ExperienceOrb.getExperienceValue(i);
-            i -= k;
+        while (j > 0) {
+            int k = ExperienceOrb.getExperienceValue(j);
+            j -= k;
             player.level.addFreshEntity(new ExperienceOrb(player.level, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, k));
         }
     }

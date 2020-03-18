@@ -1158,7 +1158,7 @@
         {pos: [6, 10, 14], state: "minecraft:air"}
     ],
     entities: [
-        {blockPos: [0, 1, 2], pos: [0.30592726120482894d, 1.0d, 2.0879790195829173d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:allium"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-964.6940727387952d, 8.0d, -1028.912020980417d], Rotation: [91.954025f, 0.0f], UUIDLeast: -8591058758524465295L, UUIDMost: -9187258775268144340L, id: "minecraft:item"}}
+        {blockPos: [0, 1, 2], pos: [0.30592726120482894d, 1.0d, 2.0879790195829173d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:allium"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-964.6940727387952d, 8.0d, -1028.912020980417d], Rotation: [91.954025f, 0.0f], UUID: [I; -2139075375, -259175636, -2000261741, -1784410255], id: "minecraft:item"}}
     ],
     palette: [
         "minecraft:birch_planks",
