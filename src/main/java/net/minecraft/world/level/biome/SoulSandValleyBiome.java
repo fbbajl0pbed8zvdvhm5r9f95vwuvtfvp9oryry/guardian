@@ -27,7 +27,7 @@ public class SoulSandValleyBiome extends Biome {
             return 0.0;
         }, (random) -> {
             return 0.0;
-        })).ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP).ambientMoodSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD).ambientAdditionsSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.5F, 1.0F))));
+        })).ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS, 0.0111)).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.5F, 1.0F))));
         this.addStructureStart(Feature.NETHER_BRIDGE.configured(FeatureConfiguration.NONE));
         this.addStructureStart(Feature.NETHER_FOSSIL.configured(FeatureConfiguration.NONE));
         this.addCarver(GenerationStep.Carving.AIR, makeCarver(WorldCarver.NETHER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));

@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -28,7 +29,7 @@ public class StonecutterBlock extends Block {
     public static final DirectionProperty FACING;
     protected static final VoxelShape SHAPE;
 
-    public StonecutterBlock(Block.Properties properties) {
+    public StonecutterBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
     }

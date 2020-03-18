@@ -15,6 +15,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -26,7 +27,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     public static final IntegerProperty AGE;
     private static final VoxelShape[] SHAPE_BY_AGE;
 
-    protected CropBlock(Block.Properties properties) {
+    protected CropBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(this.getAgeProperty(), 0));
     }
@@ -59,8 +60,11 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return (Integer)blockState.getValue(this.getAgeProperty()) >= this.getMaxAge();
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        super.tick(blockState, serverLevel, blockPos, random);
+    public boolean isRandomlyTicking(BlockState blockState) {
+        return !this.isMaxAge(blockState);
+    }
+
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (serverLevel.getRawBrightness(blockPos, 0) >= 9) {
             int i = this.getAge(blockState);
             if (i < this.getMaxAge()) {

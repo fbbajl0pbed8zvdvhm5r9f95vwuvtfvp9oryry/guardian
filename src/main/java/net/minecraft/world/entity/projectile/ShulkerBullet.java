@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
 import com.google.common.collect.Lists;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -11,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -28,13 +26,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class ShulkerBullet extends Entity {
-    private LivingEntity owner;
+    private Entity owner;
     private Entity finalTarget;
     @Nullable
     private Direction currentMoveDirection;
@@ -44,10 +41,8 @@ public class ShulkerBullet extends Entity {
     private double targetDeltaZ;
     @Nullable
     private UUID ownerId;
-    private BlockPos lastKnownOwnerPos;
     @Nullable
     private UUID targetId;
-    private BlockPos lastKnownTargetPos;
 
     public ShulkerBullet(EntityType<? extends ShulkerBullet> entityType, Level level) {
         super(entityType, level);
@@ -79,24 +74,12 @@ public class ShulkerBullet extends Entity {
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        BlockPos blockPos2;
-        CompoundTag compoundTag3;
         if (this.owner != null) {
-            blockPos2 = this.owner.blockPosition();
-            compoundTag3 = NbtUtils.createUUIDTag(this.owner.getUUID());
-            compoundTag3.putInt("X", blockPos2.getX());
-            compoundTag3.putInt("Y", blockPos2.getY());
-            compoundTag3.putInt("Z", blockPos2.getZ());
-            compoundTag.put("Owner", compoundTag3);
+            compoundTag.putUUID("Owner", this.owner.getUUID());
         }
 
         if (this.finalTarget != null) {
-            blockPos2 = this.finalTarget.blockPosition();
-            compoundTag3 = NbtUtils.createUUIDTag(this.finalTarget.getUUID());
-            compoundTag3.putInt("X", blockPos2.getX());
-            compoundTag3.putInt("Y", blockPos2.getY());
-            compoundTag3.putInt("Z", blockPos2.getZ());
-            compoundTag.put("Target", compoundTag3);
+            compoundTag.putUUID("Target", this.finalTarget.getUUID());
         }
 
         if (this.currentMoveDirection != null) {
@@ -118,17 +101,12 @@ public class ShulkerBullet extends Entity {
             this.currentMoveDirection = Direction.from3DDataValue(compoundTag.getInt("Dir"));
         }
 
-        CompoundTag compoundTag3;
-        if (compoundTag.contains("Owner", 10)) {
-            compoundTag3 = compoundTag.getCompound("Owner");
-            this.ownerId = NbtUtils.loadUUIDTag(compoundTag3);
-            this.lastKnownOwnerPos = new BlockPos(compoundTag3.getInt("X"), compoundTag3.getInt("Y"), compoundTag3.getInt("Z"));
+        if (compoundTag.hasUUID("Owner")) {
+            this.ownerId = compoundTag.getUUID("Owner");
         }
 
-        if (compoundTag.contains("Target", 10)) {
-            compoundTag3 = compoundTag.getCompound("Target");
-            this.targetId = NbtUtils.loadUUIDTag(compoundTag3);
-            this.lastKnownTargetPos = new BlockPos(compoundTag3.getInt("X"), compoundTag3.getInt("Y"), compoundTag3.getInt("Z"));
+        if (compoundTag.hasUUID("Target")) {
+            this.targetId = compoundTag.getUUID("Target");
         }
 
     }
@@ -225,49 +203,28 @@ public class ShulkerBullet extends Entity {
         super.tick();
         Vec3 vec3;
         if (!this.level.isClientSide) {
-            List list2;
-            Iterator var2;
-            LivingEntity livingEntity2;
             if (this.finalTarget == null && this.targetId != null) {
-                list2 = this.level.getEntitiesOfClass(LivingEntity.class, new AABB(this.lastKnownTargetPos.offset(-2, -2, -2), this.lastKnownTargetPos.offset(2, 2, 2)));
-                var2 = list2.iterator();
-
-                while(var2.hasNext()) {
-                    livingEntity2 = (LivingEntity)var2.next();
-                    if (livingEntity2.getUUID().equals(this.targetId)) {
-                        this.finalTarget = livingEntity2;
-                        break;
-                    }
+                this.finalTarget = ((ServerLevel)this.level).getEntity(this.targetId);
+                if (this.finalTarget == null) {
+                    this.targetId = null;
                 }
-
-                this.targetId = null;
             }
 
             if (this.owner == null && this.ownerId != null) {
-                list2 = this.level.getEntitiesOfClass(LivingEntity.class, new AABB(this.lastKnownOwnerPos.offset(-2, -2, -2), this.lastKnownOwnerPos.offset(2, 2, 2)));
-                var2 = list2.iterator();
-
-                while(var2.hasNext()) {
-                    livingEntity2 = (LivingEntity)var2.next();
-                    if (livingEntity2.getUUID().equals(this.ownerId)) {
-                        this.owner = livingEntity2;
-                        break;
-                    }
+                this.owner = ((ServerLevel)this.level).getEntity(this.ownerId);
+                if (this.owner == null) {
+                    this.ownerId = null;
                 }
-
-                this.ownerId = null;
             }
 
-            if (this.finalTarget == null || !this.finalTarget.isAlive() || this.finalTarget instanceof Player && ((Player)this.finalTarget).isSpectator()) {
-                if (!this.isNoGravity()) {
-                    this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
-                }
-            } else {
+            if (this.finalTarget != null && this.finalTarget.isAlive() && (!(this.finalTarget instanceof Player) || !((Player)this.finalTarget).isSpectator())) {
                 this.targetDeltaX = Mth.clamp(this.targetDeltaX * 1.025, -1.0, 1.0);
                 this.targetDeltaY = Mth.clamp(this.targetDeltaY * 1.025, -1.0, 1.0);
                 this.targetDeltaZ = Mth.clamp(this.targetDeltaZ * 1.025, -1.0, 1.0);
                 vec3 = this.getDeltaMovement();
                 this.setDeltaMovement(vec3.add((this.targetDeltaX - vec3.x) * 0.2, (this.targetDeltaY - vec3.y) * 0.2, (this.targetDeltaZ - vec3.z) * 0.2));
+            } else if (!this.isNoGravity()) {
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
             }
 
             HitResult hitResult = ProjectileUtil.forwardsRaycast(this, true, false, this.owner, ClipContext.Block.COLLIDER);
@@ -321,9 +278,10 @@ public class ShulkerBullet extends Entity {
     protected void onHit(HitResult hitResult) {
         if (hitResult.getType() == HitResult.Type.ENTITY) {
             Entity entity = ((EntityHitResult)hitResult).getEntity();
-            boolean bl = entity.hurt(DamageSource.indirectMobAttack(this, this.owner).setProjectile(), 4.0F);
+            LivingEntity livingEntity = this.owner instanceof LivingEntity ? (LivingEntity)this.owner : null;
+            boolean bl = entity.hurt(DamageSource.indirectMobAttack(this, livingEntity).setProjectile(), 4.0F);
             if (bl) {
-                this.doEnchantDamageEffects(this.owner, entity);
+                this.doEnchantDamageEffects(livingEntity, entity);
                 if (entity instanceof LivingEntity) {
                     ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200));
                 }

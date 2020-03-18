@@ -23,6 +23,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -37,7 +38,7 @@ public class NetherPortalBlock extends Block {
     protected static final VoxelShape X_AXIS_AABB;
     protected static final VoxelShape Z_AXIS_AABB;
 
-    public NetherPortalBlock(Block.Properties properties) {
+    public NetherPortalBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AXIS, Direction.Axis.X));
     }
@@ -52,7 +53,7 @@ public class NetherPortalBlock extends Block {
         }
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (serverLevel.dimension.isNaturalDimension() && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && random.nextInt(2000) < serverLevel.getDifficulty().getId()) {
             while(serverLevel.getBlockState(blockPos).getBlock() == this) {
                 blockPos = blockPos.below();

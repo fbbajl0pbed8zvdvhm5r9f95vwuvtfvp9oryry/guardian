@@ -83,8 +83,8 @@ public class EndDragonFight {
         this.needsStateScanning = true;
         this.level = serverLevel;
         if (compoundTag.contains("DragonKilled", 99)) {
-            if (compoundTag.hasUUID("DragonUUID")) {
-                this.dragonUUID = compoundTag.getUUID("DragonUUID");
+            if (compoundTag.hasUUID("Dragon")) {
+                this.dragonUUID = compoundTag.getUUID("Dragon");
             }
 
             this.dragonKilled = compoundTag.getBoolean("DragonKilled");
@@ -118,7 +118,7 @@ public class EndDragonFight {
     public CompoundTag saveData() {
         CompoundTag compoundTag = new CompoundTag();
         if (this.dragonUUID != null) {
-            compoundTag.putUUID("DragonUUID", this.dragonUUID);
+            compoundTag.putUUID("Dragon", this.dragonUUID);
         }
 
         compoundTag.putBoolean("DragonKilled", this.dragonKilled);

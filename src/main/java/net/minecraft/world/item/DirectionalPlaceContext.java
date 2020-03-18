@@ -21,7 +21,7 @@ public class DirectionalPlaceContext extends BlockPlaceContext {
     }
 
     public boolean canPlace() {
-        return this.level.getBlockState(this.hitResult.getBlockPos()).canBeReplaced((BlockPlaceContext)this);
+        return this.level.getBlockState(this.hitResult.getBlockPos()).canBeReplaced(this);
     }
 
     public boolean replacingClickedOnBlock() {

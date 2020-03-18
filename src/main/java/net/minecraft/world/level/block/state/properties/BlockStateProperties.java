@@ -83,6 +83,7 @@ public class BlockStateProperties {
     public static final IntegerProperty POWER;
     public static final IntegerProperty STAGE;
     public static final IntegerProperty STABILITY_DISTANCE;
+    public static final IntegerProperty RESPAWN_ANCHOR_CHARGES;
     public static final IntegerProperty ROTATION_16;
     public static final EnumProperty<BedPart> BED_PART;
     public static final EnumProperty<ChestType> CHEST_TYPE;
@@ -149,6 +150,7 @@ public class BlockStateProperties {
         POWER = IntegerProperty.create("power", 0, 15);
         STAGE = IntegerProperty.create("stage", 0, 1);
         STABILITY_DISTANCE = IntegerProperty.create("distance", 0, 7);
+        RESPAWN_ANCHOR_CHARGES = IntegerProperty.create("charges", 0, 4);
         ROTATION_16 = IntegerProperty.create("rotation", 0, 15);
         BED_PART = EnumProperty.create("part", BedPart.class);
         CHEST_TYPE = EnumProperty.create("type", ChestType.class);

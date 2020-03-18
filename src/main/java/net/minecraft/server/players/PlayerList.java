@@ -39,10 +39,11 @@ import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSetBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
+import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
-import net.minecraft.network.protocol.game.ClientboundSetSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
@@ -54,6 +55,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -63,6 +66,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -183,17 +188,23 @@ public abstract class PlayerList {
                 return !serverLevel.addWithUUID(entityx) ? null : entityx;
             });
             if (entity != null) {
-                UUID uUID = compoundTag2.getUUID("Attach");
+                UUID uUID2;
+                if (compoundTag2.hasUUID("Attach")) {
+                    uUID2 = compoundTag2.getUUID("Attach");
+                } else {
+                    uUID2 = null;
+                }
+
                 Iterator var19;
                 Entity entity3;
-                if (entity.getUUID().equals(uUID)) {
+                if (entity.getUUID().equals(uUID2)) {
                     serverPlayer.startRiding(entity, true);
                 } else {
                     var19 = entity.getIndirectPassengers().iterator();
 
                     while(var19.hasNext()) {
                         entity3 = (Entity)var19.next();
-                        if (entity3.getUUID().equals(uUID)) {
+                        if (entity3.getUUID().equals(uUID2)) {
                             serverPlayer.startRiding(entity3, true);
                             break;
                         }
@@ -312,10 +323,11 @@ public abstract class PlayerList {
                 LOGGER.debug("Removing player mount");
                 serverPlayer.stopRiding();
                 serverLevel.despawn(entity);
-                Iterator var4 = entity.getIndirectPassengers().iterator();
+                entity.removed = true;
 
-                while(var4.hasNext()) {
-                    Entity entity2 = (Entity)var4.next();
+                Entity entity2;
+                for(Iterator var4 = entity.getIndirectPassengers().iterator(); var4.hasNext(); entity2.removed = true) {
+                    entity2 = (Entity)var4.next();
                     serverLevel.despawn(entity2);
                 }
 
@@ -398,12 +410,12 @@ public abstract class PlayerList {
         return new ServerPlayer(this.server, this.server.getLevel(DimensionType.OVERWORLD), gameProfile, (ServerPlayerGameMode)serverPlayerGameMode2);
     }
 
-    public ServerPlayer respawn(ServerPlayer serverPlayer, DimensionType dimensionType, boolean bl) {
+    public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl) {
         this.players.remove(serverPlayer);
         serverPlayer.getLevel().removePlayerImmediately(serverPlayer);
         BlockPos blockPos = serverPlayer.getRespawnPosition();
         boolean bl2 = serverPlayer.isRespawnForced();
-        serverPlayer.dimension = dimensionType;
+        serverPlayer.dimension = serverPlayer.getRespawnDimension();
         Object serverPlayerGameMode2;
         if (this.server.isDemo()) {
             serverPlayerGameMode2 = new DemoMode(this.server.getLevel(serverPlayer.dimension));
@@ -416,23 +428,30 @@ public abstract class PlayerList {
         serverPlayer2.restoreFrom(serverPlayer, bl);
         serverPlayer2.setId(serverPlayer.getId());
         serverPlayer2.setMainArm(serverPlayer.getMainArm());
-        Iterator var8 = serverPlayer.getTags().iterator();
+        Iterator var7 = serverPlayer.getTags().iterator();
 
-        while(var8.hasNext()) {
-            String string = (String)var8.next();
+        while(var7.hasNext()) {
+            String string = (String)var7.next();
             serverPlayer2.addTag(string);
         }
 
         ServerLevel serverLevel = this.server.getLevel(serverPlayer.dimension);
         this.updatePlayerGameMode(serverPlayer2, serverPlayer, serverLevel);
         if (blockPos != null) {
-            Optional<Vec3> optional = Player.checkBedValidRespawnPosition(this.server.getLevel(serverPlayer.dimension), blockPos, bl2);
+            Optional<Vec3> optional = Player.findRespawnPositionAndUseSpawnBlock(this.server.getLevel(serverPlayer.dimension), blockPos, bl2);
             if (optional.isPresent()) {
                 Vec3 vec3 = (Vec3)optional.get();
                 serverPlayer2.moveTo(vec3.x, vec3.y, vec3.z, 0.0F, 0.0F);
-                serverPlayer2.setRespawnPosition(blockPos, bl2, false);
+                serverPlayer2.setRespawnPosition(serverPlayer.dimension, blockPos, bl2, false);
+                BlockState blockState = serverLevel.getBlockState(blockPos);
+                if (blockState.getBlock() instanceof RespawnAnchorBlock) {
+                    serverPlayer2.connection.send(new ClientboundSoundPacket(SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), 1.0F, 1.0F));
+                }
             } else {
                 serverPlayer2.connection.send(new ClientboundGameEventPacket(0, 0.0F));
+                serverPlayer2.dimension = DimensionType.OVERWORLD;
+                serverLevel = this.server.getLevel(DimensionType.OVERWORLD);
+                serverPlayer2.level = serverLevel;
             }
         }
 
@@ -442,9 +461,8 @@ public abstract class PlayerList {
 
         LevelData levelData = serverPlayer2.level.getLevelData();
         serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.dimension, LevelData.obfuscateSeed(levelData.getSeed()), levelData.getGeneratorType(), serverPlayer2.gameMode.getGameModeForPlayer()));
-        BlockPos blockPos2 = serverLevel.getSharedSpawnPos();
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.yRot, serverPlayer2.xRot);
-        serverPlayer2.connection.send(new ClientboundSetSpawnPositionPacket(blockPos2));
+        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverPlayer2.connection.send(new ClientboundSetExperiencePacket(serverPlayer2.experienceProgress, serverPlayer2.totalExperience, serverPlayer2.experienceLevel));
         this.sendLevelInfo(serverPlayer2, serverLevel);
@@ -642,8 +660,7 @@ public abstract class PlayerList {
         WorldBorder worldBorder = this.server.getLevel(DimensionType.OVERWORLD).getWorldBorder();
         serverPlayer.connection.send(new ClientboundSetBorderPacket(worldBorder, ClientboundSetBorderPacket.Type.INITIALIZE));
         serverPlayer.connection.send(new ClientboundSetTimePacket(serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)));
-        BlockPos blockPos = serverLevel.getSharedSpawnPos();
-        serverPlayer.connection.send(new ClientboundSetSpawnPositionPacket(blockPos));
+        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos()));
         if (serverLevel.isRaining()) {
             serverPlayer.connection.send(new ClientboundGameEventPacket(1, 0.0F));
             serverPlayer.connection.send(new ClientboundGameEventPacket(7, serverLevel.getRainLevel(1.0F)));

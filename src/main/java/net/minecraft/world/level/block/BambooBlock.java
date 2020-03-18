@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
@@ -33,7 +34,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     public static final EnumProperty<BambooLeaves> LEAVES;
     public static final IntegerProperty STAGE;
 
-    public BambooBlock(Block.Properties properties) {
+    public BambooBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0)).setValue(LEAVES, BambooLeaves.NONE)).setValue(STAGE, 0));
     }
@@ -42,8 +43,8 @@ public class BambooBlock extends Block implements BonemealableBlock {
         builder.add(AGE, LEAVES, STAGE);
     }
 
-    public Block.OffsetType getOffsetType() {
-        return Block.OffsetType.XZ;
+    public BlockBehaviour.OffsetType getOffsetType() {
+        return BlockBehaviour.OffsetType.XZ;
     }
 
     public boolean propagatesSkylightDown(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
@@ -91,7 +92,16 @@ public class BambooBlock extends Block implements BonemealableBlock {
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (!blockState.canSurvive(serverLevel, blockPos)) {
             serverLevel.destroyBlock(blockPos, true);
-        } else if ((Integer)blockState.getValue(STAGE) == 0) {
+        }
+
+    }
+
+    public boolean isRandomlyTicking(BlockState blockState) {
+        return (Integer)blockState.getValue(STAGE) == 0;
+    }
+
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        if ((Integer)blockState.getValue(STAGE) == 0) {
             if (random.nextInt(3) == 0 && serverLevel.isEmptyBlock(blockPos.above()) && serverLevel.getRawBrightness(blockPos.above(), 0) >= 9) {
                 int i = this.getHeightBelowUpToMax(serverLevel, blockPos) + 1;
                 if (i < 16) {

@@ -30,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -52,7 +53,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     public static final DirectionProperty FACING;
     private static final VoxelShape VIRTUAL_FENCE_POST;
 
-    public CampfireBlock(Block.Properties properties) {
+    public CampfireBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(LIT, true)).setValue(SIGNAL_FIRE, false)).setValue(WATERLOGGED, false)).setValue(FACING, Direction.NORTH));
     }
@@ -115,10 +116,6 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     private boolean isSmokeSource(BlockState blockState) {
         return blockState.getBlock() == Blocks.HAY_BLOCK;
-    }
-
-    public int getLightEmission(BlockState blockState) {
-        return (Boolean)blockState.getValue(LIT) ? super.getLightEmission(blockState) : 0;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

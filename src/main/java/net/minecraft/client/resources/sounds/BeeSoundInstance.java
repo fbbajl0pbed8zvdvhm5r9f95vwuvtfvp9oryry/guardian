@@ -62,6 +62,10 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
         return true;
     }
 
+    public boolean canPlaySound() {
+        return !this.bee.isSilent();
+    }
+
     protected abstract AbstractTickableSoundInstance getAlternativeSoundInstance();
 
     protected abstract boolean shouldSwitchSounds();

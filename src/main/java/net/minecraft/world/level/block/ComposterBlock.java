@@ -26,6 +26,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -124,7 +125,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         COMPOSTABLES.put(itemLike.asItem(), f);
     }
 
-    public ComposterBlock(Block.Properties properties) {
+    public ComposterBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(LEVEL, 0));
     }
@@ -224,7 +225,6 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             serverLevel.playSound((Player)null, blockPos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        super.tick(blockState, serverLevel, blockPos, random);
     }
 
     public boolean hasAnalogOutputSignal(BlockState blockState) {

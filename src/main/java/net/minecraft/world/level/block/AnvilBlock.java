@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -40,7 +41,7 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape Z_AXIS_AABB;
     private static final TranslatableComponent CONTAINER_TITLE;
 
-    public AnvilBlock(Block.Properties properties) {
+    public AnvilBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
     }
@@ -75,12 +76,18 @@ public class AnvilBlock extends FallingBlock {
         fallingBlockEntity.setHurtsEntities(true);
     }
 
-    public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        level.levelEvent(1031, blockPos, 0);
+    public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlockEntity) {
+        if (!fallingBlockEntity.isSilent()) {
+            level.levelEvent(1031, blockPos, 0);
+        }
+
     }
 
-    public void onBroken(Level level, BlockPos blockPos) {
-        level.levelEvent(1029, blockPos, 0);
+    public void onBroken(Level level, BlockPos blockPos, FallingBlockEntity fallingBlockEntity) {
+        if (!fallingBlockEntity.isSilent()) {
+            level.levelEvent(1029, blockPos, 0);
+        }
+
     }
 
     @Nullable
@@ -106,8 +113,8 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDustColor(BlockState blockState) {
-        return this.materialColor.col;
+    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return blockState.getMapColor(blockGetter, blockPos).col;
     }
 
     static {

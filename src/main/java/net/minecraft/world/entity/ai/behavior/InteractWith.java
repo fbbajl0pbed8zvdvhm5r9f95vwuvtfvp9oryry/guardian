@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class InteractWith<E extends LivingEntity, T extends LivingEntity> extends Behavior<E> {
     private final int maxDist;
-    private final float speed;
+    private final float speedModifier;
     private final EntityType<? extends T> type;
     private final int interactionRangeSqr;
     private final Predicate<T> targetFilter;
@@ -23,7 +23,7 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
     public InteractWith(EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, MemoryModuleType<T> memoryModuleType, float f, int j) {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
         this.type = entityType;
-        this.speed = f;
+        this.speedModifier = f;
         this.interactionRangeSqr = i * i;
         this.maxDist = j;
         this.targetFilter = predicate2;
@@ -64,7 +64,7 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
             }).filter(this.targetFilter).findFirst().ifPresent((livingEntityx) -> {
                 brain.setMemory(this.memory, (Object)livingEntityx);
                 brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityPosWrapper(livingEntityx)));
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityPosWrapper(livingEntityx), this.speed, this.maxDist)));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityPosWrapper(livingEntityx), this.speedModifier, this.maxDist)));
             });
         });
     }

@@ -73,16 +73,16 @@ public class Items {
     public static final Item STRIPPED_JUNGLE_WOOD;
     public static final Item STRIPPED_ACACIA_WOOD;
     public static final Item STRIPPED_DARK_OAK_WOOD;
-    public static final Item STRIPPED_WARPED_HYPHAE;
     public static final Item STRIPPED_CRIMSON_HYPHAE;
+    public static final Item STRIPPED_WARPED_HYPHAE;
     public static final Item OAK_WOOD;
     public static final Item SPRUCE_WOOD;
     public static final Item BIRCH_WOOD;
     public static final Item JUNGLE_WOOD;
     public static final Item ACACIA_WOOD;
     public static final Item DARK_OAK_WOOD;
-    public static final Item WARPED_HYPHAE;
     public static final Item CRIMSON_HYPHAE;
+    public static final Item WARPED_HYPHAE;
     public static final Item OAK_LEAVES;
     public static final Item SPRUCE_LEAVES;
     public static final Item BIRCH_LEAVES;
@@ -233,6 +233,7 @@ public class Items {
     public static final Item SOUL_SAND;
     public static final Item SOUL_SOIL;
     public static final Item BASALT;
+    public static final Item POLISHED_BASALT;
     public static final Item SOUL_FIRE_TORCH;
     public static final Item GLOWSTONE;
     public static final Item JACK_O_LANTERN;
@@ -959,6 +960,7 @@ public class Items {
     public static final Item NETHERITE_SCRAP;
     public static final Item TARGET;
     public static final Item CRYING_OBSIDIAN;
+    public static final Item RESPAWN_ANCHOR;
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -1048,16 +1050,16 @@ public class Items {
         STRIPPED_JUNGLE_WOOD = registerBlock(Blocks.STRIPPED_JUNGLE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_ACACIA_WOOD = registerBlock(Blocks.STRIPPED_ACACIA_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_DARK_OAK_WOOD = registerBlock(Blocks.STRIPPED_DARK_OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        STRIPPED_WARPED_HYPHAE = registerBlock(Blocks.STRIPPED_WARPED_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_CRIMSON_HYPHAE = registerBlock(Blocks.STRIPPED_CRIMSON_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        STRIPPED_WARPED_HYPHAE = registerBlock(Blocks.STRIPPED_WARPED_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_WOOD = registerBlock(Blocks.OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SPRUCE_WOOD = registerBlock(Blocks.SPRUCE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BIRCH_WOOD = registerBlock(Blocks.BIRCH_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         JUNGLE_WOOD = registerBlock(Blocks.JUNGLE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ACACIA_WOOD = registerBlock(Blocks.ACACIA_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DARK_OAK_WOOD = registerBlock(Blocks.DARK_OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WARPED_HYPHAE = registerBlock(Blocks.WARPED_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_HYPHAE = registerBlock(Blocks.CRIMSON_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WARPED_HYPHAE = registerBlock(Blocks.WARPED_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_LEAVES = registerBlock(Blocks.OAK_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         SPRUCE_LEAVES = registerBlock(Blocks.SPRUCE_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         BIRCH_LEAVES = registerBlock(Blocks.BIRCH_LEAVES, CreativeModeTab.TAB_DECORATIONS);
@@ -1208,6 +1210,7 @@ public class Items {
         SOUL_SAND = registerBlock(Blocks.SOUL_SAND, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SOUL_SOIL = registerBlock(Blocks.SOUL_SOIL, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BASALT = registerBlock(Blocks.BASALT, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        POLISHED_BASALT = registerBlock(Blocks.POLISHED_BASALT, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SOUL_FIRE_TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.SOUL_FIRE_TORCH, Blocks.SOUL_FIRE_WALL_TORCH, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
         GLOWSTONE = registerBlock(Blocks.GLOWSTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         JACK_O_LANTERN = registerBlock(Blocks.JACK_O_LANTERN, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1934,6 +1937,7 @@ public class Items {
         NETHERITE_SCRAP = registerItem("netherite_scrap", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
         TARGET = registerBlock(Blocks.TARGET, CreativeModeTab.TAB_REDSTONE);
         CRYING_OBSIDIAN = registerBlock(Blocks.CRYING_OBSIDIAN, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        RESPAWN_ANCHOR = registerBlock(Blocks.RESPAWN_ANCHOR, CreativeModeTab.TAB_DECORATIONS);
     }
 }
 

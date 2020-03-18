@@ -163,7 +163,7 @@ public class CustomBossEvent extends ServerBossEvent {
 
         while(var3.hasNext()) {
             UUID uUID = (UUID)var3.next();
-            listTag.add(NbtUtils.createUUIDTag(uUID));
+            listTag.add(NbtUtils.createUUID(uUID));
         }
 
         compoundTag.put("Players", listTag);
@@ -180,10 +180,10 @@ public class CustomBossEvent extends ServerBossEvent {
         customBossEvent.setDarkenScreen(compoundTag.getBoolean("DarkenScreen"));
         customBossEvent.setPlayBossMusic(compoundTag.getBoolean("PlayBossMusic"));
         customBossEvent.setCreateWorldFog(compoundTag.getBoolean("CreateWorldFog"));
-        ListTag listTag = compoundTag.getList("Players", 10);
+        ListTag listTag = compoundTag.getList("Players", 11);
 
         for(int i = 0; i < listTag.size(); ++i) {
-            customBossEvent.addOfflinePlayer(NbtUtils.loadUUIDTag(listTag.getCompound(i)));
+            customBossEvent.addOfflinePlayer(NbtUtils.loadUUID(listTag.get(i)));
         }
 
         return customBossEvent;

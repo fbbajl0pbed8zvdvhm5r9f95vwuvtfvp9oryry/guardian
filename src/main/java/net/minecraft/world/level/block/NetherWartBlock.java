@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -19,7 +20,7 @@ public class NetherWartBlock extends BushBlock {
     public static final IntegerProperty AGE;
     private static final VoxelShape[] SHAPE_BY_AGE;
 
-    protected NetherWartBlock(Block.Properties properties) {
+    protected NetherWartBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0));
     }
@@ -32,14 +33,17 @@ public class NetherWartBlock extends BushBlock {
         return blockState.getBlock() == Blocks.SOUL_SAND;
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    public boolean isRandomlyTicking(BlockState blockState) {
+        return (Integer)blockState.getValue(AGE) < 3;
+    }
+
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         int i = (Integer)blockState.getValue(AGE);
         if (i < 3 && random.nextInt(10) == 0) {
             blockState = (BlockState)blockState.setValue(AGE, i + 1);
             serverLevel.setBlock(blockPos, blockState, 2);
         }
 
-        super.tick(blockState, serverLevel, blockPos, random);
     }
 
     @Environment(EnvType.CLIENT)

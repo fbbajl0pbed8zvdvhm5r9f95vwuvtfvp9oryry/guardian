@@ -15,6 +15,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -40,40 +41,32 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         Random random = lootContext.getRandom();
-        Enchantment enchantment3;
+        Enchantment enchantment2;
         if (this.enchantments.isEmpty()) {
-            List<Enchantment> list = Lists.newArrayList();
-            Iterator var6 = Registry.ENCHANTMENT.iterator();
-
-            label32:
-            while(true) {
-                Enchantment enchantment;
-                do {
-                    if (!var6.hasNext()) {
-                        if (list.isEmpty()) {
-                            LOGGER.warn((String)"Couldn't find a compatible enchantment for {}", (Object)itemStack);
-                            return itemStack;
-                        }
-
-                        enchantment3 = (Enchantment)list.get(random.nextInt(list.size()));
-                        break label32;
-                    }
-
-                    enchantment = (Enchantment)var6.next();
-                } while(itemStack.getItem() != Items.BOOK && !enchantment.canEnchant(itemStack));
-
-                list.add(enchantment);
+            boolean bl = itemStack.getItem() == Items.BOOK;
+            List<Enchantment> list = (List)Registry.ENCHANTMENT.stream().filter(Enchantment::isDiscoverable).filter((enchantment) -> {
+                return bl || enchantment.canEnchant(itemStack);
+            }).collect(Collectors.toList());
+            if (list.isEmpty()) {
+                LOGGER.warn((String)"Couldn't find a compatible enchantment for {}", (Object)itemStack);
+                return itemStack;
             }
+
+            enchantment2 = (Enchantment)list.get(random.nextInt(list.size()));
         } else {
-            enchantment3 = (Enchantment)this.enchantments.get(random.nextInt(this.enchantments.size()));
+            enchantment2 = (Enchantment)this.enchantments.get(random.nextInt(this.enchantments.size()));
         }
 
-        int i = Mth.nextInt(random, enchantment3.getMinLevel(), enchantment3.getMaxLevel());
+        return enchantItem(itemStack, enchantment2, random);
+    }
+
+    private static ItemStack enchantItem(ItemStack itemStack, Enchantment enchantment, Random random) {
+        int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
         if (itemStack.getItem() == Items.BOOK) {
             itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-            EnchantedBookItem.addEnchantment(itemStack, new EnchantmentInstance(enchantment3, i));
+            EnchantedBookItem.addEnchantment(itemStack, new EnchantmentInstance(enchantment, i));
         } else {
-            itemStack.enchant(enchantment3, i);
+            itemStack.enchant(enchantment, i);
         }
 
         return itemStack;

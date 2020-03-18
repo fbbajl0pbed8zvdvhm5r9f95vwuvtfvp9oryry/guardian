@@ -1,6 +1,5 @@
 package net.minecraft.world.level.biome;
 
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -12,7 +11,7 @@ import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 
 public final class SnowyBeachBiome extends Biome {
     public SnowyBeachBiome() {
-        super((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilder.DEFAULT, SurfaceBuilder.CONFIG_DESERT).precipitation(Biome.Precipitation.SNOW).biomeCategory(Biome.BiomeCategory.BEACH).depth(0.0F).scale(0.025F).temperature(0.05F).downfall(0.3F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4020182).waterFogColor(329011).fogColor(12638463).ambientMoodSound(SoundEvents.AMBIENT_CAVE).build()).parent((String)null));
+        super((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilder.DEFAULT, SurfaceBuilder.CONFIG_DESERT).precipitation(Biome.Precipitation.SNOW).biomeCategory(Biome.BiomeCategory.BEACH).depth(0.0F).scale(0.025F).temperature(0.05F).downfall(0.3F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4020182).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         this.addStructureStart(Feature.MINESHAFT.configured(new MineshaftConfiguration(0.004, MineshaftFeature.Type.NORMAL)));
         this.addStructureStart(Feature.BURIED_TREASURE.configured(new BuriedTreasureConfiguration(0.01F)));
         this.addStructureStart(Feature.SHIPWRECK.configured(new ShipwreckConfiguration(true)));

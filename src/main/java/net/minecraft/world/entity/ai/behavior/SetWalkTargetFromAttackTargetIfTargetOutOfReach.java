@@ -10,11 +10,11 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class SetWalkTargetFromAttackTargetIfTargetOutOfReach extends Behavior<Mob> {
-    private final float speed;
+    private final float speedModifier;
 
     public SetWalkTargetFromAttackTargetIfTargetOutOfReach(float f) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.REGISTERED));
-        this.speed = f;
+        this.speedModifier = f;
     }
 
     protected void start(ServerLevel serverLevel, Mob mob, long l) {
@@ -31,7 +31,7 @@ public class SetWalkTargetFromAttackTargetIfTargetOutOfReach extends Behavior<Mo
         Brain brain = livingEntity.getBrain();
         PositionWrapper positionWrapper = new EntityPosWrapper(livingEntity2);
         brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)positionWrapper);
-        WalkTarget walkTarget = new WalkTarget(positionWrapper, this.speed, 0);
+        WalkTarget walkTarget = new WalkTarget(positionWrapper, this.speedModifier, 0);
         brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)walkTarget);
     }
 

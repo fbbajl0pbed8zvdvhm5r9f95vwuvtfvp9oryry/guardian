@@ -34,6 +34,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -51,7 +52,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     @Nullable
     private final DyeColor color;
 
-    public ShulkerBoxBlock(@Nullable DyeColor dyeColor, Block.Properties properties) {
+    public ShulkerBoxBlock(@Nullable DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(properties);
         this.color = dyeColor;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.UP));
@@ -59,10 +60,6 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
 
     public BlockEntity newBlockEntity(BlockGetter blockGetter) {
         return new ShulkerBoxBlockEntity(this.color);
-    }
-
-    public boolean isSuffocating(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return true;
     }
 
     public RenderShape getRenderShape(BlockState blockState) {

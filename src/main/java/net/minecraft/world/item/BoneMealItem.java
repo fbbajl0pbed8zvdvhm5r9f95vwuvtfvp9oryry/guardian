@@ -129,11 +129,34 @@ public class BoneMealItem extends Item {
 
         BlockState blockState = levelAccessor.getBlockState(blockPos);
         if (!blockState.isAir()) {
+            double d = 0.5;
+            double g;
+            if (!blockState.getFluidState().isEmpty()) {
+                i *= 3;
+                g = 1.0;
+                d = 3.0;
+            } else if (blockState.isSolidRender(levelAccessor, blockPos)) {
+                blockPos = blockPos.above();
+                i *= 3;
+                d = 3.0;
+                g = 1.0;
+            } else {
+                g = blockState.getShape(levelAccessor, blockPos).max(Direction.Axis.Y);
+            }
+
+            levelAccessor.addParticle(ParticleTypes.HAPPY_VILLAGER, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+
             for(int j = 0; j < i; ++j) {
-                double d = random.nextGaussian() * 0.02;
-                double e = random.nextGaussian() * 0.02;
-                double f = random.nextGaussian() * 0.02;
-                levelAccessor.addParticle(ParticleTypes.HAPPY_VILLAGER, (double)((float)blockPos.getX() + random.nextFloat()), (double)blockPos.getY() + (double)random.nextFloat() * blockState.getShape(levelAccessor, blockPos).max(Direction.Axis.Y), (double)((float)blockPos.getZ() + random.nextFloat()), d, e, f);
+                double h = random.nextGaussian() * 0.02;
+                double k = random.nextGaussian() * 0.02;
+                double l = random.nextGaussian() * 0.02;
+                double m = 0.5 - d;
+                double n = (double)blockPos.getX() + m + random.nextDouble() * d * 2.0;
+                double o = (double)blockPos.getY() + random.nextDouble() * g;
+                double p = (double)blockPos.getZ() + m + random.nextDouble() * d * 2.0;
+                if (!levelAccessor.getBlockState((new BlockPos(n, o, p)).below()).isAir()) {
+                    levelAccessor.addParticle(ParticleTypes.HAPPY_VILLAGER, n, o, p, h, k, l);
+                }
             }
 
         }

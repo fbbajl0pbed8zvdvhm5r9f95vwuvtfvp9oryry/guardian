@@ -26,7 +26,7 @@ public class CrimsonForestBiome extends Biome {
             return random.nextGaussian() * 9.999999747378752E-5;
         }, (random) -> {
             return random.nextGaussian() * 9.999999974752427E-7;
-        })).ambientLoopSound(SoundEvents.AMBIENT_CRIMSON_FOREST_LOOP).ambientMoodSound(SoundEvents.AMBIENT_CRIMSON_FOREST_MOOD).ambientAdditionsSound(SoundEvents.AMBIENT_CRIMSON_FOREST_ADDITIONS).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, -0.5F, 0.0F, 0.0F, 1.0F))));
+        })).ambientLoopSound(SoundEvents.AMBIENT_CRIMSON_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_CRIMSON_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_CRIMSON_FOREST_ADDITIONS, 0.0111)).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, -0.5F, 0.0F, 0.0F, 1.0F))));
         this.addCarver(GenerationStep.Carving.AIR, makeCarver(WorldCarver.NETHER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));
         this.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, Feature.SPRING.configured(BiomeDefaultFeatures.LAVA_SPRING_CONFIG).decorated(FeatureDecorator.COUNT_VERY_BIASED_RANGE.configured(new CountRangeDecoratorConfiguration(20, 8, 16, 256))));
         BiomeDefaultFeatures.addDefaultMushrooms(this);
@@ -41,7 +41,7 @@ public class CrimsonForestBiome extends Biome {
         BiomeDefaultFeatures.addCrimsonForestVegetation(this);
         BiomeDefaultFeatures.addNetherDefaultOres(this);
         this.addSpawn(MobCategory.MONSTER, new Biome.SpawnerData(EntityType.ZOMBIFIED_PIGLIN, 1, 2, 4));
-        this.addSpawn(MobCategory.MONSTER, new Biome.SpawnerData(EntityType.HOGLIN, 10, 3, 4));
+        this.addSpawn(MobCategory.MONSTER, new Biome.SpawnerData(EntityType.HOGLIN, 9, 3, 4));
         this.addSpawn(MobCategory.MONSTER, new Biome.SpawnerData(EntityType.PIGLIN, 5, 3, 4));
     }
 }

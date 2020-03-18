@@ -231,7 +231,6 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.RED_SAND);
         this.dropSelf(Blocks.GOLD_ORE);
         this.dropSelf(Blocks.IRON_ORE);
-        this.dropSelf(Blocks.NETHER_GOLD_ORE);
         this.dropSelf(Blocks.OAK_LOG);
         this.dropSelf(Blocks.SPRUCE_LOG);
         this.dropSelf(Blocks.BIRCH_LOG);
@@ -341,6 +340,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.SOUL_SAND);
         this.dropSelf(Blocks.SOUL_SOIL);
         this.dropSelf(Blocks.BASALT);
+        this.dropSelf(Blocks.POLISHED_BASALT);
         this.dropSelf(Blocks.SOUL_FIRE_TORCH);
         this.dropSelf(Blocks.CARVED_PUMPKIN);
         this.dropSelf(Blocks.JACK_O_LANTERN);
@@ -561,6 +561,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.SCAFFOLDING);
         this.dropSelf(Blocks.HONEY_BLOCK);
         this.dropSelf(Blocks.HONEYCOMB_BLOCK);
+        this.dropSelf(Blocks.RESPAWN_ANCHOR);
         this.dropSelf(Blocks.WARPED_STEM);
         this.dropSelf(Blocks.WARPED_HYPHAE);
         this.dropSelf(Blocks.WARPED_NYLIUM);
@@ -836,7 +837,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.WHITE_BANNER, BlockLoot::createBannerDrop);
         this.add(Blocks.YELLOW_BANNER, BlockLoot::createBannerDrop);
         this.add(Blocks.PLAYER_HEAD, (blockx) -> {
-            return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionCondition(blockx, LootPool.lootPool().setRolls(ConstantIntValue.exactly(1)).add(LootItem.lootTableItem(blockx).apply(CopyNbtFunction.copyData(CopyNbtFunction.DataSource.BLOCK_ENTITY).copy("Owner", "SkullOwner")))));
+            return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionCondition(blockx, LootPool.lootPool().setRolls(ConstantIntValue.exactly(1)).add(LootItem.lootTableItem(blockx).apply(CopyNbtFunction.copyData(CopyNbtFunction.DataSource.BLOCK_ENTITY).copy("SkullOwner", "SkullOwner")))));
         });
         this.add(Blocks.BEE_NEST, BlockLoot::createBeeNestDrop);
         this.add(Blocks.BEEHIVE, BlockLoot::createBeeHiveDrop);
@@ -886,6 +887,9 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         });
         this.add(Blocks.DIAMOND_ORE, (blockx) -> {
             return createOreDrop(blockx, Items.DIAMOND);
+        });
+        this.add(Blocks.NETHER_GOLD_ORE, (blockx) -> {
+            return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.GOLD_NUGGET).apply(SetItemCountFunction.setCount(RandomValueBounds.between(2.0F, 6.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
         });
         this.add(Blocks.LAPIS_ORE, (blockx) -> {
             return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.LAPIS_LAZULI).apply(SetItemCountFunction.setCount(RandomValueBounds.between(4.0F, 9.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));

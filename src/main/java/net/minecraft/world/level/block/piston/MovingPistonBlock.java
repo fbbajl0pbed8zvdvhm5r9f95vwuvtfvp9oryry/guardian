@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -36,7 +37,7 @@ public class MovingPistonBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING;
     public static final EnumProperty<PistonType> TYPE;
 
-    public MovingPistonBlock(Block.Properties properties) {
+    public MovingPistonBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(TYPE, PistonType.DEFAULT));
     }
@@ -67,14 +68,6 @@ public class MovingPistonBlock extends BaseEntityBlock {
             levelAccessor.removeBlock(blockPos2, false);
         }
 
-    }
-
-    public boolean isRedstoneConductor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return false;
-    }
-
-    public boolean isSuffocating(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return false;
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {

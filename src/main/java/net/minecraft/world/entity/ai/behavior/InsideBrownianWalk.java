@@ -13,11 +13,11 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class InsideBrownianWalk extends Behavior<PathfinderMob> {
-    private final float speed;
+    private final float speedModifier;
 
     public InsideBrownianWalk(float f) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speed = f;
+        this.speedModifier = f;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
@@ -36,7 +36,7 @@ public class InsideBrownianWalk extends Behavior<PathfinderMob> {
             return serverLevel.noCollision(pathfinderMob);
         }).findFirst();
         optional.ifPresent((blockPosx) -> {
-            pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(blockPosx, this.speed, 0)));
+            pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(blockPosx, this.speedModifier, 0)));
         });
     }
 }

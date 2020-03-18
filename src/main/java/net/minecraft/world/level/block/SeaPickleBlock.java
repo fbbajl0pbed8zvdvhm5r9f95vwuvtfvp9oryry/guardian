@@ -12,6 +12,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,13 +31,9 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
     protected static final VoxelShape THREE_AABB;
     protected static final VoxelShape FOUR_AABB;
 
-    protected SeaPickleBlock(Block.Properties properties) {
+    protected SeaPickleBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(PICKLES, 1)).setValue(WATERLOGGED, true));
-    }
-
-    public int getLightEmission(BlockState blockState) {
-        return this.isDead(blockState) ? 0 : super.getLightEmission(blockState) + 3 * (Integer)blockState.getValue(PICKLES);
     }
 
     @Nullable
@@ -51,7 +48,7 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
         }
     }
 
-    private boolean isDead(BlockState blockState) {
+    public static boolean isDead(BlockState blockState) {
         return !(Boolean)blockState.getValue(WATERLOGGED);
     }
 
@@ -111,7 +108,7 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
     }
 
     public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
-        if (!this.isDead(blockState) && serverLevel.getBlockState(blockPos.below()).is(BlockTags.CORAL_BLOCKS)) {
+        if (!isDead(blockState) && serverLevel.getBlockState(blockPos.below()).is(BlockTags.CORAL_BLOCKS)) {
             int i = true;
             int j = 1;
             int k = true;

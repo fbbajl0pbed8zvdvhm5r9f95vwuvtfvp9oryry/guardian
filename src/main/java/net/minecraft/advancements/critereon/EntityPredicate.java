@@ -27,12 +27,13 @@ public class EntityPredicate {
     private final EntityFlagsPredicate flags;
     private final EntityEquipmentPredicate equipment;
     private final PlayerPredicate player;
+    private final FishingHookPredicate fishingHook;
     @Nullable
     private final String team;
     @Nullable
     private final ResourceLocation catType;
 
-    private EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
+    private EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
         this.entityType = entityTypePredicate;
         this.distanceToPlayer = distancePredicate;
         this.location = locationPredicate;
@@ -41,6 +42,7 @@ public class EntityPredicate {
         this.flags = entityFlagsPredicate;
         this.equipment = entityEquipmentPredicate;
         this.player = playerPredicate;
+        this.fishingHook = fishingHookPredicate;
         this.team = string;
         this.catType = resourceLocation;
     }
@@ -77,6 +79,8 @@ public class EntityPredicate {
                 return false;
             } else if (!this.player.matches(entity)) {
                 return false;
+            } else if (!this.fishingHook.matches(entity)) {
+                return false;
             } else {
                 if (this.team != null) {
                     Team team = entity.getTeam();
@@ -101,9 +105,10 @@ public class EntityPredicate {
             EntityFlagsPredicate entityFlagsPredicate = EntityFlagsPredicate.fromJson(jsonObject.get("flags"));
             EntityEquipmentPredicate entityEquipmentPredicate = EntityEquipmentPredicate.fromJson(jsonObject.get("equipment"));
             PlayerPredicate playerPredicate = PlayerPredicate.fromJson(jsonObject.get("player"));
+            FishingHookPredicate fishingHookPredicate = FishingHookPredicate.fromJson(jsonObject.get("fishing_hook"));
             String string = GsonHelper.getAsString(jsonObject, "team", (String)null);
             ResourceLocation resourceLocation = jsonObject.has("catType") ? new ResourceLocation(GsonHelper.getAsString(jsonObject, "catType")) : null;
-            return (new Builder()).entityType(entityTypePredicate).distance(distancePredicate).located(locationPredicate).effects(mobEffectsPredicate).nbt(nbtPredicate).flags(entityFlagsPredicate).equipment(entityEquipmentPredicate).player(playerPredicate).team(string).catType(resourceLocation).build();
+            return (new Builder()).entityType(entityTypePredicate).distance(distancePredicate).located(locationPredicate).effects(mobEffectsPredicate).nbt(nbtPredicate).flags(entityFlagsPredicate).equipment(entityEquipmentPredicate).player(playerPredicate).fishingHook(fishingHookPredicate).team(string).catType(resourceLocation).build();
         } else {
             return ANY;
         }
@@ -137,6 +142,7 @@ public class EntityPredicate {
             jsonObject.add("flags", this.flags.serializeToJson());
             jsonObject.add("equipment", this.equipment.serializeToJson());
             jsonObject.add("player", this.player.serializeToJson());
+            jsonObject.add("fishing_hook", this.fishingHook.serializeToJson());
             jsonObject.addProperty("team", this.team);
             if (this.catType != null) {
                 jsonObject.addProperty("catType", this.catType.toString());
@@ -167,7 +173,7 @@ public class EntityPredicate {
     }
 
     static {
-        ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, (String)null, (ResourceLocation)null);
+        ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, FishingHookPredicate.ANY, (String)null, (ResourceLocation)null);
         ANY_ARRAY = new EntityPredicate[0];
     }
 
@@ -180,6 +186,7 @@ public class EntityPredicate {
         private EntityFlagsPredicate flags;
         private EntityEquipmentPredicate equipment;
         private PlayerPredicate player;
+        private FishingHookPredicate fishingHook;
         private String team;
         private ResourceLocation catType;
 
@@ -192,6 +199,7 @@ public class EntityPredicate {
             this.flags = EntityFlagsPredicate.ANY;
             this.equipment = EntityEquipmentPredicate.ANY;
             this.player = PlayerPredicate.ANY;
+            this.fishingHook = FishingHookPredicate.ANY;
         }
 
         public static Builder entity() {
@@ -253,6 +261,11 @@ public class EntityPredicate {
             return this;
         }
 
+        public Builder fishingHook(FishingHookPredicate fishingHookPredicate) {
+            this.fishingHook = fishingHookPredicate;
+            return this;
+        }
+
         public Builder team(@Nullable String string) {
             this.team = string;
             return this;
@@ -264,7 +277,7 @@ public class EntityPredicate {
         }
 
         public EntityPredicate build() {
-            return new EntityPredicate(this.entityType, this.distanceToPlayer, this.location, this.effects, this.nbt, this.flags, this.equipment, this.player, this.team, this.catType);
+            return new EntityPredicate(this.entityType, this.distanceToPlayer, this.location, this.effects, this.nbt, this.flags, this.equipment, this.player, this.fishingHook, this.team, this.catType);
         }
     }
 }

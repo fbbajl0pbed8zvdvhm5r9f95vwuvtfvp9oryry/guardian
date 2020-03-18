@@ -20,7 +20,7 @@ public class LootContextParamSets {
         builder.required(LootContextParams.BLOCK_POS).required(LootContextParams.THIS_ENTITY);
     });
     public static final LootContextParamSet FISHING = register("fishing", (builder) -> {
-        builder.required(LootContextParams.BLOCK_POS).required(LootContextParams.TOOL);
+        builder.required(LootContextParams.BLOCK_POS).required(LootContextParams.TOOL).required(LootContextParams.THIS_ENTITY);
     });
     public static final LootContextParamSet ENTITY = register("entity", (builder) -> {
         builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.BLOCK_POS).required(LootContextParams.DAMAGE_SOURCE).optional(LootContextParams.KILLER_ENTITY).optional(LootContextParams.DIRECT_KILLER_ENTITY).optional(LootContextParams.LAST_DAMAGE_PLAYER);

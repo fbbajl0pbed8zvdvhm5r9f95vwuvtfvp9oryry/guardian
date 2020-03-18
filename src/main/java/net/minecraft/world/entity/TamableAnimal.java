@@ -39,10 +39,8 @@ public abstract class TamableAnimal extends Animal {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.getOwnerUUID() == null) {
-            compoundTag.putString("OwnerUUID", "");
-        } else {
-            compoundTag.putString("OwnerUUID", this.getOwnerUUID().toString());
+        if (this.getOwnerUUID() != null) {
+            compoundTag.putUUID("Owner", this.getOwnerUUID());
         }
 
         compoundTag.putBoolean("Sitting", this.orderedToSit);
@@ -50,17 +48,17 @@ public abstract class TamableAnimal extends Animal {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        String string3;
-        if (compoundTag.contains("OwnerUUID", 8)) {
-            string3 = compoundTag.getString("OwnerUUID");
+        UUID uUID2;
+        if (compoundTag.hasUUID("Owner")) {
+            uUID2 = compoundTag.getUUID("Owner");
         } else {
-            String string2 = compoundTag.getString("Owner");
-            string3 = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), string2);
+            String string = compoundTag.getString("Owner");
+            uUID2 = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), string);
         }
 
-        if (!string3.isEmpty()) {
+        if (uUID2 != null) {
             try {
-                this.setOwnerUUID(UUID.fromString(string3));
+                this.setOwnerUUID(uUID2);
                 this.setTame(true);
             } catch (Throwable var4) {
                 this.setTame(false);

@@ -2,8 +2,6 @@ package net.minecraft.world.level.block;
 
 import java.util.Iterator;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,7 +29,7 @@ public class FarmBlock extends Block {
     public static final IntegerProperty MOISTURE;
     protected static final VoxelShape SHAPE;
 
-    protected FarmBlock(Block.Properties properties) {
+    protected FarmBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(MOISTURE, 0));
     }
@@ -63,19 +62,22 @@ public class FarmBlock extends Block {
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (!blockState.canSurvive(serverLevel, blockPos)) {
             turnToDirt(blockState, serverLevel, blockPos);
-        } else {
-            int i = (Integer)blockState.getValue(MOISTURE);
-            if (!isNearWater(serverLevel, blockPos) && !serverLevel.isRainingAt(blockPos.above())) {
-                if (i > 0) {
-                    serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(MOISTURE, i - 1), 2);
-                } else if (!isUnderCrops(serverLevel, blockPos)) {
-                    turnToDirt(blockState, serverLevel, blockPos);
-                }
-            } else if (i < 7) {
-                serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(MOISTURE, 7), 2);
-            }
-
         }
+
+    }
+
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        int i = (Integer)blockState.getValue(MOISTURE);
+        if (!isNearWater(serverLevel, blockPos) && !serverLevel.isRainingAt(blockPos.above())) {
+            if (i > 0) {
+                serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(MOISTURE, i - 1), 2);
+            } else if (!isUnderCrops(serverLevel, blockPos)) {
+                turnToDirt(blockState, serverLevel, blockPos);
+            }
+        } else if (i < 7) {
+            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(MOISTURE, 7), 2);
+        }
+
     }
 
     public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
@@ -116,11 +118,6 @@ public class FarmBlock extends Block {
 
     public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isViewBlocking(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return true;
     }
 
     static {

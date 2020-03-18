@@ -18,6 +18,10 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
         this.delay = 0;
     }
 
+    public boolean canPlaySound() {
+        return !this.guardian.isSilent();
+    }
+
     public void tick() {
         if (!this.guardian.removed && this.guardian.getTarget() == null) {
             this.x = (float)this.guardian.getX();

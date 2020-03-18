@@ -7,7 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
@@ -60,6 +62,10 @@ public class DebugLevelSource extends ChunkGenerator<DebugGeneratorSettings> {
 
     public int getBaseHeight(int i, int j, Heightmap.Types types) {
         return 0;
+    }
+
+    public BlockGetter getBaseColumn(int i, int j) {
+        return new NoiseColumn(new BlockState[0]);
     }
 
     public static BlockState getBlockStateFor(int i, int j) {

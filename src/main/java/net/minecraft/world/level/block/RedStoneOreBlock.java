@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -23,13 +24,9 @@ import net.minecraft.world.phys.BlockHitResult;
 public class RedStoneOreBlock extends Block {
     public static final BooleanProperty LIT;
 
-    public RedStoneOreBlock(Block.Properties properties) {
+    public RedStoneOreBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)this.defaultBlockState().setValue(LIT, false));
-    }
-
-    public int getLightEmission(BlockState blockState) {
-        return (Boolean)blockState.getValue(LIT) ? super.getLightEmission(blockState) : 0;
     }
 
     public void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {
@@ -60,7 +57,11 @@ public class RedStoneOreBlock extends Block {
 
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    public boolean isRandomlyTicking(BlockState blockState) {
+        return (Boolean)blockState.getValue(LIT);
+    }
+
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if ((Boolean)blockState.getValue(LIT)) {
             serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(LIT, false), 3);
         }

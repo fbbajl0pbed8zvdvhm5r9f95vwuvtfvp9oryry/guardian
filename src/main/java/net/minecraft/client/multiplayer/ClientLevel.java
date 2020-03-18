@@ -96,7 +96,7 @@ public class ClientLevel extends Level {
         }, supplier, true);
         this.connection = clientPacketListener;
         this.levelRenderer = levelRenderer;
-        this.setSpawnPos(new BlockPos(8, 64, 8));
+        this.setDefaultSpawnPos(new BlockPos(8, 64, 8));
         this.updateSkyBrightness();
         this.prepareWeather();
     }

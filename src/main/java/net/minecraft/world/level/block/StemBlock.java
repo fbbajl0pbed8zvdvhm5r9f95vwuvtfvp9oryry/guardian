@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -25,7 +26,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
     protected static final VoxelShape[] SHAPE_BY_AGE;
     private final StemGrownBlock fruit;
 
-    protected StemBlock(StemGrownBlock stemGrownBlock, Block.Properties properties) {
+    protected StemBlock(StemGrownBlock stemGrownBlock, BlockBehaviour.Properties properties) {
         super(properties);
         this.fruit = stemGrownBlock;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0));
@@ -39,8 +40,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
         return blockState.getBlock() == Blocks.FARMLAND;
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        super.tick(blockState, serverLevel, blockPos, random);
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (serverLevel.getRawBrightness(blockPos, 0) >= 9) {
             float f = CropBlock.getGrowthSpeed(this, serverLevel, blockPos);
             if (random.nextInt((int)(25.0F / f) + 1) == 0) {
@@ -91,7 +91,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
         BlockState blockState2 = (BlockState)blockState.setValue(AGE, i);
         serverLevel.setBlock(blockPos, blockState2, 2);
         if (i == 7) {
-            blockState2.tick(serverLevel, blockPos, serverLevel.random);
+            blockState2.randomTick(serverLevel, blockPos, serverLevel.random);
         }
 
     }

@@ -90,18 +90,6 @@ public class DerivedLevelData extends LevelData {
     public void setGameTime(long l) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setXSpawn(int i) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setYSpawn(int i) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setZSpawn(int i) {
-    }
-
     public void setDayTime(long l) {
     }
 

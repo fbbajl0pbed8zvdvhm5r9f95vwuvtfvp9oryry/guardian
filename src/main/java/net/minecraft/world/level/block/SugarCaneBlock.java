@@ -9,6 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,7 +22,7 @@ public class SugarCaneBlock extends Block {
     public static final IntegerProperty AGE;
     protected static final VoxelShape SHAPE;
 
-    protected SugarCaneBlock(Block.Properties properties) {
+    protected SugarCaneBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0));
     }
@@ -33,7 +34,12 @@ public class SugarCaneBlock extends Block {
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (!blockState.canSurvive(serverLevel, blockPos)) {
             serverLevel.destroyBlock(blockPos, true);
-        } else if (serverLevel.isEmptyBlock(blockPos.above())) {
+        }
+
+    }
+
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+        if (serverLevel.isEmptyBlock(blockPos.above())) {
             int i;
             for(i = 1; serverLevel.getBlockState(blockPos.below(i)).getBlock() == this; ++i) {
             }

@@ -23,7 +23,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.item.DirectionalPlaceContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -147,7 +146,7 @@ public class FallingBlockEntity extends Entity {
                     if (blockState.getBlock() != Blocks.MOVING_PISTON) {
                         this.remove();
                         if (!this.cancelDrop) {
-                            boolean bl3 = blockState.canBeReplaced((BlockPlaceContext)(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)));
+                            boolean bl3 = blockState.canBeReplaced(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP));
                             boolean bl4 = FallingBlock.isFree(this.level.getBlockState(blockPos2.below())) && (!bl || !bl2);
                             boolean bl5 = this.blockState.canSurvive(this.level, blockPos2) && !bl4;
                             if (bl3 && bl5) {
@@ -157,7 +156,7 @@ public class FallingBlockEntity extends Entity {
 
                                 if (this.level.setBlock(blockPos2, this.blockState, 3)) {
                                     if (block instanceof FallingBlock) {
-                                        ((FallingBlock)block).onLand(this.level, blockPos2, this.blockState, blockState);
+                                        ((FallingBlock)block).onLand(this.level, blockPos2, this.blockState, blockState, this);
                                     }
 
                                     if (this.blockData != null && block instanceof EntityBlock) {
@@ -185,7 +184,7 @@ public class FallingBlockEntity extends Entity {
                                 this.spawnAtLocation(block);
                             }
                         } else if (block instanceof FallingBlock) {
-                            ((FallingBlock)block).onBroken(this.level, blockPos2);
+                            ((FallingBlock)block).onBroken(this.level, blockPos2, this);
                         }
                     }
                 }

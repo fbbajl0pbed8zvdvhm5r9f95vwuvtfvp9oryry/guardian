@@ -13,7 +13,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -23,13 +23,9 @@ public class RedstoneTorchBlock extends TorchBlock {
     public static final BooleanProperty LIT;
     private static final Map<BlockGetter, List<Toggle>> RECENT_TOGGLES;
 
-    protected RedstoneTorchBlock(Block.Properties properties) {
+    protected RedstoneTorchBlock(BlockBehaviour.Properties properties) {
         super(properties, DustParticleOptions.REDSTONE);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(LIT, true));
-    }
-
-    public int getTickDelay(LevelReader levelReader) {
-        return 2;
     }
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
@@ -65,33 +61,30 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        handleTick(blockState, serverLevel, blockPos, random, this.hasNeighborSignal(serverLevel, blockPos, blockState));
-    }
+        boolean bl = this.hasNeighborSignal(serverLevel, blockPos, blockState);
+        List<Toggle> list = (List)RECENT_TOGGLES.get(serverLevel);
 
-    public static void handleTick(BlockState blockState, Level level, BlockPos blockPos, Random random, boolean bl) {
-        List<Toggle> list = (List)RECENT_TOGGLES.get(level);
-
-        while(list != null && !list.isEmpty() && level.getGameTime() - ((Toggle)list.get(0)).when > 60L) {
+        while(list != null && !list.isEmpty() && serverLevel.getGameTime() - ((Toggle)list.get(0)).when > 60L) {
             list.remove(0);
         }
 
         if ((Boolean)blockState.getValue(LIT)) {
             if (bl) {
-                level.setBlock(blockPos, (BlockState)blockState.setValue(LIT, false), 3);
-                if (isToggledTooFrequently(level, blockPos, true)) {
-                    level.levelEvent(1502, blockPos, 0);
-                    level.getBlockTicks().scheduleTick(blockPos, level.getBlockState(blockPos).getBlock(), 160);
+                serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(LIT, false), 3);
+                if (isToggledTooFrequently(serverLevel, blockPos, true)) {
+                    serverLevel.levelEvent(1502, blockPos, 0);
+                    serverLevel.getBlockTicks().scheduleTick(blockPos, serverLevel.getBlockState(blockPos).getBlock(), 160);
                 }
             }
-        } else if (!bl && !isToggledTooFrequently(level, blockPos, false)) {
-            level.setBlock(blockPos, (BlockState)blockState.setValue(LIT, true), 3);
+        } else if (!bl && !isToggledTooFrequently(serverLevel, blockPos, false)) {
+            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(LIT, true), 3);
         }
 
     }
 
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         if ((Boolean)blockState.getValue(LIT) == this.hasNeighborSignal(level, blockPos, blockState) && !level.getBlockTicks().willTickThisTick(blockPos, this)) {
-            level.getBlockTicks().scheduleTick(blockPos, this, this.getTickDelay(level));
+            level.getBlockTicks().scheduleTick(blockPos, this, 2);
         }
 
     }
@@ -112,10 +105,6 @@ public class RedstoneTorchBlock extends TorchBlock {
             double f = (double)blockPos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             level.addParticle(this.flameParticle, d, e, f, 0.0, 0.0, 0.0);
         }
-    }
-
-    public int getLightEmission(BlockState blockState) {
-        return (Boolean)blockState.getValue(LIT) ? super.getLightEmission(blockState) : 0;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

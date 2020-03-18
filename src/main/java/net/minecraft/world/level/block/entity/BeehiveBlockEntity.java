@@ -147,7 +147,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         } else {
             compoundTag.remove("Passengers");
             compoundTag.remove("Leash");
-            compoundTag.removeUUID("UUID");
+            compoundTag.remove("UUID");
             Direction direction = (Direction)blockState.getValue(BeehiveBlock.FACING);
             BlockPos blockPos2 = blockPos.relative(direction);
             boolean bl = !this.level.getBlockState(blockPos2).getCollisionShape(this.level, blockPos2).isEmpty();
@@ -277,7 +277,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
 
         while(var2.hasNext()) {
             BeeData beeData = (BeeData)var2.next();
-            beeData.entityData.removeUUID("UUID");
+            beeData.entityData.remove("UUID");
             CompoundTag compoundTag = new CompoundTag();
             compoundTag.put("EntityData", beeData.entityData);
             compoundTag.putInt("TicksInHive", beeData.ticksInHive);
@@ -294,7 +294,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         private final int minOccupationTicks;
 
         private BeeData(CompoundTag compoundTag, int i, int j) {
-            compoundTag.removeUUID("UUID");
+            compoundTag.remove("UUID");
             this.entityData = compoundTag;
             this.ticksInHive = i;
             this.minOccupationTicks = j;

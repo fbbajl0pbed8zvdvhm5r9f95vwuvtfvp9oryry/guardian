@@ -198,6 +198,21 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
+    public float getCurrentMood() {
+        Iterator var1 = this.ambientSoundHandlers.iterator();
+
+        AmbientSoundHandler ambientSoundHandler;
+        do {
+            if (!var1.hasNext()) {
+                return 0.0F;
+            }
+
+            ambientSoundHandler = (AmbientSoundHandler)var1.next();
+        } while(!(ambientSoundHandler instanceof BiomeAmbientSoundsHandler));
+
+        return ((BiomeAmbientSoundsHandler)ambientSoundHandler).getMoodiness();
+    }
+
     private void sendPosition() {
         boolean bl = this.isSprinting();
         if (bl != this.wasSprinting) {

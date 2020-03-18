@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.util.RandomPos;
 import net.minecraft.world.phys.Vec3;
 
 public class RandomStroll extends Behavior<PathfinderMob> {
-    private final float speed;
+    private final float speedModifier;
     private final int maxHorizontalDistance;
     private final int maxVerticalDistance;
 
@@ -21,7 +21,7 @@ public class RandomStroll extends Behavior<PathfinderMob> {
 
     public RandomStroll(float f, int i, int j) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speed = f;
+        this.speedModifier = f;
         this.maxHorizontalDistance = i;
         this.maxVerticalDistance = j;
     }
@@ -29,7 +29,7 @@ public class RandomStroll extends Behavior<PathfinderMob> {
     protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
         Optional<Vec3> optional = Optional.ofNullable(RandomPos.getLandPos(pathfinderMob, this.maxHorizontalDistance, this.maxVerticalDistance));
         pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map((vec3) -> {
-            return new WalkTarget(vec3, this.speed, 0);
+            return new WalkTarget(vec3, this.speedModifier, 0);
         }));
     }
 }

@@ -8,8 +8,11 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 public class Mount<E extends LivingEntity> extends Behavior<E> {
-    public Mount() {
+    private final float speedModifier;
+
+    public Mount(float f) {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.RIDE_TARGET, MemoryStatus.VALUE_PRESENT));
+        this.speedModifier = f;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, E livingEntity) {
@@ -20,7 +23,7 @@ public class Mount<E extends LivingEntity> extends Behavior<E> {
         if (this.isCloseEnoughToStartRiding(livingEntity)) {
             livingEntity.startRiding(this.getRidableEntity(livingEntity));
         } else {
-            BehaviorUtils.setWalkAndLookTargetMemories(livingEntity, (Entity)this.getRidableEntity(livingEntity), 1);
+            BehaviorUtils.setWalkAndLookTargetMemories(livingEntity, (Entity)this.getRidableEntity(livingEntity), this.speedModifier, 1);
         }
 
     }

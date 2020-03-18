@@ -9,6 +9,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -20,7 +21,7 @@ public class BeetrootBlock extends CropBlock {
     public static final IntegerProperty AGE;
     private static final VoxelShape[] SHAPE_BY_AGE;
 
-    public BeetrootBlock(Block.Properties properties) {
+    public BeetrootBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -37,9 +38,9 @@ public class BeetrootBlock extends CropBlock {
         return Items.BEETROOT_SEEDS;
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (random.nextInt(3) != 0) {
-            super.tick(blockState, serverLevel, blockPos, random);
+            super.randomTick(blockState, serverLevel, blockPos, random);
         }
 
     }

@@ -11,7 +11,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -53,8 +52,8 @@ public class ConduitBlockEntity extends BlockEntity implements TickableBlockEnti
 
     public void load(CompoundTag compoundTag) {
         super.load(compoundTag);
-        if (compoundTag.contains("target_uuid")) {
-            this.destroyTargetUUID = NbtUtils.loadUUIDTag(compoundTag.getCompound("target_uuid"));
+        if (compoundTag.hasUUID("Target")) {
+            this.destroyTargetUUID = compoundTag.getUUID("Target");
         } else {
             this.destroyTargetUUID = null;
         }
@@ -64,7 +63,7 @@ public class ConduitBlockEntity extends BlockEntity implements TickableBlockEnti
     public CompoundTag save(CompoundTag compoundTag) {
         super.save(compoundTag);
         if (this.destroyTarget != null) {
-            compoundTag.put("target_uuid", NbtUtils.createUUIDTag(this.destroyTarget.getUUID()));
+            compoundTag.putUUID("Target", this.destroyTarget.getUUID());
         }
 
         return compoundTag;

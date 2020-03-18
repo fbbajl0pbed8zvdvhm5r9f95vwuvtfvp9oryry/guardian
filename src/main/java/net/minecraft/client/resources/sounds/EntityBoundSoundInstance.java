@@ -24,6 +24,10 @@ public class EntityBoundSoundInstance extends AbstractTickableSoundInstance {
         this.z = (float)this.entity.getZ();
     }
 
+    public boolean canPlaySound() {
+        return !this.entity.isSilent();
+    }
+
     public void tick() {
         if (this.entity.removed) {
             this.stop();

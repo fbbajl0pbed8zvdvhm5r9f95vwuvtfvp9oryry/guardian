@@ -95,40 +95,39 @@ public class RealmsTextureManager {
                             httpURLConnection.setDoInput(true);
                             httpURLConnection.setDoOutput(false);
                             httpURLConnection.connect();
-                            if (httpURLConnection.getResponseCode() / 100 == 2) {
-                                BufferedImage bufferedImage2;
-                                try {
-                                    bufferedImage2 = ImageIO.read(httpURLConnection.getInputStream());
-                                } catch (Exception var17) {
-                                    RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                                    return;
-                                } finally {
-                                    IOUtils.closeQuietly(httpURLConnection.getInputStream());
-                                }
-
-                                bufferedImage2 = (new SkinProcessor()).process(bufferedImage2);
-                                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                                ImageIO.write(bufferedImage2, "png", byteArrayOutputStream);
-                                RealmsTextureManager.FETCHED_SKINS.put(string, (new Base64()).encodeToString(byteArrayOutputStream.toByteArray()));
-                                RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
+                            if (httpURLConnection.getResponseCode() / 100 != 2) {
+                                RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
                                 return;
                             }
 
-                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                            BufferedImage bufferedImage2;
+                            try {
+                                bufferedImage2 = ImageIO.read(httpURLConnection.getInputStream());
+                            } catch (Exception var17) {
+                                RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                                return;
+                            } finally {
+                                IOUtils.closeQuietly(httpURLConnection.getInputStream());
+                            }
+
+                            bufferedImage2 = (new SkinProcessor()).process(bufferedImage2);
+                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                            ImageIO.write(bufferedImage2, "png", byteArrayOutputStream);
+                            RealmsTextureManager.FETCHED_SKINS.put(string, (new Base64()).encodeToString(byteArrayOutputStream.toByteArray()));
+                            RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
                         } catch (Exception var19) {
                             RealmsTextureManager.LOGGER.error((String)"Couldn't download http texture", (Throwable)var19);
                             RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                            return;
                         } finally {
                             if (httpURLConnection != null) {
                                 httpURLConnection.disconnect();
                             }
 
                         }
-
                     } else {
                         RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
                     }
+
                 }
             };
             thread.setDaemon(true);

@@ -16,6 +16,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -33,7 +34,7 @@ public class TripWireHookBlock extends Block {
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape EAST_AABB;
 
-    public TripWireHookBlock(Block.Properties properties) {
+    public TripWireHookBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(POWERED, false)).setValue(ATTACHED, false));
     }
@@ -123,7 +124,7 @@ public class TripWireHookBlock extends Block {
                 bl6 |= bl7 && bl8;
                 blockStates[k] = blockState3;
                 if (k == i) {
-                    level.getBlockTicks().scheduleTick(blockPos, this, this.getTickDelay(level));
+                    level.getBlockTicks().scheduleTick(blockPos, this, 10);
                     bl5 &= bl7;
                 }
             }

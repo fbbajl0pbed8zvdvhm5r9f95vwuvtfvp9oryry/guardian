@@ -24,6 +24,10 @@ public class MinecartSoundInstance extends AbstractTickableSoundInstance {
         this.z = (float)abstractMinecart.getZ();
     }
 
+    public boolean canPlaySound() {
+        return !this.minecart.isSilent();
+    }
+
     public boolean canStartSilent() {
         return true;
     }

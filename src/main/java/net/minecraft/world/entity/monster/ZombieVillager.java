@@ -228,7 +228,10 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         }
 
         villager.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
-        serverLevel.levelEvent((Player)null, 1027, this.blockPosition(), 0);
+        if (!this.isSilent()) {
+            serverLevel.levelEvent((Player)null, 1027, this.blockPosition(), 0);
+        }
+
     }
 
     private int getConversionProgress() {

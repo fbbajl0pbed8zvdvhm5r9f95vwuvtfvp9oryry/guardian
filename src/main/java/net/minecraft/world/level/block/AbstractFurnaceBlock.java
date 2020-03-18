@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -25,13 +26,9 @@ public abstract class AbstractFurnaceBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING;
     public static final BooleanProperty LIT;
 
-    protected AbstractFurnaceBlock(Block.Properties properties) {
+    protected AbstractFurnaceBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(LIT, false));
-    }
-
-    public int getLightEmission(BlockState blockState) {
-        return (Boolean)blockState.getValue(LIT) ? super.getLightEmission(blockState) : 0;
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {

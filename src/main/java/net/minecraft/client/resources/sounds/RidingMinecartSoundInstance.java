@@ -24,6 +24,10 @@ public class RidingMinecartSoundInstance extends AbstractTickableSoundInstance {
         this.volume = 0.0F;
     }
 
+    public boolean canPlaySound() {
+        return !this.minecart.isSilent();
+    }
+
     public boolean canStartSilent() {
         return true;
     }
