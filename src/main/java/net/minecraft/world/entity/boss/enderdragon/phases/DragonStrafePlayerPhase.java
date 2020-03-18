@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -63,7 +64,10 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                         double r = this.attackTarget.getX() - o;
                         double s = this.attackTarget.getY(0.5) - p;
                         double t = this.attackTarget.getZ() - q;
-                        this.dragon.level.levelEvent(null, 1017, this.dragon.blockPosition(), 0);
+                        if (!this.dragon.isSilent()) {
+                            this.dragon.level.levelEvent(null, 1017, this.dragon.blockPosition(), 0);
+                        }
+
                         DragonFireball dragonFireball = new DragonFireball(this.dragon.level, this.dragon, r, s, t);
                         dragonFireball.moveTo(o, p, q, 0.0F, 0.0F);
                         this.dragon.level.addFreshEntity(dragonFireball);
@@ -122,15 +126,15 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
 
     private void navigateToNextPathNode() {
         if (this.currentPath != null && !this.currentPath.isDone()) {
-            Vec3 vec3 = this.currentPath.currentPos();
+            Vec3i vec3i = this.currentPath.currentPos();
             this.currentPath.next();
-            double d = vec3.x;
-            double e = vec3.z;
+            double d = vec3i.getX();
+            double e = vec3i.getZ();
 
             double f;
             do {
-                f = vec3.y + this.dragon.getRandom().nextFloat() * 20.0F;
-            } while (f < vec3.y);
+                f = vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
+            } while (f < vec3i.getY());
 
             this.targetLocation = new Vec3(d, f, e);
         }

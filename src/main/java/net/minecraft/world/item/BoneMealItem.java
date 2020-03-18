@@ -128,19 +128,34 @@ public class BoneMealItem extends Item {
 
         BlockState blockState = levelAccessor.getBlockState(blockPos);
         if (!blockState.isAir()) {
+            double d = 0.5;
+            double e;
+            if (!blockState.getFluidState().isEmpty()) {
+                i *= 3;
+                e = 1.0;
+                d = 3.0;
+            } else if (blockState.isSolidRender(levelAccessor, blockPos)) {
+                blockPos = blockPos.above();
+                i *= 3;
+                d = 3.0;
+                e = 1.0;
+            } else {
+                e = blockState.getShape(levelAccessor, blockPos).max(Direction.Axis.Y);
+            }
+
+            levelAccessor.addParticle(ParticleTypes.HAPPY_VILLAGER, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+
             for (int j = 0; j < i; j++) {
-                double d = random.nextGaussian() * 0.02;
-                double e = random.nextGaussian() * 0.02;
-                double f = random.nextGaussian() * 0.02;
-                levelAccessor.addParticle(
-                    ParticleTypes.HAPPY_VILLAGER,
-                    blockPos.getX() + random.nextFloat(),
-                    blockPos.getY() + random.nextFloat() * blockState.getShape(levelAccessor, blockPos).max(Direction.Axis.Y),
-                    blockPos.getZ() + random.nextFloat(),
-                    d,
-                    e,
-                    f
-                );
+                double h = random.nextGaussian() * 0.02;
+                double k = random.nextGaussian() * 0.02;
+                double l = random.nextGaussian() * 0.02;
+                double m = 0.5 - d;
+                double n = blockPos.getX() + m + random.nextDouble() * d * 2.0;
+                double o = blockPos.getY() + random.nextDouble() * e;
+                double p = blockPos.getZ() + m + random.nextDouble() * d * 2.0;
+                if (!levelAccessor.getBlockState(new BlockPos(n, o, p).below()).isAir()) {
+                    levelAccessor.addParticle(ParticleTypes.HAPPY_VILLAGER, n, o, p, h, k, l);
+                }
             }
         }
     }

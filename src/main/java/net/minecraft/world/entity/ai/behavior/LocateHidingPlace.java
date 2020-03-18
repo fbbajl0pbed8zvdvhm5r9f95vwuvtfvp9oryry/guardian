@@ -14,7 +14,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 
 public class LocateHidingPlace extends Behavior<LivingEntity> {
-    private final float speed;
+    private final float speedModifier;
     private final int radius;
     private final int closeEnoughDist;
     private Optional<BlockPos> currentPos = Optional.empty();
@@ -31,7 +31,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
             )
         );
         this.radius = i;
-        this.speed = f;
+        this.speedModifier = f;
         this.closeEnoughDist = j;
     }
 
@@ -77,7 +77,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
             brain.eraseMemory(MemoryModuleType.INTERACTION_TARGET);
             brain.setMemory(MemoryModuleType.HIDING_PLACE, GlobalPos.of(serverLevel.getDimension().getType(), optional.get()));
             if (!optional.get().closerThan(livingEntity.position(), this.closeEnoughDist)) {
-                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(optional.get(), this.speed, this.closeEnoughDist));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(optional.get(), this.speedModifier, this.closeEnoughDist));
             }
         }
     }

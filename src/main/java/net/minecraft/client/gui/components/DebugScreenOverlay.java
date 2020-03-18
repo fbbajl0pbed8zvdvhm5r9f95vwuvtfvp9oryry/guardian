@@ -351,7 +351,7 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add(String.format("Looking at liquid: %d %d %d", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()));
         }
 
-        list.add(this.minecraft.getSoundManager().getDebugString());
+        list.add(this.minecraft.getSoundManager().getDebugString() + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
         return list;
     }
 

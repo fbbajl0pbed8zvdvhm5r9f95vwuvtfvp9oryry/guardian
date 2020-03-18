@@ -5,13 +5,17 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Random;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -146,6 +150,17 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
 
     @Override
     public int getBaseHeight(int i, int j, Heightmap.Types types) {
+        return this.iterateNoiseColumn(i, j, null, types.isOpaque());
+    }
+
+    @Override
+    public BlockGetter getBaseColumn(int i, int j) {
+        BlockState[] blockStates = new BlockState[this.chunkCountY * this.chunkHeight];
+        this.iterateNoiseColumn(i, j, blockStates, null);
+        return new NoiseColumn(blockStates);
+    }
+
+    private int iterateNoiseColumn(int i, int j, @Nullable BlockState[] blockStates, @Nullable Predicate<BlockState> predicate) {
         int k = Math.floorDiv(i, this.chunkWidth);
         int l = Math.floorDiv(j, this.chunkWidth);
         int m = Math.floorMod(i, this.chunkWidth);
@@ -158,38 +173,46 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
             this.makeAndFillNoiseColumn(k + 1, l),
             this.makeAndFillNoiseColumn(k + 1, l + 1)
         };
-        int o = this.getSeaLevel();
 
-        for (int p = this.chunkCountY - 1; p >= 0; p--) {
-            double f = ds[0][p];
-            double g = ds[1][p];
-            double h = ds[2][p];
-            double q = ds[3][p];
-            double r = ds[0][p + 1];
-            double s = ds[1][p + 1];
-            double t = ds[2][p + 1];
-            double u = ds[3][p + 1];
+        for (int o = this.chunkCountY - 1; o >= 0; o--) {
+            double f = ds[0][o];
+            double g = ds[1][o];
+            double h = ds[2][o];
+            double p = ds[3][o];
+            double q = ds[0][o + 1];
+            double r = ds[1][o + 1];
+            double s = ds[2][o + 1];
+            double t = ds[3][o + 1];
 
-            for (int v = this.chunkHeight - 1; v >= 0; v--) {
-                double w = (double)v / this.chunkHeight;
-                double x = Mth.lerp3(w, d, e, f, r, h, t, g, s, q, u);
-                int y = p * this.chunkHeight + v;
-                if (x > 0.0 || y < o) {
-                    BlockState blockState;
-                    if (x > 0.0) {
-                        blockState = this.defaultBlock;
-                    } else {
-                        blockState = this.defaultFluid;
-                    }
+            for (int u = this.chunkHeight - 1; u >= 0; u--) {
+                double v = (double)u / this.chunkHeight;
+                double w = Mth.lerp3(v, d, e, f, q, h, s, g, r, p, t);
+                int x = o * this.chunkHeight + u;
+                BlockState blockState = this.generateBaseState(w, x);
+                if (blockStates != null) {
+                    blockStates[x] = blockState;
+                }
 
-                    if (types.isOpaque().test(blockState)) {
-                        return y + 1;
-                    }
+                if (predicate != null && predicate.test(blockState)) {
+                    return x + 1;
                 }
             }
         }
 
         return 0;
+    }
+
+    protected BlockState generateBaseState(double d, int i) {
+        BlockState blockState;
+        if (d > 0.0) {
+            blockState = this.defaultBlock;
+        } else if (i < this.getSeaLevel()) {
+            blockState = this.defaultFluid;
+        } else {
+            blockState = AIR;
+        }
+
+        return blockState;
     }
 
     protected abstract void fillNoiseColumn(double[] ds, int i, int j);
@@ -265,22 +288,21 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
 
     @Override
     public void fillFromNoise(LevelAccessor levelAccessor, ChunkAccess chunkAccess) {
-        int i = this.getSeaLevel();
         ObjectList<StructurePiece> objectList = new ObjectArrayList<>(10);
         ObjectList<JigsawJunction> objectList2 = new ObjectArrayList<>(32);
         ChunkPos chunkPos = chunkAccess.getPos();
-        int j = chunkPos.x;
-        int k = chunkPos.z;
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        int k = i << 4;
         int l = j << 4;
-        int m = k << 4;
 
         for (StructureFeature<?> structureFeature : Feature.NOISE_AFFECTING_FEATURES) {
             String string = structureFeature.getFeatureName();
             LongIterator longIterator = chunkAccess.getReferencesForFeature(string).iterator();
 
             while (longIterator.hasNext()) {
-                long n = longIterator.nextLong();
-                ChunkPos chunkPos2 = new ChunkPos(n);
+                long m = longIterator.nextLong();
+                ChunkPos chunkPos2 = new ChunkPos(m);
                 ChunkAccess chunkAccess2 = levelAccessor.getChunk(chunkPos2.x, chunkPos2.z);
                 StructureStart structureStart = chunkAccess2.getStartForFeature(string);
                 if (structureStart != null && structureStart.isValid()) {
@@ -294,9 +316,9 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
                                 }
 
                                 for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
-                                    int o = jigsawJunction.getSourceX();
-                                    int p = jigsawJunction.getSourceZ();
-                                    if (o > l - 12 && p > m - 12 && o < l + 15 + 12 && p < m + 15 + 12) {
+                                    int n = jigsawJunction.getSourceX();
+                                    int o = jigsawJunction.getSourceZ();
+                                    if (n > k - 12 && o > l - 12 && n < k + 15 + 12 && o < l + 15 + 12) {
                                         objectList2.add(jigsawJunction);
                                     }
                                 }
@@ -311,10 +333,10 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
 
         double[][][] ds = new double[2][this.chunkCountZ + 1][this.chunkCountY + 1];
 
-        for (int q = 0; q < this.chunkCountZ + 1; q++) {
-            ds[0][q] = new double[this.chunkCountY + 1];
-            this.fillNoiseColumn(ds[0][q], j * this.chunkCountX, k * this.chunkCountZ + q);
-            ds[1][q] = new double[this.chunkCountY + 1];
+        for (int p = 0; p < this.chunkCountZ + 1; p++) {
+            ds[0][p] = new double[this.chunkCountY + 1];
+            this.fillNoiseColumn(ds[0][p], i * this.chunkCountX, j * this.chunkCountZ + p);
+            ds[1][p] = new double[this.chunkCountY + 1];
         }
 
         ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
@@ -324,61 +346,61 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
         ObjectListIterator<StructurePiece> objectListIterator = objectList.iterator();
         ObjectListIterator<JigsawJunction> objectListIterator2 = objectList2.iterator();
 
-        for (int r = 0; r < this.chunkCountX; r++) {
-            for (int s = 0; s < this.chunkCountZ + 1; s++) {
-                this.fillNoiseColumn(ds[1][s], j * this.chunkCountX + r + 1, k * this.chunkCountZ + s);
+        for (int q = 0; q < this.chunkCountX; q++) {
+            for (int r = 0; r < this.chunkCountZ + 1; r++) {
+                this.fillNoiseColumn(ds[1][r], i * this.chunkCountX + q + 1, j * this.chunkCountZ + r);
             }
 
-            for (int t = 0; t < this.chunkCountZ; t++) {
+            for (int s = 0; s < this.chunkCountZ; s++) {
                 LevelChunkSection levelChunkSection = protoChunk.getOrCreateSection(15);
                 levelChunkSection.acquire();
 
-                for (int u = this.chunkCountY - 1; u >= 0; u--) {
-                    double d = ds[0][t][u];
-                    double e = ds[0][t + 1][u];
-                    double f = ds[1][t][u];
-                    double g = ds[1][t + 1][u];
-                    double h = ds[0][t][u + 1];
-                    double v = ds[0][t + 1][u + 1];
-                    double w = ds[1][t][u + 1];
-                    double x = ds[1][t + 1][u + 1];
+                for (int t = this.chunkCountY - 1; t >= 0; t--) {
+                    double d = ds[0][s][t];
+                    double e = ds[0][s + 1][t];
+                    double f = ds[1][s][t];
+                    double g = ds[1][s + 1][t];
+                    double h = ds[0][s][t + 1];
+                    double u = ds[0][s + 1][t + 1];
+                    double v = ds[1][s][t + 1];
+                    double w = ds[1][s + 1][t + 1];
 
-                    for (int y = this.chunkHeight - 1; y >= 0; y--) {
-                        int z = u * this.chunkHeight + y;
-                        int ab = z & 15;
-                        int bb = z >> 4;
-                        if (levelChunkSection.bottomBlockY() >> 4 != bb) {
+                    for (int x = this.chunkHeight - 1; x >= 0; x--) {
+                        int y = t * this.chunkHeight + x;
+                        int z = y & 15;
+                        int ab = y >> 4;
+                        if (levelChunkSection.bottomBlockY() >> 4 != ab) {
                             levelChunkSection.release();
-                            levelChunkSection = protoChunk.getOrCreateSection(bb);
+                            levelChunkSection = protoChunk.getOrCreateSection(ab);
                             levelChunkSection.acquire();
                         }
 
-                        double cb = (double)y / this.chunkHeight;
-                        double db = Mth.lerp(cb, d, h);
-                        double eb = Mth.lerp(cb, f, w);
-                        double fb = Mth.lerp(cb, e, v);
-                        double gb = Mth.lerp(cb, g, x);
+                        double bb = (double)x / this.chunkHeight;
+                        double cb = Mth.lerp(bb, d, h);
+                        double db = Mth.lerp(bb, f, v);
+                        double eb = Mth.lerp(bb, e, u);
+                        double fb = Mth.lerp(bb, g, w);
 
-                        for (int hb = 0; hb < this.chunkWidth; hb++) {
-                            int ib = l + r * this.chunkWidth + hb;
-                            int jb = ib & 15;
-                            double kb = (double)hb / this.chunkWidth;
-                            double lb = Mth.lerp(kb, db, eb);
-                            double mb = Mth.lerp(kb, fb, gb);
+                        for (int gb = 0; gb < this.chunkWidth; gb++) {
+                            int hb = k + q * this.chunkWidth + gb;
+                            int ib = hb & 15;
+                            double jb = (double)gb / this.chunkWidth;
+                            double kb = Mth.lerp(jb, cb, db);
+                            double lb = Mth.lerp(jb, eb, fb);
 
-                            for (int nb = 0; nb < this.chunkWidth; nb++) {
-                                int ob = m + t * this.chunkWidth + nb;
-                                int pb = ob & 15;
-                                double qb = (double)nb / this.chunkWidth;
-                                double rb = Mth.lerp(qb, lb, mb);
-                                double sb = Mth.clamp(rb / 200.0, -1.0, 1.0);
-                                sb = sb / 2.0 - sb * sb * sb / 24.0;
+                            for (int mb = 0; mb < this.chunkWidth; mb++) {
+                                int nb = l + s * this.chunkWidth + mb;
+                                int ob = nb & 15;
+                                double pb = (double)mb / this.chunkWidth;
+                                double qb = Mth.lerp(pb, kb, lb);
+                                double rb = Mth.clamp(qb / 200.0, -1.0, 1.0);
+                                rb = rb / 2.0 - rb * rb * rb / 24.0;
 
                                 while (objectListIterator.hasNext()) {
                                     StructurePiece structurePiece2 = objectListIterator.next();
                                     BoundingBox boundingBox = structurePiece2.getBoundingBox();
-                                    int tb = Math.max(0, Math.max(boundingBox.x0 - ib, ib - boundingBox.x1));
-                                    int ub = z
+                                    int sb = Math.max(0, Math.max(boundingBox.x0 - hb, hb - boundingBox.x1));
+                                    int tb = y
                                         - (
                                             boundingBox.y0
                                                 + (
@@ -387,39 +409,31 @@ public abstract class NoiseBasedChunkGenerator<T extends ChunkGeneratorSettings>
                                                         : 0
                                                 )
                                         );
-                                    int vb = Math.max(0, Math.max(boundingBox.z0 - ob, ob - boundingBox.z1));
-                                    sb += getContribution(tb, ub, vb) * 0.8;
+                                    int ub = Math.max(0, Math.max(boundingBox.z0 - nb, nb - boundingBox.z1));
+                                    rb += getContribution(sb, tb, ub) * 0.8;
                                 }
 
                                 objectListIterator.back(objectList.size());
 
                                 while (objectListIterator2.hasNext()) {
                                     JigsawJunction jigsawJunction2 = objectListIterator2.next();
-                                    int wb = ib - jigsawJunction2.getSourceX();
-                                    int xb = z - jigsawJunction2.getSourceGroundY();
-                                    int yb = ob - jigsawJunction2.getSourceZ();
-                                    sb += getContribution(wb, xb, yb) * 0.4;
+                                    int vb = hb - jigsawJunction2.getSourceX();
+                                    int wb = y - jigsawJunction2.getSourceGroundY();
+                                    int xb = nb - jigsawJunction2.getSourceZ();
+                                    rb += getContribution(vb, wb, xb) * 0.4;
                                 }
 
                                 objectListIterator2.back(objectList2.size());
-                                BlockState blockState;
-                                if (sb > 0.0) {
-                                    blockState = this.defaultBlock;
-                                } else if (z < i) {
-                                    blockState = this.defaultFluid;
-                                } else {
-                                    blockState = AIR;
-                                }
-
+                                BlockState blockState = this.generateBaseState(rb, y);
                                 if (blockState != AIR) {
                                     if (blockState.getLightEmission() != 0) {
-                                        mutableBlockPos.set(ib, z, ob);
+                                        mutableBlockPos.set(hb, y, nb);
                                         protoChunk.addLight(mutableBlockPos);
                                     }
 
-                                    levelChunkSection.setBlockState(jb, ab, pb, blockState, false);
-                                    heightmap.update(jb, z, pb, blockState);
-                                    heightmap2.update(jb, z, pb, blockState);
+                                    levelChunkSection.setBlockState(ib, z, ob, blockState, false);
+                                    heightmap.update(ib, y, ob, blockState);
+                                    heightmap2.update(ib, y, ob, blockState);
                                 }
                             }
                         }

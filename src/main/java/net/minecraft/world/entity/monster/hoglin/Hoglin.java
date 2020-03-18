@@ -37,6 +37,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -90,8 +91,9 @@ public class Hoglin extends Animal implements Enemy {
     protected void registerAttributes() {
         super.registerAttributes();
         this.getAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(40.0);
-        this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.4F);
+        this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.3F);
         this.getAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5);
+        this.getAttribute(SharedMonsterAttributes.ATTACK_KNOCKBACK).setBaseValue(1.0);
         this.getAttributes().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(6.0);
     }
 
@@ -103,34 +105,53 @@ public class Hoglin extends Animal implements Enemy {
     public boolean doHurtTarget(Entity entity) {
         this.attackAnimationRemainingTicks = 10;
         this.level.broadcastEntityEvent(this, (byte)4);
-        float f = this.getAttackDamage();
-        float h;
-        if (!this.isAdult() && (int)f <= 0) {
-            h = f;
-        } else {
-            h = f / 2.0F + this.random.nextInt((int)f);
+        if (!(entity instanceof LivingEntity)) {
+            return false;
         }
 
-        boolean bl = entity.hurt(DamageSource.mobAttack(this), h);
+        LivingEntity livingEntity = (LivingEntity)entity;
+        float f = this.getAttackDamage();
+        float g;
+        if (this.isAdult() && (int)f > 0) {
+            g = f / 2.0F + this.random.nextInt((int)f);
+        } else {
+            g = f;
+        }
+
+        boolean bl = entity.hurt(DamageSource.mobAttack(this), g);
         if (bl) {
             this.doEnchantDamageEffects(this, entity);
             if (this.isAdult()) {
-                this.throwTarget(entity);
+                this.throwTarget(livingEntity);
             }
         }
 
         this.playSound(SoundEvents.HOGLIN_ATTACK, 1.0F, this.getVoicePitch());
-        if (entity instanceof LivingEntity) {
-            HoglinAi.onHitTarget(this, (LivingEntity)entity);
-        }
-
+        HoglinAi.onHitTarget(this, livingEntity);
         return bl;
     }
 
-    private void throwTarget(Entity entity) {
-        entity.setDeltaMovement(
-            entity.getDeltaMovement().add((this.random.nextFloat() - 0.5F) * 0.5F, this.random.nextFloat() * 0.5F, this.random.nextFloat() * -0.5F)
-        );
+    private void throwTarget(LivingEntity livingEntity) {
+        double d = this.getAttribute(SharedMonsterAttributes.ATTACK_KNOCKBACK).getValue();
+        double e = livingEntity.getAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getValue();
+        double f = d - e;
+        if (!(f <= 0.0)) {
+            double g = livingEntity.getX() - this.getX();
+            double h = livingEntity.getZ() - this.getZ();
+            float i = this.random.nextInt(21) - 10;
+            double j = f * (this.random.nextFloat() * 0.5F + 0.2F);
+            Vec3 vec3 = new Vec3(g, 0.0, h).normalize().scale(j).yRot(i);
+            double k = f * this.random.nextFloat() * 0.5;
+            livingEntity.push(vec3.x, k, vec3.z);
+            livingEntity.hurtMarked = true;
+        }
+    }
+
+    @Override
+    protected void blockedByShield(LivingEntity livingEntity) {
+        if (this.isAdult()) {
+            this.throwTarget(livingEntity);
+        }
     }
 
     @Override
@@ -267,10 +288,6 @@ public class Hoglin extends Animal implements Enemy {
         }
 
         return hoglin;
-    }
-
-    protected float getMovementSpeed() {
-        return (float)this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue();
     }
 
     @Override
