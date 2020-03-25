@@ -24,9 +24,10 @@ public class JigsawReplacementStructureProcessor extends StructureProcessor {
     public Structure.StructureBlockInfo process(
         WorldView worldView,
         BlockPos pos,
+        BlockPos blockPos,
         Structure.StructureBlockInfo structureBlockInfo,
         Structure.StructureBlockInfo structureBlockInfo2,
-        StructurePlacementData placementData
+        StructurePlacementData structurePlacementData
     ) {
         Block block = structureBlockInfo2.state.getBlock();
         if (block != Blocks.JIGSAW) {

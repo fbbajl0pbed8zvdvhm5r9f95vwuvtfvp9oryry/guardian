@@ -104,6 +104,9 @@ import net.minecraft.world.RayTraceContext;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.Pair;
 
+/**
+ * Represents an entity which has a health value and can receive damage.
+ */
 public abstract class LivingEntity extends Entity {
     private static final UUID ATTR_SPRINTING_SPEED_BOOST_ID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
     private static final UUID field_23128 = UUID.fromString("87f46a96-686f-4796-b035-22e16ee9e038");
@@ -1726,10 +1729,20 @@ public abstract class LivingEntity extends Entity {
         return this.getEquippedStack(EquipmentSlot.OFFHAND);
     }
 
+    /**
+     * Checks if this entity is holding a certain item.
+     * 
+     * <p>This checks both the entity's main and off hand.
+     */
     public boolean isHolding(Item item) {
         return this.isHolding(item2 -> item2 == item);
     }
 
+    /**
+     * Checks if this entity is holding a certain item.
+     * 
+     * <p>This checks both the entity's main and off hand.
+     */
     public boolean isHolding(Predicate<Item> predicate) {
         return predicate.test(this.getMainHandStack().getItem()) || predicate.test(this.getOffHandStack().getItem());
     }
@@ -1820,7 +1833,7 @@ public abstract class LivingEntity extends Entity {
 
     private void onDismounted(Entity vehicle) {
         Vec3d vec3d2;
-        if (!this.removed && !this.world.getBlockState(vehicle.getBlockPos()).getBlock().isIn(BlockTags.PORTALS)) {
+        if (!vehicle.removed && !this.world.getBlockState(vehicle.getBlockPos()).getBlock().isIn(BlockTags.PORTALS)) {
             vec3d2 = vehicle.method_24829(this);
         } else {
             vec3d2 = new Vec3d(vehicle.getX(), vehicle.getY() + vehicle.getHeight(), vehicle.getZ());
@@ -1866,6 +1879,10 @@ public abstract class LivingEntity extends Entity {
 
     protected float getBaseMovementSpeedMultiplier() {
         return 0.8F;
+    }
+
+    public boolean method_26319() {
+        return false;
     }
 
     public void travel(Vec3d movementInput) {
@@ -1926,14 +1943,7 @@ public abstract class LivingEntity extends Entity {
                         BlockPos blockPos = this.getVelocityAffectingPos();
                         float v = this.world.getBlockState(blockPos).getBlock().getSlipperiness();
                         float w = this.onGround ? v * 0.91F : 0.91F;
-                        this.updateVelocity(this.getMovementSpeed(v), movementInput);
-                        this.setVelocity(this.applyClimbingSpeed(this.getVelocity()));
-                        this.move(MovementType.SELF, this.getVelocity());
-                        Vec3d vec3d7 = this.getVelocity();
-                        if ((this.horizontalCollision || this.jumping) && this.isClimbing()) {
-                            vec3d7 = new Vec3d(vec3d7.x, 0.2, vec3d7.z);
-                        }
-
+                        Vec3d vec3d7 = this.method_26318(movementInput, v);
                         double x = vec3d7.y;
                         if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                             x += (0.05 * (this.getStatusEffect(StatusEffects.LEVITATION).getAmplifier() + 1) - vec3d7.y) * 0.2;
@@ -1949,6 +1959,16 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         this.setVelocity(vec3d7.x * w, x * 0.98F, vec3d7.z * w);
+                    }
+                } else if (this.method_26319()) {
+                    float i = 0.6F;
+                    float j = 0.54600006F;
+                    Vec3d vec3d3 = this.method_26318(movementInput, 0.54600006F);
+                    vec3d3 = vec3d3.multiply(1.0, 0.8F, 1.0);
+                    vec3d3 = this.method_26317(d, bl, vec3d3);
+                    this.setVelocity(vec3d3.x * 0.54600006F, vec3d3.y, vec3d3.z * 0.54600006F);
+                    if (this.horizontalCollision && this.doesNotCollide(vec3d3.x, vec3d3.y + 0.6F - this.getY() + this.prevY, vec3d3.z)) {
+                        this.setVelocity(vec3d3.x, 0.3F, vec3d3.z);
                     }
                 } else {
                     double k = this.getY();
@@ -1994,21 +2014,10 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 this.setVelocity(vec3d.multiply(f, 0.8F, f));
-                if (!this.hasNoGravity() && !this.isSprinting()) {
-                    Vec3d vec3d2 = this.getVelocity();
-                    double i;
-                    if (bl && Math.abs(vec3d2.y - 0.005) >= 0.003 && Math.abs(vec3d2.y - d / 16.0) < 0.003) {
-                        i = -0.003;
-                    } else {
-                        i = vec3d2.y - d / 16.0;
-                    }
-
-                    this.setVelocity(vec3d2.x, i, vec3d2.z);
-                }
-
-                Vec3d vec3d3 = this.getVelocity();
-                if (this.horizontalCollision && this.doesNotCollide(vec3d3.x, vec3d3.y + 0.6F - this.getY() + e, vec3d3.z)) {
-                    this.setVelocity(vec3d3.x, 0.3F, vec3d3.z);
+                Vec3d vec3d2 = this.method_26317(d, bl, this.getVelocity());
+                this.setVelocity(vec3d2);
+                if (this.horizontalCollision && this.doesNotCollide(vec3d2.x, vec3d2.y + 0.6F - this.getY() + e, vec3d2.z)) {
+                    this.setVelocity(vec3d2.x, 0.3F, vec3d2.z);
                 }
             }
         }
@@ -2024,6 +2033,33 @@ public abstract class LivingEntity extends Entity {
 
         this.limbDistance = this.limbDistance + (bb - this.limbDistance) * 0.4F;
         this.limbAngle = this.limbAngle + this.limbDistance;
+    }
+
+    public Vec3d method_26318(Vec3d vec3d, float f) {
+        this.updateVelocity(this.getMovementSpeed(f), vec3d);
+        this.setVelocity(this.applyClimbingSpeed(this.getVelocity()));
+        this.move(MovementType.SELF, this.getVelocity());
+        Vec3d vec3d2 = this.getVelocity();
+        if ((this.horizontalCollision || this.jumping) && this.isClimbing()) {
+            vec3d2 = new Vec3d(vec3d2.x, 0.2, vec3d2.z);
+        }
+
+        return vec3d2;
+    }
+
+    public Vec3d method_26317(double d, boolean bl, Vec3d vec3d) {
+        if (!this.hasNoGravity() && !this.isSprinting()) {
+            double e;
+            if (bl && Math.abs(vec3d.y - 0.005) >= 0.003 && Math.abs(vec3d.y - d / 16.0) < 0.003) {
+                e = -0.003;
+            } else {
+                e = vec3d.y - d / 16.0;
+            }
+
+            return new Vec3d(vec3d.x, e, vec3d.z);
+        } else {
+            return vec3d;
+        }
     }
 
     private Vec3d applyClimbingSpeed(Vec3d motion) {
@@ -2445,10 +2481,6 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    public void setJumping(boolean jumping) {
-        this.jumping = jumping;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
@@ -2465,6 +2497,10 @@ public abstract class LivingEntity extends Entity {
     public void updateTrackedHeadRotation(float yaw, int interpolationSteps) {
         this.serverHeadYaw = yaw;
         this.headTrackingIncrements = interpolationSteps;
+    }
+
+    public void setJumping(boolean jumping) {
+        this.jumping = jumping;
     }
 
     public void sendPickup(Entity item, int count) {
@@ -2489,10 +2525,6 @@ public abstract class LivingEntity extends Entity {
         return tickDelta == 1.0F ? this.headYaw : MathHelper.lerp(tickDelta, this.prevHeadYaw, this.headYaw);
     }
 
-    public boolean canMoveVoluntarily() {
-        return !this.world.isClient;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHandSwingProgress(float tickDelta) {
         float f = this.handSwingProgress - this.lastHandSwingProgress;
@@ -2501,6 +2533,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastHandSwingProgress + f * tickDelta;
+    }
+
+    public boolean canMoveVoluntarily() {
+        return !this.world.isClient;
     }
 
     @Override
@@ -2568,6 +2604,7 @@ public abstract class LivingEntity extends Entity {
     private void tickActiveItemStack() {
         if (this.isUsingItem()) {
             if (ItemStack.areItemsEqual(this.getStackInHand(this.getActiveHand()), this.activeItemStack)) {
+                this.activeItemStack = this.getStackInHand(this.getActiveHand());
                 this.activeItemStack.usageTick(this.world, this, this.getItemUseTimeLeft());
                 if (this.shouldSpawnConsumptionEffects()) {
                     this.spawnConsumptionEffects(this.activeItemStack, 5);
@@ -2747,6 +2784,11 @@ public abstract class LivingEntity extends Entity {
         return super.isInSwimmingPose() || !this.isFallFlying() && this.getPose() == EntityPose.FALL_FLYING;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getRoll() {
+        return this.roll;
+    }
+
     public boolean teleport(double x, double y, double z, boolean particleEffects) {
         double d = this.getX();
         double e = this.getY();
@@ -2793,11 +2835,6 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getRoll() {
-        return this.roll;
-    }
-
     public boolean isAffectedBySplashPotions() {
         return true;
     }
@@ -2806,12 +2843,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setNearbySongPlaying(BlockPos songPosition, boolean playing) {
-    }
-
     public boolean canPickUp(ItemStack stack) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setNearbySongPlaying(BlockPos songPosition, boolean playing) {
     }
 
     @Override
@@ -2901,16 +2938,16 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPosition();
     }
 
+    @Override
+    public boolean isInsideWall() {
+        return !this.isSleeping() && super.isInsideWall();
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getSleepingDirection() {
         BlockPos blockPos = this.getSleepingPosition().orElse(null);
         return blockPos != null ? BedBlock.getDirection(this.world, blockPos) : null;
-    }
-
-    @Override
-    public boolean isInsideWall() {
-        return !this.isSleeping() && super.isInsideWall();
     }
 
     @Override

@@ -55,6 +55,18 @@ public class LandPathNodeMaker extends PathNodeMaker {
             }
 
             i--;
+        } else if (this.entity.isInLava() && this.entity.method_26319()) {
+            i = MathHelper.floor(this.entity.getY());
+            BlockPos.Mutable mutable2 = new BlockPos.Mutable(this.entity.getX(), i, this.entity.getZ());
+
+            for (BlockState blockState2 = this.cachedWorld.getBlockState(mutable2);
+                blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getStill(false);
+                blockState2 = this.cachedWorld.getBlockState(mutable2)
+            ) {
+                mutable2.set(this.entity.getX(), ++i, this.entity.getZ());
+            }
+
+            i--;
         } else if (this.entity.isOnGround()) {
             i = MathHelper.floor(this.entity.getY() + 0.5);
         } else {

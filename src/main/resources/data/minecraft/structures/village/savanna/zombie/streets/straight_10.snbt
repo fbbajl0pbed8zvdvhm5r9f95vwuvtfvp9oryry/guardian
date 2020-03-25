@@ -67,15 +67,15 @@
         {pos: [3, 0, 10], state: "minecraft:air"},
         {pos: [4, 0, 10], state: "minecraft:air"},
         {pos: [5, 0, 10], state: "minecraft:air"},
-        {pos: [4, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/streets"}},
-        {pos: [1, 1, 10], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/savanna/zombie/streets"}}
+        {pos: [4, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/savanna/zombie/streets", target: "minecraft:street"}},
+        {pos: [1, 1, 10], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/savanna/zombie/streets", target: "minecraft:street"}}
     ],
     entities: [],
     palette: [
         "minecraft:dirt",
         "minecraft:air",
         "minecraft:grass_path",
-        "minecraft:jigsaw{facing:north}",
-        "minecraft:jigsaw{facing:south}"
+        "minecraft:jigsaw{orientation:north_up}",
+        "minecraft:jigsaw{orientation:south_up}"
     ]
 }

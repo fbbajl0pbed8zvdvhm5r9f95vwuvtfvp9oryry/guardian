@@ -7,7 +7,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Quaternion;
 import org.apache.commons.lang3.tuple.Triple;
 
-@Environment(EnvType.CLIENT)
 public final class Matrix3f {
     private static final float THREE_PLUS_TWO_SQRT_TWO = 3.0F + 2.0F * (float)Math.sqrt(2.0);
     private static final float COS_PI_OVER_EIGHT = (float)Math.cos(Math.PI / 8);
@@ -51,6 +50,7 @@ public final class Matrix3f {
         this.a12 = 2.0F * (n - p);
     }
 
+    @Environment(EnvType.CLIENT)
     public static Matrix3f scale(float x, float y, float z) {
         Matrix3f matrix3f = new Matrix3f();
         matrix3f.a00 = x;
@@ -83,6 +83,7 @@ public final class Matrix3f {
         this.a22 = source.a22;
     }
 
+    @Environment(EnvType.CLIENT)
     private static Pair<Float, Float> getSinAndCosOfRotation(float upperLeft, float diagonalAverage, float lowerRight) {
         float f = 2.0F * (upperLeft - lowerRight);
         float g = diagonalAverage;
@@ -94,6 +95,7 @@ public final class Matrix3f {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     private static Pair<Float, Float> method_22848(float f, float g) {
         float h = (float)Math.hypot(f, g);
         float i = h > 1.0E-6F ? g : 0.0F;
@@ -110,6 +112,7 @@ public final class Matrix3f {
         return Pair.of(i, j);
     }
 
+    @Environment(EnvType.CLIENT)
     private static Quaternion method_22857(Matrix3f matrix3f) {
         Matrix3f matrix3f2 = new Matrix3f();
         Quaternion quaternion = Quaternion.IDENTITY.copy();
@@ -179,6 +182,7 @@ public final class Matrix3f {
         return quaternion;
     }
 
+    @Environment(EnvType.CLIENT)
     public void transpose() {
         float f = this.a01;
         this.a01 = this.a10;
@@ -191,6 +195,7 @@ public final class Matrix3f {
         this.a21 = f;
     }
 
+    @Environment(EnvType.CLIENT)
     public Triple<Quaternion, Vector3f, Quaternion> decomposeLinearTransformation() {
         Quaternion quaternion = Quaternion.IDENTITY.copy();
         Quaternion quaternion2 = Quaternion.IDENTITY.copy();
@@ -296,6 +301,7 @@ public final class Matrix3f {
         return 31 * i + (this.a22 != 0.0F ? Float.floatToIntBits(this.a22) : 0);
     }
 
+    @Environment(EnvType.CLIENT)
     public void load(Matrix3f source) {
         this.a00 = source.a00;
         this.a01 = source.a01;
@@ -333,6 +339,33 @@ public final class Matrix3f {
         return stringBuilder.toString();
     }
 
+    public void method_26288(int i, int j, float f) {
+        if (i == 0) {
+            if (j == 0) {
+                this.a00 = f;
+            } else if (j == 1) {
+                this.a01 = f;
+            } else {
+                this.a02 = f;
+            }
+        } else if (i == 1) {
+            if (j == 0) {
+                this.a10 = f;
+            } else if (j == 1) {
+                this.a11 = f;
+            } else {
+                this.a12 = f;
+            }
+        } else if (j == 0) {
+            this.a20 = f;
+        } else if (j == 1) {
+            this.a21 = f;
+        } else {
+            this.a22 = f;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public void loadIdentity() {
         this.a00 = 1.0F;
         this.a01 = 0.0F;
@@ -345,6 +378,7 @@ public final class Matrix3f {
         this.a22 = 1.0F;
     }
 
+    @Environment(EnvType.CLIENT)
     public float determinantAndAdjugate() {
         float f = this.a11 * this.a22 - this.a12 * this.a21;
         float g = -(this.a10 * this.a22 - this.a12 * this.a20);
@@ -368,6 +402,7 @@ public final class Matrix3f {
         return o;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean invert() {
         float f = this.determinantAndAdjugate();
         if (Math.abs(f) > 1.0E-6F) {
@@ -399,10 +434,12 @@ public final class Matrix3f {
         this.a22 = n;
     }
 
+    @Environment(EnvType.CLIENT)
     public void multiply(Quaternion quaternion) {
         this.multiply(new Matrix3f(quaternion));
     }
 
+    @Environment(EnvType.CLIENT)
     public void multiply(float scalar) {
         this.a00 *= scalar;
         this.a01 *= scalar;
@@ -415,6 +452,7 @@ public final class Matrix3f {
         this.a22 *= scalar;
     }
 
+    @Environment(EnvType.CLIENT)
     public Matrix3f copy() {
         return new Matrix3f(this);
     }

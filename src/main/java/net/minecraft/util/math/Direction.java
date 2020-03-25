@@ -324,7 +324,6 @@ public enum Direction implements StringIdentifiable {
         }
 
         @Nullable
-        @Environment(EnvType.CLIENT)
         public static Direction.Axis fromName(String name) {
             return BY_NAME.get(name.toLowerCase(Locale.ROOT));
         }
@@ -395,6 +394,10 @@ public enum Direction implements StringIdentifiable {
         @Override
         public String toString() {
             return this.desc;
+        }
+
+        public Direction.AxisDirection method_26424() {
+            return this == POSITIVE ? NEGATIVE : POSITIVE;
         }
     }
 

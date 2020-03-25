@@ -97,7 +97,7 @@ public class RedstoneTorchBlock extends TorchBlock {
             double d = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             double e = pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2;
             double f = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
-            world.addParticle(this.field_22155, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticle(this.particle, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 

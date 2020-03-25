@@ -167,6 +167,10 @@ public class SpawnEggItem extends Item {
         }
 
         mobEntity.setBaby(true);
+        if (!mobEntity.isBaby()) {
+            return Optional.empty();
+        }
+
         mobEntity.refreshPositionAndAngles(vec3d.getX(), vec3d.getY(), vec3d.getZ(), 0.0F, 0.0F);
         world.spawnEntity(mobEntity);
         if (itemStack.hasCustomName()) {

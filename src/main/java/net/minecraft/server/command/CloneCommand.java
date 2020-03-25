@@ -301,7 +301,7 @@ public class CloneCommand {
                     blockInfo3.blockEntityTag.putInt("x", blockInfo3.pos.getX());
                     blockInfo3.blockEntityTag.putInt("y", blockInfo3.pos.getY());
                     blockInfo3.blockEntityTag.putInt("z", blockInfo3.pos.getZ());
-                    blockEntity4.fromTag(blockInfo3.blockEntityTag);
+                    blockEntity4.fromTag(blockInfo3.state, blockInfo3.blockEntityTag);
                     blockEntity4.markDirty();
                 }
 

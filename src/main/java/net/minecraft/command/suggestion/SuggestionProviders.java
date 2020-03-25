@@ -30,7 +30,7 @@ public class SuggestionProviders {
         new Identifier("available_sounds"),
         (commandContext, suggestionsBuilder) -> CommandSource.suggestIdentifiers(commandContext.getSource().getSoundIds(), suggestionsBuilder)
     );
-    public static final SuggestionProvider<ServerCommandSource> field_22245 = register(
+    public static final SuggestionProvider<ServerCommandSource> ALL_BIOMES = register(
         new Identifier("available_biomes"),
         (commandContext, suggestionsBuilder) -> CommandSource.suggestIdentifiers(Registry.BIOME.getIds(), suggestionsBuilder)
     );
@@ -53,8 +53,8 @@ public class SuggestionProviders {
         return new SuggestionProviders.LocalProvider(name, provider);
     }
 
-    public static SuggestionProvider<CommandSource> byId(Identifier name) {
-        return REGISTRY.getOrDefault(name, ASK_SERVER);
+    public static SuggestionProvider<CommandSource> byId(Identifier id) {
+        return REGISTRY.getOrDefault(id, ASK_SERVER);
     }
 
     public static Identifier computeName(SuggestionProvider<CommandSource> provider) {

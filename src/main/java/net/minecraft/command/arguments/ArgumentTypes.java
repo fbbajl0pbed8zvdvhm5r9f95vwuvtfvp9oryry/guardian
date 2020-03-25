@@ -25,8 +25,13 @@ public class ArgumentTypes {
     private static final Map<Class<?>, ArgumentTypes.Entry<?>> classMap = Maps.newHashMap();
     private static final Map<Identifier, ArgumentTypes.Entry<?>> idMap = Maps.newHashMap();
 
-    public static <T extends ArgumentType<?>> void register(String string, Class<T> class_, ArgumentSerializer<T> argumentSerializer) {
-        Identifier identifier = new Identifier(string);
+    /**
+     * Registers an argument type's serializer.
+     * 
+     * @param id the id of the argument type
+     */
+    public static <T extends ArgumentType<?>> void register(String id, Class<T> class_, ArgumentSerializer<T> argumentSerializer) {
+        Identifier identifier = new Identifier(id);
         if (classMap.containsKey(class_)) {
             throw new IllegalArgumentException("Class " + class_.getName() + " already has a serializer!");
         }
@@ -80,7 +85,7 @@ public class ArgumentTypes {
         register("time", TimeArgumentType.class, new ConstantArgumentSerializer<>(TimeArgumentType::time));
         if (SharedConstants.isDevelopment) {
             register("test_argument", TestFunctionArgumentType.class, new ConstantArgumentSerializer<>(TestFunctionArgumentType::testFunction));
-            register("test_class", TestClassArgumentType.class, new ConstantArgumentSerializer<>(TestClassArgumentType::method_22370));
+            register("test_class", TestClassArgumentType.class, new ConstantArgumentSerializer<>(TestClassArgumentType::testClass));
         }
     }
 
