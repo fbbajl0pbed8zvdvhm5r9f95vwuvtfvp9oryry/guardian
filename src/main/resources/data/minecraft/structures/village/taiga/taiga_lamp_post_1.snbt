@@ -1,12 +1,12 @@
 {
     size: [1, 2, 1],
     data: [
-        {pos: [0, 0, 0], state: "minecraft:jigsaw{facing:down}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:cobblestone_wall", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:cobblestone_wall", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:empty", target: "minecraft:bottom"}},
         {pos: [0, 1, 0], state: "minecraft:torch"}
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:down}",
+        "minecraft:jigsaw{orientation:down_south}",
         "minecraft:torch"
     ]
 }

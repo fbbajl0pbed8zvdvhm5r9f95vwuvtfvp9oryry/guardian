@@ -2,11 +2,11 @@
     size: [1, 2, 1],
     data: [
         {pos: [0, 0, 0], state: "minecraft:grass_path"},
-        {pos: [0, 1, 0], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}}
+        {pos: [0, 1, 0], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/plains/streets", target: "minecraft:street"}}
     ],
     entities: [],
     palette: [
         "minecraft:grass_path",
-        "minecraft:jigsaw{facing:east}"
+        "minecraft:jigsaw{orientation:east_up}"
     ]
 }

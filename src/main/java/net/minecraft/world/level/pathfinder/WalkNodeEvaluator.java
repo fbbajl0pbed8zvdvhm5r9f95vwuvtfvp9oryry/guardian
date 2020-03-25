@@ -55,6 +55,18 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
 
             i--;
+        } else if (this.mob.isInLava() && this.mob.canFloatInLava()) {
+            i = Mth.floor(this.mob.getY());
+            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), i, this.mob.getZ());
+
+            for (BlockState blockState2 = this.level.getBlockState(mutableBlockPos2);
+                blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getSource(false);
+                blockState2 = this.level.getBlockState(mutableBlockPos2)
+            ) {
+                mutableBlockPos2.set(this.mob.getX(), ++i, this.mob.getZ());
+            }
+
+            i--;
         } else if (this.mob.isOnGround()) {
             i = Mth.floor(this.mob.getY() + 0.5);
         } else {

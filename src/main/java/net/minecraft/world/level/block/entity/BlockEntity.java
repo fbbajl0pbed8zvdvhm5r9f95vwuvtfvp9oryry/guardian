@@ -45,7 +45,7 @@ public abstract class BlockEntity {
         return this.level != null;
     }
 
-    public void load(CompoundTag compoundTag) {
+    public void load(BlockState blockState, CompoundTag compoundTag) {
         this.worldPosition = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
     }
 
@@ -67,7 +67,7 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static BlockEntity loadStatic(CompoundTag compoundTag) {
+    public static BlockEntity loadStatic(BlockState blockState, CompoundTag compoundTag) {
         String string = compoundTag.getString("id");
         return Registry.BLOCK_ENTITY_TYPE.getOptional(new ResourceLocation(string)).map(blockEntityType -> {
             try {
@@ -78,7 +78,7 @@ public abstract class BlockEntity {
             }
         }).map(blockEntity -> {
             try {
-                blockEntity.load(compoundTag);
+                blockEntity.load(blockState, compoundTag);
                 return (BlockEntity)blockEntity;
             } catch (Throwable throwable) {
                 LOGGER.error("Failed to load data for block entity {}", string, throwable);

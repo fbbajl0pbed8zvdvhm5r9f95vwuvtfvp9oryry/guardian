@@ -308,7 +308,7 @@ public class CloneCommands {
                     cloneBlockInfo3.tag.putInt("x", cloneBlockInfo3.pos.getX());
                     cloneBlockInfo3.tag.putInt("y", cloneBlockInfo3.pos.getY());
                     cloneBlockInfo3.tag.putInt("z", cloneBlockInfo3.pos.getZ());
-                    blockEntity4.load(cloneBlockInfo3.tag);
+                    blockEntity4.load(cloneBlockInfo3.state, cloneBlockInfo3.tag);
                     blockEntity4.setChanged();
                 }
 

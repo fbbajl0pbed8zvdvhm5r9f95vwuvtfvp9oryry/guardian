@@ -49,7 +49,7 @@
         {pos: [2, 0, 6], state: "minecraft:cobblestone"},
         {pos: [3, 0, 6], state: "minecraft:cobblestone"},
         {pos: [4, 0, 6], state: "minecraft:cobblestone"},
-        {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:empty"}},
+        {pos: [0, 0, 3], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [5, 0, 0], state: "minecraft:air"},
@@ -845,7 +845,7 @@
     entities: [],
     palette: [
         "minecraft:cobblestone",
-        "minecraft:jigsaw{facing:west}",
+        "minecraft:jigsaw{orientation:west_up}",
         "minecraft:air",
         "minecraft:oak_door{hinge:left,half:lower,powered:false,facing:east,open:false}",
         "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}",

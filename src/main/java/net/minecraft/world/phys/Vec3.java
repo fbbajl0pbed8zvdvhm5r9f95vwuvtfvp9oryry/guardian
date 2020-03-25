@@ -35,6 +35,10 @@ public class Vec3 implements Position {
         return new Vec3(vec3i.getX() + 0.5, vec3i.getY(), vec3i.getZ() + 0.5);
     }
 
+    public static Vec3 upFromBottomCenterOf(Vec3i vec3i, double d) {
+        return new Vec3(vec3i.getX() + 0.5, vec3i.getY() + d, vec3i.getZ() + 0.5);
+    }
+
     public Vec3(double d, double e, double f) {
         this.x = d;
         this.y = e;
@@ -107,13 +111,13 @@ public class Vec3 implements Position {
         return this.multiply(d, d, d);
     }
 
+    public Vec3 multiply(Vec3 vec3) {
+        return this.multiply(vec3.x, vec3.y, vec3.z);
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3 reverse() {
         return this.scale(-1.0);
-    }
-
-    public Vec3 multiply(Vec3 vec3) {
-        return this.multiply(vec3.x, vec3.y, vec3.z);
     }
 
     public Vec3 multiply(double d, double e, double f) {
@@ -177,13 +181,6 @@ public class Vec3 implements Position {
         return new Vec3(d, e, i);
     }
 
-    public Vec3 align(EnumSet<Direction.Axis> enumSet) {
-        double d = enumSet.contains(Direction.Axis.X) ? Mth.floor(this.x) : this.x;
-        double e = enumSet.contains(Direction.Axis.Y) ? Mth.floor(this.y) : this.y;
-        double f = enumSet.contains(Direction.Axis.Z) ? Mth.floor(this.z) : this.z;
-        return new Vec3(d, e, f);
-    }
-
     @Environment(EnvType.CLIENT)
     public static Vec3 directionFromRotation(Vec2 vec2) {
         return directionFromRotation(vec2.x, vec2.y);
@@ -196,6 +193,13 @@ public class Vec3 implements Position {
         float j = -Mth.cos(-f * (float) (Math.PI / 180.0));
         float k = Mth.sin(-f * (float) (Math.PI / 180.0));
         return new Vec3(i * j, k, h * j);
+    }
+
+    public Vec3 align(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? Mth.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? Mth.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? Mth.floor(this.z) : this.z;
+        return new Vec3(d, e, f);
     }
 
     public double get(Direction.Axis axis) {

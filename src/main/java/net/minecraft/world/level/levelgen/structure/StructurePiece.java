@@ -84,7 +84,7 @@ public abstract class StructurePiece {
     }
 
     public abstract boolean postProcess(
-        LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos
+        LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
     );
 
     public BoundingBox getBoundingBox() {
