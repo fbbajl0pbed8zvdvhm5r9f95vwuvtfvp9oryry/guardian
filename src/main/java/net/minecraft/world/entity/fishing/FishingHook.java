@@ -3,6 +3,7 @@ package net.minecraft.world.entity.fishing;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -48,7 +49,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class FishingHook extends Entity {
+    private final Random syncronizedRandom;
+    private boolean biting;
+    private int outOfWaterTime;
     private static final EntityDataAccessor<Integer> DATA_HOOKED_ENTITY;
+    private static final EntityDataAccessor<Boolean> DATA_BITING;
     private int life;
     private final Player owner;
     private int flightTime;
@@ -64,6 +69,7 @@ public class FishingHook extends Entity {
 
     private FishingHook(Level level, Player player, int i, int j) {
         super(EntityType.FISHING_BOBBER, level);
+        this.syncronizedRandom = new Random();
         this.openWater = true;
         this.currentState = FishingHook.FishHookState.FLYING;
         this.noCulling = true;
@@ -106,6 +112,7 @@ public class FishingHook extends Entity {
 
     protected void defineSynchedData() {
         this.getEntityData().define(DATA_HOOKED_ENTITY, 0);
+        this.getEntityData().define(DATA_BITING, false);
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
@@ -114,10 +121,18 @@ public class FishingHook extends Entity {
             this.hookedIn = i > 0 ? this.level.getEntity(i - 1) : null;
         }
 
+        if (DATA_BITING.equals(entityDataAccessor)) {
+            this.biting = (Boolean)this.getEntityData().get(DATA_BITING);
+            if (this.biting) {
+                this.setDeltaMovement(this.getDeltaMovement().x, (double)(-0.4F * Mth.nextFloat(this.syncronizedRandom, 0.6F, 1.0F)), this.getDeltaMovement().z);
+            }
+        }
+
         super.onSyncedDataUpdated(entityDataAccessor);
     }
 
     public void tick() {
+        this.syncronizedRandom.setSeed(this.getUUID().getLeastSignificantBits() ^ this.level.getGameTime());
         super.tick();
         if (this.owner == null) {
             this.remove();
@@ -128,6 +143,8 @@ public class FishingHook extends Entity {
                     this.remove();
                     return;
                 }
+            } else {
+                this.life = 0;
             }
 
             float f = 0.0F;
@@ -137,6 +154,7 @@ public class FishingHook extends Entity {
                 f = fluidState.getHeight(this.level, blockPos);
             }
 
+            boolean bl = f > 0.0F;
             if (this.currentState == FishingHook.FishHookState.FLYING) {
                 if (this.hookedIn != null) {
                     this.setDeltaMovement(Vec3.ZERO);
@@ -144,7 +162,7 @@ public class FishingHook extends Entity {
                     return;
                 }
 
-                if (f > 0.0F) {
+                if (bl) {
                     this.setDeltaMovement(this.getDeltaMovement().multiply(0.3, 0.2, 0.3));
                     this.currentState = FishingHook.FishHookState.BOBBING;
                     return;
@@ -173,9 +191,23 @@ public class FishingHook extends Entity {
                     }
 
                     this.setDeltaMovement(vec3.x * 0.9, vec3.y - d * (double)this.random.nextFloat() * 0.2, vec3.z * 0.9);
-                    this.openWater = this.openWater && this.calculateOpenWater(blockPos);
-                    if (!this.level.isClientSide && f > 0.0F) {
-                        this.catchingFish(blockPos);
+                    if (this.nibble <= 0 && this.timeUntilHooked <= 0) {
+                        this.openWater = true;
+                    } else {
+                        this.openWater = this.openWater && this.outOfWaterTime < 10 && this.calculateOpenWater(blockPos);
+                    }
+
+                    if (bl) {
+                        this.outOfWaterTime = Math.max(0, this.outOfWaterTime - 1);
+                        if (this.biting) {
+                            this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.1 * (double)this.syncronizedRandom.nextFloat() * (double)this.syncronizedRandom.nextFloat(), 0.0));
+                        }
+
+                        if (!this.level.isClientSide) {
+                            this.catchingFish(blockPos);
+                        }
+                    } else {
+                        this.outOfWaterTime = Math.min(10, this.outOfWaterTime + 1);
                     }
                 }
             }
@@ -249,9 +281,7 @@ public class FishingHook extends Entity {
     }
 
     private void checkCollision() {
-        HitResult hitResult = ProjectileUtil.getHitResult(this, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), (entity) -> {
-            return !entity.isSpectator() && (entity.isPickable() || entity instanceof ItemEntity) && (entity != this.owner || this.flightTime >= 5);
-        }, ClipContext.Block.COLLIDER, true);
+        HitResult hitResult = ProjectileUtil.getHitResult(this, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canBeHooked, ClipContext.Block.COLLIDER, true);
         if (hitResult.getType() != HitResult.Type.MISS) {
             if (hitResult.getType() == HitResult.Type.ENTITY) {
                 if (!this.level.isClientSide) {
@@ -263,6 +293,10 @@ public class FishingHook extends Entity {
             }
         }
 
+    }
+
+    private boolean canBeHooked(Entity entity) {
+        return !entity.isSpectator() && (entity.isPickable() || entity instanceof ItemEntity) && (entity != this.owner || this.flightTime >= 5);
     }
 
     private void setHookedEntity() {
@@ -286,8 +320,7 @@ public class FishingHook extends Entity {
             if (this.nibble <= 0) {
                 this.timeUntilLured = 0;
                 this.timeUntilHooked = 0;
-            } else {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.2 * (double)this.random.nextFloat() * (double)this.random.nextFloat(), 0.0));
+                this.getEntityData().set(DATA_BITING, false);
             }
         } else {
             float n;
@@ -319,13 +352,12 @@ public class FishingHook extends Entity {
                         serverLevel.sendParticles(ParticleTypes.FISHING, q, r, s, 0, (double)(-l), 0.01, (double)k, 1.0);
                     }
                 } else {
-                    Vec3 vec3 = this.getDeltaMovement();
-                    this.setDeltaMovement(vec3.x, (double)(-0.4F * Mth.nextFloat(this.random, 0.6F, 1.0F)), vec3.z);
                     this.playSound(SoundEvents.FISHING_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     double m = this.getY() + 0.5;
                     serverLevel.sendParticles(ParticleTypes.BUBBLE, this.getX(), m, this.getZ(), (int)(1.0F + this.getBbWidth() * 20.0F), (double)this.getBbWidth(), 0.0, (double)this.getBbWidth(), 0.20000000298023224);
                     serverLevel.sendParticles(ParticleTypes.FISHING, this.getX(), m, this.getZ(), (int)(1.0F + this.getBbWidth() * 20.0F), (double)this.getBbWidth(), 0.0, (double)this.getBbWidth(), 0.20000000298023224);
                     this.nibble = Mth.nextInt(this.random, 20, 40);
+                    this.getEntityData().set(DATA_BITING, true);
                 }
             } else if (this.timeUntilLured > 0) {
                 this.timeUntilLured -= i;
@@ -363,16 +395,43 @@ public class FishingHook extends Entity {
     }
 
     private boolean calculateOpenWater(BlockPos blockPos) {
-        return BlockPos.betweenClosedStream(blockPos.offset(-2, -1, -2), blockPos.offset(2, 2, 2)).allMatch(this::validOpenWaterBlockAt);
+        OpenWaterType openWaterType = FishingHook.OpenWaterType.INVALID;
+
+        for(int i = -1; i <= 2; ++i) {
+            OpenWaterType openWaterType2 = this.getOpenWaterTypeForArea(blockPos.offset(-2, i, -2), blockPos.offset(2, i, 2));
+            switch (openWaterType2) {
+                case INVALID:
+                    return false;
+                case ABOVE_WATER:
+                    if (openWaterType == FishingHook.OpenWaterType.INVALID) {
+                        return false;
+                    }
+                    break;
+                case INSIDE_WATER:
+                    if (openWaterType == FishingHook.OpenWaterType.ABOVE_WATER) {
+                        return false;
+                    }
+            }
+
+            openWaterType = openWaterType2;
+        }
+
+        return true;
     }
 
-    private boolean validOpenWaterBlockAt(BlockPos blockPos) {
+    private OpenWaterType getOpenWaterTypeForArea(BlockPos blockPos, BlockPos blockPos2) {
+        return (OpenWaterType)BlockPos.betweenClosedStream(blockPos, blockPos2).map(this::getOpenWaterTypeForBlock).reduce((openWaterType, openWaterType2) -> {
+            return openWaterType == openWaterType2 ? openWaterType : FishingHook.OpenWaterType.INVALID;
+        }).orElse(FishingHook.OpenWaterType.INVALID);
+    }
+
+    private OpenWaterType getOpenWaterTypeForBlock(BlockPos blockPos) {
         BlockState blockState = this.level.getBlockState(blockPos);
-        if (blockState.isAir()) {
-            return true;
-        } else {
+        if (!blockState.isAir() && blockState.getBlock() != Blocks.LILY_PAD) {
             FluidState fluidState = blockState.getFluidState();
-            return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getBlock() != Blocks.BUBBLE_COLUMN && blockState.getCollisionShape(this.level, blockPos).isEmpty();
+            return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty() ? FishingHook.OpenWaterType.INSIDE_WATER : FishingHook.OpenWaterType.INVALID;
+        } else {
+            return FishingHook.OpenWaterType.ABOVE_WATER;
         }
     }
 
@@ -474,6 +533,13 @@ public class FishingHook extends Entity {
 
     static {
         DATA_HOOKED_ENTITY = SynchedEntityData.defineId(FishingHook.class, EntityDataSerializers.INT);
+        DATA_BITING = SynchedEntityData.defineId(FishingHook.class, EntityDataSerializers.BOOLEAN);
+    }
+
+    static enum OpenWaterType {
+        ABOVE_WATER,
+        INSIDE_WATER,
+        INVALID;
     }
 
     static enum FishHookState {

@@ -147,6 +147,9 @@ public class Items {
     public static final Item NETHER_SPROUTS;
     public static final Item WEEPING_VINES;
     public static final Item TWISTING_VINES;
+    public static final Item SUGAR_CANE;
+    public static final Item KELP;
+    public static final Item BAMBOO;
     public static final Item GOLD_BLOCK;
     public static final Item IRON_BLOCK;
     public static final Item OAK_SLAB;
@@ -676,10 +679,7 @@ public class Items {
     public static final Item TROPICAL_FISH_BUCKET;
     public static final Item BRICK;
     public static final Item CLAY_BALL;
-    public static final Item SUGAR_CANE;
-    public static final Item KELP;
     public static final Item DRIED_KELP_BLOCK;
-    public static final Item BAMBOO;
     public static final Item PAPER;
     public static final Item BOOK;
     public static final Item SLIME_BALL;
@@ -809,6 +809,7 @@ public class Items {
     public static final Item SPIDER_SPAWN_EGG;
     public static final Item SQUID_SPAWN_EGG;
     public static final Item STRAY_SPAWN_EGG;
+    public static final Item STRIDER_SPAWN_EGG;
     public static final Item TRADER_LLAMA_SPAWN_EGG;
     public static final Item TROPICAL_FISH_SPAWN_EGG;
     public static final Item TURTLE_SPAWN_EGG;
@@ -843,6 +844,7 @@ public class Items {
     public static final Item CREEPER_HEAD;
     public static final Item DRAGON_HEAD;
     public static final Item CARROT_ON_A_STICK;
+    public static final Item WARPED_FUNGUS_ON_A_STICK;
     public static final Item NETHER_STAR;
     public static final Item PUMPKIN_PIE;
     public static final Item FIREWORK_ROCKET;
@@ -954,6 +956,7 @@ public class Items {
     public static final Item HONEY_BOTTLE;
     public static final Item HONEY_BLOCK;
     public static final Item HONEYCOMB_BLOCK;
+    public static final Item LODESTONE;
     public static final Item NETHERITE_BLOCK;
     public static final Item ANCIENT_DEBRIS;
     public static final Item NETHERITE_INGOT;
@@ -1124,6 +1127,9 @@ public class Items {
         NETHER_SPROUTS = registerBlock(Blocks.NETHER_SPROUTS, CreativeModeTab.TAB_DECORATIONS);
         WEEPING_VINES = registerBlock(Blocks.WEEPING_VINES, CreativeModeTab.TAB_DECORATIONS);
         TWISTING_VINES = registerBlock(Blocks.TWISTING_VINES, CreativeModeTab.TAB_DECORATIONS);
+        SUGAR_CANE = registerBlock(Blocks.SUGAR_CANE, CreativeModeTab.TAB_DECORATIONS);
+        KELP = registerBlock(Blocks.KELP, CreativeModeTab.TAB_DECORATIONS);
+        BAMBOO = registerBlock(Blocks.BAMBOO, CreativeModeTab.TAB_DECORATIONS);
         GOLD_BLOCK = registerBlock(Blocks.GOLD_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         IRON_BLOCK = registerBlock(Blocks.IRON_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_SLAB = registerBlock(Blocks.OAK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1653,10 +1659,7 @@ public class Items {
         TROPICAL_FISH_BUCKET = registerItem((String)"tropical_fish_bucket", new FishBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         BRICK = registerItem("brick", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         CLAY_BALL = registerItem("clay_ball", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
-        SUGAR_CANE = registerBlock(Blocks.SUGAR_CANE, CreativeModeTab.TAB_MISC);
-        KELP = registerBlock(Blocks.KELP, CreativeModeTab.TAB_MISC);
         DRIED_KELP_BLOCK = registerBlock(Blocks.DRIED_KELP_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        BAMBOO = registerBlock(Blocks.BAMBOO, CreativeModeTab.TAB_MATERIALS);
         PAPER = registerItem("paper", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BOOK = registerItem((String)"book", new BookItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         SLIME_BALL = registerItem("slime_ball", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1786,6 +1789,7 @@ public class Items {
         SPIDER_SPAWN_EGG = registerItem((String)"spider_spawn_egg", new SpawnEggItem(EntityType.SPIDER, 3419431, 11013646, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         SQUID_SPAWN_EGG = registerItem((String)"squid_spawn_egg", new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         STRAY_SPAWN_EGG = registerItem((String)"stray_spawn_egg", new SpawnEggItem(EntityType.STRAY, 6387319, 14543594, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        STRIDER_SPAWN_EGG = registerItem((String)"strider_spawn_egg", new SpawnEggItem(EntityType.STRIDER, 10236982, 5065037, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         TRADER_LLAMA_SPAWN_EGG = registerItem((String)"trader_llama_spawn_egg", new SpawnEggItem(EntityType.TRADER_LLAMA, 15377456, 4547222, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         TROPICAL_FISH_SPAWN_EGG = registerItem((String)"tropical_fish_spawn_egg", new SpawnEggItem(EntityType.TROPICAL_FISH, 15690005, 16775663, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         TURTLE_SPAWN_EGG = registerItem((String)"turtle_spawn_egg", new SpawnEggItem(EntityType.TURTLE, 15198183, 44975, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1819,7 +1823,8 @@ public class Items {
         ZOMBIE_HEAD = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS).rarity(Rarity.UNCOMMON))));
         CREEPER_HEAD = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS).rarity(Rarity.UNCOMMON))));
         DRAGON_HEAD = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS).rarity(Rarity.UNCOMMON))));
-        CARROT_ON_A_STICK = registerItem((String)"carrot_on_a_stick", new CarrotOnAStickItem((new Item.Properties()).durability(25).tab(CreativeModeTab.TAB_TRANSPORTATION)));
+        CARROT_ON_A_STICK = registerItem((String)"carrot_on_a_stick", new FoodOnAStickItem((new Item.Properties()).durability(25).tab(CreativeModeTab.TAB_TRANSPORTATION), EntityType.PIG));
+        WARPED_FUNGUS_ON_A_STICK = registerItem((String)"warped_fungus_on_a_stick", new FoodOnAStickItem((new Item.Properties()).durability(25).tab(CreativeModeTab.TAB_TRANSPORTATION), EntityType.STRIDER));
         NETHER_STAR = registerItem((String)"nether_star", new SimpleFoiledItem((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).rarity(Rarity.UNCOMMON)));
         PUMPKIN_PIE = registerItem("pumpkin_pie", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.PUMPKIN_PIE)));
         FIREWORK_ROCKET = registerItem((String)"firework_rocket", new FireworkRocketItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1931,6 +1936,7 @@ public class Items {
         HONEY_BOTTLE = registerItem((String)"honey_bottle", new HoneyBottleItem((new Item.Properties()).craftRemainder(GLASS_BOTTLE).food(Foods.HONEY_BOTTLE).tab(CreativeModeTab.TAB_FOOD).stacksTo(16)));
         HONEY_BLOCK = registerBlock(Blocks.HONEY_BLOCK, CreativeModeTab.TAB_DECORATIONS);
         HONEYCOMB_BLOCK = registerBlock(Blocks.HONEYCOMB_BLOCK, CreativeModeTab.TAB_DECORATIONS);
+        LODESTONE = registerBlock(Blocks.LODESTONE, CreativeModeTab.TAB_DECORATIONS);
         NETHERITE_BLOCK = registerBlock(new BlockItem(Blocks.NETHERITE_BLOCK, (new Item.Properties()).tab(CreativeModeTab.TAB_BUILDING_BLOCKS).fireResistant()));
         ANCIENT_DEBRIS = registerBlock(new BlockItem(Blocks.ANCIENT_DEBRIS, (new Item.Properties()).tab(CreativeModeTab.TAB_BUILDING_BLOCKS).fireResistant()));
         NETHERITE_INGOT = registerItem("netherite_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));

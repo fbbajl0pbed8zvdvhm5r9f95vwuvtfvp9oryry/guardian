@@ -430,6 +430,10 @@ public class PiglinAi {
         return (List)piglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS).orElse(ImmutableList.of());
     }
 
+    private static List<Piglin> getAdultPiglins(Piglin piglin) {
+        return (List)piglin.getBrain().getMemory(MemoryModuleType.NEAREST_ADULT_PIGLINS).orElse(ImmutableList.of());
+    }
+
     public static boolean isWearingGold(LivingEntity livingEntity) {
         Iterable<ItemStack> iterable = livingEntity.getArmorSlots();
         Iterator var2 = iterable.iterator();
@@ -457,7 +461,7 @@ public class PiglinAi {
     }
 
     protected static void broadcastAngerTarget(Piglin piglin, LivingEntity livingEntity) {
-        getVisibleAdultPiglins(piglin).forEach((piglinx) -> {
+        getAdultPiglins(piglin).forEach((piglinx) -> {
             setAngerTargetIfCloserThanCurrent(piglinx, livingEntity);
         });
     }

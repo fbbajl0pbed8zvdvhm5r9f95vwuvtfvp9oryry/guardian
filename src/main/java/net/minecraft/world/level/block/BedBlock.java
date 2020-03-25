@@ -107,7 +107,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                     level.removeBlock(blockPos2, false);
                 }
 
-                level.explode((Entity)null, DamageSource.netherBedExplosion(), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
+                level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
                 return InteractionResult.SUCCESS;
             }
         }
@@ -243,7 +243,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return Optional.empty();
     }
 
-    protected static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
+    public static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
         VoxelShape voxelShape = levelReader.getBlockState(blockPos).getCollisionShape(levelReader, blockPos);
         if (voxelShape.max(Direction.Axis.Y) > 0.4375) {
             return Optional.empty();

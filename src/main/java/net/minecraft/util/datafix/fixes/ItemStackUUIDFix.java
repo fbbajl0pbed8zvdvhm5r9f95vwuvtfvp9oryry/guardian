@@ -15,20 +15,33 @@ public class ItemStackUUIDFix extends AbstractUUIDFix {
     public TypeRewriteRule makeRule() {
         OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), DSL.namespacedString()));
         return this.fixTypeEverywhereTyped("ItemStackUUIDFix", this.getInputSchema().getType(this.typeReference), (typed) -> {
-            if ((Boolean)typed.getOptional(opticFinder).map((pair) -> {
-                return "minecraft:player_head".equals(pair.getSecond());
-            }).orElse(false)) {
-                OpticFinder<?> opticFinder2 = typed.getType().findField("tag");
-                return typed.updateTyped(opticFinder2, (typedx) -> {
-                    return typedx.update(DSL.remainderFinder(), (dynamic) -> {
-                        return dynamic.update("SkullOwner", (dynamicx) -> {
-                            return (Dynamic)replaceUUIDString(dynamicx, "Id", "Id").orElse(dynamicx);
-                        });
-                    });
+            OpticFinder<?> opticFinder2 = typed.getType().findField("tag");
+            return typed.updateTyped(opticFinder2, (typed2) -> {
+                return typed2.update(DSL.remainderFinder(), (dynamic) -> {
+                    dynamic = this.updateAttributeModifiers(dynamic);
+                    if ((Boolean)typed.getOptional(opticFinder).map((pair) -> {
+                        return "minecraft:player_head".equals(pair.getSecond());
+                    }).orElse(false)) {
+                        dynamic = this.updateSkullOwner(dynamic);
+                    }
+
+                    return dynamic;
                 });
-            } else {
-                return typed;
-            }
+            });
+        });
+    }
+
+    private Dynamic<?> updateAttributeModifiers(Dynamic<?> dynamic) {
+        return dynamic.update("AttributeModifiers", (dynamic2) -> {
+            return dynamic.createList(dynamic2.asStream().map((dynamicx) -> {
+                return (Dynamic)replaceUUIDLeastMost(dynamicx, "UUID", "UUID").orElse(dynamicx);
+            }));
+        });
+    }
+
+    private Dynamic<?> updateSkullOwner(Dynamic<?> dynamic) {
+        return dynamic.update("SkullOwner", (dynamicx) -> {
+            return (Dynamic)replaceUUIDString(dynamicx, "Id", "Id").orElse(dynamicx);
         });
     }
 }

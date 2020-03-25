@@ -1,5 +1,6 @@
 package net.minecraft.client.resources.model;
 
+import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
@@ -34,10 +35,9 @@ public enum BlockModelRotation implements ModelState {
     }, (blockModelRotation) -> {
         return blockModelRotation;
     }));
+    private final Transformation transformation;
+    private final OctahedralGroup actualRotation;
     private final int index;
-    private final Quaternion rotation;
-    private final int xSteps;
-    private final int ySteps;
 
     private static int getIndex(int i, int j) {
         return i * 360 + j;
@@ -47,13 +47,23 @@ public enum BlockModelRotation implements ModelState {
         this.index = getIndex(i, j);
         Quaternion quaternion = new Quaternion(new Vector3f(0.0F, 1.0F, 0.0F), (float)(-j), true);
         quaternion.mul(new Quaternion(new Vector3f(1.0F, 0.0F, 0.0F), (float)(-i), true));
-        this.rotation = quaternion;
-        this.xSteps = Mth.abs(i / 90);
-        this.ySteps = Mth.abs(j / 90);
+        OctahedralGroup octahedralGroup = OctahedralGroup.IDENTITY;
+
+        int l;
+        for(l = 0; l < j; l += 90) {
+            octahedralGroup = octahedralGroup.compose(OctahedralGroup.ROT_90_Y_NEG);
+        }
+
+        for(l = 0; l < i; l += 90) {
+            octahedralGroup = octahedralGroup.compose(OctahedralGroup.ROT_90_X_NEG);
+        }
+
+        this.transformation = new Transformation((Vector3f)null, quaternion, (Vector3f)null, (Quaternion)null);
+        this.actualRotation = octahedralGroup;
     }
 
     public Transformation getRotation() {
-        return new Transformation((Vector3f)null, this.rotation, (Vector3f)null, (Quaternion)null);
+        return this.transformation;
     }
 
     public static BlockModelRotation by(int i, int j) {

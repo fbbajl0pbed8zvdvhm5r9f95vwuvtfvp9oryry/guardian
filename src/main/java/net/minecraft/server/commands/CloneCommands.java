@@ -175,7 +175,7 @@ public class CloneCommands {
                             cloneBlockInfo4.tag.putInt("x", cloneBlockInfo4.pos.getX());
                             cloneBlockInfo4.tag.putInt("y", cloneBlockInfo4.pos.getY());
                             cloneBlockInfo4.tag.putInt("z", cloneBlockInfo4.pos.getZ());
-                            blockEntity4.load(cloneBlockInfo4.tag);
+                            blockEntity4.load(cloneBlockInfo4.state, cloneBlockInfo4.tag);
                             blockEntity4.setChanged();
                         }
                     }

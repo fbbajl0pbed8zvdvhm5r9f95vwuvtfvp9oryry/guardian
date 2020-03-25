@@ -302,10 +302,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             merchantOffer.resetUses();
         }
 
-        if (this.getVillagerData().getProfession() == VillagerProfession.FARMER) {
-            this.makeBread();
-        }
-
         this.lastRestockGameTime = this.level.getGameTime();
         ++this.numberOfRestocksToday;
     }
@@ -743,21 +739,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return FOOD_POINTS.entrySet().stream().mapToInt((entry) -> {
             return simpleContainer.countItem((Item)entry.getKey()) * (Integer)entry.getValue();
         }).sum();
-    }
-
-    private void makeBread() {
-        SimpleContainer simpleContainer = this.getInventory();
-        int i = simpleContainer.countItem(Items.WHEAT);
-        int j = i / 3;
-        if (j != 0) {
-            int k = j * 3;
-            simpleContainer.removeItemType(Items.WHEAT, k);
-            ItemStack itemStack = simpleContainer.addItem(new ItemStack(Items.BREAD, j));
-            if (!itemStack.isEmpty()) {
-                this.spawnAtLocation(itemStack, 0.5F);
-            }
-
-        }
     }
 
     public boolean hasFarmSeeds() {

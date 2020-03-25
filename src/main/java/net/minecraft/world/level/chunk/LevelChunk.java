@@ -769,24 +769,25 @@ public class LevelChunk implements ChunkAccess {
 
     @Nullable
     private BlockEntity promotePendingBlockEntity(BlockPos blockPos, CompoundTag compoundTag) {
+        BlockState blockState = this.getBlockState(blockPos);
         BlockEntity blockEntity3;
         if ("DUMMY".equals(compoundTag.getString("id"))) {
-            Block block = this.getBlockState(blockPos).getBlock();
+            Block block = blockState.getBlock();
             if (block instanceof EntityBlock) {
                 blockEntity3 = ((EntityBlock)block).newBlockEntity(this.level);
             } else {
                 blockEntity3 = null;
-                LOGGER.warn((String)"Tried to load a DUMMY block entity @ {} but found not block entity block {} at location", (Object)blockPos, (Object)this.getBlockState(blockPos));
+                LOGGER.warn((String)"Tried to load a DUMMY block entity @ {} but found not block entity block {} at location", (Object)blockPos, (Object)blockState);
             }
         } else {
-            blockEntity3 = BlockEntity.loadStatic(compoundTag);
+            blockEntity3 = BlockEntity.loadStatic(blockState, compoundTag);
         }
 
         if (blockEntity3 != null) {
             blockEntity3.setLevelAndPosition(this.level, blockPos);
             this.addBlockEntity(blockEntity3);
         } else {
-            LOGGER.warn((String)"Tried to load a block entity for block {} but failed at location {}", (Object)this.getBlockState(blockPos), (Object)blockPos);
+            LOGGER.warn((String)"Tried to load a block entity for block {} but failed at location {}", (Object)blockState, (Object)blockPos);
         }
 
         return blockEntity3;
@@ -807,7 +808,7 @@ public class LevelChunk implements ChunkAccess {
             });
             this.blockTicks = EmptyTickList.empty();
         } else if (this.blockTicks instanceof ChunkTickList) {
-            this.level.getBlockTicks().addAll(((ChunkTickList)this.blockTicks).ticks());
+            ((ChunkTickList)this.blockTicks).copyOut(this.level.getBlockTicks());
             this.blockTicks = EmptyTickList.empty();
         }
 
@@ -817,7 +818,7 @@ public class LevelChunk implements ChunkAccess {
             });
             this.liquidTicks = EmptyTickList.empty();
         } else if (this.liquidTicks instanceof ChunkTickList) {
-            this.level.getLiquidTicks().addAll(((ChunkTickList)this.liquidTicks).ticks());
+            ((ChunkTickList)this.liquidTicks).copyOut(this.level.getLiquidTicks());
             this.liquidTicks = EmptyTickList.empty();
         }
 
@@ -825,12 +826,12 @@ public class LevelChunk implements ChunkAccess {
 
     public void packTicks(ServerLevel serverLevel) {
         if (this.blockTicks == EmptyTickList.empty()) {
-            this.blockTicks = new ChunkTickList(Registry.BLOCK::getKey, serverLevel.getBlockTicks().fetchTicksInChunk(this.chunkPos, true, false));
+            this.blockTicks = new ChunkTickList(Registry.BLOCK::getKey, serverLevel.getBlockTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
             this.setUnsaved(true);
         }
 
         if (this.liquidTicks == EmptyTickList.empty()) {
-            this.liquidTicks = new ChunkTickList(Registry.FLUID::getKey, serverLevel.getLiquidTicks().fetchTicksInChunk(this.chunkPos, true, false));
+            this.liquidTicks = new ChunkTickList(Registry.FLUID::getKey, serverLevel.getLiquidTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
             this.setUnsaved(true);
         }
 

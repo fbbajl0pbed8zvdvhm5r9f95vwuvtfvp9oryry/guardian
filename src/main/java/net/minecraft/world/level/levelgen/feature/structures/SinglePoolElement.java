@@ -87,17 +87,17 @@ public class SinglePoolElement extends StructurePoolElement {
         return structureTemplate.getBoundingBox((new StructurePlaceSettings()).setRotation(rotation), blockPos);
     }
 
-    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, Rotation rotation, BoundingBox boundingBox, Random random) {
+    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random) {
         StructureTemplate structureTemplate = structureManager.getOrCreate(this.location);
         StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, boundingBox);
-        if (!structureTemplate.placeInWorld(levelAccessor, blockPos, structurePlaceSettings, 18)) {
+        if (!structureTemplate.placeInWorld(levelAccessor, blockPos, blockPos2, structurePlaceSettings, 18)) {
             return false;
         } else {
-            List<StructureTemplate.StructureBlockInfo> list = StructureTemplate.processBlockInfos(levelAccessor, blockPos, structurePlaceSettings, this.getDataMarkers(structureManager, blockPos, rotation, false));
-            Iterator var11 = list.iterator();
+            List<StructureTemplate.StructureBlockInfo> list = StructureTemplate.processBlockInfos(levelAccessor, blockPos, blockPos2, structurePlaceSettings, this.getDataMarkers(structureManager, blockPos, rotation, false));
+            Iterator var12 = list.iterator();
 
-            while(var11.hasNext()) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var11.next();
+            while(var12.hasNext()) {
+                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var12.next();
                 this.handleDataMarker(levelAccessor, structureBlockInfo, blockPos, rotation, random, boundingBox);
             }
 

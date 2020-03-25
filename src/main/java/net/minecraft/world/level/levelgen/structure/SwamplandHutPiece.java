@@ -39,7 +39,7 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
         compoundTag.putBoolean("Cat", this.spawnedCat);
     }
 
-    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
         if (!this.updateAverageGroundHeight(levelAccessor, boundingBox, 0)) {
             return false;
         } else {

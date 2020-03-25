@@ -242,36 +242,41 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                    return;
-                }
-
-                this.status = I18n.get("mco.upload.preparing");
-                UploadInfo uploadInfo = null;
-                int i = 0;
-
-                while(i < 20) {
-                    try {
-                        if (this.cancelled) {
-                            this.uploadCancelled();
-                            return;
-                        }
-
-                        uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
-                        break;
-                    } catch (RetryCallException var20) {
-                        Thread.sleep((long)(var20.delaySeconds * 1000));
-                        ++i;
+                try {
+                    if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                        return;
                     }
-                }
 
-                if (uploadInfo == null) {
-                    this.status = I18n.get("mco.upload.close.failure");
-                    return;
-                }
+                    this.status = I18n.get("mco.upload.preparing");
+                    UploadInfo uploadInfo = null;
+                    int i = 0;
 
-                UploadTokenCache.put(l, uploadInfo.getToken());
-                if (uploadInfo.isWorldClosed()) {
+                    while(i < 20) {
+                        try {
+                            if (this.cancelled) {
+                                this.uploadCancelled();
+                                return;
+                            }
+
+                            uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
+                            break;
+                        } catch (RetryCallException var20) {
+                            Thread.sleep((long)(var20.delaySeconds * 1000));
+                            ++i;
+                        }
+                    }
+
+                    if (uploadInfo == null) {
+                        this.status = I18n.get("mco.upload.close.failure");
+                        return;
+                    }
+
+                    UploadTokenCache.put(l, uploadInfo.getToken());
+                    if (!uploadInfo.isWorldClosed()) {
+                        this.status = I18n.get("mco.upload.close.failure");
+                        return;
+                    }
+
                     if (this.cancelled) {
                         this.uploadCancelled();
                         return;
@@ -329,18 +334,14 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
 
                     return;
+                } catch (IOException var21) {
+                    this.errorMessage = I18n.get("mco.upload.failed", var21.getMessage());
+                } catch (RealmsServiceException var22) {
+                    this.errorMessage = I18n.get("mco.upload.failed", var22.toString());
+                } catch (InterruptedException var23) {
+                    LOGGER.error("Could not acquire upload lock");
                 }
 
-                this.status = I18n.get("mco.upload.close.failure");
-            } catch (IOException var21) {
-                this.errorMessage = I18n.get("mco.upload.failed", var21.getMessage());
-                return;
-            } catch (RealmsServiceException var22) {
-                this.errorMessage = I18n.get("mco.upload.failed", var22.toString());
-                return;
-            } catch (InterruptedException var23) {
-                LOGGER.error("Could not acquire upload lock");
-                return;
             } finally {
                 this.uploadFinished = true;
                 if (UPLOAD_LOCK.isHeldByCurrentThread()) {
@@ -353,11 +354,10 @@ public class RealmsUploadScreen extends RealmsScreen {
                         file.delete();
                     }
 
+                } else {
+                    return;
                 }
-
-                return;
             }
-
         })).start();
     }
 

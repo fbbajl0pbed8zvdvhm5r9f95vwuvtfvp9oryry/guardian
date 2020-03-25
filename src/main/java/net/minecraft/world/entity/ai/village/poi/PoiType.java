@@ -49,6 +49,7 @@ public class PoiType {
     public static final PoiType BEEHIVE;
     public static final PoiType BEE_NEST;
     public static final PoiType NETHER_PORTAL;
+    public static final PoiType LODESTONE;
     private final String name;
     private final Set<BlockState> matchingStates;
     private final int maxTickets;
@@ -146,6 +147,7 @@ public class PoiType {
         BEEHIVE = register("beehive", getBlockStates(Blocks.BEEHIVE), 0, 1);
         BEE_NEST = register("bee_nest", getBlockStates(Blocks.BEE_NEST), 0, 1);
         NETHER_PORTAL = register("nether_portal", getBlockStates(Blocks.NETHER_PORTAL), 0, 1);
+        LODESTONE = register("lodestone", getBlockStates(Blocks.LODESTONE), 0, 1);
     }
 }
 

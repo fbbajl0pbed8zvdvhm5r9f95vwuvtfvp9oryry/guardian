@@ -218,8 +218,8 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return new TranslatableComponent("container.shulkerBox", new Object[0]);
     }
 
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(BlockState blockState, CompoundTag compoundTag) {
+        super.load(blockState, compoundTag);
         this.loadFromTag(compoundTag);
     }
 

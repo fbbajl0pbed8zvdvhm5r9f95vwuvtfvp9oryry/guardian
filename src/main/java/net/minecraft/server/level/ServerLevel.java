@@ -171,10 +171,10 @@ public class ServerLevel extends Level {
         }, minecraftServer::getProfiler, false);
         this.blockTicks = new ServerTickList(this, (block) -> {
             return block == null || block.defaultBlockState().isAir();
-        }, Registry.BLOCK::getKey, Registry.BLOCK::get, this::tickBlock);
+        }, Registry.BLOCK::getKey, this::tickBlock);
         this.liquidTicks = new ServerTickList(this, (fluid) -> {
             return fluid == null || fluid == Fluids.EMPTY;
-        }, Registry.FLUID::getKey, Registry.FLUID::get, this::tickLiquid);
+        }, Registry.FLUID::getKey, this::tickLiquid);
         this.navigations = Sets.newHashSet();
         this.blockEvents = new ObjectLinkedOpenHashSet();
         this.levelStorage = levelStorage;
@@ -1367,8 +1367,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var152) {
-                        var4.addSuppressed(var152);
+                    } catch (Throwable var148) {
+                        var4.addSuppressed(var148);
                     }
                 } else {
                     writer.close();
@@ -1392,8 +1392,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var153) {
-                        var168.addSuppressed(var153);
+                    } catch (Throwable var151) {
+                        var168.addSuppressed(var151);
                     }
                 } else {
                     writer2.close();
@@ -1440,8 +1440,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var151) {
-                        var7.addSuppressed(var151);
+                    } catch (Throwable var153) {
+                        var7.addSuppressed(var153);
                     }
                 } else {
                     writer4.close();
@@ -1464,8 +1464,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var148) {
-                        var8.addSuppressed(var148);
+                    } catch (Throwable var152) {
+                        var8.addSuppressed(var152);
                     }
                 } else {
                     writer5.close();

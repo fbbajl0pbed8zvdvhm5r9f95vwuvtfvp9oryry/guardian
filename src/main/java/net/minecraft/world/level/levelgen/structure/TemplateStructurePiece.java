@@ -51,15 +51,15 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         compoundTag.putInt("TPZ", this.templatePosition.getZ());
     }
 
-    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
         this.placeSettings.setBoundingBox(boundingBox);
         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
-        if (this.template.placeInWorld(levelAccessor, this.templatePosition, this.placeSettings, 2)) {
+        if (this.template.placeInWorld(levelAccessor, this.templatePosition, blockPos, this.placeSettings, 2)) {
             List<StructureTemplate.StructureBlockInfo> list = this.template.filterBlocks(this.templatePosition, this.placeSettings, Blocks.STRUCTURE_BLOCK);
-            Iterator var7 = list.iterator();
+            Iterator var8 = list.iterator();
 
-            while(var7.hasNext()) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var7.next();
+            while(var8.hasNext()) {
+                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var8.next();
                 if (structureBlockInfo.nbt != null) {
                     StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt.getString("mode"));
                     if (structureMode == StructureMode.DATA) {
@@ -69,10 +69,10 @@ public abstract class TemplateStructurePiece extends StructurePiece {
             }
 
             List<StructureTemplate.StructureBlockInfo> list2 = this.template.filterBlocks(this.templatePosition, this.placeSettings, Blocks.JIGSAW);
-            Iterator var16 = list2.iterator();
+            Iterator var17 = list2.iterator();
 
-            while(var16.hasNext()) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var16.next();
+            while(var17.hasNext()) {
+                StructureTemplate.StructureBlockInfo structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var17.next();
                 if (structureBlockInfo2.nbt != null) {
                     String string = structureBlockInfo2.nbt.getString("final_state");
                     BlockStateParser blockStateParser = new BlockStateParser(new StringReader(string), false);
@@ -86,7 +86,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                         } else {
                             LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos);
                         }
-                    } catch (CommandSyntaxException var14) {
+                    } catch (CommandSyntaxException var15) {
                         LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos);
                     }
 

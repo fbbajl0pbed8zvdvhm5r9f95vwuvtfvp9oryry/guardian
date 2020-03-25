@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.sensing;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
@@ -22,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 
 public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_WITHER_SKELETON, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_REPELLENT);
+        return ImmutableSet.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_WITHER_SKELETON, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEAREST_ADULT_PIGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_REPELLENT);
     }
 
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
@@ -37,13 +38,14 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         Optional<Player> optional7 = Optional.empty();
         int i = 0;
         List<Piglin> list = Lists.newArrayList();
-        List<LivingEntity> list2 = (List)brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).orElse(Lists.newArrayList());
-        Iterator var14 = list2.iterator();
+        List<Piglin> list2 = Lists.newArrayList();
+        List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of());
+        Iterator var15 = list3.iterator();
 
         while(true) {
             while(true) {
-                while(var14.hasNext()) {
-                    LivingEntity livingEntity2 = (LivingEntity)var14.next();
+                while(var15.hasNext()) {
+                    LivingEntity livingEntity2 = (LivingEntity)var15.next();
                     if (livingEntity2 instanceof Hoglin) {
                         Hoglin hoglin = (Hoglin)livingEntity2;
                         if (hoglin.isBaby() && !optional3.isPresent()) {
@@ -77,6 +79,16 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
                     }
                 }
 
+                List<LivingEntity> list4 = (List)brain.getMemory(MemoryModuleType.LIVING_ENTITIES).orElse(ImmutableList.of());
+                Iterator var19 = list4.iterator();
+
+                while(var19.hasNext()) {
+                    LivingEntity livingEntity3 = (LivingEntity)var19.next();
+                    if (livingEntity3 instanceof Piglin && ((Piglin)livingEntity3).isAdult()) {
+                        list2.add((Piglin)livingEntity3);
+                    }
+                }
+
                 brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_WITHER_SKELETON, optional);
                 brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLIN, optional2);
                 brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, optional3);
@@ -84,6 +96,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
                 brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED_PIGLIN, optional5);
                 brain.setMemory(MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, optional6);
                 brain.setMemory(MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, optional7);
+                brain.setMemory(MemoryModuleType.NEAREST_ADULT_PIGLINS, (Object)list2);
                 brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, (Object)list);
                 brain.setMemory(MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, (Object)list.size());
                 brain.setMemory(MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, (Object)i);

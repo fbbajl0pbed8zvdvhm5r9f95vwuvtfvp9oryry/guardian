@@ -58,9 +58,9 @@ public class NetherFossilPieces {
         protected void handleDataMarker(String string, BlockPos blockPos, LevelAccessor levelAccessor, Random random, BoundingBox boundingBox) {
         }
 
-        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
             boundingBox.expand(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
-            return super.postProcess(levelAccessor, chunkGenerator, random, boundingBox, chunkPos);
+            return super.postProcess(levelAccessor, chunkGenerator, random, boundingBox, chunkPos, blockPos);
         }
     }
 }

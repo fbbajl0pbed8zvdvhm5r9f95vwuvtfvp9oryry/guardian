@@ -9,6 +9,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -157,26 +159,39 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         return map;
     }
 
+    private static boolean isNeverAFurnaceFuel(Item item) {
+        return ItemTags.NON_FLAMMABLE_WOOD.contains(item);
+    }
+
     private static void add(Map<Item, Integer> map, Tag<Item> tag, int i) {
         Iterator var3 = tag.getValues().iterator();
 
         while(var3.hasNext()) {
             Item item = (Item)var3.next();
-            map.put(item, i);
+            if (!isNeverAFurnaceFuel(item)) {
+                map.put(item, i);
+            }
         }
 
     }
 
     private static void add(Map<Item, Integer> map, ItemLike itemLike, int i) {
-        map.put(itemLike.asItem(), i);
+        Item item = itemLike.asItem();
+        if (isNeverAFurnaceFuel(item)) {
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("A developer tried to explicitly make fire resistant item " + item.getName((ItemStack)null).getString() + " a furnace fuel. That will not work!"));
+            }
+        } else {
+            map.put(item, i);
+        }
     }
 
     private boolean isLit() {
         return this.litTime > 0;
     }
 
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(BlockState blockState, CompoundTag compoundTag) {
+        super.load(blockState, compoundTag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compoundTag, this.items);
         this.litTime = compoundTag.getShort("BurnTime");
@@ -184,10 +199,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         this.cookingTotalTime = compoundTag.getShort("CookTimeTotal");
         this.litDuration = this.getBurnDuration((ItemStack)this.items.get(1));
         CompoundTag compoundTag2 = compoundTag.getCompound("RecipesUsed");
-        Iterator var3 = compoundTag2.getAllKeys().iterator();
+        Iterator var4 = compoundTag2.getAllKeys().iterator();
 
-        while(var3.hasNext()) {
-            String string = (String)var3.next();
+        while(var4.hasNext()) {
+            String string = (String)var4.next();
             this.recipesUsed.put(new ResourceLocation(string), compoundTag2.getInt(string));
         }
 

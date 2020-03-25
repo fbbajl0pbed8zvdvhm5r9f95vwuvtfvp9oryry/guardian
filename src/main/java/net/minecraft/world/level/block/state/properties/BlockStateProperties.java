@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.state.properties;
 
 import java.util.function.Predicate;
 import net.minecraft.core.Direction;
+import net.minecraft.core.FrontAndTop;
 
 public class BlockStateProperties {
     public static final BooleanProperty ATTACHED = BooleanProperty.create("attached");
@@ -45,6 +46,7 @@ public class BlockStateProperties {
     public static final DirectionProperty FACING;
     public static final DirectionProperty FACING_HOPPER;
     public static final DirectionProperty HORIZONTAL_FACING;
+    public static final EnumProperty<FrontAndTop> ORIENTATION;
     public static final EnumProperty<AttachFace> ATTACH_FACE;
     public static final EnumProperty<BellAttachType> BELL_ATTACHMENT;
     public static final EnumProperty<WallSide> EAST_WALL;
@@ -110,6 +112,7 @@ public class BlockStateProperties {
             return direction != Direction.UP;
         });
         HORIZONTAL_FACING = DirectionProperty.create("facing", (Predicate)Direction.Plane.HORIZONTAL);
+        ORIENTATION = EnumProperty.create("orientation", FrontAndTop.class);
         ATTACH_FACE = EnumProperty.create("face", AttachFace.class);
         BELL_ATTACHMENT = EnumProperty.create("attachment", BellAttachType.class);
         EAST_WALL = EnumProperty.create("east", WallSide.class);

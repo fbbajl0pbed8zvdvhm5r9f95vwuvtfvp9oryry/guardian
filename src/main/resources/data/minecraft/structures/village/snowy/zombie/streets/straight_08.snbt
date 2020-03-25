@@ -1,8 +1,8 @@
 {
     size: [16, 2, 17],
     data: [
-        {pos: [1, 0, 3], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/decor"}},
-        {pos: [1, 0, 13], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/decor"}},
+        {pos: [1, 0, 3], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [1, 0, 13], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
         {pos: [0, 0, 0], state: "minecraft:grass_path"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},
@@ -273,12 +273,12 @@
         {pos: [13, 0, 16], state: "minecraft:air"},
         {pos: [14, 0, 16], state: "minecraft:air"},
         {pos: [15, 0, 16], state: "minecraft:air"},
-        {pos: [1, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/streets"}},
-        {pos: [2, 1, 7], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/houses"}},
-        {pos: [2, 1, 8], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/houses"}},
-        {pos: [2, 1, 9], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/houses"}},
-        {pos: [2, 1, 10], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/houses"}},
-        {pos: [1, 1, 16], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/zombie/streets"}},
+        {pos: [1, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/zombie/streets", target: "minecraft:street"}},
+        {pos: [2, 1, 7], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:village/snowy/zombie/houses", target: "minecraft:building_entrance"}},
+        {pos: [2, 1, 8], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:village/snowy/zombie/houses", target: "minecraft:building_entrance"}},
+        {pos: [2, 1, 9], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:village/snowy/zombie/houses", target: "minecraft:building_entrance"}},
+        {pos: [2, 1, 10], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:village/snowy/zombie/houses", target: "minecraft:building_entrance"}},
+        {pos: [1, 1, 16], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/zombie/streets", target: "minecraft:street"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [2, 1, 0], state: "minecraft:air"},
         {pos: [3, 1, 0], state: "minecraft:air"},
@@ -548,11 +548,11 @@
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:up}",
+        "minecraft:jigsaw{orientation:up_north}",
         "minecraft:grass_path",
         "minecraft:air",
-        "minecraft:jigsaw{facing:north}",
-        "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}"
+        "minecraft:jigsaw{orientation:north_up}",
+        "minecraft:jigsaw{orientation:east_up}",
+        "minecraft:jigsaw{orientation:south_up}"
     ]
 }

@@ -60,8 +60,8 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         return new TranslatableComponent("container.chest", new Object[0]);
     }
 
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(BlockState blockState, CompoundTag compoundTag) {
+        super.load(blockState, compoundTag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(compoundTag)) {
             ContainerHelper.loadAllItems(compoundTag, this.items);

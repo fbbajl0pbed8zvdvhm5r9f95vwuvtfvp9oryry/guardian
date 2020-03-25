@@ -40,35 +40,47 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     public Node getStart() {
-        int k;
-        BlockPos blockPos2;
+        int l;
+        BlockPos blockPos;
+        BlockState blockState2;
+        BlockPos.MutableBlockPos mutableBlockPos2;
         if (this.canFloat() && this.mob.isInWater()) {
-            k = Mth.floor(this.mob.getY());
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), (double)k, this.mob.getZ());
+            l = Mth.floor(this.mob.getY());
+            mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), (double)l, this.mob.getZ());
 
-            for(BlockState blockState = this.level.getBlockState(mutableBlockPos); blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.getSource(false); blockState = this.level.getBlockState(mutableBlockPos)) {
-                ++k;
-                mutableBlockPos.set(this.mob.getX(), (double)k, this.mob.getZ());
+            for(blockState2 = this.level.getBlockState(mutableBlockPos2); blockState2.getBlock() == Blocks.WATER || blockState2.getFluidState() == Fluids.WATER.getSource(false); blockState2 = this.level.getBlockState(mutableBlockPos2)) {
+                ++l;
+                mutableBlockPos2.set(this.mob.getX(), (double)l, this.mob.getZ());
             }
 
-            --k;
+            --l;
+        } else if (this.mob.isInLava() && this.mob.canFloatInLava()) {
+            l = Mth.floor(this.mob.getY());
+            mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), (double)l, this.mob.getZ());
+
+            for(blockState2 = this.level.getBlockState(mutableBlockPos2); blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getSource(false); blockState2 = this.level.getBlockState(mutableBlockPos2)) {
+                ++l;
+                mutableBlockPos2.set(this.mob.getX(), (double)l, this.mob.getZ());
+            }
+
+            --l;
         } else if (this.mob.isOnGround()) {
-            k = Mth.floor(this.mob.getY() + 0.5);
+            l = Mth.floor(this.mob.getY() + 0.5);
         } else {
-            for(blockPos2 = this.mob.blockPosition(); (this.level.getBlockState(blockPos2).isAir() || this.level.getBlockState(blockPos2).isPathfindable(this.level, blockPos2, PathComputationType.LAND)) && blockPos2.getY() > 0; blockPos2 = blockPos2.below()) {
+            for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > 0; blockPos = blockPos.below()) {
             }
 
-            k = blockPos2.above().getY();
+            l = blockPos.above().getY();
         }
 
-        blockPos2 = this.mob.blockPosition();
-        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos2.getX(), k, blockPos2.getZ());
+        blockPos = this.mob.blockPosition();
+        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos.getX(), l, blockPos.getZ());
         if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
             Set<BlockPos> set = Sets.newHashSet();
-            set.add(new BlockPos(this.mob.getBoundingBox().minX, (double)k, this.mob.getBoundingBox().minZ));
-            set.add(new BlockPos(this.mob.getBoundingBox().minX, (double)k, this.mob.getBoundingBox().maxZ));
-            set.add(new BlockPos(this.mob.getBoundingBox().maxX, (double)k, this.mob.getBoundingBox().minZ));
-            set.add(new BlockPos(this.mob.getBoundingBox().maxX, (double)k, this.mob.getBoundingBox().maxZ));
+            set.add(new BlockPos(this.mob.getBoundingBox().minX, (double)l, this.mob.getBoundingBox().minZ));
+            set.add(new BlockPos(this.mob.getBoundingBox().minX, (double)l, this.mob.getBoundingBox().maxZ));
+            set.add(new BlockPos(this.mob.getBoundingBox().maxX, (double)l, this.mob.getBoundingBox().minZ));
+            set.add(new BlockPos(this.mob.getBoundingBox().maxX, (double)l, this.mob.getBoundingBox().maxZ));
             Iterator var5 = set.iterator();
 
             while(var5.hasNext()) {
@@ -80,7 +92,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        return this.getNode(blockPos2.getX(), k, blockPos2.getZ());
+        return this.getNode(blockPos.getX(), l, blockPos.getZ());
     }
 
     public Target getGoal(double d, double e, double f) {
@@ -439,9 +451,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                return BlockPathTypes.FENCE;
-            } else {
+            } else if (!block.is(BlockTags.FENCES) && !block.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
                 if (fluidState.is(FluidTags.WATER)) {
                     return BlockPathTypes.WATER;
@@ -450,6 +460,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 } else {
                     return blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
                 }
+            } else {
+                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

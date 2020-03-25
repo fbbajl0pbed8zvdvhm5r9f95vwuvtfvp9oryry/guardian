@@ -343,6 +343,10 @@ public enum Direction implements StringRepresentable {
         public String toString() {
             return this.name;
         }
+
+        public AxisDirection opposite() {
+            return this == POSITIVE ? NEGATIVE : POSITIVE;
+        }
     }
 
     public static enum Axis implements StringRepresentable, Predicate<Direction> {
@@ -384,7 +388,6 @@ public enum Direction implements StringRepresentable {
         }
 
         @Nullable
-        @Environment(EnvType.CLIENT)
         public static Axis byName(String string) {
             return (Axis)BY_NAME.get(string.toLowerCase(Locale.ROOT));
         }

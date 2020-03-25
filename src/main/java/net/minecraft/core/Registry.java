@@ -59,6 +59,7 @@ import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElemen
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
 import net.minecraft.world.level.levelgen.structure.StructureFeatureIO;
+import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
@@ -155,6 +156,9 @@ public abstract class Registry<T> implements IdMap<T> {
     });
     public static final Registry<RuleTestType> RULE_TEST = registerSimple("rule_test", () -> {
         return RuleTestType.ALWAYS_TRUE_TEST;
+    });
+    public static final Registry<PosRuleTestType> POS_RULE_TEST = registerSimple("pos_rule_test", () -> {
+        return PosRuleTestType.ALWAYS_TRUE_TEST;
     });
     public static final Registry<StructureProcessorType> STRUCTURE_PROCESSOR = registerSimple("structure_processor", () -> {
         return StructureProcessorType.BLOCK_IGNORE;

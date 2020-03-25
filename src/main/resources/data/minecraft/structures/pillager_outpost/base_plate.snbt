@@ -1,9 +1,9 @@
 {
     size: [16, 30, 16],
     data: [
-        {pos: [0, 0, 7], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:plate_entry", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:pillager_outpost/feature_plates"}},
-        {pos: [15, 0, 8], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:plate_entry", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:pillager_outpost/feature_plates"}},
-        {pos: [7, 0, 15], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:plate_entry", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:pillager_outpost/feature_plates"}},
+        {pos: [0, 0, 7], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:plate_entry", pool: "minecraft:pillager_outpost/feature_plates", target: "minecraft:plate_entry"}},
+        {pos: [15, 0, 8], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:plate_entry", pool: "minecraft:pillager_outpost/feature_plates", target: "minecraft:plate_entry"}},
+        {pos: [7, 0, 15], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:plate_entry", pool: "minecraft:pillager_outpost/feature_plates", target: "minecraft:plate_entry"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:air"},
@@ -257,8 +257,8 @@
         {pos: [13, 0, 15], state: "minecraft:air"},
         {pos: [14, 0, 15], state: "minecraft:air"},
         {pos: [15, 0, 15], state: "minecraft:air"},
-        {pos: [7, 1, 14], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:pillager_outpost/towers"}},
-        {pos: [8, 1, 14], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:entrance", final_state: "minecraft:air", id: "minecraft:jigsaw", target_pool: "minecraft:pillager_outpost/towers"}},
+        {pos: [7, 1, 14], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:entrance", pool: "minecraft:pillager_outpost/towers", target: "minecraft:entrance"}},
+        {pos: [8, 1, 14], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:entrance", pool: "minecraft:pillager_outpost/towers", target: "minecraft:entrance"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:air"},
         {pos: [2, 1, 0], state: "minecraft:air"},
@@ -7684,10 +7684,10 @@
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:west}",
-        "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}",
+        "minecraft:jigsaw{orientation:west_up}",
+        "minecraft:jigsaw{orientation:east_up}",
+        "minecraft:jigsaw{orientation:south_up}",
         "minecraft:air",
-        "minecraft:jigsaw{facing:north}"
+        "minecraft:jigsaw{orientation:north_up}"
     ]
 }

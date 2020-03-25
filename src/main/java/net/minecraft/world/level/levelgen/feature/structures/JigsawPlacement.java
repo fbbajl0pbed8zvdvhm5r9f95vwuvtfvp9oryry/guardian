@@ -99,12 +99,12 @@ public class JigsawPlacement {
                     label90:
                     while(var13.hasNext()) {
                         StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var13.next();
-                        Direction direction = (Direction)structureBlockInfo.state.getValue(JigsawBlock.FACING);
+                        Direction direction = JigsawBlock.getFrontFacing(structureBlockInfo.state);
                         BlockPos blockPos2 = structureBlockInfo.pos;
                         BlockPos blockPos3 = blockPos2.relative(direction);
                         int l = blockPos2.getY() - k;
                         int m = -1;
-                        StructureTemplatePool structureTemplatePool = JigsawPlacement.POOLS.getPool(new ResourceLocation(structureBlockInfo.nbt.getString("target_pool")));
+                        StructureTemplatePool structureTemplatePool = JigsawPlacement.POOLS.getPool(new ResourceLocation(structureBlockInfo.nbt.getString("pool")));
                         StructureTemplatePool structureTemplatePool2 = JigsawPlacement.POOLS.getPool(structureTemplatePool.getFallback());
                         if (structureTemplatePool != StructureTemplatePool.INVALID && (structureTemplatePool.size() != 0 || structureTemplatePool == StructureTemplatePool.EMPTY)) {
                             boolean bl2 = boundingBox.isInside(blockPos3);
@@ -147,10 +147,10 @@ public class JigsawPlacement {
                                         q = 0;
                                     } else {
                                         q = list2.stream().mapToInt((structureBlockInfox) -> {
-                                            if (!boundingBox2.isInside(structureBlockInfox.pos.relative((Direction)structureBlockInfox.state.getValue(JigsawBlock.FACING)))) {
+                                            if (!boundingBox2.isInside(structureBlockInfox.pos.relative(JigsawBlock.getFrontFacing(structureBlockInfox.state)))) {
                                                 return 0;
                                             } else {
-                                                ResourceLocation resourceLocation = new ResourceLocation(structureBlockInfox.nbt.getString("target_pool"));
+                                                ResourceLocation resourceLocation = new ResourceLocation(structureBlockInfox.nbt.getString("pool"));
                                                 StructureTemplatePool structureTemplatePool = JigsawPlacement.POOLS.getPool(resourceLocation);
                                                 StructureTemplatePool structureTemplatePool2 = JigsawPlacement.POOLS.getPool(structureTemplatePool.getFallback());
                                                 return Math.max(structureTemplatePool.getMaxSize(this.structureManager), structureTemplatePool2.getMaxSize(this.structureManager));
@@ -185,7 +185,7 @@ public class JigsawPlacement {
                                         projection2 = structurePoolElement2.getProjection();
                                         bl3 = projection2 == StructureTemplatePool.Projection.RIGID;
                                         s = blockPos4.getY();
-                                        t = l - s + ((Direction)structureBlockInfo.state.getValue(JigsawBlock.FACING)).getStepY();
+                                        t = l - s + JigsawBlock.getFrontFacing(structureBlockInfo.state).getStepY();
                                         if (bl && bl3) {
                                             v = k + t;
                                         } else {
@@ -238,7 +238,7 @@ public class JigsawPlacement {
                                 }
                             }
                         } else {
-                            JigsawPlacement.LOGGER.warn((String)"Empty or none existent pool: {}", (Object)structureBlockInfo.nbt.getString("target_pool"));
+                            JigsawPlacement.LOGGER.warn((String)"Empty or none existent pool: {}", (Object)structureBlockInfo.nbt.getString("pool"));
                         }
                     }
 

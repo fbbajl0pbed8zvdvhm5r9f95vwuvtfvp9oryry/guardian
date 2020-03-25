@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure;
 
 import java.util.Iterator;
 import java.util.Random;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
@@ -37,7 +38,7 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
         compoundTag.putBoolean("hasPlacedChest3", this.hasPlacedChest[3]);
     }
 
-    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
         this.generateBox(levelAccessor, boundingBox, 0, -4, 0, this.width - 1, 0, this.depth - 1, Blocks.SANDSTONE.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(), false);
 
         int j;
@@ -218,10 +219,10 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
         this.placeBlock(levelAccessor, Blocks.AIR.defaultBlockState(), 10, -10, 12, boundingBox);
         this.placeBlock(levelAccessor, Blocks.CHISELED_SANDSTONE.defaultBlockState(), 10, -10, 13, boundingBox);
         this.placeBlock(levelAccessor, Blocks.CUT_SANDSTONE.defaultBlockState(), 10, -11, 13, boundingBox);
-        Iterator var17 = Direction.Plane.HORIZONTAL.iterator();
+        Iterator var18 = Direction.Plane.HORIZONTAL.iterator();
 
-        while(var17.hasNext()) {
-            Direction direction = (Direction)var17.next();
+        while(var18.hasNext()) {
+            Direction direction = (Direction)var18.next();
             if (!this.hasPlacedChest[direction.get2DDataValue()]) {
                 int p = direction.getStepX() * 2;
                 int q = direction.getStepZ() * 2;

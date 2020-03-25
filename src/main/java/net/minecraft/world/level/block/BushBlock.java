@@ -29,7 +29,7 @@ public class BushBlock extends Block {
     }
 
     public boolean propagatesSkylightDown(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return true;
+        return blockState.getFluidState().isEmpty();
     }
 
     public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {

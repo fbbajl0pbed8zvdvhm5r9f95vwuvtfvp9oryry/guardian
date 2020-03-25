@@ -22,6 +22,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.Util;
+import net.minecraft.core.SerializableUUID;
 
 public class GossipContainer {
     private final Map<UUID, EntityGossips> gossips = Maps.newHashMap();
@@ -203,12 +204,12 @@ public class GossipContainer {
         }
 
         public <T> Dynamic<T> store(DynamicOps<T> dynamicOps) {
-            return Util.writeUUID("Target", this.target, new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("Type"), dynamicOps.createString(this.type.id), dynamicOps.createString("Value"), dynamicOps.createInt(this.value)))));
+            return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("Target"), SerializableUUID.serialize(dynamicOps, this.target), dynamicOps.createString("Type"), dynamicOps.createString(this.type.id), dynamicOps.createString("Value"), dynamicOps.createInt(this.value))));
         }
 
         public static Optional<GossipEntry> load(Dynamic<?> dynamic) {
             return dynamic.get("Type").asString().map(GossipType::byId).flatMap((gossipType) -> {
-                return Util.readUUID("Target", dynamic).flatMap((uUID) -> {
+                return dynamic.get("Target").map(SerializableUUID::readUUID).flatMap((uUID) -> {
                     return dynamic.get("Value").asNumber().map((number) -> {
                         return new GossipEntry(uUID, gossipType, number.intValue());
                     });

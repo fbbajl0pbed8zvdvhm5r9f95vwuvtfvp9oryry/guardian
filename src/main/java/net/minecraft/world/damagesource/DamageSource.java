@@ -97,8 +97,8 @@ public class DamageSource {
         return livingEntity != null ? (new EntityDamageSource("explosion.player", livingEntity)).setScalesWithDifficulty().setExplosion() : (new DamageSource("explosion")).setScalesWithDifficulty().setExplosion();
     }
 
-    public static DamageSource netherBedExplosion() {
-        return new NetherBedDamage();
+    public static DamageSource badRespawnPointExplosion() {
+        return new BadRespawnPointDamage();
     }
 
     public String toString() {

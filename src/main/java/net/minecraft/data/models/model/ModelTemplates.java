@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class ModelTemplates {
     public static final ModelTemplate CUBE;
+    public static final ModelTemplate CUBE_DIRECTIONAL;
     public static final ModelTemplate CUBE_ALL;
     public static final ModelTemplate CUBE_MIRRORED_ALL;
     public static final ModelTemplate CUBE_COLUMN;
@@ -117,6 +118,7 @@ public class ModelTemplates {
 
     static {
         CUBE = create("cube", TextureSlot.PARTICLE, TextureSlot.NORTH, TextureSlot.SOUTH, TextureSlot.EAST, TextureSlot.WEST, TextureSlot.UP, TextureSlot.DOWN);
+        CUBE_DIRECTIONAL = create("cube_directional", TextureSlot.PARTICLE, TextureSlot.NORTH, TextureSlot.SOUTH, TextureSlot.EAST, TextureSlot.WEST, TextureSlot.UP, TextureSlot.DOWN);
         CUBE_ALL = create("cube_all", TextureSlot.ALL);
         CUBE_MIRRORED_ALL = create("cube_mirrored_all", "_mirrored", TextureSlot.ALL);
         CUBE_COLUMN = create("cube_column", TextureSlot.END, TextureSlot.SIDE);

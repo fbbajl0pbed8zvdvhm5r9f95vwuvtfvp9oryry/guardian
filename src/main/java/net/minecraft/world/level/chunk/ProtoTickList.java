@@ -4,12 +4,10 @@ import it.unimi.dsi.fastutil.shorts.ShortList;
 import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.TickList;
-import net.minecraft.world.level.TickNextTickData;
 import net.minecraft.world.level.TickPriority;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 
@@ -68,12 +66,6 @@ public class ProtoTickList<T> implements TickList<T> {
 
     public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
-    }
-
-    public void addAll(Stream<TickNextTickData<T>> stream) {
-        stream.forEach((tickNextTickData) -> {
-            this.scheduleTick(tickNextTickData.pos, tickNextTickData.getType(), 0, tickNextTickData.priority);
-        });
     }
 }
 
