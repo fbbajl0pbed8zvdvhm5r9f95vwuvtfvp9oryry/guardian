@@ -71,7 +71,7 @@
         {pos: [5, 0, 9], state: "minecraft:cobblestone"},
         {pos: [6, 0, 9], state: "minecraft:cobblestone"},
         {pos: [7, 0, 9], state: "minecraft:oak_log{axis:y}"},
-        {pos: [0, 0, 3], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:building_entrance", final_state: "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", id: "minecraft:jigsaw", target_pool: "minecraft:village/plains/streets"}},
+        {pos: [0, 0, 3], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:village/plains/streets", target: "minecraft:building_entrance"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [8, 0, 0], state: "minecraft:air"},
         {pos: [0, 0, 1], state: "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}"},
@@ -798,7 +798,7 @@
     palette: [
         "minecraft:cobblestone",
         "minecraft:oak_log{axis:y}",
-        "minecraft:jigsaw{facing:west}",
+        "minecraft:jigsaw{orientation:west_up}",
         "minecraft:air",
         "minecraft:cobblestone_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}",
         "minecraft:oak_planks",

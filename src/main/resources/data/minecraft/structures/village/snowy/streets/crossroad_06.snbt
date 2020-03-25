@@ -1,7 +1,7 @@
 {
     size: [5, 2, 5],
     data: [
-        {pos: [2, 0, 2], state: "minecraft:jigsaw{facing:up}", nbt: {attachement_type: "minecraft:bottom", final_state: "minecraft:grass_block", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/decor"}},
+        {pos: [2, 0, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/decor", target: "minecraft:bottom"}},
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [1, 0, 0], state: "minecraft:grass_path"},
         {pos: [2, 0, 0], state: "minecraft:grass_path"},
@@ -26,10 +26,10 @@
         {pos: [2, 0, 4], state: "minecraft:grass_path"},
         {pos: [3, 0, 4], state: "minecraft:grass_path"},
         {pos: [4, 0, 4], state: "minecraft:air"},
-        {pos: [2, 1, 0], state: "minecraft:jigsaw{facing:north}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/streets"}},
-        {pos: [0, 1, 2], state: "minecraft:jigsaw{facing:west}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/streets"}},
-        {pos: [4, 1, 2], state: "minecraft:jigsaw{facing:east}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/streets"}},
-        {pos: [2, 1, 4], state: "minecraft:jigsaw{facing:south}", nbt: {attachement_type: "minecraft:street", final_state: "minecraft:structure_void", id: "minecraft:jigsaw", target_pool: "minecraft:village/snowy/streets"}},
+        {pos: [2, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/streets", target: "minecraft:street"}},
+        {pos: [0, 1, 2], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/streets", target: "minecraft:street"}},
+        {pos: [4, 1, 2], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/streets", target: "minecraft:street"}},
+        {pos: [2, 1, 4], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/streets", target: "minecraft:street"}},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:air"},
         {pos: [3, 1, 0], state: "minecraft:air"},
@@ -54,12 +54,12 @@
     ],
     entities: [],
     palette: [
-        "minecraft:jigsaw{facing:up}",
+        "minecraft:jigsaw{orientation:up_north}",
         "minecraft:air",
         "minecraft:grass_path",
-        "minecraft:jigsaw{facing:north}",
-        "minecraft:jigsaw{facing:west}",
-        "minecraft:jigsaw{facing:east}",
-        "minecraft:jigsaw{facing:south}"
+        "minecraft:jigsaw{orientation:north_up}",
+        "minecraft:jigsaw{orientation:west_up}",
+        "minecraft:jigsaw{orientation:east_up}",
+        "minecraft:jigsaw{orientation:south_up}"
     ]
 }

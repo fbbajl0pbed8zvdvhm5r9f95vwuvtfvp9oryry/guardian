@@ -1796,7 +1796,7 @@ public abstract class LivingEntity extends Entity {
 
     private void dismountVehicle(Entity entity) {
         Vec3 vec32;
-        if (!this.removed && !this.level.getBlockState(entity.blockPosition()).getBlock().is(BlockTags.PORTALS)) {
+        if (!entity.removed && !this.level.getBlockState(entity.blockPosition()).getBlock().is(BlockTags.PORTALS)) {
             vec32 = entity.getDismountLocationForPassenger(this);
         } else {
             vec32 = new Vec3(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
@@ -1842,6 +1842,10 @@ public abstract class LivingEntity extends Entity {
 
     protected float getWaterSlowDown() {
         return 0.8F;
+    }
+
+    public boolean canFloatInLava() {
+        return false;
     }
 
     public void travel(Vec3 vec3) {
@@ -1902,14 +1906,7 @@ public abstract class LivingEntity extends Entity {
                         BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
                         float v = this.level.getBlockState(blockPos).getBlock().getFriction();
                         float w = this.onGround ? v * 0.91F : 0.91F;
-                        this.moveRelative(this.getFrictionInfluencedSpeed(v), vec3);
-                        this.setDeltaMovement(this.handleOnClimbable(this.getDeltaMovement()));
-                        this.move(MoverType.SELF, this.getDeltaMovement());
-                        Vec3 vec38 = this.getDeltaMovement();
-                        if ((this.horizontalCollision || this.jumping) && this.onClimbable()) {
-                            vec38 = new Vec3(vec38.x, 0.2, vec38.z);
-                        }
-
+                        Vec3 vec38 = this.handleRelativeFrictionAndCalculateMovement(vec3, v);
                         double x = vec38.y;
                         if (this.hasEffect(MobEffects.LEVITATION)) {
                             x += (0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec38.y) * 0.2;
@@ -1925,6 +1922,16 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         this.setDeltaMovement(vec38.x * w, x * 0.98F, vec38.z * w);
+                    }
+                } else if (this.canFloatInLava()) {
+                    float i = 0.6F;
+                    float j = 0.54600006F;
+                    Vec3 vec34 = this.handleRelativeFrictionAndCalculateMovement(vec3, 0.54600006F);
+                    vec34 = vec34.multiply(1.0, 0.8F, 1.0);
+                    vec34 = this.getFluidFallingAdjustedMovement(d, bl, vec34);
+                    this.setDeltaMovement(vec34.x * 0.54600006F, vec34.y, vec34.z * 0.54600006F);
+                    if (this.horizontalCollision && this.isFree(vec34.x, vec34.y + 0.6F - this.getY() + this.yo, vec34.z)) {
+                        this.setDeltaMovement(vec34.x, 0.3F, vec34.z);
                     }
                 } else {
                     double k = this.getY();
@@ -1970,21 +1977,10 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 this.setDeltaMovement(vec32.multiply(f, 0.8F, f));
-                if (!this.isNoGravity() && !this.isSprinting()) {
-                    Vec3 vec33 = this.getDeltaMovement();
-                    double i;
-                    if (bl && Math.abs(vec33.y - 0.005) >= 0.003 && Math.abs(vec33.y - d / 16.0) < 0.003) {
-                        i = -0.003;
-                    } else {
-                        i = vec33.y - d / 16.0;
-                    }
-
-                    this.setDeltaMovement(vec33.x, i, vec33.z);
-                }
-
-                Vec3 vec34 = this.getDeltaMovement();
-                if (this.horizontalCollision && this.isFree(vec34.x, vec34.y + 0.6F - this.getY() + e, vec34.z)) {
-                    this.setDeltaMovement(vec34.x, 0.3F, vec34.z);
+                Vec3 vec33 = this.getFluidFallingAdjustedMovement(d, bl, this.getDeltaMovement());
+                this.setDeltaMovement(vec33);
+                if (this.horizontalCollision && this.isFree(vec33.x, vec33.y + 0.6F - this.getY() + e, vec33.z)) {
+                    this.setDeltaMovement(vec33.x, 0.3F, vec33.z);
                 }
             }
         }
@@ -2000,6 +1996,33 @@ public abstract class LivingEntity extends Entity {
 
         this.animationSpeed = this.animationSpeed + (bb - this.animationSpeed) * 0.4F;
         this.animationPosition = this.animationPosition + this.animationSpeed;
+    }
+
+    public Vec3 handleRelativeFrictionAndCalculateMovement(Vec3 vec3, float f) {
+        this.moveRelative(this.getFrictionInfluencedSpeed(f), vec3);
+        this.setDeltaMovement(this.handleOnClimbable(this.getDeltaMovement()));
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        Vec3 vec32 = this.getDeltaMovement();
+        if ((this.horizontalCollision || this.jumping) && this.onClimbable()) {
+            vec32 = new Vec3(vec32.x, 0.2, vec32.z);
+        }
+
+        return vec32;
+    }
+
+    public Vec3 getFluidFallingAdjustedMovement(double d, boolean bl, Vec3 vec3) {
+        if (!this.isNoGravity() && !this.isSprinting()) {
+            double e;
+            if (bl && Math.abs(vec3.y - 0.005) >= 0.003 && Math.abs(vec3.y - d / 16.0) < 0.003) {
+                e = -0.003;
+            } else {
+                e = vec3.y - d / 16.0;
+            }
+
+            return new Vec3(vec3.x, e, vec3.z);
+        } else {
+            return vec3;
+        }
     }
 
     private Vec3 handleOnClimbable(Vec3 vec3) {
@@ -2419,10 +2442,6 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -2439,6 +2458,10 @@ public abstract class LivingEntity extends Entity {
     public void lerpHeadTo(float f, int i) {
         this.lyHeadRot = f;
         this.lerpHeadSteps = i;
+    }
+
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
     }
 
     public void take(Entity entity, int i) {
@@ -2460,10 +2483,6 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.yHeadRot : Mth.lerp(f, this.yHeadRotO, this.yHeadRot);
     }
 
-    public boolean isEffectiveAi() {
-        return !this.level.isClientSide;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnim(float f) {
         float g = this.attackAnim - this.oAttackAnim;
@@ -2472,6 +2491,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.oAttackAnim + g * f;
+    }
+
+    public boolean isEffectiveAi() {
+        return !this.level.isClientSide;
     }
 
     @Override
@@ -2539,6 +2562,7 @@ public abstract class LivingEntity extends Entity {
     private void updatingUsingItem() {
         if (this.isUsingItem()) {
             if (ItemStack.isSameIgnoreDurability(this.getItemInHand(this.getUsedItemHand()), this.useItem)) {
+                this.useItem = this.getItemInHand(this.getUsedItemHand());
                 this.useItem.onUseTick(this.level, this, this.getUseItemRemainingTicks());
                 if (this.shouldTriggerItemUseEffects()) {
                     this.triggerItemUseEffects(this.useItem, 5);
@@ -2716,6 +2740,11 @@ public abstract class LivingEntity extends Entity {
         return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFallFlyingTicks() {
+        return this.fallFlyTicks;
+    }
+
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
         double g = this.getX();
         double h = this.getY();
@@ -2762,11 +2791,6 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFallFlyingTicks() {
-        return this.fallFlyTicks;
-    }
-
     public boolean isAffectedByPotions() {
         return true;
     }
@@ -2775,12 +2799,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
-    }
-
     public boolean canTakeItem(ItemStack itemStack) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 
     @Override
@@ -2870,16 +2894,16 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPos();
     }
 
+    @Override
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getBedOrientation() {
         BlockPos blockPos = this.getSleepingPos().orElse(null);
         return blockPos != null ? BedBlock.getBedOrientation(this.level, blockPos) : null;
-    }
-
-    @Override
-    public boolean isInWall() {
-        return !this.isSleeping() && super.isInWall();
     }
 
     @Override

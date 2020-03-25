@@ -77,8 +77,8 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    public void load(BlockState blockState, CompoundTag compoundTag) {
+        super.load(blockState, compoundTag);
         this.setStructureName(compoundTag.getString("name"));
         this.author = compoundTag.getString("author");
         this.metaData = compoundTag.getString("metadata");

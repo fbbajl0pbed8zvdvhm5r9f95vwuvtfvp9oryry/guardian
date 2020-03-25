@@ -9,7 +9,6 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Serializable;
@@ -212,24 +211,27 @@ public class BlockPos extends Vec3i implements Serializable {
 
     public static Iterable<BlockPos> withinManhattan(BlockPos blockPos, int i, int j, int k) {
         int l = i + j + k;
+        int m = blockPos.getX();
+        int n = blockPos.getY();
+        int o = blockPos.getZ();
         return () -> new AbstractIterator<BlockPos>() {
+            private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             private int currentDepth;
             private int maxX;
             private int maxY;
             private int x;
             private int y;
-            @Nullable
-            private BlockPos pendingBlockPos;
+            private boolean zMirror;
 
             protected BlockPos computeNext() {
-                if (this.pendingBlockPos != null) {
-                    BlockPos blockPosx = this.pendingBlockPos;
-                    this.pendingBlockPos = null;
-                    return blockPosx;
+                if (this.zMirror) {
+                    this.zMirror = false;
+                    this.cursor.setZ(o - (this.cursor.getZ() - o));
+                    return this.cursor;
                 }
 
-                BlockPos blockPos2;
-                for (blockPos2 = null; blockPos2 == null; this.y++) {
+                BlockPos blockPosx;
+                for (blockPosx = null; blockPosx == null; this.y++) {
                     if (this.y > this.maxY) {
                         this.x++;
                         if (this.x > this.maxX) {
@@ -250,15 +252,12 @@ public class BlockPos extends Vec3i implements Serializable {
                     int jx = this.y;
                     int kx = this.currentDepth - Math.abs(ix) - Math.abs(jx);
                     if (kx <= k) {
-                        if (kx != 0) {
-                            this.pendingBlockPos = blockPos.offset(ix, jx, -kx);
-                        }
-
-                        blockPos2 = blockPos.offset(ix, jx, kx);
+                        this.zMirror = kx != 0;
+                        blockPosx = this.cursor.set(m + ix, n + jx, o + kx);
                     }
                 }
 
-                return blockPos2;
+                return blockPosx;
             }
         };
     }
@@ -307,6 +306,7 @@ public class BlockPos extends Vec3i implements Serializable {
         int q = n - k + 1;
         int r = o * p * q;
         return () -> new AbstractIterator<BlockPos>() {
+            private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
             private int index;
 
             protected BlockPos computeNext() {
@@ -319,7 +319,7 @@ public class BlockPos extends Vec3i implements Serializable {
                 int kx = jx % p;
                 int lx = jx / p;
                 this.index++;
-                return new BlockPos(i + ix, j + kx, k + lx);
+                return this.cursor.set(i + ix, j + kx, k + lx);
             }
         };
     }

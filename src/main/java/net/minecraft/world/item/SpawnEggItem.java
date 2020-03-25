@@ -171,6 +171,10 @@ public class SpawnEggItem extends Item {
         }
 
         mob.setBaby(true);
+        if (!mob.isBaby()) {
+            return Optional.empty();
+        }
+
         mob.moveTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
         level.addFreshEntity(mob);
         if (itemStack.hasCustomHoverName()) {
