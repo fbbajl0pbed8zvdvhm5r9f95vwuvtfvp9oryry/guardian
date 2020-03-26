@@ -51,7 +51,7 @@ public class BlockUsedCriterion extends AbstractCriterion<BlockUsedCriterion.Con
 
         public static BlockUsedCriterion.Conditions create(BlockPredicate.Builder blockPredicateBuilder, ItemPredicate.Builder itemPredicateBuilder) {
             return new BlockUsedCriterion.Conditions(
-                Criterions.SAFELY_HARVEST_HONEY.id, blockPredicateBuilder.build(), StatePredicate.ANY, itemPredicateBuilder.build()
+                Criteria.SAFELY_HARVEST_HONEY.id, blockPredicateBuilder.build(), StatePredicate.ANY, itemPredicateBuilder.build()
             );
         }
 

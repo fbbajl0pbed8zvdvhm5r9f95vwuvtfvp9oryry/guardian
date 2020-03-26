@@ -21,7 +21,7 @@ public abstract class StuckObjectsFeatureRenderer<T extends LivingEntity, M exte
     protected abstract int getObjectCount(T entity);
 
     protected abstract void renderObject(
-        MatrixStack matrix,
+        MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         int light,
         Entity entity,

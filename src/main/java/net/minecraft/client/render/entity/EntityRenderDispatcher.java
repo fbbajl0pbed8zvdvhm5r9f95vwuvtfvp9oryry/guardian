@@ -5,7 +5,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4999;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -24,7 +23,6 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.TextureManager;
-import net.minecraft.client.util.math.Matrix4f;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.Entity;
@@ -41,6 +39,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Matrix4f;
 import net.minecraft.util.math.Quaternion;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
@@ -177,7 +176,7 @@ public class EntityRenderDispatcher {
         this.register(EntityType.ZOMBIE, new ZombieEntityRenderer(this));
         this.register(EntityType.ZOMBIFIED_PIGLIN, new PiglinEntityRenderer(this, true));
         this.register(EntityType.ZOMBIE_VILLAGER, new ZombieVillagerEntityRenderer(this, reloadableResourceManager));
-        this.register(EntityType.STRIDER, new class_4999(this));
+        this.register(EntityType.STRIDER, new StriderEntityRenderer(this));
     }
 
     public EntityRenderDispatcher(
@@ -212,11 +211,11 @@ public class EntityRenderDispatcher {
         }
     }
 
-    public void configure(World world, Camera camera, Entity targetedEntity) {
+    public void configure(World world, Camera camera, Entity target) {
         this.world = world;
         this.camera = camera;
         this.rotation = camera.getRotation();
-        this.targetedEntity = targetedEntity;
+        this.targetedEntity = target;
     }
 
     public void setRotation(Quaternion rotation) {
@@ -235,9 +234,9 @@ public class EntityRenderDispatcher {
         return this.renderHitboxes;
     }
 
-    public <E extends Entity> boolean shouldRender(E entity, Frustum frustum, double cameraX, double cameraY, double cameraZ) {
+    public <E extends Entity> boolean shouldRender(E entity, Frustum frustum, double x, double y, double z) {
         EntityRenderer<? super E> entityRenderer = this.getRenderer(entity);
-        return entityRenderer.shouldRender(entity, frustum, cameraX, cameraY, cameraZ);
+        return entityRenderer.shouldRender(entity, frustum, x, y, z);
     }
 
     public <E extends Entity> void render(
@@ -258,11 +257,11 @@ public class EntityRenderDispatcher {
             }
 
             matrices.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
-            if (this.gameOptions.entityShadows && this.renderShadows && entityRenderer.shadowSize > 0.0F && !entity.isInvisible()) {
+            if (this.gameOptions.entityShadows && this.renderShadows && entityRenderer.shadowRadius > 0.0F && !entity.isInvisible()) {
                 double g = this.getSquaredDistanceToCamera(entity.getX(), entity.getY(), entity.getZ());
-                float h = (float)((1.0 - g / 256.0) * entityRenderer.shadowDarkness);
+                float h = (float)((1.0 - g / 256.0) * entityRenderer.shadowOpacity);
                 if (h > 0.0F) {
-                    renderShadow(matrices, vertexConsumers, entity, h, tickDelta, this.world, entityRenderer.shadowSize);
+                    renderShadow(matrices, vertexConsumers, entity, h, tickDelta, this.world, entityRenderer.shadowRadius);
                 }
             }
 
@@ -284,61 +283,61 @@ public class EntityRenderDispatcher {
         }
     }
 
-    private void renderHitbox(MatrixStack matrixStack, VertexConsumer vertexConsumer, Entity entity, float f) {
-        float g = entity.getWidth() / 2.0F;
-        this.method_23164(matrixStack, vertexConsumer, entity, 1.0F, 1.0F, 1.0F);
+    private void renderHitbox(MatrixStack matrices, VertexConsumer vertices, Entity entity, float tickDelta) {
+        float f = entity.getWidth() / 2.0F;
+        this.drawBox(matrices, vertices, entity, 1.0F, 1.0F, 1.0F);
         if (entity instanceof EnderDragonEntity) {
-            double d = entity.getX() - MathHelper.lerp(f, entity.lastRenderX, entity.getX());
-            double e = entity.getY() - MathHelper.lerp(f, entity.lastRenderY, entity.getY());
-            double h = entity.getZ() - MathHelper.lerp(f, entity.lastRenderZ, entity.getZ());
+            double d = entity.getX() - MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
+            double e = entity.getY() - MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
+            double g = entity.getZ() - MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
 
             for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).getBodyParts()) {
-                matrixStack.push();
-                double i = d + MathHelper.lerp(f, enderDragonPart.lastRenderX, enderDragonPart.getX());
-                double j = e + MathHelper.lerp(f, enderDragonPart.lastRenderY, enderDragonPart.getY());
-                double k = h + MathHelper.lerp(f, enderDragonPart.lastRenderZ, enderDragonPart.getZ());
-                matrixStack.translate(i, j, k);
-                this.method_23164(matrixStack, vertexConsumer, enderDragonPart, 0.25F, 1.0F, 0.0F);
-                matrixStack.pop();
+                matrices.push();
+                double h = d + MathHelper.lerp(tickDelta, enderDragonPart.lastRenderX, enderDragonPart.getX());
+                double i = e + MathHelper.lerp(tickDelta, enderDragonPart.lastRenderY, enderDragonPart.getY());
+                double j = g + MathHelper.lerp(tickDelta, enderDragonPart.lastRenderZ, enderDragonPart.getZ());
+                matrices.translate(h, i, j);
+                this.drawBox(matrices, vertices, enderDragonPart, 0.25F, 1.0F, 0.0F);
+                matrices.pop();
             }
         }
 
         if (entity instanceof LivingEntity) {
-            float l = 0.01F;
+            float k = 0.01F;
             WorldRenderer.drawBox(
-                matrixStack, vertexConsumer, -g, entity.getStandingEyeHeight() - 0.01F, -g, g, entity.getStandingEyeHeight() + 0.01F, g, 1.0F, 0.0F, 0.0F, 1.0F
+                matrices, vertices, -f, entity.getStandingEyeHeight() - 0.01F, -f, f, entity.getStandingEyeHeight() + 0.01F, f, 1.0F, 0.0F, 0.0F, 1.0F
             );
         }
 
-        Vec3d vec3d = entity.getRotationVec(f);
-        Matrix4f matrix4f = matrixStack.peek().getModel();
-        vertexConsumer.vertex(matrix4f, 0.0F, entity.getStandingEyeHeight(), 0.0F).color(0, 0, 255, 255).next();
-        vertexConsumer.vertex(matrix4f, (float)(vec3d.x * 2.0), (float)(entity.getStandingEyeHeight() + vec3d.y * 2.0), (float)(vec3d.z * 2.0))
+        Vec3d vec3d = entity.getRotationVec(tickDelta);
+        Matrix4f matrix4f = matrices.peek().getModel();
+        vertices.vertex(matrix4f, 0.0F, entity.getStandingEyeHeight(), 0.0F).color(0, 0, 255, 255).next();
+        vertices.vertex(matrix4f, (float)(vec3d.x * 2.0), (float)(entity.getStandingEyeHeight() + vec3d.y * 2.0), (float)(vec3d.z * 2.0))
             .color(0, 0, 255, 255)
             .next();
     }
 
-    private void method_23164(MatrixStack matrixStack, VertexConsumer vertexConsumer, Entity entity, float f, float g, float h) {
+    private void drawBox(MatrixStack matrix, VertexConsumer vertices, Entity entity, float red, float green, float blue) {
         Box box = entity.getBoundingBox().offset(-entity.getX(), -entity.getY(), -entity.getZ());
-        WorldRenderer.drawBox(matrixStack, vertexConsumer, box, f, g, h, 1.0F);
+        WorldRenderer.drawBox(matrix, vertices, box, red, green, blue, 1.0F);
     }
 
-    private void renderFire(MatrixStack matrix, VertexConsumerProvider vertexConsumerProvider, Entity entity) {
+    private void renderFire(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity entity) {
         Sprite sprite = ModelLoader.FIRE_0.getSprite();
         Sprite sprite2 = ModelLoader.FIRE_1.getSprite();
-        matrix.push();
+        matrices.push();
         float f = entity.getWidth() * 1.4F;
-        matrix.scale(f, f, f);
+        matrices.scale(f, f, f);
         float g = 0.5F;
         float h = 0.0F;
         float i = entity.getHeight() / f;
         float j = 0.0F;
-        matrix.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(-this.camera.getYaw()));
-        matrix.translate(0.0, 0.0, -0.3F + (int)i * 0.02F);
+        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(-this.camera.getYaw()));
+        matrices.translate(0.0, 0.0, -0.3F + (int)i * 0.02F);
         float k = 0.0F;
         int l = 0;
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(TexturedRenderLayers.getEntityCutout());
-        MatrixStack.Entry entry = matrix.peek();
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(TexturedRenderLayers.getEntityCutout());
+        MatrixStack.Entry entry = matrices.peek();
 
         while (i > 0.0F) {
             Sprite sprite3 = l % 2 == 0 ? sprite : sprite2;
@@ -352,10 +351,10 @@ public class EntityRenderDispatcher {
                 m = q;
             }
 
-            fireVertex(entry, vertexConsumer, g - 0.0F, 0.0F - j, k, o, p);
-            fireVertex(entry, vertexConsumer, -g - 0.0F, 0.0F - j, k, m, p);
-            fireVertex(entry, vertexConsumer, -g - 0.0F, 1.4F - j, k, m, n);
-            fireVertex(entry, vertexConsumer, g - 0.0F, 1.4F - j, k, o, n);
+            drawFireVertex(entry, vertexConsumer, g - 0.0F, 0.0F - j, k, o, p);
+            drawFireVertex(entry, vertexConsumer, -g - 0.0F, 0.0F - j, k, m, p);
+            drawFireVertex(entry, vertexConsumer, -g - 0.0F, 1.4F - j, k, m, n);
+            drawFireVertex(entry, vertexConsumer, g - 0.0F, 1.4F - j, k, o, n);
             i -= 0.45F;
             j -= 0.45F;
             g *= 0.9F;
@@ -363,23 +362,23 @@ public class EntityRenderDispatcher {
             l++;
         }
 
-        matrix.pop();
+        matrices.pop();
     }
 
-    private static void fireVertex(MatrixStack.Entry matrix, VertexConsumer vertexConsumer, float x, float y, float z, float u, float v) {
-        vertexConsumer.vertex(matrix.getModel(), x, y, z)
+    private static void drawFireVertex(MatrixStack.Entry entry, VertexConsumer vertices, float x, float y, float z, float u, float v) {
+        vertices.vertex(entry.getModel(), x, y, z)
             .color(255, 255, 255, 255)
             .texture(u, v)
             .overlay(0, 10)
             .light(240)
-            .normal(matrix.getNormal(), 0.0F, 1.0F, 0.0F)
+            .normal(entry.getNormal(), 0.0F, 1.0F, 0.0F)
             .next();
     }
 
     private static void renderShadow(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity entity, float darkness, float tickDelta, WorldView world, float size
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity entity, float opacity, float tickDelta, WorldView world, float radius
     ) {
-        float f = size;
+        float f = radius;
         if (entity instanceof MobEntity) {
             MobEntity mobEntity = (MobEntity)entity;
             if (mobEntity.isBaby()) {
@@ -400,12 +399,12 @@ public class EntityRenderDispatcher {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(SHADOW_LAYER);
 
         for (BlockPos blockPos : BlockPos.iterate(new BlockPos(i, k, m), new BlockPos(j, l, n))) {
-            renderShadowPart(entry, vertexConsumer, world, blockPos, d, e, g, f, darkness);
+            renderShadowPart(entry, vertexConsumer, world, blockPos, d, e, g, f, opacity);
         }
     }
 
     private static void renderShadowPart(
-        MatrixStack.Entry matrix, VertexConsumer vertexConsumer, WorldView world, BlockPos pos, double x, double y, double z, float size, float darkness
+        MatrixStack.Entry entry, VertexConsumer vertices, WorldView world, BlockPos pos, double x, double y, double z, float radius, float opacity
     ) {
         BlockPos blockPos = pos.down();
         BlockState blockState = world.getBlockState(blockPos);
@@ -413,7 +412,7 @@ public class EntityRenderDispatcher {
             if (blockState.isFullCube(world, blockPos)) {
                 VoxelShape voxelShape = blockState.getOutlineShape(world, pos.down());
                 if (!voxelShape.isEmpty()) {
-                    float f = (float)((darkness - (y - pos.getY()) / 2.0) * 0.5 * world.getBrightness(pos));
+                    float f = (float)((opacity - (y - pos.getY()) / 2.0) * 0.5 * world.getBrightness(pos));
                     if (f >= 0.0F) {
                         if (f > 1.0F) {
                             f = 1.0F;
@@ -430,27 +429,27 @@ public class EntityRenderDispatcher {
                         float l = (float)(g - y);
                         float m = (float)(h - z);
                         float n = (float)(i - z);
-                        float o = -j / 2.0F / size + 0.5F;
-                        float p = -k / 2.0F / size + 0.5F;
-                        float q = -m / 2.0F / size + 0.5F;
-                        float r = -n / 2.0F / size + 0.5F;
-                        shadowVertex(matrix, vertexConsumer, f, j, l, m, o, q);
-                        shadowVertex(matrix, vertexConsumer, f, j, l, n, o, r);
-                        shadowVertex(matrix, vertexConsumer, f, k, l, n, p, r);
-                        shadowVertex(matrix, vertexConsumer, f, k, l, m, p, q);
+                        float o = -j / 2.0F / radius + 0.5F;
+                        float p = -k / 2.0F / radius + 0.5F;
+                        float q = -m / 2.0F / radius + 0.5F;
+                        float r = -n / 2.0F / radius + 0.5F;
+                        drawShadowVertex(entry, vertices, f, j, l, m, o, q);
+                        drawShadowVertex(entry, vertices, f, j, l, n, o, r);
+                        drawShadowVertex(entry, vertices, f, k, l, n, p, r);
+                        drawShadowVertex(entry, vertices, f, k, l, m, p, q);
                     }
                 }
             }
         }
     }
 
-    private static void shadowVertex(MatrixStack.Entry matrix, VertexConsumer vertexConsumer, float alpha, float x, float y, float z, float u, float v) {
-        vertexConsumer.vertex(matrix.getModel(), x, y, z)
+    private static void drawShadowVertex(MatrixStack.Entry entry, VertexConsumer vertices, float alpha, float x, float y, float z, float u, float v) {
+        vertices.vertex(entry.getModel(), x, y, z)
             .color(1.0F, 1.0F, 1.0F, alpha)
             .texture(u, v)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(15728880)
-            .normal(matrix.getNormal(), 0.0F, 1.0F, 0.0F)
+            .normal(entry.getNormal(), 0.0F, 1.0F, 0.0F)
             .next();
     }
 

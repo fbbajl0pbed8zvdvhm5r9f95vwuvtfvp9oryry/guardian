@@ -11,8 +11,8 @@ public enum WorldBorderStage {
 
     private final int color;
 
-    WorldBorderStage(int i) {
-        this.color = i;
+    WorldBorderStage(int color) {
+        this.color = color;
     }
 
     public int getColor() {

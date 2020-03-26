@@ -3,7 +3,7 @@ package net.minecraft.network.packet.c2s.play;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_3751$class_4991;
+import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ServerPlayPacketListener;
@@ -16,21 +16,21 @@ public class UpdateJigsawC2SPacket implements Packet<ServerPlayPacketListener> {
     private Identifier targetPool;
     private Identifier field_23401;
     private String finalState;
-    private class_3751$class_4991 field_23402;
+    private JigsawBlockEntity.Joint field_23402;
 
     public UpdateJigsawC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
     public UpdateJigsawC2SPacket(
-        BlockPos pos, Identifier attachmentType, Identifier targetPool, Identifier identifier, String string, class_3751$class_4991 enum_
+        BlockPos pos, Identifier attachmentType, Identifier targetPool, Identifier identifier, String string, JigsawBlockEntity.Joint joint
     ) {
         this.pos = pos;
         this.attachmentType = attachmentType;
         this.targetPool = targetPool;
         this.field_23401 = identifier;
         this.finalState = string;
-        this.field_23402 = enum_;
+        this.field_23402 = joint;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class UpdateJigsawC2SPacket implements Packet<ServerPlayPacketListener> {
         this.targetPool = buf.readIdentifier();
         this.field_23401 = buf.readIdentifier();
         this.finalState = buf.readString(32767);
-        this.field_23402 = class_3751$class_4991.method_26401(buf.readString(32767)).orElse(class_3751$class_4991.field_23330);
+        this.field_23402 = JigsawBlockEntity.Joint.byName(buf.readString(32767)).orElse(JigsawBlockEntity.Joint.ALIGNED);
     }
 
     @Override
@@ -77,7 +77,7 @@ public class UpdateJigsawC2SPacket implements Packet<ServerPlayPacketListener> {
         return this.finalState;
     }
 
-    public class_3751$class_4991 method_26436() {
+    public JigsawBlockEntity.Joint method_26436() {
         return this.field_23402;
     }
 }

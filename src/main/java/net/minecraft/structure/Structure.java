@@ -276,7 +276,7 @@ public class Structure {
                     BlockPos blockPos7 = pair2.getFirst();
                     if (!structurePlacementData.shouldUpdateNeighbors()) {
                         BlockState blockState3 = world.getBlockState(blockPos7);
-                        BlockState blockState4 = Block.getRenderingState(blockState3, world, blockPos7);
+                        BlockState blockState4 = Block.postProcessState(blockState3, world, blockPos7);
                         if (blockState3 != blockState4) {
                             world.setBlockState(blockPos7, blockState4, i & -2 | 16);
                         }

@@ -24,27 +24,27 @@ public class DamageSourcePredicate {
     private final EntityPredicate sourceEntity;
 
     public DamageSourcePredicate(
-        @Nullable Boolean boolean_,
-        @Nullable Boolean boolean_2,
-        @Nullable Boolean boolean_3,
-        @Nullable Boolean boolean_4,
-        @Nullable Boolean boolean_5,
-        @Nullable Boolean boolean_6,
-        @Nullable Boolean boolean_7,
-        @Nullable Boolean boolean_8,
-        EntityPredicate entityPredicate,
-        EntityPredicate entityPredicate2
+        @Nullable Boolean isProjectile,
+        @Nullable Boolean isExplosion,
+        @Nullable Boolean bypassesArmor,
+        @Nullable Boolean bypassesInvulnerability,
+        @Nullable Boolean bypassesMagic,
+        @Nullable Boolean isFire,
+        @Nullable Boolean isMagic,
+        @Nullable Boolean isLightning,
+        EntityPredicate directEntity,
+        EntityPredicate sourceEntity
     ) {
-        this.isProjectile = boolean_;
-        this.isExplosion = boolean_2;
-        this.bypassesArmor = boolean_3;
-        this.bypassesInvulnerability = boolean_4;
-        this.bypassesMagic = boolean_5;
-        this.isFire = boolean_6;
-        this.isMagic = boolean_7;
-        this.isLightning = boolean_8;
-        this.directEntity = entityPredicate;
-        this.sourceEntity = entityPredicate2;
+        this.isProjectile = isProjectile;
+        this.isExplosion = isExplosion;
+        this.bypassesArmor = bypassesArmor;
+        this.bypassesInvulnerability = bypassesInvulnerability;
+        this.bypassesMagic = bypassesMagic;
+        this.isFire = isFire;
+        this.isMagic = isMagic;
+        this.isLightning = isLightning;
+        this.directEntity = directEntity;
+        this.sourceEntity = sourceEntity;
     }
 
     public boolean test(ServerPlayerEntity player, DamageSource damageSource) {
@@ -120,9 +120,9 @@ public class DamageSourcePredicate {
         return jsonObject;
     }
 
-    private void addProperty(JsonObject json, String key, @Nullable Boolean boolean_) {
-        if (boolean_ != null) {
-            json.addProperty(key, boolean_);
+    private void addProperty(JsonObject json, String key, @Nullable Boolean value) {
+        if (value != null) {
+            json.addProperty(key, value);
         }
     }
 
@@ -142,13 +142,13 @@ public class DamageSourcePredicate {
             return new DamageSourcePredicate.Builder();
         }
 
-        public DamageSourcePredicate.Builder projectile(Boolean boolean_) {
-            this.isProjectile = boolean_;
+        public DamageSourcePredicate.Builder projectile(Boolean projectile) {
+            this.isProjectile = projectile;
             return this;
         }
 
-        public DamageSourcePredicate.Builder lightning(Boolean boolean_) {
-            this.isLightning = boolean_;
+        public DamageSourcePredicate.Builder lightning(Boolean lightning) {
+            this.isLightning = lightning;
             return this;
         }
 

@@ -40,18 +40,18 @@ public enum DyeColor implements StringIdentifiable {
     private final int fireworkColor;
     private final int signColor;
 
-    DyeColor(int woolId, String name, int color, MaterialColor materialColor, int i, int j) {
+    DyeColor(int woolId, String name, int color, MaterialColor materialColor, int fireworkColor, int signColor) {
         this.id = woolId;
         this.name = name;
         this.color = color;
         this.materialColor = materialColor;
-        this.signColor = j;
-        int k = (color & 0xFF0000) >> 16;
-        int l = (color & 0xFF00) >> 8;
-        int m = (color & 0xFF) >> 0;
-        this.colorSwapped = m << 16 | l << 8 | k << 0;
-        this.colorComponents = new float[]{k / 255.0F, l / 255.0F, m / 255.0F};
-        this.fireworkColor = i;
+        this.signColor = signColor;
+        int i = (color & 0xFF0000) >> 16;
+        int j = (color & 0xFF00) >> 8;
+        int k = (color & 0xFF) >> 0;
+        this.colorSwapped = k << 16 | j << 8 | i << 0;
+        this.colorComponents = new float[]{i / 255.0F, j / 255.0F, k / 255.0F};
+        this.fireworkColor = fireworkColor;
     }
 
     public int getId() {
@@ -87,20 +87,20 @@ public enum DyeColor implements StringIdentifiable {
         return VALUES[id];
     }
 
-    public static DyeColor byName(String string, DyeColor dyeColor) {
-        for (DyeColor dyeColor2 : values()) {
-            if (dyeColor2.name.equals(string)) {
-                return dyeColor2;
+    public static DyeColor byName(String name, DyeColor defaultColor) {
+        for (DyeColor dyeColor : values()) {
+            if (dyeColor.name.equals(name)) {
+                return dyeColor;
             }
         }
 
-        return dyeColor;
+        return defaultColor;
     }
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public static DyeColor byFireworkColor(int i) {
-        return BY_FIREWORK_COLOR.get(i);
+    public static DyeColor byFireworkColor(int color) {
+        return BY_FIREWORK_COLOR.get(color);
     }
 
     @Override

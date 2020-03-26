@@ -16,8 +16,8 @@ public enum RailShape implements StringIdentifiable {
 
     private final String name;
 
-    RailShape(String string) {
-        this.name = string;
+    RailShape(String name) {
+        this.name = name;
     }
 
     @Override

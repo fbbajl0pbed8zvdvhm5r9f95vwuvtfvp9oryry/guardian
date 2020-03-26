@@ -36,7 +36,7 @@ import net.minecraft.world.World;
 public class FireworkRocketEntity extends ProjectileEntity implements FlyingItemEntity {
     private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(FireworkRocketEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
     private static final TrackedData<OptionalInt> SHOOTER_ENTITY_ID = DataTracker.registerData(
-        FireworkRocketEntity.class, TrackedDataHandlerRegistry.field_17910
+        FireworkRocketEntity.class, TrackedDataHandlerRegistry.FIREWORK_DATA
     );
     private static final TrackedData<Boolean> SHOT_AT_ANGLE = DataTracker.registerData(FireworkRocketEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private int life;
@@ -77,8 +77,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         this.dataTracker.set(SHOT_AT_ANGLE, shotAtAngle);
     }
 
-    public FireworkRocketEntity(World world, ItemStack itemStack, Entity entity, double d, double e, double f, boolean bl) {
-        this(world, itemStack, d, e, f, bl);
+    public FireworkRocketEntity(World world, ItemStack stack, Entity entity, double x, double y, double z, boolean shotAtAngle) {
+        this(world, stack, x, y, z, shotAtAngle);
         this.setOwner(entity);
     }
 
@@ -214,14 +214,14 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     }
 
     @Override
-    protected void method_24920(BlockHitResult blockHitResult) {
+    protected void onBlockHit(BlockHitResult blockHitResult) {
         BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
         this.world.getBlockState(blockPos).onEntityCollision(this.world, blockPos, this);
         if (this.hasExplosionEffects()) {
             this.explodeAndRemove();
         }
 
-        super.method_24920(blockHitResult);
+        super.onBlockHit(blockHitResult);
     }
 
     private boolean hasExplosionEffects() {
@@ -242,7 +242,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
         if (f > 0.0F) {
             if (this.shooter != null) {
-                this.shooter.damage(DamageSource.method_24907(this, this.getOwner()), 5.0F + listTag.size() * 2);
+                this.shooter.damage(DamageSource.firework(this, this.getOwner()), 5.0F + listTag.size() * 2);
             }
 
             double d = 5.0;
@@ -264,7 +264,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
                     if (bl) {
                         float g = f * (float)Math.sqrt((5.0 - this.distanceTo(livingEntity)) / 5.0);
-                        livingEntity.damage(DamageSource.method_24907(this, this.getOwner()), g);
+                        livingEntity.damage(DamageSource.firework(this, this.getOwner()), g);
                     }
                 }
             }

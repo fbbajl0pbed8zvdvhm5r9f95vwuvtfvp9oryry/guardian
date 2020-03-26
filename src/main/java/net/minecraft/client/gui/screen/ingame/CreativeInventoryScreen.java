@@ -142,7 +142,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     if (!itemStack4.isEmpty() && clickData >= 0 && clickData < 9) {
                         ItemStack itemStack5 = itemStack4.copy();
                         itemStack5.setCount(itemStack5.getMaxCount());
-                        this.client.player.inventory.setInvStack(clickData, itemStack5);
+                        this.client.player.inventory.setStack(clickData, itemStack5);
                         this.client.player.playerScreenHandler.sendContentUpdates();
                     }
 
@@ -767,14 +767,14 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         if (restore) {
             for (int i = 0; i < PlayerInventory.getHotbarSize(); i++) {
                 ItemStack itemStack = hotbarStorageEntry.get(i).copy();
-                clientPlayerEntity.inventory.setInvStack(i, itemStack);
+                clientPlayerEntity.inventory.setStack(i, itemStack);
                 client.interactionManager.clickCreativeStack(itemStack, 36 + i);
             }
 
             clientPlayerEntity.playerScreenHandler.sendContentUpdates();
         } else if (save) {
             for (int j = 0; j < PlayerInventory.getHotbarSize(); j++) {
-                hotbarStorageEntry.set(j, clientPlayerEntity.inventory.getInvStack(j).copy());
+                hotbarStorageEntry.set(j, clientPlayerEntity.inventory.getStack(j).copy());
             }
 
             String string = client.options.keysHotbar[index].getLocalizedName();
@@ -821,9 +821,9 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 for (int l = 0; l < 9; l++) {
                     int m = l + (k + j) * 9;
                     if (m >= 0 && m < this.itemList.size()) {
-                        CreativeInventoryScreen.inventory.setInvStack(l + k * 9, this.itemList.get(m));
+                        CreativeInventoryScreen.inventory.setStack(l + k * 9, this.itemList.get(m));
                     } else {
-                        CreativeInventoryScreen.inventory.setInvStack(l + k * 9, ItemStack.EMPTY);
+                        CreativeInventoryScreen.inventory.setStack(l + k * 9, ItemStack.EMPTY);
                     }
                 }
             }

@@ -1,9 +1,9 @@
-package net.minecraft.client.util.math;
+package net.minecraft.util.math;
 
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.math.Quaternion;
+import net.minecraft.client.util.math.Vector3f;
 
 public final class Matrix4f {
     protected float a00;
