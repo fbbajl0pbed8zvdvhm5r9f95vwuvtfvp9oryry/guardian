@@ -841,6 +841,10 @@ public class Blocks {
         return (Block)Registry.register(Registry.BLOCK, (String)string, block);
     }
 
+    public static void rebuildCache() {
+        Block.BLOCK_STATE_REGISTRY.forEach(BlockBehaviour.BlockStateBase::initCache);
+    }
+
     static {
         AIR = register("air", new AirBlock(BlockBehaviour.Properties.of(Material.AIR).noCollission().noDrops().air()));
         STONE = register("stone", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).strength(1.5F, 6.0F)));
@@ -1659,7 +1663,6 @@ public class Blocks {
 
             while(var2.hasNext()) {
                 BlockState blockState = (BlockState)var2.next();
-                blockState.initCache();
                 Block.BLOCK_STATE_REGISTRY.add(blockState);
             }
 

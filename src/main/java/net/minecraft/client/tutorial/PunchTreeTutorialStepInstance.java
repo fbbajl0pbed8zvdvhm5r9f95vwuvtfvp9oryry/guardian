@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,7 +36,7 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
                 if (localPlayer != null) {
-                    if (localPlayer.inventory.contains(ItemTags.LOGS)) {
+                    if (localPlayer.inventory.contains((Tag)ItemTags.LOGS)) {
                         this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                         return;
                     }

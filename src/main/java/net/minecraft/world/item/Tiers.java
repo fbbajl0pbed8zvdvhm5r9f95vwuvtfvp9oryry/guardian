@@ -2,13 +2,14 @@ package net.minecraft.world.item;
 
 import java.util.function.Supplier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 
 public enum Tiers implements Tier {
     WOOD(0, 59, 2.0F, 0.0F, 15, () -> {
-        return Ingredient.of(ItemTags.PLANKS);
+        return Ingredient.of((Tag)ItemTags.PLANKS);
     }),
     STONE(1, 131, 4.0F, 1.0F, 5, () -> {
         return Ingredient.of(Blocks.COBBLESTONE);

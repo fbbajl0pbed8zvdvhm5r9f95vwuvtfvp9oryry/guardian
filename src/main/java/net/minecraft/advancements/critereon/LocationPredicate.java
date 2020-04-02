@@ -72,14 +72,16 @@ public class LocationPredicate {
             boolean bl = serverLevel.isLoaded(blockPos);
             if (this.biome != null && (!bl || this.biome != serverLevel.getBiome(blockPos))) {
                 return false;
-            } else if (this.feature != null && (!bl || !this.feature.isInsideFeature(serverLevel, blockPos))) {
-                return false;
-            } else if (!this.light.matches(serverLevel, blockPos)) {
-                return false;
-            } else if (!this.block.matches(serverLevel, blockPos)) {
-                return false;
+            } else if (this.feature == null || bl && this.feature.isInsideFeature(serverLevel, serverLevel.structureFeatureManager(), blockPos)) {
+                if (!this.light.matches(serverLevel, blockPos)) {
+                    return false;
+                } else if (!this.block.matches(serverLevel, blockPos)) {
+                    return false;
+                } else {
+                    return this.fluid.matches(serverLevel, blockPos);
+                }
             } else {
-                return this.fluid.matches(serverLevel, blockPos);
+                return false;
             }
         }
     }

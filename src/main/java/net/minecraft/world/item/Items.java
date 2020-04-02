@@ -820,6 +820,7 @@ public class Items {
     public static final Item WITCH_SPAWN_EGG;
     public static final Item WITHER_SKELETON_SPAWN_EGG;
     public static final Item WOLF_SPAWN_EGG;
+    public static final Item ZOGLIN_SPAWN_EGG;
     public static final Item ZOMBIE_SPAWN_EGG;
     public static final Item ZOMBIE_HORSE_SPAWN_EGG;
     public static final Item ZOMBIFIED_PIGLIN_SPAWN_EGG;
@@ -1800,6 +1801,7 @@ public class Items {
         WITCH_SPAWN_EGG = registerItem((String)"witch_spawn_egg", new SpawnEggItem(EntityType.WITCH, 3407872, 5349438, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WITHER_SKELETON_SPAWN_EGG = registerItem((String)"wither_skeleton_spawn_egg", new SpawnEggItem(EntityType.WITHER_SKELETON, 1315860, 4672845, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WOLF_SPAWN_EGG = registerItem((String)"wolf_spawn_egg", new SpawnEggItem(EntityType.WOLF, 14144467, 13545366, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        ZOGLIN_SPAWN_EGG = registerItem((String)"zoglin_spawn_egg", new SpawnEggItem(EntityType.ZOGLIN, 13004373, 15132390, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ZOMBIE_SPAWN_EGG = registerItem((String)"zombie_spawn_egg", new SpawnEggItem(EntityType.ZOMBIE, 44975, 7969893, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ZOMBIE_HORSE_SPAWN_EGG = registerItem((String)"zombie_horse_spawn_egg", new SpawnEggItem(EntityType.ZOMBIE_HORSE, 3232308, 9945732, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ZOMBIFIED_PIGLIN_SPAWN_EGG = registerItem((String)"zombified_piglin_spawn_egg", new SpawnEggItem(EntityType.ZOMBIFIED_PIGLIN, 15373203, 5009705, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1823,8 +1825,8 @@ public class Items {
         ZOMBIE_HEAD = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS).rarity(Rarity.UNCOMMON))));
         CREEPER_HEAD = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS).rarity(Rarity.UNCOMMON))));
         DRAGON_HEAD = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS).rarity(Rarity.UNCOMMON))));
-        CARROT_ON_A_STICK = registerItem((String)"carrot_on_a_stick", new FoodOnAStickItem((new Item.Properties()).durability(25).tab(CreativeModeTab.TAB_TRANSPORTATION), EntityType.PIG));
-        WARPED_FUNGUS_ON_A_STICK = registerItem((String)"warped_fungus_on_a_stick", new FoodOnAStickItem((new Item.Properties()).durability(25).tab(CreativeModeTab.TAB_TRANSPORTATION), EntityType.STRIDER));
+        CARROT_ON_A_STICK = registerItem((String)"carrot_on_a_stick", new FoodOnAStickItem((new Item.Properties()).durability(25).tab(CreativeModeTab.TAB_TRANSPORTATION), EntityType.PIG, 7));
+        WARPED_FUNGUS_ON_A_STICK = registerItem((String)"warped_fungus_on_a_stick", new FoodOnAStickItem((new Item.Properties()).durability(100).tab(CreativeModeTab.TAB_TRANSPORTATION), EntityType.STRIDER, 1));
         NETHER_STAR = registerItem((String)"nether_star", new SimpleFoiledItem((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).rarity(Rarity.UNCOMMON)));
         PUMPKIN_PIE = registerItem("pumpkin_pie", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.PUMPKIN_PIE)));
         FIREWORK_ROCKET = registerItem((String)"firework_rocket", new FireworkRocketItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));

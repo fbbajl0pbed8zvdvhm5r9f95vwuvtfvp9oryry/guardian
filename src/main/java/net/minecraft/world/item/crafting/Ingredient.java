@@ -32,16 +32,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public final class Ingredient implements Predicate<ItemStack> {
-    private static final Predicate<? super Value> NON_ALL_EMPTY = (value) -> {
-        return !value.getItems().stream().allMatch(ItemStack::isEmpty);
-    };
     public static final Ingredient EMPTY = new Ingredient(Stream.empty());
     private final Value[] values;
     private ItemStack[] itemStacks;
     private IntList stackingIds;
 
     private Ingredient(Stream<? extends Value> stream) {
-        this.values = (Value[])stream.filter(NON_ALL_EMPTY).toArray((i) -> {
+        this.values = (Value[])stream.toArray((i) -> {
             return new Value[i];
         });
     }
@@ -66,21 +63,23 @@ public final class Ingredient implements Predicate<ItemStack> {
     public boolean test(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return false;
-        } else if (this.values.length == 0) {
-            return itemStack.isEmpty();
         } else {
             this.dissolve();
-            ItemStack[] var2 = this.itemStacks;
-            int var3 = var2.length;
+            if (this.itemStacks.length == 0) {
+                return itemStack.isEmpty();
+            } else {
+                ItemStack[] var2 = this.itemStacks;
+                int var3 = var2.length;
 
-            for(int var4 = 0; var4 < var3; ++var4) {
-                ItemStack itemStack2 = var2[var4];
-                if (itemStack2.getItem() == itemStack.getItem()) {
-                    return true;
+                for(int var4 = 0; var4 < var3; ++var4) {
+                    ItemStack itemStack2 = var2[var4];
+                    if (itemStack2.getItem() == itemStack.getItem()) {
+                        return true;
+                    }
                 }
-            }
 
-            return false;
+                return false;
+            }
         }
     }
 
@@ -139,14 +138,18 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient of(ItemLike... itemLikes) {
-        return fromValues(Arrays.stream(itemLikes).map((itemLike) -> {
-            return new ItemValue(new ItemStack(itemLike));
-        }));
+        return of(Arrays.stream(itemLikes).map(ItemStack::new));
     }
 
     @Environment(EnvType.CLIENT)
     public static Ingredient of(ItemStack... itemStacks) {
-        return fromValues(Arrays.stream(itemStacks).map((itemStack) -> {
+        return of(Arrays.stream(itemStacks));
+    }
+
+    public static Ingredient of(Stream<ItemStack> stream) {
+        return fromValues(stream.filter((itemStack) -> {
+            return !itemStack.isEmpty();
+        }).map((itemStack) -> {
             return new ItemValue(itemStack);
         }));
     }
@@ -183,7 +186,7 @@ public final class Ingredient implements Predicate<ItemStack> {
         }
     }
 
-    public static Value valueFromJson(JsonObject jsonObject) {
+    private static Value valueFromJson(JsonObject jsonObject) {
         if (jsonObject.has("item") && jsonObject.has("tag")) {
             throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
         } else {
@@ -229,7 +232,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         public JsonObject serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", this.tag.getId().toString());
+            jsonObject.addProperty("tag", ItemTags.getAllTags().getIdOrThrow(this.tag).toString());
             return jsonObject;
         }
     }

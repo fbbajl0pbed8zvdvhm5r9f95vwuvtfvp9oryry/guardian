@@ -173,6 +173,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Snooper;
 import net.minecraft.world.SnooperPopulator;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -1585,7 +1586,18 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void selectLevel(String string, String string2, @Nullable LevelSettings levelSettings) {
         this.clearLevel();
-        LevelStorage levelStorage = this.levelSource.selectLevel(string, (MinecraftServer)null);
+
+        LevelStorageSource.LevelStorageAccess levelStorageAccess2;
+        try {
+            levelStorageAccess2 = this.levelSource.createAccess(string);
+        } catch (IOException var13) {
+            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var13);
+            SystemToast.onWorldAccessFailure(this, string);
+            this.setScreen((Screen)null);
+            return;
+        }
+
+        LevelStorage levelStorage = levelStorageAccess2.selectLevel((MinecraftServer)null);
         LevelData levelData = levelStorage.prepareLevel();
         if (levelData == null && levelSettings != null) {
             levelData = new LevelData(levelSettings, string);
@@ -1606,7 +1618,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             SkullBlockEntity.setProfileCache(gameProfileCache);
             SkullBlockEntity.setSessionService(minecraftSessionService);
             GameProfileCache.setUsesAuthentication(false);
-            this.singleplayerServer = new IntegratedServer(this, string, string2, levelSettings, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
+            this.singleplayerServer = new IntegratedServer(this, levelStorageAccess2, string2, levelSettings, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
                 StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
                 storingChunkProgressListener.start();
                 this.progressListener.set(storingChunkProgressListener);
@@ -1616,8 +1628,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             });
             this.singleplayerServer.forkAndRun();
             this.isLocalServer = true;
-        } catch (Throwable var11) {
-            CrashReport crashReport = CrashReport.forThrowable(var11, "Starting integrated server");
+        } catch (Throwable var12) {
+            CrashReport crashReport = CrashReport.forThrowable(var12, "Starting integrated server");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Starting integrated server");
             crashReportCategory.setDetail("Level ID", (Object)string);
             crashReportCategory.setDetail("Level Name", (Object)string2);
@@ -1638,7 +1650,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             try {
                 Thread.sleep(16L);
-            } catch (InterruptedException var10) {
+            } catch (InterruptedException var11) {
             }
 
             if (this.delayedCrash != null) {
@@ -2110,6 +2122,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public void setCameraEntity(Entity entity) {
         this.cameraEntity = entity;
         this.gameRenderer.checkEntityPostEffect(entity);
+    }
+
+    public boolean shouldEntityAppearGlowing(Entity entity) {
+        return entity.isGlowing() || this.player != null && this.player.isSpectator() && this.options.keySpectatorOutlines.isDown() && entity.getType() == EntityType.PLAYER;
     }
 
     protected Thread getRunningThread() {

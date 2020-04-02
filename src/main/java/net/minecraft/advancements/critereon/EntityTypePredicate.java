@@ -35,8 +35,7 @@ public abstract class EntityTypePredicate {
             ResourceLocation resourceLocation2;
             if (string.startsWith("#")) {
                 resourceLocation2 = new ResourceLocation(string.substring(1));
-                Tag<EntityType<?>> tag = EntityTypeTags.getAllTags().getTagOrEmpty(resourceLocation2);
-                return new TagPredicate(tag);
+                return new TagPredicate(EntityTypeTags.getAllTags().getTagOrEmpty(resourceLocation2));
             } else {
                 resourceLocation2 = new ResourceLocation(string);
                 EntityType<?> entityType = (EntityType)Registry.ENTITY_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
@@ -69,7 +68,7 @@ public abstract class EntityTypePredicate {
         }
 
         public JsonElement serializeToJson() {
-            return new JsonPrimitive("#" + this.tag.getId().toString());
+            return new JsonPrimitive("#" + EntityTypeTags.getAllTags().getIdOrThrow(this.tag));
         }
     }
 

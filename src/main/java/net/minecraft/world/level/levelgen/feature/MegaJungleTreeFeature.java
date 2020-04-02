@@ -33,7 +33,7 @@ public class MegaJungleTreeFeature extends MegaTreeFeature<MegaTreeConfiguration
                     k = blockPos.getX() + (int)(1.5F + Mth.cos(f) * (float)n);
                     l = blockPos.getZ() + (int)(1.5F + Mth.sin(f) * (float)n);
                     BlockPos blockPos2 = new BlockPos(k, j - 3 + n / 2, l);
-                    this.placeLog(levelSimulatedRW, random, blockPos2, set, boundingBox, megaTreeConfiguration);
+                    placeLog(levelSimulatedRW, random, blockPos2, set, boundingBox, megaTreeConfiguration);
                 }
 
                 n = 1 + random.nextInt(2);

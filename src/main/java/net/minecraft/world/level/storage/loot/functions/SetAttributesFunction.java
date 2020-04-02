@@ -15,9 +15,11 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -52,16 +54,16 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
     static class Modifier {
         private final String name;
-        private final String attribute;
+        private final Attribute attribute;
         private final AttributeModifier.Operation operation;
         private final RandomValueBounds amount;
         @Nullable
         private final UUID id;
         private final EquipmentSlot[] slots;
 
-        private Modifier(String string, String string2, AttributeModifier.Operation operation, RandomValueBounds randomValueBounds, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
+        private Modifier(String string, Attribute attribute, AttributeModifier.Operation operation, RandomValueBounds randomValueBounds, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
             this.name = string;
-            this.attribute = string2;
+            this.attribute = attribute;
             this.operation = operation;
             this.amount = randomValueBounds;
             this.id = uUID;
@@ -71,7 +73,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         public JsonObject serialize(JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("name", this.name);
-            jsonObject.addProperty("attribute", this.attribute);
+            jsonObject.addProperty("attribute", Registry.ATTRIBUTES.getKey(this.attribute).toString());
             jsonObject.addProperty("operation", operationToString(this.operation));
             jsonObject.add("amount", jsonSerializationContext.serialize(this.amount));
             if (this.id != null) {
@@ -98,7 +100,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
         public static Modifier deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             String string = GsonHelper.getAsString(jsonObject, "name");
-            String string2 = GsonHelper.getAsString(jsonObject, "attribute");
+            Attribute attribute = (Attribute)Registry.ATTRIBUTES.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "attribute")));
             AttributeModifier.Operation operation = operationFromString(GsonHelper.getAsString(jsonObject, "operation"));
             RandomValueBounds randomValueBounds = (RandomValueBounds)GsonHelper.getAsObject(jsonObject, "amount", jsonDeserializationContext, RandomValueBounds.class);
             UUID uUID = null;
@@ -125,16 +127,16 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             }
 
             if (jsonObject.has("id")) {
-                String string3 = GsonHelper.getAsString(jsonObject, "id");
+                String string2 = GsonHelper.getAsString(jsonObject, "id");
 
                 try {
-                    uUID = UUID.fromString(string3);
+                    uUID = UUID.fromString(string2);
                 } catch (IllegalArgumentException var12) {
-                    throw new JsonSyntaxException("Invalid attribute modifier id '" + string3 + "' (must be UUID format, with dashes)");
+                    throw new JsonSyntaxException("Invalid attribute modifier id '" + string2 + "' (must be UUID format, with dashes)");
                 }
             }
 
-            return new Modifier(string, string2, operation, randomValueBounds, equipmentSlots2, uUID);
+            return new Modifier(string, attribute, operation, randomValueBounds, equipmentSlots2, uUID);
         }
 
         private static String operationToString(AttributeModifier.Operation operation) {

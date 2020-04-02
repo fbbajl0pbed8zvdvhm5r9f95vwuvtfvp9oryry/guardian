@@ -4,14 +4,18 @@ import io.netty.util.internal.ThreadLocalRandom;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AttributeModifier {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final double amount;
     private final Operation operation;
     private final Supplier<String> nameGetter;
     private final UUID id;
-    private boolean serialize;
 
     public AttributeModifier(String string, double d, Operation operation) {
         this(Mth.createInsecureUUID(ThreadLocalRandom.current()), () -> {
@@ -26,7 +30,6 @@ public class AttributeModifier {
     }
 
     public AttributeModifier(UUID uUID, Supplier<String> supplier, double d, Operation operation) {
-        this.serialize = true;
         this.id = uUID;
         this.nameGetter = supplier;
         this.amount = d;
@@ -49,15 +52,6 @@ public class AttributeModifier {
         return this.amount;
     }
 
-    public boolean isSerializable() {
-        return this.serialize;
-    }
-
-    public AttributeModifier setSerialize(boolean bl) {
-        this.serialize = bl;
-        return this;
-    }
-
     public boolean equals(Object object) {
         if (this == object) {
             return true;
@@ -70,11 +64,33 @@ public class AttributeModifier {
     }
 
     public int hashCode() {
-        return this.id != null ? this.id.hashCode() : 0;
+        return this.id.hashCode();
     }
 
     public String toString() {
-        return "AttributeModifier{amount=" + this.amount + ", operation=" + this.operation + ", name='" + (String)this.nameGetter.get() + '\'' + ", id=" + this.id + ", serialize=" + this.serialize + '}';
+        return "AttributeModifier{amount=" + this.amount + ", operation=" + this.operation + ", name='" + (String)this.nameGetter.get() + '\'' + ", id=" + this.id + '}';
+    }
+
+    public CompoundTag save() {
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putString("Name", this.getName());
+        compoundTag.putDouble("Amount", this.amount);
+        compoundTag.putInt("Operation", this.operation.toValue());
+        compoundTag.putUUID("UUID", this.id);
+        return compoundTag;
+    }
+
+    @Nullable
+    public static AttributeModifier load(CompoundTag compoundTag) {
+        UUID uUID = compoundTag.getUUID("UUID");
+
+        try {
+            Operation operation = AttributeModifier.Operation.fromValue(compoundTag.getInt("Operation"));
+            return new AttributeModifier(uUID, compoundTag.getString("Name"), compoundTag.getDouble("Amount"), operation);
+        } catch (Exception var3) {
+            LOGGER.warn((String)"Unable to create attribute: {}", (Object)var3.getMessage());
+            return null;
+        }
     }
 
     public static enum Operation {

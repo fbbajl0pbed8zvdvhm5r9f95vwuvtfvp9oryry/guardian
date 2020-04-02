@@ -2,52 +2,54 @@ package net.minecraft.data.models.model;
 
 import javax.annotation.Nullable;
 
-public enum TextureSlot {
-    ALL("all"),
-    TEXTURE("texture", ALL),
-    PARTICLE("particle", TEXTURE),
-    END("end", ALL),
-    BOTTOM("bottom", END),
-    TOP("top", END),
-    FRONT("front", ALL),
-    BACK("back", ALL),
-    SIDE("side", ALL),
-    NORTH("north", SIDE),
-    SOUTH("south", SIDE),
-    EAST("east", SIDE),
-    WEST("west", SIDE),
-    UP("up"),
-    DOWN("down"),
-    CROSS("cross"),
-    PLANT("plant"),
-    WALL("wall", ALL),
-    RAIL("rail"),
-    WOOL("wool"),
-    PATTERN("pattern"),
-    PANE("pane"),
-    EDGE("edge"),
-    FAN("fan"),
-    STEM("stem"),
-    UPPER_STEM("upperstem"),
-    CROP("crop"),
-    DIRT("dirt"),
-    FIRE("fire"),
-    LANTERN("lantern"),
-    PLATFORM("platform"),
-    UNSTICKY("unsticky"),
-    TORCH("torch"),
-    LAYER0("layer0");
-
+public final class TextureSlot {
+    public static final TextureSlot ALL = create("all");
+    public static final TextureSlot TEXTURE;
+    public static final TextureSlot PARTICLE;
+    public static final TextureSlot END;
+    public static final TextureSlot BOTTOM;
+    public static final TextureSlot TOP;
+    public static final TextureSlot FRONT;
+    public static final TextureSlot BACK;
+    public static final TextureSlot SIDE;
+    public static final TextureSlot NORTH;
+    public static final TextureSlot SOUTH;
+    public static final TextureSlot EAST;
+    public static final TextureSlot WEST;
+    public static final TextureSlot UP;
+    public static final TextureSlot DOWN;
+    public static final TextureSlot CROSS;
+    public static final TextureSlot PLANT;
+    public static final TextureSlot WALL;
+    public static final TextureSlot RAIL;
+    public static final TextureSlot WOOL;
+    public static final TextureSlot PATTERN;
+    public static final TextureSlot PANE;
+    public static final TextureSlot EDGE;
+    public static final TextureSlot FAN;
+    public static final TextureSlot STEM;
+    public static final TextureSlot UPPER_STEM;
+    public static final TextureSlot CROP;
+    public static final TextureSlot DIRT;
+    public static final TextureSlot FIRE;
+    public static final TextureSlot LANTERN;
+    public static final TextureSlot PLATFORM;
+    public static final TextureSlot UNSTICKY;
+    public static final TextureSlot TORCH;
+    public static final TextureSlot LAYER0;
     private final String id;
     @Nullable
     private final TextureSlot parent;
 
-    private TextureSlot(String string) {
-        this.id = string;
-        this.parent = null;
+    private static TextureSlot create(String string) {
+        return new TextureSlot(string, (TextureSlot)null);
     }
 
-    private TextureSlot(String string, TextureSlot textureSlot) {
+    private static TextureSlot create(String string, TextureSlot textureSlot) {
+        return new TextureSlot(string, textureSlot);
+    }
+
+    private TextureSlot(String string, @Nullable TextureSlot textureSlot) {
         this.id = string;
         this.parent = textureSlot;
     }
@@ -59,6 +61,46 @@ public enum TextureSlot {
     @Nullable
     public TextureSlot getParent() {
         return this.parent;
+    }
+
+    public String toString() {
+        return "#" + this.id;
+    }
+
+    static {
+        TEXTURE = create("texture", ALL);
+        PARTICLE = create("particle", TEXTURE);
+        END = create("end", ALL);
+        BOTTOM = create("bottom", END);
+        TOP = create("top", END);
+        FRONT = create("front", ALL);
+        BACK = create("back", ALL);
+        SIDE = create("side", ALL);
+        NORTH = create("north", SIDE);
+        SOUTH = create("south", SIDE);
+        EAST = create("east", SIDE);
+        WEST = create("west", SIDE);
+        UP = create("up");
+        DOWN = create("down");
+        CROSS = create("cross");
+        PLANT = create("plant");
+        WALL = create("wall", ALL);
+        RAIL = create("rail");
+        WOOL = create("wool");
+        PATTERN = create("pattern");
+        PANE = create("pane");
+        EDGE = create("edge");
+        FAN = create("fan");
+        STEM = create("stem");
+        UPPER_STEM = create("upperstem");
+        CROP = create("crop");
+        DIRT = create("dirt");
+        FIRE = create("fire");
+        LANTERN = create("lantern");
+        PLATFORM = create("platform");
+        UNSTICKY = create("unsticky");
+        TORCH = create("torch");
+        LAYER0 = create("layer0");
     }
 }
 

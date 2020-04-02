@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -22,6 +23,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -49,9 +51,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.monster.SharedMonsterAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.DigDurabilityEnchantment;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -68,7 +71,9 @@ import org.apache.logging.log4j.Logger;
 public final class ItemStack {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ItemStack EMPTY = new ItemStack((Item)null);
-    public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = getAttributeDecimalFormat();
+    public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = (DecimalFormat)Util.make(new DecimalFormat("#.##"), (decimalFormat) -> {
+        decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+    });
     private int count;
     private int popTime;
     @Deprecated
@@ -80,12 +85,6 @@ public final class ItemStack {
     private boolean cachedBreakBlockResult;
     private BlockInWorld cachedPlaceBlock;
     private boolean cachedPlaceBlockResult;
-
-    private static DecimalFormat getAttributeDecimalFormat() {
-        DecimalFormat decimalFormat = new DecimalFormat("#.##");
-        decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-        return decimalFormat;
-    }
 
     public ItemStack(ItemLike itemLike) {
         this(itemLike, 1);
@@ -579,45 +578,46 @@ public final class ItemStack {
 
         for(j = 0; j < l; ++j) {
             EquipmentSlot equipmentSlot = var20[j];
-            Multimap<String, AttributeModifier> multimap = this.getAttributeModifiers(equipmentSlot);
+            Multimap<Attribute, AttributeModifier> multimap = this.getAttributeModifiers(equipmentSlot);
             if (!multimap.isEmpty() && (i & 2) == 0) {
                 list.add(new TextComponent(""));
                 list.add((new TranslatableComponent("item.modifiers." + equipmentSlot.getName(), new Object[0])).withStyle(ChatFormatting.GRAY));
                 Iterator var11 = multimap.entries().iterator();
 
                 while(var11.hasNext()) {
-                    Map.Entry<String, AttributeModifier> entry = (Map.Entry)var11.next();
+                    Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var11.next();
                     AttributeModifier attributeModifier = (AttributeModifier)entry.getValue();
                     double d = attributeModifier.getAmount();
                     boolean bl = false;
                     if (player != null) {
                         if (attributeModifier.getId() == Item.BASE_ATTACK_DAMAGE_UUID) {
-                            d += player.getAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getBaseValue();
+                            d += player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
                             d += (double)EnchantmentHelper.getDamageBonus(this, MobType.UNDEFINED);
                             bl = true;
                         } else if (attributeModifier.getId() == Item.BASE_ATTACK_SPEED_UUID) {
-                            d += player.getAttribute(SharedMonsterAttributes.ATTACK_SPEED).getBaseValue();
+                            d += player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
                             bl = true;
-                        } else if (((String)entry.getKey()).equals(SharedMonsterAttributes.KNOCKBACK_RESISTANCE.getName())) {
-                            d += player.getAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getBaseValue();
-                            d *= 10.0;
                         }
                     }
 
-                    double f;
+                    double g;
                     if (attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE && attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
-                        f = d;
+                        if (((Attribute)entry.getKey()).equals(Attributes.KNOCKBACK_RESISTANCE)) {
+                            g = d * 10.0;
+                        } else {
+                            g = d;
+                        }
                     } else {
-                        f = d * 100.0;
+                        g = d * 100.0;
                     }
 
                     if (bl) {
-                        list.add((new TextComponent(" ")).append(new TranslatableComponent("attribute.modifier.equals." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(f), new TranslatableComponent("attribute.name." + (String)entry.getKey(), new Object[0])})).withStyle(ChatFormatting.DARK_GREEN));
+                        list.add((new TextComponent(" ")).append(new TranslatableComponent("attribute.modifier.equals." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.DARK_GREEN));
                     } else if (d > 0.0) {
-                        list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(f), new TranslatableComponent("attribute.name." + (String)entry.getKey(), new Object[0])})).withStyle(ChatFormatting.BLUE));
+                        list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.BLUE));
                     } else if (d < 0.0) {
-                        f *= -1.0;
-                        list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(f), new TranslatableComponent("attribute.name." + (String)entry.getKey(), new Object[0])})).withStyle(ChatFormatting.RED));
+                        g *= -1.0;
+                        list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.RED));
                     }
                 }
             }
@@ -768,7 +768,7 @@ public final class ItemStack {
         this.getOrCreateTag().putInt("RepairCost", i);
     }
 
-    public Multimap<String, AttributeModifier> getAttributeModifiers(EquipmentSlot equipmentSlot) {
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot equipmentSlot) {
         Object multimap;
         if (this.hasTag() && this.tag.contains("AttributeModifiers", 9)) {
             multimap = HashMultimap.create();
@@ -776,30 +776,32 @@ public final class ItemStack {
 
             for(int i = 0; i < listTag.size(); ++i) {
                 CompoundTag compoundTag = listTag.getCompound(i);
-                AttributeModifier attributeModifier = SharedMonsterAttributes.loadAttributeModifier(compoundTag);
-                if (attributeModifier != null && (!compoundTag.contains("Slot", 8) || compoundTag.getString("Slot").equals(equipmentSlot.getName())) && attributeModifier.getId().getLeastSignificantBits() != 0L && attributeModifier.getId().getMostSignificantBits() != 0L) {
-                    ((Multimap)multimap).put(compoundTag.getString("AttributeName"), attributeModifier);
+                if (!compoundTag.contains("Slot", 8) || compoundTag.getString("Slot").equals(equipmentSlot.getName())) {
+                    Optional<Attribute> optional = Registry.ATTRIBUTES.getOptional(ResourceLocation.tryParse(compoundTag.getString("AttributeName")));
+                    if (optional.isPresent()) {
+                        AttributeModifier attributeModifier = AttributeModifier.load(compoundTag);
+                        if (attributeModifier != null && attributeModifier.getId().getLeastSignificantBits() != 0L && attributeModifier.getId().getMostSignificantBits() != 0L) {
+                            ((Multimap)multimap).put(optional.get(), attributeModifier);
+                        }
+                    }
                 }
             }
         } else {
             multimap = this.getItem().getDefaultAttributeModifiers(equipmentSlot);
         }
 
-        ((Multimap)multimap).values().forEach((attributeModifierx) -> {
-            attributeModifierx.setSerialize(false);
-        });
         return (Multimap)multimap;
     }
 
-    public void addAttributeModifier(String string, AttributeModifier attributeModifier, @Nullable EquipmentSlot equipmentSlot) {
+    public void addAttributeModifier(Attribute attribute, AttributeModifier attributeModifier, @Nullable EquipmentSlot equipmentSlot) {
         this.getOrCreateTag();
         if (!this.tag.contains("AttributeModifiers", 9)) {
             this.tag.put("AttributeModifiers", new ListTag());
         }
 
         ListTag listTag = this.tag.getList("AttributeModifiers", 10);
-        CompoundTag compoundTag = SharedMonsterAttributes.saveAttributeModifier(attributeModifier);
-        compoundTag.putString("AttributeName", string);
+        CompoundTag compoundTag = attributeModifier.save();
+        compoundTag.putString("AttributeName", Registry.ATTRIBUTES.getKey(attribute).toString());
         if (equipmentSlot != null) {
             compoundTag.putString("Slot", equipmentSlot.getName());
         }

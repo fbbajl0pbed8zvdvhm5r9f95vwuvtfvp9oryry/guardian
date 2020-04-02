@@ -24,6 +24,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -96,10 +98,8 @@ public class Witch extends Raider implements RangedAttackMob {
         return (Boolean)this.getEntityData().get(DATA_USING_ITEM);
     }
 
-    protected void registerAttributes() {
-        super.registerAttributes();
-        this.getAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(26.0);
-        this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.25);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 26.0).add(Attributes.MOVEMENT_SPEED, 0.25);
     }
 
     public void aiStep() {
@@ -128,7 +128,7 @@ public class Witch extends Raider implements RangedAttackMob {
                         }
                     }
 
-                    this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).removeModifier(SPEED_MODIFIER_DRINKING);
+                    this.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SPEED_MODIFIER_DRINKING);
                 }
             } else {
                 Potion potion = null;
@@ -150,9 +150,9 @@ public class Witch extends Raider implements RangedAttackMob {
                         this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.WITCH_DRINK, this.getSoundSource(), 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
                     }
 
-                    AttributeInstance attributeInstance = this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+                    AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
                     attributeInstance.removeModifier(SPEED_MODIFIER_DRINKING);
-                    attributeInstance.addModifier(SPEED_MODIFIER_DRINKING);
+                    attributeInstance.addTransientModifier(SPEED_MODIFIER_DRINKING);
                 }
             }
 
@@ -241,7 +241,7 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     static {
-        SPEED_MODIFIER_DRINKING = (new AttributeModifier(SPEED_MODIFIER_DRINKING_UUID, "Drinking speed penalty", -0.25, AttributeModifier.Operation.ADDITION)).setSerialize(false);
+        SPEED_MODIFIER_DRINKING = new AttributeModifier(SPEED_MODIFIER_DRINKING_UUID, "Drinking speed penalty", -0.25, AttributeModifier.Operation.ADDITION);
         DATA_USING_ITEM = SynchedEntityData.defineId(Witch.class, EntityDataSerializers.BOOLEAN);
     }
 }

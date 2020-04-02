@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import java.util.Iterator;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -18,23 +19,37 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class Projectile extends Entity {
     private UUID ownerUUID;
+    private int ownerNetworkId;
+    private boolean leftOwner;
 
     Projectile(EntityType<? extends Projectile> entityType, Level level) {
         super(entityType, level);
     }
 
     public void setOwner(@Nullable Entity entity) {
-        this.ownerUUID = entity == null ? null : entity.getUUID();
+        if (entity != null) {
+            this.ownerUUID = entity.getUUID();
+            this.ownerNetworkId = entity.getId();
+        }
+
     }
 
     @Nullable
     public Entity getOwner() {
-        return this.ownerUUID != null && this.level instanceof ServerLevel ? ((ServerLevel)this.level).getEntity(this.ownerUUID) : null;
+        if (this.ownerUUID != null && this.level instanceof ServerLevel) {
+            return ((ServerLevel)this.level).getEntity(this.ownerUUID);
+        } else {
+            return this.ownerNetworkId != 0 ? this.level.getEntity(this.ownerNetworkId) : null;
+        }
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
         if (this.ownerUUID != null) {
             compoundTag.putUUID("Owner", this.ownerUUID);
+        }
+
+        if (this.leftOwner) {
+            compoundTag.putBoolean("LeftOwner", true);
         }
 
     }
@@ -44,6 +59,33 @@ public abstract class Projectile extends Entity {
             this.ownerUUID = compoundTag.getUUID("Owner");
         }
 
+        this.leftOwner = compoundTag.getBoolean("LeftOwner");
+    }
+
+    public void tick() {
+        if (!this.leftOwner) {
+            this.leftOwner = this.checkLeftOwner();
+        }
+
+        super.tick();
+    }
+
+    private boolean checkLeftOwner() {
+        Entity entity = this.getOwner();
+        if (entity != null) {
+            Iterator var2 = this.level.getEntities((Entity)this, this.getBoundingBox().inflate(1.0), (entityx) -> {
+                return !entityx.isSpectator() && entityx.isPickable();
+            }).iterator();
+
+            while(var2.hasNext()) {
+                Entity entity2 = (Entity)var2.next();
+                if (entity2.getRootVehicle() == entity.getRootVehicle()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     public void shoot(double d, double e, double f, float g, float h) {
@@ -95,6 +137,34 @@ public abstract class Projectile extends Entity {
             this.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
         }
 
+    }
+
+    protected boolean canHitEntity(Entity entity) {
+        if (!entity.isSpectator() && entity.isAlive() && entity.isPickable()) {
+            Entity entity2 = this.getOwner();
+            return entity2 == null || this.leftOwner || !entity2.isPassengerOfSameVehicle(entity);
+        } else {
+            return false;
+        }
+    }
+
+    protected void updateRotation() {
+        Vec3 vec3 = this.getDeltaMovement();
+        float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
+        this.xRot = lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, (double)f) * 57.2957763671875));
+        this.yRot = lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
+    }
+
+    protected static float lerpRotation(float f, float g) {
+        while(g - f < -180.0F) {
+            f -= 360.0F;
+        }
+
+        while(g - f >= 180.0F) {
+            f += 360.0F;
+        }
+
+        return Mth.lerp(0.2F, f, g);
     }
 }
 

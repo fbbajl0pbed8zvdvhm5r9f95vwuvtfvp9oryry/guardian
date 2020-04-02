@@ -18,6 +18,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -57,11 +59,8 @@ public class ZombifiedPiglin extends Zombie {
         this.targetSelector.addGoal(2, new ZombifiedPiglinAngerTargetGoal(this));
     }
 
-    protected void registerAttributes() {
-        super.registerAttributes();
-        this.getAttribute(SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(0.0);
-        this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.23000000417232513);
-        this.getAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(5.0);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Zombie.createAttributes().add(Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0.0).add(Attributes.MOVEMENT_SPEED, 0.23000000417232513).add(Attributes.ATTACK_DAMAGE, 5.0);
     }
 
     protected boolean convertsInWater() {
@@ -69,11 +68,11 @@ public class ZombifiedPiglin extends Zombie {
     }
 
     protected void customServerAiStep() {
-        AttributeInstance attributeInstance = this.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+        AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
         LivingEntity livingEntity = this.getLastHurtByMob();
         if (this.isAngry()) {
             if (!this.isBaby() && !attributeInstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
-                attributeInstance.addModifier(SPEED_MODIFIER_ATTACKING);
+                attributeInstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
             }
 
             --this.angerTime;
@@ -184,12 +183,16 @@ public class ZombifiedPiglin extends Zombie {
         return ItemStack.EMPTY;
     }
 
+    protected void randomizeReinforcementsChance() {
+        this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(0.0);
+    }
+
     public boolean isPreventingPlayerRest(Player player) {
         return this.isAngry();
     }
 
     static {
-        SPEED_MODIFIER_ATTACKING = (new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.05, AttributeModifier.Operation.ADDITION)).setSerialize(false);
+        SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.05, AttributeModifier.Operation.ADDITION);
     }
 
     static class ZombifiedPiglinAngerTargetGoal extends NearestAttackableTargetGoal<Player> {

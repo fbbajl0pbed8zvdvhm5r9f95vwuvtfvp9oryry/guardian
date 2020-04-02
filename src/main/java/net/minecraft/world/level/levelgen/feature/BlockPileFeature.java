@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -18,16 +19,16 @@ public class BlockPileFeature extends Feature<BlockPileConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockPileConfiguration blockPileConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockPileConfiguration blockPileConfiguration) {
         if (blockPos.getY() < 5) {
             return false;
         } else {
             int i = 2 + random.nextInt(2);
             int j = 2 + random.nextInt(2);
-            Iterator var8 = BlockPos.betweenClosed(blockPos.offset(-i, 0, -j), blockPos.offset(i, 1, j)).iterator();
+            Iterator var9 = BlockPos.betweenClosed(blockPos.offset(-i, 0, -j), blockPos.offset(i, 1, j)).iterator();
 
-            while(var8.hasNext()) {
-                BlockPos blockPos2 = (BlockPos)var8.next();
+            while(var9.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var9.next();
                 int k = blockPos.getX() - blockPos2.getX();
                 int l = blockPos.getZ() - blockPos2.getZ();
                 if ((float)(k * k + l * l) <= random.nextFloat() * 10.0F - random.nextFloat() * 6.0F) {

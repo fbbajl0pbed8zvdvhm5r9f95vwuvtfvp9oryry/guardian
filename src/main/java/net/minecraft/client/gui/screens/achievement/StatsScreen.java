@@ -4,6 +4,8 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.Tesselator;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -134,6 +136,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             this.activeList = objectSelectionList;
         }
 
+    }
+
+    private static String getTranslationKey(Stat<ResourceLocation> stat) {
+        return "stat." + ((ResourceLocation)stat.getValue()).toString().replace(':', '.');
     }
 
     private int getColumnX(int i) {
@@ -485,10 +491,14 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     class GeneralStatisticsList extends ObjectSelectionList<Entry> {
         public GeneralStatisticsList(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
-            Iterator var3 = Stats.CUSTOM.iterator();
+            ObjectArrayList<Stat<ResourceLocation>> objectArrayList = new ObjectArrayList(Stats.CUSTOM.iterator());
+            objectArrayList.sort(Comparator.comparing((statx) -> {
+                return I18n.get(StatsScreen.getTranslationKey(statx));
+            }));
+            ObjectListIterator var4 = objectArrayList.iterator();
 
-            while(var3.hasNext()) {
-                Stat<ResourceLocation> stat = (Stat)var3.next();
+            while(var4.hasNext()) {
+                Stat<ResourceLocation> stat = (Stat)var4.next();
                 this.addEntry(new Entry(stat));
             }
 
@@ -507,7 +517,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             }
 
             public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                Component component = (new TranslatableComponent("stat." + ((ResourceLocation)this.stat.getValue()).toString().replace(':', '.'), new Object[0])).withStyle(ChatFormatting.GRAY);
+                Component component = (new TranslatableComponent(StatsScreen.getTranslationKey(this.stat), new Object[0])).withStyle(ChatFormatting.GRAY);
                 GeneralStatisticsList.this.drawString(StatsScreen.this.font, component.getString(), k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
                 String string = this.stat.format(StatsScreen.this.stats.getValue(this.stat));
                 GeneralStatisticsList.this.drawString(StatsScreen.this.font, string, k + 2 + 213 - StatsScreen.this.font.width(string), j + 1, i % 2 == 0 ? 16777215 : 9474192);

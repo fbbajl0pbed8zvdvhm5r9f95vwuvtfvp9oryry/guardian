@@ -1,5 +1,6 @@
 package net.minecraft.data.tags;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -10,9 +11,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
@@ -20,7 +22,6 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.Tag;
-import net.minecraft.tags.TagCollection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -29,7 +30,7 @@ public abstract class TagsProvider<T> implements DataProvider {
     private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().create();
     protected final DataGenerator generator;
     protected final Registry<T> registry;
-    protected final Map<Tag<T>, Tag.Builder<T>> builders = Maps.newLinkedHashMap();
+    protected final Map<ResourceLocation, Tag.TypedBuilder<T>> builders = Maps.newLinkedHashMap();
 
     protected TagsProvider(DataGenerator dataGenerator, Registry<T> registry) {
         this.generator = dataGenerator;
@@ -41,64 +42,70 @@ public abstract class TagsProvider<T> implements DataProvider {
     public void run(HashCache hashCache) {
         this.builders.clear();
         this.addTags();
-        TagCollection<T> tagCollection = new TagCollection((resourceLocation) -> {
-            return Optional.empty();
-        }, "", false, "generated");
-        Map<ResourceLocation, Tag.Builder<T>> map = (Map)this.builders.entrySet().stream().collect(Collectors.toMap((entry) -> {
-            return ((Tag)entry.getKey()).getId();
-        }, Map.Entry::getValue));
-        tagCollection.load(map);
-        tagCollection.getAllTags().forEach((resourceLocation, tag) -> {
-            Registry var10001 = this.registry;
-            var10001.getClass();
-            JsonObject jsonObject = tag.serializeToJson(var10001::getKey);
-            Path path = this.getPath(resourceLocation);
+        Tag<T> tag = Tag.fromSet(ImmutableSet.of());
+        Function<ResourceLocation, Tag<T>> function = (resourceLocation) -> {
+            return this.builders.containsKey(resourceLocation) ? tag : null;
+        };
+        Function<ResourceLocation, T> function2 = (resourceLocation) -> {
+            return this.registry.getOptional(resourceLocation).orElse((Object)null);
+        };
+        this.builders.forEach((resourceLocation, typedBuilder) -> {
+            List<Tag.Entry> list = (List)typedBuilder.getUnresolvedEntries(function, function2).collect(Collectors.toList());
+            if (!list.isEmpty()) {
+                throw new IllegalArgumentException(String.format("Couldn't define tag %s as it is missing following references: %s", resourceLocation, list.stream().map(Objects::toString).collect(Collectors.joining(","))));
+            } else {
+                JsonObject jsonObject = typedBuilder.serializeToJson();
+                Path path = this.getPath(resourceLocation);
 
-            try {
-                String string = GSON.toJson((JsonElement)jsonObject);
-                String string2 = SHA1.hashUnencodedChars(string).toString();
-                if (!Objects.equals(hashCache.getHash(path), string2) || !Files.exists(path, new LinkOption[0])) {
-                    Files.createDirectories(path.getParent());
-                    BufferedWriter bufferedWriter = Files.newBufferedWriter(path);
-                    Throwable var9 = null;
+                try {
+                    String string = GSON.toJson((JsonElement)jsonObject);
+                    String string2 = SHA1.hashUnencodedChars(string).toString();
+                    if (!Objects.equals(hashCache.getHash(path), string2) || !Files.exists(path, new LinkOption[0])) {
+                        Files.createDirectories(path.getParent());
+                        BufferedWriter bufferedWriter = Files.newBufferedWriter(path);
+                        Throwable var12 = null;
 
-                    try {
-                        bufferedWriter.write(string);
-                    } catch (Throwable var19) {
-                        var9 = var19;
-                        throw var19;
-                    } finally {
-                        if (bufferedWriter != null) {
-                            if (var9 != null) {
-                                try {
+                        try {
+                            bufferedWriter.write(string);
+                        } catch (Throwable var22) {
+                            var12 = var22;
+                            throw var22;
+                        } finally {
+                            if (bufferedWriter != null) {
+                                if (var12 != null) {
+                                    try {
+                                        bufferedWriter.close();
+                                    } catch (Throwable var21) {
+                                        var12.addSuppressed(var21);
+                                    }
+                                } else {
                                     bufferedWriter.close();
-                                } catch (Throwable var18) {
-                                    var9.addSuppressed(var18);
                                 }
-                            } else {
-                                bufferedWriter.close();
                             }
-                        }
 
+                        }
                     }
+
+                    hashCache.putNew(path, string2);
+                } catch (IOException var24) {
+                    LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var24);
                 }
 
-                hashCache.putNew(path, string2);
-            } catch (IOException var21) {
-                LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var21);
             }
-
         });
-        this.useTags(tagCollection);
     }
-
-    protected abstract void useTags(TagCollection<T> var1);
 
     protected abstract Path getPath(ResourceLocation var1);
 
-    protected Tag.Builder<T> tag(Tag<T> tag) {
-        return (Tag.Builder)this.builders.computeIfAbsent(tag, (tagx) -> {
-            return Tag.Builder.tag();
+    protected Tag.TypedBuilder<T> tag(Tag.Named<T> named) {
+        return this.tag(named.getName());
+    }
+
+    protected Tag.TypedBuilder<T> tag(ResourceLocation resourceLocation) {
+        return (Tag.TypedBuilder)this.builders.computeIfAbsent(resourceLocation, (resourceLocationx) -> {
+            Registry var10002 = this.registry;
+            var10002.getClass();
+            return new Tag.TypedBuilder(var10002::getKey);
         });
     }
 }

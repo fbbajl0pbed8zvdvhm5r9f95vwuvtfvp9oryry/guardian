@@ -27,7 +27,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -215,8 +214,7 @@ public class ServerEntity {
 
         boolean bl = this.trackDelta;
         if (this.entity instanceof LivingEntity) {
-            ModifiableAttributeMap modifiableAttributeMap = (ModifiableAttributeMap)((LivingEntity)this.entity).getAttributes();
-            Collection<AttributeInstance> collection = modifiableAttributeMap.getSyncableAttributes();
+            Collection<AttributeInstance> collection = ((LivingEntity)this.entity).getAttributes().getSyncableAttributes();
             if (!collection.isEmpty()) {
                 consumer.accept(new ClientboundUpdateAttributesPacket(this.entity.getId(), collection));
             }
@@ -233,9 +231,9 @@ public class ServerEntity {
 
         if (this.entity instanceof LivingEntity) {
             EquipmentSlot[] var9 = EquipmentSlot.values();
-            int var12 = var9.length;
+            int var5 = var9.length;
 
-            for(int var6 = 0; var6 < var12; ++var6) {
+            for(int var6 = 0; var6 < var5; ++var6) {
                 EquipmentSlot equipmentSlot = var9[var6];
                 ItemStack itemStack = ((LivingEntity)this.entity).getItemBySlot(equipmentSlot);
                 if (!itemStack.isEmpty()) {
@@ -246,10 +244,10 @@ public class ServerEntity {
 
         if (this.entity instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)this.entity;
-            Iterator var13 = livingEntity.getActiveEffects().iterator();
+            Iterator var12 = livingEntity.getActiveEffects().iterator();
 
-            while(var13.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var13.next();
+            while(var12.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var12.next();
                 consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
             }
         }
@@ -278,8 +276,7 @@ public class ServerEntity {
         }
 
         if (this.entity instanceof LivingEntity) {
-            ModifiableAttributeMap modifiableAttributeMap = (ModifiableAttributeMap)((LivingEntity)this.entity).getAttributes();
-            Set<AttributeInstance> set = modifiableAttributeMap.getDirtyAttributes();
+            Set<AttributeInstance> set = ((LivingEntity)this.entity).getAttributes().getDirtyAttributes();
             if (!set.isEmpty()) {
                 this.broadcastAndSend(new ClientboundUpdateAttributesPacket(this.entity.getId(), set));
             }

@@ -93,29 +93,24 @@ public class Library {
             int i = ALC10.alcGetInteger(this.device, 4098);
             if (OpenAlUtil.checkALCError(this.device, "Get attributes size")) {
                 throw new IllegalStateException("Failed to get OpenAL attributes");
-            } else {
-                IntBuffer intBuffer = memoryStack.mallocInt(i);
-                ALC10.alcGetIntegerv(this.device, 4099, (IntBuffer)intBuffer);
-                if (OpenAlUtil.checkALCError(this.device, "Get attributes")) {
-                    throw new IllegalStateException("Failed to get OpenAL attributes");
-                } else {
-                    int j = 0;
+            }
 
-                    int k;
-                    int l;
-                    do {
-                        if (j >= i) {
-                            return 30;
-                        }
+            IntBuffer intBuffer = memoryStack.mallocInt(i);
+            ALC10.alcGetIntegerv(this.device, 4099, (IntBuffer)intBuffer);
+            if (OpenAlUtil.checkALCError(this.device, "Get attributes")) {
+                throw new IllegalStateException("Failed to get OpenAL attributes");
+            }
 
-                        k = intBuffer.get(j++);
-                        if (k == 0) {
-                            return 30;
-                        }
+            int j = 0;
 
-                        l = intBuffer.get(j++);
-                    } while(k != 4112);
+            while(j < i) {
+                int k = intBuffer.get(j++);
+                if (k == 0) {
+                    break;
+                }
 
+                int l = intBuffer.get(j++);
+                if (k == 4112) {
                     int var8 = l;
                     return var8;
                 }
@@ -137,6 +132,8 @@ public class Library {
             }
 
         }
+
+        return 30;
     }
 
     private static long tryOpenDevice() {

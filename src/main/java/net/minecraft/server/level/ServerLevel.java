@@ -101,11 +101,11 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelConflictException;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.PortalForcer;
 import net.minecraft.world.level.ServerTickList;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.TickNextTickData;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -162,10 +162,11 @@ public class ServerLevel extends Level {
     private boolean handlingTick;
     @Nullable
     private final WanderingTraderSpawner wanderingTraderSpawner;
+    private final StructureFeatureManager structureFeatureManager;
 
     public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorage levelStorage, LevelData levelData, DimensionType dimensionType, ChunkProgressListener chunkProgressListener) {
         super(levelData, dimensionType, (level, dimension) -> {
-            return new ServerChunkCache((ServerLevel)level, levelStorage.getFolder(), levelStorage.getFixerUpper(), levelStorage.getStructureManager(), executor, dimension.createRandomLevelGenerator(), minecraftServer.getPlayerList().getViewDistance(), chunkProgressListener, () -> {
+            return new ServerChunkCache((ServerLevel)level, levelStorage.getFolder(), levelStorage.getFixerUpper(), levelStorage.getStructureManager(), executor, dimension.createRandomLevelGenerator(), minecraftServer.getPlayerList().getViewDistance(), minecraftServer.forceSynchronousWrites(), chunkProgressListener, () -> {
                 return minecraftServer.getLevel(DimensionType.OVERWORLD).getDataStorage();
             });
         }, minecraftServer::getProfiler, false);
@@ -177,6 +178,7 @@ public class ServerLevel extends Level {
         }, Registry.FLUID::getKey, this::tickLiquid);
         this.navigations = Sets.newHashSet();
         this.blockEvents = new ObjectLinkedOpenHashSet();
+        this.structureFeatureManager = new StructureFeatureManager();
         this.levelStorage = levelStorage;
         this.server = minecraftServer;
         this.portalForcer = new PortalForcer(this);
@@ -195,6 +197,10 @@ public class ServerLevel extends Level {
 
     public Biome getUncachedNoiseBiome(int i, int j, int k) {
         return this.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(i, j, k);
+    }
+
+    public StructureFeatureManager structureFeatureManager() {
+        return this.structureFeatureManager;
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -714,7 +720,7 @@ public class ServerLevel extends Level {
 
     protected void generateBonusItemsNearSpawn() {
         ConfiguredFeature<?, ?> configuredFeature = Feature.BONUS_CHEST.configured(FeatureConfiguration.NONE);
-        configuredFeature.place(this, this.getChunkSource().getGenerator(), this.random, new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn()));
+        configuredFeature.place(this, this.structureFeatureManager(), this.getChunkSource().getGenerator(), this.random, new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn()));
     }
 
     @Nullable
@@ -722,7 +728,7 @@ public class ServerLevel extends Level {
         return this.dimension.getDimensionSpecificSpawn();
     }
 
-    public void save(@Nullable ProgressListener progressListener, boolean bl, boolean bl2) throws LevelConflictException {
+    public void save(@Nullable ProgressListener progressListener, boolean bl, boolean bl2) {
         ServerChunkCache serverChunkCache = this.getChunkSource();
         if (!bl2) {
             if (progressListener != null) {
@@ -738,8 +744,7 @@ public class ServerLevel extends Level {
         }
     }
 
-    protected void saveLevelData() throws LevelConflictException {
-        this.checkSession();
+    protected void saveLevelData() {
         this.dimension.saveData();
         this.getChunkSource().getDataStorage().save();
     }
@@ -1209,10 +1214,6 @@ public class ServerLevel extends Level {
         return this.noSave;
     }
 
-    public void checkSession() throws LevelConflictException {
-        this.levelStorage.checkSession();
-    }
-
     public LevelStorage getLevelStorage() {
         return this.levelStorage;
     }
@@ -1367,8 +1368,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var148) {
-                        var4.addSuppressed(var148);
+                    } catch (Throwable var150) {
+                        var4.addSuppressed(var150);
                     }
                 } else {
                     writer.close();
@@ -1392,8 +1393,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var153) {
-                        var168.addSuppressed(var153);
+                    } catch (Throwable var152) {
+                        var168.addSuppressed(var152);
                     }
                 } else {
                     writer2.close();
@@ -1440,8 +1441,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var150) {
-                        var7.addSuppressed(var150);
+                    } catch (Throwable var148) {
+                        var7.addSuppressed(var148);
                     }
                 } else {
                     writer4.close();
@@ -1464,8 +1465,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var152) {
-                        var8.addSuppressed(var152);
+                    } catch (Throwable var151) {
+                        var8.addSuppressed(var151);
                     }
                 } else {
                     writer5.close();
@@ -1488,8 +1489,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var151) {
-                        var9.addSuppressed(var151);
+                    } catch (Throwable var153) {
+                        var9.addSuppressed(var153);
                     }
                 } else {
                     writer6.close();

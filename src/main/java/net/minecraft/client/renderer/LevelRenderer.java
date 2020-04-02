@@ -148,7 +148,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private boolean generateClouds;
     @Nullable
     private VertexBuffer cloudBuffer;
-    private RunningTrimmedMean frameTimes;
+    private final RunningTrimmedMean frameTimes;
     private int ticks;
     private final Int2ObjectMap<BlockDestructionProgress> destroyingBlocks;
     private final Long2ObjectMap<SortedSet<BlockDestructionProgress>> destructionProgress;
@@ -1118,7 +1118,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             Object multiBufferSource2;
-            if (this.shouldShowEntityOutlines() && entity.isGlowing()) {
+            if (this.shouldShowEntityOutlines() && this.minecraft.shouldEntityAppearGlowing(entity)) {
                 bl4 = true;
                 OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                 multiBufferSource2 = outlineBufferSource;
@@ -1256,12 +1256,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
                     RenderSystem.lineWidth(10.0F);
                     m = 0;
-                    Direction[] var24 = Direction.values();
+                    Direction[] var24 = DIRECTIONS;
                     k = var24.length;
 
                     for(l = 0; l < k; ++l) {
                         direction2 = var24[l];
-                        Direction[] var19 = Direction.values();
+                        Direction[] var19 = DIRECTIONS;
                         int var20 = var19.length;
 
                         for(int var21 = 0; var21 < var20; ++var21) {

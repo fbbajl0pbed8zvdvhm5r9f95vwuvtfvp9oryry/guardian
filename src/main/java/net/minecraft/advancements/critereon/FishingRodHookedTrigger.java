@@ -7,8 +7,9 @@ import java.util.Collection;
 import java.util.Iterator;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.fishing.FishingHook;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 
 public class FishingRodHookedTrigger extends SimpleCriterionTrigger<TriggerInstance> {
@@ -50,34 +51,37 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<TriggerInsta
         public boolean matches(ServerPlayer serverPlayer, ItemStack itemStack, FishingHook fishingHook, Collection<ItemStack> collection) {
             if (!this.rod.matches(itemStack)) {
                 return false;
-            } else if (!this.entity.matches(serverPlayer, fishingHook.hookedIn)) {
-                return false;
             } else {
-                if (this.item != ItemPredicate.ANY) {
-                    boolean bl = false;
-                    if (fishingHook.hookedIn instanceof ItemEntity) {
-                        ItemEntity itemEntity = (ItemEntity)fishingHook.hookedIn;
-                        if (this.item.matches(itemEntity.getItem())) {
-                            bl = true;
+                Entity entity = fishingHook.getHookedIn();
+                if (!this.entity.matches(serverPlayer, entity)) {
+                    return false;
+                } else {
+                    if (this.item != ItemPredicate.ANY) {
+                        boolean bl = false;
+                        if (entity instanceof ItemEntity) {
+                            ItemEntity itemEntity = (ItemEntity)entity;
+                            if (this.item.matches(itemEntity.getItem())) {
+                                bl = true;
+                            }
+                        }
+
+                        Iterator var9 = collection.iterator();
+
+                        while(var9.hasNext()) {
+                            ItemStack itemStack2 = (ItemStack)var9.next();
+                            if (this.item.matches(itemStack2)) {
+                                bl = true;
+                                break;
+                            }
+                        }
+
+                        if (!bl) {
+                            return false;
                         }
                     }
 
-                    Iterator var8 = collection.iterator();
-
-                    while(var8.hasNext()) {
-                        ItemStack itemStack2 = (ItemStack)var8.next();
-                        if (this.item.matches(itemStack2)) {
-                            bl = true;
-                            break;
-                        }
-                    }
-
-                    if (!bl) {
-                        return false;
-                    }
+                    return true;
                 }
-
-                return true;
             }
         }
 

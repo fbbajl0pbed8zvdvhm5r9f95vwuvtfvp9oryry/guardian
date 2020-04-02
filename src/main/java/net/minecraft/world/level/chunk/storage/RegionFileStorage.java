@@ -10,14 +10,17 @@ import java.io.IOException;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.ExceptionCollector;
 import net.minecraft.world.level.ChunkPos;
 
 public final class RegionFileStorage implements AutoCloseable {
     private final Long2ObjectLinkedOpenHashMap<RegionFile> regionCache = new Long2ObjectLinkedOpenHashMap();
     private final File folder;
+    private final boolean sync;
 
-    RegionFileStorage(File file) {
+    RegionFileStorage(File file, boolean bl) {
         this.folder = file;
+        this.sync = bl;
     }
 
     private RegionFile getRegionFile(ChunkPos chunkPos) throws IOException {
@@ -35,7 +38,7 @@ public final class RegionFileStorage implements AutoCloseable {
             }
 
             File file = new File(this.folder, "r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
-            RegionFile regionFile2 = new RegionFile(file, this.folder);
+            RegionFile regionFile2 = new RegionFile(file, this.folder, this.sync);
             this.regionCache.putAndMoveToFirst(l, regionFile2);
             return regionFile2;
         }
@@ -49,12 +52,12 @@ public final class RegionFileStorage implements AutoCloseable {
 
         CompoundTag var5;
         try {
-            if (dataInputStream != null) {
-                var5 = NbtIo.read(dataInputStream);
+            if (dataInputStream == null) {
+                var5 = null;
                 return var5;
             }
 
-            var5 = null;
+            var5 = NbtIo.read(dataInputStream);
         } catch (Throwable var15) {
             var4 = var15;
             throw var15;
@@ -104,11 +107,28 @@ public final class RegionFileStorage implements AutoCloseable {
     }
 
     public void close() throws IOException {
+        ExceptionCollector<IOException> exceptionCollector = new ExceptionCollector();
+        ObjectIterator var2 = this.regionCache.values().iterator();
+
+        while(var2.hasNext()) {
+            RegionFile regionFile = (RegionFile)var2.next();
+
+            try {
+                regionFile.close();
+            } catch (IOException var5) {
+                exceptionCollector.add(var5);
+            }
+        }
+
+        exceptionCollector.throwIfPresent();
+    }
+
+    public void flush() throws IOException {
         ObjectIterator var1 = this.regionCache.values().iterator();
 
         while(var1.hasNext()) {
             RegionFile regionFile = (RegionFile)var1.next();
-            regionFile.close();
+            regionFile.flush();
         }
 
     }

@@ -34,6 +34,7 @@ import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -283,17 +284,17 @@ public abstract class Biome {
         return (List)this.features.get(decoration);
     }
 
-    public void generate(GenerationStep.Decoration decoration, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, LevelAccessor levelAccessor, long l, WorldgenRandom worldgenRandom, BlockPos blockPos) {
+    public void generate(GenerationStep.Decoration decoration, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, LevelAccessor levelAccessor, long l, WorldgenRandom worldgenRandom, BlockPos blockPos) {
         int i = 0;
 
-        for(Iterator var9 = ((List)this.features.get(decoration)).iterator(); var9.hasNext(); ++i) {
-            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var9.next();
+        for(Iterator var10 = ((List)this.features.get(decoration)).iterator(); var10.hasNext(); ++i) {
+            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var10.next();
             worldgenRandom.setFeatureSeed(l, i, decoration.ordinal());
 
             try {
-                configuredFeature.place(levelAccessor, chunkGenerator, worldgenRandom, blockPos);
-            } catch (Exception var13) {
-                CrashReport crashReport = CrashReport.forThrowable(var13, "Feature placement");
+                configuredFeature.place(levelAccessor, structureFeatureManager, chunkGenerator, worldgenRandom, blockPos);
+            } catch (Exception var14) {
+                CrashReport crashReport = CrashReport.forThrowable(var14, "Feature placement");
                 crashReport.addCategory("Feature").setDetail("Id", (Object)Registry.FEATURE.getKey(configuredFeature.feature)).setDetail("Description", () -> {
                     return configuredFeature.feature.toString();
                 });

@@ -34,7 +34,7 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
                 if (localPlayer != null) {
-                    if (localPlayer.inventory.contains(ItemTags.PLANKS)) {
+                    if (localPlayer.inventory.contains((Tag)ItemTags.PLANKS)) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }

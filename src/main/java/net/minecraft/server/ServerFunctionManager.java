@@ -45,7 +45,7 @@ public class ServerFunctionManager implements ResourceManagerReloadListener {
     private boolean isInFunction;
     private final ArrayDeque<QueuedCommand> commandQueue = new ArrayDeque();
     private final List<QueuedCommand> nestedCalls = Lists.newArrayList();
-    private final TagCollection<CommandFunction> tags = new TagCollection(this::get, "tags/functions", true, "function");
+    private final TagCollection<CommandFunction> tags = new TagCollection(this::get, "tags/functions", "function");
     private final List<CommandFunction> ticking = Lists.newArrayList();
     private boolean postReload;
 
@@ -112,12 +112,12 @@ public class ServerFunctionManager implements ResourceManagerReloadListener {
 
             return 0;
         } else {
-            int k;
             try {
                 this.isInFunction = true;
                 int j = 0;
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
 
+                int k;
                 for(k = entrys.length - 1; k >= 0; --k) {
                     this.commandQueue.push(new QueuedCommand(this, commandSourceStack, entrys[k]));
                 }
@@ -145,13 +145,12 @@ public class ServerFunctionManager implements ResourceManagerReloadListener {
                 }
 
                 k = j;
+                return k;
             } finally {
                 this.commandQueue.clear();
                 this.nestedCalls.clear();
                 this.isInFunction = false;
             }
-
-            return k;
         }
     }
 

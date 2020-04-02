@@ -6,6 +6,7 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
@@ -18,12 +19,12 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, EndGatewayConfiguration endGatewayConfiguration) {
-        Iterator var6 = BlockPos.betweenClosed(blockPos.offset(-1, -2, -1), blockPos.offset(1, 2, 1)).iterator();
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, EndGatewayConfiguration endGatewayConfiguration) {
+        Iterator var7 = BlockPos.betweenClosed(blockPos.offset(-1, -2, -1), blockPos.offset(1, 2, 1)).iterator();
 
         while(true) {
-            while(var6.hasNext()) {
-                BlockPos blockPos2 = (BlockPos)var6.next();
+            while(var7.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var7.next();
                 boolean bl = blockPos2.getX() == blockPos.getX();
                 boolean bl2 = blockPos2.getY() == blockPos.getY();
                 boolean bl3 = blockPos2.getZ() == blockPos.getZ();

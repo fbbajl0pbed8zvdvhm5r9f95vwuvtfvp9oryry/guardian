@@ -71,6 +71,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.PositionImpl;
+import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -203,11 +204,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.BaseAttributeMap;
-import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
@@ -217,7 +216,6 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.fishing.FishingHook;
 import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -231,6 +229,7 @@ import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
@@ -267,6 +266,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
@@ -715,7 +715,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkPacket, this, (BlockableEventLoop)this.minecraft);
         int i = clientboundLevelChunkPacket.getX();
         int j = clientboundLevelChunkPacket.getZ();
-        LevelChunk levelChunk = this.level.getChunkSource().replaceWithPacketData(i, j, clientboundLevelChunkPacket.getBiomes(), clientboundLevelChunkPacket.getReadBuffer(), clientboundLevelChunkPacket.getHeightmaps(), clientboundLevelChunkPacket.getAvailableSections());
+        LevelChunk levelChunk = this.level.getChunkSource().replaceWithPacketData(i, j, clientboundLevelChunkPacket.getBiomes(), clientboundLevelChunkPacket.getReadBuffer(), clientboundLevelChunkPacket.getHeightmaps(), clientboundLevelChunkPacket.getAvailableSections(), clientboundLevelChunkPacket.isFullChunk());
         if (levelChunk != null && clientboundLevelChunkPacket.isFullChunk()) {
             this.level.reAddEntitiesToChunk(levelChunk);
         }
@@ -1413,6 +1413,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             ItemTags.reset(this.tags.getItems());
             FluidTags.reset(this.tags.getFluids());
             EntityTypeTags.reset(this.tags.getEntityTypes());
+            Blocks.rebuildCache();
         }
 
         this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS).refresh();
@@ -2073,26 +2074,29 @@ public class ClientPacketListener implements ClientGamePacketListener {
             if (!(entity instanceof LivingEntity)) {
                 throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + entity + ")");
             } else {
-                BaseAttributeMap baseAttributeMap = ((LivingEntity)entity).getAttributes();
+                AttributeMap attributeMap = ((LivingEntity)entity).getAttributes();
                 Iterator var4 = clientboundUpdateAttributesPacket.getValues().iterator();
 
-                while(var4.hasNext()) {
-                    ClientboundUpdateAttributesPacket.AttributeSnapshot attributeSnapshot = (ClientboundUpdateAttributesPacket.AttributeSnapshot)var4.next();
-                    AttributeInstance attributeInstance = baseAttributeMap.getInstance(attributeSnapshot.getName());
-                    if (attributeInstance == null) {
-                        attributeInstance = baseAttributeMap.registerAttribute(new RangedAttribute((Attribute)null, attributeSnapshot.getName(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+                while(true) {
+                    while(var4.hasNext()) {
+                        ClientboundUpdateAttributesPacket.AttributeSnapshot attributeSnapshot = (ClientboundUpdateAttributesPacket.AttributeSnapshot)var4.next();
+                        AttributeInstance attributeInstance = attributeMap.getInstance(attributeSnapshot.getAttribute());
+                        if (attributeInstance == null) {
+                            LOGGER.warn((String)"Entity {} does not have attribute {}", (Object)entity, (Object)Registry.ATTRIBUTES.getKey(attributeSnapshot.getAttribute()));
+                        } else {
+                            attributeInstance.setBaseValue(attributeSnapshot.getBase());
+                            attributeInstance.removeModifiers();
+                            Iterator var7 = attributeSnapshot.getModifiers().iterator();
+
+                            while(var7.hasNext()) {
+                                AttributeModifier attributeModifier = (AttributeModifier)var7.next();
+                                attributeInstance.addTransientModifier(attributeModifier);
+                            }
+                        }
                     }
 
-                    attributeInstance.setBaseValue(attributeSnapshot.getBase());
-                    attributeInstance.removeModifiers();
-                    Iterator var7 = attributeSnapshot.getModifiers().iterator();
-
-                    while(var7.hasNext()) {
-                        AttributeModifier attributeModifier = (AttributeModifier)var7.next();
-                        attributeInstance.addModifier(attributeModifier);
-                    }
+                    return;
                 }
-
             }
         }
     }

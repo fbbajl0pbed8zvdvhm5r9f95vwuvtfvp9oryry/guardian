@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -48,10 +48,10 @@ public class IntegratedServer extends MinecraftServer {
     private LanServerPinger lanPinger;
     private UUID uuid;
 
-    public IntegratedServer(Minecraft minecraft, String string, String string2, LevelSettings levelSettings, YggdrasilAuthenticationService yggdrasilAuthenticationService, MinecraftSessionService minecraftSessionService, GameProfileRepository gameProfileRepository, GameProfileCache gameProfileCache, ChunkProgressListenerFactory chunkProgressListenerFactory) {
-        super(new File(minecraft.gameDirectory, "saves"), minecraft.getProxy(), minecraft.getFixerUpper(), new Commands(false), yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache, chunkProgressListenerFactory, string);
+    public IntegratedServer(Minecraft minecraft, LevelStorageSource.LevelStorageAccess levelStorageAccess, String string, LevelSettings levelSettings, MinecraftSessionService minecraftSessionService, GameProfileRepository gameProfileRepository, GameProfileCache gameProfileCache, ChunkProgressListenerFactory chunkProgressListenerFactory) {
+        super(levelStorageAccess, minecraft.getProxy(), minecraft.getFixerUpper(), new Commands(false), minecraftSessionService, gameProfileRepository, gameProfileCache, chunkProgressListenerFactory);
         this.setSingleplayerName(minecraft.getUser().getName());
-        this.setLevelName(string2);
+        this.setLevelName(string);
         this.setDemo(minecraft.isDemo());
         this.setBonusChest(levelSettings.hasStartingBonusItems());
         this.setMaxBuildHeight(256);
@@ -60,15 +60,15 @@ public class IntegratedServer extends MinecraftServer {
         this.settings = this.isDemo() ? MinecraftServer.DEMO_SETTINGS : levelSettings;
     }
 
-    public void loadLevel(String string, String string2, long l, ChunkGeneratorProvider chunkGeneratorProvider) {
-        this.ensureLevelConversion(string);
-        LevelStorage levelStorage = this.getStorageSource().selectLevel(string, this);
-        this.detectBundledResources(this.getLevelIdName(), levelStorage);
+    public void loadLevel(String string, long l, ChunkGeneratorProvider chunkGeneratorProvider) {
+        this.ensureLevelConversion();
+        LevelStorage levelStorage = this.storageSource.selectLevel(this);
+        this.detectBundledResources(this.storageSource.getLevelId(), levelStorage);
         LevelData levelData = levelStorage.prepareLevel();
         if (levelData == null) {
-            levelData = new LevelData(this.settings, string2);
+            levelData = new LevelData(this.settings, string);
         } else {
-            levelData.setLevelName(string2);
+            levelData.setLevelName(string);
         }
 
         levelData.setModdedInfo(this.getServerModName(), this.getModdedStatus().isPresent());
@@ -82,7 +82,7 @@ public class IntegratedServer extends MinecraftServer {
         this.prepareLevels(chunkProgressListener);
     }
 
-    public boolean initServer() throws IOException {
+    public boolean initServer() {
         LOGGER.info("Starting integrated minecraft server version " + SharedConstants.getCurrentVersion().getName());
         this.setUsesAuthentication(true);
         this.setAnimals(true);
@@ -91,7 +91,7 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightAllowed(true);
         LOGGER.info("Generating keypair");
         this.setKeyPair(Crypt.generateKeyPair());
-        this.loadLevel(this.getLevelIdName(), this.getLevelName(), this.settings.getSeed(), this.settings.getGeneratorProvider());
+        this.loadLevel(this.getLevelName(), this.settings.getSeed(), this.settings.getGeneratorProvider());
         this.setMotd(this.getSingleplayerName() + " - " + this.getLevel(DimensionType.OVERWORLD).getLevelData().getLevelName());
         return true;
     }

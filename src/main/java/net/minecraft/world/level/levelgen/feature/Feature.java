@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelWriter;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,7 +75,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final StructureFeature<NoneFeatureConfiguration> NETHER_FOSSIL = (StructureFeature)register("nether_fossil", new NetherFossilFeature(NoneFeatureConfiguration::deserialize));
     public static final Feature<NoneFeatureConfiguration> NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration::deserialize));
     public static final Feature<SmallTreeConfiguration> NORMAL_TREE = register("normal_tree", new TreeFeature(SmallTreeConfiguration::deserialize));
-    public static final Feature<SmallTreeConfiguration> ACACIA_TREE = register("acacia_tree", new AcaciaFeature(SmallTreeConfiguration::deserialize));
     public static final Feature<SmallTreeConfiguration> FANCY_TREE = register("fancy_tree", new FancyTreeFeature(SmallTreeConfiguration::deserialize));
     public static final Feature<TreeConfiguration> JUNGLE_GROUND_BUSH = register("jungle_ground_bush", new GroundBushFeature(TreeConfiguration::deserialize));
     public static final Feature<MegaTreeConfiguration> DARK_OAK_TREE = register("dark_oak_tree", new DarkOakFeature(MegaTreeConfiguration::deserialize));
@@ -169,7 +169,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         levelWriter.setBlock(blockPos, blockState, 3);
     }
 
-    public abstract boolean place(LevelAccessor var1, ChunkGenerator<? extends ChunkGeneratorSettings> var2, Random var3, BlockPos var4, FC var5);
+    public abstract boolean place(LevelAccessor var1, StructureFeatureManager var2, ChunkGenerator<? extends ChunkGeneratorSettings> var3, Random var4, BlockPos var5, FC var6);
 
     public List<Biome.SpawnerData> getSpecialEnemies() {
         return Collections.emptyList();

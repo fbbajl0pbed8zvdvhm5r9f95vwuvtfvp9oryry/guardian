@@ -109,9 +109,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
         this.model.prepareMobModel(livingEntity, q, p, g);
         this.model.setupAnim(livingEntity, q, p, o, k, m);
+        Minecraft minecraft = Minecraft.getInstance();
         boolean bl = this.isBodyVisible(livingEntity);
-        boolean bl2 = !bl && !livingEntity.isInvisibleTo(Minecraft.getInstance().player);
-        RenderType renderType = this.getRenderType(livingEntity, bl, bl2);
+        boolean bl2 = !bl && !livingEntity.isInvisibleTo(minecraft.player);
+        boolean bl3 = minecraft.shouldEntityAppearGlowing(livingEntity);
+        RenderType renderType = this.getRenderType(livingEntity, bl, bl2, bl3);
         if (renderType != null) {
             VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
             int r = getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, g));
@@ -119,10 +121,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         if (!livingEntity.isSpectator()) {
-            Iterator var21 = this.layers.iterator();
+            Iterator var23 = this.layers.iterator();
 
-            while(var21.hasNext()) {
-                RenderLayer<T, M> renderLayer = (RenderLayer)var21.next();
+            while(var23.hasNext()) {
+                RenderLayer<T, M> renderLayer = (RenderLayer)var23.next();
                 renderLayer.render(poseStack, multiBufferSource, i, livingEntity, q, p, g, o, k, m);
             }
         }
@@ -132,14 +134,14 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
     }
 
     @Nullable
-    protected RenderType getRenderType(T livingEntity, boolean bl, boolean bl2) {
+    protected RenderType getRenderType(T livingEntity, boolean bl, boolean bl2, boolean bl3) {
         ResourceLocation resourceLocation = this.getTextureLocation(livingEntity);
         if (bl2) {
             return RenderType.entityTranslucent(resourceLocation);
         } else if (bl) {
             return this.model.renderType(resourceLocation);
         } else {
-            return livingEntity.isGlowing() ? RenderType.outline(resourceLocation) : null;
+            return bl3 ? RenderType.outline(resourceLocation) : null;
         }
     }
 

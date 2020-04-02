@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,15 +52,15 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         compoundTag.putInt("TPZ", this.templatePosition.getZ());
     }
 
-    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+    public boolean postProcess(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
         this.placeSettings.setBoundingBox(boundingBox);
         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
         if (this.template.placeInWorld(levelAccessor, this.templatePosition, blockPos, this.placeSettings, 2)) {
             List<StructureTemplate.StructureBlockInfo> list = this.template.filterBlocks(this.templatePosition, this.placeSettings, Blocks.STRUCTURE_BLOCK);
-            Iterator var8 = list.iterator();
+            Iterator var9 = list.iterator();
 
-            while(var8.hasNext()) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var8.next();
+            while(var9.hasNext()) {
+                StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var9.next();
                 if (structureBlockInfo.nbt != null) {
                     StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt.getString("mode"));
                     if (structureMode == StructureMode.DATA) {
@@ -69,10 +70,10 @@ public abstract class TemplateStructurePiece extends StructurePiece {
             }
 
             List<StructureTemplate.StructureBlockInfo> list2 = this.template.filterBlocks(this.templatePosition, this.placeSettings, Blocks.JIGSAW);
-            Iterator var17 = list2.iterator();
+            Iterator var18 = list2.iterator();
 
-            while(var17.hasNext()) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var17.next();
+            while(var18.hasNext()) {
+                StructureTemplate.StructureBlockInfo structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var18.next();
                 if (structureBlockInfo2.nbt != null) {
                     String string = structureBlockInfo2.nbt.getString("final_state");
                     BlockStateParser blockStateParser = new BlockStateParser(new StringReader(string), false);
@@ -86,7 +87,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                         } else {
                             LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos);
                         }
-                    } catch (CommandSyntaxException var15) {
+                    } catch (CommandSyntaxException var16) {
                         LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos);
                     }
 

@@ -34,8 +34,8 @@ public class PoiManager extends SectionStorage<PoiSection> {
     private final DistanceTracker distanceTracker = new DistanceTracker();
     private final LongSet loadedChunks = new LongOpenHashSet();
 
-    public PoiManager(File file, DataFixer dataFixer) {
-        super(file, PoiSection::new, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK);
+    public PoiManager(File file, DataFixer dataFixer, boolean bl) {
+        super(file, PoiSection::serialize, PoiSection::new, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl);
     }
 
     public void add(BlockPos blockPos, PoiType poiType) {

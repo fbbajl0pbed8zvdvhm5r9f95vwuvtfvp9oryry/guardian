@@ -14,6 +14,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.util.Deserializer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
@@ -73,8 +74,8 @@ public abstract class PoolElementStructurePiece extends StructurePiece {
         compoundTag.put("junctions", listTag);
     }
 
-    public boolean postProcess(LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-        return this.element.place(this.structureManager, levelAccessor, chunkGenerator, this.position, blockPos, this.rotation, boundingBox, random);
+    public boolean postProcess(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+        return this.element.place(this.structureManager, levelAccessor, structureFeatureManager, chunkGenerator, this.position, blockPos, this.rotation, boundingBox, random);
     }
 
     public void move(int i, int j, int k) {

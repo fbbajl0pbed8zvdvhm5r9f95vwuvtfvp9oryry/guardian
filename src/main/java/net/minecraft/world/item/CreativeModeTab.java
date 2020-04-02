@@ -200,13 +200,13 @@ public abstract class CreativeModeTab {
             public ItemStack makeIcon() {
                 return new ItemStack(Items.IRON_AXE);
             }
-        }).setEnchantmentCategories(new EnchantmentCategory[]{EnchantmentCategory.ALL, EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE});
+        }).setEnchantmentCategories(new EnchantmentCategory[]{EnchantmentCategory.VANISHABLE, EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE});
         TAB_COMBAT = (new CreativeModeTab(9, "combat") {
             @Environment(EnvType.CLIENT)
             public ItemStack makeIcon() {
                 return new ItemStack(Items.GOLDEN_SWORD);
             }
-        }).setEnchantmentCategories(new EnchantmentCategory[]{EnchantmentCategory.ALL, EnchantmentCategory.ARMOR, EnchantmentCategory.ARMOR_FEET, EnchantmentCategory.ARMOR_HEAD, EnchantmentCategory.ARMOR_LEGS, EnchantmentCategory.ARMOR_CHEST, EnchantmentCategory.BOW, EnchantmentCategory.WEAPON, EnchantmentCategory.WEARABLE, EnchantmentCategory.BREAKABLE, EnchantmentCategory.TRIDENT, EnchantmentCategory.CROSSBOW});
+        }).setEnchantmentCategories(new EnchantmentCategory[]{EnchantmentCategory.VANISHABLE, EnchantmentCategory.ARMOR, EnchantmentCategory.ARMOR_FEET, EnchantmentCategory.ARMOR_HEAD, EnchantmentCategory.ARMOR_LEGS, EnchantmentCategory.ARMOR_CHEST, EnchantmentCategory.BOW, EnchantmentCategory.WEAPON, EnchantmentCategory.WEARABLE, EnchantmentCategory.BREAKABLE, EnchantmentCategory.TRIDENT, EnchantmentCategory.CROSSBOW});
         TAB_BREWING = new CreativeModeTab(10, "brewing") {
             @Environment(EnvType.CLIENT)
             public ItemStack makeIcon() {

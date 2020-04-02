@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
@@ -17,7 +18,7 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, DiskConfiguration diskConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, DiskConfiguration diskConfiguration) {
         if (!levelAccessor.getFluidState(blockPos).is(FluidTags.WATER)) {
             return false;
         } else {
@@ -32,10 +33,10 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
                         for(int o = blockPos.getY() - diskConfiguration.ySize; o <= blockPos.getY() + diskConfiguration.ySize; ++o) {
                             BlockPos blockPos2 = new BlockPos(k, o, l);
                             BlockState blockState = levelAccessor.getBlockState(blockPos2);
-                            Iterator var15 = diskConfiguration.targets.iterator();
+                            Iterator var16 = diskConfiguration.targets.iterator();
 
-                            while(var15.hasNext()) {
-                                BlockState blockState2 = (BlockState)var15.next();
+                            while(var16.hasNext()) {
+                                BlockState blockState2 = (BlockState)var16.next();
                                 if (blockState2.getBlock() == blockState.getBlock()) {
                                     levelAccessor.setBlock(blockPos2, diskConfiguration.state, 2);
                                     ++i;

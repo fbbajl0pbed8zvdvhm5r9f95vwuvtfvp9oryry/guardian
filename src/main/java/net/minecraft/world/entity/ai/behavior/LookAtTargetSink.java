@@ -12,8 +12,8 @@ public class LookAtTargetSink extends Behavior<Mob> {
     }
 
     protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {
-        return mob.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).filter((positionWrapper) -> {
-            return positionWrapper.isVisible(mob);
+        return mob.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).filter((positionTracker) -> {
+            return positionTracker.isVisibleBy(mob);
         }).isPresent();
     }
 
@@ -22,8 +22,8 @@ public class LookAtTargetSink extends Behavior<Mob> {
     }
 
     protected void tick(ServerLevel serverLevel, Mob mob, long l) {
-        mob.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).ifPresent((positionWrapper) -> {
-            mob.getLookControl().setLookAt(positionWrapper.getLookAtPos());
+        mob.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).ifPresent((positionTracker) -> {
+            mob.getLookControl().setLookAt(positionTracker.currentPosition());
         });
     }
 }

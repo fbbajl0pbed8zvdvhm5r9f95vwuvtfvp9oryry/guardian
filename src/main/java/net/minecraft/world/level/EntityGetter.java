@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -50,14 +49,12 @@ public interface EntityGetter {
         return this.getLoadedEntitiesOfClass(class_, aABB, EntitySelector.NO_SPECTATORS);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB, Set<Entity> set) {
+    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
         if (aABB.getSize() < 1.0E-7) {
             return Stream.empty();
         } else {
             AABB aABB2 = aABB.inflate(1.0E-7);
-            Stream var10000 = this.getEntities(entity, aABB2).stream().filter((entityx) -> {
-                return !set.contains(entityx);
-            }).filter((entity2) -> {
+            Stream var10000 = this.getEntities(entity, aABB2).stream().filter(predicate).filter((entity2) -> {
                 return entity == null || !entity.isPassengerOfSameVehicle(entity2);
             }).flatMap((entity2) -> {
                 return Stream.of(entity2.getCollideBox(), entity == null ? null : entity.getCollideAgainstBox(entity2));

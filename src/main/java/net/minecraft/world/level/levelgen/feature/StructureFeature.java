@@ -1,28 +1,24 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.google.common.collect.Lists;
 import com.mojang.datafixers.Dynamic;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.chunk.FeatureAccess;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -38,7 +34,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> extends F
         return new ConfiguredFeature(this, featureConfiguration);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C featureConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C featureConfiguration) {
         if (!levelAccessor.getLevelData().isGenerateMapFeatures()) {
             return false;
         } else {
@@ -46,67 +42,37 @@ public abstract class StructureFeature<C extends FeatureConfiguration> extends F
             int j = blockPos.getZ() >> 4;
             int k = i << 4;
             int l = j << 4;
-            boolean bl = false;
-            LongIterator var11 = levelAccessor.getChunk(i, j).getReferencesForFeature(this.getFeatureName()).iterator();
-
-            while(var11.hasNext()) {
-                Long long_ = (Long)var11.next();
-                ChunkPos chunkPos = new ChunkPos(long_);
-                StructureStart structureStart = levelAccessor.getChunk(chunkPos.x, chunkPos.z).getStartForFeature(this.getFeatureName());
-                if (structureStart != null && structureStart != StructureStart.INVALID_START) {
-                    structureStart.postProcess(levelAccessor, chunkGenerator, random, new BoundingBox(k, l, k + 15, l + 15), new ChunkPos(i, j));
-                    bl = true;
-                }
-            }
-
-            return bl;
+            return structureFeatureManager.startsForFeature(SectionPos.of(blockPos), this, levelAccessor).map((structureStart) -> {
+                structureStart.postProcess(levelAccessor, structureFeatureManager, chunkGenerator, random, new BoundingBox(k, l, k + 15, l + 15), new ChunkPos(i, j));
+                return null;
+            }).count() != 0L;
         }
     }
 
-    protected StructureStart getStructureAt(LevelAccessor levelAccessor, BlockPos blockPos, boolean bl) {
-        List<StructureStart> list = this.dereferenceStructureStarts(levelAccessor, blockPos.getX() >> 4, blockPos.getZ() >> 4);
-        Iterator var5 = list.iterator();
-
-        while(true) {
-            StructureStart structureStart;
-            do {
-                do {
-                    if (!var5.hasNext()) {
-                        return StructureStart.INVALID_START;
-                    }
-
-                    structureStart = (StructureStart)var5.next();
-                } while(!structureStart.isValid());
-            } while(!structureStart.getBoundingBox().isInside(blockPos));
-
-            if (!bl) {
-                return structureStart;
-            }
-
-            Iterator var7 = structureStart.getPieces().iterator();
-
-            while(var7.hasNext()) {
-                StructurePiece structurePiece = (StructurePiece)var7.next();
-                if (structurePiece.getBoundingBox().isInside(blockPos)) {
-                    return structureStart;
-                }
-            }
-        }
+    protected StructureStart getStructureAt(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, BlockPos blockPos, boolean bl) {
+        return (StructureStart)structureFeatureManager.startsForFeature(SectionPos.of(blockPos), this, levelAccessor).filter((structureStart) -> {
+            return structureStart.getBoundingBox().isInside(blockPos);
+        }).filter((structureStart) -> {
+            return !bl || structureStart.getPieces().stream().anyMatch((structurePiece) -> {
+                return structurePiece.getBoundingBox().isInside(blockPos);
+            });
+        }).findFirst().orElse(StructureStart.INVALID_START);
     }
 
-    public boolean isInsideBoundingFeature(LevelAccessor levelAccessor, BlockPos blockPos) {
-        return this.getStructureAt(levelAccessor, blockPos, false).isValid();
+    public boolean isInsideBoundingFeature(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, BlockPos blockPos) {
+        return this.getStructureAt(levelAccessor, structureFeatureManager, blockPos, false).isValid();
     }
 
-    public boolean isInsideFeature(LevelAccessor levelAccessor, BlockPos blockPos) {
-        return this.getStructureAt(levelAccessor, blockPos, true).isValid();
+    public boolean isInsideFeature(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, BlockPos blockPos) {
+        return this.getStructureAt(levelAccessor, structureFeatureManager, blockPos, true).isValid();
     }
 
     @Nullable
-    public BlockPos getNearestGeneratedFeature(Level level, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
+    public BlockPos getNearestGeneratedFeature(ServerLevel serverLevel, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
         if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
             return null;
         } else {
+            StructureFeatureManager structureFeatureManager = serverLevel.structureFeatureManager();
             int j = blockPos.getX() >> 4;
             int k = blockPos.getZ() >> 4;
             int l = 0;
@@ -119,7 +85,8 @@ public abstract class StructureFeature<C extends FeatureConfiguration> extends F
                         boolean bl3 = n == -l || n == l;
                         if (bl2 || bl3) {
                             ChunkPos chunkPos = this.getPotentialFeatureChunkFromLocationWithOffset(chunkGenerator, worldgenRandom, j, k, m, n);
-                            StructureStart structureStart = level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS).getStartForFeature(this.getFeatureName());
+                            ChunkAccess chunkAccess = serverLevel.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
+                            StructureStart structureStart = structureFeatureManager.getStartForFeature(SectionPos.of(chunkAccess.getPos(), 0), this, chunkAccess);
                             if (structureStart != null && structureStart.isValid()) {
                                 if (bl && structureStart.canBeReferenced()) {
                                     structureStart.addReference();
@@ -145,23 +112,6 @@ public abstract class StructureFeature<C extends FeatureConfiguration> extends F
 
             return null;
         }
-    }
-
-    private List<StructureStart> dereferenceStructureStarts(LevelAccessor levelAccessor, int i, int j) {
-        List<StructureStart> list = Lists.newArrayList();
-        ChunkAccess chunkAccess = levelAccessor.getChunk(i, j, ChunkStatus.STRUCTURE_REFERENCES);
-        LongIterator longIterator = chunkAccess.getReferencesForFeature(this.getFeatureName()).iterator();
-
-        while(longIterator.hasNext()) {
-            long l = longIterator.nextLong();
-            FeatureAccess featureAccess = levelAccessor.getChunk(ChunkPos.getX(l), ChunkPos.getZ(l), ChunkStatus.STRUCTURE_STARTS);
-            StructureStart structureStart = featureAccess.getStartForFeature(this.getFeatureName());
-            if (structureStart != null) {
-                list.add(structureStart);
-            }
-        }
-
-        return list;
     }
 
     protected ChunkPos getPotentialFeatureChunkFromLocationWithOffset(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {

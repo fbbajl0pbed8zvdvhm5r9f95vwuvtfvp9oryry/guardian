@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -39,8 +40,8 @@ public class FunctionArgument implements ArgumentType<Result> {
                     return tag.getValues();
                 }
 
-                public Either<CommandFunction, Tag<CommandFunction>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-                    return Either.right(FunctionArgument.getFunctionTag(commandContext, resourceLocation2));
+                public Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
+                    return Pair.of(resourceLocation2, Either.right(FunctionArgument.getFunctionTag(commandContext, resourceLocation2)));
                 }
             };
         } else {
@@ -50,8 +51,8 @@ public class FunctionArgument implements ArgumentType<Result> {
                     return Collections.singleton(FunctionArgument.getFunction(commandContext, resourceLocation2));
                 }
 
-                public Either<CommandFunction, Tag<CommandFunction>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-                    return Either.left(FunctionArgument.getFunction(commandContext, resourceLocation2));
+                public Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
+                    return Pair.of(resourceLocation2, Either.left(FunctionArgument.getFunction(commandContext, resourceLocation2)));
                 }
             };
         }
@@ -76,7 +77,7 @@ public class FunctionArgument implements ArgumentType<Result> {
         return ((Result)commandContext.getArgument(string, Result.class)).create(commandContext);
     }
 
-    public static Either<CommandFunction, Tag<CommandFunction>> getFunctionOrTag(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> getFunctionOrTag(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return ((Result)commandContext.getArgument(string, Result.class)).unwrap(commandContext);
     }
 
@@ -87,7 +88,7 @@ public class FunctionArgument implements ArgumentType<Result> {
     public interface Result {
         Collection<CommandFunction> create(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
 
-        Either<CommandFunction, Tag<CommandFunction>> unwrap(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
+        Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
     }
 }
 

@@ -10,6 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +39,7 @@ public class DebugLevelSource extends ChunkGenerator<DebugGeneratorSettings> {
         return this.level.getSeaLevel() + 1;
     }
 
-    public void applyBiomeDecoration(WorldGenRegion worldGenRegion) {
+    public void applyBiomeDecoration(WorldGenRegion worldGenRegion, StructureFeatureManager structureFeatureManager) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int i = worldGenRegion.getCenterX();
         int j = worldGenRegion.getCenterZ();
@@ -57,7 +58,7 @@ public class DebugLevelSource extends ChunkGenerator<DebugGeneratorSettings> {
 
     }
 
-    public void fillFromNoise(LevelAccessor levelAccessor, ChunkAccess chunkAccess) {
+    public void fillFromNoise(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
     }
 
     public int getBaseHeight(int i, int j, Heightmap.Types types) {

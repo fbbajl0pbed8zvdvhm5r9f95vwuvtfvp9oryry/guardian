@@ -1,5 +1,6 @@
 package net.minecraft.world.item.enchantment;
 
+import java.util.stream.Stream;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
@@ -8,6 +9,7 @@ import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.block.AbstractSkullBlock;
@@ -15,21 +17,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 
 public enum EnchantmentCategory {
-    ALL {
-        public boolean canEnchant(Item item) {
-            EnchantmentCategory[] var2 = EnchantmentCategory.values();
-            int var3 = var2.length;
-
-            for(int var4 = 0; var4 < var3; ++var4) {
-                EnchantmentCategory enchantmentCategory = var2[var4];
-                if (enchantmentCategory != EnchantmentCategory.ALL && enchantmentCategory.canEnchant(item)) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    },
     ARMOR {
         public boolean canEnchant(Item item) {
             return item instanceof ArmorItem;
@@ -94,6 +81,15 @@ public enum EnchantmentCategory {
     CROSSBOW {
         public boolean canEnchant(Item item) {
             return item instanceof CrossbowItem;
+        }
+    },
+    VANISHABLE {
+        public boolean canEnchant(Item item) {
+            return Stream.of(EnchantmentCategory.values()).filter((enchantmentCategory) -> {
+                return enchantmentCategory != VANISHABLE;
+            }).anyMatch((enchantmentCategory) -> {
+                return enchantmentCategory.canEnchant(item) || item == Items.COMPASS;
+            });
         }
     };
 

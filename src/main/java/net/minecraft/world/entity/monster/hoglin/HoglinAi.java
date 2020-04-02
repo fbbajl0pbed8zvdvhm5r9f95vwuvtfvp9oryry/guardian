@@ -40,29 +40,29 @@ public class HoglinAi {
 
     protected static Brain<?> makeBrain(Hoglin hoglin, Dynamic<?> dynamic) {
         Brain<Hoglin> brain = new Brain(Hoglin.MEMORY_TYPES, Hoglin.SENSOR_TYPES, dynamic);
-        initCoreActivity(hoglin, brain);
-        initIdleActivity(hoglin, brain);
-        initFightActivity(hoglin, brain);
-        initRetreatActivity(hoglin, brain);
+        initCoreActivity(brain);
+        initIdleActivity(brain);
+        initFightActivity(brain);
+        initRetreatActivity(brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();
         return brain;
     }
 
-    private static void initCoreActivity(Hoglin hoglin, Brain<Hoglin> brain) {
+    private static void initCoreActivity(Brain<Hoglin> brain) {
         brain.addActivity(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink(200)));
     }
 
-    private static void initIdleActivity(Hoglin hoglin, Brain<Hoglin> brain) {
+    private static void initIdleActivity(Brain<Hoglin> brain) {
         brain.addActivity(Activity.IDLE, 10, ImmutableList.of(new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200), new AnimalMakeLove(EntityType.HOGLIN, 0.6F), SetWalkTargetAwayFrom.pos(MemoryModuleType.NEAREST_REPELLENT, 1.0F, 8, true), new StartAttacking(HoglinAi::findNearestValidAttackTarget), new RunIf(Hoglin::isAdult, SetWalkTargetAwayFrom.entity(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, 0.4F, 8, false)), new RunSometimes(new SetEntityLookTarget(8.0F), IntRange.of(30, 60)), createIdleMovementBehaviors()));
     }
 
-    private static void initFightActivity(Hoglin hoglin, Brain<Hoglin> brain) {
+    private static void initFightActivity(Brain<Hoglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.of(new BecomePassiveIfMemoryPresent(MemoryModuleType.NEAREST_REPELLENT, 200), new AnimalMakeLove(EntityType.HOGLIN, 0.6F), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F), new RunIf(Hoglin::isAdult, new MeleeAttack(40)), new RunIf(AgableMob::isBaby, new MeleeAttack(15)), new StopAttackingIfTargetInvalid(), new EraseMemoryIf(HoglinAi::isBreeding, MemoryModuleType.ATTACK_TARGET)), MemoryModuleType.ATTACK_TARGET);
     }
 
-    private static void initRetreatActivity(Hoglin hoglin, Brain<Hoglin> brain) {
+    private static void initRetreatActivity(Brain<Hoglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.0F, 15, false), createIdleMovementBehaviors(), new RunSometimes(new SetEntityLookTarget(8.0F), IntRange.of(30, 60)), new EraseMemoryIf(HoglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)), MemoryModuleType.AVOID_TARGET);
     }
 
@@ -179,10 +179,12 @@ public class HoglinAi {
 
     private static void playActivitySound(Hoglin hoglin) {
         hoglin.getBrain().getActiveNonCoreActivity().ifPresent((activity) -> {
-            if (activity == Activity.AVOID) {
+            if (activity != Activity.AVOID && !hoglin.isConverting()) {
+                if (activity == Activity.FIGHT) {
+                    hoglin.playAngrySound();
+                }
+            } else {
                 hoglin.playRetreatSound();
-            } else if (activity == Activity.FIGHT) {
-                hoglin.playAngrySound();
             }
 
         });

@@ -64,6 +64,8 @@ public class WorldGenRegion implements LevelAccessor {
         return this.getChunk(blockPos).getLiquidTicks();
     });
     private final BiomeManager biomeManager;
+    private final ChunkPos firstPos;
+    private final ChunkPos lastPos;
 
     public WorldGenRegion(ServerLevel serverLevel, List<ChunkAccess> list) {
         int i = Mth.floor(Math.sqrt((double)list.size()));
@@ -83,6 +85,8 @@ public class WorldGenRegion implements LevelAccessor {
             this.random = serverLevel.getRandom();
             this.dimension = serverLevel.getDimension();
             this.biomeManager = new BiomeManager(this, LevelData.obfuscateSeed(this.seed), this.dimension.getType().getBiomeZoomer());
+            this.firstPos = ((ChunkAccess)list.get(0)).getPos();
+            this.lastPos = ((ChunkAccess)list.get(list.size() - 1)).getPos();
         }
     }
 
@@ -102,9 +106,8 @@ public class WorldGenRegion implements LevelAccessor {
     public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         ChunkAccess chunkAccess2;
         if (this.hasChunk(i, j)) {
-            ChunkPos chunkPos = ((ChunkAccess)this.cache.get(0)).getPos();
-            int k = i - chunkPos.x;
-            int l = j - chunkPos.z;
+            int k = i - this.firstPos.x;
+            int l = j - this.firstPos.z;
             chunkAccess2 = (ChunkAccess)this.cache.get(k + l * this.size);
             if (chunkAccess2.getStatus().isOrAfter(chunkStatus)) {
                 return chunkAccess2;
@@ -116,10 +119,8 @@ public class WorldGenRegion implements LevelAccessor {
         if (!bl) {
             return null;
         } else {
-            ChunkAccess chunkAccess3 = (ChunkAccess)this.cache.get(0);
-            ChunkAccess chunkAccess4 = (ChunkAccess)this.cache.get(this.cache.size() - 1);
             LOGGER.error((String)"Requested chunk : {} {}", (Object)i, (Object)j);
-            LOGGER.error((String)"Region bounds : {} {} | {} {}", (Object)chunkAccess3.getPos().x, chunkAccess3.getPos().z, chunkAccess4.getPos().x, chunkAccess4.getPos().z);
+            LOGGER.error((String)"Region bounds : {} {} | {} {}", (Object)this.firstPos.x, this.firstPos.z, this.lastPos.x, this.lastPos.z);
             if (chunkAccess2 != null) {
                 throw (RuntimeException)Util.pauseInIde(new RuntimeException(String.format("Chunk is not of correct status. Expecting %s, got %s | %s %s", chunkStatus, chunkAccess2.getStatus(), i, j)));
             } else {
@@ -129,9 +130,7 @@ public class WorldGenRegion implements LevelAccessor {
     }
 
     public boolean hasChunk(int i, int j) {
-        ChunkAccess chunkAccess = (ChunkAccess)this.cache.get(0);
-        ChunkAccess chunkAccess2 = (ChunkAccess)this.cache.get(this.cache.size() - 1);
-        return i >= chunkAccess.getPos().x && i <= chunkAccess2.getPos().x && j >= chunkAccess.getPos().z && j <= chunkAccess2.getPos().z;
+        return i >= this.firstPos.x && i <= this.lastPos.x && j >= this.firstPos.z && j <= this.lastPos.z;
     }
 
     public BlockState getBlockState(BlockPos blockPos) {

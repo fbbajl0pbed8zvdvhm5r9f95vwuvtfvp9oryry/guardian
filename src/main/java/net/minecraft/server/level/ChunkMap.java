@@ -9,6 +9,8 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -71,7 +73,6 @@ import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.LevelConflictException;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -115,11 +116,12 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private final File storageFolder;
     private final PlayerMap playerMap;
     private final Int2ObjectMap<TrackedEntity> entityMap;
+    private final Long2ByteMap chunkTypeCache;
     private final Queue<Runnable> unloadQueue;
     private int viewDistance;
 
-    public ChunkMap(ServerLevel serverLevel, File file, DataFixer dataFixer, StructureManager structureManager, Executor executor, BlockableEventLoop<Runnable> blockableEventLoop, LightChunkGetter lightChunkGetter, ChunkGenerator<?> chunkGenerator, ChunkProgressListener chunkProgressListener, Supplier<DimensionDataStorage> supplier, int i) {
-        super(new File(serverLevel.getDimension().getType().getStorageFolder(file), "region"), dataFixer);
+    public ChunkMap(ServerLevel serverLevel, File file, DataFixer dataFixer, StructureManager structureManager, Executor executor, BlockableEventLoop<Runnable> blockableEventLoop, LightChunkGetter lightChunkGetter, ChunkGenerator<?> chunkGenerator, ChunkProgressListener chunkProgressListener, Supplier<DimensionDataStorage> supplier, int i, boolean bl) {
+        super(new File(serverLevel.getDimension().getType().getStorageFolder(file), "region"), dataFixer, bl);
         this.visibleChunkMap = this.updatingChunkMap.clone();
         this.pendingUnloads = new Long2ObjectLinkedOpenHashMap();
         this.entitiesInLevel = new LongOpenHashSet();
@@ -127,6 +129,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.tickingGenerated = new AtomicInteger();
         this.playerMap = new PlayerMap();
         this.entityMap = new Int2ObjectOpenHashMap();
+        this.chunkTypeCache = new Long2ByteOpenHashMap();
         this.unloadQueue = Queues.newConcurrentLinkedQueue();
         this.structureManager = structureManager;
         this.storageFolder = serverLevel.getDimension().getType().getStorageFolder(file);
@@ -144,7 +147,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.lightEngine = new ThreadedLevelLightEngine(lightChunkGetter, this, this.level.getDimension().isHasSkyLight(), processorMailbox2, this.queueSorter.getProcessor(processorMailbox2, false));
         this.distanceManager = new DistanceManager(executor, blockableEventLoop);
         this.overworldDataStorage = supplier;
-        this.poiManager = new PoiManager(new File(this.storageFolder, "poi"), dataFixer);
+        this.poiManager = new PoiManager(new File(this.storageFolder, "poi"), dataFixer, bl);
         this.setViewDistance(i);
     }
 
@@ -486,6 +489,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                     if (bl) {
                         ChunkAccess chunkAccess = ChunkSerializer.read(this.level, this.structureManager, this.poiManager, chunkPos, compoundTag);
                         chunkAccess.setLastSaveTime(this.level.getGameTime());
+                        this.markPosition(chunkPos, chunkAccess.getStatus().getChunkType());
                         return Either.left(chunkAccess);
                     }
 
@@ -494,6 +498,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             } catch (ReportedException var5) {
                 Throwable throwable = var5.getCause();
                 if (!(throwable instanceof IOException)) {
+                    this.markPositionReplaceable(chunkPos);
                     throw var5;
                 }
 
@@ -502,8 +507,17 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 LOGGER.error((String)"Couldn't load chunk {}", (Object)chunkPos, (Object)var6);
             }
 
+            this.markPositionReplaceable(chunkPos);
             return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY));
         }, this.mainThreadExecutor);
+    }
+
+    private void markPositionReplaceable(ChunkPos chunkPos) {
+        this.chunkTypeCache.put(chunkPos.toLong(), (byte)-1);
+    }
+
+    private byte markPosition(ChunkPos chunkPos, ChunkStatus.ChunkType chunkType) {
+        return this.chunkTypeCache.put(chunkPos.toLong(), (byte)(chunkType == ChunkStatus.ChunkType.PROTOCHUNK ? -1 : 1));
     }
 
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> scheduleChunkGeneration(ChunkHolder chunkHolder, ChunkStatus chunkStatus) {
@@ -664,23 +678,14 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         if (!chunkAccess.isUnsaved()) {
             return false;
         } else {
-            try {
-                this.level.checkSession();
-            } catch (LevelConflictException var6) {
-                LOGGER.error((String)"Couldn't save chunk; already in use by another instance of Minecraft?", (Throwable)var6);
-                return false;
-            }
-
             chunkAccess.setLastSaveTime(this.level.getGameTime());
             chunkAccess.setUnsaved(false);
             ChunkPos chunkPos = chunkAccess.getPos();
 
             try {
                 ChunkStatus chunkStatus = chunkAccess.getStatus();
-                CompoundTag compoundTag;
                 if (chunkStatus.getChunkType() != ChunkStatus.ChunkType.LEVELCHUNK) {
-                    compoundTag = this.readChunk(chunkPos);
-                    if (compoundTag != null && ChunkSerializer.getChunkTypeFromTag(compoundTag) == ChunkStatus.ChunkType.LEVELCHUNK) {
+                    if (this.isExistingChunkFull(chunkPos)) {
                         return false;
                     }
 
@@ -690,13 +695,37 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 }
 
                 this.level.getProfiler().incrementCounter("chunkSave");
-                compoundTag = ChunkSerializer.write(this.level, chunkAccess);
+                CompoundTag compoundTag = ChunkSerializer.write(this.level, chunkAccess);
                 this.write(chunkPos, compoundTag);
+                this.markPosition(chunkPos, chunkStatus.getChunkType());
                 return true;
             } catch (Exception var5) {
                 LOGGER.error((String)"Failed to save chunk {},{}", (Object)chunkPos.x, chunkPos.z, var5);
                 return false;
             }
+        }
+    }
+
+    private boolean isExistingChunkFull(ChunkPos chunkPos) {
+        byte b = this.chunkTypeCache.get(chunkPos.toLong());
+        if (b != 0) {
+            return b == 1;
+        } else {
+            CompoundTag compoundTag2;
+            try {
+                compoundTag2 = this.readChunk(chunkPos);
+                if (compoundTag2 == null) {
+                    this.markPositionReplaceable(chunkPos);
+                    return false;
+                }
+            } catch (Exception var5) {
+                LOGGER.error((String)"Failed to read chunk {}", (Object)chunkPos, (Object)var5);
+                this.markPositionReplaceable(chunkPos);
+                return false;
+            }
+
+            ChunkStatus.ChunkType chunkType = ChunkSerializer.getChunkTypeFromTag(compoundTag2);
+            return this.markPosition(chunkPos, chunkType) == 1;
         }
     }
 

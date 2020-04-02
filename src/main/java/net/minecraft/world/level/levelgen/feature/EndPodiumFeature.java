@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,30 +22,30 @@ public class EndPodiumFeature extends Feature<NoneFeatureConfiguration> {
         this.active = bl;
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
-        Iterator var6 = BlockPos.betweenClosed(new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4), new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)).iterator();
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+        Iterator var7 = BlockPos.betweenClosed(new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4), new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)).iterator();
 
         while(true) {
             BlockPos blockPos2;
             boolean bl;
             do {
-                if (!var6.hasNext()) {
+                if (!var7.hasNext()) {
                     for(int i = 0; i < 4; ++i) {
                         this.setBlock(levelAccessor, blockPos.above(i), Blocks.BEDROCK.defaultBlockState());
                     }
 
                     BlockPos blockPos3 = blockPos.above(2);
-                    Iterator var11 = Direction.Plane.HORIZONTAL.iterator();
+                    Iterator var12 = Direction.Plane.HORIZONTAL.iterator();
 
-                    while(var11.hasNext()) {
-                        Direction direction = (Direction)var11.next();
+                    while(var12.hasNext()) {
+                        Direction direction = (Direction)var12.next();
                         this.setBlock(levelAccessor, blockPos3.relative(direction), (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, direction));
                     }
 
                     return true;
                 }
 
-                blockPos2 = (BlockPos)var6.next();
+                blockPos2 = (BlockPos)var7.next();
                 bl = blockPos2.closerThan(blockPos, 2.5);
             } while(!bl && !blockPos2.closerThan(blockPos, 3.5));
 

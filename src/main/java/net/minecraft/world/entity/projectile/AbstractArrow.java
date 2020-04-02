@@ -56,7 +56,6 @@ public abstract class AbstractArrow extends Projectile {
     public Pickup pickup;
     public int shakeTime;
     private int life;
-    private int flightTime;
     private double baseDamage;
     private int knockback;
     private SoundEvent soundEvent;
@@ -170,7 +169,6 @@ public abstract class AbstractArrow extends Projectile {
             ++this.inGroundTime;
         } else {
             this.inGroundTime = 0;
-            ++this.flightTime;
             Vec3 vec33 = this.position();
             vec34 = vec33.add(vec3);
             HitResult hitResult = this.level.clip(new ClipContext(vec33, vec34, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
@@ -225,23 +223,9 @@ public abstract class AbstractArrow extends Projectile {
                 this.yRot = (float)(Mth.atan2(d, g) * 57.2957763671875);
             }
 
-            for(this.xRot = (float)(Mth.atan2(e, (double)l) * 57.2957763671875); this.xRot - this.xRotO < -180.0F; this.xRotO -= 360.0F) {
-            }
-
-            while(this.xRot - this.xRotO >= 180.0F) {
-                this.xRotO += 360.0F;
-            }
-
-            while(this.yRot - this.yRotO < -180.0F) {
-                this.yRotO -= 360.0F;
-            }
-
-            while(this.yRot - this.yRotO >= 180.0F) {
-                this.yRotO += 360.0F;
-            }
-
-            this.xRot = Mth.lerp(0.2F, this.xRotO, this.xRot);
-            this.yRot = Mth.lerp(0.2F, this.yRotO, this.yRot);
+            this.xRot = (float)(Mth.atan2(e, (double)l) * 57.2957763671875);
+            this.xRot = lerpRotation(this.xRotO, this.xRot);
+            this.yRot = lerpRotation(this.yRotO, this.yRot);
             float m = 0.99F;
             float n = 0.05F;
             if (this.isInWater()) {
@@ -273,7 +257,6 @@ public abstract class AbstractArrow extends Projectile {
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.multiply((double)(this.random.nextFloat() * 0.2F), (double)(this.random.nextFloat() * 0.2F), (double)(this.random.nextFloat() * 0.2F)));
         this.life = 0;
-        this.flightTime = 0;
     }
 
     public void move(MoverType moverType, Vec3 vec3) {
@@ -397,7 +380,6 @@ public abstract class AbstractArrow extends Projectile {
             this.setDeltaMovement(this.getDeltaMovement().scale(-0.1));
             this.yRot += 180.0F;
             this.yRotO += 180.0F;
-            this.flightTime = 0;
             if (!this.level.isClientSide && this.getDeltaMovement().lengthSqr() < 1.0E-7) {
                 if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
@@ -439,9 +421,11 @@ public abstract class AbstractArrow extends Projectile {
 
     @Nullable
     protected EntityHitResult findHitEntity(Vec3 vec3, Vec3 vec32) {
-        return ProjectileUtil.getHitResult(this.level, this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), (entity) -> {
-            return !entity.isSpectator() && entity.isAlive() && entity.isPickable() && (entity != this.getOwner() || this.flightTime >= 5) && (this.piercingIgnoreEntityIds == null || !this.piercingIgnoreEntityIds.contains(entity.getId()));
-        });
+        return ProjectileUtil.getEntityHitResult(this.level, this, vec3, vec32, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), this::canHitEntity);
+    }
+
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && (this.piercingIgnoreEntityIds == null || !this.piercingIgnoreEntityIds.contains(entity.getId()));
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {

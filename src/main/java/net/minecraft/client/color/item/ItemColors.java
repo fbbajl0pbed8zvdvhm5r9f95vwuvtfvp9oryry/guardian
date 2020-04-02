@@ -40,28 +40,30 @@ public class ItemColors {
             } else {
                 CompoundTag compoundTag = itemStack.getTagElement("Explosion");
                 int[] is = compoundTag != null && compoundTag.contains("Colors", 11) ? compoundTag.getIntArray("Colors") : null;
-                if (is == null) {
-                    return 9079434;
-                } else if (is.length == 1) {
-                    return is[0];
-                } else {
-                    int j = 0;
-                    int k = 0;
-                    int l = 0;
-                    int[] var7 = is;
-                    int var8 = is.length;
+                if (is != null && is.length != 0) {
+                    if (is.length == 1) {
+                        return is[0];
+                    } else {
+                        int j = 0;
+                        int k = 0;
+                        int l = 0;
+                        int[] var7 = is;
+                        int var8 = is.length;
 
-                    for(int var9 = 0; var9 < var8; ++var9) {
-                        int m = var7[var9];
-                        j += (m & 16711680) >> 16;
-                        k += (m & '\uff00') >> 8;
-                        l += (m & 255) >> 0;
+                        for(int var9 = 0; var9 < var8; ++var9) {
+                            int m = var7[var9];
+                            j += (m & 16711680) >> 16;
+                            k += (m & '\uff00') >> 8;
+                            l += (m & 255) >> 0;
+                        }
+
+                        j /= is.length;
+                        k /= is.length;
+                        l /= is.length;
+                        return j << 16 | k << 8 | l;
                     }
-
-                    j /= is.length;
-                    k /= is.length;
-                    l /= is.length;
-                    return j << 16 | k << 8 | l;
+                } else {
+                    return 9079434;
                 }
             }
         }, Items.FIREWORK_STAR);

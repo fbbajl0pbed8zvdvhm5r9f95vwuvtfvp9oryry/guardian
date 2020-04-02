@@ -55,10 +55,10 @@ public class WorldUpgrader {
     private static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final DimensionDataStorage overworldDataStorage;
 
-    public WorldUpgrader(String string, LevelStorageSource levelStorageSource, LevelData levelData, boolean bl) {
+    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelData levelData, boolean bl) {
         this.levelName = levelData.getLevelName();
         this.eraseCache = bl;
-        this.levelStorage = levelStorageSource.selectLevel(string, (MinecraftServer)null);
+        this.levelStorage = levelStorageAccess.selectLevel((MinecraftServer)null);
         this.levelStorage.saveLevelData(levelData);
         this.overworldDataStorage = new DimensionDataStorage(new File(DimensionType.OVERWORLD.getStorageFolder(this.levelStorage.getFolder()), "data"), this.levelStorage.getFixerUpper());
         this.pathToWorld = this.levelStorage.getFolder();
@@ -104,7 +104,7 @@ public class WorldUpgrader {
             while(var6.hasNext()) {
                 DimensionType dimensionType2 = (DimensionType)var6.next();
                 File file2 = dimensionType2.getStorageFolder(file);
-                builder2.put(dimensionType2, new ChunkStorage(new File(file2, "region"), this.levelStorage.getFixerUpper()));
+                builder2.put(dimensionType2, new ChunkStorage(new File(file2, "region"), this.levelStorage.getFixerUpper(), true));
             }
 
             ImmutableMap<DimensionType, ChunkStorage> immutableMap2 = builder2.build();
@@ -221,7 +221,7 @@ public class WorldUpgrader {
                     int j = Integer.parseInt(matcher.group(2)) << 5;
 
                     try {
-                        RegionFile regionFile = new RegionFile(file3, file2);
+                        RegionFile regionFile = new RegionFile(file3, file2, true);
                         Throwable var14 = null;
 
                         try {

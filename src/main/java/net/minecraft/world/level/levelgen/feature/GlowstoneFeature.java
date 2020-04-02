@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
@@ -16,7 +17,7 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         if (!levelAccessor.isEmptyBlock(blockPos)) {
             return false;
         } else if (levelAccessor.getBlockState(blockPos.above()).getBlock() != Blocks.NETHERRACK) {
@@ -28,11 +29,11 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
                 BlockPos blockPos2 = blockPos.offset(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
                 if (levelAccessor.getBlockState(blockPos2).isAir()) {
                     int j = 0;
-                    Direction[] var9 = Direction.values();
-                    int var10 = var9.length;
+                    Direction[] var10 = Direction.values();
+                    int var11 = var10.length;
 
-                    for(int var11 = 0; var11 < var10; ++var11) {
-                        Direction direction = var9[var11];
+                    for(int var12 = 0; var12 < var11; ++var12) {
+                        Direction direction = var10[var12];
                         if (levelAccessor.getBlockState(blockPos2.relative(direction)).getBlock() == Blocks.GLOWSTONE) {
                             ++j;
                         }

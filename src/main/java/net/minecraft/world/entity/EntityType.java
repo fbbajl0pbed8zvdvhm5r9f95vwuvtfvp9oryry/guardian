@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import com.mojang.datafixers.DataFixUtils;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -62,7 +61,6 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.fishing.FishingHook;
 import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -95,6 +93,7 @@ import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
@@ -108,6 +107,7 @@ import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
@@ -196,7 +196,6 @@ public class EntityType<T extends Entity> {
     public static final EntityType<Parrot> PARROT;
     public static final EntityType<Pig> PIG;
     public static final EntityType<Pufferfish> PUFFERFISH;
-    public static final EntityType<ZombifiedPiglin> ZOMBIFIED_PIGLIN;
     public static final EntityType<PolarBear> POLAR_BEAR;
     public static final EntityType<PrimedTnt> TNT;
     public static final EntityType<Rabbit> RABBIT;
@@ -235,6 +234,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<WitherSkull> WITHER_SKULL;
     public static final EntityType<Wolf> WOLF;
     public static final EntityType<Zombie> ZOMBIE;
+    public static final EntityType<ZombifiedPiglin> ZOMBIFIED_PIGLIN;
     public static final EntityType<ZombieHorse> ZOMBIE_HORSE;
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER;
     public static final EntityType<Phantom> PHANTOM;
@@ -242,6 +242,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<Hoglin> HOGLIN;
     public static final EntityType<Piglin> PIGLIN;
     public static final EntityType<Strider> STRIDER;
+    public static final EntityType<Zoglin> ZOGLIN;
     public static final EntityType<LightningBolt> LIGHTNING_BOLT;
     public static final EntityType<Player> PLAYER;
     public static final EntityType<FishingHook> FISHING_BOBBER;
@@ -335,7 +336,9 @@ public class EntityType<T extends Entity> {
             aABB2 = aABB2.expandTowards(0.0, -1.0, 0.0);
         }
 
-        Stream<VoxelShape> stream = levelReader.getCollisions((Entity)null, aABB2, Collections.emptySet());
+        Stream<VoxelShape> stream = levelReader.getCollisions((Entity)null, aABB2, (entity) -> {
+            return true;
+        });
         return 1.0 + Shapes.collide(Direction.Axis.Y, aABB, stream, bl ? -2.0 : -1.0);
     }
 
@@ -580,7 +583,6 @@ public class EntityType<T extends Entity> {
         PARROT = register("parrot", EntityType.Builder.of(Parrot::new, MobCategory.CREATURE).sized(0.5F, 0.9F));
         PIG = register("pig", EntityType.Builder.of(Pig::new, MobCategory.CREATURE).sized(0.9F, 0.9F));
         PUFFERFISH = register("pufferfish", EntityType.Builder.of(Pufferfish::new, MobCategory.WATER_CREATURE).sized(0.7F, 0.7F).instantDespawnDistance(64));
-        ZOMBIFIED_PIGLIN = register("zombified_piglin", EntityType.Builder.of(ZombifiedPiglin::new, MobCategory.MONSTER).fireImmune().sized(0.6F, 1.95F));
         POLAR_BEAR = register("polar_bear", EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).sized(1.4F, 1.4F));
         TNT = register("tnt", EntityType.Builder.of(PrimedTnt::new, MobCategory.MISC).fireImmune().sized(0.98F, 0.98F));
         RABBIT = register("rabbit", EntityType.Builder.of(Rabbit::new, MobCategory.CREATURE).sized(0.4F, 0.5F));
@@ -619,6 +621,7 @@ public class EntityType<T extends Entity> {
         WITHER_SKULL = register("wither_skull", EntityType.Builder.of(WitherSkull::new, MobCategory.MISC).sized(0.3125F, 0.3125F));
         WOLF = register("wolf", EntityType.Builder.of(Wolf::new, MobCategory.CREATURE).sized(0.6F, 0.85F));
         ZOMBIE = register("zombie", EntityType.Builder.of(Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F));
+        ZOMBIFIED_PIGLIN = register("zombified_piglin", EntityType.Builder.of(ZombifiedPiglin::new, MobCategory.MONSTER).fireImmune().sized(0.6F, 1.95F));
         ZOMBIE_HORSE = register("zombie_horse", EntityType.Builder.of(ZombieHorse::new, MobCategory.CREATURE).sized(1.3964844F, 1.6F));
         ZOMBIE_VILLAGER = register("zombie_villager", EntityType.Builder.of(ZombieVillager::new, MobCategory.MONSTER).sized(0.6F, 1.95F));
         PHANTOM = register("phantom", EntityType.Builder.of(Phantom::new, MobCategory.MONSTER).sized(0.9F, 0.5F));
@@ -626,6 +629,7 @@ public class EntityType<T extends Entity> {
         HOGLIN = register("hoglin", EntityType.Builder.of(Hoglin::new, MobCategory.MONSTER).sized(1.3964844F, 1.4F));
         PIGLIN = register("piglin", EntityType.Builder.of(Piglin::new, MobCategory.MONSTER).sized(0.6F, 1.95F));
         STRIDER = register("strider", EntityType.Builder.of(Strider::new, MobCategory.CREATURE).fireImmune().sized(0.9F, 1.7F));
+        ZOGLIN = register("zoglin", EntityType.Builder.of(Zoglin::new, MobCategory.MONSTER).fireImmune().sized(1.3964844F, 1.4F));
         LIGHTNING_BOLT = register("lightning_bolt", EntityType.Builder.createNothing(MobCategory.MISC).noSave().sized(0.0F, 0.0F));
         PLAYER = register("player", EntityType.Builder.createNothing(MobCategory.MISC).noSave().noSummon().sized(0.6F, 1.8F));
         FISHING_BOBBER = register("fishing_bobber", EntityType.Builder.createNothing(MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F));

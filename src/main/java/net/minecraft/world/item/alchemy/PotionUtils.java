@@ -1,6 +1,7 @@
 package net.minecraft.world.item.alchemy;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -155,7 +155,7 @@ public class PotionUtils {
     @Environment(EnvType.CLIENT)
     public static void addPotionTooltip(ItemStack itemStack, List<Component> list, float f) {
         List<MobEffectInstance> list2 = getMobEffects(itemStack);
-        List<Tuple<String, AttributeModifier>> list3 = Lists.newArrayList();
+        List<Pair<Attribute, AttributeModifier>> list3 = Lists.newArrayList();
         Iterator var5;
         TranslatableComponent component;
         MobEffect mobEffect;
@@ -174,7 +174,7 @@ public class PotionUtils {
                         Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var10.next();
                         AttributeModifier attributeModifier = (AttributeModifier)entry.getValue();
                         AttributeModifier attributeModifier2 = new AttributeModifier(attributeModifier.getName(), mobEffect.getAttributeModifierValue(mobEffectInstance.getAmplifier(), attributeModifier), attributeModifier.getOperation());
-                        list3.add(new Tuple(((Attribute)entry.getKey()).getName(), attributeModifier2));
+                        list3.add(new Pair(entry.getKey(), attributeModifier2));
                     }
                 }
 
@@ -194,8 +194,8 @@ public class PotionUtils {
             var5 = list3.iterator();
 
             while(var5.hasNext()) {
-                Tuple<String, AttributeModifier> tuple = (Tuple)var5.next();
-                AttributeModifier attributeModifier3 = (AttributeModifier)tuple.getB();
+                Pair<Attribute, AttributeModifier> pair = (Pair)var5.next();
+                AttributeModifier attributeModifier3 = (AttributeModifier)pair.getSecond();
                 double d = attributeModifier3.getAmount();
                 double g;
                 if (attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE && attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
@@ -205,10 +205,10 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent("attribute.name." + (String)tuple.getA(), new Object[0])})).withStyle(ChatFormatting.BLUE));
+                    list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)pair.getFirst()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.BLUE));
                 } else if (d < 0.0) {
                     g *= -1.0;
-                    list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent("attribute.name." + (String)tuple.getA(), new Object[0])})).withStyle(ChatFormatting.RED));
+                    list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)pair.getFirst()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.RED));
                 }
             }
         }

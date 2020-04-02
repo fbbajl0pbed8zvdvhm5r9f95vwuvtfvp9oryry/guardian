@@ -82,7 +82,7 @@ public class CrossbowAttack<E extends Mob & CrossbowAttackMob, T extends LivingE
     }
 
     private void lookAtTarget(Mob mob, LivingEntity livingEntity) {
-        mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityPosWrapper(livingEntity)));
+        mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntity)));
     }
 
     private static LivingEntity getAttackTarget(LivingEntity livingEntity) {

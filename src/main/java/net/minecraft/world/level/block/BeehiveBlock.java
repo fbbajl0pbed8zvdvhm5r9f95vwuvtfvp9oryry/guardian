@@ -51,7 +51,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BeehiveBlock extends BaseEntityBlock {
-    public static final Direction[] SPAWN_DIRECTIONS;
+    private static final Direction[] SPAWN_DIRECTIONS;
     public static final DirectionProperty FACING;
     public static final IntegerProperty HONEY_LEVEL;
 
@@ -288,6 +288,10 @@ public class BeehiveBlock extends BaseEntityBlock {
         }
 
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+    }
+
+    public static Direction getRandomOffset(Random random) {
+        return SPAWN_DIRECTIONS[random.nextInt(SPAWN_DIRECTIONS.length)];
     }
 
     static {

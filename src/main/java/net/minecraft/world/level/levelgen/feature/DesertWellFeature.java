@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
@@ -27,7 +28,7 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         this.water = Blocks.WATER.defaultBlockState();
     }
 
-    public boolean place(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         for(blockPos = blockPos.above(); levelAccessor.isEmptyBlock(blockPos) && blockPos.getY() > 2; blockPos = blockPos.below()) {
         }
 
@@ -53,10 +54,10 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
             }
 
             levelAccessor.setBlock(blockPos, this.water, 2);
-            Iterator var9 = Direction.Plane.HORIZONTAL.iterator();
+            Iterator var10 = Direction.Plane.HORIZONTAL.iterator();
 
-            while(var9.hasNext()) {
-                Direction direction = (Direction)var9.next();
+            while(var10.hasNext()) {
+                Direction direction = (Direction)var10.next();
                 levelAccessor.setBlock(blockPos.relative(direction), this.water, 2);
             }
 

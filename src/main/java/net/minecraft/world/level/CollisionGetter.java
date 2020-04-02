@@ -1,10 +1,9 @@
 package net.minecraft.world.level;
 
 import com.google.common.collect.Streams;
-import java.util.Collections;
-import java.util.Set;
 import java.util.Spliterators;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
@@ -41,27 +40,33 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean noCollision(AABB aABB) {
-        return this.noCollision((Entity)null, aABB, Collections.emptySet());
+        return this.noCollision((Entity)null, aABB, (entity) -> {
+            return true;
+        });
     }
 
     default boolean noCollision(Entity entity) {
-        return this.noCollision(entity, entity.getBoundingBox(), Collections.emptySet());
+        return this.noCollision(entity, entity.getBoundingBox(), (entityx) -> {
+            return true;
+        });
     }
 
     default boolean noCollision(Entity entity, AABB aABB) {
-        return this.noCollision(entity, aABB, Collections.emptySet());
+        return this.noCollision(entity, aABB, (entityx) -> {
+            return true;
+        });
     }
 
-    default boolean noCollision(@Nullable Entity entity, AABB aABB, Set<Entity> set) {
-        return this.getCollisions(entity, aABB, set).allMatch(VoxelShape::isEmpty);
+    default boolean noCollision(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
+        return this.getCollisions(entity, aABB, predicate).allMatch(VoxelShape::isEmpty);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB, Set<Entity> set) {
+    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
         return Stream.empty();
     }
 
-    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, AABB aABB, Set<Entity> set) {
-        return Streams.concat(this.getBlockCollisions(entity, aABB), this.getEntityCollisions(entity, aABB, set));
+    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
+        return Streams.concat(this.getBlockCollisions(entity, aABB), this.getEntityCollisions(entity, aABB, predicate));
     }
 
     default Stream<VoxelShape> getBlockCollisions(@Nullable final Entity entity, AABB aABB) {

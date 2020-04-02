@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Deserializer;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -64,17 +65,17 @@ public class ListPoolElement extends StructurePoolElement {
         return boundingBox;
     }
 
-    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random) {
-        Iterator var9 = this.elements.iterator();
+    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random) {
+        Iterator var10 = this.elements.iterator();
 
         StructurePoolElement structurePoolElement;
         do {
-            if (!var9.hasNext()) {
+            if (!var10.hasNext()) {
                 return true;
             }
 
-            structurePoolElement = (StructurePoolElement)var9.next();
-        } while(structurePoolElement.place(structureManager, levelAccessor, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random));
+            structurePoolElement = (StructurePoolElement)var10.next();
+        } while(structurePoolElement.place(structureManager, levelAccessor, structureFeatureManager, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random));
 
         return false;
     }

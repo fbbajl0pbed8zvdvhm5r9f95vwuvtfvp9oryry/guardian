@@ -2,7 +2,7 @@ package net.minecraft.world.entity.ai.control;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.SharedMonsterAttributes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public class FlyingMoveControl extends MoveControl {
     private final int maxTurn;
@@ -32,9 +32,9 @@ public class FlyingMoveControl extends MoveControl {
             this.mob.yRot = this.rotlerp(this.mob.yRot, h, 90.0F);
             float j;
             if (this.mob.isOnGround()) {
-                j = (float)(this.speedModifier * this.mob.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue());
+                j = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
             } else {
-                j = (float)(this.speedModifier * this.mob.getAttribute(SharedMonsterAttributes.FLYING_SPEED).getValue());
+                j = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.FLYING_SPEED));
             }
 
             this.mob.setSpeed(j);

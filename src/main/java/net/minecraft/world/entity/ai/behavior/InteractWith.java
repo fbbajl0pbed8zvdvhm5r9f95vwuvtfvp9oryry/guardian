@@ -63,8 +63,8 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
                 return livingEntity2.distanceToSqr(livingEntity) <= (double)this.interactionRangeSqr;
             }).filter(this.targetFilter).findFirst().ifPresent((livingEntityx) -> {
                 brain.setMemory(this.memory, (Object)livingEntityx);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityPosWrapper(livingEntityx)));
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityPosWrapper(livingEntityx), this.speedModifier, this.maxDist)));
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx)));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntityx), this.speedModifier, this.maxDist)));
             });
         });
     }

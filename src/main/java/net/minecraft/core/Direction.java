@@ -248,7 +248,7 @@ public enum Direction implements StringRepresentable {
     }
 
     public static Direction getRandomFace(Random random) {
-        return values()[random.nextInt(values().length)];
+        return VALUES[random.nextInt(VALUES.length)];
     }
 
     public static Direction getNearest(double d, double e, double f) {
@@ -282,7 +282,7 @@ public enum Direction implements StringRepresentable {
     }
 
     public static Direction get(AxisDirection axisDirection, Axis axis) {
-        Direction[] var2 = values();
+        Direction[] var2 = VALUES;
         int var3 = var2.length;
 
         for(int var4 = 0; var4 < var3; ++var4) {
@@ -378,7 +378,8 @@ public enum Direction implements StringRepresentable {
             }
         };
 
-        private static final Map<String, Axis> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Axis::getName, (axis) -> {
+        private static final Axis[] VALUES = values();
+        private static final Map<String, Axis> BY_NAME = (Map)Arrays.stream(VALUES).collect(Collectors.toMap(Axis::getName, (axis) -> {
             return axis;
         }));
         private final String name;
@@ -409,7 +410,7 @@ public enum Direction implements StringRepresentable {
         }
 
         public static Axis getRandomAxis(Random random) {
-            return values()[random.nextInt(values().length)];
+            return VALUES[random.nextInt(VALUES.length)];
         }
 
         public boolean test(@Nullable Direction direction) {

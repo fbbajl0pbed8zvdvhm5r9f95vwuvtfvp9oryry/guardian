@@ -34,7 +34,7 @@ public class WorkAtPoi extends Behavior<Villager> {
         Brain<Villager> brain = villager.getBrain();
         brain.setMemory(MemoryModuleType.LAST_WORKED_AT_POI, (Object)SerializableLong.of(l));
         brain.getMemory(MemoryModuleType.JOB_SITE).ifPresent((globalPos) -> {
-            brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new BlockPosWrapper(globalPos.pos())));
+            brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new BlockPosTracker(globalPos.pos())));
         });
         villager.playWorkSound();
         this.useWorkstation(serverLevel, villager);
