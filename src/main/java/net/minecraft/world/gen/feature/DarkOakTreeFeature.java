@@ -59,10 +59,10 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<MegaTreeFeatureConfi
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 if (isAirOrLeaves(modifiableTestableWorld, blockPos3)) {
-                    this.setLogBlockState(modifiableTestableWorld, random, blockPos3, set, blockBox, megaTreeFeatureConfig);
-                    this.setLogBlockState(modifiableTestableWorld, random, blockPos3.east(), set, blockBox, megaTreeFeatureConfig);
-                    this.setLogBlockState(modifiableTestableWorld, random, blockPos3.south(), set, blockBox, megaTreeFeatureConfig);
-                    this.setLogBlockState(modifiableTestableWorld, random, blockPos3.east().south(), set, blockBox, megaTreeFeatureConfig);
+                    setLogBlockState(modifiableTestableWorld, random, blockPos3, set, blockBox, megaTreeFeatureConfig);
+                    setLogBlockState(modifiableTestableWorld, random, blockPos3.east(), set, blockBox, megaTreeFeatureConfig);
+                    setLogBlockState(modifiableTestableWorld, random, blockPos3.south(), set, blockBox, megaTreeFeatureConfig);
+                    setLogBlockState(modifiableTestableWorld, random, blockPos3.east().south(), set, blockBox, megaTreeFeatureConfig);
                 }
             }
 
@@ -110,7 +110,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<MegaTreeFeatureConfi
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.setLogBlockState(modifiableTestableWorld, random, new BlockPos(j + y, q - bb - 1, l + z), set, blockBox, megaTreeFeatureConfig);
+                            setLogBlockState(modifiableTestableWorld, random, new BlockPos(j + y, q - bb - 1, l + z), set, blockBox, megaTreeFeatureConfig);
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {

@@ -90,7 +90,15 @@ public class StorageIoWorker implements AutoCloseable {
                 CompletableFuture<?> completableFuture2 = CompletableFuture.allOf(
                     this.results.values().stream().map(result -> result.future).toArray(CompletableFuture[]::new)
                 );
-                completableFuture2.whenComplete((object, throwable) -> completableFuture.complete(null));
+                completableFuture2.whenComplete((object, throwable) -> {
+                    try {
+                        this.storage.method_26982();
+                        completableFuture.complete(null);
+                    } catch (Exception exception) {
+                        LOGGER.warn("Failed to synchronized chunks", exception);
+                        completableFuture.completeExceptionally(exception);
+                    }
+                });
             }
         );
     }

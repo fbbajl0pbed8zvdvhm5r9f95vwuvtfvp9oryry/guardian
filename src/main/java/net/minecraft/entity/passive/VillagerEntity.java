@@ -35,13 +35,15 @@ import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
 import net.minecraft.entity.ai.brain.task.VillagerTaskListProvider;
 import net.minecraft.entity.ai.pathing.MobNavigation;
-import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.attribute.Attributes;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.raid.Raid;
@@ -226,11 +228,8 @@ public class VillagerEntity extends AbstractTraderEntity implements InteractionO
         }
     }
 
-    @Override
-    protected void initAttributes() {
-        super.initAttributes();
-        this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0.5);
-        this.getAttributeInstance(EntityAttributes.FOLLOW_RANGE).setBaseValue(48.0);
+    public static DefaultAttributeContainer.Builder createVillagerAttributes() {
+        return MobEntity.createMobAttributes().add(Attributes.GENERIC_MOVEMENT_SPEED, 0.5).add(Attributes.GENERIC_FOLLOW_RANGE, 48.0);
     }
 
     @Override
@@ -752,16 +751,6 @@ public class VillagerEntity extends AbstractTraderEntity implements InteractionO
             }
 
             if (!bl) {
-                return;
-            }
-
-            int j = basicInventory.count(item2);
-            if (j == 256) {
-                return;
-            }
-
-            if (j > 256) {
-                basicInventory.removeItem(item2, j - 256);
                 return;
             }
 

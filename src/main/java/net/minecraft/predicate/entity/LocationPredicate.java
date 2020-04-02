@@ -132,7 +132,7 @@ public class LocationPredicate {
         BlockPos blockPos = new BlockPos(x, y, z);
         boolean bl = world.canSetBlock(blockPos);
         if (this.biome == null || bl && this.biome == world.getBiome(blockPos)) {
-            if (this.feature == null || bl && this.feature.isInsideStructure(world, blockPos)) {
+            if (this.feature == null || bl && this.feature.isInsideStructure(world, world.getStructureAccessor(), blockPos)) {
                 if (!this.light.test(world, blockPos)) {
                     return false;
                 } else {

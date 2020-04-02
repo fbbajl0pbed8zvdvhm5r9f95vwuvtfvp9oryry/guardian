@@ -41,7 +41,7 @@ public class CommandFunctionManager implements SynchronousResourceReloadListener
     private boolean executing;
     private final ArrayDeque<CommandFunctionManager.Entry> chain = new ArrayDeque<>();
     private final List<CommandFunctionManager.Entry> pending = Lists.newArrayList();
-    private final TagContainer<CommandFunction> tags = new TagContainer<>(this::getFunction, "tags/functions", true, "function");
+    private final TagContainer<CommandFunction> tags = new TagContainer<>(this::getFunction, "tags/functions", "function");
     private final List<CommandFunction> tickFunctions = Lists.newArrayList();
     private boolean needToRunLoadFunctions;
 

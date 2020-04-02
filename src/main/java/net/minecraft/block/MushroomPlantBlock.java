@@ -84,7 +84,11 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
         }
 
         if (configuredFeature.generate(
-            serverWorld, (ChunkGenerator<? extends ChunkGeneratorConfig>)serverWorld.getChunkManager().getChunkGenerator(), random, pos
+            serverWorld,
+            serverWorld.getStructureAccessor(),
+            (ChunkGenerator<? extends ChunkGeneratorConfig>)serverWorld.getChunkManager().getChunkGenerator(),
+            random,
+            pos
         )) {
             return true;
         }

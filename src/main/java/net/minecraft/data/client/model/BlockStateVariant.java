@@ -12,7 +12,7 @@ import java.util.function.Supplier;
  * The supplier for a {@code ModelVariant}'s JSON representation.
  */
 public class BlockStateVariant implements Supplier<JsonElement> {
-    private final Map<VariantSetting<?>, VariantSetting<?>.Value> properties = Maps.newHashMap();
+    private final Map<VariantSetting<?>, VariantSetting<?>.Value> properties = Maps.newLinkedHashMap();
 
     public <T> BlockStateVariant put(VariantSetting<T> key, T value) {
         VariantSetting<?>.Value value2 = this.properties.put(key, key.evaluate(value));

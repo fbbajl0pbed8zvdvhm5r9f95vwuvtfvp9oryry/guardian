@@ -5,7 +5,6 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.tag.FluidTags;
-import net.minecraft.tag.TagContainer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 
@@ -28,11 +27,6 @@ public class FluidTagsProvider extends AbstractTagProvider<Fluid> {
     @Override
     public String getName() {
         return "Fluid Tags";
-    }
-
-    @Override
-    protected void setContainer(TagContainer<Fluid> tagContainer) {
-        FluidTags.setContainer(tagContainer);
     }
 }
 

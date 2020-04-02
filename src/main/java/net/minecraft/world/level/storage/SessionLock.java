@@ -1,0 +1,89 @@
+package net.minecraft.world.level.storage;
+
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+public class SessionLock implements AutoCloseable {
+    private final FileChannel channel;
+    private final FileLock lock;
+
+    public static SessionLock create(Path path) throws IOException {
+        Path path2 = path.resolve("session.lock");
+        Files.createDirectories(path);
+        FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.DELETE_ON_CLOSE);
+
+        try {
+            FileLock fileLock = fileChannel.tryLock();
+            if (fileLock == null) {
+                throw SessionLock.AlreadyLockedException.create(path2);
+            } else {
+                return new SessionLock(fileChannel, fileLock);
+            }
+        } catch (IOException iOException) {
+            try {
+                fileChannel.close();
+            } catch (IOException iOException2) {
+                iOException.addSuppressed(iOException2);
+            }
+
+            throw iOException;
+        }
+    }
+
+    private SessionLock(FileChannel channel, FileLock lock) {
+        this.channel = channel;
+        this.lock = lock;
+    }
+
+    @Override
+    public void close() throws IOException {
+        try {
+            if (this.lock.isValid()) {
+                this.lock.release();
+            }
+        } finally {
+            if (this.channel.isOpen()) {
+                this.channel.close();
+            }
+        }
+    }
+
+    public boolean isValid() {
+        return this.lock.isValid();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean isLocked(Path path) throws IOException {
+        Path path2 = path.resolve("session.lock");
+
+        try (
+            FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.WRITE);
+            FileLock fileLock = fileChannel.tryLock();
+        ) {
+            return fileLock == null;
+        } catch (AccessDeniedException accessDeniedException) {
+            return true;
+        } catch (NoSuchFileException noSuchFileException) {
+            return false;
+        }
+    }
+
+    public static class AlreadyLockedException extends IOException {
+        private AlreadyLockedException(Path path, String message) {
+            super(path.toAbsolutePath() + ": " + message);
+        }
+
+        public static SessionLock.AlreadyLockedException create(Path path) {
+            return new SessionLock.AlreadyLockedException(path, "already locked (possibly by other Minecraft instance?)");
+        }
+    }
+}
+

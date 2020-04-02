@@ -47,7 +47,11 @@ public class FungusBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
-        this.field_22135.get().generate(world, (ChunkGenerator<? extends ChunkGeneratorConfig>)world.getChunkManager().getChunkGenerator(), random, pos);
+        this.field_22135
+            .get()
+            .generate(
+                world, world.getStructureAccessor(), (ChunkGenerator<? extends ChunkGeneratorConfig>)world.getChunkManager().getChunkGenerator(), random, pos
+            );
     }
 }
 

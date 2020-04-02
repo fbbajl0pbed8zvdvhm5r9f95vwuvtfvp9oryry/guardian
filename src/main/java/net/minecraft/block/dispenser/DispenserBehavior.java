@@ -18,6 +18,7 @@ import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnType;
 import net.minecraft.entity.TntEntity;
@@ -211,28 +212,28 @@ public interface DispenserBehavior {
                 return stack;
             }
         });
-        DispenserBlock.registerBehavior(Items.FIREWORK_ROCKET, new ItemDispenserBehavior() {
-            @Override
-            public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                Direction direction = pointer.getBlockState().get(DispenserBlock.FACING);
-                double d = direction.getOffsetX();
-                double e = direction.getOffsetY();
-                double f = direction.getOffsetZ();
-                double g = pointer.getX() + d;
-                double h = pointer.getBlockPos().getY() + 0.2F;
-                double i = pointer.getZ() + f;
-                FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(pointer.getWorld(), stack, g, h, i, true);
-                fireworkRocketEntity.setVelocity(d, e, f, 0.5F, 1.0F);
-                pointer.getWorld().spawnEntity(fireworkRocketEntity);
-                stack.decrement(1);
-                return stack;
-            }
+        DispenserBlock.registerBehavior(
+            Items.FIREWORK_ROCKET,
+            new ItemDispenserBehavior() {
+                @Override
+                public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+                    Direction direction = pointer.getBlockState().get(DispenserBlock.FACING);
+                    FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(
+                        pointer.getWorld(), stack, pointer.getX(), pointer.getY(), pointer.getX(), true
+                    );
+                    DispenserBehavior.method_27042(pointer, fireworkRocketEntity, direction);
+                    fireworkRocketEntity.setVelocity(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ(), 0.5F, 1.0F);
+                    pointer.getWorld().spawnEntity(fireworkRocketEntity);
+                    stack.decrement(1);
+                    return stack;
+                }
 
-            @Override
-            protected void playSound(BlockPointer pointer) {
-                pointer.getWorld().playLevelEvent(1004, pointer.getBlockPos(), 0);
+                @Override
+                protected void playSound(BlockPointer pointer) {
+                    pointer.getWorld().playLevelEvent(1004, pointer.getBlockPos(), 0);
+                }
             }
-        });
+        );
         DispenserBlock.registerBehavior(Items.FIRE_CHARGE, new ItemDispenserBehavior() {
             @Override
             public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
@@ -527,6 +528,14 @@ public interface DispenserBehavior {
                 return stack;
             }
         });
+    }
+
+    static void method_27042(BlockPointer blockPointer, Entity entity, Direction direction) {
+        entity.updatePosition(
+            blockPointer.getX() + direction.getOffsetX() * (0.5000099999997474 - entity.getWidth() / 2.0),
+            blockPointer.getY() + direction.getOffsetY() * (0.5000099999997474 - entity.getHeight() / 2.0) - entity.getHeight() / 2.0,
+            blockPointer.getZ() + direction.getOffsetZ() * (0.5000099999997474 - entity.getWidth() / 2.0)
+        );
     }
 }
 

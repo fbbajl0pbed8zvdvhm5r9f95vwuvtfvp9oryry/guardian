@@ -8,14 +8,17 @@ import java.io.IOException;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.ThrowableDeliverer;
 import net.minecraft.util.math.ChunkPos;
 
 public final class RegionBasedStorage implements AutoCloseable {
     private final Long2ObjectLinkedOpenHashMap<RegionFile> cachedRegionFiles = new Long2ObjectLinkedOpenHashMap<>();
     private final File directory;
+    private final boolean dsync;
 
-    RegionBasedStorage(File directory) {
+    RegionBasedStorage(File directory, boolean dsync) {
         this.directory = directory;
+        this.dsync = dsync;
     }
 
     private RegionFile getRegionFile(ChunkPos pos) throws IOException {
@@ -34,7 +37,7 @@ public final class RegionBasedStorage implements AutoCloseable {
         }
 
         File file = new File(this.directory, "r." + pos.getRegionX() + "." + pos.getRegionZ() + ".mca");
-        RegionFile regionFile2 = new RegionFile(file, this.directory);
+        RegionFile regionFile2 = new RegionFile(file, this.directory, this.dsync);
         this.cachedRegionFiles.putAndMoveToFirst(l, regionFile2);
         return regionFile2;
     }
@@ -48,18 +51,32 @@ public final class RegionBasedStorage implements AutoCloseable {
         }
     }
 
-    protected void write(ChunkPos chunkPos, CompoundTag compoundTag) throws IOException {
-        RegionFile regionFile = this.getRegionFile(chunkPos);
+    protected void write(ChunkPos pos, CompoundTag tag) throws IOException {
+        RegionFile regionFile = this.getRegionFile(pos);
 
-        try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(chunkPos)) {
-            NbtIo.write(compoundTag, dataOutputStream);
+        try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(pos)) {
+            NbtIo.write(tag, dataOutputStream);
         }
     }
 
     @Override
     public void close() throws IOException {
+        ThrowableDeliverer<IOException> throwableDeliverer = new ThrowableDeliverer<>();
+
         for (RegionFile regionFile : this.cachedRegionFiles.values()) {
-            regionFile.close();
+            try {
+                regionFile.close();
+            } catch (IOException iOException) {
+                throwableDeliverer.add(iOException);
+            }
+        }
+
+        throwableDeliverer.deliver();
+    }
+
+    public void method_26982() throws IOException {
+        for (RegionFile regionFile : this.cachedRegionFiles.values()) {
+            regionFile.method_26981();
         }
     }
 }

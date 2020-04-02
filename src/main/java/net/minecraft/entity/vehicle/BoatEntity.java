@@ -13,7 +13,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -135,28 +134,24 @@ public class BoatEntity extends Entity {
             return false;
         }
 
-        if (this.world.isClient || this.removed) {
-            return true;
-        }
+        if (!this.world.isClient && !this.removed) {
+            this.setDamageWobbleSide(-this.getDamageWobbleSide());
+            this.setDamageWobbleTicks(10);
+            this.setDamageWobbleStrength(this.getDamageWobbleStrength() + amount * 10.0F);
+            this.scheduleVelocityUpdate();
+            boolean bl = source.getAttacker() instanceof PlayerEntity && ((PlayerEntity)source.getAttacker()).abilities.creativeMode;
+            if (bl || this.getDamageWobbleStrength() > 40.0F) {
+                if (!bl && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                    this.dropItem(this.asItem());
+                }
 
-        if (source instanceof ProjectileDamageSource && source.getAttacker() != null && this.hasPassenger(source.getAttacker())) {
-            return false;
-        }
-
-        this.setDamageWobbleSide(-this.getDamageWobbleSide());
-        this.setDamageWobbleTicks(10);
-        this.setDamageWobbleStrength(this.getDamageWobbleStrength() + amount * 10.0F);
-        this.scheduleVelocityUpdate();
-        boolean bl = source.getAttacker() instanceof PlayerEntity && ((PlayerEntity)source.getAttacker()).abilities.creativeMode;
-        if (bl || this.getDamageWobbleStrength() > 40.0F) {
-            if (!bl && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
-                this.dropItem(this.asItem());
+                this.remove();
             }
 
-            this.remove();
+            return true;
+        } else {
+            return true;
         }
-
-        return true;
     }
 
     @Override

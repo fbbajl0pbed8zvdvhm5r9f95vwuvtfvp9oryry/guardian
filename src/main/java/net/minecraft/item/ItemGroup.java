@@ -67,7 +67,7 @@ public abstract class ItemGroup {
         public ItemStack createIcon() {
             return new ItemStack(Items.IRON_AXE);
         }
-    }).setEnchantments(EnchantmentTarget.ALL, EnchantmentTarget.DIGGER, EnchantmentTarget.FISHING_ROD, EnchantmentTarget.BREAKABLE);
+    }).setEnchantments(EnchantmentTarget.VANISHABLE, EnchantmentTarget.DIGGER, EnchantmentTarget.FISHING_ROD, EnchantmentTarget.BREAKABLE);
     public static final ItemGroup COMBAT = (new ItemGroup(9, "combat") {
             @Environment(EnvType.CLIENT)
             @Override
@@ -76,7 +76,7 @@ public abstract class ItemGroup {
             }
         })
         .setEnchantments(
-            EnchantmentTarget.ALL,
+            EnchantmentTarget.VANISHABLE,
             EnchantmentTarget.ARMOR,
             EnchantmentTarget.ARMOR_FEET,
             EnchantmentTarget.ARMOR_HEAD,

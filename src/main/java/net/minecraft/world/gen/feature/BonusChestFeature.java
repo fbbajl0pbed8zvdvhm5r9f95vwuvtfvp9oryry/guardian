@@ -16,6 +16,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.IWorld;
+import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
@@ -26,6 +27,7 @@ public class BonusChestFeature extends Feature<DefaultFeatureConfig> {
 
     public boolean generate(
         IWorld iWorld,
+        StructureAccessor structureAccessor,
         ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
         Random random,
         BlockPos blockPos,

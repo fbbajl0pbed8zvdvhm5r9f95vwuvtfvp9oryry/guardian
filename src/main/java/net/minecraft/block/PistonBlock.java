@@ -115,7 +115,7 @@ public class PistonBlock extends FacingBlock {
                         && (
                             pistonBlockEntity.getProgress(0.0F) < 0.5F
                                 || world.getTime() == pistonBlockEntity.getSavedWorldTime()
-                                || ((ServerWorld)world).isInsideTick()
+                                || ((ServerWorld)world).isInBlockTick()
                         )) {
                         i = 2;
                     }

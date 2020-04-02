@@ -1,5 +1,6 @@
 package net.minecraft.data.server;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -8,16 +9,15 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.Map.Entry;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.tag.Tag;
-import net.minecraft.tag.TagContainer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
@@ -28,7 +28,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     protected final DataGenerator root;
     protected final Registry<T> registry;
-    protected final Map<Tag<T>, Tag.Builder<T>> tagBuilders = Maps.newLinkedHashMap();
+    protected final Map<Identifier, Tag.ObjectBuilder<T>> tagBuilders = Maps.newLinkedHashMap();
 
     protected AbstractTagProvider(DataGenerator root, Registry<T> registry) {
         this.root = root;
@@ -41,38 +41,53 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     public void run(DataCache cache) {
         this.tagBuilders.clear();
         this.configure();
-        TagContainer<T> tagContainer = new TagContainer<>(identifier -> Optional.empty(), "", false, "generated");
-        Map<Identifier, Tag.Builder<T>> map = this.tagBuilders.entrySet().stream().collect(Collectors.toMap(entry -> entry.getKey().getId(), Entry::getValue));
-        tagContainer.applyReload(map);
-        tagContainer.getEntries().forEach((identifier, tag) -> {
-            JsonObject jsonObject = tag.toJson(this.registry::getId);
-            Path path = this.getOutput(identifier);
+        Tag<T> tag = Tag.of(ImmutableSet.of());
+        Function<Identifier, Tag<T>> function = identifier -> this.tagBuilders.containsKey(identifier) ? tag : null;
+        Function<Identifier, T> function2 = identifier -> this.registry.getOrEmpty(identifier).orElse(null);
+        this.tagBuilders
+            .forEach(
+                (identifier, objectBuilder) -> {
+                    List<Tag.Entry> list = objectBuilder.streamUnresolvedEntries(function, function2).collect(Collectors.toList());
+                    if (!list.isEmpty()) {
+                        throw new IllegalArgumentException(
+                            String.format(
+                                "Couldn't define tag %s as it is missing following references: %s",
+                                identifier,
+                                list.stream().map(Objects::toString).collect(Collectors.joining(","))
+                            )
+                        );
+                    }
 
-            try {
-                String string = GSON.toJson(jsonObject);
-                String string2 = SHA1.hashUnencodedChars(string).toString();
-                if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
-                    Files.createDirectories(path.getParent());
+                    JsonObject jsonObject = objectBuilder.toJson();
+                    Path path = this.getOutput(identifier);
 
-                    try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                        bufferedWriter.write(string);
+                    try {
+                        String string = GSON.toJson(jsonObject);
+                        String string2 = SHA1.hashUnencodedChars(string).toString();
+                        if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
+                            Files.createDirectories(path.getParent());
+
+                            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
+                                bufferedWriter.write(string);
+                            }
+                        }
+
+                        cache.updateSha1(path, string2);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Couldn't save tags to {}", path, iOException);
                     }
                 }
-
-                cache.updateSha1(path, string2);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't save tags to {}", path, iOException);
-            }
-        });
-        this.setContainer(tagContainer);
+            );
     }
-
-    protected abstract void setContainer(TagContainer<T> tagContainer);
 
     protected abstract Path getOutput(Identifier identifier);
 
-    protected Tag.Builder<T> getOrCreateTagBuilder(Tag<T> tag) {
-        return this.tagBuilders.computeIfAbsent(tag, tagx -> Tag.Builder.create());
+    protected Tag.ObjectBuilder<T> getOrCreateTagBuilder(Tag.Identified<T> identified) {
+        return this.method_27047(identified.getId());
+    }
+
+    protected Tag.ObjectBuilder<T> method_27047(Identifier identifier) {
+        return this.tagBuilders.computeIfAbsent(identifier, identifierx -> new Tag.ObjectBuilder<>(this.registry::getId));
     }
 }
 

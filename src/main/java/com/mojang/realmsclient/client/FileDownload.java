@@ -13,6 +13,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -312,10 +313,14 @@ public class FileDownload {
                 archive.delete();
             }
 
-            LevelStorage levelStorage3 = storage;
-            levelStorage3.renameLevel(string2, string2.trim());
-            File file5 = new File(file, string2 + File.separator + "level.dat");
-            readNbtFile(file5);
+            try (LevelStorage.Session session3 = storage.createSession(string2)) {
+                session3.save(string2.trim());
+                Path path3 = session3.getDirectory().resolve("level.dat");
+                readNbtFile(path3.toFile());
+            } catch (IOException iOException3) {
+                LOGGER.error("Failed to rename unpacked realms level {}", string2, iOException3);
+            }
+
             this.resourcePackPath = new File(file, string2 + File.separator + "resources.zip");
         }
     }

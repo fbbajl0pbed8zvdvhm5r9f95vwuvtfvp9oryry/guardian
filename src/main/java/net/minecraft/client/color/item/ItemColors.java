@@ -41,28 +41,28 @@ public class ItemColors {
 
             CompoundTag compoundTag = stack.getSubTag("Explosion");
             int[] is = compoundTag != null && compoundTag.contains("Colors", 11) ? compoundTag.getIntArray("Colors") : null;
-            if (is == null) {
+            if (is != null && is.length != 0) {
+                if (is.length == 1) {
+                    return is[0];
+                }
+
+                int i = 0;
+                int j = 0;
+                int k = 0;
+
+                for (int l : is) {
+                    i += (l & 0xFF0000) >> 16;
+                    j += (l & 0xFF00) >> 8;
+                    k += (l & 0xFF) >> 0;
+                }
+
+                i /= is.length;
+                j /= is.length;
+                k /= is.length;
+                return i << 16 | j << 8 | k;
+            } else {
                 return 9079434;
             }
-
-            if (is.length == 1) {
-                return is[0];
-            }
-
-            int i = 0;
-            int j = 0;
-            int k = 0;
-
-            for (int l : is) {
-                i += (l & 0xFF0000) >> 16;
-                j += (l & 0xFF00) >> 8;
-                k += (l & 0xFF) >> 0;
-            }
-
-            i /= is.length;
-            j /= is.length;
-            k /= is.length;
-            return i << 16 | j << 8 | k;
         }, Items.FIREWORK_STAR);
         itemColors.register((stack, tintIndex) -> tintIndex > 0 ? -1 : PotionUtil.getColor(stack), Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION);
 
