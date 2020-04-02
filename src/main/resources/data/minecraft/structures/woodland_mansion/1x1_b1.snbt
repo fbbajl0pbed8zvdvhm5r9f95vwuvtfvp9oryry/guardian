@@ -541,9 +541,7 @@
         {pos: [4, 10, 5], state: "minecraft:air"},
         {pos: [5, 10, 5], state: "minecraft:air"}
     ],
-    entities: [
-        {blockPos: [5, 1, 4], pos: [5.141584468717042d, 1.0d, 4.990823113567558d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:azure_bluet"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-970.858415531283d, 8.0d, -1137.0091768864324d], Rotation: [152.636f, 0.0f], UUID: [I; 1131769239, 1714835453, -1630642134, 1701462095], id: "minecraft:item"}}
-    ],
+    entities: [],
     palette: [
         "minecraft:birch_planks",
         "minecraft:birch_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}",

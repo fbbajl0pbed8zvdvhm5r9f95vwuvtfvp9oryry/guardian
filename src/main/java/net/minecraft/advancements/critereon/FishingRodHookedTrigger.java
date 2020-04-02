@@ -6,8 +6,9 @@ import com.google.gson.JsonObject;
 import java.util.Collection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.fishing.FishingHook;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 
 public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHookedTrigger.TriggerInstance> {
@@ -52,14 +53,15 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
                 return false;
             }
 
-            if (!this.entity.matches(serverPlayer, fishingHook.hookedIn)) {
+            Entity entity = fishingHook.getHookedIn();
+            if (!this.entity.matches(serverPlayer, entity)) {
                 return false;
             }
 
             if (this.item != ItemPredicate.ANY) {
                 boolean bl = false;
-                if (fishingHook.hookedIn instanceof ItemEntity) {
-                    ItemEntity itemEntity = (ItemEntity)fishingHook.hookedIn;
+                if (entity instanceof ItemEntity) {
+                    ItemEntity itemEntity = (ItemEntity)entity;
                     if (this.item.matches(itemEntity.getItem())) {
                         bl = true;
                     }

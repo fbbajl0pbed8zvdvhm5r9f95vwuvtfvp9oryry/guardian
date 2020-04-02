@@ -77,7 +77,7 @@ public class EnderEyeItem extends Item {
             BlockPos blockPos = ((ServerLevel)level)
                 .getChunkSource()
                 .getGenerator()
-                .findNearestMapFeature(level, "Stronghold", player.blockPosition(), 100, false);
+                .findNearestMapFeature((ServerLevel)level, "Stronghold", player.blockPosition(), 100, false);
             if (blockPos != null) {
                 EyeOfEnder eyeOfEnder = new EyeOfEnder(level, player.getX(), player.getY(0.5), player.getZ());
                 eyeOfEnder.setItem(itemStack);

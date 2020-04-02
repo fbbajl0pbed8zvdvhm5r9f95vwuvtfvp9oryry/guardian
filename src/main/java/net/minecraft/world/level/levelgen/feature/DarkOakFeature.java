@@ -60,10 +60,10 @@ public class DarkOakFeature extends AbstractTreeFeature<MegaTreeConfiguration> {
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 if (isAirOrLeaves(levelSimulatedRW, blockPos3)) {
-                    this.placeLog(levelSimulatedRW, random, blockPos3, set, boundingBox, megaTreeConfiguration);
-                    this.placeLog(levelSimulatedRW, random, blockPos3.east(), set, boundingBox, megaTreeConfiguration);
-                    this.placeLog(levelSimulatedRW, random, blockPos3.south(), set, boundingBox, megaTreeConfiguration);
-                    this.placeLog(levelSimulatedRW, random, blockPos3.east().south(), set, boundingBox, megaTreeConfiguration);
+                    placeLog(levelSimulatedRW, random, blockPos3, set, boundingBox, megaTreeConfiguration);
+                    placeLog(levelSimulatedRW, random, blockPos3.east(), set, boundingBox, megaTreeConfiguration);
+                    placeLog(levelSimulatedRW, random, blockPos3.south(), set, boundingBox, megaTreeConfiguration);
+                    placeLog(levelSimulatedRW, random, blockPos3.east().south(), set, boundingBox, megaTreeConfiguration);
                 }
             }
 
@@ -105,7 +105,7 @@ public class DarkOakFeature extends AbstractTreeFeature<MegaTreeConfiguration> {
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.placeLog(levelSimulatedRW, random, new BlockPos(j + y, q - bb - 1, l + z), set, boundingBox, megaTreeConfiguration);
+                            placeLog(levelSimulatedRW, random, new BlockPos(j + y, q - bb - 1, l + z), set, boundingBox, megaTreeConfiguration);
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {

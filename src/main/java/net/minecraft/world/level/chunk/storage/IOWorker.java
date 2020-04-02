@@ -90,7 +90,15 @@ public class IOWorker implements AutoCloseable {
                 CompletableFuture<?> completableFuture2 = CompletableFuture.allOf(
                     this.pendingWrites.values().stream().map(pendingStore -> pendingStore.result).toArray(CompletableFuture[]::new)
                 );
-                completableFuture2.whenComplete((object, throwable) -> completableFuture.complete(null));
+                completableFuture2.whenComplete((object, throwable) -> {
+                    try {
+                        this.storage.flush();
+                        completableFuture.complete(null);
+                    } catch (Exception exception) {
+                        LOGGER.warn("Failed to synchronized chunks", exception);
+                        completableFuture.completeExceptionally(exception);
+                    }
+                });
             }
         );
     }

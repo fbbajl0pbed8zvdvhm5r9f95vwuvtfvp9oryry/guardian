@@ -87,7 +87,11 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
         }
 
         if (configuredFeature.place(
-            serverLevel, (ChunkGenerator<? extends ChunkGeneratorSettings>)serverLevel.getChunkSource().getGenerator(), random, blockPos
+            serverLevel,
+            serverLevel.structureFeatureManager(),
+            (ChunkGenerator<? extends ChunkGeneratorSettings>)serverLevel.getChunkSource().getGenerator(),
+            random,
+            blockPos
         )) {
             return true;
         }

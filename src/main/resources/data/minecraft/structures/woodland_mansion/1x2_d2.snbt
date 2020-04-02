@@ -1157,9 +1157,7 @@
         {pos: [5, 10, 14], state: "minecraft:air"},
         {pos: [6, 10, 14], state: "minecraft:air"}
     ],
-    entities: [
-        {blockPos: [0, 8, 14], pos: [0.125d, 8.0d, 14.811382323424596d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:red_tulip"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-953.875d, 15.0d, -1149.1886176765754d], Rotation: [55.003864f, 0.0f], UUID: [I; -1990615316, -2002500232, -1579541918, -404348198], id: "minecraft:item"}}
-    ],
+    entities: [],
     palette: [
         "minecraft:birch_planks",
         "minecraft:oak_planks",

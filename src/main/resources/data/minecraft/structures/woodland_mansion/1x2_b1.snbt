@@ -842,10 +842,7 @@
         {pos: [4, 7, 13], state: "minecraft:air"},
         {pos: [5, 7, 13], state: "minecraft:air"}
     ],
-    entities: [
-        {blockPos: [3, 1, 9], pos: [3.586421705582552d, 1.0d, 9.13981296263887d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:redstone"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-961.4135782944174d, 8.0d, -1135.8601870373611d], Rotation: [90.50198f, 0.0f], UUID: [I; 485526454, 176376096, -1440889817, -595121603], id: "minecraft:item"}},
-        {blockPos: [5, 1, 9], pos: [5.767609402979133d, 1.0d, 9.300828471279829d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:redstone"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-959.2323905970209d, 8.0d, -1135.6991715287202d], Rotation: [314.57596f, 0.0f], UUID: [I; -1964976890, 2093171713, -1380899677, 1833367536], id: "minecraft:item"}}
-    ],
+    entities: [],
     palette: [
         "minecraft:birch_planks",
         "minecraft:cobblestone",

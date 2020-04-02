@@ -168,21 +168,16 @@ public class NbtOps implements DynamicOps<Tag> {
     public Tag merge(Tag tag, Tag tag2) {
         if (tag instanceof EndTag) {
             return tag2;
-        }
-
-        if (tag2 instanceof EndTag) {
+        } else if (tag2 instanceof EndTag) {
             return tag;
-        }
-
-        if (tag instanceof CompoundTag && tag2 instanceof CompoundTag) {
+        } else if (tag instanceof CompoundTag && tag2 instanceof CompoundTag) {
             CompoundTag compoundTag = (CompoundTag)tag;
             CompoundTag compoundTag2 = (CompoundTag)tag2;
             CompoundTag compoundTag3 = new CompoundTag();
             compoundTag.getAllKeys().forEach(string -> compoundTag3.put(string, compoundTag.get(string)));
             compoundTag2.getAllKeys().forEach(string -> compoundTag3.put(string, compoundTag2.get(string)));
-        }
-
-        if (tag instanceof CollectionTag && tag2 instanceof CollectionTag) {
+            return compoundTag3;
+        } else if (tag instanceof CollectionTag && tag2 instanceof CollectionTag) {
             ListTag listTag = new ListTag();
             listTag.addAll((CollectionTag)tag);
             listTag.addAll((CollectionTag)tag2);

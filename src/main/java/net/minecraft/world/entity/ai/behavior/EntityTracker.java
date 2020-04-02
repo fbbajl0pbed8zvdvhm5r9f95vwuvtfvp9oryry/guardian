@@ -8,32 +8,36 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.phys.Vec3;
 
-public class EntityPosWrapper implements PositionWrapper {
+public class EntityTracker implements PositionTracker {
     private final Entity entity;
 
-    public EntityPosWrapper(Entity entity) {
+    public EntityTracker(Entity entity) {
         this.entity = entity;
     }
 
     @Override
-    public BlockPos getPos() {
+    public Vec3 currentPosition() {
+        return this.entity.position();
+    }
+
+    @Override
+    public BlockPos currentBlockPosition() {
         return this.entity.blockPosition();
     }
 
     @Override
-    public Vec3 getLookAtPos() {
-        return new Vec3(this.entity.getX(), this.entity.getEyeY(), this.entity.getZ());
-    }
+    public boolean isVisibleBy(LivingEntity livingEntity) {
+        if (!(this.entity instanceof LivingEntity)) {
+            return true;
+        }
 
-    @Override
-    public boolean isVisible(LivingEntity livingEntity) {
         Optional<List<LivingEntity>> optional = livingEntity.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES);
         return this.entity.isAlive() && optional.isPresent() && optional.get().contains(this.entity);
     }
 
     @Override
     public String toString() {
-        return "EntityPosWrapper for " + this.entity;
+        return "EntityTracker for " + this.entity;
     }
 }
 
