@@ -67,7 +67,7 @@ public abstract class CreativeModeTab {
         public ItemStack makeIcon() {
             return new ItemStack(Items.IRON_AXE);
         }
-    }).setEnchantmentCategories(EnchantmentCategory.ALL, EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
+    }).setEnchantmentCategories(EnchantmentCategory.VANISHABLE, EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
     public static final CreativeModeTab TAB_COMBAT = (new CreativeModeTab(9, "combat") {
             @Environment(EnvType.CLIENT)
             @Override
@@ -76,7 +76,7 @@ public abstract class CreativeModeTab {
             }
         })
         .setEnchantmentCategories(
-            EnchantmentCategory.ALL,
+            EnchantmentCategory.VANISHABLE,
             EnchantmentCategory.ARMOR,
             EnchantmentCategory.ARMOR_FEET,
             EnchantmentCategory.ARMOR_HEAD,

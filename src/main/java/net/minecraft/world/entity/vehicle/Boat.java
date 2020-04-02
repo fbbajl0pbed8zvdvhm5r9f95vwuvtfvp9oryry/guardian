@@ -20,7 +20,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -135,28 +134,24 @@ public class Boat extends Entity {
             return false;
         }
 
-        if (this.level.isClientSide || this.removed) {
-            return true;
-        }
+        if (!this.level.isClientSide && !this.removed) {
+            this.setHurtDir(-this.getHurtDir());
+            this.setHurtTime(10);
+            this.setDamage(this.getDamage() + f * 10.0F);
+            this.markHurt();
+            boolean bl = damageSource.getEntity() instanceof Player && ((Player)damageSource.getEntity()).abilities.instabuild;
+            if (bl || this.getDamage() > 40.0F) {
+                if (!bl && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                    this.spawnAtLocation(this.getDropItem());
+                }
 
-        if (damageSource instanceof IndirectEntityDamageSource && damageSource.getEntity() != null && this.hasPassenger(damageSource.getEntity())) {
-            return false;
-        }
-
-        this.setHurtDir(-this.getHurtDir());
-        this.setHurtTime(10);
-        this.setDamage(this.getDamage() + f * 10.0F);
-        this.markHurt();
-        boolean bl = damageSource.getEntity() instanceof Player && ((Player)damageSource.getEntity()).abilities.instabuild;
-        if (bl || this.getDamage() > 40.0F) {
-            if (!bl && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                this.spawnAtLocation(this.getDropItem());
+                this.remove();
             }
 
-            this.remove();
+            return true;
+        } else {
+            return true;
         }
-
-        return true;
     }
 
     @Override

@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -118,7 +119,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 7, 3, 0, 11, 4, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -226,7 +233,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             Random random2 = new Random(this.selfSeed);
 
@@ -293,7 +306,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 3, 0, 4, 4, 18, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -365,7 +384,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
             BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
@@ -459,7 +484,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.NORTH, true).setValue(FenceBlock.SOUTH, true);
             BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultBlockState().setValue(FenceBlock.WEST, true).setValue(FenceBlock.EAST, true);
@@ -552,7 +583,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -757,7 +794,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -826,7 +869,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -891,7 +940,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -959,7 +1014,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -1025,7 +1086,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -1273,7 +1340,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(levelAccessor, boundingBox, 0, 2, 0, 6, 7, 7, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), false);
             this.generateBox(
@@ -1718,7 +1791,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false
@@ -1802,7 +1881,13 @@ public class NetherBridgePieces {
 
         @Override
         public boolean postProcess(
-            LevelAccessor levelAccessor, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos
+            LevelAccessor levelAccessor,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator<?> chunkGenerator,
+            Random random,
+            BoundingBox boundingBox,
+            ChunkPos chunkPos,
+            BlockPos blockPos
         ) {
             this.generateBox(
                 levelAccessor, boundingBox, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false

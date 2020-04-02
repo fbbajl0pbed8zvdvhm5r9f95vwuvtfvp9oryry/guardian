@@ -2477,11 +2477,7 @@
         {pos: [13, 10, 14], state: "minecraft:air"},
         {pos: [14, 10, 14], state: "minecraft:air"}
     ],
-    entities: [
-        {blockPos: [5, 2, 10], pos: [5.147223855291713d, 2.0d, 10.81162348115231d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:birch_sapling"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-929.8527761447083d, 9.0d, -1153.1883765188477d], Rotation: [306.68256f, 0.0f], UUID: [I; -959290461, 374754318, -2035586394, 1195991480], id: "minecraft:item"}},
-        {blockPos: [8, 2, 5], pos: [8.912187903680092d, 2.0d, 5.772434252141238d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:birch_sapling"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-926.0878120963199d, 9.0d, -1158.2275657478588d], Rotation: [185.65332f, 0.0f], UUID: [I; -1588188816, 122241449, -1957701646, -1230815510], id: "minecraft:item"}},
-        {blockPos: [10, 2, 8], pos: [10.694825845322157d, 2.375d, 8.234265744097684d], nbt: {Age: 322s, Air: 300s, Dimension: 0, FallDistance: 0.0f, Fire: -1s, Health: 5s, Invulnerable: 0b, Item: {Count: 1b, id: "minecraft:birch_sapling"}, Motion: [0.0d, 0.0d, 0.0d], OnGround: 1b, PickupDelay: 0s, PortalCooldown: 0, Pos: [-924.3051741546778d, 9.375d, -1155.7657342559023d], Rotation: [118.76297f, 0.0f], UUID: [I; 1261627118, 177881265, -1802044035, 496013899], id: "minecraft:item"}}
-    ],
+    entities: [],
     palette: [
         "minecraft:birch_planks",
         "minecraft:oak_planks",

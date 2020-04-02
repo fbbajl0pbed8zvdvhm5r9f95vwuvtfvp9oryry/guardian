@@ -55,8 +55,8 @@ public class SetWalkTargetAwayFrom<T> extends Behavior<PathfinderMob> {
         }
 
         Optional<WalkTarget> optional = pathfinderMob.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
-        PositionWrapper positionWrapper = optional.get().getTarget();
-        return optional.isPresent() && !positionWrapper.getPos().closerThan(this.getPosToAvoid(pathfinderMob), this.desiredDistance);
+        PositionTracker positionTracker = optional.get().getTarget();
+        return optional.isPresent() && !positionTracker.currentBlockPosition().closerThan(this.getPosToAvoid(pathfinderMob), this.desiredDistance);
     }
 
     protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
