@@ -3,6 +3,7 @@ package net.minecraft.world.level.pathfinder;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -231,10 +232,11 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k) {
-        BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, i, j, k);
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, mutableBlockPos.set(i, j, k));
         if (blockPathTypes == BlockPathTypes.WATER) {
             for (Direction direction : Direction.values()) {
-                BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, i + direction.getStepX(), j + direction.getStepY(), k + direction.getStepZ());
+                BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, mutableBlockPos.set(i, j, k).move(direction));
                 if (blockPathTypes2 == BlockPathTypes.BLOCKED) {
                     return BlockPathTypes.WATER_BORDER;
                 }
@@ -244,14 +246,14 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
         } else {
             if (blockPathTypes == BlockPathTypes.OPEN && j >= 1) {
                 Block block = blockGetter.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
-                BlockPathTypes blockPathTypes3 = getBlockPathTypeRaw(blockGetter, i, j - 1, k);
+                BlockPathTypes blockPathTypes3 = getBlockPathTypeRaw(blockGetter, mutableBlockPos.set(i, j - 1, k));
                 if (blockPathTypes3 != BlockPathTypes.WALKABLE && blockPathTypes3 != BlockPathTypes.OPEN && blockPathTypes3 != BlockPathTypes.LAVA) {
                     blockPathTypes = BlockPathTypes.WALKABLE;
                 } else {
                     blockPathTypes = BlockPathTypes.OPEN;
                 }
 
-                if (blockPathTypes3 == BlockPathTypes.DAMAGE_FIRE || block == Blocks.MAGMA_BLOCK || block == Blocks.CAMPFIRE) {
+                if (blockPathTypes3 == BlockPathTypes.DAMAGE_FIRE || block == Blocks.MAGMA_BLOCK || block.is(BlockTags.CAMPFIRES)) {
                     blockPathTypes = BlockPathTypes.DAMAGE_FIRE;
                 }
 
@@ -265,7 +267,7 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
             }
 
             if (blockPathTypes == BlockPathTypes.WALKABLE) {
-                blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+                blockPathTypes = checkNeighbourBlocks(blockGetter, mutableBlockPos.set(i, j, k), blockPathTypes);
             }
 
             return blockPathTypes;

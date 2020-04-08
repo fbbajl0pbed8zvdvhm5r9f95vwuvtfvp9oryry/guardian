@@ -133,9 +133,7 @@ public class RandomPos {
                     }
 
                     if (bl || !pathfinderMob.level.getFluidState(blockPos4).is(FluidTags.WATER)) {
-                        BlockPathTypes blockPathTypes = WalkNodeEvaluator.getBlockPathTypeStatic(
-                            pathfinderMob.level, blockPos4.getX(), blockPos4.getY(), blockPos4.getZ()
-                        );
+                        BlockPathTypes blockPathTypes = WalkNodeEvaluator.getBlockPathTypeStatic(pathfinderMob.level, blockPos4.mutable());
                         if (pathfinderMob.getPathfindingMalus(blockPathTypes) == 0.0F) {
                             double f = toDoubleFunction.applyAsDouble(blockPos4);
                             if (f > e) {

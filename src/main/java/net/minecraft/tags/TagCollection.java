@@ -61,6 +61,11 @@ public class TagCollection<T> {
         return this.tags.getOrDefault(resourceLocation, this.empty);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Tag<T> getEmptyTag() {
+        return this.empty;
+    }
+
     @Nullable
     public ResourceLocation getId(Tag<T> tag) {
         return tag instanceof Tag.Named ? ((Tag.Named)tag).getName() : this.tags.inverse().get(tag);
@@ -77,19 +82,6 @@ public class TagCollection<T> {
 
     public Collection<ResourceLocation> getAvailableTags() {
         return this.tags.keySet();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Collection<ResourceLocation> getMatchingTags(T object) {
-        List<ResourceLocation> list = Lists.newArrayList();
-
-        for (Entry<ResourceLocation, Tag<T>> entry : this.tags.entrySet()) {
-            if (entry.getValue().contains(object)) {
-                list.add(entry.getKey());
-            }
-        }
-
-        return list;
     }
 
     public CompletableFuture<Map<ResourceLocation, Tag.Builder>> prepare(ResourceManager resourceManager, Executor executor) {
@@ -119,7 +111,8 @@ public class TagCollection<T> {
                                         resource.getSourceName()
                                     );
                                 } else {
-                                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject);
+                                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag())
+                                        .addFromJson(jsonObject, resource.getSourceName());
                                 }
                             } catch (IOException | RuntimeException exception) {
                                 LOGGER.error(
@@ -143,6 +136,19 @@ public class TagCollection<T> {
             },
             executor
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Collection<ResourceLocation> getMatchingTags(T object) {
+        List<ResourceLocation> list = Lists.newArrayList();
+
+        for (Entry<ResourceLocation, Tag<T>> entry : this.tags.entrySet()) {
+            if (entry.getValue().contains(object)) {
+                list.add(entry.getKey());
+            }
+        }
+
+        return list;
     }
 
     public void load(Map<ResourceLocation, Tag.Builder> map) {
