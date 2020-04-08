@@ -290,6 +290,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return new ShulkerBoxMenu(i, inventory, this);
     }
 
+    public boolean isClosed() {
+        return this.animationStatus == ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
+    }
+
     public enum AnimationStatus {
         CLOSED,
         OPENING,

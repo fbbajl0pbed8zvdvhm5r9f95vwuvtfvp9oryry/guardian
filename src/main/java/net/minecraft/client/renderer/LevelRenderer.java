@@ -399,7 +399,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     float o = Math.max(m, n);
                     ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA)
                             && blockState.getBlock() != Blocks.MAGMA_BLOCK
-                            && (blockState.getBlock() != Blocks.CAMPFIRE || !blockState.getValue(CampfireBlock.LIT))
+                            && !CampfireBlock.isLitCampfire(blockState)
                         ? ParticleTypes.RAIN
                         : ParticleTypes.SMOKE;
                     this.minecraft.level.addParticle(particleOptions, blockPos2.getX() + g, blockPos2.getY() + o, blockPos2.getZ() + h, 0.0, 0.0, 0.0);

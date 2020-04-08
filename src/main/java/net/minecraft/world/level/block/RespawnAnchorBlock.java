@@ -57,39 +57,42 @@ public class RespawnAnchorBlock extends Block {
             }
 
             if (level.dimension.getType() != DimensionType.NETHER) {
-                level.removeBlock(blockPos, false);
-                level.explode(
-                    null,
-                    DamageSource.badRespawnPointExplosion(),
-                    blockPos.getX() + 0.5,
-                    blockPos.getY() + 0.5,
-                    blockPos.getZ() + 0.5,
-                    5.0F,
-                    true,
-                    Explosion.BlockInteraction.DESTROY
-                );
-                return InteractionResult.SUCCESS;
-            }
-
-            if (!level.isClientSide) {
-                ServerPlayer serverPlayer = (ServerPlayer)player;
-                if (serverPlayer.getRespawnDimension() != level.dimension.getType() || !serverPlayer.getRespawnPosition().equals(blockPos)) {
-                    serverPlayer.setRespawnPosition(level.dimension.getType(), blockPos, false, true);
-                    level.playSound(
+                if (!level.isClientSide) {
+                    level.removeBlock(blockPos, false);
+                    level.explode(
                         null,
+                        DamageSource.badRespawnPointExplosion(),
                         blockPos.getX() + 0.5,
                         blockPos.getY() + 0.5,
                         blockPos.getZ() + 0.5,
-                        SoundEvents.RESPAWN_ANCHOR_SET_SPAWN,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        1.0F
+                        5.0F,
+                        true,
+                        Explosion.BlockInteraction.DESTROY
                     );
-                    return InteractionResult.SUCCESS;
                 }
-            }
 
-            return blockState.getValue(CHARGE) < 4 ? InteractionResult.PASS : InteractionResult.CONSUME;
+                return InteractionResult.SUCCESS;
+            } else {
+                if (!level.isClientSide) {
+                    ServerPlayer serverPlayer = (ServerPlayer)player;
+                    if (serverPlayer.getRespawnDimension() != level.dimension.getType() || !serverPlayer.getRespawnPosition().equals(blockPos)) {
+                        serverPlayer.setRespawnPosition(level.dimension.getType(), blockPos, false, true);
+                        level.playSound(
+                            null,
+                            blockPos.getX() + 0.5,
+                            blockPos.getY() + 0.5,
+                            blockPos.getZ() + 0.5,
+                            SoundEvents.RESPAWN_ANCHOR_SET_SPAWN,
+                            SoundSource.BLOCKS,
+                            1.0F,
+                            1.0F
+                        );
+                        return InteractionResult.SUCCESS;
+                    }
+                }
+
+                return blockState.getValue(CHARGE) < 4 ? InteractionResult.PASS : InteractionResult.CONSUME;
+            }
         }
     }
 
