@@ -12,6 +12,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -52,9 +53,11 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     public static final BooleanProperty WATERLOGGED;
     public static final DirectionProperty FACING;
     private static final VoxelShape VIRTUAL_FENCE_POST;
+    private final boolean spawnParticles;
 
-    public CampfireBlock(BlockBehaviour.Properties properties) {
+    public CampfireBlock(boolean bl, BlockBehaviour.Properties properties) {
         super(properties);
+        this.spawnParticles = bl;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(LIT, true)).setValue(SIGNAL_FIRE, false)).setValue(WATERLOGGED, false)).setValue(FACING, Direction.NORTH));
     }
 
@@ -133,7 +136,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 level.playLocalSound((double)((float)blockPos.getX() + 0.5F), (double)((float)blockPos.getY() + 0.5F), (double)((float)blockPos.getZ() + 0.5F), SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.5F + random.nextFloat(), random.nextFloat() * 0.7F + 0.6F, false);
             }
 
-            if (random.nextInt(5) == 0) {
+            if (this.spawnParticles && random.nextInt(5) == 0) {
                 for(int i = 0; i < random.nextInt(1) + 1; ++i) {
                     level.addParticle(ParticleTypes.LAVA, (double)((float)blockPos.getX() + 0.5F), (double)((float)blockPos.getY() + 0.5F), (double)((float)blockPos.getZ() + 0.5F), (double)(random.nextFloat() / 2.0F), 5.0E-5, (double)(random.nextFloat() / 2.0F));
                 }
@@ -208,8 +211,8 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         return false;
     }
 
-    private static boolean isLitCampfire(BlockState blockState) {
-        return blockState.getBlock() == Blocks.CAMPFIRE && (Boolean)blockState.getValue(LIT);
+    public static boolean isLitCampfire(BlockState blockState) {
+        return blockState.getBlock().is(BlockTags.CAMPFIRES) && blockState.hasProperty(LIT) && (Boolean)blockState.getValue(LIT);
     }
 
     public FluidState getFluidState(BlockState blockState) {

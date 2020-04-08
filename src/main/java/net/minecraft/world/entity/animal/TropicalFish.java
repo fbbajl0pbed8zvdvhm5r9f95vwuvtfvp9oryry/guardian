@@ -4,6 +4,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -176,7 +177,7 @@ public class TropicalFish extends AbstractSchoolingFish {
                 p = tropicalFishGroupData.baseColor;
                 q = tropicalFishGroupData.patternColor;
             } else if ((double)this.random.nextFloat() < 0.9) {
-                int m = COMMON_VARIANTS[this.random.nextInt(COMMON_VARIANTS.length)];
+                int m = Util.getRandom(COMMON_VARIANTS, this.random);
                 n = m & 255;
                 o = (m & '\uff00') >> 8;
                 p = (m & 16711680) >> 16;

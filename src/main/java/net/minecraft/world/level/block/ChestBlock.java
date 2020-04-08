@@ -296,11 +296,6 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return false;
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        super.playerWillDestroy(level, blockPos, blockState, player);
-        PiglinAi.angerNearbyPiglinsThatSee(player);
-    }
-
     static {
         FACING = HorizontalDirectionalBlock.FACING;
         TYPE = BlockStateProperties.CHEST_TYPE;

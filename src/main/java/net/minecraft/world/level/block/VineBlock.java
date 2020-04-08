@@ -152,7 +152,7 @@ public class VineBlock extends Block {
 
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if (serverLevel.random.nextInt(4) == 0) {
-            Direction direction = Direction.getRandomFace(random);
+            Direction direction = Direction.getRandom(random);
             BlockPos blockPos2 = blockPos.above();
             BlockPos blockPos3;
             BlockState blockState4;

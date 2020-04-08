@@ -18,6 +18,8 @@ public class PlayerUUIDFix extends AbstractUUIDFix {
                 return typedx.update(DSL.remainderFinder(), (dynamic) -> {
                     return (Dynamic)replaceUUIDLeastMost(dynamic, "Attach", "Attach").orElse(dynamic);
                 });
+            }).update(DSL.remainderFinder(), (dynamic) -> {
+                return EntityUUIDFix.updateEntityUUID(EntityUUIDFix.updateLivingEntity(dynamic));
             });
         });
     }

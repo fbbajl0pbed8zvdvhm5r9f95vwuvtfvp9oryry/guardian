@@ -103,7 +103,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
             this.inventory.setItem(1, ItemStack.of(compoundTag.getCompound("DecorItem")));
         }
 
-        this.updateEquipment();
+        this.updateContainerEquipment();
     }
 
     protected void registerGoals() {
@@ -264,8 +264,12 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return this.getStrength();
     }
 
-    public boolean wearsArmor() {
+    public boolean canWearArmor() {
         return true;
+    }
+
+    public boolean isWearingArmor() {
+        return !this.inventory.getItem(1).isEmpty();
     }
 
     public boolean isArmor(ItemStack itemStack) {
@@ -273,7 +277,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return ItemTags.CARPETS.contains(item);
     }
 
-    public boolean canBeSaddled() {
+    public boolean isSaddleable() {
         return false;
     }
 
@@ -287,9 +291,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     }
 
-    protected void updateEquipment() {
+    protected void updateContainerEquipment() {
         if (!this.level.isClientSide) {
-            super.updateEquipment();
+            super.updateContainerEquipment();
             this.setSwag(getDyeColor(this.inventory.getItem(1)));
         }
     }

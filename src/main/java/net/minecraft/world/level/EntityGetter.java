@@ -34,11 +34,28 @@ public interface EntityGetter {
     }
 
     default boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
-        return voxelShape.isEmpty() ? true : this.getEntities(entity, voxelShape.bounds()).stream().filter((entity2) -> {
-            return !entity2.removed && entity2.blocksBuilding && (entity == null || !entity2.isPassengerOfSameVehicle(entity));
-        }).noneMatch((entityx) -> {
-            return Shapes.joinIsNotEmpty(voxelShape, Shapes.create(entityx.getBoundingBox()), BooleanOp.AND);
-        });
+        if (voxelShape.isEmpty()) {
+            return true;
+        } else {
+            Iterator var3 = this.getEntities(entity, voxelShape.bounds()).iterator();
+
+            Entity entity2;
+            do {
+                do {
+                    do {
+                        do {
+                            if (!var3.hasNext()) {
+                                return true;
+                            }
+
+                            entity2 = (Entity)var3.next();
+                        } while(entity2.removed);
+                    } while(!entity2.blocksBuilding);
+                } while(entity != null && entity2.isPassengerOfSameVehicle(entity));
+            } while(!Shapes.joinIsNotEmpty(voxelShape, Shapes.create(entity2.getBoundingBox()), BooleanOp.AND));
+
+            return false;
+        }
     }
 
     default <T extends Entity> List<T> getEntitiesOfClass(Class<? extends T> class_, AABB aABB) {

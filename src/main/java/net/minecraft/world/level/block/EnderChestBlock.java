@@ -139,11 +139,6 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
         return false;
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        super.playerWillDestroy(level, blockPos, blockState, player);
-        PiglinAi.angerNearbyPiglinsThatSee(player);
-    }
-
     static {
         FACING = HorizontalDirectionalBlock.FACING;
         WATERLOGGED = BlockStateProperties.WATERLOGGED;

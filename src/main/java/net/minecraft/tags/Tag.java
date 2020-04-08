@@ -3,11 +3,9 @@ package net.minecraft.tags;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -105,95 +103,71 @@ public interface Tag<T> {
         void serializeTo(JsonArray var1);
     }
 
-    public static class TypedBuilder<T> extends Builder {
-        private final Function<T, ResourceLocation> elementLookup;
-
-        public TypedBuilder(Function<T, ResourceLocation> function) {
-            this.elementLookup = function;
-        }
-
-        public TypedBuilder<T> add(T object) {
-            this.addElement((ResourceLocation)this.elementLookup.apply(object));
-            return this;
-        }
-
-        public TypedBuilder<T> add(Collection<T> collection) {
-            collection.stream().map(this.elementLookup).forEach(this::addElement);
-            return this;
-        }
-
-        @SafeVarargs
-        public final TypedBuilder<T> add(T... objects) {
-            this.add((Collection)Arrays.asList(objects));
-            return this;
-        }
-
-        public TypedBuilder<T> addTag(Named<T> named) {
-            this.addTag(named.getName());
-            return this;
-        }
-    }
-
     public static class Builder {
-        private final Set<Entry> entries = Sets.newLinkedHashSet();
+        private final List<BuilderEntry> entries = Lists.newArrayList();
 
         public static Builder tag() {
             return new Builder();
         }
 
-        public Builder add(Entry entry) {
-            this.entries.add(entry);
+        public Builder add(BuilderEntry builderEntry) {
+            this.entries.add(builderEntry);
             return this;
         }
 
-        public Builder addElement(ResourceLocation resourceLocation) {
-            return this.add(new ElementEntry(resourceLocation));
+        public Builder add(Entry entry, String string) {
+            return this.add(new BuilderEntry(entry, string));
         }
 
-        public Builder addTag(ResourceLocation resourceLocation) {
-            return this.add(new TagEntry(resourceLocation));
+        public Builder addElement(ResourceLocation resourceLocation, String string) {
+            return this.add(new ElementEntry(resourceLocation), string);
+        }
+
+        public Builder addTag(ResourceLocation resourceLocation, String string) {
+            return this.add(new TagEntry(resourceLocation), string);
         }
 
         public <T> Optional<Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
             Iterator var4 = this.entries.iterator();
 
-            Entry entry;
+            Entry var10000;
             do {
                 if (!var4.hasNext()) {
                     return Optional.of(Tag.fromSet(builder.build()));
                 }
 
-                entry = (Entry)var4.next();
+                BuilderEntry builderEntry = (BuilderEntry)var4.next();
+                var10000 = builderEntry.getEntry();
                 builder.getClass();
-            } while(entry.build(function, function2, builder::add));
+            } while(var10000.build(function, function2, builder::add));
 
             return Optional.empty();
         }
 
-        public Stream<Entry> getEntries() {
+        public Stream<BuilderEntry> getEntries() {
             return this.entries.stream();
         }
 
-        public <T> Stream<Entry> getUnresolvedEntries(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
-            return this.getEntries().filter((entry) -> {
-                return !entry.build(function, function2, (object) -> {
+        public <T> Stream<BuilderEntry> getUnresolvedEntries(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
+            return this.getEntries().filter((builderEntry) -> {
+                return !builderEntry.getEntry().build(function, function2, (object) -> {
                 });
             });
         }
 
-        public Builder addFromJson(JsonObject jsonObject) {
+        public Builder addFromJson(JsonObject jsonObject, String string) {
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "values");
             List<Entry> list = Lists.newArrayList();
-            Iterator var4 = jsonArray.iterator();
+            Iterator var5 = jsonArray.iterator();
 
-            while(var4.hasNext()) {
-                JsonElement jsonElement = (JsonElement)var4.next();
-                String string = GsonHelper.convertToString(jsonElement, "value");
-                if (string.startsWith("#")) {
-                    list.add(new TagEntry(new ResourceLocation(string.substring(1))));
+            while(var5.hasNext()) {
+                JsonElement jsonElement = (JsonElement)var5.next();
+                String string2 = GsonHelper.convertToString(jsonElement, "value");
+                if (string2.startsWith("#")) {
+                    list.add(new TagEntry(new ResourceLocation(string2.substring(1))));
                 } else {
-                    list.add(new ElementEntry(new ResourceLocation(string)));
+                    list.add(new ElementEntry(new ResourceLocation(string2)));
                 }
             }
 
@@ -201,7 +175,9 @@ public interface Tag<T> {
                 this.entries.clear();
             }
 
-            this.entries.addAll(list);
+            list.forEach((entry) -> {
+                this.entries.add(new BuilderEntry(entry, string));
+            });
             return this;
         }
 
@@ -211,13 +187,31 @@ public interface Tag<T> {
             Iterator var3 = this.entries.iterator();
 
             while(var3.hasNext()) {
-                Entry entry = (Entry)var3.next();
-                entry.serializeTo(jsonArray);
+                BuilderEntry builderEntry = (BuilderEntry)var3.next();
+                builderEntry.getEntry().serializeTo(jsonArray);
             }
 
             jsonObject.addProperty("replace", false);
             jsonObject.add("values", jsonArray);
             return jsonObject;
+        }
+    }
+
+    public static class BuilderEntry {
+        private final Entry entry;
+        private final String source;
+
+        private BuilderEntry(Entry entry, String string) {
+            this.entry = entry;
+            this.source = string;
+        }
+
+        public Entry getEntry() {
+            return this.entry;
+        }
+
+        public String toString() {
+            return this.entry.toString() + " (from " + this.source + ")";
         }
     }
 }

@@ -94,6 +94,21 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         }
     }
 
+    public boolean canAddItem(ItemStack itemStack) {
+        boolean bl = false;
+        Iterator var3 = this.items.iterator();
+
+        while(var3.hasNext()) {
+            ItemStack itemStack2 = (ItemStack)var3.next();
+            if (itemStack2.isEmpty() || this.isSameItem(itemStack2, itemStack) && itemStack2.getCount() < itemStack2.getMaxStackSize()) {
+                bl = true;
+                break;
+            }
+        }
+
+        return bl;
+    }
+
     public ItemStack removeItemNoUpdate(int i) {
         ItemStack itemStack = (ItemStack)this.items.get(i);
         if (itemStack.isEmpty()) {

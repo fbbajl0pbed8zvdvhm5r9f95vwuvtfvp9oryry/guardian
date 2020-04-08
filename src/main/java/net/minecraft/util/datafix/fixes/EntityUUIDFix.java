@@ -24,48 +24,48 @@ public class EntityUUIDFix extends AbstractUUIDFix {
 
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped("EntityUUIDFixes", this.getInputSchema().getType(this.typeReference), (typed) -> {
-            typed = typed.update(DSL.remainderFinder(), this::updateEntityUUID);
+            typed = typed.update(DSL.remainderFinder(), EntityUUIDFix::updateEntityUUID);
 
             Iterator var2;
             String string6;
-            for(var2 = ABSTRACT_HORSES.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, this::updateAnimalOwner)) {
+            for(var2 = ABSTRACT_HORSES.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, EntityUUIDFix::updateAnimalOwner)) {
                 string6 = (String)var2.next();
             }
 
-            for(var2 = TAMEABLE_ANIMALS.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, this::updateAnimalOwner)) {
+            for(var2 = TAMEABLE_ANIMALS.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, EntityUUIDFix::updateAnimalOwner)) {
                 string6 = (String)var2.next();
             }
 
-            for(var2 = ANIMALS.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, this::updateAnimal)) {
+            for(var2 = ANIMALS.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, EntityUUIDFix::updateAnimal)) {
                 string6 = (String)var2.next();
             }
 
-            for(var2 = MOBS.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, this::updateMob)) {
+            for(var2 = MOBS.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, EntityUUIDFix::updateMob)) {
                 string6 = (String)var2.next();
             }
 
-            for(var2 = LIVING_ENTITIES.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, this::updateLivingEntity)) {
+            for(var2 = LIVING_ENTITIES.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, EntityUUIDFix::updateLivingEntity)) {
                 string6 = (String)var2.next();
             }
 
-            for(var2 = PROJECTILES.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, this::updateProjectile)) {
+            for(var2 = PROJECTILES.iterator(); var2.hasNext(); typed = this.updateNamedChoice(typed, string6, EntityUUIDFix::updateProjectile)) {
                 string6 = (String)var2.next();
             }
 
-            typed = this.updateNamedChoice(typed, "minecraft:bee", this::updateHurtBy);
-            typed = this.updateNamedChoice(typed, "minecraft:zombified_piglin", this::updateHurtBy);
-            typed = this.updateNamedChoice(typed, "minecraft:fox", this::updateFox);
-            typed = this.updateNamedChoice(typed, "minecraft:item", this::updateItem);
-            typed = this.updateNamedChoice(typed, "minecraft:shulker_bullet", this::updateShulkerBullet);
-            typed = this.updateNamedChoice(typed, "minecraft:area_effect_cloud", this::updateAreaEffectCloud);
-            typed = this.updateNamedChoice(typed, "minecraft:zombie_villager", this::updateZombieVillager);
-            typed = this.updateNamedChoice(typed, "minecraft:evoker_fangs", this::updateEvokerFangs);
-            typed = this.updateNamedChoice(typed, "minecraft:piglin", this::updatePiglin);
+            typed = this.updateNamedChoice(typed, "minecraft:bee", EntityUUIDFix::updateHurtBy);
+            typed = this.updateNamedChoice(typed, "minecraft:zombified_piglin", EntityUUIDFix::updateHurtBy);
+            typed = this.updateNamedChoice(typed, "minecraft:fox", EntityUUIDFix::updateFox);
+            typed = this.updateNamedChoice(typed, "minecraft:item", EntityUUIDFix::updateItem);
+            typed = this.updateNamedChoice(typed, "minecraft:shulker_bullet", EntityUUIDFix::updateShulkerBullet);
+            typed = this.updateNamedChoice(typed, "minecraft:area_effect_cloud", EntityUUIDFix::updateAreaEffectCloud);
+            typed = this.updateNamedChoice(typed, "minecraft:zombie_villager", EntityUUIDFix::updateZombieVillager);
+            typed = this.updateNamedChoice(typed, "minecraft:evoker_fangs", EntityUUIDFix::updateEvokerFangs);
+            typed = this.updateNamedChoice(typed, "minecraft:piglin", EntityUUIDFix::updatePiglin);
             return typed;
         });
     }
 
-    private Dynamic<?> updatePiglin(Dynamic<?> dynamic) {
+    private static Dynamic<?> updatePiglin(Dynamic<?> dynamic) {
         return dynamic.update("Brain", (dynamicx) -> {
             return dynamicx.update("memories", (dynamic) -> {
                 return dynamic.update("minecraft:angry_at", (dynamicx) -> {
@@ -78,29 +78,29 @@ public class EntityUUIDFix extends AbstractUUIDFix {
         });
     }
 
-    private Dynamic<?> updateEvokerFangs(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateEvokerFangs(Dynamic<?> dynamic) {
         return (Dynamic)replaceUUIDLeastMost(dynamic, "OwnerUUID", "Owner").orElse(dynamic);
     }
 
-    private Dynamic<?> updateZombieVillager(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateZombieVillager(Dynamic<?> dynamic) {
         return (Dynamic)replaceUUIDLeastMost(dynamic, "ConversionPlayer", "ConversionPlayer").orElse(dynamic);
     }
 
-    private Dynamic<?> updateAreaEffectCloud(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateAreaEffectCloud(Dynamic<?> dynamic) {
         return (Dynamic)replaceUUIDLeastMost(dynamic, "OwnerUUID", "Owner").orElse(dynamic);
     }
 
-    private Dynamic<?> updateShulkerBullet(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateShulkerBullet(Dynamic<?> dynamic) {
         dynamic = (Dynamic)replaceUUIDMLTag(dynamic, "Owner", "Owner").orElse(dynamic);
         return (Dynamic)replaceUUIDMLTag(dynamic, "Target", "Target").orElse(dynamic);
     }
 
-    private Dynamic<?> updateItem(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateItem(Dynamic<?> dynamic) {
         dynamic = (Dynamic)replaceUUIDMLTag(dynamic, "Owner", "Owner").orElse(dynamic);
         return (Dynamic)replaceUUIDMLTag(dynamic, "Thrower", "Thrower").orElse(dynamic);
     }
 
-    private Dynamic<?> updateFox(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateFox(Dynamic<?> dynamic) {
         Optional<Dynamic<?>> optional = dynamic.get("TrustedUUIDs").map((dynamic2) -> {
             return dynamic.createList(dynamic2.asStream().map((dynamicx) -> {
                 return (Dynamic)createUUIDFromML(dynamicx).orElseGet(() -> {
@@ -114,27 +114,27 @@ public class EntityUUIDFix extends AbstractUUIDFix {
         }), dynamic);
     }
 
-    private Dynamic<?> updateHurtBy(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateHurtBy(Dynamic<?> dynamic) {
         return (Dynamic)replaceUUIDString(dynamic, "HurtBy", "HurtBy").orElse(dynamic);
     }
 
-    private Dynamic<?> updateAnimalOwner(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = this.updateAnimal(dynamic);
+    private static Dynamic<?> updateAnimalOwner(Dynamic<?> dynamic) {
+        Dynamic<?> dynamic2 = updateAnimal(dynamic);
         return (Dynamic)replaceUUIDString(dynamic2, "OwnerUUID", "Owner").orElse(dynamic2);
     }
 
-    private Dynamic<?> updateAnimal(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = this.updateMob(dynamic);
+    private static Dynamic<?> updateAnimal(Dynamic<?> dynamic) {
+        Dynamic<?> dynamic2 = updateMob(dynamic);
         return (Dynamic)replaceUUIDLeastMost(dynamic2, "LoveCause", "LoveCause").orElse(dynamic2);
     }
 
-    private Dynamic<?> updateMob(Dynamic<?> dynamic) {
-        return this.updateLivingEntity(dynamic).update("Leash", (dynamicx) -> {
+    private static Dynamic<?> updateMob(Dynamic<?> dynamic) {
+        return updateLivingEntity(dynamic).update("Leash", (dynamicx) -> {
             return (Dynamic)replaceUUIDLeastMost(dynamicx, "UUID", "UUID").orElse(dynamicx);
         });
     }
 
-    private Dynamic<?> updateLivingEntity(Dynamic<?> dynamic) {
+    public static Dynamic<?> updateLivingEntity(Dynamic<?> dynamic) {
         return dynamic.update("Attributes", (dynamic2) -> {
             return dynamic.createList(dynamic2.asStream().map((dynamicx) -> {
                 return dynamicx.update("Modifiers", (dynamic2) -> {
@@ -146,13 +146,13 @@ public class EntityUUIDFix extends AbstractUUIDFix {
         });
     }
 
-    private Dynamic<?> updateProjectile(Dynamic<?> dynamic) {
+    private static Dynamic<?> updateProjectile(Dynamic<?> dynamic) {
         return (Dynamic)DataFixUtils.orElse(dynamic.get("OwnerUUID").map((dynamic2) -> {
             return dynamic.remove("OwnerUUID").set("Owner", dynamic2);
         }), dynamic);
     }
 
-    private Dynamic<?> updateEntityUUID(Dynamic<?> dynamic) {
+    public static Dynamic<?> updateEntityUUID(Dynamic<?> dynamic) {
         return (Dynamic)replaceUUIDLeastMost(dynamic, "UUID", "UUID").orElse(dynamic);
     }
 

@@ -1,9 +1,7 @@
 package net.minecraft.world.level.pathfinder;
 
-import com.google.common.collect.Sets;
 import java.util.EnumSet;
 import java.util.Iterator;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +14,7 @@ import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -40,25 +39,22 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     public Node getStart() {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int l;
         BlockPos blockPos;
-        BlockState blockState2;
-        BlockPos.MutableBlockPos mutableBlockPos2;
         if (this.canFloat() && this.mob.isInWater()) {
             l = Mth.floor(this.mob.getY());
-            mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), (double)l, this.mob.getZ());
 
-            for(blockState2 = this.level.getBlockState(mutableBlockPos2); blockState2.getBlock() == Blocks.WATER || blockState2.getFluidState() == Fluids.WATER.getSource(false); blockState2 = this.level.getBlockState(mutableBlockPos2)) {
+            for(BlockState blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)l, this.mob.getZ())); blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.getSource(false); blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)l, this.mob.getZ()))) {
                 ++l;
-                mutableBlockPos2.set(this.mob.getX(), (double)l, this.mob.getZ());
             }
 
             --l;
         } else if (this.mob.isInLava() && this.mob.canFloatInLava()) {
             l = Mth.floor(this.mob.getY());
-            mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), (double)l, this.mob.getZ());
+            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), (double)l, this.mob.getZ());
 
-            for(blockState2 = this.level.getBlockState(mutableBlockPos2); blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getSource(false); blockState2 = this.level.getBlockState(mutableBlockPos2)) {
+            for(BlockState blockState2 = this.level.getBlockState(mutableBlockPos2); blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getSource(false); blockState2 = this.level.getBlockState(mutableBlockPos2)) {
                 ++l;
                 mutableBlockPos2.set(this.mob.getX(), (double)l, this.mob.getZ());
             }
@@ -76,23 +72,18 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         blockPos = this.mob.blockPosition();
         BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos.getX(), l, blockPos.getZ());
         if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
-            Set<BlockPos> set = Sets.newHashSet();
-            set.add(new BlockPos(this.mob.getBoundingBox().minX, (double)l, this.mob.getBoundingBox().minZ));
-            set.add(new BlockPos(this.mob.getBoundingBox().minX, (double)l, this.mob.getBoundingBox().maxZ));
-            set.add(new BlockPos(this.mob.getBoundingBox().maxX, (double)l, this.mob.getBoundingBox().minZ));
-            set.add(new BlockPos(this.mob.getBoundingBox().maxX, (double)l, this.mob.getBoundingBox().maxZ));
-            Iterator var5 = set.iterator();
-
-            while(var5.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var5.next();
-                BlockPathTypes blockPathTypes2 = this.getBlockPathType(this.mob, blockPos3);
-                if (this.mob.getPathfindingMalus(blockPathTypes2) >= 0.0F) {
-                    return this.getNode(blockPos3.getX(), blockPos3.getY(), blockPos3.getZ());
-                }
+            AABB aABB = this.mob.getBoundingBox();
+            if (this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, (double)l, aABB.minZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, (double)l, aABB.maxZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, (double)l, aABB.minZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, (double)l, aABB.maxZ))) {
+                return this.getNode(mutableBlockPos);
             }
         }
 
         return this.getNode(blockPos.getX(), l, blockPos.getZ());
+    }
+
+    private boolean hasPositiveMalus(BlockPos blockPos) {
+        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos);
+        return this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F;
     }
 
     public Target getGoal(double d, double e, double f) {
@@ -179,8 +170,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     @Nullable
     private Node getLandNode(int i, int j, int k, int l, double d, Direction direction) {
         Node node = null;
-        BlockPos blockPos = new BlockPos(i, j, k);
-        double e = getFloorLevel(this.level, blockPos);
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        double e = getFloorLevel(this.level, mutableBlockPos.set(i, j, k));
         if (e - d > 1.125) {
             return null;
         } else {
@@ -201,7 +192,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     if (node != null && (node.type == BlockPathTypes.OPEN || node.type == BlockPathTypes.WALKABLE) && this.mob.getBbWidth() < 1.0F) {
                         double h = (double)(i - direction.getStepX()) + 0.5;
                         double m = (double)(k - direction.getStepZ()) + 0.5;
-                        AABB aABB = new AABB(h - g, getFloorLevel(this.level, new BlockPos(h, (double)(j + 1), m)) + 0.001, m - g, h + g, (double)this.mob.getBbHeight() + getFloorLevel(this.level, new BlockPos(node.x, node.y, node.z)) - 0.002, m + g);
+                        AABB aABB = new AABB(h - g, getFloorLevel(this.level, mutableBlockPos.set(h, (double)(j + 1), m)) + 0.001, m - g, h + g, (double)this.mob.getBbHeight() + getFloorLevel(this.level, mutableBlockPos.set((double)node.x, (double)node.y, (double)node.z)) - 0.002, m + g);
                         if (!this.level.noCollision(this.mob, aABB)) {
                             node = null;
                         }
@@ -365,16 +356,18 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k) {
-        return getBlockPathTypeStatic(blockGetter, i, j, k);
+        return getBlockPathTypeStatic(blockGetter, new BlockPos.MutableBlockPos(i, j, k));
     }
 
-    public static BlockPathTypes getBlockPathTypeStatic(BlockGetter blockGetter, int i, int j, int k) {
-        BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, i, j, k);
+    public static BlockPathTypes getBlockPathTypeStatic(BlockGetter blockGetter, BlockPos.MutableBlockPos mutableBlockPos) {
+        int i = mutableBlockPos.getX();
+        int j = mutableBlockPos.getY();
+        int k = mutableBlockPos.getZ();
+        BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, mutableBlockPos);
         if (blockPathTypes == BlockPathTypes.OPEN && j >= 1) {
-            Block block = blockGetter.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
-            BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, i, j - 1, k);
+            BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, mutableBlockPos.set(i, j - 1, k));
             blockPathTypes = blockPathTypes2 != BlockPathTypes.WALKABLE && blockPathTypes2 != BlockPathTypes.OPEN && blockPathTypes2 != BlockPathTypes.WATER && blockPathTypes2 != BlockPathTypes.LAVA ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
-            if (blockPathTypes2 == BlockPathTypes.DAMAGE_FIRE || block == Blocks.MAGMA_BLOCK || block == Blocks.CAMPFIRE) {
+            if (blockPathTypes2 == BlockPathTypes.DAMAGE_FIRE) {
                 blockPathTypes = BlockPathTypes.DAMAGE_FIRE;
             }
 
@@ -392,27 +385,29 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (blockPathTypes == BlockPathTypes.WALKABLE) {
-            blockPathTypes = checkNeighbourBlocks(blockGetter, i, j, k, blockPathTypes);
+            blockPathTypes = checkNeighbourBlocks(blockGetter, mutableBlockPos.set(i, j, k), blockPathTypes);
         }
 
         return blockPathTypes;
     }
 
-    public static BlockPathTypes checkNeighbourBlocks(BlockGetter blockGetter, int i, int j, int k, BlockPathTypes blockPathTypes) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public static BlockPathTypes checkNeighbourBlocks(BlockGetter blockGetter, BlockPos.MutableBlockPos mutableBlockPos, BlockPathTypes blockPathTypes) {
+        int i = mutableBlockPos.getX();
+        int j = mutableBlockPos.getY();
+        int k = mutableBlockPos.getZ();
 
         for(int l = -1; l <= 1; ++l) {
             for(int m = -1; m <= 1; ++m) {
                 for(int n = -1; n <= 1; ++n) {
                     if (l != 0 || n != 0) {
-                        Block block = blockGetter.getBlockState(mutableBlockPos.set(l + i, m + j, n + k)).getBlock();
+                        mutableBlockPos.set(l + i, m + j, n + k);
+                        BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
+                        Block block = blockState.getBlock();
                         if (block == Blocks.CACTUS) {
                             blockPathTypes = BlockPathTypes.DANGER_CACTUS;
-                        } else if (!block.is(BlockTags.FIRE) && block != Blocks.LAVA) {
-                            if (block == Blocks.SWEET_BERRY_BUSH) {
-                                blockPathTypes = BlockPathTypes.DANGER_OTHER;
-                            }
-                        } else {
+                        } else if (block == Blocks.SWEET_BERRY_BUSH) {
+                            blockPathTypes = BlockPathTypes.DANGER_OTHER;
+                        } else if (isBurningBlock(blockState)) {
                             blockPathTypes = BlockPathTypes.DANGER_FIRE;
                         }
                     }
@@ -423,17 +418,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return blockPathTypes;
     }
 
-    protected static BlockPathTypes getBlockPathTypeRaw(BlockGetter blockGetter, int i, int j, int k) {
-        BlockPos blockPos = new BlockPos(i, j, k);
+    protected static BlockPathTypes getBlockPathTypeRaw(BlockGetter blockGetter, BlockPos blockPos) {
         BlockState blockState = blockGetter.getBlockState(blockPos);
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
         if (blockState.isAir()) {
             return BlockPathTypes.OPEN;
         } else if (!block.is(BlockTags.TRAPDOORS) && block != Blocks.LILY_PAD) {
-            if (blockState.is(BlockTags.FIRE)) {
-                return BlockPathTypes.DAMAGE_FIRE;
-            } else if (block == Blocks.CACTUS) {
+            if (block == Blocks.CACTUS) {
                 return BlockPathTypes.DAMAGE_CACTUS;
             } else if (block == Blocks.SWEET_BERRY_BUSH) {
                 return BlockPathTypes.DAMAGE_OTHER;
@@ -441,6 +433,8 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.STICKY_HONEY;
             } else if (block == Blocks.COCOA) {
                 return BlockPathTypes.COCOA;
+            } else if (isBurningBlock(blockState)) {
+                return BlockPathTypes.DAMAGE_FIRE;
             } else if (DoorBlock.isWoodenDoor(blockState) && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
                 return BlockPathTypes.DOOR_WOOD_CLOSED;
             } else if (block instanceof DoorBlock && material == Material.METAL && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
@@ -466,6 +460,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         } else {
             return BlockPathTypes.TRAPDOOR;
         }
+    }
+
+    private static boolean isBurningBlock(BlockState blockState) {
+        Block block = blockState.getBlock();
+        return block.is(BlockTags.FIRE) || block == Blocks.LAVA || block == Blocks.MAGMA_BLOCK || CampfireBlock.isLitCampfire(blockState);
     }
 }
 

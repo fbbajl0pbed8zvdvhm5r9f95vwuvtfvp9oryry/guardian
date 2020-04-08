@@ -15,6 +15,8 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -145,29 +147,35 @@ public class SpawnEggItem extends Item {
         return this.defaultType;
     }
 
-    public Optional<Mob> spawnOffspringFromSpawnEgg(Player player, EntityType<? extends Mob> entityType, Level level, Vec3 vec3, ItemStack itemStack) {
+    public Optional<Mob> spawnOffspringFromSpawnEgg(Player player, Mob mob, EntityType<? extends Mob> entityType, Level level, Vec3 vec3, ItemStack itemStack) {
         if (!this.spawnsEntity(itemStack.getTag(), entityType)) {
             return Optional.empty();
         } else {
-            Mob mob = (Mob)entityType.create(level);
-            if (mob == null) {
+            Object mob3;
+            if (mob instanceof AgableMob) {
+                mob3 = ((AgableMob)mob).getBreedOffspring((AgableMob)mob);
+            } else {
+                mob3 = (Mob)entityType.create(level);
+            }
+
+            if (mob3 == null) {
                 return Optional.empty();
             } else {
-                mob.setBaby(true);
-                if (!mob.isBaby()) {
+                ((Mob)mob3).setBaby(true);
+                if (!((Mob)mob3).isBaby()) {
                     return Optional.empty();
                 } else {
-                    mob.moveTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
-                    level.addFreshEntity(mob);
+                    ((Mob)mob3).moveTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
+                    level.addFreshEntity((Entity)mob3);
                     if (itemStack.hasCustomHoverName()) {
-                        mob.setCustomName(itemStack.getHoverName());
+                        ((Mob)mob3).setCustomName(itemStack.getHoverName());
                     }
 
                     if (!player.abilities.instabuild) {
                         itemStack.shrink(1);
                     }
 
-                    return Optional.of(mob);
+                    return Optional.of(mob3);
                 }
             }
         }

@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -57,6 +55,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -82,6 +81,8 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.setCanPickUpLoot(true);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.xpReward = 5;
+        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 16.0F);
+        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
     }
 
     public void die(DamageSource damageSource) {
@@ -126,6 +127,10 @@ public class Piglin extends Monster implements CrossbowAttackMob {
 
     protected ItemStack addToInventory(ItemStack itemStack) {
         return this.inventory.addItem(itemStack);
+    }
+
+    protected boolean canAddToInventory(ItemStack itemStack) {
+        return this.inventory.canAddItem(itemStack);
     }
 
     protected void defineSynchedData() {
@@ -199,8 +204,10 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     public boolean mobInteract(Player player, InteractionHand interactionHand) {
         if (super.mobInteract(player, interactionHand)) {
             return true;
+        } else if (!this.level.isClientSide) {
+            return PiglinAi.mobInteract(this, player, interactionHand);
         } else {
-            return this.level.isClientSide ? false : PiglinAi.mobInteract(this, player, interactionHand);
+            return PiglinAi.canAdmire(this, player.getItemInHand(interactionHand)) && this.getArmPose() != Piglin.PiglinArmPose.ADMIRING_ITEM;
         }
     }
 
@@ -318,7 +325,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         return (double)this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
     }
 
-    @Environment(EnvType.CLIENT)
     private boolean isChargingCrossbow() {
         return (Boolean)this.entityData.get(DATA_IS_CHARGING_CROSSBOW);
     }
@@ -331,7 +337,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.noActionTime = 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public PiglinArmPose getArmPose() {
         if (this.swinging) {
             return Piglin.PiglinArmPose.DEFAULT;
@@ -374,7 +379,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     }
 
     protected void holdInOffHand(ItemStack itemStack) {
-        if (itemStack.getItem() == Items.GOLD_INGOT) {
+        if (itemStack.getItem() == PiglinAi.BARTERING_ITEM) {
             this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
             this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         } else {
@@ -484,7 +489,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTABLE_DOORS, MemoryModuleType.OPENED_DOORS, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEAREST_ADULT_PIGLINS, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.PATH, MemoryModuleType.ANGRY_AT, MemoryModuleType.AVOID_TARGET, MemoryModuleType.ADMIRING_ITEM, MemoryModuleType.ADMIRING_DISABLED, MemoryModuleType.CELEBRATE_LOCATION, MemoryModuleType.HUNTED_RECENTLY, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_PIGLIN, MemoryModuleType.NEAREST_VISIBLE_WITHER_SKELETON, MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED, MemoryModuleType.RIDE_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.ATE_RECENTLY, MemoryModuleType.NEAREST_REPELLENT);
     }
 
-    @Environment(EnvType.CLIENT)
     public static enum PiglinArmPose {
         CROSSBOW_HOLD,
         CROSSBOW_CHARGE,

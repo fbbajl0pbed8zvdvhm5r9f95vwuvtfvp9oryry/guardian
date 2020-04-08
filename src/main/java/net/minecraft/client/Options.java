@@ -61,6 +61,7 @@ public class Options {
     public List<String> incompatibleResourcePacks;
     public ChatVisiblity chatVisibility;
     public double chatOpacity;
+    public double chatLineSpacing;
     public double textBackgroundOpacity;
     @Nullable
     public String fullscreenVideoModeString;
@@ -76,6 +77,7 @@ public class Options {
     public double chatWidth;
     public double chatHeightUnfocused;
     public double chatHeightFocused;
+    public double chatDelay;
     public int mipmapLevels;
     private final Map<SoundSource, Float> sourceVolumes;
     public boolean useNativeTransport;
@@ -157,6 +159,7 @@ public class Options {
         this.incompatibleResourcePacks = Lists.newArrayList();
         this.chatVisibility = ChatVisiblity.FULL;
         this.chatOpacity = 1.0;
+        this.chatLineSpacing = 0.0;
         this.textBackgroundOpacity = 0.5;
         this.pauseOnLostFocus = true;
         this.modelParts = Sets.newHashSet((Object[])PlayerModelPart.values());
@@ -166,6 +169,7 @@ public class Options {
         this.chatWidth = 1.0;
         this.chatHeightUnfocused = 0.44366195797920227;
         this.chatHeightFocused = 1.0;
+        this.chatDelay = 0.0;
         this.mipmapLevels = 4;
         this.sourceVolumes = Maps.newEnumMap(SoundSource.class);
         this.useNativeTransport = true;
@@ -471,6 +475,10 @@ public class Options {
                         this.chatOpacity = (double)readFloat(string2);
                     }
 
+                    if ("chatLineSpacing".equals(string)) {
+                        this.chatLineSpacing = (double)readFloat(string2);
+                    }
+
                     if ("textBackgroundOpacity".equals(string)) {
                         this.textBackgroundOpacity = (double)readFloat(string2);
                     }
@@ -509,6 +517,10 @@ public class Options {
 
                     if ("chatHeightFocused".equals(string)) {
                         this.chatHeightFocused = (double)readFloat(string2);
+                    }
+
+                    if ("chatDelay".equals(string)) {
+                        this.chatDelay = (double)readFloat(string2);
                     }
 
                     if ("chatHeightUnfocused".equals(string)) {
@@ -674,6 +686,7 @@ public class Options {
                 printWriter.println("lang:" + this.languageCode);
                 printWriter.println("chatVisibility:" + this.chatVisibility.getId());
                 printWriter.println("chatOpacity:" + this.chatOpacity);
+                printWriter.println("chatLineSpacing:" + this.chatLineSpacing);
                 printWriter.println("textBackgroundOpacity:" + this.textBackgroundOpacity);
                 printWriter.println("backgroundForChatOnly:" + this.backgroundForChatOnly);
                 if (this.minecraft.getWindow().getPreferredFullscreenVideoMode().isPresent()) {
@@ -687,6 +700,7 @@ public class Options {
                 printWriter.println("overrideHeight:" + this.overrideHeight);
                 printWriter.println("heldItemTooltips:" + this.heldItemTooltips);
                 printWriter.println("chatHeightFocused:" + this.chatHeightFocused);
+                printWriter.println("chatDelay: " + this.chatDelay);
                 printWriter.println("chatHeightUnfocused:" + this.chatHeightUnfocused);
                 printWriter.println("chatScale:" + this.chatScale);
                 printWriter.println("chatWidth:" + this.chatWidth);

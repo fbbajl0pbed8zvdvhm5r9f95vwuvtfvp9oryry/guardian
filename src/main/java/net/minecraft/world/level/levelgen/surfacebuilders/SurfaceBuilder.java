@@ -28,6 +28,9 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final BlockState WARPED_NYLIUM;
     public static final BlockState NETHER_WART_BLOCK;
     public static final BlockState WARPED_WART_BLOCK;
+    public static final BlockState BLACKSTONE;
+    public static final BlockState BASALT;
+    public static final BlockState MAGMA;
     public static final SurfaceBuilderBaseConfiguration CONFIG_EMPTY;
     public static final SurfaceBuilderBaseConfiguration CONFIG_PODZOL;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GRAVEL;
@@ -45,6 +48,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilderBaseConfiguration CONFIG_THEEND;
     public static final SurfaceBuilderBaseConfiguration CONFIG_CRIMSON_FOREST;
     public static final SurfaceBuilderBaseConfiguration CONFIG_WARPED_FOREST;
+    public static final SurfaceBuilderBaseConfiguration CONFIG_BASALT_DELTAS;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> DEFAULT;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> MOUNTAIN;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SHATTERED_SAVANNA;
@@ -58,6 +62,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NETHER;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NETHER_FOREST;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> SOUL_SAND_VALLEY;
+    public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> BASALT_DELTAS;
     public static final SurfaceBuilder<SurfaceBuilderBaseConfiguration> NOPE;
     private final Function<Dynamic<?>, ? extends C> configurationFactory;
 
@@ -93,6 +98,9 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         WARPED_NYLIUM = Blocks.WARPED_NYLIUM.defaultBlockState();
         NETHER_WART_BLOCK = Blocks.NETHER_WART_BLOCK.defaultBlockState();
         WARPED_WART_BLOCK = Blocks.WARPED_WART_BLOCK.defaultBlockState();
+        BLACKSTONE = Blocks.BLACKSTONE.defaultBlockState();
+        BASALT = Blocks.BASALT.defaultBlockState();
+        MAGMA = Blocks.MAGMA_BLOCK.defaultBlockState();
         CONFIG_EMPTY = new SurfaceBuilderBaseConfiguration(AIR, AIR, AIR);
         CONFIG_PODZOL = new SurfaceBuilderBaseConfiguration(PODZOL, DIRT, GRAVEL);
         CONFIG_GRAVEL = new SurfaceBuilderBaseConfiguration(GRAVEL, GRAVEL, GRAVEL);
@@ -110,6 +118,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         CONFIG_THEEND = new SurfaceBuilderBaseConfiguration(ENDSTONE, ENDSTONE, ENDSTONE);
         CONFIG_CRIMSON_FOREST = new SurfaceBuilderBaseConfiguration(CRIMSON_NYLIUM, NETHERRACK, NETHER_WART_BLOCK);
         CONFIG_WARPED_FOREST = new SurfaceBuilderBaseConfiguration(WARPED_NYLIUM, NETHERRACK, WARPED_WART_BLOCK);
+        CONFIG_BASALT_DELTAS = new SurfaceBuilderBaseConfiguration(BLACKSTONE, BASALT, MAGMA);
         DEFAULT = register("default", new DefaultSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         MOUNTAIN = register("mountain", new MountainSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         SHATTERED_SAVANNA = register("shattered_savanna", new ShatteredSavanaSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
@@ -123,6 +132,7 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         NETHER = register("nether", new NetherSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         NETHER_FOREST = register("nether_forest", new NetherForestSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         SOUL_SAND_VALLEY = register("soul_sand_valley", new SoulSandValleySurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
+        BASALT_DELTAS = register("basalt_deltas", new BasaltDeltasSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
         NOPE = register("nope", new NopeSurfaceBuilder(SurfaceBuilderBaseConfiguration::deserialize));
     }
 }

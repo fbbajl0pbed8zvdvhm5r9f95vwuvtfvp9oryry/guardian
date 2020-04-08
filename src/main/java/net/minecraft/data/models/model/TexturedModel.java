@@ -25,12 +25,11 @@ public class TexturedModel {
     public static final Provider LEAVES;
     public static final Provider LANTERN;
     public static final Provider HANGING_LANTERN;
-    public static final Provider TORCH;
-    public static final Provider WALL_TORCH;
     public static final Provider SEAGRASS;
     public static final Provider COLUMN_ALT;
     public static final Provider COLUMN_HORIZONTAL_ALT;
     public static final Provider TOP_BOTTOM_WITH_WALL;
+    public static final Provider COLUMN_WITH_WALL;
     private final TextureMapping mapping;
     private final ModelTemplate template;
 
@@ -87,12 +86,11 @@ public class TexturedModel {
         LEAVES = createDefault(TextureMapping::cube, ModelTemplates.LEAVES);
         LANTERN = createDefault(TextureMapping::lantern, ModelTemplates.LANTERN);
         HANGING_LANTERN = createDefault(TextureMapping::lantern, ModelTemplates.HANGING_LANTERN);
-        TORCH = createDefault(TextureMapping::torch, ModelTemplates.TORCH);
-        WALL_TORCH = createDefault(TextureMapping::torch, ModelTemplates.WALL_TORCH);
         SEAGRASS = createDefault(TextureMapping::defaultTexture, ModelTemplates.SEAGRASS);
         COLUMN_ALT = createDefault(TextureMapping::logColumn, ModelTemplates.CUBE_COLUMN);
         COLUMN_HORIZONTAL_ALT = createDefault(TextureMapping::logColumn, ModelTemplates.CUBE_COLUMN_HORIZONTAL);
         TOP_BOTTOM_WITH_WALL = createDefault(TextureMapping::cubeBottomTopWithWall, ModelTemplates.CUBE_BOTTOM_TOP);
+        COLUMN_WITH_WALL = createDefault(TextureMapping::columnWithWall, ModelTemplates.CUBE_TOP);
     }
 
     @FunctionalInterface

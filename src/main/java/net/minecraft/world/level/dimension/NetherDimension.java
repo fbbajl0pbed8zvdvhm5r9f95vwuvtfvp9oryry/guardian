@@ -33,7 +33,7 @@ public class NetherDimension extends Dimension {
         NetherGeneratorSettings netherGeneratorSettings = (NetherGeneratorSettings)ChunkGeneratorType.CAVES.createSettings();
         netherGeneratorSettings.setDefaultBlock(Blocks.NETHERRACK.defaultBlockState());
         netherGeneratorSettings.setDefaultFluid(Blocks.LAVA.defaultBlockState());
-        MultiNoiseBiomeSourceSettings multiNoiseBiomeSourceSettings = ((MultiNoiseBiomeSourceSettings)BiomeSourceType.MULTI_NOISE.createSettings(this.level.getSeed())).setBiomes(ImmutableSet.of(Biomes.NETHER_WASTES, Biomes.SOUL_SAND_VALLEY, Biomes.CRIMSON_FOREST, Biomes.WARPED_FOREST));
+        MultiNoiseBiomeSourceSettings multiNoiseBiomeSourceSettings = ((MultiNoiseBiomeSourceSettings)BiomeSourceType.MULTI_NOISE.createSettings(this.level.getSeed())).setBiomes(ImmutableSet.of(Biomes.NETHER_WASTES, Biomes.SOUL_SAND_VALLEY, Biomes.CRIMSON_FOREST, Biomes.WARPED_FOREST, Biomes.BASALT_DELTAS));
         return ChunkGeneratorType.CAVES.create(this.level, BiomeSourceType.MULTI_NOISE.create(multiNoiseBiomeSourceSettings), netherGeneratorSettings);
     }
 

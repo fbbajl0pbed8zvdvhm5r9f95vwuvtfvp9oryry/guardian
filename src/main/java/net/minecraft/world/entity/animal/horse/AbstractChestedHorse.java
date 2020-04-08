@@ -109,7 +109,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
             }
         }
 
-        this.updateEquipment();
+        this.updateContainerEquipment();
     }
 
     public boolean setSlot(int i, ItemStack itemStack) {

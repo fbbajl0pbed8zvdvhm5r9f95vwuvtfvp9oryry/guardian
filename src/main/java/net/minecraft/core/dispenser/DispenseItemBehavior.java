@@ -17,7 +17,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
@@ -191,6 +193,91 @@ public interface DispenseItemBehavior {
                 armorStand.yRot = direction.toYRot();
                 level.addFreshEntity(armorStand);
                 itemStack.shrink(1);
+                return itemStack;
+            }
+        });
+        DispenserBlock.registerBehavior(Items.SADDLE, new OptionalDispenseItemBehavior() {
+            public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
+                BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
+                List<LivingEntity> list = blockSource.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(blockPos), (livingEntity) -> {
+                    if (!(livingEntity instanceof Saddleable)) {
+                        return false;
+                    } else {
+                        Saddleable saddleable = (Saddleable)livingEntity;
+                        return !saddleable.isSaddled() && saddleable.isSaddleable();
+                    }
+                });
+                if (!list.isEmpty()) {
+                    ((Saddleable)list.get(0)).equipSaddle(SoundSource.BLOCKS);
+                    itemStack.shrink(1);
+                    this.success = true;
+                    return itemStack;
+                } else {
+                    return super.execute(blockSource, itemStack);
+                }
+            }
+        });
+        DefaultDispenseItemBehavior defaultDispenseItemBehavior2 = new OptionalDispenseItemBehavior() {
+            protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
+                BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
+                List<AbstractHorse> list = blockSource.getLevel().getEntitiesOfClass(AbstractHorse.class, new AABB(blockPos), (abstractHorsex) -> {
+                    return abstractHorsex.isAlive() && abstractHorsex.canWearArmor();
+                });
+                Iterator var5 = list.iterator();
+
+                AbstractHorse abstractHorse;
+                do {
+                    if (!var5.hasNext()) {
+                        return super.execute(blockSource, itemStack);
+                    }
+
+                    abstractHorse = (AbstractHorse)var5.next();
+                } while(!abstractHorse.isArmor(itemStack) || abstractHorse.isWearingArmor() || !abstractHorse.isTamed());
+
+                abstractHorse.setSlot(401, itemStack.split(1));
+                this.success = true;
+                return itemStack;
+            }
+        };
+        DispenserBlock.registerBehavior(Items.LEATHER_HORSE_ARMOR, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.IRON_HORSE_ARMOR, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.GOLDEN_HORSE_ARMOR, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.DIAMOND_HORSE_ARMOR, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.WHITE_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.ORANGE_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.CYAN_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.BLUE_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.BROWN_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.BLACK_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.GRAY_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.GREEN_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.LIGHT_BLUE_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.LIGHT_GRAY_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.LIME_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.MAGENTA_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.PINK_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.PURPLE_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.RED_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.YELLOW_CARPET, defaultDispenseItemBehavior2);
+        DispenserBlock.registerBehavior(Items.CHEST, new OptionalDispenseItemBehavior() {
+            public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
+                BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
+                List<AbstractChestedHorse> list = blockSource.getLevel().getEntitiesOfClass(AbstractChestedHorse.class, new AABB(blockPos), (abstractChestedHorsex) -> {
+                    return abstractChestedHorsex.isAlive() && !abstractChestedHorsex.hasChest();
+                });
+                Iterator var5 = list.iterator();
+
+                AbstractChestedHorse abstractChestedHorse;
+                do {
+                    if (!var5.hasNext()) {
+                        return super.execute(blockSource, itemStack);
+                    }
+
+                    abstractChestedHorse = (AbstractChestedHorse)var5.next();
+                } while(!abstractChestedHorse.isTamed() || !abstractChestedHorse.setSlot(499, itemStack));
+
+                itemStack.shrink(1);
+                this.success = true;
                 return itemStack;
             }
         });
@@ -390,11 +477,11 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Blocks.SHULKER_BOX.asItem(), new ShulkerBoxDispenseBehavior());
-        DyeColor[] var3 = DyeColor.values();
-        int var4 = var3.length;
+        DyeColor[] var4 = DyeColor.values();
+        int var5 = var4.length;
 
-        for(int var5 = 0; var5 < var4; ++var5) {
-            DyeColor dyeColor = var3[var5];
+        for(int var6 = 0; var6 < var5; ++var6) {
+            DyeColor dyeColor = var4[var6];
             DispenserBlock.registerBehavior(ShulkerBoxBlock.getBlockByColor(dyeColor).asItem(), new ShulkerBoxDispenseBehavior());
         }
 
@@ -432,63 +519,25 @@ public interface DispenseItemBehavior {
                 }
             }
         });
-        DispenserBlock.registerBehavior(Items.SHEARS.asItem(), new OptionalDispenseItemBehavior() {
-            protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                Level level = blockSource.getLevel();
-                if (!level.isClientSide()) {
-                    this.success = false;
-                    BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
-                    List<Sheep> list = level.getEntitiesOfClass(Sheep.class, new AABB(blockPos));
-                    Iterator var6 = list.iterator();
-
-                    while(var6.hasNext()) {
-                        Sheep sheep = (Sheep)var6.next();
-                        if (sheep.isAlive() && !sheep.isSheared() && !sheep.isBaby()) {
-                            sheep.shear();
-                            level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                            if (itemStack.hurt(1, level.random, (ServerPlayer)null)) {
-                                itemStack.setCount(0);
-                            }
-
-                            this.success = true;
-                            break;
-                        }
-                    }
-
-                    if (!this.success) {
-                        BlockState blockState = level.getBlockState(blockPos);
-                        if (blockState.is(BlockTags.BEEHIVES)) {
-                            int i = (Integer)blockState.getValue(BeehiveBlock.HONEY_LEVEL);
-                            if (i >= 5) {
-                                if (itemStack.hurt(1, level.random, (ServerPlayer)null)) {
-                                    itemStack.setCount(0);
-                                }
-
-                                BeehiveBlock.dropHoneycomb(level, blockPos);
-                                ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetHoneyLevel(level, blockState, blockPos, (Player)null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
-                                this.success = true;
-                            }
-                        }
-                    }
-                }
-
-                return itemStack;
-            }
-        });
         DispenserBlock.registerBehavior(Items.GLOWSTONE, new DefaultDispenseItemBehavior() {
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 Direction direction = (Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING);
                 BlockPos blockPos = blockSource.getPos().relative(direction);
                 Level level = blockSource.getLevel();
                 BlockState blockState = level.getBlockState(blockPos);
-                if (blockState.getBlock() == Blocks.RESPAWN_ANCHOR && (Integer)blockState.getValue(RespawnAnchorBlock.CHARGE) != 4) {
-                    RespawnAnchorBlock.charge(level, blockPos, blockState);
-                    itemStack.shrink(1);
-                }
+                if (blockState.getBlock() == Blocks.RESPAWN_ANCHOR) {
+                    if ((Integer)blockState.getValue(RespawnAnchorBlock.CHARGE) != 4) {
+                        RespawnAnchorBlock.charge(level, blockPos, blockState);
+                        itemStack.shrink(1);
+                    }
 
-                return itemStack;
+                    return itemStack;
+                } else {
+                    return super.execute(blockSource, itemStack);
+                }
             }
         });
+        DispenserBlock.registerBehavior(Items.SHEARS.asItem(), new ShearsDispenseItemBehavior());
     }
 
     static void setEntityPokingOutOfBlock(BlockSource blockSource, Entity entity, Direction direction) {

@@ -390,7 +390,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     float m = (float)voxelShape.max(Direction.Axis.Y, (double)g, (double)h);
                     float n = fluidState.getHeight(levelReader, blockPos3);
                     float o = Math.max(m, n);
-                    ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA_BLOCK && (blockState.getBlock() != Blocks.CAMPFIRE || !(Boolean)blockState.getValue(CampfireBlock.LIT)) ? ParticleTypes.RAIN : ParticleTypes.SMOKE;
+                    ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA) && blockState.getBlock() != Blocks.MAGMA_BLOCK && !CampfireBlock.isLitCampfire(blockState) ? ParticleTypes.RAIN : ParticleTypes.SMOKE;
                     this.minecraft.level.addParticle(particleOptions, (double)((float)blockPos3.getX() + g), (double)((float)blockPos3.getY() + o), (double)((float)blockPos3.getZ() + h), 0.0, 0.0, 0.0);
                 }
             }

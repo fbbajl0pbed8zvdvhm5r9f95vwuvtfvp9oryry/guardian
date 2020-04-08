@@ -104,6 +104,10 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return true;
     }
 
+    protected boolean shouldDropLoot() {
+        return true;
+    }
+
     public boolean isPreventingPlayerRest(Player player) {
         return true;
     }

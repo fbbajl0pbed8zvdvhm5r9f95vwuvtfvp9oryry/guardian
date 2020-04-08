@@ -37,6 +37,7 @@ public final class TextureSlot {
     public static final TextureSlot UNSTICKY;
     public static final TextureSlot TORCH;
     public static final TextureSlot LAYER0;
+    public static final TextureSlot LIT_LOG;
     private final String id;
     @Nullable
     private final TextureSlot parent;
@@ -101,6 +102,7 @@ public final class TextureSlot {
         UNSTICKY = create("unsticky");
         TORCH = create("torch");
         LAYER0 = create("layer0");
+        LIT_LOG = create("lit_log");
     }
 }
 

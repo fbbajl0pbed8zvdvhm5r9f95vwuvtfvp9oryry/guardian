@@ -73,11 +73,12 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 public class PiglinAi {
-    private static final IntRange RANDOM_STROLL_INTERVAL_WHEN_ADMIRING = IntRange.of(10, 20);
-    private static final IntRange TIME_BETWEEN_HUNTS = TimeUtil.rangeOfSeconds(30, 120);
-    private static final IntRange RIDE_START_INTERVAL = TimeUtil.rangeOfSeconds(10, 40);
-    private static final IntRange RIDE_DURATION = TimeUtil.rangeOfSeconds(10, 30);
-    private static final IntRange RETREAT_DURATION = TimeUtil.rangeOfSeconds(5, 20);
+    public static final Item BARTERING_ITEM;
+    private static final IntRange RANDOM_STROLL_INTERVAL_WHEN_ADMIRING;
+    private static final IntRange TIME_BETWEEN_HUNTS;
+    private static final IntRange RIDE_START_INTERVAL;
+    private static final IntRange RIDE_DURATION;
+    private static final IntRange RETREAT_DURATION;
     private static final Set FOOD_ITEMS;
     private static final Set<Item> LOVED_ITEMS_IN_ADDITION_TO_GOLD_TIER_AND_GOLD_MATERIAL;
 
@@ -282,16 +283,21 @@ public class PiglinAi {
 
     protected static boolean wantsToPickup(Piglin piglin, ItemStack itemStack) {
         Item item = itemStack.getItem();
-        if (item == Items.GOLD_NUGGET) {
-            return true;
-        } else if (item.is(ItemTags.PIGLIN_REPELLENTS)) {
+        if (item.is(ItemTags.PIGLIN_REPELLENTS)) {
             return false;
         } else if (isAdmiringDisabled(piglin) && piglin.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
             return false;
-        } else if (isFood(item)) {
-            return !hasEatenRecently(piglin);
         } else {
-            return isLovedItem(item) ? isNotHoldingLovedItemInOffHand(piglin) : piglin.canReplaceCurrentItem(itemStack);
+            boolean bl = piglin.canAddToInventory(itemStack);
+            if (item == Items.GOLD_NUGGET) {
+                return bl;
+            } else if (isFood(item)) {
+                return !hasEatenRecently(piglin) && bl;
+            } else if (!isLovedItem(item)) {
+                return piglin.canReplaceCurrentItem(itemStack);
+            } else {
+                return isNotHoldingLovedItemInOffHand(piglin) && bl;
+            }
         }
     }
 
@@ -343,8 +349,7 @@ public class PiglinAi {
 
     public static boolean mobInteract(Piglin piglin, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        Item item = itemStack.getItem();
-        if (!isAdmiringItem(piglin) && piglin.isAdult() && isBarterCurrency(item) && !isAdmiringDisabled(piglin)) {
+        if (canAdmire(piglin, itemStack)) {
             ItemStack itemStack2 = itemStack.split(1);
             piglin.holdInOffHand(itemStack2);
             admireGoldItem(piglin);
@@ -352,6 +357,10 @@ public class PiglinAi {
         } else {
             return false;
         }
+    }
+
+    public static boolean canAdmire(Piglin piglin, ItemStack itemStack) {
+        return !isAdmiringDisabled(piglin) && !isAdmiringItem(piglin) && piglin.isAdult() && isBarterCurrency(itemStack.getItem());
     }
 
     protected static void wasHurtBy(Piglin piglin, LivingEntity livingEntity) {
@@ -566,7 +575,7 @@ public class PiglinAi {
     }
 
     private static boolean isBarterCurrency(Item item) {
-        return item == Items.GOLD_INGOT;
+        return item == BARTERING_ITEM;
     }
 
     private static boolean isFood(Item item) {
@@ -614,8 +623,14 @@ public class PiglinAi {
     }
 
     static {
+        BARTERING_ITEM = Items.GOLD_INGOT;
+        RANDOM_STROLL_INTERVAL_WHEN_ADMIRING = IntRange.of(10, 20);
+        TIME_BETWEEN_HUNTS = TimeUtil.rangeOfSeconds(30, 120);
+        RIDE_START_INTERVAL = TimeUtil.rangeOfSeconds(10, 40);
+        RIDE_DURATION = TimeUtil.rangeOfSeconds(10, 30);
+        RETREAT_DURATION = TimeUtil.rangeOfSeconds(5, 20);
         FOOD_ITEMS = ImmutableSet.of(Items.PORKCHOP, Items.COOKED_PORKCHOP);
-        LOVED_ITEMS_IN_ADDITION_TO_GOLD_TIER_AND_GOLD_MATERIAL = ImmutableSet.of(Items.GOLD_INGOT, Items.GOLDEN_APPLE, Items.GOLDEN_HORSE_ARMOR, Items.GOLDEN_CARROT, Items.GOLD_BLOCK, Items.GOLD_ORE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_HORSE_ARMOR, Items.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.BELL, Items.GLISTERING_MELON_SLICE, Items.CLOCK, Items.NETHER_GOLD_ORE);
+        LOVED_ITEMS_IN_ADDITION_TO_GOLD_TIER_AND_GOLD_MATERIAL = ImmutableSet.of(Items.GOLD_INGOT, Items.GOLDEN_APPLE, Items.GOLDEN_HORSE_ARMOR, Items.GOLDEN_CARROT, Items.GOLD_BLOCK, Items.GOLD_ORE, Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_HORSE_ARMOR, Items.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.BELL, Items.GLISTERING_MELON_SLICE, Items.CLOCK, Items.NETHER_GOLD_ORE, Items.GILDED_BLACKSTONE);
     }
 }
 

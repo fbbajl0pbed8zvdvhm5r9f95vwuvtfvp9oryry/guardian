@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
@@ -30,7 +31,7 @@ public abstract class TagsProvider<T> implements DataProvider {
     private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().create();
     protected final DataGenerator generator;
     protected final Registry<T> registry;
-    protected final Map<ResourceLocation, Tag.TypedBuilder<T>> builders = Maps.newLinkedHashMap();
+    private final Map<ResourceLocation, Tag.Builder> builders = Maps.newLinkedHashMap();
 
     protected TagsProvider(DataGenerator dataGenerator, Registry<T> registry) {
         this.generator = dataGenerator;
@@ -49,12 +50,12 @@ public abstract class TagsProvider<T> implements DataProvider {
         Function<ResourceLocation, T> function2 = (resourceLocation) -> {
             return this.registry.getOptional(resourceLocation).orElse((Object)null);
         };
-        this.builders.forEach((resourceLocation, typedBuilder) -> {
-            List<Tag.Entry> list = (List)typedBuilder.getUnresolvedEntries(function, function2).collect(Collectors.toList());
+        this.builders.forEach((resourceLocation, builder) -> {
+            List<Tag.BuilderEntry> list = (List)builder.getUnresolvedEntries(function, function2).collect(Collectors.toList());
             if (!list.isEmpty()) {
                 throw new IllegalArgumentException(String.format("Couldn't define tag %s as it is missing following references: %s", resourceLocation, list.stream().map(Objects::toString).collect(Collectors.joining(","))));
             } else {
-                JsonObject jsonObject = typedBuilder.serializeToJson();
+                JsonObject jsonObject = builder.serializeToJson();
                 Path path = this.getPath(resourceLocation);
 
                 try {
@@ -97,16 +98,48 @@ public abstract class TagsProvider<T> implements DataProvider {
 
     protected abstract Path getPath(ResourceLocation var1);
 
-    protected Tag.TypedBuilder<T> tag(Tag.Named<T> named) {
-        return this.tag(named.getName());
+    protected TagAppender<T> tag(Tag.Named<T> named) {
+        Tag.Builder builder = this.getOrCreateRawBuilder(named);
+        return new TagAppender(builder, this.registry, "vanilla");
     }
 
-    protected Tag.TypedBuilder<T> tag(ResourceLocation resourceLocation) {
-        return (Tag.TypedBuilder)this.builders.computeIfAbsent(resourceLocation, (resourceLocationx) -> {
-            Registry var10002 = this.registry;
-            var10002.getClass();
-            return new Tag.TypedBuilder(var10002::getKey);
+    protected Tag.Builder getOrCreateRawBuilder(Tag.Named<T> named) {
+        return (Tag.Builder)this.builders.computeIfAbsent(named.getName(), (resourceLocation) -> {
+            return new Tag.Builder();
         });
+    }
+
+    public static class TagAppender<T> {
+        private final Tag.Builder builder;
+        private final Registry<T> registry;
+        private final String source;
+
+        private TagAppender(Tag.Builder builder, Registry<T> registry, String string) {
+            this.builder = builder;
+            this.registry = registry;
+            this.source = string;
+        }
+
+        public TagAppender<T> add(T object) {
+            this.builder.addElement(this.registry.getKey(object), this.source);
+            return this;
+        }
+
+        public TagAppender<T> addTag(Tag.Named<T> named) {
+            this.builder.addTag(named.getName(), this.source);
+            return this;
+        }
+
+        @SafeVarargs
+        public final TagAppender<T> add(T... objects) {
+            Stream var10000 = Stream.of(objects);
+            Registry var10001 = this.registry;
+            var10001.getClass();
+            var10000.map(var10001::getKey).forEach((resourceLocation) -> {
+                this.builder.addElement(resourceLocation, this.source);
+            });
+            return this;
+        }
     }
 }
 

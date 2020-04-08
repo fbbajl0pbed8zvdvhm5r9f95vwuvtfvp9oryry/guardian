@@ -115,11 +115,6 @@ public class BarrelBlock extends BaseEntityBlock {
         return (BlockState)this.defaultBlockState().setValue(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        super.playerWillDestroy(level, blockPos, blockState, player);
-        PiglinAi.angerNearbyPiglinsThatSee(player);
-    }
-
     static {
         FACING = BlockStateProperties.FACING;
         OPEN = BlockStateProperties.OPEN;

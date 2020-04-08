@@ -2,8 +2,7 @@ package net.minecraft.world.entity.animal.horse;
 
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -34,13 +33,6 @@ import net.minecraft.world.level.block.SoundType;
 public class Horse extends AbstractHorse {
     private static final UUID ARMOR_MODIFIER_UUID = UUID.fromString("556E1665-8B10-40C8-8F9D-CF9B1667F295");
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT;
-    private static final String[] VARIANT_TEXTURES;
-    private static final String[] VARIANT_HASHES;
-    private static final String[] MARKING_TEXTURES;
-    private static final String[] MARKING_HASHES;
-    @Nullable
-    private String layerTextureHashName;
-    private final String[] layerTextureLayers = new String[2];
 
     public Horse(EntityType<? extends Horse> entityType, Level level) {
         super(entityType, level);
@@ -59,7 +51,7 @@ public class Horse extends AbstractHorse {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getVariant());
+        compoundTag.putInt("Variant", this.getTypeVariant());
         if (!this.inventory.getItem(1).isEmpty()) {
             compoundTag.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
         }
@@ -77,7 +69,7 @@ public class Horse extends AbstractHorse {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.getInt("Variant"));
+        this.setTypeVariant(compoundTag.getInt("Variant"));
         if (compoundTag.contains("ArmorItem", 10)) {
             ItemStack itemStack = ItemStack.of(compoundTag.getCompound("ArmorItem"));
             if (!itemStack.isEmpty() && this.isArmor(itemStack)) {
@@ -85,52 +77,31 @@ public class Horse extends AbstractHorse {
             }
         }
 
-        this.updateEquipment();
+        this.updateContainerEquipment();
     }
 
-    public void setVariant(int i) {
+    private void setTypeVariant(int i) {
         this.entityData.set(DATA_ID_TYPE_VARIANT, i);
-        this.clearLayeredTextureInfo();
     }
 
-    public int getVariant() {
+    private int getTypeVariant() {
         return (Integer)this.entityData.get(DATA_ID_TYPE_VARIANT);
     }
 
-    private void clearLayeredTextureInfo() {
-        this.layerTextureHashName = null;
+    private void setVariantAndMarkings(Variant variant, Markings markings) {
+        this.setTypeVariant(variant.getId() & 255 | markings.getId() << 8 & '\uff00');
     }
 
-    @Environment(EnvType.CLIENT)
-    private void rebuildLayeredTextureInfo() {
-        int i = this.getVariant();
-        int j = (i & 255) % 7;
-        int k = ((i & '\uff00') >> 8) % 5;
-        this.layerTextureLayers[0] = VARIANT_TEXTURES[j];
-        this.layerTextureLayers[1] = MARKING_TEXTURES[k];
-        this.layerTextureHashName = "horse/" + VARIANT_HASHES[j] + MARKING_HASHES[k];
+    public Variant getVariant() {
+        return Variant.byId(this.getTypeVariant() & 255);
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getLayeredTextureHashName() {
-        if (this.layerTextureHashName == null) {
-            this.rebuildLayeredTextureInfo();
-        }
-
-        return this.layerTextureHashName;
+    public Markings getMarkings() {
+        return Markings.byId((this.getTypeVariant() & '\uff00') >> 8);
     }
 
-    @Environment(EnvType.CLIENT)
-    public String[] getLayeredTextureLayers() {
-        if (this.layerTextureHashName == null) {
-            this.rebuildLayeredTextureInfo();
-        }
-
-        return this.layerTextureLayers;
-    }
-
-    protected void updateEquipment() {
-        super.updateEquipment();
+    protected void updateContainerEquipment() {
+        super.updateContainerEquipment();
         this.setArmorEquipment(this.inventory.getItem(1));
         this.setDropChance(EquipmentSlot.CHEST, 0.0F);
     }
@@ -163,15 +134,6 @@ public class Horse extends AbstractHorse {
         super.playGallopSound(soundType);
         if (this.random.nextInt(10) == 0) {
             this.playSound(SoundEvents.HORSE_BREATHE, soundType.getVolume() * 0.6F, soundType.getPitch());
-        }
-
-    }
-
-    public void tick() {
-        super.tick();
-        if (this.level.isClientSide && this.entityData.isDirty()) {
-            this.entityData.clearDirty();
-            this.clearLayeredTextureInfo();
         }
 
     }
@@ -265,32 +227,33 @@ public class Horse extends AbstractHorse {
             Horse horse = (Horse)agableMob;
             abstractHorse2 = (AbstractHorse)EntityType.HORSE.create(this.level);
             int i = this.random.nextInt(9);
-            int l;
+            Variant variant3;
             if (i < 4) {
-                l = this.getVariant() & 255;
+                variant3 = this.getVariant();
             } else if (i < 8) {
-                l = horse.getVariant() & 255;
+                variant3 = horse.getVariant();
             } else {
-                l = this.random.nextInt(7);
+                variant3 = (Variant)Util.getRandom((Object[])Variant.values(), this.random);
             }
 
-            int m = this.random.nextInt(5);
-            if (m < 2) {
-                l |= this.getVariant() & '\uff00';
-            } else if (m < 4) {
-                l |= horse.getVariant() & '\uff00';
+            int j = this.random.nextInt(5);
+            Markings markings3;
+            if (j < 2) {
+                markings3 = this.getMarkings();
+            } else if (j < 4) {
+                markings3 = horse.getMarkings();
             } else {
-                l |= this.random.nextInt(5) << 8 & '\uff00';
+                markings3 = (Markings)Util.getRandom((Object[])Markings.values(), this.random);
             }
 
-            ((Horse)abstractHorse2).setVariant(l);
+            ((Horse)abstractHorse2).setVariantAndMarkings(variant3, markings3);
         }
 
         this.setOffspringAttributes(agableMob, abstractHorse2);
         return abstractHorse2;
     }
 
-    public boolean wearsArmor() {
+    public boolean canWearArmor() {
         return true;
     }
 
@@ -300,31 +263,27 @@ public class Horse extends AbstractHorse {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        int j;
+        Variant variant2;
         if (spawnGroupData instanceof HorseGroupData) {
-            j = ((HorseGroupData)spawnGroupData).variant;
+            variant2 = ((HorseGroupData)spawnGroupData).variant;
         } else {
-            j = this.random.nextInt(7);
-            spawnGroupData = new HorseGroupData(j);
+            variant2 = (Variant)Util.getRandom((Object[])Variant.values(), this.random);
+            spawnGroupData = new HorseGroupData(variant2);
         }
 
-        this.setVariant(j | this.random.nextInt(5) << 8);
+        this.setVariantAndMarkings(variant2, (Markings)Util.getRandom((Object[])Markings.values(), this.random));
         return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     static {
         DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Horse.class, EntityDataSerializers.INT);
-        VARIANT_TEXTURES = new String[]{"textures/entity/horse/horse_white.png", "textures/entity/horse/horse_creamy.png", "textures/entity/horse/horse_chestnut.png", "textures/entity/horse/horse_brown.png", "textures/entity/horse/horse_black.png", "textures/entity/horse/horse_gray.png", "textures/entity/horse/horse_darkbrown.png"};
-        VARIANT_HASHES = new String[]{"hwh", "hcr", "hch", "hbr", "hbl", "hgr", "hdb"};
-        MARKING_TEXTURES = new String[]{null, "textures/entity/horse/horse_markings_white.png", "textures/entity/horse/horse_markings_whitefield.png", "textures/entity/horse/horse_markings_whitedots.png", "textures/entity/horse/horse_markings_blackdots.png"};
-        MARKING_HASHES = new String[]{"", "wo_", "wmo", "wdo", "bdo"};
     }
 
     public static class HorseGroupData extends AgableMob.AgableMobGroupData {
-        public final int variant;
+        public final Variant variant;
 
-        public HorseGroupData(int i) {
-            this.variant = i;
+        public HorseGroupData(Variant variant) {
+            this.variant = variant;
         }
     }
 }
