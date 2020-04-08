@@ -61,6 +61,11 @@ public class TagContainer<T> {
         return this.entries.getOrDefault(id, this.field_23691);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Tag<T> method_27068() {
+        return this.field_23691;
+    }
+
     @Nullable
     public Identifier method_26796(Tag<T> tag) {
         return tag instanceof Tag.Identified ? ((Tag.Identified)tag).getId() : this.entries.inverse().get(tag);
@@ -77,19 +82,6 @@ public class TagContainer<T> {
 
     public Collection<Identifier> getKeys() {
         return this.entries.keySet();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Collection<Identifier> getTagsFor(T object) {
-        List<Identifier> list = Lists.newArrayList();
-
-        for (Entry<Identifier, Tag<T>> entry : this.entries.entrySet()) {
-            if (entry.getValue().contains(object)) {
-                list.add(entry.getKey());
-            }
-        }
-
-        return list;
     }
 
     public CompletableFuture<Map<Identifier, Tag.Builder>> prepareReload(ResourceManager manager, Executor executor) {
@@ -119,7 +111,7 @@ public class TagContainer<T> {
                                         resource.getResourcePackName()
                                     );
                                 } else {
-                                    map.computeIfAbsent(identifier2, identifierx -> Tag.Builder.create()).read(jsonObject);
+                                    map.computeIfAbsent(identifier2, identifierx -> Tag.Builder.create()).read(jsonObject, resource.getResourcePackName());
                                 }
                             } catch (IOException | RuntimeException exception) {
                                 LOGGER.error(
@@ -143,6 +135,19 @@ public class TagContainer<T> {
             },
             executor
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Collection<Identifier> getTagsFor(T object) {
+        List<Identifier> list = Lists.newArrayList();
+
+        for (Entry<Identifier, Tag<T>> entry : this.entries.entrySet()) {
+            if (entry.getValue().contains(object)) {
+                list.add(entry.getKey());
+            }
+        }
+
+        return list;
     }
 
     public void applyReload(Map<Identifier, Tag.Builder> map) {

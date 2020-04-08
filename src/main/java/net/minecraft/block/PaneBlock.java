@@ -6,6 +6,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
@@ -76,7 +77,7 @@ public class PaneBlock extends HorizontalConnectingBlock {
 
     public final boolean connectsTo(BlockState state, boolean bl) {
         Block block = state.getBlock();
-        return !cannotConnect(block) && bl || block instanceof PaneBlock;
+        return !cannotConnect(block) && bl || block instanceof PaneBlock || block.isIn(BlockTags.WALLS);
     }
 
     @Override

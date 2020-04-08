@@ -50,7 +50,7 @@ public class LecternScreenHandler extends ScreenHandler {
                 this.setProperty(0, j + 1);
                 return true;
             case 3:
-                if (!player.canModifyWorld()) {
+                if (!player.canModifyBlocks()) {
                     return false;
                 }
 

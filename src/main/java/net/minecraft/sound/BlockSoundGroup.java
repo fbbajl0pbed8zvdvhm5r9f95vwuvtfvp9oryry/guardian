@@ -193,7 +193,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_WOOD_HIT,
         SoundEvents.BLOCK_WOOD_FALL
     );
-    public static final BlockSoundGroup field_23083 = new BlockSoundGroup(
+    public static final BlockSoundGroup VINE = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_GRASS_BREAK,
@@ -382,7 +382,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_ANCIENT_DEBRIS_HIT,
         SoundEvents.BLOCK_ANCIENT_DEBRIS_FALL
     );
-    public static final BlockSoundGroup field_23265 = new BlockSoundGroup(
+    public static final BlockSoundGroup LODESTONE = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_LODESTONE_BREAK,

@@ -32,13 +32,21 @@ public interface EntityView {
         return this.getEntities(except, box, EntityPredicates.EXCEPT_SPECTATOR);
     }
 
-    default boolean intersectsEntities(@Nullable Entity except, VoxelShape shape) {
-        return shape.isEmpty()
-            ? true
-            : this.getEntities(except, shape.getBoundingBox())
-                .stream()
-                .filter(e -> !e.removed && e.inanimate && (except == null || !e.isConnectedThroughVehicle(except)))
-                .noneMatch(entity -> VoxelShapes.matchesAnywhere(shape, VoxelShapes.cuboid(entity.getBoundingBox()), BooleanBiFunction.AND));
+    default boolean intersectsEntities(@Nullable Entity entity, VoxelShape voxelShape) {
+        if (voxelShape.isEmpty()) {
+            return true;
+        }
+
+        for (Entity entity2 : this.getEntities(entity, voxelShape.getBoundingBox())) {
+            if (!entity2.removed
+                && entity2.field_23807
+                && (entity == null || !entity2.isConnectedThroughVehicle(entity))
+                && VoxelShapes.matchesAnywhere(voxelShape, VoxelShapes.cuboid(entity2.getBoundingBox()), BooleanBiFunction.AND)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     default <T extends Entity> List<T> getNonSpectatingEntities(Class<? extends T> entityClass, Box box) {

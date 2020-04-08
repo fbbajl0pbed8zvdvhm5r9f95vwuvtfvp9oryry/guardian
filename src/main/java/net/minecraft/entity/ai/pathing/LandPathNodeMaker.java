@@ -1,13 +1,12 @@
 package net.minecraft.entity.ai.pathing;
 
-import com.google.common.collect.Sets;
 import java.util.EnumSet;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
@@ -42,16 +41,14 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
     @Override
     public PathNode getStart() {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
         int i;
         if (this.canSwim() && this.entity.isTouchingWater()) {
             i = MathHelper.floor(this.entity.getY());
-            BlockPos.Mutable mutable = new BlockPos.Mutable(this.entity.getX(), i, this.entity.getZ());
+            BlockState blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), i, this.entity.getZ()));
 
-            for (BlockState blockState = this.cachedWorld.getBlockState(mutable);
-                blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.getStill(false);
-                blockState = this.cachedWorld.getBlockState(mutable)
-            ) {
-                mutable.set(this.entity.getX(), ++i, this.entity.getZ());
+            while (blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.getStill(false)) {
+                blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), ++i, this.entity.getZ()));
             }
 
             i--;
@@ -88,21 +85,22 @@ public class LandPathNodeMaker extends PathNodeMaker {
         BlockPos blockPos2 = this.entity.getBlockPos();
         PathNodeType pathNodeType = this.getNodeType(this.entity, blockPos2.getX(), i, blockPos2.getZ());
         if (this.entity.getPathfindingPenalty(pathNodeType) < 0.0F) {
-            Set<BlockPos> set = Sets.newHashSet();
-            set.add(new BlockPos(this.entity.getBoundingBox().x1, i, this.entity.getBoundingBox().z1));
-            set.add(new BlockPos(this.entity.getBoundingBox().x1, i, this.entity.getBoundingBox().z2));
-            set.add(new BlockPos(this.entity.getBoundingBox().x2, i, this.entity.getBoundingBox().z1));
-            set.add(new BlockPos(this.entity.getBoundingBox().x2, i, this.entity.getBoundingBox().z2));
-
-            for (BlockPos blockPos3 : set) {
-                PathNodeType pathNodeType2 = this.getNodeType(this.entity, blockPos3);
-                if (this.entity.getPathfindingPenalty(pathNodeType2) >= 0.0F) {
-                    return this.getNode(blockPos3.getX(), blockPos3.getY(), blockPos3.getZ());
-                }
+            Box box = this.entity.getBoundingBox();
+            BlockPos.Mutable mutable3 = mutable;
+            if (this.method_27139(mutable3.set(box.x1, i, box.z1))
+                || this.method_27139(mutable3.set(box.x1, i, box.z2))
+                || this.method_27139(mutable3.set(box.x2, i, box.z1))
+                || this.method_27139(mutable3.set(box.x2, i, box.z2))) {
+                return this.method_27137(mutable3);
             }
         }
 
         return this.getNode(blockPos2.getX(), i, blockPos2.getZ());
+    }
+
+    private boolean method_27139(BlockPos blockPos) {
+        PathNodeType pathNodeType = this.getNodeType(this.entity, blockPos);
+        return this.entity.getPathfindingPenalty(pathNodeType) >= 0.0F;
     }
 
     @Override
@@ -191,8 +189,8 @@ public class LandPathNodeMaker extends PathNodeMaker {
     @Nullable
     private PathNode getPathNode(int x, int y, int z, int maxYStep, double prevFeetY, Direction direction) {
         PathNode pathNode = null;
-        BlockPos blockPos = new BlockPos(x, y, z);
-        double d = getFeetY(this.cachedWorld, blockPos);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        double d = getFeetY(this.cachedWorld, mutable.set(x, y, z));
         if (d - prevFeetY > 1.125) {
             return null;
         }
@@ -217,10 +215,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 double h = z - direction.getOffsetZ() + 0.5;
                 Box box = new Box(
                     g - e,
-                    getFeetY(this.cachedWorld, new BlockPos(g, y + 1, h)) + 0.001,
+                    getFeetY(this.cachedWorld, mutable.set(g, y + 1, h)) + 0.001,
                     h - e,
                     g + e,
-                    this.entity.getHeight() + getFeetY(this.cachedWorld, new BlockPos(pathNode.x, pathNode.y, pathNode.z)) - 0.002,
+                    this.entity.getHeight() + getFeetY(this.cachedWorld, mutable.set((double)pathNode.x, (double)pathNode.y, (double)pathNode.z)) - 0.002,
                     h + e
                 );
                 if (!this.cachedWorld.doesNotCollide(this.entity, box)) {
@@ -409,21 +407,23 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
     @Override
     public PathNodeType getDefaultNodeType(BlockView world, int x, int y, int z) {
-        return getLandNodeType(world, x, y, z);
+        return getLandNodeType(world, new BlockPos.Mutable(x, y, z));
     }
 
-    public static PathNodeType getLandNodeType(BlockView world, int x, int y, int z) {
-        PathNodeType pathNodeType = getCommonNodeType(world, x, y, z);
-        if (pathNodeType == PathNodeType.OPEN && y >= 1) {
-            Block block = world.getBlockState(new BlockPos(x, y - 1, z)).getBlock();
-            PathNodeType pathNodeType2 = getCommonNodeType(world, x, y - 1, z);
+    public static PathNodeType getLandNodeType(BlockView blockView, BlockPos.Mutable mutable) {
+        int i = mutable.getX();
+        int j = mutable.getY();
+        int k = mutable.getZ();
+        PathNodeType pathNodeType = getCommonNodeType(blockView, mutable);
+        if (pathNodeType == PathNodeType.OPEN && j >= 1) {
+            PathNodeType pathNodeType2 = getCommonNodeType(blockView, mutable.set(i, j - 1, k));
             pathNodeType = pathNodeType2 != PathNodeType.WALKABLE
                     && pathNodeType2 != PathNodeType.OPEN
                     && pathNodeType2 != PathNodeType.WATER
                     && pathNodeType2 != PathNodeType.LAVA
                 ? PathNodeType.WALKABLE
                 : PathNodeType.OPEN;
-            if (pathNodeType2 == PathNodeType.DAMAGE_FIRE || block == Blocks.MAGMA_BLOCK || block == Blocks.CAMPFIRE) {
+            if (pathNodeType2 == PathNodeType.DAMAGE_FIRE) {
                 pathNodeType = PathNodeType.DAMAGE_FIRE;
             }
 
@@ -441,38 +441,41 @@ public class LandPathNodeMaker extends PathNodeMaker {
         }
 
         if (pathNodeType == PathNodeType.WALKABLE) {
-            pathNodeType = getNodeTypeFromNeighbors(world, x, y, z, pathNodeType);
+            pathNodeType = getNodeTypeFromNeighbors(blockView, mutable.set(i, j, k), pathNodeType);
         }
 
         return pathNodeType;
     }
 
-    public static PathNodeType getNodeTypeFromNeighbors(BlockView world, int x, int y, int z, PathNodeType type) {
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+    public static PathNodeType getNodeTypeFromNeighbors(BlockView blockView, BlockPos.Mutable mutable, PathNodeType pathNodeType) {
+        int i = mutable.getX();
+        int j = mutable.getY();
+        int k = mutable.getZ();
 
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                for (int k = -1; k <= 1; k++) {
-                    if (i != 0 || k != 0) {
-                        Block block = world.getBlockState(mutable.set(i + x, j + y, k + z)).getBlock();
+        for (int l = -1; l <= 1; l++) {
+            for (int m = -1; m <= 1; m++) {
+                for (int n = -1; n <= 1; n++) {
+                    if (l != 0 || n != 0) {
+                        mutable.set(l + i, m + j, n + k);
+                        BlockState blockState = blockView.getBlockState(mutable);
+                        Block block = blockState.getBlock();
                         if (block == Blocks.CACTUS) {
-                            type = PathNodeType.DANGER_CACTUS;
-                        } else if (block.isIn(BlockTags.FIRE) || block == Blocks.LAVA) {
-                            type = PathNodeType.DANGER_FIRE;
+                            pathNodeType = PathNodeType.DANGER_CACTUS;
                         } else if (block == Blocks.SWEET_BERRY_BUSH) {
-                            type = PathNodeType.DANGER_OTHER;
+                            pathNodeType = PathNodeType.DANGER_OTHER;
+                        } else if (method_27138(blockState)) {
+                            pathNodeType = PathNodeType.DANGER_FIRE;
                         }
                     }
                 }
             }
         }
 
-        return type;
+        return pathNodeType;
     }
 
-    protected static PathNodeType getCommonNodeType(BlockView world, int x, int y, int z) {
-        BlockPos blockPos = new BlockPos(x, y, z);
-        BlockState blockState = world.getBlockState(blockPos);
+    protected static PathNodeType getCommonNodeType(BlockView blockView, BlockPos blockPos) {
+        BlockState blockState = blockView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
         if (blockState.isAir()) {
@@ -481,10 +484,6 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
         if (block.isIn(BlockTags.TRAPDOORS) || block == Blocks.LILY_PAD) {
             return PathNodeType.TRAPDOOR;
-        }
-
-        if (blockState.isIn(BlockTags.FIRE)) {
-            return PathNodeType.DAMAGE_FIRE;
         }
 
         if (block == Blocks.CACTUS) {
@@ -501,6 +500,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
         if (block == Blocks.COCOA) {
             return PathNodeType.COCOA;
+        }
+
+        if (method_27138(blockState)) {
+            return PathNodeType.DAMAGE_FIRE;
         }
 
         if (DoorBlock.isWoodenDoor(blockState) && !blockState.get(DoorBlock.OPEN)) {
@@ -524,17 +527,22 @@ public class LandPathNodeMaker extends PathNodeMaker {
         }
 
         if (!block.isIn(BlockTags.FENCES) && !block.isIn(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-            FluidState fluidState = world.getFluidState(blockPos);
+            FluidState fluidState = blockView.getFluidState(blockPos);
             if (fluidState.matches(FluidTags.WATER)) {
                 return PathNodeType.WATER;
             } else if (fluidState.matches(FluidTags.LAVA)) {
                 return PathNodeType.LAVA;
             } else {
-                return blockState.canPathfindThrough(world, blockPos, NavigationType.LAND) ? PathNodeType.OPEN : PathNodeType.BLOCKED;
+                return blockState.canPathfindThrough(blockView, blockPos, NavigationType.LAND) ? PathNodeType.OPEN : PathNodeType.BLOCKED;
             }
         } else {
             return PathNodeType.FENCE;
         }
+    }
+
+    private static boolean method_27138(BlockState blockState) {
+        Block block = blockState.getBlock();
+        return block.isIn(BlockTags.FIRE) || block == Blocks.LAVA || block == Blocks.MAGMA_BLOCK || CampfireBlock.isLitCampfire(blockState);
     }
 }
 

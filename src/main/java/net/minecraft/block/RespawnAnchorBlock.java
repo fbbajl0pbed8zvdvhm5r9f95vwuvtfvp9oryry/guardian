@@ -53,32 +53,35 @@ public class RespawnAnchorBlock extends Block {
             }
 
             if (world.dimension.getType() != DimensionType.THE_NETHER) {
-                world.removeBlock(pos, false);
-                world.createExplosion(
-                    null, DamageSource.netherBed(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, true, Explosion.DestructionType.DESTROY
-                );
-                return ActionResult.SUCCESS;
-            }
-
-            if (!world.isClient) {
-                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)player;
-                if (serverPlayerEntity.getSpawnPointDimension() != world.dimension.getType() || !serverPlayerEntity.getSpawnPointPosition().equals(pos)) {
-                    serverPlayerEntity.setSpawnPoint(world.dimension.getType(), pos, false, true);
-                    world.playSound(
-                        null,
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.5,
-                        pos.getZ() + 0.5,
-                        SoundEvents.BLOCK_RESPAWN_ANCHOR_SET_SPAWN,
-                        SoundCategory.BLOCKS,
-                        1.0F,
-                        1.0F
+                if (!world.isClient) {
+                    world.removeBlock(pos, false);
+                    world.createExplosion(
+                        null, DamageSource.netherBed(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, true, Explosion.DestructionType.DESTROY
                     );
-                    return ActionResult.SUCCESS;
                 }
-            }
 
-            return state.get(CHARGES) < 4 ? ActionResult.PASS : ActionResult.CONSUME;
+                return ActionResult.SUCCESS;
+            } else {
+                if (!world.isClient) {
+                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)player;
+                    if (serverPlayerEntity.getSpawnPointDimension() != world.dimension.getType() || !serverPlayerEntity.getSpawnPointPosition().equals(pos)) {
+                        serverPlayerEntity.setSpawnPoint(world.dimension.getType(), pos, false, true);
+                        world.playSound(
+                            null,
+                            pos.getX() + 0.5,
+                            pos.getY() + 0.5,
+                            pos.getZ() + 0.5,
+                            SoundEvents.BLOCK_RESPAWN_ANCHOR_SET_SPAWN,
+                            SoundCategory.BLOCKS,
+                            1.0F,
+                            1.0F
+                        );
+                        return ActionResult.SUCCESS;
+                    }
+                }
+
+                return state.get(CHARGES) < 4 ? ActionResult.PASS : ActionResult.CONSUME;
+            }
         }
     }
 

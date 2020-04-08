@@ -217,49 +217,6 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void blendPixel(int x, int y, int radius) {
-        if (this.format != NativeImage.Format.RGBA) {
-            throw new UnsupportedOperationException("Can only call blendPixel with RGBA format");
-        }
-
-        int i = this.getPixelRgba(x, y);
-        float f = method_24030(radius) / 255.0F;
-        float g = method_24035(radius) / 255.0F;
-        float h = method_24034(radius) / 255.0F;
-        float j = method_24033(radius) / 255.0F;
-        float k = method_24030(i) / 255.0F;
-        float l = method_24035(i) / 255.0F;
-        float m = method_24034(i) / 255.0F;
-        float n = method_24033(i) / 255.0F;
-        float o = f;
-        float p = 1.0F - f;
-        float q = f * o + k * p;
-        float r = g * o + l * p;
-        float s = h * o + m * p;
-        float t = j * o + n * p;
-        if (q > 1.0F) {
-            q = 1.0F;
-        }
-
-        if (r > 1.0F) {
-            r = 1.0F;
-        }
-
-        if (s > 1.0F) {
-            s = 1.0F;
-        }
-
-        if (t > 1.0F) {
-            t = 1.0F;
-        }
-
-        int u = (int)(q * 255.0F);
-        int v = (int)(r * 255.0F);
-        int w = (int)(s * 255.0F);
-        int z = (int)(t * 255.0F);
-        this.setPixelRgba(x, y, method_24031(u, v, w, z));
-    }
-
     @Deprecated
     public int[] makePixelArray() {
         if (this.format != NativeImage.Format.RGBA) {

@@ -63,7 +63,7 @@ public interface CollisionView extends BlockView {
         return Streams.concat(this.getBlockCollisions(entity, box), this.getEntityCollisions(entity, box, predicate));
     }
 
-    default Stream<VoxelShape> getBlockCollisions(@Nullable final Entity entity, Box box) {
+    default Stream<VoxelShape> getBlockCollisions(@Nullable final Entity entity, final Box box) {
         int i = MathHelper.floor(box.x1 - 1.0E-7) - 1;
         int j = MathHelper.floor(box.x2 + 1.0E-7) + 1;
         int k = MathHelper.floor(box.y1 - 1.0E-7) - 1;
@@ -81,11 +81,11 @@ public interface CollisionView extends BlockView {
             public boolean tryAdvance(Consumer<? super VoxelShape> consumer) {
                 if (!this.field_19296) {
                     this.field_19296 = true;
-                    VoxelShape voxelShapex = CollisionView.this.getWorldBorder().asVoxelShape();
-                    boolean bl = VoxelShapes.matchesAnywhere(voxelShapex, VoxelShapes.cuboid(entity.getBoundingBox().contract(1.0E-7)), BooleanBiFunction.AND);
-                    boolean bl2 = VoxelShapes.matchesAnywhere(voxelShapex, VoxelShapes.cuboid(entity.getBoundingBox().expand(1.0E-7)), BooleanBiFunction.AND);
-                    if (!bl && bl2) {
-                        consumer.accept(voxelShapex);
+                    WorldBorder worldBorder = CollisionView.this.getWorldBorder();
+                    boolean bl = CollisionView.method_27087(worldBorder, entity.getBoundingBox().contract(1.0E-7));
+                    boolean bl2 = bl && !CollisionView.method_27087(worldBorder, entity.getBoundingBox().expand(1.0E-7));
+                    if (bl2) {
+                        consumer.accept(worldBorder.asVoxelShape());
                         return true;
                     }
                 }
@@ -103,11 +103,18 @@ public interface CollisionView extends BlockView {
                             mutable.set(ix, jx, kx);
                             BlockState blockState = blockView.getBlockState(mutable);
                             if ((lx != 1 || blockState.exceedsCube()) && (lx != 2 || blockState.getBlock() == Blocks.MOVING_PISTON)) {
-                                VoxelShape voxelShape2 = blockState.getCollisionShape(CollisionView.this, mutable, shapeContext);
-                                VoxelShape voxelShape3 = voxelShape2.offset(ix, jx, kx);
-                                if (VoxelShapes.matchesAnywhere(voxelShape, voxelShape3, BooleanBiFunction.AND)) {
-                                    consumer.accept(voxelShape3);
-                                    return true;
+                                VoxelShape voxelShapex = blockState.getCollisionShape(CollisionView.this, mutable, shapeContext);
+                                if (voxelShapex == VoxelShapes.fullCube()) {
+                                    if (box.intersects(ix, jx, kx, ix + 1.0, jx + 1.0, kx + 1.0)) {
+                                        consumer.accept(voxelShapex.offset(ix, jx, kx));
+                                        return true;
+                                    }
+                                } else {
+                                    VoxelShape voxelShape2 = voxelShapex.offset(ix, jx, kx);
+                                    if (VoxelShapes.matchesAnywhere(voxelShape2, voxelShape, BooleanBiFunction.AND)) {
+                                        consumer.accept(voxelShape2);
+                                        return true;
+                                    }
                                 }
                             }
                         }
@@ -117,6 +124,14 @@ public interface CollisionView extends BlockView {
                 return false;
             }
         }, false);
+    }
+
+    static boolean method_27087(WorldBorder worldBorder, Box box) {
+        double d = MathHelper.floor(worldBorder.getBoundWest());
+        double e = MathHelper.floor(worldBorder.getBoundNorth());
+        double f = MathHelper.ceil(worldBorder.getBoundEast());
+        double g = MathHelper.ceil(worldBorder.getBoundSouth());
+        return box.x1 > d && box.x1 < f && box.z1 > e && box.z1 < g && box.x2 > d && box.x2 < f && box.z2 > e && box.z2 < g;
     }
 }
 

@@ -189,7 +189,7 @@ public class TargetFinder {
                     }
 
                     if (notInWater || !mob.world.getFluidState(blockPos4).matches(FluidTags.WATER)) {
-                        PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(mob.world, blockPos4.getX(), blockPos4.getY(), blockPos4.getZ());
+                        PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(mob.world, blockPos4.mutableCopy());
                         if (mob.getPathfindingPenalty(pathNodeType) == 0.0F) {
                             double e = favorProvider.applyAsDouble(blockPos4);
                             if (e > d) {
@@ -230,18 +230,18 @@ public class TargetFinder {
         }
     }
 
-    static BlockPos findValidPositionAbove(BlockPos pos, int minDistanceAboveIllegal, int maxOffset, Predicate<BlockPos> isIllegalPredicate) {
+    static BlockPos findValidPositionAbove(BlockPos pos, int minDistanceAboveIllegal, int maxOffset, Predicate<BlockPos> illegalPredicate) {
         if (minDistanceAboveIllegal < 0) {
             throw new IllegalArgumentException("aboveSolidAmount was " + minDistanceAboveIllegal + ", expected >= 0");
         }
 
-        if (!isIllegalPredicate.test(pos)) {
+        if (!illegalPredicate.test(pos)) {
             return pos;
         }
 
         BlockPos blockPos = pos.up();
 
-        while (blockPos.getY() < maxOffset && isIllegalPredicate.test(blockPos)) {
+        while (blockPos.getY() < maxOffset && illegalPredicate.test(blockPos)) {
             blockPos = blockPos.up();
         }
 
@@ -249,7 +249,7 @@ public class TargetFinder {
 
         while (blockPos2.getY() < maxOffset && blockPos2.getY() - blockPos.getY() < minDistanceAboveIllegal) {
             BlockPos blockPos3 = blockPos2.up();
-            if (isIllegalPredicate.test(blockPos3)) {
+            if (illegalPredicate.test(blockPos3)) {
                 break;
             }
 

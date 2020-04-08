@@ -1,10 +1,10 @@
 package net.minecraft.structure;
 
 import com.google.common.collect.Lists;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_3499$class_5162;
 import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -153,9 +153,13 @@ public class StructurePlacementData {
         return this.placeFluids;
     }
 
-    public List<Structure.StructureBlockInfo> getRandomBlockInfos(List<List<Structure.StructureBlockInfo>> list, @Nullable BlockPos blockPos) {
+    public class_3499$class_5162 getRandomBlockInfos(List<class_3499$class_5162> list, @Nullable BlockPos blockPos) {
         int i = list.size();
-        return i > 0 ? list.get(this.getRandom(blockPos).nextInt(i)) : Collections.emptyList();
+        if (i == 0) {
+            throw new IllegalStateException("No palettes");
+        } else {
+            return list.get(this.getRandom(blockPos).nextInt(i));
+        }
     }
 
     @Nullable
