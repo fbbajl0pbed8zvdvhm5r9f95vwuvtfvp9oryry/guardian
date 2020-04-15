@@ -48,19 +48,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class Hoglin extends Animal implements Enemy, HoglinBase {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION;
     private int attackAnimationRemainingTicks;
     private int timeInOverworld = 0;
     private boolean cannotBeHunted = false;
-    private static int createCounter;
-    private static int dieCounter;
-    private static int killedByPiglinCounter;
-    private static int removeCounter;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Hoglin>>> SENSOR_TYPES;
     protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES;
 
@@ -69,14 +62,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         this.xpReward = 5;
         this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 16.0F);
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
-    }
-
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-    }
-
-    public void remove() {
-        super.remove();
     }
 
     public boolean canBeLeashed(Player player) {
@@ -120,7 +105,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return HoglinAi.makeBrain(this, dynamic);
+        return HoglinAi.makeBrain(dynamic);
     }
 
     public Brain<Hoglin> getBrain() {
@@ -365,10 +350,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     static {
         DATA_IMMUNE_TO_ZOMBIFICATION = SynchedEntityData.defineId(Hoglin.class, EntityDataSerializers.BOOLEAN);
-        createCounter = 0;
-        dieCounter = 0;
-        killedByPiglinCounter = 0;
-        removeCounter = 0;
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HOGLIN_SPECIFIC_SENSOR);
         MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, MemoryModuleType.AVOID_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_VISIBLE_ADULT_HOGLINS, MemoryModuleType.NEAREST_REPELLENT, MemoryModuleType.PACIFIED);
     }

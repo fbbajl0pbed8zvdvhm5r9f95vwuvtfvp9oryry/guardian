@@ -16,6 +16,8 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -30,42 +32,36 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
         super(function);
     }
 
-    protected ChunkPos getPotentialFeatureChunkFromLocationWithOffset(ChunkGenerator<?> chunkGenerator, Random random, int i, int j, int k, int l) {
-        int m = chunkGenerator.getSettings().getWoodlandMansionSpacing();
-        int n = chunkGenerator.getSettings().getWoodlandMangionSeparation();
-        int o = i + m * k;
-        int p = j + m * l;
-        int q = o < 0 ? o - m + 1 : o;
-        int r = p < 0 ? p - m + 1 : p;
-        int s = q / m;
-        int t = r / m;
-        ((WorldgenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), s, t, 10387319);
-        s *= m;
-        t *= m;
-        s += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
-        t += (random.nextInt(m - n) + random.nextInt(m - n)) / 2;
-        return new ChunkPos(s, t);
+    protected int getSpacing(DimensionType dimensionType, ChunkGeneratorSettings chunkGeneratorSettings) {
+        return chunkGeneratorSettings.getWoodlandMansionSpacing();
     }
 
-    public boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, Random random, int i, int j, Biome biome) {
-        ChunkPos chunkPos = this.getPotentialFeatureChunkFromLocationWithOffset(chunkGenerator, random, i, j, 0, 0);
-        if (i == chunkPos.x && j == chunkPos.z) {
-            Set<Biome> set = chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 32);
-            Iterator var9 = set.iterator();
+    protected int getSeparation(DimensionType dimensionType, ChunkGeneratorSettings chunkGeneratorSettings) {
+        return chunkGeneratorSettings.getWoodlandMansionSeparation();
+    }
 
-            Biome biome2;
-            do {
-                if (!var9.hasNext()) {
-                    return true;
-                }
+    protected int getRandomSalt(ChunkGeneratorSettings chunkGeneratorSettings) {
+        return 10387319;
+    }
 
-                biome2 = (Biome)var9.next();
-            } while(chunkGenerator.isBiomeValidStartForStructure(biome2, this));
+    protected boolean linearSeparation() {
+        return false;
+    }
 
-            return false;
-        } else {
-            return false;
-        }
+    protected boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos) {
+        Set<Biome> set = chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 32);
+        Iterator var9 = set.iterator();
+
+        Biome biome2;
+        do {
+            if (!var9.hasNext()) {
+                return true;
+            }
+
+            biome2 = (Biome)var9.next();
+        } while(chunkGenerator.isBiomeValidStartForStructure(biome2, this));
+
+        return false;
     }
 
     public StructureFeature.StructureStartFactory getStartFactory() {

@@ -65,17 +65,17 @@ public class ListPoolElement extends StructurePoolElement {
         return boundingBox;
     }
 
-    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random) {
-        Iterator var10 = this.elements.iterator();
+    public boolean place(StructureManager structureManager, LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random, boolean bl) {
+        Iterator var11 = this.elements.iterator();
 
         StructurePoolElement structurePoolElement;
         do {
-            if (!var10.hasNext()) {
+            if (!var11.hasNext()) {
                 return true;
             }
 
-            structurePoolElement = (StructurePoolElement)var10.next();
-        } while(structurePoolElement.place(structureManager, levelAccessor, structureFeatureManager, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random));
+            structurePoolElement = (StructurePoolElement)var11.next();
+        } while(structurePoolElement.place(structureManager, levelAccessor, structureFeatureManager, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random, bl));
 
         return false;
     }

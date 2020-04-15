@@ -56,11 +56,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class Piglin extends Monster implements CrossbowAttackMob {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID;
     private static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION;
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING_CROSSBOW;
@@ -69,10 +66,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     private int timeInOverworld = 0;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt = false;
-    private static int createCounter;
-    private static int dieCounter;
-    private static int killedByHoglinCounter;
-    private static int removeCounter;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
 
@@ -83,14 +76,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.xpReward = 5;
         this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 16.0F);
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
-    }
-
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
-    }
-
-    public void remove() {
-        super.remove();
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -158,8 +143,12 @@ public class Piglin extends Monster implements CrossbowAttackMob {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        if (levelAccessor.getRandom().nextFloat() < 0.2F) {
-            this.setBaby(true);
+        if (mobSpawnType != MobSpawnType.STRUCTURE) {
+            if (levelAccessor.getRandom().nextFloat() < 0.2F) {
+                this.setBaby(true);
+            } else if (this.isAdult()) {
+                this.setItemSlot(EquipmentSlot.MAINHAND, this.createSpawnWeapon());
+            }
         }
 
         PiglinAi.initMemories(this);
@@ -177,7 +166,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
 
     protected void populateDefaultEquipmentSlots(DifficultyInstance difficultyInstance) {
         if (this.isAdult()) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, this.createSpawnWeapon());
             this.maybeWearArmor(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
             this.maybeWearArmor(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE));
             this.maybeWearArmor(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
@@ -247,7 +235,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.cannotHunt = bl;
     }
 
-    public boolean canHunt() {
+    protected boolean canHunt() {
         return !this.cannotHunt;
     }
 
@@ -413,8 +401,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
-        int i = 3;
-        Entity entity2 = this.getTopPassenger(entity, i);
+        Entity entity2 = this.getTopPassenger(entity, 3);
         return super.startRiding(entity2, bl);
     }
 
@@ -481,10 +468,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         DATA_IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
         SPEED_MODIFIER_BABY_UUID = UUID.fromString("766bfa64-11f3-11ea-8d71-362b9e155667");
         SPEED_MODIFIER_BABY = new AttributeModifier(SPEED_MODIFIER_BABY_UUID, "Baby speed boost", 0.20000000298023224, AttributeModifier.Operation.MULTIPLY_BASE);
-        createCounter = 0;
-        dieCounter = 0;
-        killedByHoglinCounter = 0;
-        removeCounter = 0;
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.INTERACTABLE_DOORS, SensorType.PIGLIN_SPECIFIC_SENSOR);
         MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTABLE_DOORS, MemoryModuleType.OPENED_DOORS, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEAREST_ADULT_PIGLINS, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.PATH, MemoryModuleType.ANGRY_AT, MemoryModuleType.AVOID_TARGET, MemoryModuleType.ADMIRING_ITEM, MemoryModuleType.ADMIRING_DISABLED, MemoryModuleType.CELEBRATE_LOCATION, MemoryModuleType.HUNTED_RECENTLY, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_PIGLIN, MemoryModuleType.NEAREST_VISIBLE_WITHER_SKELETON, MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED, MemoryModuleType.RIDE_TARGET, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.ATE_RECENTLY, MemoryModuleType.NEAREST_REPELLENT);
     }

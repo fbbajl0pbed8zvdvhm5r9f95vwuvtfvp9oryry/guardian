@@ -14,6 +14,10 @@ public interface StructureProcessorType extends Deserializer<StructureProcessor>
     StructureProcessorType NOP = register("nop", (dynamic) -> {
         return NopProcessor.INSTANCE;
     });
+    StructureProcessorType BLOCK_AGE = register("block_age", BlockAgeProcessor::new);
+    StructureProcessorType BLACKSTONE_REPLACE = register("blackstone_replace", (dynamic) -> {
+        return BlackstoneReplaceProcessor.INSTANCE;
+    });
 
     static StructureProcessorType register(String string, StructureProcessorType structureProcessorType) {
         return (StructureProcessorType)Registry.register(Registry.STRUCTURE_PROCESSOR, (String)string, structureProcessorType);

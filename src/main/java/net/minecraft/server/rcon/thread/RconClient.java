@@ -17,9 +17,11 @@ public class RconClient extends GenericThread {
     private Socket client;
     private final byte[] buf = new byte[1460];
     private final String rconPassword;
+    private final ServerInterface serverInterface;
 
     RconClient(ServerInterface serverInterface, String string, Socket socket) {
-        super(serverInterface, "RCON Client");
+        super("RCON Client " + socket.getInetAddress());
+        this.serverInterface = serverInterface;
         this.client = socket;
 
         try {
@@ -29,7 +31,6 @@ public class RconClient extends GenericThread {
         }
 
         this.rconPassword = string;
-        this.info("Rcon connection from: " + socket.getInetAddress());
     }
 
     public void run() {
@@ -41,13 +42,13 @@ public class RconClient extends GenericThread {
 
                 BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
                 int i = bufferedInputStream.read(this.buf, 0, 1460);
-                if (10 > i) {
-                    return;
-                }
+                if (10 <= i) {
+                    int j = 0;
+                    int k = PktUtils.intFromByteArray(this.buf, 0, i);
+                    if (k != i - 4) {
+                        return;
+                    }
 
-                int j = 0;
-                int k = PktUtils.intFromByteArray(this.buf, 0, i);
-                if (k == i - 4) {
                     j += 4;
                     int l = PktUtils.intFromByteArray(this.buf, j, i);
                     j += 4;
@@ -94,6 +95,8 @@ public class RconClient extends GenericThread {
                 return;
             } finally {
                 this.closeSocket();
+                LOGGER.info((String)"Thread {} shutting down", (Object)this.name);
+                this.running = false;
             }
 
             return;
@@ -130,8 +133,9 @@ public class RconClient extends GenericThread {
     }
 
     public void stop() {
-        super.stop();
+        this.running = false;
         this.closeSocket();
+        super.stop();
     }
 
     private void closeSocket() {
@@ -139,7 +143,7 @@ public class RconClient extends GenericThread {
             try {
                 this.client.close();
             } catch (IOException var2) {
-                this.warn("IO: " + var2.getMessage());
+                LOGGER.warn((String)"Failed to close socket", (Throwable)var2);
             }
 
             this.client = null;

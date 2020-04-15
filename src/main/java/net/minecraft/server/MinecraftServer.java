@@ -1004,14 +1004,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return new File(this.getServerDirectory(), string);
     }
 
-    public void info(String string) {
-        LOGGER.info(string);
-    }
-
-    public void warn(String string) {
-        LOGGER.warn(string);
-    }
-
     public ServerLevel getLevel(DimensionType dimensionType) {
         return (ServerLevel)this.levels.get(dimensionType);
     }
@@ -1034,21 +1026,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public String[] getPlayerNames() {
         return this.playerList.getPlayerNamesArray();
-    }
-
-    public boolean isDebugging() {
-        return false;
-    }
-
-    public void error(String string) {
-        LOGGER.error(string);
-    }
-
-    public void debug(String string) {
-        if (this.isDebugging()) {
-            LOGGER.info(string);
-        }
-
     }
 
     public String getServerModName() {
@@ -1119,6 +1096,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.singleplayerName != null;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setLevelName(String string) {
         this.levelName = string;
@@ -1127,10 +1108,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     @Environment(EnvType.CLIENT)
     public String getLevelName() {
         return this.levelName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty, boolean bl) {
@@ -1342,13 +1319,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isReady() {
         return this.isReady;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publishServer(GameType var1, boolean var2, int var3);
@@ -1357,13 +1334,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.tickCount;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isUnderSpawnProtection(Level level, BlockPos blockPos, Player player) {
@@ -1603,13 +1580,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public ProfilerFiller getProfiler() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public FrameTimer getFrameTimer() {
         return this.frameTimer;
+    }
+
+    public ProfilerFiller getProfiler() {
+        return this.profiler;
     }
 
     public Executor getBackgroundTaskExecutor() {

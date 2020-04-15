@@ -15,6 +15,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StrongholdPieces;
@@ -32,7 +33,12 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
         super(function);
     }
 
-    public boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, Random random, int i, int j, Biome biome) {
+    public boolean featureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, WorldgenRandom worldgenRandom, int i, int j, Biome biome) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunk(chunkGenerator, worldgenRandom, i, j);
+        return this.isFeatureChunk(biomeManager, chunkGenerator, worldgenRandom, i, j, biome, chunkPos);
+    }
+
+    protected boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos) {
         if (this.currentSeed != chunkGenerator.getSeed()) {
             this.reset();
         }
@@ -42,12 +48,12 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
             this.isSpotSelected = true;
         }
 
-        ChunkPos[] var7 = this.strongholdPos;
-        int var8 = var7.length;
+        ChunkPos[] var8 = this.strongholdPos;
+        int var9 = var8.length;
 
-        for(int var9 = 0; var9 < var8; ++var9) {
-            ChunkPos chunkPos = var7[var9];
-            if (i == chunkPos.x && j == chunkPos.z) {
+        for(int var10 = 0; var10 < var9; ++var10) {
+            ChunkPos chunkPos2 = var8[var10];
+            if (i == chunkPos2.x && j == chunkPos2.z) {
                 return true;
             }
         }

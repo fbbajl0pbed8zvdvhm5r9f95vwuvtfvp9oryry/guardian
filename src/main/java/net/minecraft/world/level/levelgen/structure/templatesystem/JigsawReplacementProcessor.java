@@ -21,9 +21,7 @@ public class JigsawReplacementProcessor extends StructureProcessor {
     @Nullable
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPos, BlockPos blockPos2, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlaceSettings) {
         Block block = structureBlockInfo2.state.getBlock();
-        if (block != Blocks.JIGSAW) {
-            return structureBlockInfo2;
-        } else {
+        if (block == Blocks.JIGSAW) {
             String string = structureBlockInfo2.nbt.getString("final_state");
             BlockStateParser blockStateParser = new BlockStateParser(new StringReader(string), false);
 
@@ -34,6 +32,8 @@ public class JigsawReplacementProcessor extends StructureProcessor {
             }
 
             return blockStateParser.getState().getBlock() == Blocks.STRUCTURE_VOID ? null : new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos, blockStateParser.getState(), (CompoundTag)null);
+        } else {
+            return structureBlockInfo2;
         }
     }
 

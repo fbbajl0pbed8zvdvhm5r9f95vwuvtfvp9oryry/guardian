@@ -10,6 +10,7 @@ public interface StructurePoolElementType extends Deserializer<StructurePoolElem
     StructurePoolElementType EMPTY = register("empty_pool_element", (dynamic) -> {
         return EmptyPoolElement.INSTANCE;
     });
+    StructurePoolElementType LEGACY = register("legacy_single_pool_element", LegacySinglePoolElement::new);
 
     static StructurePoolElementType register(String string, StructurePoolElementType structurePoolElementType) {
         return (StructurePoolElementType)Registry.register(Registry.STRUCTURE_POOL_ELEMENT, (String)string, structurePoolElementType);

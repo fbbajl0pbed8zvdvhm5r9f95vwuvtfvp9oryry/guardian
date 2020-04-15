@@ -29,12 +29,8 @@ public class CompassItem extends Item implements Vanishable {
     public CompassItem(Item.Properties properties) {
         super(properties);
         this.addProperty(new ResourceLocation("angle"), new ItemPropertyFunction() {
-            @Environment(EnvType.CLIENT)
-            private double rotation;
-            @Environment(EnvType.CLIENT)
-            private double rota;
-            @Environment(EnvType.CLIENT)
-            private long lastUpdateTick;
+            private final CompassWobble wobble = new CompassWobble();
+            private final CompassWobble wobbleRandom = new CompassWobble();
 
             @Environment(EnvType.CLIENT)
             public float call(ItemStack itemStack, @Nullable Level level, @Nullable LivingEntity livingEntity) {
@@ -48,40 +44,27 @@ public class CompassItem extends Item implements Vanishable {
                     }
 
                     CompoundTag compoundTag = itemStack.getOrCreateTag();
-                    boolean bl2 = CompassItem.hasLodestoneData(compoundTag);
-                    BlockPos blockPos = bl2 ? CompassItem.this.getLodestonePosition(level, compoundTag) : CompassItem.this.getSpawnPosition(level);
-                    double g;
+                    BlockPos blockPos = CompassItem.hasLodestoneData(compoundTag) ? CompassItem.this.getLodestonePosition(level, compoundTag) : CompassItem.this.getSpawnPosition(level);
+                    double h;
                     if (blockPos != null) {
                         double d = bl ? (double)((Entity)entity).yRot : CompassItem.getFrameRotation((ItemFrame)entity);
                         d = Mth.positiveModulo(d / 360.0, 1.0);
-                        boolean bl3 = !bl && ((Entity)entity).getDirection().getAxis().isVertical();
-                        boolean bl4 = bl3 && ((Entity)entity).getDirection() == Direction.UP;
-                        double e = CompassItem.getAngleTo(Vec3.atCenterOf(blockPos), (Entity)entity) / 6.2831854820251465 * (double)(bl4 ? -1 : 1);
-                        g = 0.5 - (d - 0.25 - e) * (double)(bl3 ? -1 : 1);
+                        double e = 0.5 - (d - 0.25);
+                        boolean bl2 = !bl && ((Entity)entity).getDirection().getAxis().isVertical();
+                        boolean bl3 = bl2 && ((Entity)entity).getDirection() == Direction.UP;
+                        double f = CompassItem.getAngleTo(Vec3.atCenterOf(blockPos), (Entity)entity) / 6.2831854820251465 * (double)(bl3 ? -1 : 1);
+                        h = 0.5 - (d - 0.25 - f) * (double)(bl2 ? -1 : 1);
+                        if (bl) {
+                            this.wobble.update(level, e);
+                            h -= e - this.wobble.getRotation();
+                        }
                     } else {
-                        g = Math.random();
+                        this.wobbleRandom.update(level, Math.random());
+                        h = this.wobbleRandom.getRotation();
                     }
 
-                    if (bl) {
-                        g = this.wobble(level, g);
-                    }
-
-                    return Mth.positiveModulo((float)g, 1.0F);
+                    return Mth.positiveModulo((float)h, 1.0F);
                 }
-            }
-
-            @Environment(EnvType.CLIENT)
-            private double wobble(Level level, double d) {
-                if (level.getGameTime() != this.lastUpdateTick) {
-                    this.lastUpdateTick = level.getGameTime();
-                    double e = d - this.rotation;
-                    e = Mth.positiveModulo(e + 0.5, 1.0) - 0.5;
-                    this.rota += e * 0.1;
-                    this.rota *= 0.8;
-                    this.rotation = Mth.positiveModulo(this.rotation + this.rota, 1.0);
-                }
-
-                return this.rotation;
             }
         });
     }
@@ -127,7 +110,7 @@ public class CompassItem extends Item implements Vanishable {
     @Environment(EnvType.CLIENT)
     private static double getFrameRotation(ItemFrame itemFrame) {
         Direction direction = itemFrame.getDirection();
-        return direction.getAxis().isVertical() ? 0.0 : (double)Mth.wrapDegrees(180 + itemFrame.getDirection().get2DDataValue() * 90);
+        return direction.getAxis().isVertical() ? (double)Mth.wrapDegrees(itemFrame.getRotation() * -45) : (double)Mth.wrapDegrees(180 + itemFrame.getDirection().get2DDataValue() * 90 + itemFrame.getRotation() * 45);
     }
 
     @Environment(EnvType.CLIENT)
@@ -168,6 +151,36 @@ public class CompassItem extends Item implements Vanishable {
 
     public String getDescriptionId(ItemStack itemStack) {
         return isLodestoneCompass(itemStack) ? "item.minecraft.lodestone_compass" : super.getDescriptionId(itemStack);
+    }
+
+    static class CompassWobble {
+        @Environment(EnvType.CLIENT)
+        private double rotation;
+        @Environment(EnvType.CLIENT)
+        private double deltaRotation;
+        @Environment(EnvType.CLIENT)
+        private long lastUpdateTick;
+
+        private CompassWobble() {
+        }
+
+        @Environment(EnvType.CLIENT)
+        public double getRotation() {
+            return this.rotation;
+        }
+
+        @Environment(EnvType.CLIENT)
+        private void update(Level level, double d) {
+            if (level.getGameTime() != this.lastUpdateTick) {
+                this.lastUpdateTick = level.getGameTime();
+                double e = d - this.rotation;
+                e = Mth.positiveModulo(e + 0.5, 1.0) - 0.5;
+                this.deltaRotation += e * 0.1;
+                this.deltaRotation *= 0.8;
+                this.rotation = Mth.positiveModulo(this.rotation + this.deltaRotation, 1.0);
+            }
+
+        }
     }
 }
 

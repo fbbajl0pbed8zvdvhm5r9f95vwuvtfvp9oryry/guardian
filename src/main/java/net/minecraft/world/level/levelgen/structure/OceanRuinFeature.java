@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.RandomScatteredFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
@@ -28,19 +30,19 @@ public class OceanRuinFeature extends RandomScatteredFeature<OceanRuinConfigurat
         return 3;
     }
 
-    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getOceanRuinSpacing();
+    protected int getSpacing(DimensionType dimensionType, ChunkGeneratorSettings chunkGeneratorSettings) {
+        return chunkGeneratorSettings.getOceanRuinSpacing();
     }
 
-    protected int getSeparation(ChunkGenerator<?> chunkGenerator) {
-        return chunkGenerator.getSettings().getOceanRuinSeparation();
+    protected int getSeparation(DimensionType dimensionType, ChunkGeneratorSettings chunkGeneratorSettings) {
+        return chunkGeneratorSettings.getOceanRuinSeparation();
     }
 
     public StructureFeature.StructureStartFactory getStartFactory() {
         return OceanRuinStart::new;
     }
 
-    protected int getRandomSalt() {
+    protected int getRandomSalt(ChunkGeneratorSettings chunkGeneratorSettings) {
         return 14357621;
     }
 

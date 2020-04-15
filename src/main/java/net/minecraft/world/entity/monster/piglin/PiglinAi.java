@@ -73,7 +73,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 public class PiglinAi {
-    public static final Item BARTERING_ITEM;
+    protected static final Item BARTERING_ITEM;
     private static final IntRange RANDOM_STROLL_INTERVAL_WHEN_ADMIRING;
     private static final IntRange TIME_BETWEEN_HUNTS;
     private static final IntRange RIDE_START_INTERVAL;
@@ -84,13 +84,13 @@ public class PiglinAi {
 
     protected static Brain<?> makeBrain(Piglin piglin, Dynamic<?> dynamic) {
         Brain<Piglin> brain = new Brain(Piglin.MEMORY_TYPES, Piglin.SENSOR_TYPES, dynamic);
-        initCoreActivity(piglin, brain);
-        initIdleActivity(piglin, brain);
-        initAdmireItemActivity(piglin, brain);
+        initCoreActivity(brain);
+        initIdleActivity(brain);
+        initAdmireItemActivity(brain);
         initFightActivity(piglin, brain);
-        initCelebrateActivity(piglin, brain);
-        initRetreatActivity(piglin, brain);
-        initRideHoglinActivity(piglin, brain);
+        initCelebrateActivity(brain);
+        initRetreatActivity(brain);
+        initRideHoglinActivity(brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();
@@ -102,11 +102,11 @@ public class PiglinAi {
         piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, SerializableBoolean.of(true), (long)i);
     }
 
-    private static void initCoreActivity(Piglin piglin, Brain<Piglin> brain) {
+    private static void initCoreActivity(Brain<Piglin> brain) {
         brain.addActivity(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink(200), new InteractWithDoor(), new StopHoldingItemIfNoLongerAdmiring(), new StartAdmiringItemIfSeen(120), new StartCelebratingIfTargetDead(300), new StopBeingAngryIfTargetDead()));
     }
 
-    private static void initIdleActivity(Piglin piglin, Brain<Piglin> brain) {
+    private static void initIdleActivity(Brain<Piglin> brain) {
         brain.addActivity(Activity.IDLE, 10, ImmutableList.of(new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F), new StartAttacking(Piglin::isAdult, PiglinAi::findNearestValidAttackTarget), new RunIf(Piglin::canHunt, new StartHuntingHoglin()), avoidZombified(), avoidRepellent(), babySometimesRideBabyHoglin(), createIdleLookBehaviors(), createIdleMovementBehaviors(), new SetLookAndInteract(EntityType.PLAYER, 4)));
     }
 
@@ -116,19 +116,19 @@ public class PiglinAi {
         }), new RunIf(PiglinAi::hasCrossbow, new BackUpIfTooClose(5, 0.75F)), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0F), new MeleeAttack(20), new CrossbowAttack(), new RememberIfHoglinWasKilled()), MemoryModuleType.ATTACK_TARGET);
     }
 
-    private static void initCelebrateActivity(Piglin piglin, Brain<Piglin> brain) {
+    private static void initCelebrateActivity(Brain<Piglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.CELEBRATE, 10, ImmutableList.of(avoidZombified(), avoidRepellent(), new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F), new StartAttacking(Piglin::isAdult, PiglinAi::findNearestValidAttackTarget), new GoToCelebrateLocation(2, 1.0F), new RunOne(ImmutableList.of(Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1), Pair.of(new RandomStroll(0.6F, 2, 1), 1), Pair.of(new DoNothing(10, 20), 1)))), MemoryModuleType.CELEBRATE_LOCATION);
     }
 
-    private static void initAdmireItemActivity(Piglin piglin, Brain<Piglin> brain) {
+    private static void initAdmireItemActivity(Brain<Piglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.ADMIRE_ITEM, 10, ImmutableList.of(new GoToWantedItem(PiglinAi::isNotHoldingLovedItemInOffHand, 1.0F, true, 9), new RunIf(PiglinAi::isHoldingItemInOffHand, admireHeldItem()), new StopAdmiringIfItemTooFarAway(9)), MemoryModuleType.ADMIRING_ITEM);
     }
 
-    private static void initRetreatActivity(Piglin piglin, Brain<Piglin> brain) {
+    private static void initRetreatActivity(Brain<Piglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.AVOID, 10, ImmutableList.of(SetWalkTargetAwayFrom.entity(MemoryModuleType.AVOID_TARGET, 1.1F, 6, false), createIdleLookBehaviors(), createIdleMovementBehaviors(), new EraseMemoryIf(PiglinAi::wantsToStopFleeing, MemoryModuleType.AVOID_TARGET)), MemoryModuleType.AVOID_TARGET);
     }
 
-    private static void initRideHoglinActivity(Piglin piglin, Brain<Piglin> brain) {
+    private static void initRideHoglinActivity(Brain<Piglin> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.RIDE, 10, ImmutableList.of(new Mount(0.8F), new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 8.0F), new RunIf(Entity::isPassenger, createIdleLookBehaviors()), new DismountOrSkipMounting(8, PiglinAi::wantsToStopRiding)), MemoryModuleType.RIDE_TARGET);
     }
 
@@ -359,7 +359,7 @@ public class PiglinAi {
         }
     }
 
-    public static boolean canAdmire(Piglin piglin, ItemStack itemStack) {
+    protected static boolean canAdmire(Piglin piglin, ItemStack itemStack) {
         return !isAdmiringDisabled(piglin) && !isAdmiringItem(piglin) && piglin.isAdult() && isBarterCurrency(itemStack.getItem());
     }
 

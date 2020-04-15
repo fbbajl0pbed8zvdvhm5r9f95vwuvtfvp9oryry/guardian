@@ -68,7 +68,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
 
     @Environment(EnvType.CLIENT)
     public double getViewDistance() {
-        return 65536.0;
+        return 256.0;
     }
 
     public void tick() {

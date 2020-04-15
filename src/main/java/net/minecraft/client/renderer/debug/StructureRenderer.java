@@ -42,7 +42,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
             while(var14.hasNext()) {
                 BoundingBox boundingBox = (BoundingBox)var14.next();
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
-                    LevelRenderer.renderLineBox(vertexConsumer, (double)boundingBox.x0 - d, (double)boundingBox.y0 - e, (double)boundingBox.z0 - f, (double)(boundingBox.x1 + 1) - d, (double)(boundingBox.y1 + 1) - e, (double)(boundingBox.z1 + 1) - f, 1.0F, 1.0F, 1.0F, 1.0F);
+                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, (double)boundingBox.x0 - d, (double)boundingBox.y0 - e, (double)boundingBox.z0 - f, (double)(boundingBox.x1 + 1) - d, (double)(boundingBox.y1 + 1) - e, (double)(boundingBox.z1 + 1) - f, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
                 }
             }
         }
@@ -57,9 +57,9 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                 Boolean boolean_ = (Boolean)((Map)this.startPiecesMap.get(dimensionType)).get(string);
                 if (blockPos.closerThan(boundingBox2.getCenter(), 500.0)) {
                     if (boolean_) {
-                        LevelRenderer.renderLineBox(vertexConsumer, (double)boundingBox2.x0 - d, (double)boundingBox2.y0 - e, (double)boundingBox2.z0 - f, (double)(boundingBox2.x1 + 1) - d, (double)(boundingBox2.y1 + 1) - e, (double)(boundingBox2.z1 + 1) - f, 0.0F, 1.0F, 0.0F, 1.0F);
+                        LevelRenderer.renderLineBox(poseStack, vertexConsumer, (double)boundingBox2.x0 - d, (double)boundingBox2.y0 - e, (double)boundingBox2.z0 - f, (double)(boundingBox2.x1 + 1) - d, (double)(boundingBox2.y1 + 1) - e, (double)(boundingBox2.z1 + 1) - f, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F);
                     } else {
-                        LevelRenderer.renderLineBox(vertexConsumer, (double)boundingBox2.x0 - d, (double)boundingBox2.y0 - e, (double)boundingBox2.z0 - f, (double)(boundingBox2.x1 + 1) - d, (double)(boundingBox2.y1 + 1) - e, (double)(boundingBox2.z1 + 1) - f, 0.0F, 0.0F, 1.0F, 1.0F);
+                        LevelRenderer.renderLineBox(poseStack, vertexConsumer, (double)boundingBox2.x0 - d, (double)boundingBox2.y0 - e, (double)boundingBox2.z0 - f, (double)(boundingBox2.x1 + 1) - d, (double)(boundingBox2.y1 + 1) - e, (double)(boundingBox2.z1 + 1) - f, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F);
                     }
                 }
             }

@@ -226,9 +226,11 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public void addEntity(Entity entity) {
-        CompoundTag compoundTag = new CompoundTag();
-        entity.save(compoundTag);
-        this.addEntity(compoundTag);
+        if (!entity.isPassenger()) {
+            CompoundTag compoundTag = new CompoundTag();
+            entity.save(compoundTag);
+            this.addEntity(compoundTag);
+        }
     }
 
     public List<CompoundTag> getEntities() {

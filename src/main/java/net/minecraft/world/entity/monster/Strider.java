@@ -362,13 +362,13 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         Mob mob = null;
         if (rider4 == Strider.StriderGroupData.Rider.BABY_RIDER) {
-            Strider strider = (Strider)EntityType.STRIDER.create(this.level);
+            Strider strider = (Strider)EntityType.STRIDER.create(levelAccessor.getLevel());
             if (strider != null) {
                 mob = strider;
                 strider.setAge(-24000);
             }
         } else if (rider4 == Strider.StriderGroupData.Rider.PIGLIN_RIDER) {
-            ZombifiedPiglin zombifiedPiglin = (ZombifiedPiglin)EntityType.ZOMBIFIED_PIGLIN.create(this.level);
+            ZombifiedPiglin zombifiedPiglin = (ZombifiedPiglin)EntityType.ZOMBIFIED_PIGLIN.create(levelAccessor.getLevel());
             if (zombifiedPiglin != null) {
                 mob = zombifiedPiglin;
                 this.equipSaddle((SoundSource)null);
@@ -378,8 +378,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         if (mob != null) {
             ((Mob)mob).moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
             ((Mob)mob).finalizeSpawn(levelAccessor, difficultyInstance, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
+            ((Mob)mob).startRiding(this, true);
             levelAccessor.addFreshEntity((Entity)mob);
-            ((Mob)mob).startRiding(this);
         }
 
         return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);

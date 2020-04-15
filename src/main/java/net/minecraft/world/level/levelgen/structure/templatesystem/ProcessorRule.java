@@ -25,6 +25,10 @@ public class ProcessorRule {
         this(ruleTest, ruleTest2, PosAlwaysTrueTest.INSTANCE, blockState, (CompoundTag)null);
     }
 
+    public ProcessorRule(RuleTest ruleTest, RuleTest ruleTest2, PosRuleTest posRuleTest, BlockState blockState) {
+        this(ruleTest, ruleTest2, posRuleTest, blockState, (CompoundTag)null);
+    }
+
     public ProcessorRule(RuleTest ruleTest, RuleTest ruleTest2, PosRuleTest posRuleTest, BlockState blockState, @Nullable CompoundTag compoundTag) {
         this.inputPredicate = ruleTest;
         this.locPredicate = ruleTest2;

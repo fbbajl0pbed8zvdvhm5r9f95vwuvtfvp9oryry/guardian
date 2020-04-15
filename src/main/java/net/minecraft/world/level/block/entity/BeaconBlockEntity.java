@@ -270,7 +270,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Tick
 
     @Environment(EnvType.CLIENT)
     public double getViewDistance() {
-        return 65536.0;
+        return 256.0;
     }
 
     public void load(BlockState blockState, CompoundTag compoundTag) {

@@ -34,9 +34,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfi
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureRadiusConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.MegaTreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.MultiJigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OceanRuinConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -47,6 +49,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.feature.configurations.RandomRandomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSpheroidConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RuinedPortalConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SeagrassFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
@@ -55,7 +58,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.SmallTreeConfig
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.VillageConfiguration;
 import net.minecraft.world.level.levelgen.structure.NetherFossilFeature;
 import net.minecraft.world.level.levelgen.structure.OceanRuinFeature;
 
@@ -66,6 +68,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final StructureFeature<NoneFeatureConfiguration> JUNGLE_TEMPLE = (StructureFeature)register("jungle_temple", new JunglePyramidFeature(NoneFeatureConfiguration::deserialize));
     public static final StructureFeature<NoneFeatureConfiguration> DESERT_PYRAMID = (StructureFeature)register("desert_pyramid", new DesertPyramidFeature(NoneFeatureConfiguration::deserialize));
     public static final StructureFeature<NoneFeatureConfiguration> IGLOO = (StructureFeature)register("igloo", new IglooFeature(NoneFeatureConfiguration::deserialize));
+    public static final StructureFeature<RuinedPortalConfiguration> RUINED_PORTAL = (StructureFeature)register("ruined_portal", new RuinedPortalFeature(RuinedPortalConfiguration::deserialize));
     public static final StructureFeature<ShipwreckConfiguration> SHIPWRECK = (StructureFeature)register("shipwreck", new ShipwreckFeature(ShipwreckConfiguration::deserialize));
     public static final SwamplandHutFeature SWAMP_HUT = (SwamplandHutFeature)register("swamp_hut", new SwamplandHutFeature(NoneFeatureConfiguration::deserialize));
     public static final StructureFeature<NoneFeatureConfiguration> STRONGHOLD = (StructureFeature)register("stronghold", new StrongholdFeature(NoneFeatureConfiguration::deserialize));
@@ -74,8 +77,9 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final StructureFeature<NoneFeatureConfiguration> NETHER_BRIDGE = (StructureFeature)register("nether_bridge", new NetherFortressFeature(NoneFeatureConfiguration::deserialize));
     public static final StructureFeature<NoneFeatureConfiguration> END_CITY = (StructureFeature)register("end_city", new EndCityFeature(NoneFeatureConfiguration::deserialize));
     public static final StructureFeature<BuriedTreasureConfiguration> BURIED_TREASURE = (StructureFeature)register("buried_treasure", new BuriedTreasureFeature(BuriedTreasureConfiguration::deserialize));
-    public static final StructureFeature<VillageConfiguration> VILLAGE = (StructureFeature)register("village", new VillageFeature(VillageConfiguration::deserialize));
+    public static final StructureFeature<JigsawConfiguration> VILLAGE = (StructureFeature)register("village", new VillageFeature(JigsawConfiguration::deserialize));
     public static final StructureFeature<NoneFeatureConfiguration> NETHER_FOSSIL = (StructureFeature)register("nether_fossil", new NetherFossilFeature(NoneFeatureConfiguration::deserialize));
+    public static final StructureFeature<MultiJigsawConfiguration> BASTION_REMNANT = (StructureFeature)register("bastion_remnant", new BastionFeature(MultiJigsawConfiguration::deserialize));
     public static final Feature<NoneFeatureConfiguration> NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration::deserialize));
     public static final Feature<SmallTreeConfiguration> NORMAL_TREE = register("normal_tree", new TreeFeature(SmallTreeConfiguration::deserialize));
     public static final Feature<SmallTreeConfiguration> FANCY_TREE = register("fancy_tree", new FancyTreeFeature(SmallTreeConfiguration::deserialize));
@@ -141,6 +145,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         hashBiMap.put("Jungle_Pyramid".toLowerCase(Locale.ROOT), JUNGLE_TEMPLE);
         hashBiMap.put("Desert_Pyramid".toLowerCase(Locale.ROOT), DESERT_PYRAMID);
         hashBiMap.put("Igloo".toLowerCase(Locale.ROOT), IGLOO);
+        hashBiMap.put("Ruined_Portal".toLowerCase(Locale.ROOT), RUINED_PORTAL);
         hashBiMap.put("Shipwreck".toLowerCase(Locale.ROOT), SHIPWRECK);
         hashBiMap.put("Swamp_Hut".toLowerCase(Locale.ROOT), SWAMP_HUT);
         hashBiMap.put("Stronghold".toLowerCase(Locale.ROOT), STRONGHOLD);
@@ -151,6 +156,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         hashBiMap.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
         hashBiMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
         hashBiMap.put("Nether_Fossil".toLowerCase(Locale.ROOT), NETHER_FOSSIL);
+        hashBiMap.put("Bastion_Remnant".toLowerCase(Locale.ROOT), BASTION_REMNANT);
     });
     public static final List<StructureFeature<?>> NOISE_AFFECTING_FEATURES;
     private final Function<Dynamic<?>, ? extends FC> configurationFactory;

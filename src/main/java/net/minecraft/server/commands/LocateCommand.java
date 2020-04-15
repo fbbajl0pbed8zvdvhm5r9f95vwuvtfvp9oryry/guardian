@@ -19,7 +19,7 @@ public class LocateCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.locate.failed", new Object[0]));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("locate").requires((commandSourceStack) -> {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("locate").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.literal("Pillager_Outpost").executes((commandContext) -> {
             return locate((CommandSourceStack)commandContext.getSource(), "Pillager_Outpost");
@@ -29,6 +29,8 @@ public class LocateCommand {
             return locate((CommandSourceStack)commandContext.getSource(), "Mansion");
         }))).then(Commands.literal("Igloo").executes((commandContext) -> {
             return locate((CommandSourceStack)commandContext.getSource(), "Igloo");
+        }))).then(Commands.literal("Ruined_Portal").executes((commandContext) -> {
+            return locate((CommandSourceStack)commandContext.getSource(), "Ruined_Portal");
         }))).then(Commands.literal("Desert_Pyramid").executes((commandContext) -> {
             return locate((CommandSourceStack)commandContext.getSource(), "Desert_Pyramid");
         }))).then(Commands.literal("Jungle_Pyramid").executes((commandContext) -> {
@@ -53,6 +55,8 @@ public class LocateCommand {
             return locate((CommandSourceStack)commandContext.getSource(), "Village");
         }))).then(Commands.literal("Nether_Fossil").executes((commandContext) -> {
             return locate((CommandSourceStack)commandContext.getSource(), "Nether_Fossil");
+        }))).then(Commands.literal("Bastion_Remnant").executes((commandContext) -> {
+            return locate((CommandSourceStack)commandContext.getSource(), "Bastion_Remnant");
         })));
     }
 

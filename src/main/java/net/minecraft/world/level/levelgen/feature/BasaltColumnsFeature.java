@@ -29,7 +29,7 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         } else {
             int j = calculateHeight(random, columnFeatureConfiguration);
             boolean bl = random.nextFloat() < 0.9F;
-            int k = bl ? 5 : 8;
+            int k = Math.min(j, bl ? 5 : 8);
             int l = bl ? 50 : 15;
             boolean bl2 = false;
             Iterator var14 = BlockPos.randomBetweenClosed(random, l, blockPos2.getX() - k, blockPos2.getY(), blockPos2.getZ() - k, blockPos2.getX() + k, blockPos2.getY(), blockPos2.getZ() + k).iterator();

@@ -262,6 +262,7 @@ public class Items {
     public static final Item RED_MUSHROOM_BLOCK;
     public static final Item MUSHROOM_STEM;
     public static final Item IRON_BARS;
+    public static final Item CHAIN;
     public static final Item GLASS_PANE;
     public static final Item MELON;
     public static final Item VINE;
@@ -926,6 +927,7 @@ public class Items {
     public static final Item MUSIC_DISC_WARD;
     public static final Item MUSIC_DISC_11;
     public static final Item MUSIC_DISC_WAIT;
+    public static final Item MUSIC_DISC_PIGSTEP;
     public static final Item TRIDENT;
     public static final Item PHANTOM_MEMBRANE;
     public static final Item NAUTILUS_SHELL;
@@ -1265,6 +1267,7 @@ public class Items {
         RED_MUSHROOM_BLOCK = registerBlock(Blocks.RED_MUSHROOM_BLOCK, CreativeModeTab.TAB_DECORATIONS);
         MUSHROOM_STEM = registerBlock(Blocks.MUSHROOM_STEM, CreativeModeTab.TAB_DECORATIONS);
         IRON_BARS = registerBlock(Blocks.IRON_BARS, CreativeModeTab.TAB_DECORATIONS);
+        CHAIN = registerBlock(Blocks.CHAIN, CreativeModeTab.TAB_DECORATIONS);
         GLASS_PANE = registerBlock(Blocks.GLASS_PANE, CreativeModeTab.TAB_DECORATIONS);
         MELON = registerBlock(Blocks.MELON, CreativeModeTab.TAB_BUILDING_BLOCKS);
         VINE = registerBlock(Blocks.VINE, CreativeModeTab.TAB_DECORATIONS);
@@ -1929,6 +1932,7 @@ public class Items {
         MUSIC_DISC_WARD = registerItem((String)"music_disc_ward", new RecordItem(10, SoundEvents.MUSIC_DISC_WARD, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));
         MUSIC_DISC_11 = registerItem((String)"music_disc_11", new RecordItem(11, SoundEvents.MUSIC_DISC_11, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));
         MUSIC_DISC_WAIT = registerItem((String)"music_disc_wait", new RecordItem(12, SoundEvents.MUSIC_DISC_WAIT, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));
+        MUSIC_DISC_PIGSTEP = registerItem((String)"music_disc_pigstep", new RecordItem(13, SoundEvents.MUSIC_DISC_PIGSTEP, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));
         TRIDENT = registerItem((String)"trident", new TridentItem((new Item.Properties()).durability(250).tab(CreativeModeTab.TAB_COMBAT)));
         PHANTOM_MEMBRANE = registerItem("phantom_membrane", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
         NAUTILUS_SHELL = registerItem("nautilus_shell", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
