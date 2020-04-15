@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.class_3494$class_5145;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 
@@ -59,34 +58,34 @@ public interface Tag<T> {
      * mutable form of a tag.
      */
     class Builder {
-        private final List<class_3494$class_5145> entries = Lists.newArrayList();
+        private final List<Tag.TrackedEntry> entries = Lists.newArrayList();
 
         public static Tag.Builder create() {
             return new Tag.Builder();
         }
 
-        public Tag.Builder method_27064(class_3494$class_5145 lvt1) {
-            this.entries.add(lvt1);
+        public Tag.Builder add(Tag.TrackedEntry trackedEntry) {
+            this.entries.add(trackedEntry);
             return this;
         }
 
-        public Tag.Builder method_27065(Tag.Entry entry, String string) {
-            return this.method_27064(new class_3494$class_5145(entry, string));
+        public Tag.Builder add(Tag.Entry entry, String source) {
+            return this.add(new Tag.TrackedEntry(entry, source));
         }
 
-        public Tag.Builder add(Identifier id, String string) {
-            return this.method_27065(new Tag.ObjectEntry(id), string);
+        public Tag.Builder add(Identifier id, String source) {
+            return this.add(new Tag.ObjectEntry(id), source);
         }
 
-        public Tag.Builder addTag(Identifier id, String string) {
-            return this.method_27065(new Tag.TagEntry(id), string);
+        public Tag.Builder addTag(Identifier id, String source) {
+            return this.add(new Tag.TagEntry(id), source);
         }
 
         public <T> Optional<Tag<T>> build(Function<Identifier, Tag<T>> tagGetter, Function<Identifier, T> objectGetter) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
 
-            for (class_3494$class_5145 lvt5 : this.entries) {
-                if (!lvt5.method_27067().resolve(tagGetter, objectGetter, builder::add)) {
+            for (Tag.TrackedEntry trackedEntry : this.entries) {
+                if (!trackedEntry.getEntry().resolve(tagGetter, objectGetter, builder::add)) {
                     return Optional.empty();
                 }
             }
@@ -94,24 +93,24 @@ public interface Tag<T> {
             return Optional.of(Tag.of(builder.build()));
         }
 
-        public Stream<class_3494$class_5145> streamEntries() {
+        public Stream<Tag.TrackedEntry> streamEntries() {
             return this.entries.stream();
         }
 
-        public <T> Stream<class_3494$class_5145> streamUnresolvedEntries(Function<Identifier, Tag<T>> tagGetter, Function<Identifier, T> objectGetter) {
-            return this.streamEntries().filter(lvt2 -> !lvt2.method_27067().resolve(tagGetter, objectGetter, object -> {}));
+        public <T> Stream<Tag.TrackedEntry> streamUnresolvedEntries(Function<Identifier, Tag<T>> tagGetter, Function<Identifier, T> objectGetter) {
+            return this.streamEntries().filter(trackedEntry -> !trackedEntry.getEntry().resolve(tagGetter, objectGetter, object -> {}));
         }
 
-        public Tag.Builder read(JsonObject json, String string) {
+        public Tag.Builder read(JsonObject json, String source) {
             JsonArray jsonArray = JsonHelper.getArray(json, "values");
             List<Tag.Entry> list = Lists.newArrayList();
 
             for (JsonElement jsonElement : jsonArray) {
-                String string2 = JsonHelper.asString(jsonElement, "value");
-                if (string2.startsWith("#")) {
-                    list.add(new Tag.TagEntry(new Identifier(string2.substring(1))));
+                String string = JsonHelper.asString(jsonElement, "value");
+                if (string.startsWith("#")) {
+                    list.add(new Tag.TagEntry(new Identifier(string.substring(1))));
                 } else {
-                    list.add(new Tag.ObjectEntry(new Identifier(string2)));
+                    list.add(new Tag.ObjectEntry(new Identifier(string)));
                 }
             }
 
@@ -119,7 +118,7 @@ public interface Tag<T> {
                 this.entries.clear();
             }
 
-            list.forEach(entry -> this.entries.add(new class_3494$class_5145(entry, string)));
+            list.forEach(entry -> this.entries.add(new Tag.TrackedEntry(entry, source)));
             return this;
         }
 
@@ -127,8 +126,8 @@ public interface Tag<T> {
             JsonObject jsonObject = new JsonObject();
             JsonArray jsonArray = new JsonArray();
 
-            for (class_3494$class_5145 lvt4 : this.entries) {
-                lvt4.method_27067().addToJson(jsonArray);
+            for (Tag.TrackedEntry trackedEntry : this.entries) {
+                trackedEntry.getEntry().addToJson(jsonArray);
             }
 
             jsonObject.addProperty("replace", false);
@@ -202,6 +201,25 @@ public interface Tag<T> {
         @Override
         public String toString() {
             return "#" + this.id;
+        }
+    }
+
+    class TrackedEntry {
+        private final Tag.Entry entry;
+        private final String source;
+
+        private TrackedEntry(Tag.Entry entry, String source) {
+            this.entry = entry;
+            this.source = source;
+        }
+
+        public Tag.Entry getEntry() {
+            return this.entry;
+        }
+
+        @Override
+        public String toString() {
+            return this.entry.toString() + " (from " + this.source + ")";
         }
     }
 }

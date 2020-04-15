@@ -83,12 +83,12 @@ public class NetherFossilGenerator {
             StructureAccessor structureAccessor,
             ChunkGenerator<?> chunkGenerator,
             Random random,
-            BlockBox blockBox,
+            BlockBox boundingBox,
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            blockBox.encompass(this.structure.calculateBoundingBox(this.placementData, this.pos));
-            return super.generate(world, structureAccessor, chunkGenerator, random, blockBox, chunkPos, blockPos);
+            boundingBox.encompass(this.structure.calculateBoundingBox(this.placementData, this.pos));
+            return super.generate(world, structureAccessor, chunkGenerator, random, boundingBox, chunkPos, blockPos);
         }
     }
 }

@@ -15,7 +15,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.class_3494$class_5145;
 import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
@@ -49,7 +48,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
         this.tagBuilders
             .forEach(
                 (identifier, builder) -> {
-                    List<class_3494$class_5145> list = builder.streamUnresolvedEntries(function, function2).collect(Collectors.toList());
+                    List<Tag.TrackedEntry> list = builder.streamUnresolvedEntries(function, function2).collect(Collectors.toList());
                     if (!list.isEmpty()) {
                         throw new IllegalArgumentException(
                             String.format(

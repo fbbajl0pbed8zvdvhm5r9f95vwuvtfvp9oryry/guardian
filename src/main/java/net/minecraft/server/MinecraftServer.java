@@ -980,14 +980,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return new File(this.getRunDirectory(), string);
     }
 
-    public void info(String string) {
-        LOGGER.info(string);
-    }
-
-    public void warn(String string) {
-        LOGGER.warn(string);
-    }
-
     public ServerWorld getWorld(DimensionType dimensionType) {
         return this.worlds.get(dimensionType);
     }
@@ -1010,20 +1002,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public String[] getPlayerNames() {
         return this.playerManager.getPlayerNames();
-    }
-
-    public boolean isDebuggingEnabled() {
-        return false;
-    }
-
-    public void logError(String string) {
-        LOGGER.error(string);
-    }
-
-    public void log(String string) {
-        if (this.isDebuggingEnabled()) {
-            LOGGER.info(string);
-        }
     }
 
     public String getServerModName() {
@@ -1097,6 +1075,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.userName != null;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setServerName(String serverName) {
         this.displayName = serverName;
@@ -1105,10 +1087,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     @Environment(EnvType.CLIENT)
     public String getServerName() {
         return this.displayName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty, boolean bl) {
@@ -1303,13 +1281,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.networkIo;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean openToLan(GameMode gameMode, boolean cheatsAllowed, int port);
@@ -1318,13 +1296,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.ticks;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos pos, PlayerEntity player) {
@@ -1564,13 +1542,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    public Profiler getProfiler() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public MetricsData getMetricsData() {
         return this.metricsData;
+    }
+
+    public Profiler getProfiler() {
+        return this.profiler;
     }
 
     public Executor getWorkerExecutor() {
@@ -1657,7 +1635,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     private void method_24154() {
-        Blocks.method_26979();
+        Blocks.refreshShapeCache();
     }
 
     private void startMonitor(@Nullable TickDurationMonitor monitor) {

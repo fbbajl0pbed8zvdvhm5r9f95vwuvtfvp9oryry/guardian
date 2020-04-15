@@ -5,8 +5,8 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.structure.pool.EmptyPoolElement;
+import net.minecraft.structure.pool.LegacySinglePoolElement;
 import net.minecraft.structure.pool.ListPoolElement;
-import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.StructurePoolElement;
@@ -23,8 +23,20 @@ public class PillagerOutpostGenerator {
         ChunkGenerator<?> chunkGenerator, StructureManager structureManager, BlockPos pos, List<StructurePiece> pieces, ChunkRandom random
     ) {
         StructurePoolBasedGenerator.addPieces(
-            new Identifier("pillager_outpost/base_plates"), 7, PillagerOutpostGenerator.Piece::new, chunkGenerator, structureManager, pos, pieces, random
+            new Identifier("pillager_outpost/base_plates"),
+            7,
+            PillagerOutpostGenerator.Piece::new,
+            chunkGenerator,
+            structureManager,
+            pos,
+            pieces,
+            random,
+            true,
+            true
         );
+    }
+
+    public static void init() {
     }
 
     static {
@@ -33,7 +45,7 @@ public class PillagerOutpostGenerator {
                 new StructurePool(
                     new Identifier("pillager_outpost/base_plates"),
                     new Identifier("empty"),
-                    ImmutableList.of(Pair.of(new SinglePoolElement("pillager_outpost/base_plate"), 1)),
+                    ImmutableList.of(Pair.of(new LegacySinglePoolElement("pillager_outpost/base_plate"), 1)),
                     StructurePool.Projection.RIGID
                 )
             );
@@ -46,8 +58,10 @@ public class PillagerOutpostGenerator {
                         Pair.of(
                             new ListPoolElement(
                                 ImmutableList.of(
-                                    new SinglePoolElement("pillager_outpost/watchtower"),
-                                    new SinglePoolElement("pillager_outpost/watchtower_overgrown", ImmutableList.of(new BlockRotStructureProcessor(0.05F)))
+                                    new LegacySinglePoolElement("pillager_outpost/watchtower"),
+                                    new LegacySinglePoolElement(
+                                        "pillager_outpost/watchtower_overgrown", ImmutableList.of(new BlockRotStructureProcessor(0.05F))
+                                    )
                                 )
                             ),
                             1
@@ -61,7 +75,7 @@ public class PillagerOutpostGenerator {
                 new StructurePool(
                     new Identifier("pillager_outpost/feature_plates"),
                     new Identifier("empty"),
-                    ImmutableList.of(Pair.of(new SinglePoolElement("pillager_outpost/feature_plate"), 1)),
+                    ImmutableList.of(Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_plate"), 1)),
                     StructurePool.Projection.TERRAIN_MATCHING
                 )
             );
@@ -71,12 +85,12 @@ public class PillagerOutpostGenerator {
                     new Identifier("pillager_outpost/features"),
                     new Identifier("empty"),
                     ImmutableList.of(
-                        Pair.of(new SinglePoolElement("pillager_outpost/feature_cage1"), 1),
-                        Pair.of(new SinglePoolElement("pillager_outpost/feature_cage2"), 1),
-                        Pair.of(new SinglePoolElement("pillager_outpost/feature_logs"), 1),
-                        Pair.of(new SinglePoolElement("pillager_outpost/feature_tent1"), 1),
-                        Pair.of(new SinglePoolElement("pillager_outpost/feature_tent2"), 1),
-                        Pair.of(new SinglePoolElement("pillager_outpost/feature_targets"), 1),
+                        Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_cage1"), 1),
+                        Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_cage2"), 1),
+                        Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_logs"), 1),
+                        Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_tent1"), 1),
+                        Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_tent2"), 1),
+                        Pair.of(new LegacySinglePoolElement("pillager_outpost/feature_targets"), 1),
                         Pair.of(EmptyPoolElement.INSTANCE, 6)
                     ),
                     StructurePool.Projection.RIGID

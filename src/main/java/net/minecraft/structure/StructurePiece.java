@@ -89,7 +89,7 @@ public abstract class StructurePiece {
         StructureAccessor structureAccessor,
         ChunkGenerator<?> chunkGenerator,
         Random random,
-        BlockBox blockBox,
+        BlockBox boundingBox,
         ChunkPos chunkPos,
         BlockPos blockPos
     );

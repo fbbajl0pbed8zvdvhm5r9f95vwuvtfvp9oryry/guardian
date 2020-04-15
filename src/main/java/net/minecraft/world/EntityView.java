@@ -39,7 +39,7 @@ public interface EntityView {
 
         for (Entity entity2 : this.getEntities(entity, voxelShape.getBoundingBox())) {
             if (!entity2.removed
-                && entity2.field_23807
+                && entity2.inanimate
                 && (entity == null || !entity2.isConnectedThroughVehicle(entity))
                 && VoxelShapes.matchesAnywhere(voxelShape, VoxelShapes.cuboid(entity2.getBoundingBox()), BooleanBiFunction.AND)) {
                 return false;

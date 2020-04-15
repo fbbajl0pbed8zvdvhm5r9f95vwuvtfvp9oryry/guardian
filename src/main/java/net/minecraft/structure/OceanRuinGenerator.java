@@ -267,7 +267,7 @@ public class OceanRuinGenerator {
             StructureAccessor structureAccessor,
             ChunkGenerator<?> chunkGenerator,
             Random random,
-            BlockBox blockBox,
+            BlockBox boundingBox,
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
@@ -282,7 +282,7 @@ public class OceanRuinGenerator {
                 )
                 .add(this.pos);
             this.pos = new BlockPos(this.pos.getX(), this.method_14829(this.pos, world, blockPos2), this.pos.getZ());
-            return super.generate(world, structureAccessor, chunkGenerator, random, blockBox, chunkPos, blockPos);
+            return super.generate(world, structureAccessor, chunkGenerator, random, boundingBox, chunkPos, blockPos);
         }
 
         private int method_14829(BlockPos blockPos, BlockView blockView, BlockPos blockPos2) {

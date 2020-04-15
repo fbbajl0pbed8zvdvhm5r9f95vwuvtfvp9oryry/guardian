@@ -121,7 +121,7 @@ public class ShipwreckGenerator {
             StructureAccessor structureAccessor,
             ChunkGenerator<?> chunkGenerator,
             Random random,
-            BlockBox blockBox,
+            BlockBox boundingBox,
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
@@ -146,7 +146,7 @@ public class ShipwreckGenerator {
 
             int m = this.grounded ? i - blockPos2.getY() / 2 - random.nextInt(3) : j;
             this.pos = new BlockPos(this.pos.getX(), m, this.pos.getZ());
-            return super.generate(world, structureAccessor, chunkGenerator, random, blockBox, chunkPos, blockPos);
+            return super.generate(world, structureAccessor, chunkGenerator, random, boundingBox, chunkPos, blockPos);
         }
     }
 }

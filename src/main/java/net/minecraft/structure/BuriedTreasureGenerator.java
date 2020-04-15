@@ -35,7 +35,7 @@ public class BuriedTreasureGenerator {
             StructureAccessor structureAccessor,
             ChunkGenerator<?> chunkGenerator,
             Random random,
-            BlockBox blockBox,
+            BlockBox boundingBox,
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
@@ -67,7 +67,7 @@ public class BuriedTreasureGenerator {
                     }
 
                     this.boundingBox = new BlockBox(mutable.getX(), mutable.getY(), mutable.getZ(), mutable.getX(), mutable.getY(), mutable.getZ());
-                    return this.addChest(world, blockBox, random, mutable, LootTables.BURIED_TREASURE_CHEST, null);
+                    return this.addChest(world, boundingBox, random, mutable, LootTables.BURIED_TREASURE_CHEST, null);
                 }
 
                 mutable.move(0, -1, 0);
