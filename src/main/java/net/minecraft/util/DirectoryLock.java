@@ -17,7 +17,10 @@ public class DirectoryLock implements AutoCloseable {
 
     public static DirectoryLock create(Path path) throws IOException {
         Path path2 = path.resolve("session.lock");
-        Files.createDirectories(path);
+        if (!Files.isDirectory(path)) {
+            Files.createDirectories(path);
+        }
+
         FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.DELETE_ON_CLOSE);
 
         try {

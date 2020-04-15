@@ -231,15 +231,14 @@ public class ChatComponent extends GuiComponent {
     @Nullable
     public Component getClickedComponentAt(double d, double e) {
         if (this.isChatFocused() && !this.minecraft.options.hideGui && this.isChatVisible()) {
-            double f = this.getScale() * (this.minecraft.options.chatLineSpacing + 1.0);
-            double g = d - 2.0;
-            double h = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
-            g = Mth.floor(g / f);
-            h = Mth.floor(h / f);
-            if (!(g < 0.0) && !(h < 0.0)) {
+            double f = d - 2.0;
+            double g = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
+            f = Mth.floor(f / this.getScale());
+            g = Mth.floor(g / (this.getScale() * (this.minecraft.options.chatLineSpacing + 1.0)));
+            if (!(f < 0.0) && !(g < 0.0)) {
                 int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
-                if (g <= Mth.floor(this.getWidth() / this.getScale()) && h < 9 * i + i) {
-                    int j = (int)(h / 9.0 + this.chatScrollbarPos);
+                if (f <= Mth.floor(this.getWidth() / this.getScale()) && g < 9 * i + i) {
+                    int j = (int)(g / 9.0 + this.chatScrollbarPos);
                     if (j >= 0 && j < this.trimmedMessages.size()) {
                         GuiMessage guiMessage = this.trimmedMessages.get(j);
                         int k = 0;
@@ -247,7 +246,7 @@ public class ChatComponent extends GuiComponent {
                         for (Component component : guiMessage.getMessage()) {
                             if (component instanceof TextComponent) {
                                 k += this.minecraft.font.width(ComponentRenderUtils.stripColor(((TextComponent)component).getText(), false));
-                                if (k > g) {
+                                if (k > f) {
                                     return component;
                                 }
                             }

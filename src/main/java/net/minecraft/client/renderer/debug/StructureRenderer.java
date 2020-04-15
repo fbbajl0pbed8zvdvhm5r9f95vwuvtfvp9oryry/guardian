@@ -40,6 +40,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
             for (BoundingBox boundingBox : this.postMainBoxes.get(dimensionType).values()) {
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
                     LevelRenderer.renderLineBox(
+                        poseStack,
                         vertexConsumer,
                         boundingBox.x0 - d,
                         boundingBox.y0 - e,
@@ -47,6 +48,9 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                         boundingBox.x1 + 1 - d,
                         boundingBox.y1 + 1 - e,
                         boundingBox.z1 + 1 - f,
+                        1.0F,
+                        1.0F,
+                        1.0F,
                         1.0F,
                         1.0F,
                         1.0F,
@@ -64,6 +68,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockPos.closerThan(boundingBox2.getCenter(), 500.0)) {
                     if (boolean_) {
                         LevelRenderer.renderLineBox(
+                            poseStack,
                             vertexConsumer,
                             boundingBox2.x0 - d,
                             boundingBox2.y0 - e,
@@ -74,10 +79,14 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                             0.0F,
                             1.0F,
                             0.0F,
-                            1.0F
+                            1.0F,
+                            0.0F,
+                            1.0F,
+                            0.0F
                         );
                     } else {
                         LevelRenderer.renderLineBox(
+                            poseStack,
                             vertexConsumer,
                             boundingBox2.x0 - d,
                             boundingBox2.y0 - e,
@@ -88,6 +97,9 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                             0.0F,
                             0.0F,
                             1.0F,
+                            1.0F,
+                            0.0F,
+                            0.0F,
                             1.0F
                         );
                     }
