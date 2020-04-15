@@ -101,16 +101,8 @@ public abstract class BlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public double distanceToSqr(double d, double e, double f) {
-        double g = this.worldPosition.getX() + 0.5 - d;
-        double h = this.worldPosition.getY() + 0.5 - e;
-        double i = this.worldPosition.getZ() + 0.5 - f;
-        return g * g + h * h + i * i;
-    }
-
-    @Environment(EnvType.CLIENT)
     public double getViewDistance() {
-        return 4096.0;
+        return 64.0;
     }
 
     public BlockPos getBlockPos() {

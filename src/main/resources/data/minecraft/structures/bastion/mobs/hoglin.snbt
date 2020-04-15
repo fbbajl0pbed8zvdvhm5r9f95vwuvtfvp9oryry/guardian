@@ -1,0 +1,24 @@
+{
+    size: [2, 3, 2],
+    data: [
+        {pos: [0, 0, 1], state: "minecraft:jigsaw{orientation:down_north}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:mob_connector", pool: "minecraft:empty", target: "minecraft:empty"}},
+        {pos: [0, 0, 0], state: "minecraft:air"},
+        {pos: [1, 0, 0], state: "minecraft:air"},
+        {pos: [1, 0, 1], state: "minecraft:air"},
+        {pos: [0, 1, 0], state: "minecraft:air"},
+        {pos: [1, 1, 0], state: "minecraft:air"},
+        {pos: [0, 1, 1], state: "minecraft:air"},
+        {pos: [1, 1, 1], state: "minecraft:air"},
+        {pos: [0, 2, 0], state: "minecraft:air"},
+        {pos: [1, 2, 0], state: "minecraft:air"},
+        {pos: [0, 2, 1], state: "minecraft:air"},
+        {pos: [1, 2, 1], state: "minecraft:air"}
+    ],
+    entities: [
+        {blockPos: [0, 1, 1], pos: [0.9477463925679785d, 1.0d, 1.003903516264927d], nbt: {AbsorptionAmount: 0.0f, Age: 0, Air: 300s, ArmorDropChances: [0.085f, 0.085f, 0.085f, 0.085f], ArmorItems: [{}, {}, {}, {}], Attributes: [{Base: 40.0d, Name: "generic.max_health"}, {Base: 0.5d, Name: "generic.knockback_resistance"}, {Base: 0.4000000059604645d, Name: "generic.movement_speed"}, {Base: 0.0d, Name: "generic.armor"}, {Base: 0.0d, Name: "generic.armor_toughness"}, {Base: 16.0d, Name: "generic.follow_range"}, {Base: 0.0d, Name: "generic.attack_knockback"}, {Base: 6.0d, Name: "generic.attack_damage"}], Brain: {memories: {}}, CanPickUpLoot: 0b, DeathTime: 0s, Dimension: -1, FallDistance: 0.0f, FallFlying: 0b, Fire: -1s, ForcedAge: 0, HandDropChances: [0.085f, 0.085f], HandItems: [{}, {}], Health: 40.0f, HurtByTimestamp: 0, HurtTime: 0s, InLove: 0, Invulnerable: 0b, LeftHanded: 0b, Motion: [0.0d, -0.0784000015258789d, 0.0d], OnGround: 1b, PersistenceRequired: 1b, PortalCooldown: 0, Pos: [-989.052253607432d, 85.0d, 1798.003903516265d], Rotation: [91.60327f, 0.0f], UUID: [I; -322419511, 2040089651, -1399761558, 1444953577], id: "minecraft:hoglin"}}
+    ],
+    palette: [
+        "minecraft:jigsaw{orientation:down_north}",
+        "minecraft:air"
+    ]
+}

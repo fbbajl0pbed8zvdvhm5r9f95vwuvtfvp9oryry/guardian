@@ -23,6 +23,8 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -309,7 +311,8 @@ public class StructureTemplate {
                     structurePlaceSettings.getMirror(),
                     structurePlaceSettings.getRotation(),
                     structurePlaceSettings.getRotationPivot(),
-                    boundingBox
+                    boundingBox,
+                    structurePlaceSettings.shouldFinalizeEntities()
                 );
             }
 
@@ -367,7 +370,7 @@ public class StructureTemplate {
     }
 
     private void placeEntities(
-        LevelAccessor levelAccessor, BlockPos blockPos, Mirror mirror, Rotation rotation, BlockPos blockPos2, @Nullable BoundingBox boundingBox
+        LevelAccessor levelAccessor, BlockPos blockPos, Mirror mirror, Rotation rotation, BlockPos blockPos2, @Nullable BoundingBox boundingBox, boolean bl
     ) {
         for (StructureTemplate.StructureEntityInfo structureEntityInfo : this.entityInfoList) {
             BlockPos blockPos3 = transform(structureEntityInfo.blockPos, mirror, rotation, blockPos2).offset(blockPos);
@@ -381,12 +384,22 @@ public class StructureTemplate {
                 listTag.add(DoubleTag.valueOf(vec32.z));
                 compoundTag.put("Pos", listTag);
                 compoundTag.remove("UUID");
-                createEntityIgnoreException(levelAccessor, compoundTag).ifPresent(entity -> {
-                    float f = entity.mirror(mirror);
-                    f += entity.yRot - entity.rotate(rotation);
-                    entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.xRot);
-                    levelAccessor.addFreshEntity(entity);
-                });
+                createEntityIgnoreException(levelAccessor, compoundTag)
+                    .ifPresent(
+                        entity -> {
+                            float f = entity.mirror(mirror);
+                            f += entity.yRot - entity.rotate(rotation);
+                            entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.xRot);
+                            if (bl && entity instanceof Mob) {
+                                ((Mob)entity)
+                                    .finalizeSpawn(
+                                        levelAccessor, levelAccessor.getCurrentDifficultyAt(new BlockPos(vec32)), MobSpawnType.STRUCTURE, null, compoundTag
+                                    );
+                            }
+
+                            levelAccessor.addFreshEntity(entity);
+                        }
+                    );
             }
         }
     }
@@ -497,10 +510,13 @@ public class StructureTemplate {
     }
 
     public BoundingBox getBoundingBox(StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
-        Rotation rotation = structurePlaceSettings.getRotation();
-        BlockPos blockPos2 = structurePlaceSettings.getRotationPivot();
+        return this.getBoundingBox(
+            blockPos, structurePlaceSettings.getRotation(), structurePlaceSettings.getRotationPivot(), structurePlaceSettings.getMirror()
+        );
+    }
+
+    public BoundingBox getBoundingBox(BlockPos blockPos, Rotation rotation, BlockPos blockPos2, Mirror mirror) {
         BlockPos blockPos3 = this.getSize(rotation);
-        Mirror mirror = structurePlaceSettings.getMirror();
         int i = blockPos2.getX();
         int j = blockPos2.getZ();
         int k = blockPos3.getX() - 1;
