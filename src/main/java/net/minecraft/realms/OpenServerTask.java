@@ -62,7 +62,7 @@ public class OpenServerTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Failed to open server", exception);
-                this.error("Failed to open the server");
+                this.method_27453("Failed to open the server");
             }
         }
     }

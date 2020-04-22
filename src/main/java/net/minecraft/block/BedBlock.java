@@ -83,7 +83,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             }
         }
 
-        if (!world.dimension.canPlayersSleep() || world.getBiome(pos) == Biomes.NETHER_WASTES) {
+        if (!method_27352(world, pos)) {
             world.removeBlock(pos, false);
             BlockPos blockPos = pos.offset(state.get(FACING).getOpposite());
             if (world.getBlockState(blockPos).getBlock() == this) {
@@ -108,6 +108,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             });
             return ActionResult.SUCCESS;
         }
+    }
+
+    public static boolean method_27352(World world, BlockPos blockPos) {
+        return world.dimension.canPlayersSleep() && world.getBiome(blockPos) != Biomes.NETHER_WASTES;
     }
 
     private boolean isFree(World world, BlockPos pos) {
@@ -211,12 +215,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return blockState.get(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static DoubleBlockProperties.Type method_24164(BlockState blockState) {
-        BedPart bedPart = blockState.get(PART);
-        return bedPart == BedPart.HEAD ? DoubleBlockProperties.Type.FIRST : DoubleBlockProperties.Type.SECOND;
-    }
-
     public static Optional<Vec3d> findWakeUpPosition(EntityType<?> type, WorldView worldView, BlockPos pos, int index) {
         Direction direction = worldView.getBlockState(pos).get(FACING);
         int i = pos.getX();
@@ -245,6 +243,12 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
 
         return Optional.empty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DoubleBlockProperties.Type method_24164(BlockState blockState) {
+        BedPart bedPart = blockState.get(PART);
+        return bedPart == BedPart.HEAD ? DoubleBlockProperties.Type.FIRST : DoubleBlockProperties.Type.SECOND;
     }
 
     public static Optional<Vec3d> canWakeUpAt(EntityType<?> type, WorldView worldView, BlockPos pos) {
@@ -307,11 +311,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    @Override
-    public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -322,6 +321,11 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     public long getRenderingSeed(BlockState state, BlockPos pos) {
         BlockPos blockPos = pos.offset(state.get(FACING), state.get(PART) == BedPart.HEAD ? 0 : 1);
         return MathHelper.hashCode(blockPos.getX(), pos.getY(), blockPos.getZ());
+    }
+
+    @Override
+    public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
+        return false;
     }
 }
 

@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -472,7 +473,7 @@ public class CompoundTag implements Tag {
             return new LiteralText("{}");
         }
 
-        Text text = new LiteralText("{");
+        MutableText mutableText = new LiteralText("{");
         Collection<String> collection = this.tags.keySet();
         if (LOGGER.isDebugEnabled()) {
             List<String> list = Lists.newArrayList(this.tags.keySet());
@@ -481,31 +482,31 @@ public class CompoundTag implements Tag {
         }
 
         if (!indent.isEmpty()) {
-            text.append("\n");
+            mutableText.append("\n");
         }
 
         Iterator<String> iterator = collection.iterator();
 
         while (iterator.hasNext()) {
             String string = iterator.next();
-            Text text2 = new LiteralText(Strings.repeat(indent, depth + 1))
+            MutableText mutableText2 = new LiteralText(Strings.repeat(indent, depth + 1))
                 .append(prettyPrintTagKey(string))
                 .append(String.valueOf(':'))
                 .append(" ")
                 .append(this.tags.get(string).toText(indent, depth + 1));
             if (iterator.hasNext()) {
-                text2.append(String.valueOf(',')).append(indent.isEmpty() ? " " : "\n");
+                mutableText2.append(String.valueOf(',')).append(indent.isEmpty() ? " " : "\n");
             }
 
-            text.append(text2);
+            mutableText.append(mutableText2);
         }
 
         if (!indent.isEmpty()) {
-            text.append("\n").append(Strings.repeat(indent, depth));
+            mutableText.append("\n").append(Strings.repeat(indent, depth));
         }
 
-        text.append("}");
-        return text;
+        mutableText.append("}");
+        return mutableText;
     }
 }
 

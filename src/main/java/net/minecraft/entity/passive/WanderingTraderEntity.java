@@ -105,12 +105,6 @@ public class WanderingTraderEntity extends AbstractTraderEntity {
     @Override
     public boolean interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        boolean bl = itemStack.getItem() == Items.NAME_TAG;
-        if (bl) {
-            itemStack.useOnEntity(player, this, hand);
-            return true;
-        }
-
         if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (hand == Hand.MAIN_HAND) {
                 player.incrementStat(Stats.TALKED_TO_VILLAGER);

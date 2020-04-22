@@ -32,6 +32,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.Rect2i;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.CommandSource;
 import net.minecraft.text.Texts;
@@ -119,7 +120,7 @@ public class CommandSuggestor {
                 int i = 0;
 
                 for (Suggestion suggestion : suggestions.getList()) {
-                    i = Math.max(i, this.textRenderer.getStringWidth(suggestion.getText()));
+                    i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
 
                 int j = MathHelper.clamp(
@@ -237,7 +238,7 @@ public class CommandSuggestor {
         for (Entry<CommandNode<CommandSource>, String> entry : map.entrySet()) {
             if (!(entry.getKey() instanceof LiteralCommandNode)) {
                 list.add(formatting + entry.getValue());
-                i = Math.max(i, this.textRenderer.getStringWidth(entry.getValue()));
+                i = Math.max(i, this.textRenderer.getWidth(entry.getValue()));
             }
         }
 
@@ -302,17 +303,17 @@ public class CommandSuggestor {
         return stringBuilder.toString();
     }
 
-    public void render(int mouseX, int mouseY) {
+    public void render(MatrixStack matrixStack, int i, int j) {
         if (this.window != null) {
-            this.window.render(mouseX, mouseY);
+            this.window.render(matrixStack, i, j);
         } else {
-            int i = 0;
+            int k = 0;
 
             for (String string : this.messages) {
-                int j = this.chatScreenSized ? this.owner.height - 14 - 13 - 12 * i : 72 + 12 * i;
-                DrawableHelper.fill(this.x - 1, j, this.x + this.width + 1, j + 12, this.color);
-                this.textRenderer.drawWithShadow(string, this.x, j + 2, -1);
-                i++;
+                int l = this.chatScreenSized ? this.owner.height - 14 - 13 - 12 * k : 72 + 12 * k;
+                DrawableHelper.fill(matrixStack, this.x - 1, l, this.x + this.width + 1, l + 12, this.color);
+                this.textRenderer.drawWithShadow(matrixStack, string, this.x, l + 2, -1);
+                k++;
             }
         }
     }
@@ -342,22 +343,23 @@ public class CommandSuggestor {
             this.select(0);
         }
 
-        public void render(int mouseX, int mouseY) {
-            int i = Math.min(this.suggestions.getList().size(), CommandSuggestor.this.maxSuggestionSize);
-            int j = -5592406;
+        public void render(MatrixStack matrixStack, int i, int j) {
+            int k = Math.min(this.suggestions.getList().size(), CommandSuggestor.this.maxSuggestionSize);
+            int l = -5592406;
             boolean bl = this.inWindowIndex > 0;
-            boolean bl2 = this.suggestions.getList().size() > this.inWindowIndex + i;
+            boolean bl2 = this.suggestions.getList().size() > this.inWindowIndex + k;
             boolean bl3 = bl || bl2;
-            boolean bl4 = this.mouse.x != mouseX || this.mouse.y != mouseY;
+            boolean bl4 = this.mouse.x != i || this.mouse.y != j;
             if (bl4) {
-                this.mouse = new Vec2f(mouseX, mouseY);
+                this.mouse = new Vec2f(i, j);
             }
 
             if (bl3) {
                 DrawableHelper.fill(
-                    this.area.getX(), this.area.getY() - 1, this.area.getX() + this.area.getWidth(), this.area.getY(), CommandSuggestor.this.color
+                    matrixStack, this.area.getX(), this.area.getY() - 1, this.area.getX() + this.area.getWidth(), this.area.getY(), CommandSuggestor.this.color
                 );
                 DrawableHelper.fill(
+                    matrixStack,
                     this.area.getX(),
                     this.area.getY() + this.area.getHeight(),
                     this.area.getX() + this.area.getWidth(),
@@ -365,20 +367,21 @@ public class CommandSuggestor {
                     CommandSuggestor.this.color
                 );
                 if (bl) {
-                    for (int k = 0; k < this.area.getWidth(); k++) {
-                        if (k % 2 == 0) {
-                            DrawableHelper.fill(this.area.getX() + k, this.area.getY() - 1, this.area.getX() + k + 1, this.area.getY(), -1);
+                    for (int m = 0; m < this.area.getWidth(); m++) {
+                        if (m % 2 == 0) {
+                            DrawableHelper.fill(matrixStack, this.area.getX() + m, this.area.getY() - 1, this.area.getX() + m + 1, this.area.getY(), -1);
                         }
                     }
                 }
 
                 if (bl2) {
-                    for (int l = 0; l < this.area.getWidth(); l++) {
-                        if (l % 2 == 0) {
+                    for (int n = 0; n < this.area.getWidth(); n++) {
+                        if (n % 2 == 0) {
                             DrawableHelper.fill(
-                                this.area.getX() + l,
+                                matrixStack,
+                                this.area.getX() + n,
                                 this.area.getY() + this.area.getHeight(),
-                                this.area.getX() + l + 1,
+                                this.area.getX() + n + 1,
                                 this.area.getY() + this.area.getHeight() + 1,
                                 -1
                             );
@@ -389,21 +392,19 @@ public class CommandSuggestor {
 
             boolean bl5 = false;
 
-            for (int m = 0; m < i; m++) {
-                Suggestion suggestion = this.suggestions.getList().get(m + this.inWindowIndex);
+            for (int o = 0; o < k; o++) {
+                Suggestion suggestion = this.suggestions.getList().get(o + this.inWindowIndex);
                 DrawableHelper.fill(
+                    matrixStack,
                     this.area.getX(),
-                    this.area.getY() + 12 * m,
+                    this.area.getY() + 12 * o,
                     this.area.getX() + this.area.getWidth(),
-                    this.area.getY() + 12 * m + 12,
+                    this.area.getY() + 12 * o + 12,
                     CommandSuggestor.this.color
                 );
-                if (mouseX > this.area.getX()
-                    && mouseX < this.area.getX() + this.area.getWidth()
-                    && mouseY > this.area.getY() + 12 * m
-                    && mouseY < this.area.getY() + 12 * m + 12) {
+                if (i > this.area.getX() && i < this.area.getX() + this.area.getWidth() && j > this.area.getY() + 12 * o && j < this.area.getY() + 12 * o + 12) {
                     if (bl4) {
-                        this.select(m + this.inWindowIndex);
+                        this.select(o + this.inWindowIndex);
                     }
 
                     bl5 = true;
@@ -411,14 +412,18 @@ public class CommandSuggestor {
 
                 CommandSuggestor.this.textRenderer
                     .drawWithShadow(
-                        suggestion.getText(), this.area.getX() + 1, this.area.getY() + 2 + 12 * m, m + this.inWindowIndex == this.selection ? -256 : -5592406
+                        matrixStack,
+                        suggestion.getText(),
+                        this.area.getX() + 1,
+                        this.area.getY() + 2 + 12 * o,
+                        o + this.inWindowIndex == this.selection ? -256 : -5592406
                     );
             }
 
             if (bl5) {
                 Message message = this.suggestions.getList().get(this.selection).getTooltip();
                 if (message != null) {
-                    CommandSuggestor.this.owner.renderTooltip(Texts.toText(message).asFormattedString(), mouseX, mouseY);
+                    CommandSuggestor.this.owner.renderTooltip(matrixStack, Texts.toText(message), i, j);
                 }
             }
         }

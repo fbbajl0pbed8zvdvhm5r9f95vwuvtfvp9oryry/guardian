@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Queues;
 import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
@@ -37,6 +38,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5195;
+import net.minecraft.class_5219;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -114,6 +117,7 @@ import net.minecraft.client.search.SearchManager;
 import net.minecraft.client.search.SearchableContainer;
 import net.minecraft.client.search.TextSearchableContainer;
 import net.minecraft.client.sound.MusicTracker;
+import net.minecraft.client.sound.MusicType;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.texture.PaintingManager;
 import net.minecraft.client.texture.PlayerSkinProvider;
@@ -127,6 +131,7 @@ import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.Session;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.WindowProvider;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.entity.Entity;
@@ -199,12 +204,8 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.util.snooper.SnooperListener;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.WorldSaveHandler;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.dimension.TheEndDimension;
-import net.minecraft.world.dimension.TheNetherDimension;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
@@ -216,7 +217,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private static MinecraftClient instance;
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_SYSTEM_MAC = Util.getOperatingSystem() == Util.OperatingSystem.OSX;
-    public static final Identifier DEFAULT_TEXT_RENDERER_ID = new Identifier("default");
+    public static final Identifier DEFAULT_FONT_ID = new Identifier("default");
+    public static final Identifier UNICODE_FONT_ID = new Identifier("uniform");
     public static final Identifier ALT_TEXT_RENDERER_ID = new Identifier("alt");
     private static final CompletableFuture<Unit> COMPLETED_UNIT_FUTURE = CompletableFuture.completedFuture(Unit.INSTANCE);
     private final File resourcePackDir;
@@ -360,7 +362,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         Bootstrap.initialize();
         Bootstrap.logMissing();
-        KeybindText.i18n = KeyBinding::getLocalizedName;
+        KeybindText.setTranslator(KeyBinding::getLocalizedName);
         this.dataFixer = Schemas.getFixer();
         this.toastManager = new ToastManager(this);
         this.tutorialManager = new TutorialManager(this);
@@ -417,15 +419,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.splashTextLoader = new SplashTextResourceSupplier(this.session);
         this.resourceManager.registerListener(this.splashTextLoader);
         this.musicTracker = new MusicTracker(this);
-        this.fontManager = new FontManager(this.textureManager, this.forcesUnicodeFont());
+        this.fontManager = new FontManager(this.textureManager);
+        this.textRenderer = this.fontManager.createTextRenderer();
         this.resourceManager.registerListener(this.fontManager.getResourceReloadListener());
-        TextRenderer textRenderer = this.fontManager.getTextRenderer(DEFAULT_TEXT_RENDERER_ID);
-        if (textRenderer == null) {
-            throw new IllegalStateException("Default font is null");
-        }
-
-        this.textRenderer = textRenderer;
-        this.textRenderer.setRightToLeft(this.languageManager.isRightToLeft());
+        this.initFont(this.forcesUnicodeFont());
         this.resourceManager.registerListener(new GrassColormapResourceSupplier());
         this.resourceManager.registerListener(new FoliageColormapResourceSupplier());
         this.window.setPhase("Startup");
@@ -597,6 +594,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.cleanUpAfterCrash();
             printCrashReport(crashReport);
         }
+    }
+
+    void initFont(boolean forcesUnicode) {
+        this.fontManager.setIdOverrides(forcesUnicode ? ImmutableMap.of(DEFAULT_FONT_ID, UNICODE_FONT_ID) : ImmutableMap.of());
+        this.textRenderer.setRightToLeft(this.languageManager.isRightToLeft());
     }
 
     private void initializeSearchableContainers() {
@@ -934,13 +936,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.profiler.swap("gameRenderer");
             this.gameRenderer.render(this.paused ? this.pausedTickDelta : this.renderTickCounter.tickDelta, l, tick);
             this.profiler.swap("toasts");
-            this.toastManager.draw();
+            this.toastManager.draw(new MatrixStack());
             this.profiler.pop();
         }
 
         if (this.tickProfilerResult != null) {
             this.profiler.push("fpsPie");
-            this.drawProfilerResults(this.tickProfilerResult);
+            this.drawProfilerResults(new MatrixStack(), this.tickProfilerResult);
             this.profiler.pop();
         }
 
@@ -1098,7 +1100,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    private void drawProfilerResults(ProfileResult profileResult) {
+    private void drawProfilerResults(MatrixStack matrixStack, ProfileResult profileResult) {
         List<ProfilerTiming> list = profileResult.getTimings(this.openProfilerSection);
         ProfilerTiming profilerTiming = list.remove(0);
         RenderSystem.clear(256, IS_SYSTEM_MAC);
@@ -1174,9 +1176,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         int v = 16777215;
-        this.textRenderer.drawWithShadow(string2, j - 160, k - 80 - 16, 16777215);
+        this.textRenderer.drawWithShadow(matrixStack, string2, j - 160, k - 80 - 16, 16777215);
         string2 = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
-        this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getStringWidth(string2), k - 80 - 16, 16777215);
+        this.textRenderer.drawWithShadow(matrixStack, string2, j + 160 - this.textRenderer.getWidth(string2), k - 80 - 16, 16777215);
 
         for (int w = 0; w < list.size(); w++) {
             ProfilerTiming profilerTiming3 = list.get(w);
@@ -1188,12 +1190,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
 
             String string3 = stringBuilder.append(profilerTiming3.name).toString();
-            this.textRenderer.drawWithShadow(string3, j - 160, k + 80 + w * 8 + 20, profilerTiming3.getColor());
+            this.textRenderer.drawWithShadow(matrixStack, string3, j - 160, k + 80 + w * 8 + 20, profilerTiming3.getColor());
             string3 = decimalFormat.format(profilerTiming3.parentSectionUsagePercentage) + "%";
             this.textRenderer
-                .drawWithShadow(string3, j + 160 - 50 - this.textRenderer.getStringWidth(string3), k + 80 + w * 8 + 20, profilerTiming3.getColor());
+                .drawWithShadow(matrixStack, string3, j + 160 - 50 - this.textRenderer.getWidth(string3), k + 80 + w * 8 + 20, profilerTiming3.getColor());
             string3 = decimalFormat.format(profilerTiming3.totalUsagePercentage) + "%";
-            this.textRenderer.drawWithShadow(string3, j + 160 - this.textRenderer.getStringWidth(string3), k + 80 + w * 8 + 20, profilerTiming3.getColor());
+            this.textRenderer
+                .drawWithShadow(matrixStack, string3, j + 160 - this.textRenderer.getWidth(string3), k + 80 + w * 8 + 20, profilerTiming3.getColor());
         }
     }
 
@@ -1423,7 +1426,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.soundManager.tick(this.paused);
         if (this.world != null) {
             if (!this.paused) {
-                this.world.setMobSpawnOptions(this.world.getDifficulty() != Difficulty.PEACEFUL, true);
                 this.tutorialManager.tick();
 
                 try {
@@ -1565,7 +1567,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.handleBlockBreaking(this.currentScreen == null && this.options.keyAttack.isPressed() && this.mouse.isCursorLocked());
     }
 
-    public void startIntegratedServer(String name, String displayName, @Nullable LevelInfo levelInfo) {
+    public void startIntegratedServer(String name, @Nullable LevelInfo levelInfo) {
         this.disconnect();
 
         LevelStorage.Session session;
@@ -1578,15 +1580,18 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             return;
         }
 
-        WorldSaveHandler worldSaveHandler = session.createSaveHandler(null);
-        LevelProperties levelProperties = worldSaveHandler.readProperties();
-        if (levelProperties == null && levelInfo != null) {
-            levelProperties = new LevelProperties(levelInfo, name);
-            worldSaveHandler.saveWorld(levelProperties);
-        }
+        class_5219 lvt4 = session.readLevelProperties();
+        String string;
+        if (lvt4 == null) {
+            if (levelInfo == null) {
+                throw new IllegalStateException("Requested world creation without any settings");
+            }
 
-        if (levelInfo == null) {
-            levelInfo = new LevelInfo(levelProperties);
+            lvt4 = new LevelProperties(levelInfo);
+            string = levelInfo.method_27339();
+            session.method_27425(lvt4);
+        } else {
+            string = lvt4.getLevelName();
         }
 
         this.worldGenProgressTracker.set(null);
@@ -1599,7 +1604,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             SkullBlockEntity.setUserCache(userCache);
             SkullBlockEntity.setSessionService(minecraftSessionService);
             UserCache.setUseRemote(false);
-            this.server = new IntegratedServer(this, session, displayName, levelInfo, minecraftSessionService, gameProfileRepository, userCache, i -> {
+            this.server = new IntegratedServer(this, session, lvt4, minecraftSessionService, gameProfileRepository, userCache, i -> {
                 WorldGenerationProgressTracker worldGenerationProgressTracker = new WorldGenerationProgressTracker(i + 0);
                 worldGenerationProgressTracker.start();
                 this.worldGenProgressTracker.set(worldGenerationProgressTracker);
@@ -1611,7 +1616,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             CrashReport crashReport = CrashReport.create(throwable, "Starting integrated server");
             CrashReportSection crashReportSection = crashReport.addElement("Starting integrated server");
             crashReportSection.add("Level ID", name);
-            crashReportSection.add("Level Name", displayName);
+            crashReportSection.add("Level Name", string);
             throw new CrashException(crashReport);
         }
 
@@ -1629,7 +1634,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             try {
                 Thread.sleep(16L);
-            } catch (InterruptedException var11) {
+            } catch (InterruptedException var10) {
             }
 
             if (this.crashReport != null) {
@@ -2061,52 +2066,27 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.soundManager;
     }
 
-    public MusicTracker.MusicType getMusicType() {
+    public class_5195 getMusicType() {
         if (this.currentScreen instanceof CreditsScreen) {
-            return MusicTracker.MusicType.CREDITS;
+            return MusicType.field_5578;
         }
 
-        if (this.player == null) {
-            return MusicTracker.MusicType.MENU;
-        }
-
-        if (this.player.world.dimension instanceof TheNetherDimension) {
-            Biome biome = this.player.world.getBiomeAccess().getBiome(this.player.getX(), this.player.getY(), this.player.getZ());
-            if (biome == Biomes.BASALT_DELTAS) {
-                return MusicTracker.MusicType.BASALT_DELTAS;
-            }
-
-            if (biome == Biomes.NETHER_WASTES) {
-                return MusicTracker.MusicType.NETHER_WASTES;
-            }
-
-            if (biome == Biomes.SOUL_SAND_VALLEY) {
-                return MusicTracker.MusicType.SOUL_SAND_VALLEY;
-            }
-
-            if (biome == Biomes.CRIMSON_FOREST) {
-                return MusicTracker.MusicType.CRIMSON_FOREST;
-            }
-
-            if (biome == Biomes.WARPED_FOREST) {
-                return MusicTracker.MusicType.WARPED_FOREST;
-            }
-        }
-
-        if (this.player.world.dimension instanceof TheEndDimension) {
-            return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? MusicTracker.MusicType.END_BOSS : MusicTracker.MusicType.END;
-        } else {
-            Biome.Category category = this.player.world.getBiome(this.player.getBlockPos()).getCategory();
-            if (!this.musicTracker.isPlayingType(MusicTracker.MusicType.UNDER_WATER)
-                && (
-                    !this.player.isSubmergedInWater()
-                        || this.musicTracker.isPlayingType(MusicTracker.MusicType.GAME)
-                        || category != Biome.Category.OCEAN && category != Biome.Category.RIVER
-                )) {
-                return this.player.abilities.creativeMode && this.player.abilities.allowFlying ? MusicTracker.MusicType.CREATIVE : MusicTracker.MusicType.GAME;
+        if (this.player != null) {
+            if (this.player.world.dimension instanceof TheEndDimension) {
+                return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? MusicType.field_5580 : MusicType.field_5583;
             } else {
-                return MusicTracker.MusicType.UNDER_WATER;
+                Biome.Category category = this.player.world.getBiome(this.player.getBlockPos()).getCategory();
+                if (!this.musicTracker.isPlayingType(MusicType.field_5576)
+                    && (!this.player.isSubmergedInWater() || category != Biome.Category.OCEAN && category != Biome.Category.RIVER)) {
+                    return this.player.abilities.creativeMode && this.player.abilities.allowFlying
+                        ? MusicType.field_5581
+                        : this.world.getBiomeAccess().method_27344(this.player.getBlockPos()).method_27343().orElse(MusicType.field_5586);
+                } else {
+                    return MusicType.field_5576;
+                }
             }
+        } else {
+            return MusicType.field_5585;
         }
     }
 
@@ -2218,10 +2198,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public BakedModelManager getBakedModelManager() {
         return this.bakedModelManager;
-    }
-
-    public FontManager getFontManager() {
-        return this.fontManager;
     }
 
     public PaintingManager getPaintingManager() {

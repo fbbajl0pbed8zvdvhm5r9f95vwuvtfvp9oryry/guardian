@@ -3,9 +3,10 @@ package net.minecraft.world.gen.foliage;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
+import net.minecraft.class_4647$class_5208;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ModifiableTestableWorld;
-import net.minecraft.world.gen.feature.BranchedTreeFeatureConfig;
+import net.minecraft.world.gen.feature.TreeFeatureConfig;
 
 public class AcaciaFoliagePlacer extends FoliagePlacer {
     public AcaciaFoliagePlacer(int radius, int randomRadius, int offset, int randomOffset) {
@@ -17,52 +18,32 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    public void generate(
+    protected void generate(
         ModifiableTestableWorld world,
         Random random,
-        BranchedTreeFeatureConfig config,
+        TreeFeatureConfig treeFeatureConfig,
         int trunkHeight,
-        BlockPos pos,
+        class_4647$class_5208 lvt5,
         int foliageHeight,
         int radius,
-        Set<BlockPos> leaves
+        Set<BlockPos> leaves,
+        int i
     ) {
-        int i = this.offset + random.nextInt(this.randomOffset + 1);
-        config.foliagePlacer.generate(world, random, config, pos, foliageHeight, i - 1, radius, leaves);
-        config.foliagePlacer.generate(world, random, config, pos, foliageHeight, i, 1, leaves);
-
-        for (int j = -1; j <= 1; j++) {
-            for (int k = -1; k <= 1; k++) {
-                this.placeLeaves(world, random, pos.add(j, 0, k), config, leaves);
-            }
-        }
-
-        for (int l = 2; l <= radius - 1; l++) {
-            this.placeLeaves(world, random, pos.up(i).east(l), config, leaves);
-            this.placeLeaves(world, random, pos.up(i).west(l), config, leaves);
-            this.placeLeaves(world, random, pos.up(i).south(l), config, leaves);
-            this.placeLeaves(world, random, pos.up(i).north(l), config, leaves);
-        }
+        boolean bl = lvt5.method_27390();
+        BlockPos blockPos = lvt5.method_27388().up(i);
+        this.generate(world, random, treeFeatureConfig, blockPos, radius + lvt5.method_27389(), leaves, -1 - foliageHeight, bl);
+        this.generate(world, random, treeFeatureConfig, blockPos, radius - 1, leaves, -foliageHeight, bl);
+        this.generate(world, random, treeFeatureConfig, blockPos, radius + lvt5.method_27389() - 1, leaves, 0, bl);
     }
 
     @Override
-    public int getRadius(Random random, int baseHeight, BranchedTreeFeatureConfig config) {
-        return this.radius + random.nextInt(this.randomRadius + 1);
-    }
-
-    @Override
-    public int getHeight(Random random, int trunkHeight) {
+    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig treeFeatureConfig) {
         return 0;
     }
 
     @Override
-    protected boolean isInvalidForLeaves(Random random, int baseHeight, int dx, int dy, int dz, int radius) {
-        return Math.abs(dx) == radius && Math.abs(dz) == radius && radius > 0;
-    }
-
-    @Override
-    public int getRadiusForPlacement(int trunkHeight, int baseHeight, int radius) {
-        return radius == 0 ? 0 : 2;
+    protected boolean isInvalidForLeaves(Random random, int baseHeight, int dx, int dy, int dz, boolean bl) {
+        return dx == 0 ? (baseHeight > 1 || dy > 1) && baseHeight != 0 && dy != 0 : baseHeight == dz && dy == dz && dz > 0;
     }
 }
 

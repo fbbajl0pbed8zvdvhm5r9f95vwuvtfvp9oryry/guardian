@@ -5,51 +5,61 @@ import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.math.AffineTransformation;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
-import net.minecraft.util.Formatting;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextColor;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class TextRenderer implements AutoCloseable {
+public class TextRenderer {
+    private static final Vector3f FORWARD_SHIFT = new Vector3f(0.0F, 0.0F, 0.001F);
     public final int fontHeight = 9;
     public final Random random = new Random();
-    private final TextureManager textureManager;
-    private final FontStorage fontStorage;
+    private final Function<Identifier, FontStorage> fontStorageAccessor;
     private boolean rightToLeft;
+    private final TextHandler handler;
 
-    public TextRenderer(TextureManager textureManager, FontStorage fontStorage) {
-        this.textureManager = textureManager;
-        this.fontStorage = fontStorage;
+    public TextRenderer(Function<Identifier, FontStorage> fontStorageAccessor) {
+        this.fontStorageAccessor = fontStorageAccessor;
+        this.handler = new TextHandler((i, style) -> this.getFontStorage(style.getFont()).getGlyph(i).getAdvance(style.isBold()));
     }
 
-    public void setFonts(List<Font> fonts) {
-        this.fontStorage.setFonts(fonts);
+    private FontStorage getFontStorage(Identifier id) {
+        return this.fontStorageAccessor.apply(id);
     }
 
-    @Override
-    public void close() {
-        this.fontStorage.close();
+    public int drawWithShadow(MatrixStack matrices, String text, float x, float y, int color) {
+        return this.draw(text, x, y, color, matrices.peek().getModel(), true, this.rightToLeft);
     }
 
-    public int drawWithShadow(String text, float x, float y, int color) {
+    public int draw(MatrixStack matrices, String text, float x, float y, int color) {
         RenderSystem.enableAlphaTest();
-        return this.draw(text, x, y, color, AffineTransformation.identity().getMatrix(), true);
+        return this.draw(text, x, y, color, matrices.peek().getModel(), false, this.rightToLeft);
     }
 
-    public int draw(String text, float x, float y, int color) {
+    public int drawWithShadow(MatrixStack matrices, Text text, float x, float y, int color) {
         RenderSystem.enableAlphaTest();
-        return this.draw(text, x, y, color, AffineTransformation.identity().getMatrix(), false);
+        return this.draw(text, x, y, color, matrices.peek().getModel(), true);
+    }
+
+    public int draw(MatrixStack matrices, Text text, float x, float y, int color) {
+        RenderSystem.enableAlphaTest();
+        return this.draw(text, x, y, color, matrices.peek().getModel(), false);
     }
 
     public String mirror(String text) {
@@ -62,11 +72,18 @@ public class TextRenderer implements AutoCloseable {
         }
     }
 
-    private int draw(String text, float x, float y, int color, Matrix4f matrix, boolean shadow) {
+    private int draw(String text, float x, float y, int color, Matrix4f matrix, boolean shadow, boolean rightToLeft) {
         if (text == null) {
             return 0;
         }
 
+        VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
+        int i = this.draw(text, x, y, color, shadow, matrix, immediate, false, 0, 15728880, rightToLeft);
+        immediate.draw();
+        return i;
+    }
+
+    private int draw(Text text, float x, float y, int color, Matrix4f matrix, boolean shadow) {
         VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
         int i = this.draw(text, x, y, color, shadow, matrix, immediate, false, 0, 15728880);
         immediate.draw();
@@ -80,16 +97,79 @@ public class TextRenderer implements AutoCloseable {
         int color,
         boolean shadow,
         Matrix4f matrix,
-        VertexConsumerProvider vertexConsumerProvider,
+        VertexConsumerProvider vertexConsumers,
         boolean seeThrough,
         int backgroundColor,
         int light
     ) {
-        return this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumerProvider, seeThrough, backgroundColor, light);
+        return this.draw(text, x, y, color, shadow, matrix, vertexConsumers, seeThrough, backgroundColor, light, this.rightToLeft);
+    }
+
+    public int draw(
+        String text,
+        float x,
+        float y,
+        int color,
+        boolean shadow,
+        Matrix4f matrix,
+        VertexConsumerProvider vertexConsumers,
+        boolean seeThrough,
+        int backgroundColor,
+        int light,
+        boolean rightToLeft
+    ) {
+        return this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumers, seeThrough, backgroundColor, light, rightToLeft);
+    }
+
+    public int draw(
+        Text text,
+        float x,
+        float y,
+        int color,
+        boolean shadow,
+        Matrix4f matrix,
+        VertexConsumerProvider vertexConsumers,
+        boolean seeThrough,
+        int backgroundColor,
+        int light
+    ) {
+        return this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumers, seeThrough, backgroundColor, light);
+    }
+
+    private static int tweakTransparency(int argb) {
+        return (argb & -67108864) == 0 ? argb | 0xFF000000 : argb;
     }
 
     private int drawInternal(
         String text,
+        float x,
+        float y,
+        int color,
+        boolean shadow,
+        Matrix4f matrix,
+        VertexConsumerProvider vertexConsumers,
+        boolean seeThrough,
+        int backgroundColor,
+        int light,
+        boolean rightToLeft
+    ) {
+        if (rightToLeft) {
+            text = this.mirror(text);
+        }
+
+        color = tweakTransparency(color);
+        if (shadow) {
+            this.drawLayer(text, x, y, color, true, matrix, vertexConsumers, seeThrough, backgroundColor, light);
+        }
+
+        Matrix4f matrix4f = matrix.copy();
+        matrix4f.addToLastColumn(FORWARD_SHIFT);
+        x = this.drawLayer(text, x, y, color, false, matrix4f, vertexConsumers, seeThrough, backgroundColor, light);
+        return (int)x + (shadow ? 1 : 0);
+    }
+
+    private int drawInternal(
+        Text text,
         float x,
         float y,
         int color,
@@ -100,20 +180,13 @@ public class TextRenderer implements AutoCloseable {
         int backgroundColor,
         int light
     ) {
-        if (this.rightToLeft) {
-            text = this.mirror(text);
-        }
-
-        if ((color & -67108864) == 0) {
-            color |= -16777216;
-        }
-
+        color = tweakTransparency(color);
         if (shadow) {
             this.drawLayer(text, x, y, color, true, matrix, vertexConsumerProvider, seeThrough, backgroundColor, light);
         }
 
         Matrix4f matrix4f = matrix.copy();
-        matrix4f.addToLastColumn(new Vector3f(0.0F, 0.0F, 0.001F));
+        matrix4f.addToLastColumn(FORWARD_SHIFT);
         x = this.drawLayer(text, x, y, color, false, matrix4f, vertexConsumerProvider, seeThrough, backgroundColor, light);
         return (int)x + (shadow ? 1 : 0);
     }
@@ -130,99 +203,26 @@ public class TextRenderer implements AutoCloseable {
         int underlineColor,
         int light
     ) {
-        float f = shadow ? 0.25F : 1.0F;
-        float g = (color >> 16 & 0xFF) / 255.0F * f;
-        float h = (color >> 8 & 0xFF) / 255.0F * f;
-        float i = (color & 0xFF) / 255.0F * f;
-        float j = x;
-        float k = g;
-        float l = h;
-        float m = i;
-        float n = (color >> 24 & 0xFF) / 255.0F;
-        boolean bl = false;
-        boolean bl2 = false;
-        boolean bl3 = false;
-        boolean bl4 = false;
-        boolean bl5 = false;
-        List<GlyphRenderer.Rectangle> list = Lists.newArrayList();
+        TextRenderer.ShadowDrawer shadowDrawer = new TextRenderer.ShadowDrawer(vertexConsumerProvider, x, y, color, shadow, matrix, seeThrough, light);
+        TextVisitFactory.visitFormatted(text, Style.EMPTY, shadowDrawer);
+        return shadowDrawer.drawLayer(underlineColor, x);
+    }
 
-        for (int o = 0; o < text.length(); o++) {
-            char c = text.charAt(o);
-            if (c == 167 && o + 1 < text.length()) {
-                Formatting formatting = Formatting.byCode(text.charAt(o + 1));
-                if (formatting != null) {
-                    if (formatting.affectsGlyphWidth()) {
-                        bl = false;
-                        bl2 = false;
-                        bl5 = false;
-                        bl4 = false;
-                        bl3 = false;
-                        k = g;
-                        l = h;
-                        m = i;
-                    }
-
-                    if (formatting.getColorValue() != null) {
-                        int p = formatting.getColorValue();
-                        k = (p >> 16 & 0xFF) / 255.0F * f;
-                        l = (p >> 8 & 0xFF) / 255.0F * f;
-                        m = (p & 0xFF) / 255.0F * f;
-                    } else if (formatting == Formatting.OBFUSCATED) {
-                        bl = true;
-                    } else if (formatting == Formatting.BOLD) {
-                        bl2 = true;
-                    } else if (formatting == Formatting.STRIKETHROUGH) {
-                        bl5 = true;
-                    } else if (formatting == Formatting.UNDERLINE) {
-                        bl4 = true;
-                    } else if (formatting == Formatting.ITALIC) {
-                        bl3 = true;
-                    }
-                }
-
-                o++;
-            } else {
-                Glyph glyph = this.fontStorage.getGlyph(c);
-                GlyphRenderer glyphRenderer = bl && c != ' ' ? this.fontStorage.getObfuscatedGlyphRenderer(glyph) : this.fontStorage.getGlyphRenderer(c);
-                if (!(glyphRenderer instanceof EmptyGlyphRenderer)) {
-                    float q = bl2 ? glyph.getBoldOffset() : 0.0F;
-                    float r = shadow ? glyph.getShadowOffset() : 0.0F;
-                    VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(glyphRenderer.method_24045(seeThrough));
-                    this.drawGlyph(glyphRenderer, bl2, bl3, q, j + r, y + r, matrix, vertexConsumer, k, l, m, n, light);
-                }
-
-                float s = glyph.getAdvance(bl2);
-                float t = shadow ? 1.0F : 0.0F;
-                if (bl5) {
-                    list.add(new GlyphRenderer.Rectangle(j + t - 1.0F, y + t + 4.5F, j + t + s, y + t + 4.5F - 1.0F, -0.01F, k, l, m, n));
-                }
-
-                if (bl4) {
-                    list.add(new GlyphRenderer.Rectangle(j + t - 1.0F, y + t + 9.0F, j + t + s, y + t + 9.0F - 1.0F, -0.01F, k, l, m, n));
-                }
-
-                j += s;
-            }
-        }
-
-        if (underlineColor != 0) {
-            float u = (underlineColor >> 24 & 0xFF) / 255.0F;
-            float v = (underlineColor >> 16 & 0xFF) / 255.0F;
-            float w = (underlineColor >> 8 & 0xFF) / 255.0F;
-            float z = (underlineColor & 0xFF) / 255.0F;
-            list.add(new GlyphRenderer.Rectangle(x - 1.0F, y + 9.0F, j + 1.0F, y - 1.0F, 0.01F, v, w, z, u));
-        }
-
-        if (!list.isEmpty()) {
-            GlyphRenderer glyphRenderer2 = this.fontStorage.getRectangleRenderer();
-            VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(glyphRenderer2.method_24045(seeThrough));
-
-            for (GlyphRenderer.Rectangle rectangle : list) {
-                glyphRenderer2.drawRectangle(rectangle, matrix, vertexConsumer2, light);
-            }
-        }
-
-        return j;
+    private float drawLayer(
+        Text text,
+        float x,
+        float y,
+        int color,
+        boolean shadow,
+        Matrix4f matrix,
+        VertexConsumerProvider vertexConsumerProvider,
+        boolean seeThrough,
+        int underlineColor,
+        int light
+    ) {
+        TextRenderer.ShadowDrawer shadowDrawer = new TextRenderer.ShadowDrawer(vertexConsumerProvider, x, y, color, shadow, matrix, seeThrough, light);
+        TextVisitFactory.visitFormatted(text, Style.EMPTY, shadowDrawer);
+        return shadowDrawer.drawLayer(underlineColor, x);
     }
 
     private void drawGlyph(
@@ -246,239 +246,164 @@ public class TextRenderer implements AutoCloseable {
         }
     }
 
-    public int getStringWidth(String text) {
-        if (text == null) {
-            return 0;
-        }
-
-        float f = 0.0F;
-        boolean bl = false;
-
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (c == 167 && i < text.length() - 1) {
-                Formatting formatting = Formatting.byCode(text.charAt(++i));
-                if (formatting == Formatting.BOLD) {
-                    bl = true;
-                } else if (formatting != null && formatting.affectsGlyphWidth()) {
-                    bl = false;
-                }
-            } else {
-                f += this.fontStorage.getGlyph(c).getAdvance(bl);
-            }
-        }
-
-        return MathHelper.ceil(f);
+    public int getWidth(String text) {
+        return MathHelper.ceil(this.handler.getWidth(text));
     }
 
-    public float getCharWidth(char character) {
-        return character == 167 ? 0.0F : this.fontStorage.getGlyph(character).getAdvance(false);
+    public int getWidth(Text text) {
+        return MathHelper.ceil(this.handler.getWidth(text));
     }
 
-    public String trimToWidth(String text, int width) {
-        return this.trimToWidth(text, width, false);
+    public String trimToWidth(String text, int maxWidth, boolean backwards) {
+        return backwards ? this.handler.trimToWidthBackwards(text, maxWidth, Style.EMPTY) : this.handler.trimToWidth(text, maxWidth, Style.EMPTY);
     }
 
-    public String trimToWidth(String text, int width, boolean rightToLeft) {
-        StringBuilder stringBuilder = new StringBuilder();
-        float f = 0.0F;
-        int i = rightToLeft ? text.length() - 1 : 0;
-        int j = rightToLeft ? -1 : 1;
-        boolean bl = false;
-        boolean bl2 = false;
-
-        for (int k = i; k >= 0 && k < text.length() && f < width; k += j) {
-            char c = text.charAt(k);
-            if (bl) {
-                bl = false;
-                Formatting formatting = Formatting.byCode(c);
-                if (formatting == Formatting.BOLD) {
-                    bl2 = true;
-                } else if (formatting != null && formatting.affectsGlyphWidth()) {
-                    bl2 = false;
-                }
-            } else if (c == 167) {
-                bl = true;
-            } else {
-                f += this.getCharWidth(c);
-                if (bl2) {
-                    f++;
-                }
-            }
-
-            if (f > width) {
-                break;
-            }
-
-            if (rightToLeft) {
-                stringBuilder.insert(0, c);
-            } else {
-                stringBuilder.append(c);
-            }
-        }
-
-        return stringBuilder.toString();
+    public String trimToWidth(String text, int maxWidth) {
+        return this.handler.trimToWidth(text, maxWidth, Style.EMPTY);
     }
 
-    private String trimEndNewlines(String text) {
-        while (text != null && text.endsWith("\n")) {
-            text = text.substring(0, text.length() - 1);
-        }
-
-        return text;
+    public MutableText trimToWidth(Text text, int width) {
+        return this.handler.trimToWidth(text, width, Style.EMPTY);
     }
 
-    public void drawTrimmed(String text, int x, int y, int maxWidth, int color) {
-        text = this.trimEndNewlines(text);
-        this.drawWrapped(text, x, y, maxWidth, color);
-    }
-
-    private void drawWrapped(String text, int x, int y, int maxWidth, int color) {
-        List<String> list = this.wrapStringToWidthAsList(text, maxWidth);
+    public void drawTrimmed(Text text, int x, int y, int maxWidth, int color) {
         Matrix4f matrix4f = AffineTransformation.identity().getMatrix();
 
-        for (String string : list) {
-            float f = x;
-            if (this.rightToLeft) {
-                int i = this.getStringWidth(this.mirror(string));
-                f += maxWidth - i;
-            }
-
-            this.draw(string, f, y, color, matrix4f, false);
+        for (Text text2 : this.wrapLines(text, maxWidth)) {
+            this.draw(text2, x, y, color, matrix4f, false);
             y += 9;
         }
     }
 
     public int getStringBoundedHeight(String text, int maxWidth) {
-        return 9 * this.wrapStringToWidthAsList(text, maxWidth).size();
+        return 9 * this.handler.wrapLines(text, maxWidth, Style.EMPTY).size();
     }
 
     public void setRightToLeft(boolean rightToLeft) {
         this.rightToLeft = rightToLeft;
     }
 
-    public List<String> wrapStringToWidthAsList(String text, int width) {
-        return Arrays.asList(this.wrapStringToWidth(text, width).split("\n"));
-    }
-
-    public String wrapStringToWidth(String text, int width) {
-        String string = "";
-
-        while (!text.isEmpty()) {
-            int i = this.getCharacterCountForWidth(text, width);
-            if (text.length() <= i) {
-                return string + text;
-            }
-
-            String string2 = text.substring(0, i);
-            char c = text.charAt(i);
-            boolean bl = c == ' ' || c == '\n';
-            text = Formatting.getFormatAtEnd(string2) + text.substring(i + (bl ? 1 : 0));
-            string = string + string2 + "\n";
-        }
-
-        return string;
-    }
-
-    public int getCharacterCountForWidth(String text, int offset) {
-        int i = Math.max(1, offset);
-        int j = text.length();
-        float f = 0.0F;
-        int k = 0;
-        int l = -1;
-        boolean bl = false;
-        boolean bl2 = true;
-
-        while (k < j) {
-            char c = text.charAt(k);
-            switch (c) {
-                case '\n':
-                    k--;
-                    break;
-                case ' ':
-                    l = k;
-                default:
-                    if (f != 0.0F) {
-                        bl2 = false;
-                    }
-
-                    f += this.getCharWidth(c);
-                    if (bl) {
-                        f++;
-                    }
-                    break;
-                case '§':
-                    if (k < j - 1) {
-                        Formatting formatting = Formatting.byCode(text.charAt(++k));
-                        if (formatting == Formatting.BOLD) {
-                            bl = true;
-                        } else if (formatting != null && formatting.affectsGlyphWidth()) {
-                            bl = false;
-                        }
-                    }
-            }
-
-            if (c == '\n') {
-                l = ++k;
-                break;
-            }
-
-            if (f > i) {
-                if (bl2) {
-                    k++;
-                }
-                break;
-            }
-
-            k++;
-        }
-
-        return k != j && l != -1 && l < k ? l : k;
-    }
-
-    public int findWordEdge(String text, int direction, int position, boolean skipWhitespaceToRightOfWord) {
-        int i = position;
-        boolean bl = direction < 0;
-        int j = Math.abs(direction);
-
-        for (int k = 0; k < j; k++) {
-            if (bl) {
-                while (skipWhitespaceToRightOfWord && i > 0 && (text.charAt(i - 1) == ' ' || text.charAt(i - 1) == '\n')) {
-                    i--;
-                }
-
-                while (i > 0 && text.charAt(i - 1) != ' ' && text.charAt(i - 1) != '\n') {
-                    i--;
-                }
-            } else {
-                int l = text.length();
-                int m = text.indexOf(32, i);
-                int n = text.indexOf(10, i);
-                if (m == -1 && n == -1) {
-                    i = -1;
-                } else if (m != -1 && n != -1) {
-                    i = Math.min(m, n);
-                } else if (m != -1) {
-                    i = m;
-                } else {
-                    i = n;
-                }
-
-                if (i == -1) {
-                    i = l;
-                } else {
-                    while (skipWhitespaceToRightOfWord && i < l && (text.charAt(i) == ' ' || text.charAt(i) == '\n')) {
-                        i++;
-                    }
-                }
-            }
-        }
-
-        return i;
+    public List<Text> wrapLines(Text text, int width) {
+        return this.handler.wrapLines(text, width, Style.EMPTY);
     }
 
     public boolean isRightToLeft() {
         return this.rightToLeft;
+    }
+
+    public TextHandler getTextHandler() {
+        return this.handler;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class ShadowDrawer implements TextVisitFactory.CharacterVisitor {
+        final VertexConsumerProvider vertexConsumers;
+        private final boolean shadow;
+        private final float brightnessMultiplier;
+        private final float red;
+        private final float green;
+        private final float blue;
+        private final float alpha;
+        private final Matrix4f matrix;
+        private final boolean seeThrough;
+        private final int light;
+        private float x;
+        private float y;
+        @Nullable
+        private List<GlyphRenderer.Rectangle> rectangles;
+
+        private void addRectangle(GlyphRenderer.Rectangle rectangle) {
+            if (this.rectangles == null) {
+                this.rectangles = Lists.newArrayList();
+            }
+
+            this.rectangles.add(rectangle);
+        }
+
+        public ShadowDrawer(VertexConsumerProvider vertexConsumers, float x, float y, int color, boolean shadow, Matrix4f matrix, boolean seeThrough, int light) {
+            this.vertexConsumers = vertexConsumers;
+            this.x = x;
+            this.y = y;
+            this.shadow = shadow;
+            this.brightnessMultiplier = shadow ? 0.25F : 1.0F;
+            this.red = (color >> 16 & 0xFF) / 255.0F * this.brightnessMultiplier;
+            this.green = (color >> 8 & 0xFF) / 255.0F * this.brightnessMultiplier;
+            this.blue = (color & 0xFF) / 255.0F * this.brightnessMultiplier;
+            this.alpha = (color >> 24 & 0xFF) / 255.0F;
+            this.matrix = matrix;
+            this.seeThrough = seeThrough;
+            this.light = light;
+        }
+
+        @Override
+        public boolean onChar(int index, Style style, int codePoint) {
+            FontStorage fontStorage = TextRenderer.this.getFontStorage(style.getFont());
+            Glyph glyph = fontStorage.getGlyph(codePoint);
+            GlyphRenderer glyphRenderer = style.isObfuscated() && codePoint != 32
+                ? fontStorage.getObfuscatedGlyphRenderer(glyph)
+                : fontStorage.getGlyphRenderer(codePoint);
+            boolean bl = style.isBold();
+            float f = this.alpha;
+            TextColor textColor = style.getColor();
+            float g;
+            float h;
+            float j;
+            if (textColor != null) {
+                int i = textColor.getRgb();
+                g = (i >> 16 & 0xFF) / 255.0F * this.brightnessMultiplier;
+                h = (i >> 8 & 0xFF) / 255.0F * this.brightnessMultiplier;
+                j = (i & 0xFF) / 255.0F * this.brightnessMultiplier;
+            } else {
+                g = this.red;
+                h = this.green;
+                j = this.blue;
+            }
+
+            if (!(glyphRenderer instanceof EmptyGlyphRenderer)) {
+                float n = bl ? glyph.getBoldOffset() : 0.0F;
+                float o = this.shadow ? glyph.getShadowOffset() : 0.0F;
+                VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(glyphRenderer.method_24045(this.seeThrough));
+                TextRenderer.this.drawGlyph(glyphRenderer, bl, style.isItalic(), n, this.x + o, this.y + o, this.matrix, vertexConsumer, g, h, j, f, this.light);
+            }
+
+            float p = glyph.getAdvance(bl);
+            float q = this.shadow ? 1.0F : 0.0F;
+            if (style.isStrikethrough()) {
+                this.addRectangle(
+                    new GlyphRenderer.Rectangle(this.x + q - 1.0F, this.y + q + 4.5F, this.x + q + p, this.y + q + 4.5F - 1.0F, -0.01F, g, h, j, f)
+                );
+            }
+
+            if (style.isUnderlined()) {
+                this.addRectangle(
+                    new GlyphRenderer.Rectangle(this.x + q - 1.0F, this.y + q + 9.0F, this.x + q + p, this.y + q + 9.0F - 1.0F, -0.01F, g, h, j, f)
+                );
+            }
+
+            this.x += p;
+            return true;
+        }
+
+        public float drawLayer(int underlineColor, float x) {
+            if (underlineColor != 0) {
+                float f = (underlineColor >> 24 & 0xFF) / 255.0F;
+                float g = (underlineColor >> 16 & 0xFF) / 255.0F;
+                float h = (underlineColor >> 8 & 0xFF) / 255.0F;
+                float i = (underlineColor & 0xFF) / 255.0F;
+                this.addRectangle(new GlyphRenderer.Rectangle(x - 1.0F, this.y + 9.0F, this.x + 1.0F, this.y - 1.0F, 0.01F, g, h, i, f));
+            }
+
+            if (this.rectangles != null) {
+                GlyphRenderer glyphRenderer = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleRenderer();
+                VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(glyphRenderer.method_24045(this.seeThrough));
+
+                for (GlyphRenderer.Rectangle rectangle : this.rectangles) {
+                    glyphRenderer.drawRectangle(rectangle, this.matrix, vertexConsumer, this.light);
+                }
+            }
+
+            return this.x;
+        }
     }
 }
 

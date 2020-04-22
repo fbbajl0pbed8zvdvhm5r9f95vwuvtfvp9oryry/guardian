@@ -285,7 +285,7 @@ public class ExecuteCommand {
                                 .redirect(
                                     node,
                                     commandContext -> executeStoreBossbar(
-                                        commandContext.getSource(), BossBarCommand.createBossBar(commandContext), true, requestResult
+                                        commandContext.getSource(), BossBarCommand.getBossBar(commandContext), true, requestResult
                                     )
                                 )
                         )
@@ -294,7 +294,7 @@ public class ExecuteCommand {
                                 .redirect(
                                     node,
                                     commandContext -> executeStoreBossbar(
-                                        commandContext.getSource(), BossBarCommand.createBossBar(commandContext), false, requestResult
+                                        commandContext.getSource(), BossBarCommand.getBossBar(commandContext), false, requestResult
                                     )
                                 )
                         )

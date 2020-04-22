@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1463$class_5197;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,7 +14,6 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnType;
-import net.minecraft.entity.ai.control.JumpControl;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.AnimalMateGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -67,7 +67,7 @@ public class RabbitEntity extends AnimalEntity {
 
     public RabbitEntity(EntityType<? extends RabbitEntity> entityType, World world) {
         super(entityType, world);
-        this.jumpControl = new RabbitEntity.RabbitJumpControl(this);
+        this.jumpControl = new class_1463$class_5197(this, this);
         this.moveControl = new RabbitEntity.RabbitMoveControl(this);
         this.setSpeed(0.0);
     }
@@ -178,8 +178,8 @@ public class RabbitEntity extends AnimalEntity {
                 }
             }
 
-            RabbitEntity.RabbitJumpControl rabbitJumpControl = (RabbitEntity.RabbitJumpControl)this.jumpControl;
-            if (!rabbitJumpControl.isActive()) {
+            class_1463$class_5197 jumpControl = (class_1463$class_5197)this.jumpControl;
+            if (!jumpControl.method_27312()) {
                 if (this.moveControl.isMoving() && this.ticksUntilJump == 0) {
                     Path path = this.navigation.getCurrentPath();
                     Vec3d vec3d = new Vec3d(this.moveControl.getTargetX(), this.moveControl.getTargetY(), this.moveControl.getTargetZ());
@@ -190,7 +190,7 @@ public class RabbitEntity extends AnimalEntity {
                     this.lookTowards(vec3d.x, vec3d.z);
                     this.startJump();
                 }
-            } else if (!rabbitJumpControl.method_6625()) {
+            } else if (!jumpControl.method_27313()) {
                 this.method_6611();
             }
         }
@@ -199,7 +199,8 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public void attemptSprintingParticles() {
+    public boolean method_27298() {
+        return false;
     }
 
     private void lookTowards(double x, double z) {
@@ -207,11 +208,11 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     private void method_6611() {
-        ((RabbitEntity.RabbitJumpControl)this.jumpControl).method_6623(true);
+        ((class_1463$class_5197)this.jumpControl).method_27311(true);
     }
 
     private void method_6621() {
-        ((RabbitEntity.RabbitJumpControl)this.jumpControl).method_6623(false);
+        ((class_1463$class_5197)this.jumpControl).method_27311(false);
     }
 
     private void scheduleJump() {
@@ -513,36 +514,6 @@ public class RabbitEntity extends AnimalEntity {
         }
     }
 
-    public class RabbitJumpControl extends JumpControl {
-        private final RabbitEntity rabbit;
-        private boolean field_6856;
-
-        public RabbitJumpControl(RabbitEntity owner) {
-            super(owner);
-            this.rabbit = owner;
-        }
-
-        public boolean isActive() {
-            return this.active;
-        }
-
-        public boolean method_6625() {
-            return this.field_6856;
-        }
-
-        public void method_6623(boolean bl) {
-            this.field_6856 = bl;
-        }
-
-        @Override
-        public void tick() {
-            if (this.active) {
-                this.rabbit.startJump();
-                this.active = false;
-            }
-        }
-    }
-
     static class RabbitMoveControl extends MoveControl {
         private final RabbitEntity rabbit;
         private double field_6858;
@@ -554,7 +525,7 @@ public class RabbitEntity extends AnimalEntity {
 
         @Override
         public void tick() {
-            if (this.rabbit.onGround && !this.rabbit.jumping && !((RabbitEntity.RabbitJumpControl)this.rabbit.jumpControl).isActive()) {
+            if (this.rabbit.onGround && !this.rabbit.jumping && !((class_1463$class_5197)this.rabbit.jumpControl).method_27312()) {
                 this.rabbit.setSpeed(0.0);
             } else if (this.isMoving()) {
                 this.rabbit.setSpeed(this.field_6858);

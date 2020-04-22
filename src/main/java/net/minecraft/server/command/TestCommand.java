@@ -191,11 +191,11 @@ public class TestCommand {
             String string2 = structureBlockBlockEntity.getStructurePath();
             Text text = new LiteralText(string)
                 .setStyle(
-                    new Style()
-                        .setBold(true)
-                        .setColor(Formatting.GREEN)
+                    Style.EMPTY
+                        .withBold(true)
+                        .withColor(Formatting.GREEN)
                         .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText("Click to copy to clipboard")))
-                        .setClickEvent(
+                        .withClickEvent(
                             new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + variableName + " = new BlockPos(" + string + ");")
                         )
                 );

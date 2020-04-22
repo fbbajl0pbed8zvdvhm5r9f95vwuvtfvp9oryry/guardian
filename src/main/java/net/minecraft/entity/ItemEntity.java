@@ -328,6 +328,14 @@ public class ItemEntity extends Entity {
         this.getDataTracker().set(STACK, stack);
     }
 
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        if (STACK.equals(data)) {
+            this.getStack().method_27320(this);
+        }
+    }
+
     @Nullable
     public UUID getOwner() {
         return this.owner;
@@ -383,6 +391,11 @@ public class ItemEntity extends Entity {
     @Override
     public Packet<?> createSpawnPacket() {
         return new EntitySpawnS2CPacket(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_27314(float f) {
+        return (this.getAge() + f) / 20.0F + this.hoverHeight;
     }
 }
 

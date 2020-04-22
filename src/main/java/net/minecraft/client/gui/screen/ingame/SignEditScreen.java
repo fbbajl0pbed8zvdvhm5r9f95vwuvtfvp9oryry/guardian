@@ -2,13 +2,14 @@ package net.minecraft.client.gui.screen.ingame;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.List;
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.BufferBuilder;
@@ -20,15 +21,13 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.block.entity.SignBlockEntityRenderer;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.SelectionManager;
 import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.client.util.Texts;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -38,22 +37,27 @@ public class SignEditScreen extends Screen {
     private int ticksSinceOpened;
     private int currentRow;
     private SelectionManager selectionManager;
+    private final String[] field_24285 = Util.make(new String[4], strings -> Arrays.fill(strings, ""));
 
-    public SignEditScreen(SignBlockEntity sign) {
+    public SignEditScreen(SignBlockEntity signBlockEntity) {
         super(new TranslatableText("sign.edit"));
-        this.sign = sign;
+        this.sign = signBlockEntity;
     }
 
     @Override
     protected void init() {
         this.client.keyboard.enableRepeatEvents(true);
-        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120, 200, 20, I18n.translate("gui.done"), buttonWidget -> this.finishEditing()));
+        this.addButton(new ButtonWidget(this.width / 2 - 100, this.height / 4 + 120, 200, 20, ScreenTexts.DONE, buttonWidget -> this.finishEditing()));
         this.sign.setEditable(false);
         this.selectionManager = new SelectionManager(
-            this.client,
-            () -> this.sign.getTextOnRow(this.currentRow).getString(),
-            string -> this.sign.setTextOnRow(this.currentRow, new LiteralText(string)),
-            90
+            () -> this.field_24285[this.currentRow],
+            string -> {
+                this.field_24285[this.currentRow] = string;
+                this.sign.setTextOnRow(this.currentRow, new LiteralText(string));
+            },
+            SelectionManager.makeClipboardGetter(this.client),
+            SelectionManager.makeClipboardSetter(this.client),
+            string -> this.client.textRenderer.getWidth(string) <= 90
         );
     }
 
@@ -112,64 +116,57 @@ public class SignEditScreen extends Screen {
     }
 
     @Override
-    public void render(int mouseX, int mouseY, float delta) {
+    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         DiffuseLighting.disableGuiDepthLighting();
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title.asFormattedString(), this.width / 2, 40, 16777215);
-        MatrixStack matrixStack = new MatrixStack();
-        matrixStack.push();
-        matrixStack.translate(this.width / 2, 0.0, 50.0);
+        this.renderBackground(matrices);
+        this.method_27534(matrices, this.textRenderer, this.title, this.width / 2, 40, 16777215);
+        matrices.push();
+        matrices.translate(this.width / 2, 0.0, 50.0);
         float f = 93.75F;
-        matrixStack.scale(93.75F, -93.75F, 93.75F);
-        matrixStack.translate(0.0, -1.3125, 0.0);
+        matrices.scale(93.75F, -93.75F, 93.75F);
+        matrices.translate(0.0, -1.3125, 0.0);
         BlockState blockState = this.sign.getCachedState();
         boolean bl = blockState.getBlock() instanceof SignBlock;
         if (!bl) {
-            matrixStack.translate(0.0, -0.3125, 0.0);
+            matrices.translate(0.0, -0.3125, 0.0);
         }
 
         boolean bl2 = this.ticksSinceOpened / 6 % 2 == 0;
         float g = 0.6666667F;
-        matrixStack.push();
-        matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        matrices.push();
+        matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
         VertexConsumerProvider.Immediate immediate = this.client.getBufferBuilders().getEntityVertexConsumers();
         SpriteIdentifier spriteIdentifier = SignBlockEntityRenderer.getModelTexture(blockState.getBlock());
         VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(immediate, this.field_21525::getLayer);
-        this.field_21525.field.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
+        this.field_21525.field.render(matrices, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
         if (bl) {
-            this.field_21525.foot.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
+            this.field_21525.foot.render(matrices, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
         }
 
-        matrixStack.pop();
+        matrices.pop();
         float h = 0.010416667F;
-        matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
-        matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
+        matrices.translate(0.0, 0.33333334F, 0.046666667F);
+        matrices.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int i = this.sign.getTextColor().getSignColor();
-        String[] strings = new String[4];
+        int j = this.selectionManager.getSelectionStart();
+        int k = this.selectionManager.getSelectionEnd();
+        int l = this.currentRow * 10 - this.field_24285.length * 5;
+        Matrix4f matrix4f = matrices.peek().getModel();
 
-        for (int j = 0; j < strings.length; j++) {
-            strings[j] = this.sign.getTextBeingEditedOnRow(j, text -> {
-                List<Text> list = Texts.wrapLines(text, 90, this.client.textRenderer, false, true);
-                return list.isEmpty() ? "" : list.get(0).asFormattedString();
-            });
-        }
-
-        Matrix4f matrix4f = matrixStack.peek().getModel();
-        int k = this.selectionManager.getSelectionStart();
-        int l = this.selectionManager.getSelectionEnd();
-        int m = this.client.textRenderer.isRightToLeft() ? -1 : 1;
-        int n = this.currentRow * 10 - this.sign.text.length * 5;
-
-        for (int o = 0; o < strings.length; o++) {
-            String string = strings[o];
+        for (int m = 0; m < this.field_24285.length; m++) {
+            String string = this.field_24285[m];
             if (string != null) {
-                float p = -this.client.textRenderer.getStringWidth(string) / 2;
-                this.client.textRenderer.draw(string, p, o * 10 - this.sign.text.length * 5, i, false, matrix4f, immediate, false, 0, 15728880);
-                if (o == this.currentRow && k >= 0 && bl2) {
-                    int q = this.client.textRenderer.getStringWidth(string.substring(0, Math.max(Math.min(k, string.length()), 0)));
-                    int r = (q - this.client.textRenderer.getStringWidth(string) / 2) * m;
-                    if (k >= string.length()) {
-                        this.client.textRenderer.draw("_", r, n, i, false, matrix4f, immediate, false, 0, 15728880);
+                if (this.textRenderer.isRightToLeft()) {
+                    string = this.textRenderer.mirror(string);
+                }
+
+                float n = -this.client.textRenderer.getWidth(string) / 2;
+                this.client.textRenderer.draw(string, n, m * 10 - this.field_24285.length * 5, i, false, matrix4f, immediate, false, 0, 15728880, false);
+                if (m == this.currentRow && j >= 0 && bl2) {
+                    int o = this.client.textRenderer.getWidth(string.substring(0, Math.max(Math.min(j, string.length()), 0)));
+                    int p = o - this.client.textRenderer.getWidth(string) / 2;
+                    if (j >= string.length()) {
+                        this.client.textRenderer.draw("_", p, l, i, false, matrix4f, immediate, false, 0, 15728880, false);
                     }
                 }
             }
@@ -177,32 +174,32 @@ public class SignEditScreen extends Screen {
 
         immediate.draw();
 
-        for (int s = 0; s < strings.length; s++) {
-            String string2 = strings[s];
-            if (string2 != null && s == this.currentRow && k >= 0) {
-                int t = this.client.textRenderer.getStringWidth(string2.substring(0, Math.max(Math.min(k, string2.length()), 0)));
-                int u = (t - this.client.textRenderer.getStringWidth(string2) / 2) * m;
-                if (bl2 && k < string2.length()) {
-                    fill(matrix4f, u, n - 1, u + 1, n + 9, 0xFF000000 | i);
+        for (int q = 0; q < this.field_24285.length; q++) {
+            String string2 = this.field_24285[q];
+            if (string2 != null && q == this.currentRow && j >= 0) {
+                int r = this.client.textRenderer.getWidth(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
+                int s = r - this.client.textRenderer.getWidth(string2) / 2;
+                if (bl2 && j < string2.length()) {
+                    fill(matrices, s, l - 1, s + 1, l + 9, 0xFF000000 | i);
                 }
 
-                if (l != k) {
-                    int v = Math.min(k, l);
-                    int w = Math.max(k, l);
-                    int x = (this.client.textRenderer.getStringWidth(string2.substring(0, v)) - this.client.textRenderer.getStringWidth(string2) / 2) * m;
-                    int y = (this.client.textRenderer.getStringWidth(string2.substring(0, w)) - this.client.textRenderer.getStringWidth(string2) / 2) * m;
-                    int z = Math.min(x, y);
-                    int ab = Math.max(x, y);
+                if (k != j) {
+                    int t = Math.min(j, k);
+                    int u = Math.max(j, k);
+                    int v = this.client.textRenderer.getWidth(string2.substring(0, t)) - this.client.textRenderer.getWidth(string2) / 2;
+                    int w = this.client.textRenderer.getWidth(string2.substring(0, u)) - this.client.textRenderer.getWidth(string2) / 2;
+                    int x = Math.min(v, w);
+                    int y = Math.max(v, w);
                     Tessellator tessellator = Tessellator.getInstance();
                     BufferBuilder bufferBuilder = tessellator.getBuffer();
                     RenderSystem.disableTexture();
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
                     bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
-                    bufferBuilder.vertex(matrix4f, z, n + 9, 0.0F).color(0, 0, 255, 255).next();
-                    bufferBuilder.vertex(matrix4f, ab, n + 9, 0.0F).color(0, 0, 255, 255).next();
-                    bufferBuilder.vertex(matrix4f, ab, n, 0.0F).color(0, 0, 255, 255).next();
-                    bufferBuilder.vertex(matrix4f, z, n, 0.0F).color(0, 0, 255, 255).next();
+                    bufferBuilder.vertex(matrix4f, x, l + 9, 0.0F).color(0, 0, 255, 255).next();
+                    bufferBuilder.vertex(matrix4f, y, l + 9, 0.0F).color(0, 0, 255, 255).next();
+                    bufferBuilder.vertex(matrix4f, y, l, 0.0F).color(0, 0, 255, 255).next();
+                    bufferBuilder.vertex(matrix4f, x, l, 0.0F).color(0, 0, 255, 255).next();
                     bufferBuilder.end();
                     BufferRenderer.draw(bufferBuilder);
                     RenderSystem.disableColorLogicOp();
@@ -211,9 +208,9 @@ public class SignEditScreen extends Screen {
             }
         }
 
-        matrixStack.pop();
+        matrices.pop();
         DiffuseLighting.enableGuiDepthLighting();
-        super.render(mouseX, mouseY, delta);
+        super.render(matrices, mouseX, mouseY, delta);
     }
 }
 

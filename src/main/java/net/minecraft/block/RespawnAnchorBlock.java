@@ -52,7 +52,7 @@ public class RespawnAnchorBlock extends Block {
                 return ActionResult.PASS;
             }
 
-            if (world.dimension.getType() != DimensionType.THE_NETHER) {
+            if (!method_27353(world)) {
                 if (!world.isClient) {
                     world.removeBlock(pos, false);
                     world.createExplosion(
@@ -83,6 +83,10 @@ public class RespawnAnchorBlock extends Block {
                 return state.get(CHARGES) < 4 ? ActionResult.PASS : ActionResult.CONSUME;
             }
         }
+    }
+
+    public static boolean method_27353(World world) {
+        return world.dimension.getType() == DimensionType.THE_NETHER;
     }
 
     public static void charge(World world, BlockPos pos, BlockState state) {

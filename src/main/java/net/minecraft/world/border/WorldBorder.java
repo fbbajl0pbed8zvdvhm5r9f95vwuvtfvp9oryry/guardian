@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2784$class_5200;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.BooleanBiFunction;
@@ -13,7 +14,6 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.level.LevelProperties;
 
 public class WorldBorder {
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
@@ -25,6 +25,7 @@ public class WorldBorder {
     private double centerZ;
     private int maxWorldBorderRadius = 29999984;
     private WorldBorder.Area area = new WorldBorder.StaticArea(6.0E7);
+    public static final class_2784$class_5200 field_24122 = new class_2784$class_5200(0.0, 0.0, 0.2, 5.0, 5, 15, 6.0E7, 0L, 0.0);
 
     public boolean contains(BlockPos pos) {
         return pos.getX() + 1 > this.getBoundWest()
@@ -203,28 +204,20 @@ public class WorldBorder {
         this.area = this.area.getAreaInstance();
     }
 
-    public void save(LevelProperties levelProperties) {
-        levelProperties.setBorderSize(this.getSize());
-        levelProperties.setBorderCenterX(this.getCenterX());
-        levelProperties.borderCenterZ(this.getCenterZ());
-        levelProperties.setBorderSafeZone(this.getBuffer());
-        levelProperties.setBorderDamagePerBlock(this.getDamagePerBlock());
-        levelProperties.setBorderWarningBlocks(this.getWarningBlocks());
-        levelProperties.setBorderWarningTime(this.getWarningTime());
-        levelProperties.setBorderSizeLerpTarget(this.getTargetSize());
-        levelProperties.setBorderSizeLerpTime(this.getTargetRemainingTime());
+    public class_2784$class_5200 method_27355() {
+        return new class_2784$class_5200(this);
     }
 
-    public void load(LevelProperties levelProperties) {
-        this.setCenter(levelProperties.getBorderCenterX(), levelProperties.getBorderCenterZ());
-        this.setDamagePerBlock(levelProperties.getBorderDamagePerBlock());
-        this.setBuffer(levelProperties.getBorderSafeZone());
-        this.setWarningBlocks(levelProperties.getBorderWarningBlocks());
-        this.setWarningTime(levelProperties.getBorderWarningTime());
-        if (levelProperties.getBorderSizeLerpTime() > 0L) {
-            this.interpolateSize(levelProperties.getBorderSize(), levelProperties.getBorderSizeLerpTarget(), levelProperties.getBorderSizeLerpTime());
+    public void load(class_2784$class_5200 levelProperties) {
+        this.setCenter(levelProperties.method_27356(), levelProperties.method_27359());
+        this.setDamagePerBlock(levelProperties.method_27360());
+        this.setBuffer(levelProperties.method_27361());
+        this.setWarningBlocks(levelProperties.method_27362());
+        this.setWarningTime(levelProperties.method_27363());
+        if (levelProperties.method_27365() > 0L) {
+            this.interpolateSize(levelProperties.method_27364(), levelProperties.method_27366(), levelProperties.method_27365());
         } else {
-            this.setSize(levelProperties.getBorderSize());
+            this.setSize(levelProperties.method_27364());
         }
     }
 

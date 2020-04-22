@@ -18,9 +18,10 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.client.util.Texts;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.SignType;
 
@@ -66,17 +67,16 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         int o = (int)(NativeImage.method_24034(m) * 0.4);
         int p = (int)(NativeImage.method_24035(m) * 0.4);
         int q = NativeImage.method_24031(0, p, o, n);
+        int r = 20;
 
-        for (int r = 0; r < 4; r++) {
-            String string = signBlockEntity.getTextBeingEditedOnRow(r, text -> {
-                List<Text> list = Texts.wrapLines(text, 90, textRenderer, false, true);
-                return list.isEmpty() ? "" : list.get(0).asFormattedString();
+        for (int s = 0; s < 4; s++) {
+            Text text = signBlockEntity.getTextBeingEditedOnRow(s, textx -> {
+                List<Text> list = textRenderer.getTextHandler().wrapLines(textx, 90, Style.EMPTY, true);
+                return list.isEmpty() ? LiteralText.EMPTY : list.get(0);
             });
-            if (string != null) {
-                float s = -textRenderer.getStringWidth(string) / 2;
-                textRenderer.draw(
-                    string, s, r * 10 - signBlockEntity.text.length * 5, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i
-                );
+            if (text != null) {
+                float t = -textRenderer.getWidth(text) / 2;
+                textRenderer.draw(text, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
             }
         }
 

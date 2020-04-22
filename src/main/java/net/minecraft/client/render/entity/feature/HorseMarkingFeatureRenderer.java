@@ -42,7 +42,7 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntity, Ho
         float l
     ) {
         Identifier identifier = TEXTURES.get(horseEntity.getMarking());
-        if (identifier != null) {
+        if (identifier != null && !horseEntity.isInvisible()) {
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityTranslucent(identifier));
             this.getContextModel().render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(horseEntity, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
         }

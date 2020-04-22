@@ -253,16 +253,7 @@ public class ItemRenderer implements SynchronousResourceReloadListener {
                 matrixStack.translate(0.0, 0.0, this.zOffset + 200.0F);
                 VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
                 fontRenderer.draw(
-                    string,
-                    x + 19 - 2 - fontRenderer.getStringWidth(string),
-                    y + 6 + 3,
-                    16777215,
-                    true,
-                    matrixStack.peek().getModel(),
-                    immediate,
-                    false,
-                    0,
-                    15728880
+                    string, x + 19 - 2 - fontRenderer.getWidth(string), y + 6 + 3, 16777215, true, matrixStack.peek().getModel(), immediate, false, 0, 15728880
                 );
                 immediate.draw();
             }

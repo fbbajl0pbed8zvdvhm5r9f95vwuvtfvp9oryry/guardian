@@ -35,6 +35,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.text.TranslatableText;
@@ -49,6 +50,7 @@ public class CommandManager {
 
     public CommandManager(boolean isDedicatedServer) {
         AdvancementCommand.register(this.dispatcher);
+        AttributeCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
         BossBarCommand.register(this.dispatcher);
         ClearCommand.register(this.dispatcher);
@@ -152,32 +154,32 @@ public class CommandManager {
             commandSource.sendError(Texts.toText(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
-                Text text = new LiteralText("")
+                MutableText mutableText = new LiteralText("")
                     .formatted(Formatting.GRAY)
-                    .styled(style -> style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command)));
+                    .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command)));
                 if (i > 10) {
-                    text.append("...");
+                    mutableText.append("...");
                 }
 
-                text.append(commandSyntaxException.getInput().substring(Math.max(0, i - 10), i));
+                mutableText.append(commandSyntaxException.getInput().substring(Math.max(0, i - 10), i));
                 if (i < commandSyntaxException.getInput().length()) {
-                    Text text2 = new LiteralText(commandSyntaxException.getInput().substring(i)).formatted(Formatting.RED, Formatting.UNDERLINE);
-                    text.append(text2);
+                    Text text = new LiteralText(commandSyntaxException.getInput().substring(i)).formatted(Formatting.RED, Formatting.UNDERLINE);
+                    mutableText.append(text);
                 }
 
-                text.append(new TranslatableText("command.context.here").formatted(Formatting.RED, Formatting.ITALIC));
-                commandSource.sendError(text);
+                mutableText.append(new TranslatableText("command.context.here").formatted(Formatting.RED, Formatting.ITALIC));
+                commandSource.sendError(mutableText);
             }
 
             return 0;
         } catch (Exception exception) {
-            Text text3 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            MutableText mutableText2 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.error("Command exception: {}", command, exception);
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
                 for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
-                    text3.append("\n\n")
+                    mutableText2.append("\n\n")
                         .append(stackTraceElements[j].getMethodName())
                         .append("\n ")
                         .append(stackTraceElements[j].getFileName())
@@ -187,7 +189,7 @@ public class CommandManager {
             }
 
             commandSource.sendError(
-                new TranslatableText("command.failed").styled(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text3)))
+                new TranslatableText("command.failed").styled(style -> style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableText2)))
             );
             if (SharedConstants.isDevelopment) {
                 commandSource.sendError(new LiteralText(Util.getInnermostMessage(exception)));
