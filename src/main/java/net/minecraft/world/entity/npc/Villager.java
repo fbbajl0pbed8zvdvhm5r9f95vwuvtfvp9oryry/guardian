@@ -279,12 +279,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Override
     public boolean mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        boolean bl = itemStack.getItem() == Items.NAME_TAG;
-        if (bl) {
-            itemStack.interactEnemy(player, this, interactionHand);
-            return true;
-        }
-
         if (itemStack.getItem() == Items.VILLAGER_SPAWN_EGG || !this.isAlive() || this.isTrading() || this.isSleeping()) {
             return super.mobInteract(player, interactionHand);
         }
@@ -294,16 +288,16 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             return super.mobInteract(player, interactionHand);
         }
 
-        boolean bl2 = this.getOffers().isEmpty();
+        boolean bl = this.getOffers().isEmpty();
         if (interactionHand == InteractionHand.MAIN_HAND) {
-            if (bl2 && !this.level.isClientSide) {
+            if (bl && !this.level.isClientSide) {
                 this.setUnhappy();
             }
 
             player.awardStat(Stats.TALKED_TO_VILLAGER);
         }
 
-        if (bl2) {
+        if (bl) {
             return super.mobInteract(player, interactionHand);
         }
 

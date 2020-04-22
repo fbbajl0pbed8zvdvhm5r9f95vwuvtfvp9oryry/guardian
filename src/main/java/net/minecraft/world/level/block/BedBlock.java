@@ -88,7 +88,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             }
         }
 
-        if (!level.dimension.mayRespawn() || level.getBiome(blockPos) == Biomes.NETHER_WASTES) {
+        if (!canSetSpawn(level, blockPos)) {
             level.removeBlock(blockPos, false);
             BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING).getOpposite());
             if (level.getBlockState(blockPos2).getBlock() == this) {
@@ -120,6 +120,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             });
             return InteractionResult.SUCCESS;
         }
+    }
+
+    public static boolean canSetSpawn(Level level, BlockPos blockPos) {
+        return level.dimension.mayRespawn() && level.getBiome(blockPos) != Biomes.NETHER_WASTES;
     }
 
     private boolean kickVillagerOutOfBed(Level level, BlockPos blockPos) {
@@ -227,12 +231,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return blockState.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
-        BedPart bedPart = blockState.getValue(PART);
-        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
-    }
-
     public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos, int i) {
         Direction direction = levelReader.getBlockState(blockPos).getValue(FACING);
         int j = blockPos.getX();
@@ -261,6 +259,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
 
         return Optional.empty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
+        BedPart bedPart = blockState.getValue(PART);
+        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
     public static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
@@ -327,11 +331,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
     }
 
-    @Override
-    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -342,6 +341,11 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
+    }
+
+    @Override
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
     }
 }
 
