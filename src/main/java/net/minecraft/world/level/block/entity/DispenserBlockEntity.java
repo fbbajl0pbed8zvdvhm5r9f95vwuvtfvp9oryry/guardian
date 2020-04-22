@@ -56,7 +56,7 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.dispenser", new Object[0]);
+        return new TranslatableComponent("container.dispenser");
     }
 
     public void load(BlockState blockState, CompoundTag compoundTag) {

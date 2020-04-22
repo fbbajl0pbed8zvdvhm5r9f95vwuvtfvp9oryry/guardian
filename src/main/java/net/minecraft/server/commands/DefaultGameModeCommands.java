@@ -33,7 +33,7 @@ public class DefaultGameModeCommands {
     private static int setMode(CommandSourceStack commandSourceStack, GameType gameType) {
         int i = 0;
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        minecraftServer.setDefaultGameMode(gameType);
+        minecraftServer.setDefaultGameType(gameType);
         if (minecraftServer.getForceGameType()) {
             Iterator var4 = minecraftServer.getPlayerList().getPlayers().iterator();
 

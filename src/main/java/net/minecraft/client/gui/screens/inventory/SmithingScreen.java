@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
@@ -16,9 +17,9 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         super(smithingMenu, inventory, component, SMITHING_LOCATION);
     }
 
-    protected void renderLabels(int i, int j) {
+    protected void renderLabels(PoseStack poseStack, int i, int j) {
         RenderSystem.disableBlend();
-        this.font.draw(this.title.getColoredString(), 40.0F, 20.0F, 4210752);
+        this.font.draw(poseStack, this.title, 60.0F, 20.0F, 4210752);
     }
 }
 

@@ -358,7 +358,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         List<ItemStack> list2 = getChargedProjectiles(itemStack);
         if (isCharged(itemStack) && !list2.isEmpty()) {
             ItemStack itemStack2 = (ItemStack)list2.get(0);
-            list.add((new TranslatableComponent("item.minecraft.crossbow.projectile", new Object[0])).append(" ").append(itemStack2.getDisplayName()));
+            list.add((new TranslatableComponent("item.minecraft.crossbow.projectile")).append(" ").append(itemStack2.getDisplayName()));
             if (tooltipFlag.isAdvanced() && itemStack2.getItem() == Items.FIREWORK_ROCKET) {
                 List<Component> list3 = Lists.newArrayList();
                 Items.FIREWORK_ROCKET.appendHoverText(itemStack2, level, list3, tooltipFlag);

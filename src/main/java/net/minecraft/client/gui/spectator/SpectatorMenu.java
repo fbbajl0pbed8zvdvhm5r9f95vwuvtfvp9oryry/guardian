@@ -2,6 +2,7 @@ package net.minecraft.client.gui.spectator;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,10 +25,10 @@ public class SpectatorMenu {
         }
 
         public Component getName() {
-            return new TextComponent("");
+            return TextComponent.EMPTY;
         }
 
-        public void renderIcon(float f, int i) {
+        public void renderIcon(PoseStack poseStack, float f, int i) {
         }
 
         public boolean isEnabled() {
@@ -121,15 +122,15 @@ public class SpectatorMenu {
         }
 
         public Component getName() {
-            return this.direction < 0 ? new TranslatableComponent("spectatorMenu.previous_page", new Object[0]) : new TranslatableComponent("spectatorMenu.next_page", new Object[0]);
+            return this.direction < 0 ? new TranslatableComponent("spectatorMenu.previous_page") : new TranslatableComponent("spectatorMenu.next_page");
         }
 
-        public void renderIcon(float f, int i) {
+        public void renderIcon(PoseStack poseStack, float f, int i) {
             Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_LOCATION);
             if (this.direction < 0) {
-                GuiComponent.blit(0, 0, 144.0F, 0.0F, 16, 16, 256, 256);
+                GuiComponent.blit(poseStack, 0, 0, 144.0F, 0.0F, 16, 16, 256, 256);
             } else {
-                GuiComponent.blit(0, 0, 160.0F, 0.0F, 16, 16, 256, 256);
+                GuiComponent.blit(poseStack, 0, 0, 160.0F, 0.0F, 16, 16, 256, 256);
             }
 
         }
@@ -149,12 +150,12 @@ public class SpectatorMenu {
         }
 
         public Component getName() {
-            return new TranslatableComponent("spectatorMenu.close", new Object[0]);
+            return new TranslatableComponent("spectatorMenu.close");
         }
 
-        public void renderIcon(float f, int i) {
+        public void renderIcon(PoseStack poseStack, float f, int i) {
             Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_LOCATION);
-            GuiComponent.blit(0, 0, 128.0F, 0.0F, 16, 16, 256, 256);
+            GuiComponent.blit(poseStack, 0, 0, 128.0F, 0.0F, 16, 16, 256, 256);
         }
 
         public boolean isEnabled() {

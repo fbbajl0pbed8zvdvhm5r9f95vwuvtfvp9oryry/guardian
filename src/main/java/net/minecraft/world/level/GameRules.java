@@ -14,6 +14,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
@@ -29,58 +31,41 @@ public class GameRules {
     private static final Map<Key<?>, Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing((key) -> {
         return key.id;
     }));
-    public static final Key<BooleanValue> RULE_DOFIRETICK = register("doFireTick", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_MOBGRIEFING = register("mobGriefing", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_KEEPINVENTORY = register("keepInventory", GameRules.BooleanValue.create(false));
-    public static final Key<BooleanValue> RULE_DOMOBSPAWNING = register("doMobSpawning", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DOMOBLOOT = register("doMobLoot", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DOBLOCKDROPS = register("doTileDrops", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DOENTITYDROPS = register("doEntityDrops", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_COMMANDBLOCKOUTPUT = register("commandBlockOutput", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_NATURAL_REGENERATION = register("naturalRegeneration", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DAYLIGHT = register("doDaylightCycle", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_LOGADMINCOMMANDS = register("logAdminCommands", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_SHOWDEATHMESSAGES = register("showDeathMessages", GameRules.BooleanValue.create(true));
-    public static final Key<IntegerValue> RULE_RANDOMTICKING = register("randomTickSpeed", GameRules.IntegerValue.create(3));
-    public static final Key<BooleanValue> RULE_SENDCOMMANDFEEDBACK = register("sendCommandFeedback", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_REDUCEDDEBUGINFO = register("reducedDebugInfo", GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
-        byte b = booleanValue.get() ? 22 : 23;
-        Iterator var3 = minecraftServer.getPlayerList().getPlayers().iterator();
-
-        while(var3.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)b));
-        }
-
-    }));
-    public static final Key<BooleanValue> RULE_SPECTATORSGENERATECHUNKS = register("spectatorsGenerateChunks", GameRules.BooleanValue.create(true));
-    public static final Key<IntegerValue> RULE_SPAWN_RADIUS = register("spawnRadius", GameRules.IntegerValue.create(10));
-    public static final Key<BooleanValue> RULE_DISABLE_ELYTRA_MOVEMENT_CHECK = register("disableElytraMovementCheck", GameRules.BooleanValue.create(false));
-    public static final Key<IntegerValue> RULE_MAX_ENTITY_CRAMMING = register("maxEntityCramming", GameRules.IntegerValue.create(24));
-    public static final Key<BooleanValue> RULE_WEATHER_CYCLE = register("doWeatherCycle", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_LIMITED_CRAFTING = register("doLimitedCrafting", GameRules.BooleanValue.create(false));
-    public static final Key<IntegerValue> RULE_MAX_COMMAND_CHAIN_LENGTH = register("maxCommandChainLength", GameRules.IntegerValue.create(65536));
-    public static final Key<BooleanValue> RULE_ANNOUNCE_ADVANCEMENTS = register("announceAdvancements", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DISABLE_RAIDS = register("disableRaids", GameRules.BooleanValue.create(false));
-    public static final Key<BooleanValue> RULE_DOINSOMNIA = register("doInsomnia", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DO_IMMEDIATE_RESPAWN = register("doImmediateRespawn", GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
-        Iterator var2 = minecraftServer.getPlayerList().getPlayers().iterator();
-
-        while(var2.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var2.next();
-            serverPlayer.connection.send(new ClientboundGameEventPacket(11, booleanValue.get() ? 1.0F : 0.0F));
-        }
-
-    }));
-    public static final Key<BooleanValue> RULE_DROWNING_DAMAGE = register("drowningDamage", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_FALL_DAMAGE = register("fallDamage", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_FIRE_DAMAGE = register("fireDamage", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DO_PATROL_SPAWNING = register("doPatrolSpawning", GameRules.BooleanValue.create(true));
-    public static final Key<BooleanValue> RULE_DO_TRADER_SPAWNING = register("doTraderSpawning", GameRules.BooleanValue.create(true));
+    public static final Key<BooleanValue> RULE_DOFIRETICK;
+    public static final Key<BooleanValue> RULE_MOBGRIEFING;
+    public static final Key<BooleanValue> RULE_KEEPINVENTORY;
+    public static final Key<BooleanValue> RULE_DOMOBSPAWNING;
+    public static final Key<BooleanValue> RULE_DOMOBLOOT;
+    public static final Key<BooleanValue> RULE_DOBLOCKDROPS;
+    public static final Key<BooleanValue> RULE_DOENTITYDROPS;
+    public static final Key<BooleanValue> RULE_COMMANDBLOCKOUTPUT;
+    public static final Key<BooleanValue> RULE_NATURAL_REGENERATION;
+    public static final Key<BooleanValue> RULE_DAYLIGHT;
+    public static final Key<BooleanValue> RULE_LOGADMINCOMMANDS;
+    public static final Key<BooleanValue> RULE_SHOWDEATHMESSAGES;
+    public static final Key<IntegerValue> RULE_RANDOMTICKING;
+    public static final Key<BooleanValue> RULE_SENDCOMMANDFEEDBACK;
+    public static final Key<BooleanValue> RULE_REDUCEDDEBUGINFO;
+    public static final Key<BooleanValue> RULE_SPECTATORSGENERATECHUNKS;
+    public static final Key<IntegerValue> RULE_SPAWN_RADIUS;
+    public static final Key<BooleanValue> RULE_DISABLE_ELYTRA_MOVEMENT_CHECK;
+    public static final Key<IntegerValue> RULE_MAX_ENTITY_CRAMMING;
+    public static final Key<BooleanValue> RULE_WEATHER_CYCLE;
+    public static final Key<BooleanValue> RULE_LIMITED_CRAFTING;
+    public static final Key<IntegerValue> RULE_MAX_COMMAND_CHAIN_LENGTH;
+    public static final Key<BooleanValue> RULE_ANNOUNCE_ADVANCEMENTS;
+    public static final Key<BooleanValue> RULE_DISABLE_RAIDS;
+    public static final Key<BooleanValue> RULE_DOINSOMNIA;
+    public static final Key<BooleanValue> RULE_DO_IMMEDIATE_RESPAWN;
+    public static final Key<BooleanValue> RULE_DROWNING_DAMAGE;
+    public static final Key<BooleanValue> RULE_FALL_DAMAGE;
+    public static final Key<BooleanValue> RULE_FIRE_DAMAGE;
+    public static final Key<BooleanValue> RULE_DO_PATROL_SPAWNING;
+    public static final Key<BooleanValue> RULE_DO_TRADER_SPAWNING;
     private final Map<Key<?>, Value<?>> rules;
 
-    private static <T extends Value<T>> Key<T> register(String string, Type<T> type) {
-        Key<T> key = new Key(string);
+    private static <T extends Value<T>> Key<T> register(String string, Category category, Type<T> type) {
+        Key<T> key = new Key(string, category);
         Type<?> type2 = (Type)GAME_RULE_TYPES.put(key, type);
         if (type2 != null) {
             throw new IllegalStateException("Duplicate game rule registration for " + string);
@@ -93,6 +78,10 @@ public class GameRules {
         this.rules = (Map)GAME_RULE_TYPES.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
             return ((Type)entry.getValue()).createRule();
         }));
+    }
+
+    private GameRules(Map<Key<?>, Value<?>> map) {
+        this.rules = map;
     }
 
     public <T extends Value<T>> T getRule(Key<T> key) {
@@ -116,14 +105,32 @@ public class GameRules {
         });
     }
 
+    public GameRules copy() {
+        return new GameRules((Map)this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
+            return ((Value)entry.getValue()).copy();
+        })));
+    }
+
     public static void visitGameRuleTypes(GameRuleTypeVisitor gameRuleTypeVisitor) {
         GAME_RULE_TYPES.forEach((key, type) -> {
-            cap(gameRuleTypeVisitor, key, type);
+            callVisitorCap(gameRuleTypeVisitor, key, type);
         });
     }
 
-    private static <T extends Value<T>> void cap(GameRuleTypeVisitor gameRuleTypeVisitor, Key<?> key, Type<?> type) {
+    private static <T extends Value<T>> void callVisitorCap(GameRuleTypeVisitor gameRuleTypeVisitor, Key<?> key, Type<?> type) {
         gameRuleTypeVisitor.visit(key, type);
+        type.callVisitor(gameRuleTypeVisitor, key);
+    }
+
+    public void assignFrom(GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
+        gameRules.rules.keySet().forEach((key) -> {
+            this.assignCap(key, gameRules, minecraftServer);
+        });
+    }
+
+    private <T extends Value<T>> void assignCap(Key<T> key, GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
+        T value = gameRules.getRule(key);
+        this.getRule(key).setFrom(value, minecraftServer);
     }
 
     public boolean getBoolean(Key<BooleanValue> key) {
@@ -134,13 +141,64 @@ public class GameRules {
         return ((IntegerValue)this.getRule(key)).get();
     }
 
+    static {
+        RULE_DOFIRETICK = register("doFireTick", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+        RULE_MOBGRIEFING = register("mobGriefing", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
+        RULE_KEEPINVENTORY = register("keepInventory", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
+        RULE_DOMOBSPAWNING = register("doMobSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
+        RULE_DOMOBLOOT = register("doMobLoot", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
+        RULE_DOBLOCKDROPS = register("doTileDrops", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
+        RULE_DOENTITYDROPS = register("doEntityDrops", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
+        RULE_COMMANDBLOCKOUTPUT = register("commandBlockOutput", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
+        RULE_NATURAL_REGENERATION = register("naturalRegeneration", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+        RULE_DAYLIGHT = register("doDaylightCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+        RULE_LOGADMINCOMMANDS = register("logAdminCommands", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
+        RULE_SHOWDEATHMESSAGES = register("showDeathMessages", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
+        RULE_RANDOMTICKING = register("randomTickSpeed", GameRules.Category.UPDATES, GameRules.IntegerValue.create(3));
+        RULE_SENDCOMMANDFEEDBACK = register("sendCommandFeedback", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
+        RULE_REDUCEDDEBUGINFO = register("reducedDebugInfo", GameRules.Category.MISC, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
+            byte b = booleanValue.get() ? 22 : 23;
+            Iterator var3 = minecraftServer.getPlayerList().getPlayers().iterator();
+
+            while(var3.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var3.next();
+                serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)b));
+            }
+
+        }));
+        RULE_SPECTATORSGENERATECHUNKS = register("spectatorsGenerateChunks", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+        RULE_SPAWN_RADIUS = register("spawnRadius", GameRules.Category.PLAYER, GameRules.IntegerValue.create(10));
+        RULE_DISABLE_ELYTRA_MOVEMENT_CHECK = register("disableElytraMovementCheck", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
+        RULE_MAX_ENTITY_CRAMMING = register("maxEntityCramming", GameRules.Category.MOBS, GameRules.IntegerValue.create(24));
+        RULE_WEATHER_CYCLE = register("doWeatherCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+        RULE_LIMITED_CRAFTING = register("doLimitedCrafting", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
+        RULE_MAX_COMMAND_CHAIN_LENGTH = register("maxCommandChainLength", GameRules.Category.MISC, GameRules.IntegerValue.create(65536));
+        RULE_ANNOUNCE_ADVANCEMENTS = register("announceAdvancements", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
+        RULE_DISABLE_RAIDS = register("disableRaids", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
+        RULE_DOINSOMNIA = register("doInsomnia", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
+        RULE_DO_IMMEDIATE_RESPAWN = register("doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
+            Iterator var2 = minecraftServer.getPlayerList().getPlayers().iterator();
+
+            while(var2.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var2.next();
+                serverPlayer.connection.send(new ClientboundGameEventPacket(11, booleanValue.get() ? 1.0F : 0.0F));
+            }
+
+        }));
+        RULE_DROWNING_DAMAGE = register("drowningDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+        RULE_FALL_DAMAGE = register("fallDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+        RULE_FIRE_DAMAGE = register("fireDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+        RULE_DO_PATROL_SPAWNING = register("doPatrolSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
+        RULE_DO_TRADER_SPAWNING = register("doTraderSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
+    }
+
     public static class BooleanValue extends Value<BooleanValue> {
         private boolean value;
 
         private static Type<BooleanValue> create(boolean bl, BiConsumer<MinecraftServer, BooleanValue> biConsumer) {
             return new Type(BoolArgumentType::bool, (type) -> {
                 return new BooleanValue(type, bl);
-            }, biConsumer);
+            }, biConsumer, GameRuleTypeVisitor::visitBoolean);
         }
 
         private static Type<BooleanValue> create(boolean bl) {
@@ -166,7 +224,7 @@ public class GameRules {
             this.onChanged(minecraftServer);
         }
 
-        protected String serialize() {
+        public String serialize() {
             return Boolean.toString(this.value);
         }
 
@@ -181,6 +239,15 @@ public class GameRules {
         protected BooleanValue getSelf() {
             return this;
         }
+
+        protected BooleanValue copy() {
+            return new BooleanValue(this.type, this.value);
+        }
+
+        public void setFrom(BooleanValue booleanValue, @Nullable MinecraftServer minecraftServer) {
+            this.value = booleanValue.value;
+            this.onChanged(minecraftServer);
+        }
     }
 
     public static class IntegerValue extends Value<IntegerValue> {
@@ -189,7 +256,7 @@ public class GameRules {
         private static Type<IntegerValue> create(int i, BiConsumer<MinecraftServer, IntegerValue> biConsumer) {
             return new Type(IntegerArgumentType::integer, (type) -> {
                 return new IntegerValue(type, i);
-            }, biConsumer);
+            }, biConsumer, GameRuleTypeVisitor::visitInteger);
         }
 
         private static Type<IntegerValue> create(int i) {
@@ -210,12 +277,22 @@ public class GameRules {
             return this.value;
         }
 
-        protected String serialize() {
+        public String serialize() {
             return Integer.toString(this.value);
         }
 
         protected void deserialize(String string) {
             this.value = safeParse(string);
+        }
+
+        @Environment(EnvType.CLIENT)
+        public boolean tryDeserialize(String string) {
+            try {
+                this.value = Integer.parseInt(string);
+                return true;
+            } catch (NumberFormatException var3) {
+                return false;
+            }
         }
 
         private static int safeParse(String string) {
@@ -237,10 +314,19 @@ public class GameRules {
         protected IntegerValue getSelf() {
             return this;
         }
+
+        protected IntegerValue copy() {
+            return new IntegerValue(this.type, this.value);
+        }
+
+        public void setFrom(IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
+            this.value = integerValue.value;
+            this.onChanged(minecraftServer);
+        }
     }
 
     public abstract static class Value<T extends Value<T>> {
-        private final Type<T> type;
+        protected final Type<T> type;
 
         public Value(Type<T> type) {
             this.type = type;
@@ -262,7 +348,7 @@ public class GameRules {
 
         protected abstract void deserialize(String var1);
 
-        protected abstract String serialize();
+        public abstract String serialize();
 
         public String toString() {
             return this.serialize();
@@ -271,17 +357,23 @@ public class GameRules {
         public abstract int getCommandResult();
 
         protected abstract T getSelf();
+
+        protected abstract T copy();
+
+        public abstract void setFrom(T var1, @Nullable MinecraftServer var2);
     }
 
     public static class Type<T extends Value<T>> {
         private final Supplier<ArgumentType<?>> argument;
         private final Function<Type<T>, T> constructor;
         private final BiConsumer<MinecraftServer, T> callback;
+        private final VisitorCaller<T> visitorCaller;
 
-        private Type(Supplier<ArgumentType<?>> supplier, Function<Type<T>, T> function, BiConsumer<MinecraftServer, T> biConsumer) {
+        private Type(Supplier<ArgumentType<?>> supplier, Function<Type<T>, T> function, BiConsumer<MinecraftServer, T> biConsumer, VisitorCaller<T> visitorCaller) {
             this.argument = supplier;
             this.constructor = function;
             this.callback = biConsumer;
+            this.visitorCaller = visitorCaller;
         }
 
         public RequiredArgumentBuilder<CommandSourceStack, ?> createArgument(String string) {
@@ -291,13 +383,19 @@ public class GameRules {
         public T createRule() {
             return (Value)this.constructor.apply(this);
         }
+
+        public void callVisitor(GameRuleTypeVisitor gameRuleTypeVisitor, Key<T> key) {
+            this.visitorCaller.call(gameRuleTypeVisitor, key, this);
+        }
     }
 
     public static final class Key<T extends Value<T>> {
         private final String id;
+        private final Category category;
 
-        public Key(String string) {
+        public Key(String string, Category category) {
             this.id = string;
+            this.category = category;
         }
 
         public String toString() {
@@ -319,11 +417,51 @@ public class GameRules {
         public String getId() {
             return this.id;
         }
+
+        public String getDescriptionId() {
+            return "gamerule." + this.id;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public Category getCategory() {
+            return this.category;
+        }
     }
 
-    @FunctionalInterface
     public interface GameRuleTypeVisitor {
-        <T extends Value<T>> void visit(Key<T> var1, Type<T> var2);
+        default <T extends Value<T>> void visit(Key<T> key, Type<T> type) {
+        }
+
+        default void visitBoolean(Key<BooleanValue> key, Type<BooleanValue> type) {
+        }
+
+        default void visitInteger(Key<IntegerValue> key, Type<IntegerValue> type) {
+        }
+    }
+
+    interface VisitorCaller<T extends Value<T>> {
+        void call(GameRuleTypeVisitor var1, Key<T> var2, Type<T> var3);
+    }
+
+    public static enum Category {
+        PLAYER("gamerule.category.player"),
+        MOBS("gamerule.category.mobs"),
+        SPAWNING("gamerule.category.spawning"),
+        DROPS("gamerule.category.drops"),
+        UPDATES("gamerule.category.updates"),
+        CHAT("gamerule.category.chat"),
+        MISC("gamerule.category.misc");
+
+        private final String descriptionId;
+
+        private Category(String string) {
+            this.descriptionId = string;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public String getDescriptionId() {
+            return this.descriptionId;
+        }
     }
 }
 

@@ -18,6 +18,7 @@ import net.minecraft.core.IdMapper;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
@@ -318,8 +319,8 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getDescriptionId(), new Object[0]);
+    public MutableComponent getName() {
+        return new TranslatableComponent(this.getDescriptionId());
     }
 
     public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {

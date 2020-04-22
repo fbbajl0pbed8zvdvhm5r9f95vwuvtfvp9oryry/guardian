@@ -25,6 +25,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -491,7 +492,7 @@ public class FileDownload {
 
                         try {
                             levelStorageAccess3.renameLevel(string3.trim());
-                            Path path3 = levelStorageAccess3.getLevelPath().resolve("level.dat");
+                            Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                             deletePlayerTag(path3.toFile());
                         } catch (Throwable var129) {
                             var22 = var129;
@@ -532,7 +533,7 @@ public class FileDownload {
 
                 try {
                     levelStorageAccess2.renameLevel(string3.trim());
-                    path2 = levelStorageAccess2.getLevelPath().resolve("level.dat");
+                    path2 = levelStorageAccess2.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                     deletePlayerTag(path2.toFile());
                 } catch (Throwable var131) {
                     var155 = var131;
@@ -573,7 +574,7 @@ public class FileDownload {
 
             try {
                 levelStorageAccess2.renameLevel(string3.trim());
-                path2 = levelStorageAccess2.getLevelPath().resolve("level.dat");
+                path2 = levelStorageAccess2.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                 deletePlayerTag(path2.toFile());
             } catch (Throwable var134) {
                 var155 = var134;

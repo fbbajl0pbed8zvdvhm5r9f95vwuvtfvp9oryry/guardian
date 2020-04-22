@@ -337,7 +337,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                         if (chestBlockEntity.hasCustomName()) {
                             return chestBlockEntity.getDisplayName();
                         } else {
-                            return (Component)(chestBlockEntity2.hasCustomName() ? chestBlockEntity2.getDisplayName() : new TranslatableComponent("container.chestDouble", new Object[0]));
+                            return (Component)(chestBlockEntity2.hasCustomName() ? chestBlockEntity2.getDisplayName() : new TranslatableComponent("container.chestDouble"));
                         }
                     }
                 });

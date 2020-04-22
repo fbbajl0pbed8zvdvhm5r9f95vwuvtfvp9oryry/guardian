@@ -7,7 +7,9 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class FullscreenResolutionProgressOption extends ProgressOption {
@@ -36,11 +38,11 @@ public class FullscreenResolutionProgressOption extends ProgressOption {
             }
         }, (options, progressOption) -> {
             if (monitor == null) {
-                return I18n.get("options.fullscreen.unavailable");
+                return new TranslatableComponent("options.fullscreen.unavailable");
             } else {
                 double d = progressOption.get(options);
-                String string = progressOption.getCaption();
-                return d == -1.0 ? string + I18n.get("options.fullscreen.current") : monitor.getMode((int)d).toString();
+                MutableComponent mutableComponent = progressOption.createCaption();
+                return d == -1.0 ? mutableComponent.append((Component)(new TranslatableComponent("options.fullscreen.current"))) : mutableComponent.append(monitor.getMode((int)d).toString());
             }
         });
     }

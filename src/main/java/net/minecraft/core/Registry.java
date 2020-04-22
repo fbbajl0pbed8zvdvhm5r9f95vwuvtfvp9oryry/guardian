@@ -55,6 +55,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.feature.blockplacers.BlockPlacerType;
+import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSizeType;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
 import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElementType;
@@ -129,6 +130,9 @@ public abstract class Registry<T> implements IdMap<T> {
     });
     public static final Registry<TreeDecoratorType<?>> TREE_DECORATOR_TYPES = registerSimple("tree_decorator_type", () -> {
         return TreeDecoratorType.LEAVE_VINE;
+    });
+    public static final Registry<FeatureSizeType<?>> FEATURE_SIZE_TYPES = registerSimple("feature_size_type", () -> {
+        return FeatureSizeType.TWO_LAYERS_FEATURE_SIZE;
     });
     public static final Registry<ParticleType<? extends ParticleOptions>> PARTICLE_TYPE = registerSimple("particle_type", () -> {
         return ParticleTypes.BLOCK;

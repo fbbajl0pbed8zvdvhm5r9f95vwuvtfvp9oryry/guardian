@@ -8,7 +8,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 @Environment(EnvType.CLIENT)
 public class SelectedResourcePackList extends ResourcePackList {
     public SelectedResourcePackList(Minecraft minecraft, int i, int j) {
-        super(minecraft, i, j, new TranslatableComponent("resourcePack.selected.title", new Object[0]));
+        super(minecraft, i, j, new TranslatableComponent("resourcePack.selected.title"));
     }
 }
 

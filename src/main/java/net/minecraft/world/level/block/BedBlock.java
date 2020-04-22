@@ -84,23 +84,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 }
             }
 
-            if (level.dimension.mayRespawn() && level.getBiome(blockPos) != Biomes.NETHER_WASTES) {
-                if ((Boolean)blockState.getValue(OCCUPIED)) {
-                    if (!this.kickVillagerOutOfBed(level, blockPos)) {
-                        player.displayClientMessage(new TranslatableComponent("block.minecraft.bed.occupied", new Object[0]), true);
-                    }
-
-                    return InteractionResult.SUCCESS;
-                } else {
-                    player.startSleepInBed(blockPos).ifLeft((bedSleepingProblem) -> {
-                        if (bedSleepingProblem != null) {
-                            player.displayClientMessage(bedSleepingProblem.getMessage(), true);
-                        }
-
-                    });
-                    return InteractionResult.SUCCESS;
-                }
-            } else {
+            if (!canSetSpawn(level, blockPos)) {
                 level.removeBlock(blockPos, false);
                 BlockPos blockPos2 = blockPos.relative(((Direction)blockState.getValue(FACING)).getOpposite());
                 if (level.getBlockState(blockPos2).getBlock() == this) {
@@ -109,8 +93,26 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
                 level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
                 return InteractionResult.SUCCESS;
+            } else if ((Boolean)blockState.getValue(OCCUPIED)) {
+                if (!this.kickVillagerOutOfBed(level, blockPos)) {
+                    player.displayClientMessage(new TranslatableComponent("block.minecraft.bed.occupied"), true);
+                }
+
+                return InteractionResult.SUCCESS;
+            } else {
+                player.startSleepInBed(blockPos).ifLeft((bedSleepingProblem) -> {
+                    if (bedSleepingProblem != null) {
+                        player.displayClientMessage(bedSleepingProblem.getMessage(), true);
+                    }
+
+                });
+                return InteractionResult.SUCCESS;
             }
         }
+    }
+
+    public static boolean canSetSpawn(Level level, BlockPos blockPos) {
+        return level.dimension.mayRespawn() && level.getBiome(blockPos) != Biomes.NETHER_WASTES;
     }
 
     private boolean kickVillagerOutOfBed(Level level, BlockPos blockPos) {
@@ -207,12 +209,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return blockState.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
-        BedPart bedPart = (BedPart)blockState.getValue(PART);
-        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
-    }
-
     public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos, int i) {
         Direction direction = (Direction)levelReader.getBlockState(blockPos).getValue(FACING);
         int j = blockPos.getX();
@@ -241,6 +237,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
 
         return Optional.empty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
+        BedPart bedPart = (BedPart)blockState.getValue(PART);
+        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
     public static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
@@ -297,10 +299,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     }
 
-    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -310,6 +308,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative((Direction)blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
+    }
+
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
     }
 
     static {

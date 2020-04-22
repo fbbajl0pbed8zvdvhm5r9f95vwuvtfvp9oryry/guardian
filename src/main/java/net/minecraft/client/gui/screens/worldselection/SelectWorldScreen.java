@@ -1,19 +1,20 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class SelectWorldScreen extends Screen {
     protected final Screen lastScreen;
-    private String toolTip;
+    private List<Component> toolTip;
     private Button deleteButton;
     private Button selectButton;
     private Button renameButton;
@@ -22,7 +23,7 @@ public class SelectWorldScreen extends Screen {
     private WorldSelectionList list;
 
     public SelectWorldScreen(Screen screen) {
-        super(new TranslatableComponent("selectWorld.title", new Object[0]));
+        super(new TranslatableComponent("selectWorld.title"));
         this.lastScreen = screen;
     }
 
@@ -36,7 +37,7 @@ public class SelectWorldScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, I18n.get("selectWorld.search"));
+        this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, new TranslatableComponent("selectWorld.search"));
         this.searchBox.setResponder((string) -> {
             this.list.refreshList(() -> {
                 return string;
@@ -47,22 +48,22 @@ public class SelectWorldScreen extends Screen {
         }, this.list);
         this.children.add(this.searchBox);
         this.children.add(this.list);
-        this.selectButton = (Button)this.addButton(new Button(this.width / 2 - 154, this.height - 52, 150, 20, I18n.get("selectWorld.select"), (button) -> {
+        this.selectButton = (Button)this.addButton(new Button(this.width / 2 - 154, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.select"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld);
         }));
-        this.addButton(new Button(this.width / 2 + 4, this.height - 52, 150, 20, I18n.get("selectWorld.create"), (button) -> {
+        this.addButton(new Button(this.width / 2 + 4, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
             this.minecraft.setScreen(new CreateWorldScreen(this));
         }));
-        this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 154, this.height - 28, 72, 20, I18n.get("selectWorld.edit"), (button) -> {
+        this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 154, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.edit"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld);
         }));
-        this.deleteButton = (Button)this.addButton(new Button(this.width / 2 - 76, this.height - 28, 72, 20, I18n.get("selectWorld.delete"), (button) -> {
+        this.deleteButton = (Button)this.addButton(new Button(this.width / 2 - 76, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.delete"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld);
         }));
-        this.copyButton = (Button)this.addButton(new Button(this.width / 2 + 4, this.height - 28, 72, 20, I18n.get("selectWorld.recreate"), (button) -> {
+        this.copyButton = (Button)this.addButton(new Button(this.width / 2 + 4, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.recreate"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld);
         }));
-        this.addButton(new Button(this.width / 2 + 82, this.height - 28, 72, 20, I18n.get("gui.cancel"), (button) -> {
+        this.addButton(new Button(this.width / 2 + 82, this.height - 28, 72, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
         this.updateButtonStatus(false);
@@ -81,20 +82,20 @@ public class SelectWorldScreen extends Screen {
         return this.searchBox.charTyped(c, i);
     }
 
-    public void render(int i, int j, float f) {
+    public void render(PoseStack poseStack, int i, int j, float f) {
         this.toolTip = null;
-        this.list.render(i, j, f);
-        this.searchBox.render(i, j, f);
-        this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 8, 16777215);
-        super.render(i, j, f);
+        this.list.render(poseStack, i, j, f);
+        this.searchBox.render(poseStack, i, j, f);
+        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
+        super.render(poseStack, i, j, f);
         if (this.toolTip != null) {
-            this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.toolTip)), i, j);
+            this.renderTooltip(poseStack, this.toolTip, i, j);
         }
 
     }
 
-    public void setToolTip(String string) {
-        this.toolTip = string;
+    public void setToolTip(List<Component> list) {
+        this.toolTip = list;
     }
 
     public void updateButtonStatus(boolean bl) {

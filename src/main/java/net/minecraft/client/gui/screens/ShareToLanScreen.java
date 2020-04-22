@@ -1,9 +1,12 @@
 package net.minecraft.client.gui.screens;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.world.level.GameType;
@@ -17,28 +20,28 @@ public class ShareToLanScreen extends Screen {
     private boolean commands;
 
     public ShareToLanScreen(Screen screen) {
-        super(new TranslatableComponent("lanServer.title", new Object[0]));
+        super(new TranslatableComponent("lanServer.title"));
         this.lastScreen = screen;
     }
 
     protected void init() {
-        this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, I18n.get("lanServer.start"), (button) -> {
+        this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("lanServer.start"), (button) -> {
             this.minecraft.setScreen((Screen)null);
             int i = HttpUtil.getAvailablePort();
             TranslatableComponent component2;
             if (this.minecraft.getSingleplayerServer().publishServer(GameType.byName(this.gameModeName), this.commands, i)) {
                 component2 = new TranslatableComponent("commands.publish.started", new Object[]{i});
             } else {
-                component2 = new TranslatableComponent("commands.publish.failed", new Object[0]);
+                component2 = new TranslatableComponent("commands.publish.failed");
             }
 
             this.minecraft.gui.getChat().addMessage(component2);
             this.minecraft.updateTitle();
         }));
-        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, I18n.get("gui.cancel"), (button) -> {
+        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
-        this.modeButton = (Button)this.addButton(new Button(this.width / 2 - 155, 100, 150, 20, I18n.get("selectWorld.gameMode"), (button) -> {
+        this.modeButton = (Button)this.addButton(new Button(this.width / 2 - 155, 100, 150, 20, new TranslatableComponent("selectWorld.gameMode"), (button) -> {
             if ("spectator".equals(this.gameModeName)) {
                 this.gameModeName = "creative";
             } else if ("creative".equals(this.gameModeName)) {
@@ -51,7 +54,7 @@ public class ShareToLanScreen extends Screen {
 
             this.updateSelectionStrings();
         }));
-        this.commandsButton = (Button)this.addButton(new Button(this.width / 2 + 5, 100, 150, 20, I18n.get("selectWorld.allowCommands"), (button) -> {
+        this.commandsButton = (Button)this.addButton(new Button(this.width / 2 + 5, 100, 150, 20, new TranslatableComponent("selectWorld.allowCommands"), (button) -> {
             this.commands = !this.commands;
             this.updateSelectionStrings();
         }));
@@ -59,15 +62,15 @@ public class ShareToLanScreen extends Screen {
     }
 
     private void updateSelectionStrings() {
-        this.modeButton.setMessage(I18n.get("selectWorld.gameMode") + ": " + I18n.get("selectWorld.gameMode." + this.gameModeName));
-        this.commandsButton.setMessage(I18n.get("selectWorld.allowCommands") + ' ' + I18n.get(this.commands ? "options.on" : "options.off"));
+        this.modeButton.setMessage((new TranslatableComponent("selectWorld.gameMode")).append(": ").append((Component)(new TranslatableComponent("selectWorld.gameMode." + this.gameModeName))));
+        this.commandsButton.setMessage((new TranslatableComponent("selectWorld.allowCommands")).append(" ").append(CommonComponents.optionStatus(this.commands)));
     }
 
-    public void render(int i, int j, float f) {
-        this.renderBackground();
-        this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 50, 16777215);
-        this.drawCenteredString(this.font, I18n.get("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
-        super.render(i, j, f);
+    public void render(PoseStack poseStack, int i, int j, float f) {
+        this.renderBackground(poseStack);
+        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 50, 16777215);
+        this.drawCenteredString(poseStack, this.font, I18n.get("lanServer.otherPlayers"), this.width / 2, 82, 16777215);
+        super.render(poseStack, i, j, f);
     }
 }
 

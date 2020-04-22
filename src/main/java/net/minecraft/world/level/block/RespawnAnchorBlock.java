@@ -52,7 +52,7 @@ public class RespawnAnchorBlock extends Block {
             return InteractionResult.SUCCESS;
         } else if ((Integer)blockState.getValue(CHARGE) == 0) {
             return InteractionResult.PASS;
-        } else if (level.dimension.getType() != DimensionType.NETHER) {
+        } else if (!canSetSpawn(level)) {
             if (!level.isClientSide) {
                 level.removeBlock(blockPos, false);
                 level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
@@ -71,6 +71,10 @@ public class RespawnAnchorBlock extends Block {
 
             return (Integer)blockState.getValue(CHARGE) < 4 ? InteractionResult.PASS : InteractionResult.CONSUME;
         }
+    }
+
+    public static boolean canSetSpawn(Level level) {
+        return level.dimension.getType() == DimensionType.NETHER;
     }
 
     public static void charge(Level level, BlockPos blockPos, BlockState blockState) {

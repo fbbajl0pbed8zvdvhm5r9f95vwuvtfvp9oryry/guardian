@@ -13,7 +13,7 @@ public class FurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.furnace", new Object[0]);
+        return new TranslatableComponent("container.furnace");
     }
 
     protected AbstractContainerMenu createMenu(int i, Inventory inventory) {

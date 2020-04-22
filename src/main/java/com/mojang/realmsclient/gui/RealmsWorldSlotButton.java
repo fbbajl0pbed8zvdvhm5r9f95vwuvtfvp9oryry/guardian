@@ -1,6 +1,8 @@
 package com.mojang.realmsclient.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.util.RealmsTextureManager;
@@ -13,7 +15,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.TickableWidget;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -25,14 +29,14 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
     public static final ResourceLocation DEFAULT_WORLD_SLOT_2 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_2.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_3 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_3.png");
     private final Supplier<RealmsServer> serverDataProvider;
-    private final Consumer<String> toolTipSetter;
+    private final Consumer<Component> toolTipSetter;
     private final int slotIndex;
     private int animTick;
     @Nullable
     private State state;
 
-    public RealmsWorldSlotButton(int i, int j, int k, int l, Supplier<RealmsServer> supplier, Consumer<String> consumer, int m, Button.OnPress onPress) {
-        super(i, j, k, l, "", onPress);
+    public RealmsWorldSlotButton(int i, int j, int k, int l, Supplier<RealmsServer> supplier, Consumer<Component> consumer, int m, Button.OnPress onPress) {
+        super(i, j, k, l, TextComponent.EMPTY, onPress);
         this.serverDataProvider = supplier;
         this.slotIndex = m;
         this.toolTipSetter = consumer;
@@ -68,55 +72,68 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
                 bl5 = realmsWorldOptions.empty;
             }
 
-            Action action = RealmsWorldSlotButton.Action.NOTHING;
-            String string5 = null;
-            if (bl4) {
-                if (!realmsServer.expired && realmsServer.state != RealmsServer.State.UNINITIALIZED) {
-                    action = RealmsWorldSlotButton.Action.JOIN;
-                    string5 = I18n.get("mco.configure.world.slot.tooltip.active");
-                }
-            } else if (bl) {
-                if (!realmsServer.expired) {
-                    action = RealmsWorldSlotButton.Action.SWITCH_SLOT;
-                    string5 = I18n.get("mco.configure.world.slot.tooltip.minigame");
-                }
-            } else {
-                action = RealmsWorldSlotButton.Action.SWITCH_SLOT;
-                string5 = I18n.get("mco.configure.world.slot.tooltip");
-            }
-
-            this.state = new State(bl4, string3, m, string4, bl5, bl, action, string5);
-            this.handleNarration(realmsServer, this.state.slotName, this.state.empty, this.state.minigame, this.state.action, this.state.actionPrompt);
+            Action action = getAction(realmsServer, bl4, bl);
+            Pair<Component, Component> pair = this.getTooltipAndNarration(realmsServer, string3, bl5, bl, action);
+            this.state = new State(bl4, string3, m, string4, bl5, bl, action, (Component)pair.getFirst());
+            this.setMessage((Component)pair.getSecond());
         }
     }
 
-    public void handleNarration(RealmsServer realmsServer, String string, boolean bl, boolean bl2, Action action, String string2) {
-        String string6;
-        if (action == RealmsWorldSlotButton.Action.NOTHING) {
-            string6 = string;
-        } else if (bl2) {
-            if (bl) {
-                string6 = string2;
-            } else {
-                string6 = string2 + " " + string + " " + realmsServer.minigameName;
+    private static Action getAction(RealmsServer realmsServer, boolean bl, boolean bl2) {
+        if (bl) {
+            if (!realmsServer.expired && realmsServer.state != RealmsServer.State.UNINITIALIZED) {
+                return RealmsWorldSlotButton.Action.JOIN;
             }
         } else {
-            string6 = string2 + " " + string;
+            if (!bl2) {
+                return RealmsWorldSlotButton.Action.SWITCH_SLOT;
+            }
+
+            if (!realmsServer.expired) {
+                return RealmsWorldSlotButton.Action.SWITCH_SLOT;
+            }
         }
 
-        this.setMessage(string6);
+        return RealmsWorldSlotButton.Action.NOTHING;
     }
 
-    public void renderButton(int i, int j, float f) {
+    private Pair<Component, Component> getTooltipAndNarration(RealmsServer realmsServer, String string, boolean bl, boolean bl2, Action action) {
+        if (action == RealmsWorldSlotButton.Action.NOTHING) {
+            return Pair.of((Object)null, new TextComponent(string));
+        } else {
+            Object component3;
+            if (bl2) {
+                if (bl) {
+                    component3 = TextComponent.EMPTY;
+                } else {
+                    component3 = (new TextComponent(" ")).append(string).append(" ").append(realmsServer.minigameName);
+                }
+            } else {
+                component3 = (new TextComponent(" ")).append(string);
+            }
+
+            TranslatableComponent component5;
+            if (action == RealmsWorldSlotButton.Action.JOIN) {
+                component5 = new TranslatableComponent("mco.configure.world.slot.tooltip.active");
+            } else {
+                component5 = bl2 ? new TranslatableComponent("mco.configure.world.slot.tooltip.minigame") : new TranslatableComponent("mco.configure.world.slot.tooltip");
+            }
+
+            Component component6 = component5.mutableCopy().append((Component)component3);
+            return Pair.of(component5, component6);
+        }
+    }
+
+    public void renderButton(PoseStack poseStack, int i, int j, float f) {
         if (this.state != null) {
-            this.drawSlotFrame(this.x, this.y, i, j, this.state.isCurrentlyActiveSlot, this.state.slotName, this.slotIndex, this.state.imageId, this.state.image, this.state.empty, this.state.minigame, this.state.action, this.state.actionPrompt);
+            this.drawSlotFrame(poseStack, this.x, this.y, i, j, this.state.isCurrentlyActiveSlot, this.state.slotName, this.slotIndex, this.state.imageId, this.state.image, this.state.empty, this.state.minigame, this.state.action, this.state.actionPrompt);
         }
     }
 
-    private void drawSlotFrame(int i, int j, int k, int l, boolean bl, String string, int m, long n, @Nullable String string2, boolean bl2, boolean bl3, Action action, @Nullable String string3) {
+    private void drawSlotFrame(PoseStack poseStack, int i, int j, int k, int l, boolean bl, String string, int m, long n, @Nullable String string2, boolean bl2, boolean bl3, Action action, @Nullable Component component) {
         boolean bl4 = this.isHovered();
-        if (this.isMouseOver((double)k, (double)l) && string3 != null) {
-            this.toolTipSetter.accept(string3);
+        if (this.isMouseOver((double)k, (double)l) && component != null) {
+            this.toolTipSetter.accept(component);
         }
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -142,7 +159,7 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
             RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        blit(i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
+        blit(poseStack, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
         textureManager.bind(SLOT_FRAME_LOCATION);
         boolean bl5 = bl4 && action != RealmsWorldSlotButton.Action.NOTHING;
         if (bl5) {
@@ -153,8 +170,8 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
             RenderSystem.color4f(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        blit(i, j, 0.0F, 0.0F, 80, 80, 80, 80);
-        this.drawCenteredString(minecraft.font, string, i + 40, j + 66, 16777215);
+        blit(poseStack, i, j, 0.0F, 0.0F, 80, 80, 80, 80);
+        this.drawCenteredString(poseStack, minecraft.font, string, i + 40, j + 66, 16777215);
     }
 
     @Environment(EnvType.CLIENT)
@@ -166,9 +183,10 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
         public final boolean empty;
         public final boolean minigame;
         public final Action action;
-        private final String actionPrompt;
+        @Nullable
+        private final Component actionPrompt;
 
-        State(boolean bl, String string, long l, @Nullable String string2, boolean bl2, boolean bl3, Action action, @Nullable String string3) {
+        State(boolean bl, String string, long l, @Nullable String string2, boolean bl2, boolean bl3, Action action, @Nullable Component component) {
             this.isCurrentlyActiveSlot = bl;
             this.slotName = string;
             this.imageId = l;
@@ -176,7 +194,7 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
             this.empty = bl2;
             this.minigame = bl3;
             this.action = action;
-            this.actionPrompt = string3;
+            this.actionPrompt = component;
         }
     }
 

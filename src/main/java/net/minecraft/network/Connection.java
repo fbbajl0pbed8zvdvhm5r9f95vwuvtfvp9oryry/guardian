@@ -96,7 +96,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     public void channelInactive(ChannelHandlerContext channelHandlerContext) throws Exception {
-        this.disconnect(new TranslatableComponent("disconnect.endOfStream", new Object[0]));
+        this.disconnect(new TranslatableComponent("disconnect.endOfStream"));
     }
 
     public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) {
@@ -108,7 +108,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             if (this.channel.isOpen()) {
                 if (throwable instanceof TimeoutException) {
                     LOGGER.debug("Timeout", throwable);
-                    this.disconnect(new TranslatableComponent("disconnect.timeout", new Object[0]));
+                    this.disconnect(new TranslatableComponent("disconnect.timeout"));
                 } else {
                     Component component = new TranslatableComponent("disconnect.genericReason", new Object[]{"Internal Exception: " + throwable});
                     if (bl) {
@@ -354,7 +354,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 if (this.getDisconnectedReason() != null) {
                     this.getPacketListener().onDisconnect(this.getDisconnectedReason());
                 } else if (this.getPacketListener() != null) {
-                    this.getPacketListener().onDisconnect(new TranslatableComponent("multiplayer.disconnect.generic", new Object[0]));
+                    this.getPacketListener().onDisconnect(new TranslatableComponent("multiplayer.disconnect.generic"));
                 }
             }
 

@@ -18,6 +18,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class GetServerDetailsTask extends LongRunningTask {
@@ -78,27 +81,22 @@ public class GetServerDetailsTask extends LongRunningTask {
             setScreen(new RealmsTermsScreen(this.lastScreen, this.mainScreen, this.server));
         } else if (bl4) {
             if (this.server.ownerUUID.equals(Minecraft.getInstance().getUser().getUuid())) {
-                RealmsBrokenWorldScreen realmsBrokenWorldScreen = new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id);
-                if (this.server.worldType == RealmsServer.WorldType.MINIGAME) {
-                    realmsBrokenWorldScreen.setTitle(I18n.get("mco.brokenworld.minigame.title"));
-                }
-
-                setScreen(realmsBrokenWorldScreen);
+                setScreen(new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME));
             } else {
-                setScreen(new RealmsGenericErrorScreen(I18n.get("mco.brokenworld.nonowner.title"), I18n.get("mco.brokenworld.nonowner.error"), this.lastScreen));
+                setScreen(new RealmsGenericErrorScreen(new TranslatableComponent("mco.brokenworld.nonowner.title"), new TranslatableComponent("mco.brokenworld.nonowner.error"), this.lastScreen));
             }
         } else if (!this.aborted() && !bl2) {
             if (bl) {
                 if (realmsServerAddress.resourcePackUrl != null && realmsServerAddress.resourcePackHash != null) {
-                    String string = I18n.get("mco.configure.world.resourcepack.question.line1");
-                    String string2 = I18n.get("mco.configure.world.resourcepack.question.line2");
+                    Component component = new TranslatableComponent("mco.configure.world.resourcepack.question.line1");
+                    Component component2 = new TranslatableComponent("mco.configure.world.resourcepack.question.line2");
                     setScreen(new RealmsLongConfirmationScreen((blx) -> {
                         try {
                             if (blx) {
                                 Function<Throwable, Void> function = (throwable) -> {
                                     Minecraft.getInstance().getClientPackSource().clearServerPack();
                                     LOGGER.error((Object)throwable);
-                                    setScreen(new RealmsGenericErrorScreen("Failed to download resource pack!", this.lastScreen));
+                                    setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
                                     return null;
                                 };
 
@@ -119,12 +117,12 @@ public class GetServerDetailsTask extends LongRunningTask {
 
                         }
 
-                    }, RealmsLongConfirmationScreen.Type.Info, string, string2, true));
+                    }, RealmsLongConfirmationScreen.Type.Info, component, component2, true));
                 } else {
                     this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, realmsServerAddress)));
                 }
             } else {
-                this.error(I18n.get("mco.errorMessage.connectionFailure"));
+                this.error(new TranslatableComponent("mco.errorMessage.connectionFailure"));
             }
         }
 

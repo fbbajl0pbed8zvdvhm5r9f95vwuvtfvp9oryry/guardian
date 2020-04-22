@@ -447,14 +447,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.LEAVES;
             } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
                 return BlockPathTypes.FENCE;
+            } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                return BlockPathTypes.BLOCKED;
             } else {
                 FluidState fluidState = blockGetter.getFluidState(blockPos);
                 if (fluidState.is(FluidTags.WATER)) {
                     return BlockPathTypes.WATER;
-                } else if (fluidState.is(FluidTags.LAVA)) {
-                    return BlockPathTypes.LAVA;
                 } else {
-                    return blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.OPEN : BlockPathTypes.BLOCKED;
+                    return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
                 }
             }
         } else {

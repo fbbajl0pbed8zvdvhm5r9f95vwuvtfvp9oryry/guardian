@@ -24,7 +24,7 @@ public enum PlayerModelPart {
         this.bit = i;
         this.mask = 1 << i;
         this.id = string;
-        this.name = new TranslatableComponent("options.modelPart." + string, new Object[0]);
+        this.name = new TranslatableComponent("options.modelPart." + string);
     }
 
     public int getMask() {

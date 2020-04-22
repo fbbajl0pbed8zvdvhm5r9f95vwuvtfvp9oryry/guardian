@@ -57,44 +57,44 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         loomMenu.registerUpdateListener(this::containerChanged);
     }
 
-    public void render(int i, int j, float f) {
-        super.render(i, j, f);
-        this.renderTooltip(i, j);
+    public void render(PoseStack poseStack, int i, int j, float f) {
+        super.render(poseStack, i, j, f);
+        this.renderTooltip(poseStack, i, j);
     }
 
-    protected void renderLabels(int i, int j) {
-        this.font.draw(this.title.getColoredString(), 8.0F, 4.0F, 4210752);
-        this.font.draw(this.inventory.getDisplayName().getColoredString(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
+    protected void renderLabels(PoseStack poseStack, int i, int j) {
+        this.font.draw(poseStack, this.title, 8.0F, 4.0F, 4210752);
+        this.font.draw(poseStack, this.inventory.getDisplayName(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
     }
 
-    protected void renderBg(float f, int i, int j) {
-        this.renderBackground();
+    protected void renderBg(PoseStack poseStack, float f, int i, int j) {
+        this.renderBackground(poseStack);
         this.minecraft.getTextureManager().bind(BG_LOCATION);
         int k = this.leftPos;
         int l = this.topPos;
-        this.blit(k, l, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, k, l, 0, 0, this.imageWidth, this.imageHeight);
         Slot slot = ((LoomMenu)this.menu).getBannerSlot();
         Slot slot2 = ((LoomMenu)this.menu).getDyeSlot();
         Slot slot3 = ((LoomMenu)this.menu).getPatternSlot();
         Slot slot4 = ((LoomMenu)this.menu).getResultSlot();
         if (!slot.hasItem()) {
-            this.blit(k + slot.x, l + slot.y, this.imageWidth, 0, 16, 16);
+            this.blit(poseStack, k + slot.x, l + slot.y, this.imageWidth, 0, 16, 16);
         }
 
         if (!slot2.hasItem()) {
-            this.blit(k + slot2.x, l + slot2.y, this.imageWidth + 16, 0, 16, 16);
+            this.blit(poseStack, k + slot2.x, l + slot2.y, this.imageWidth + 16, 0, 16, 16);
         }
 
         if (!slot3.hasItem()) {
-            this.blit(k + slot3.x, l + slot3.y, this.imageWidth + 32, 0, 16, 16);
+            this.blit(poseStack, k + slot3.x, l + slot3.y, this.imageWidth + 32, 0, 16, 16);
         }
 
         int m = (int)(41.0F * this.scrollOffs);
-        this.blit(k + 119, l + 13 + m, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
+        this.blit(poseStack, k + 119, l + 13 + m, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
         Lighting.setupForFlatItems();
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-            PoseStack poseStack = new PoseStack();
+            poseStack.pushPose();
             poseStack.translate((double)(k + 139), (double)(l + 52), 0.0);
             poseStack.scale(24.0F, -24.0F, 1.0F);
             poseStack.translate(0.5, 0.5, 0.5);
@@ -103,14 +103,15 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             this.flag.xRot = 0.0F;
             this.flag.y = -32.0F;
             BannerRenderer.renderPatterns(poseStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, this.resultBannerPatterns);
+            poseStack.popPose();
             bufferSource.endBatch();
         } else if (this.hasMaxPatterns) {
-            this.blit(k + slot4.x - 2, l + slot4.y - 2, this.imageWidth, 17, 17, 16);
+            this.blit(poseStack, k + slot4.x - 2, l + slot4.y - 2, this.imageWidth, 17, 17, 16);
         }
 
+        int p;
         int n;
         int o;
-        int p;
         if (this.displayPatterns) {
             n = k + 60;
             o = l + 13;
@@ -128,14 +129,14 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                     u += 28;
                 }
 
-                this.blit(s, t, 0, u, 14, 14);
+                this.blit(poseStack, s, t, 0, u, 14, 14);
                 this.renderPattern(q, s, t);
             }
         } else if (this.displaySpecialPattern) {
             n = k + 60;
             o = l + 13;
             this.minecraft.getTextureManager().bind(BG_LOCATION);
-            this.blit(n, o, 0, this.imageHeight, 14, 14);
+            this.blit(poseStack, n, o, 0, this.imageHeight, 14, 14);
             p = ((LoomMenu)this.menu).getSelectedBannerPatternIndex();
             this.renderPattern(p, n, o);
         }

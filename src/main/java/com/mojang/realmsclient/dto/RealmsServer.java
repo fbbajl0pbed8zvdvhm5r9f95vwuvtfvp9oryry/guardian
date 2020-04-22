@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.dto;
 
+import com.google.common.base.Joiner;
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -65,7 +66,7 @@ public class RealmsServer extends ValueObject {
     }
 
     public void updateServerPing(RealmsServerPlayerList realmsServerPlayerList) {
-        StringBuilder stringBuilder = new StringBuilder();
+        List<String> list = Lists.newArrayList();
         int i = 0;
         Iterator var4 = realmsServerPlayerList.players.iterator();
 
@@ -74,7 +75,7 @@ public class RealmsServer extends ValueObject {
             do {
                 if (!var4.hasNext()) {
                     this.serverPing.nrOfPlayers = String.valueOf(i);
-                    this.serverPing.playerList = stringBuilder.toString();
+                    this.serverPing.playerList = Joiner.on('\n').join((Iterable)list);
                     return;
                 }
 
@@ -90,11 +91,7 @@ public class RealmsServer extends ValueObject {
                 continue;
             }
 
-            if (stringBuilder.length() > 0) {
-                stringBuilder.append("\n");
-            }
-
-            stringBuilder.append(string2);
+            list.add(string2);
             ++i;
         }
     }

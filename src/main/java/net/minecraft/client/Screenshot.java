@@ -55,7 +55,7 @@ public class Screenshot {
             try {
                 nativeImage.writeToFile(file4);
                 Component component = (new TextComponent(file4.getName())).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
-                    style.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file4.getAbsolutePath()));
+                    return style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file4.getAbsolutePath()));
                 });
                 consumer.accept(new TranslatableComponent("screenshot.success", new Object[]{component}));
             } catch (Exception var7) {

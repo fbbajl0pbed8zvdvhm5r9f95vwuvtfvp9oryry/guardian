@@ -18,7 +18,7 @@ public class KickCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("kick").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(3);
         })).then(((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.players()).executes((commandContext) -> {
-            return kickPlayers((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), new TranslatableComponent("multiplayer.disconnect.kicked", new Object[0]));
+            return kickPlayers((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), new TranslatableComponent("multiplayer.disconnect.kicked"));
         })).then(Commands.argument("reason", MessageArgument.message()).executes((commandContext) -> {
             return kickPlayers((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), MessageArgument.getMessage(commandContext, "reason"));
         }))));

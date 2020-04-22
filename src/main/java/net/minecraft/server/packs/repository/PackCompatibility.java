@@ -15,8 +15,8 @@ public enum PackCompatibility {
     private final Component confirmation;
 
     private PackCompatibility(String string) {
-        this.description = new TranslatableComponent("resourcePack.incompatible." + string, new Object[0]);
-        this.confirmation = new TranslatableComponent("resourcePack.incompatible.confirm." + string, new Object[0]);
+        this.description = new TranslatableComponent("resourcePack.incompatible." + string);
+        this.confirmation = new TranslatableComponent("resourcePack.incompatible.confirm." + string);
     }
 
     public boolean isCompatible() {

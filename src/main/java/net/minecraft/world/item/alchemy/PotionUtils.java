@@ -157,14 +157,14 @@ public class PotionUtils {
         List<MobEffectInstance> list2 = getMobEffects(itemStack);
         List<Pair<Attribute, AttributeModifier>> list3 = Lists.newArrayList();
         Iterator var5;
-        TranslatableComponent component;
+        TranslatableComponent mutableComponent;
         MobEffect mobEffect;
         if (list2.isEmpty()) {
-            list.add((new TranslatableComponent("effect.none", new Object[0])).withStyle(ChatFormatting.GRAY));
+            list.add((new TranslatableComponent("effect.none")).withStyle(ChatFormatting.GRAY));
         } else {
-            for(var5 = list2.iterator(); var5.hasNext(); list.add(component.withStyle(mobEffect.getCategory().getTooltipFormatting()))) {
+            for(var5 = list2.iterator(); var5.hasNext(); list.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()))) {
                 MobEffectInstance mobEffectInstance = (MobEffectInstance)var5.next();
-                component = new TranslatableComponent(mobEffectInstance.getDescriptionId(), new Object[0]);
+                mutableComponent = new TranslatableComponent(mobEffectInstance.getDescriptionId());
                 mobEffect = mobEffectInstance.getEffect();
                 Map<Attribute, AttributeModifier> map = mobEffect.getAttributeModifiers();
                 if (!map.isEmpty()) {
@@ -179,18 +179,18 @@ public class PotionUtils {
                 }
 
                 if (mobEffectInstance.getAmplifier() > 0) {
-                    component.append(" ").append((Component)(new TranslatableComponent("potion.potency." + mobEffectInstance.getAmplifier(), new Object[0])));
+                    mutableComponent.append(" ").append((Component)(new TranslatableComponent("potion.potency." + mobEffectInstance.getAmplifier())));
                 }
 
                 if (mobEffectInstance.getDuration() > 20) {
-                    component.append(" (").append(MobEffectUtil.formatDuration(mobEffectInstance, f)).append(")");
+                    mutableComponent.append(" (").append(MobEffectUtil.formatDuration(mobEffectInstance, f)).append(")");
                 }
             }
         }
 
         if (!list3.isEmpty()) {
-            list.add(new TextComponent(""));
-            list.add((new TranslatableComponent("potion.whenDrank", new Object[0])).withStyle(ChatFormatting.DARK_PURPLE));
+            list.add(TextComponent.EMPTY);
+            list.add((new TranslatableComponent("potion.whenDrank")).withStyle(ChatFormatting.DARK_PURPLE));
             var5 = list3.iterator();
 
             while(var5.hasNext()) {
@@ -205,10 +205,10 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)pair.getFirst()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.BLUE));
+                    list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)pair.getFirst()).getDescriptionId())})).withStyle(ChatFormatting.BLUE));
                 } else if (d < 0.0) {
                     g *= -1.0;
-                    list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)pair.getFirst()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.RED));
+                    list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), new Object[]{ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)pair.getFirst()).getDescriptionId())})).withStyle(ChatFormatting.RED));
                 }
             }
         }

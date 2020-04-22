@@ -3,6 +3,7 @@ package net.minecraft.client.gui.spectator.categories;
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -49,7 +50,7 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
     }
 
     public Component getPrompt() {
-        return new TranslatableComponent("spectatorMenu.teleport.prompt", new Object[0]);
+        return new TranslatableComponent("spectatorMenu.teleport.prompt");
     }
 
     public void selectItem(SpectatorMenu spectatorMenu) {
@@ -57,12 +58,12 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
     }
 
     public Component getName() {
-        return new TranslatableComponent("spectatorMenu.teleport", new Object[0]);
+        return new TranslatableComponent("spectatorMenu.teleport");
     }
 
-    public void renderIcon(float f, int i) {
+    public void renderIcon(PoseStack poseStack, float f, int i) {
         Minecraft.getInstance().getTextureManager().bind(SpectatorGui.SPECTATOR_LOCATION);
-        GuiComponent.blit(0, 0, 0.0F, 0.0F, 16, 16, 256, 256);
+        GuiComponent.blit(poseStack, 0, 0, 0.0F, 0.0F, 16, 16, 256, 256);
     }
 
     public boolean isEnabled() {

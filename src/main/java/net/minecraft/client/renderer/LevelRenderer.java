@@ -58,7 +58,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
-import net.minecraft.client.renderer.chunk.VisGraph;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -104,7 +103,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
@@ -702,40 +700,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.prevCamRotX = (double)g;
         this.prevCamRotY = (double)h;
         this.minecraft.getProfiler().popPush("update");
-        RenderChunkInfo renderChunkInfo2;
+        RenderChunkInfo renderChunkInfo;
         ChunkRenderDispatcher.RenderChunk renderChunk3;
         if (!bl && this.needsUpdate) {
             this.needsUpdate = false;
             this.renderChunks.clear();
             Queue<RenderChunkInfo> queue = Queues.newArrayDeque();
-            Entity.setViewScale(Mth.clamp((double)this.minecraft.options.renderDistance / 8.0, 1.0, 2.5));
+            Entity.setViewScale(Mth.clamp((double)this.minecraft.options.renderDistance / 8.0, 1.0, 2.5) * (double)this.minecraft.options.entityDistanceScaling);
             boolean bl3 = this.minecraft.smartCull;
             int n;
             int o;
             if (renderChunk != null) {
-                boolean bl4 = false;
-                RenderChunkInfo renderChunkInfo = new RenderChunkInfo(renderChunk, (Direction)null, 0);
-                Set<Direction> set = this.getVisibleDirections(blockPos);
-                if (set.size() == 1) {
-                    Vector3f vector3f = camera.getLookVector();
-                    Direction direction = Direction.getNearest(vector3f.x(), vector3f.y(), vector3f.z()).getOpposite();
-                    set.remove(direction);
+                if (bl2 && this.level.getBlockState(blockPos).isSolidRender(this.level, blockPos)) {
+                    bl3 = false;
                 }
 
-                if (set.isEmpty()) {
-                    bl4 = true;
-                }
-
-                if (bl4 && !bl2) {
-                    this.renderChunks.add(renderChunkInfo);
-                } else {
-                    if (bl2 && this.level.getBlockState(blockPos).isSolidRender(this.level, blockPos)) {
-                        bl3 = false;
-                    }
-
-                    renderChunk.setFrame(i);
-                    queue.add(renderChunkInfo);
-                }
+                renderChunk.setFrame(i);
+                queue.add(new RenderChunkInfo(renderChunk, (Direction)null, 0));
             } else {
                 int k = blockPos.getY() > 0 ? 248 : 8;
                 int l = Mth.floor(vec3.x / 16.0) * 16;
@@ -767,20 +748,20 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.minecraft.getProfiler().push("iteration");
 
             while(!queue.isEmpty()) {
-                renderChunkInfo2 = (RenderChunkInfo)queue.poll();
-                renderChunk3 = renderChunkInfo2.chunk;
-                Direction direction2 = renderChunkInfo2.sourceDirection;
-                this.renderChunks.add(renderChunkInfo2);
-                Direction[] var40 = DIRECTIONS;
-                n = var40.length;
+                renderChunkInfo = (RenderChunkInfo)queue.poll();
+                renderChunk3 = renderChunkInfo.chunk;
+                Direction direction = renderChunkInfo.sourceDirection;
+                this.renderChunks.add(renderChunkInfo);
+                Direction[] var36 = DIRECTIONS;
+                n = var36.length;
 
                 for(o = 0; o < n; ++o) {
-                    Direction direction3 = var40[o];
-                    ChunkRenderDispatcher.RenderChunk renderChunk4 = this.getRelativeFrom(blockPos2, renderChunk3, direction3);
-                    if ((!bl3 || !renderChunkInfo2.hasDirection(direction3.getOpposite())) && (!bl3 || direction2 == null || renderChunk3.getCompiledChunk().facesCanSeeEachother(direction2.getOpposite(), direction3)) && renderChunk4 != null && renderChunk4.hasAllNeighbors() && renderChunk4.setFrame(i) && frustum.isVisible(renderChunk4.bb)) {
-                        RenderChunkInfo renderChunkInfo3 = new RenderChunkInfo(renderChunk4, direction3, renderChunkInfo2.step + 1);
-                        renderChunkInfo3.setDirections(renderChunkInfo2.directions, direction3);
-                        queue.add(renderChunkInfo3);
+                    Direction direction2 = var36[o];
+                    ChunkRenderDispatcher.RenderChunk renderChunk4 = this.getRelativeFrom(blockPos2, renderChunk3, direction2);
+                    if ((!bl3 || !renderChunkInfo.hasDirection(direction2.getOpposite())) && (!bl3 || direction == null || renderChunk3.getCompiledChunk().facesCanSeeEachother(direction.getOpposite(), direction2)) && renderChunk4 != null && renderChunk4.hasAllNeighbors() && renderChunk4.setFrame(i) && frustum.isVisible(renderChunk4.bb)) {
+                        RenderChunkInfo renderChunkInfo2 = new RenderChunkInfo(renderChunk4, direction2, renderChunkInfo.step + 1);
+                        renderChunkInfo2.setDirections(renderChunkInfo.directions, direction2);
+                        queue.add(renderChunkInfo2);
                     }
                 }
             }
@@ -789,7 +770,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         this.minecraft.getProfiler().popPush("rebuildNear");
-        Set<ChunkRenderDispatcher.RenderChunk> set2 = this.chunksToCompile;
+        Set<ChunkRenderDispatcher.RenderChunk> set = this.chunksToCompile;
         this.chunksToCompile = Sets.newLinkedHashSet();
         ObjectListIterator var31 = this.renderChunks.iterator();
 
@@ -797,19 +778,19 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             while(true) {
                 do {
                     if (!var31.hasNext()) {
-                        this.chunksToCompile.addAll(set2);
+                        this.chunksToCompile.addAll(set);
                         this.minecraft.getProfiler().pop();
                         return;
                     }
 
-                    renderChunkInfo2 = (RenderChunkInfo)var31.next();
-                    renderChunk3 = renderChunkInfo2.chunk;
-                } while(!renderChunk3.isDirty() && !set2.contains(renderChunk3));
+                    renderChunkInfo = (RenderChunkInfo)var31.next();
+                    renderChunk3 = renderChunkInfo.chunk;
+                } while(!renderChunk3.isDirty() && !set.contains(renderChunk3));
 
                 this.needsUpdate = true;
                 BlockPos blockPos3 = renderChunk3.getOrigin().offset(8, 8, 8);
-                boolean bl5 = blockPos3.distSqr(blockPos) < 768.0;
-                if (!renderChunk3.isDirtyFromPlayer() && !bl5) {
+                boolean bl4 = blockPos3.distSqr(blockPos) < 768.0;
+                if (!renderChunk3.isDirtyFromPlayer() && !bl4) {
                     this.chunksToCompile.add(renderChunk3);
                 } else {
                     this.minecraft.getProfiler().push("build near");
@@ -819,22 +800,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
             }
         }
-    }
-
-    private Set<Direction> getVisibleDirections(BlockPos blockPos) {
-        VisGraph visGraph = new VisGraph();
-        BlockPos blockPos2 = new BlockPos(blockPos.getX() >> 4 << 4, blockPos.getY() >> 4 << 4, blockPos.getZ() >> 4 << 4);
-        LevelChunk levelChunk = this.level.getChunkAt(blockPos2);
-        Iterator var5 = BlockPos.betweenClosed(blockPos2, blockPos2.offset(15, 15, 15)).iterator();
-
-        while(var5.hasNext()) {
-            BlockPos blockPos3 = (BlockPos)var5.next();
-            if (levelChunk.getBlockState(blockPos3).isSolidRender(this.level, blockPos3)) {
-                visGraph.setOpaque(blockPos3);
-            }
-        }
-
-        return visGraph.floodFill(blockPos);
     }
 
     @Nullable
@@ -2071,7 +2036,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (soundEvent != null) {
             RecordItem recordItem = RecordItem.getBySound(soundEvent);
             if (recordItem != null) {
-                this.minecraft.gui.setNowPlaying(recordItem.getDisplayName().getColoredString());
+                this.minecraft.gui.setNowPlaying(recordItem.getDisplayName());
             }
 
             SoundInstance soundInstance = SimpleSoundInstance.forRecord(soundEvent, (float)blockPos.getX(), (float)blockPos.getY(), (float)blockPos.getZ());

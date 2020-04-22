@@ -173,7 +173,7 @@ public class ChunkStatus {
         });
         STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                if (serverLevel.getLevelData().isGenerateMapFeatures()) {
+                if (serverLevel.getLevelData().shouldGenerateMapFeatures()) {
                     chunkGenerator.createStructures(serverLevel.structureFeatureManager(), serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, chunkGenerator, structureManager);
                 }
 

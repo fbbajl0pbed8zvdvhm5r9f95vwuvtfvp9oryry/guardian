@@ -38,7 +38,7 @@ public class GameModeCommand {
     }
 
     private static void logGamemodeChange(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, GameType gameType) {
-        Component component = new TranslatableComponent("gameMode." + gameType.getName(), new Object[0]);
+        Component component = new TranslatableComponent("gameMode." + gameType.getName());
         if (commandSourceStack.getEntity() == serverPlayer) {
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamemode.success.self", new Object[]{component}), true);
         } else {

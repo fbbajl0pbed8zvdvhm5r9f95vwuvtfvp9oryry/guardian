@@ -213,9 +213,9 @@ public class Items {
     public static final Item DARK_OAK_PRESSURE_PLATE;
     public static final Item CRIMSON_PRESSURE_PLATE;
     public static final Item WARPED_PRESSURE_PLATE;
+    public static final Item POLISHED_BLACKSTONE_PRESSURE_PLATE;
     public static final Item REDSTONE_ORE;
     public static final Item REDSTONE_TORCH;
-    public static final Item STONE_BUTTON;
     public static final Item SNOW;
     public static final Item ICE;
     public static final Item SNOW_BLOCK;
@@ -237,7 +237,7 @@ public class Items {
     public static final Item SOUL_SOIL;
     public static final Item BASALT;
     public static final Item POLISHED_BASALT;
-    public static final Item SOUL_FIRE_TORCH;
+    public static final Item SOUL_TORCH;
     public static final Item GLOWSTONE;
     public static final Item JACK_O_LANTERN;
     public static final Item OAK_TRAPDOOR;
@@ -315,6 +315,10 @@ public class Items {
     public static final Item SANDSTONE_WALL;
     public static final Item END_STONE_BRICK_WALL;
     public static final Item DIORITE_WALL;
+    public static final Item BLACKSTONE_WALL;
+    public static final Item POLISHED_BLACKSTONE_WALL;
+    public static final Item POLISHED_BLACKSTONE_BRICK_WALL;
+    public static final Item STONE_BUTTON;
     public static final Item OAK_BUTTON;
     public static final Item SPRUCE_BUTTON;
     public static final Item BIRCH_BUTTON;
@@ -323,6 +327,7 @@ public class Items {
     public static final Item DARK_OAK_BUTTON;
     public static final Item CRIMSON_BUTTON;
     public static final Item WARPED_BUTTON;
+    public static final Item POLISHED_BLACKSTONE_BUTTON;
     public static final Item ANVIL;
     public static final Item CHIPPED_ANVIL;
     public static final Item DAMAGED_ANVIL;
@@ -593,6 +598,8 @@ public class Items {
     public static final Item DIAMOND;
     public static final Item IRON_INGOT;
     public static final Item GOLD_INGOT;
+    public static final Item NETHERITE_INGOT;
+    public static final Item NETHERITE_SCRAP;
     public static final Item IRON_SWORD;
     public static final Item WOODEN_SWORD;
     public static final Item WOODEN_SHOVEL;
@@ -953,7 +960,7 @@ public class Items {
     public static final Item STONECUTTER;
     public static final Item BELL;
     public static final Item LANTERN;
-    public static final Item SOUL_FIRE_LANTERN;
+    public static final Item SOUL_LANTERN;
     public static final Item SWEET_BERRIES;
     public static final Item CAMPFIRE;
     public static final Item SOUL_CAMPFIRE;
@@ -967,26 +974,19 @@ public class Items {
     public static final Item LODESTONE;
     public static final Item NETHERITE_BLOCK;
     public static final Item ANCIENT_DEBRIS;
-    public static final Item NETHERITE_INGOT;
-    public static final Item NETHERITE_SCRAP;
     public static final Item TARGET;
     public static final Item CRYING_OBSIDIAN;
     public static final Item BLACKSTONE;
     public static final Item BLACKSTONE_SLAB;
     public static final Item BLACKSTONE_STAIRS;
-    public static final Item BLACKSTONE_WALL;
     public static final Item GILDED_BLACKSTONE;
     public static final Item POLISHED_BLACKSTONE;
     public static final Item POLISHED_BLACKSTONE_SLAB;
     public static final Item POLISHED_BLACKSTONE_STAIRS;
-    public static final Item POLISHED_BLACKSTONE_WALL;
-    public static final Item POLISHED_BLACKSTONE_BUTTON;
-    public static final Item POLISHED_BLACKSTONE_PRESSURE_PLATE;
     public static final Item CHISELED_POLISHED_BLACKSTONE;
     public static final Item POLISHED_BLACKSTONE_BRICKS;
     public static final Item POLISHED_BLACKSTONE_BRICK_SLAB;
     public static final Item POLISHED_BLACKSTONE_BRICK_STAIRS;
-    public static final Item POLISHED_BLACKSTONE_BRICK_WALL;
     public static final Item CRACKED_POLISHED_BLACKSTONE_BRICKS;
     public static final Item RESPAWN_ANCHOR;
 
@@ -1218,9 +1218,9 @@ public class Items {
         DARK_OAK_PRESSURE_PLATE = registerBlock(Blocks.DARK_OAK_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         CRIMSON_PRESSURE_PLATE = registerBlock(Blocks.CRIMSON_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         WARPED_PRESSURE_PLATE = registerBlock(Blocks.WARPED_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
+        POLISHED_BLACKSTONE_PRESSURE_PLATE = registerBlock(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         REDSTONE_ORE = registerBlock(Blocks.REDSTONE_ORE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         REDSTONE_TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.REDSTONE_TORCH, Blocks.REDSTONE_WALL_TORCH, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
-        STONE_BUTTON = registerBlock(Blocks.STONE_BUTTON, CreativeModeTab.TAB_REDSTONE);
         SNOW = registerBlock(Blocks.SNOW, CreativeModeTab.TAB_DECORATIONS);
         ICE = registerBlock(Blocks.ICE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SNOW_BLOCK = registerBlock(Blocks.SNOW_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1242,7 +1242,7 @@ public class Items {
         SOUL_SOIL = registerBlock(Blocks.SOUL_SOIL, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BASALT = registerBlock(Blocks.BASALT, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BASALT = registerBlock(Blocks.POLISHED_BASALT, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        SOUL_FIRE_TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.SOUL_FIRE_TORCH, Blocks.SOUL_FIRE_WALL_TORCH, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
+        SOUL_TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.SOUL_TORCH, Blocks.SOUL_WALL_TORCH, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
         GLOWSTONE = registerBlock(Blocks.GLOWSTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         JACK_O_LANTERN = registerBlock(Blocks.JACK_O_LANTERN, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_TRAPDOOR = registerBlock(Blocks.OAK_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
@@ -1320,6 +1320,10 @@ public class Items {
         SANDSTONE_WALL = registerBlock(Blocks.SANDSTONE_WALL, CreativeModeTab.TAB_DECORATIONS);
         END_STONE_BRICK_WALL = registerBlock(Blocks.END_STONE_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
         DIORITE_WALL = registerBlock(Blocks.DIORITE_WALL, CreativeModeTab.TAB_DECORATIONS);
+        BLACKSTONE_WALL = registerBlock(Blocks.BLACKSTONE_WALL, CreativeModeTab.TAB_DECORATIONS);
+        POLISHED_BLACKSTONE_WALL = registerBlock(Blocks.POLISHED_BLACKSTONE_WALL, CreativeModeTab.TAB_DECORATIONS);
+        POLISHED_BLACKSTONE_BRICK_WALL = registerBlock(Blocks.POLISHED_BLACKSTONE_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
+        STONE_BUTTON = registerBlock(Blocks.STONE_BUTTON, CreativeModeTab.TAB_REDSTONE);
         OAK_BUTTON = registerBlock(Blocks.OAK_BUTTON, CreativeModeTab.TAB_REDSTONE);
         SPRUCE_BUTTON = registerBlock(Blocks.SPRUCE_BUTTON, CreativeModeTab.TAB_REDSTONE);
         BIRCH_BUTTON = registerBlock(Blocks.BIRCH_BUTTON, CreativeModeTab.TAB_REDSTONE);
@@ -1328,6 +1332,7 @@ public class Items {
         DARK_OAK_BUTTON = registerBlock(Blocks.DARK_OAK_BUTTON, CreativeModeTab.TAB_REDSTONE);
         CRIMSON_BUTTON = registerBlock(Blocks.CRIMSON_BUTTON, CreativeModeTab.TAB_REDSTONE);
         WARPED_BUTTON = registerBlock(Blocks.WARPED_BUTTON, CreativeModeTab.TAB_REDSTONE);
+        POLISHED_BLACKSTONE_BUTTON = registerBlock(Blocks.POLISHED_BLACKSTONE_BUTTON, CreativeModeTab.TAB_REDSTONE);
         ANVIL = registerBlock(Blocks.ANVIL, CreativeModeTab.TAB_DECORATIONS);
         CHIPPED_ANVIL = registerBlock(Blocks.CHIPPED_ANVIL, CreativeModeTab.TAB_DECORATIONS);
         DAMAGED_ANVIL = registerBlock(Blocks.DAMAGED_ANVIL, CreativeModeTab.TAB_DECORATIONS);
@@ -1598,6 +1603,8 @@ public class Items {
         DIAMOND = registerItem("diamond", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         IRON_INGOT = registerItem("iron_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         GOLD_INGOT = registerItem("gold_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        NETHERITE_INGOT = registerItem("netherite_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
+        NETHERITE_SCRAP = registerItem("netherite_scrap", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
         IRON_SWORD = registerItem((String)"iron_sword", new SwordItem(Tiers.IRON, 3, -2.4F, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
         WOODEN_SWORD = registerItem((String)"wooden_sword", new SwordItem(Tiers.WOOD, 3, -2.4F, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
         WOODEN_SHOVEL = registerItem((String)"wooden_shovel", new ShovelItem(Tiers.WOOD, 1.5F, -3.0F, (new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
@@ -1958,7 +1965,7 @@ public class Items {
         STONECUTTER = registerBlock(Blocks.STONECUTTER, CreativeModeTab.TAB_DECORATIONS);
         BELL = registerBlock(Blocks.BELL, CreativeModeTab.TAB_DECORATIONS);
         LANTERN = registerBlock(Blocks.LANTERN, CreativeModeTab.TAB_DECORATIONS);
-        SOUL_FIRE_LANTERN = registerBlock(Blocks.SOUL_FIRE_LANTERN, CreativeModeTab.TAB_DECORATIONS);
+        SOUL_LANTERN = registerBlock(Blocks.SOUL_LANTERN, CreativeModeTab.TAB_DECORATIONS);
         SWEET_BERRIES = registerItem((String)"sweet_berries", new ItemNameBlockItem(Blocks.SWEET_BERRY_BUSH, (new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.SWEET_BERRIES)));
         CAMPFIRE = registerBlock(Blocks.CAMPFIRE, CreativeModeTab.TAB_DECORATIONS);
         SOUL_CAMPFIRE = registerBlock(Blocks.SOUL_CAMPFIRE, CreativeModeTab.TAB_DECORATIONS);
@@ -1972,26 +1979,19 @@ public class Items {
         LODESTONE = registerBlock(Blocks.LODESTONE, CreativeModeTab.TAB_DECORATIONS);
         NETHERITE_BLOCK = registerBlock(new BlockItem(Blocks.NETHERITE_BLOCK, (new Item.Properties()).tab(CreativeModeTab.TAB_BUILDING_BLOCKS).fireResistant()));
         ANCIENT_DEBRIS = registerBlock(new BlockItem(Blocks.ANCIENT_DEBRIS, (new Item.Properties()).tab(CreativeModeTab.TAB_BUILDING_BLOCKS).fireResistant()));
-        NETHERITE_INGOT = registerItem("netherite_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
-        NETHERITE_SCRAP = registerItem("netherite_scrap", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS).fireResistant()));
         TARGET = registerBlock(Blocks.TARGET, CreativeModeTab.TAB_REDSTONE);
         CRYING_OBSIDIAN = registerBlock(Blocks.CRYING_OBSIDIAN, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BLACKSTONE = registerBlock(Blocks.BLACKSTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BLACKSTONE_SLAB = registerBlock(Blocks.BLACKSTONE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BLACKSTONE_STAIRS = registerBlock(Blocks.BLACKSTONE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        BLACKSTONE_WALL = registerBlock(Blocks.BLACKSTONE_WALL, CreativeModeTab.TAB_BUILDING_BLOCKS);
         GILDED_BLACKSTONE = registerBlock(Blocks.GILDED_BLACKSTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BLACKSTONE = registerBlock(Blocks.POLISHED_BLACKSTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BLACKSTONE_SLAB = registerBlock(Blocks.POLISHED_BLACKSTONE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BLACKSTONE_STAIRS = registerBlock(Blocks.POLISHED_BLACKSTONE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        POLISHED_BLACKSTONE_WALL = registerBlock(Blocks.POLISHED_BLACKSTONE_WALL, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        POLISHED_BLACKSTONE_BUTTON = registerBlock(Blocks.POLISHED_BLACKSTONE_BUTTON, CreativeModeTab.TAB_REDSTONE);
-        POLISHED_BLACKSTONE_PRESSURE_PLATE = registerBlock(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         CHISELED_POLISHED_BLACKSTONE = registerBlock(Blocks.CHISELED_POLISHED_BLACKSTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BLACKSTONE_BRICKS = registerBlock(Blocks.POLISHED_BLACKSTONE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BLACKSTONE_BRICK_SLAB = registerBlock(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_BLACKSTONE_BRICK_STAIRS = registerBlock(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        POLISHED_BLACKSTONE_BRICK_WALL = registerBlock(Blocks.POLISHED_BLACKSTONE_BRICK_WALL, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRACKED_POLISHED_BLACKSTONE_BRICKS = registerBlock(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RESPAWN_ANCHOR = registerBlock(Blocks.RESPAWN_ANCHOR, CreativeModeTab.TAB_DECORATIONS);
     }

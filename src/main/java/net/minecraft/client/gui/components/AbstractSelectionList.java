@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.AbstractList;
 import java.util.Collection;
@@ -139,17 +140,17 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
     protected void clickedHeader(int i, int j) {
     }
 
-    protected void renderHeader(int i, int j, Tesselator tesselator) {
+    protected void renderHeader(PoseStack poseStack, int i, int j, Tesselator tesselator) {
     }
 
-    protected void renderBackground() {
+    protected void renderBackground(PoseStack poseStack) {
     }
 
-    protected void renderDecorations(int i, int j) {
+    protected void renderDecorations(PoseStack poseStack, int i, int j) {
     }
 
-    public void render(int i, int j, float f) {
-        this.renderBackground();
+    public void render(PoseStack poseStack, int i, int j, float f) {
+        this.renderBackground(poseStack);
         int k = this.getScrollbarPosition();
         int l = k + 6;
         Tesselator tesselator = Tesselator.getInstance();
@@ -166,10 +167,10 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         int m = this.getRowLeft();
         int n = this.y0 + 4 - (int)this.getScrollAmount();
         if (this.renderHeader) {
-            this.renderHeader(m, n, tesselator);
+            this.renderHeader(poseStack, m, n, tesselator);
         }
 
-        this.renderList(m, n, i, j, f);
+        this.renderList(poseStack, m, n, i, j, f);
         RenderSystem.disableDepthTest();
         this.renderHoleBackground(0, this.y0, 255, 255);
         this.renderHoleBackground(this.y1, this.height, 255, 255);
@@ -220,7 +221,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             tesselator.end();
         }
 
-        this.renderDecorations(i, j);
+        this.renderDecorations(poseStack, i, j);
         RenderSystem.enableTexture();
         RenderSystem.shadeModel(7424);
         RenderSystem.enableAlphaTest();
@@ -355,7 +356,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         return e >= (double)this.y0 && e <= (double)this.y1 && d >= (double)this.x0 && d <= (double)this.x1;
     }
 
-    protected void renderList(int i, int j, int k, int l, float f) {
+    protected void renderList(PoseStack poseStack, int i, int j, int k, int l, float f) {
         int m = this.getItemCount();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
@@ -392,7 +393,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
                 }
 
                 v = this.getRowLeft();
-                entry.render(n, o, v, s, r, k, l, this.isMouseOver((double)k, (double)l) && Objects.equals(this.getEntryAtPosition((double)k, (double)l), entry), f);
+                entry.render(poseStack, n, o, v, s, r, k, l, this.isMouseOver((double)k, (double)l) && Objects.equals(this.getEntryAtPosition((double)k, (double)l), entry), f);
             }
         }
 
@@ -479,7 +480,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         @Deprecated
         AbstractSelectionList<E> list;
 
-        public abstract void render(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8, float var9);
+        public abstract void render(PoseStack var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, boolean var9, float var10);
 
         public boolean isMouseOver(double d, double e) {
             return Objects.equals(this.list.getEntryAtPosition(d, e), this);

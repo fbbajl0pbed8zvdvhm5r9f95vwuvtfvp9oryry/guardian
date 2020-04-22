@@ -190,6 +190,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
 
     public void setBaby(boolean bl) {
         this.getEntityData().set(DATA_BABY_ID, bl);
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0.5);
     }
 
     public boolean isBaby() {

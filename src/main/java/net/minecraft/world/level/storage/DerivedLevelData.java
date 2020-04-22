@@ -1,8 +1,6 @@
 package net.minecraft.world.level.storage;
 
-import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.UUID;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -11,23 +9,24 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelType;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
 import net.minecraft.world.level.timers.TimerQueue;
 
-public class DerivedLevelData extends LevelData {
+public class DerivedLevelData implements LevelData {
+    private final DimensionType dimensionType;
+    private final WorldData worldData;
     private final LevelData wrapped;
 
-    public DerivedLevelData(LevelData levelData) {
+    public DerivedLevelData(DimensionType dimensionType, WorldData worldData, LevelData levelData) {
+        this.dimensionType = dimensionType;
+        this.worldData = worldData;
         this.wrapped = levelData;
     }
 
-    public CompoundTag createTag(@Nullable CompoundTag compoundTag) {
-        return this.wrapped.createTag(compoundTag);
-    }
-
     public long getSeed() {
-        return this.wrapped.getSeed();
+        return this.worldData.getSeed();
     }
 
     public int getXSpawn() {
@@ -50,21 +49,15 @@ public class DerivedLevelData extends LevelData {
         return this.wrapped.getDayTime();
     }
 
-    public CompoundTag getLoadedPlayerTag() {
-        return this.wrapped.getLoadedPlayerTag();
-    }
-
     public String getLevelName() {
-        return this.wrapped.getLevelName();
+        return this.worldData.getLevelName();
     }
 
-    public int getVersion() {
-        return this.wrapped.getVersion();
+    public int getClearWeatherTime() {
+        return this.wrapped.getClearWeatherTime();
     }
 
-    @Environment(EnvType.CLIENT)
-    public long getLastPlayed() {
-        return this.wrapped.getLastPlayed();
+    public void setClearWeatherTime(int i) {
     }
 
     public boolean isThundering() {
@@ -84,7 +77,16 @@ public class DerivedLevelData extends LevelData {
     }
 
     public GameType getGameType() {
-        return this.wrapped.getGameType();
+        return this.worldData.getGameType();
+    }
+
+    public void setXSpawn(int i) {
+    }
+
+    public void setYSpawn(int i) {
+    }
+
+    public void setZSpawn(int i) {
     }
 
     public void setGameTime(long l) {
@@ -94,12 +96,6 @@ public class DerivedLevelData extends LevelData {
     }
 
     public void setSpawn(BlockPos blockPos) {
-    }
-
-    public void setLevelName(String string) {
-    }
-
-    public void setVersion(int i) {
     }
 
     public void setThundering(boolean bl) {
@@ -114,26 +110,27 @@ public class DerivedLevelData extends LevelData {
     public void setRainTime(int i) {
     }
 
-    public boolean isGenerateMapFeatures() {
-        return this.wrapped.isGenerateMapFeatures();
+    public boolean shouldGenerateMapFeatures() {
+        return this.wrapped.shouldGenerateMapFeatures();
+    }
+
+    public void setGameType(GameType gameType) {
     }
 
     public boolean isHardcore() {
-        return this.wrapped.isHardcore();
+        return false;
     }
 
     public LevelType getGeneratorType() {
         return this.wrapped.getGeneratorType();
     }
 
-    public void setGeneratorProvider(ChunkGeneratorProvider chunkGeneratorProvider) {
+    public ChunkGeneratorProvider getGeneratorProvider() {
+        return this.wrapped.getGeneratorProvider();
     }
 
     public boolean getAllowCommands() {
-        return this.wrapped.getAllowCommands();
-    }
-
-    public void setAllowCommands(boolean bl) {
+        return this.worldData.getAllowCommands();
     }
 
     public boolean isInitialized() {
@@ -144,33 +141,51 @@ public class DerivedLevelData extends LevelData {
     }
 
     public GameRules getGameRules() {
-        return this.wrapped.getGameRules();
+        return this.worldData.getGameRules();
+    }
+
+    public WorldBorder.Settings getWorldBorder() {
+        return this.wrapped.getWorldBorder();
+    }
+
+    public void setWorldBorder(WorldBorder.Settings settings) {
     }
 
     public Difficulty getDifficulty() {
-        return this.wrapped.getDifficulty();
-    }
-
-    public void setDifficulty(Difficulty difficulty) {
+        return this.worldData.getDifficulty();
     }
 
     public boolean isDifficultyLocked() {
-        return this.wrapped.isDifficultyLocked();
-    }
-
-    public void setDifficultyLocked(boolean bl) {
+        return this.worldData.isDifficultyLocked();
     }
 
     public TimerQueue<MinecraftServer> getScheduledEvents() {
         return this.wrapped.getScheduledEvents();
     }
 
-    public void setDimensionData(DimensionType dimensionType, CompoundTag compoundTag) {
-        this.wrapped.setDimensionData(dimensionType, compoundTag);
+    public void setDimensionData(CompoundTag compoundTag) {
+        this.worldData.setDimensionData(this.dimensionType, compoundTag);
     }
 
-    public CompoundTag getDimensionData(DimensionType dimensionType) {
-        return this.wrapped.getDimensionData(dimensionType);
+    public CompoundTag getDimensionData() {
+        return this.worldData.getDimensionData(this.dimensionType);
+    }
+
+    public int getWanderingTraderSpawnDelay() {
+        return 0;
+    }
+
+    public void setWanderingTraderSpawnDelay(int i) {
+    }
+
+    public int getWanderingTraderSpawnChance() {
+        return 0;
+    }
+
+    public void setWanderingTraderSpawnChance(int i) {
+    }
+
+    public void setWanderingTraderId(UUID uUID) {
     }
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {

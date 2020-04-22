@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.components.toasts;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -10,6 +11,7 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.FrameType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,33 +25,33 @@ public class AdvancementToast implements Toast {
         this.advancement = advancement;
     }
 
-    public Toast.Visibility render(ToastComponent toastComponent, long l) {
+    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l) {
         toastComponent.getMinecraft().getTextureManager().bind(TEXTURE);
         RenderSystem.color3f(1.0F, 1.0F, 1.0F);
         DisplayInfo displayInfo = this.advancement.getDisplay();
-        toastComponent.blit(0, 0, 0, 0, 160, 32);
+        toastComponent.blit(poseStack, 0, 0, 0, 0, 160, 32);
         if (displayInfo != null) {
-            List<String> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle().getColoredString(), 125);
+            List<Component> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getFrame() == FrameType.CHALLENGE ? 16746751 : 16776960;
             if (list.size() == 1) {
-                toastComponent.getMinecraft().font.draw(I18n.get("advancements.toast." + displayInfo.getFrame().getName()), 30.0F, 7.0F, i | -16777216);
-                toastComponent.getMinecraft().font.draw(displayInfo.getTitle().getColoredString(), 30.0F, 18.0F, -1);
+                toastComponent.getMinecraft().font.draw(poseStack, I18n.get("advancements.toast." + displayInfo.getFrame().getName()), 30.0F, 7.0F, i | -16777216);
+                toastComponent.getMinecraft().font.draw(poseStack, (Component)((Component)list.get(0)), 30.0F, 18.0F, -1);
             } else {
                 int j = true;
                 float f = 300.0F;
                 int m;
                 if (l < 1500L) {
                     m = Mth.floor(Mth.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
-                    toastComponent.getMinecraft().font.draw(I18n.get("advancements.toast." + displayInfo.getFrame().getName()), 30.0F, 11.0F, i | m);
+                    toastComponent.getMinecraft().font.draw(poseStack, I18n.get("advancements.toast." + displayInfo.getFrame().getName()), 30.0F, 11.0F, i | m);
                 } else {
                     m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
                     int var10001 = list.size();
                     toastComponent.getMinecraft().font.getClass();
                     int n = 16 - var10001 * 9 / 2;
 
-                    for(Iterator var11 = list.iterator(); var11.hasNext(); n += 9) {
-                        String string = (String)var11.next();
-                        toastComponent.getMinecraft().font.draw(string, 30.0F, (float)n, 16777215 | m);
+                    for(Iterator var12 = list.iterator(); var12.hasNext(); n += 9) {
+                        Component component = (Component)var12.next();
+                        toastComponent.getMinecraft().font.draw(poseStack, component, 30.0F, (float)n, 16777215 | m);
                         toastComponent.getMinecraft().font.getClass();
                     }
                 }

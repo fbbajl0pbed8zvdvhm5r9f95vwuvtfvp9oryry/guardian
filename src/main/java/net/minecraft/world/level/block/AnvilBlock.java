@@ -128,7 +128,7 @@ public class AnvilBlock extends FallingBlock {
         Z_TOP = Block.box(3.0, 10.0, 0.0, 13.0, 16.0, 16.0);
         X_AXIS_AABB = Shapes.or(BASE, X_LEG1, X_LEG2, X_TOP);
         Z_AXIS_AABB = Shapes.or(BASE, Z_LEG1, Z_LEG2, Z_TOP);
-        CONTAINER_TITLE = new TranslatableComponent("container.repair", new Object[0]);
+        CONTAINER_TITLE = new TranslatableComponent("container.repair");
     }
 }
 

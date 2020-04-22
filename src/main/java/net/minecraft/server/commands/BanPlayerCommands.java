@@ -22,7 +22,7 @@ import net.minecraft.server.players.UserBanList;
 import net.minecraft.server.players.UserBanListEntry;
 
 public class BanPlayerCommands {
-    private static final SimpleCommandExceptionType ERROR_ALREADY_BANNED = new SimpleCommandExceptionType(new TranslatableComponent("commands.ban.failed", new Object[0]));
+    private static final SimpleCommandExceptionType ERROR_ALREADY_BANNED = new SimpleCommandExceptionType(new TranslatableComponent("commands.ban.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("ban").requires((commandSourceStack) -> {
@@ -48,7 +48,7 @@ public class BanPlayerCommands {
                 commandSourceStack.sendSuccess(new TranslatableComponent("commands.ban.success", new Object[]{ComponentUtils.getDisplayName(gameProfile), userBanListEntry.getReason()}), true);
                 ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayer(gameProfile.getId());
                 if (serverPlayer != null) {
-                    serverPlayer.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.banned", new Object[0]));
+                    serverPlayer.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.banned"));
                 }
             }
         }

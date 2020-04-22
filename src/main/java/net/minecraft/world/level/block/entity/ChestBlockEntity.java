@@ -57,7 +57,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.chest", new Object[0]);
+        return new TranslatableComponent("container.chest");
     }
 
     public void load(BlockState blockState, CompoundTag compoundTag) {

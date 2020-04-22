@@ -9,7 +9,7 @@ public class DropperBlockEntity extends DispenserBlockEntity {
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.dropper", new Object[0]);
+        return new TranslatableComponent("container.dropper");
     }
 }
 

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import java.util.Objects;
 import java.util.function.BiFunction;
@@ -19,7 +20,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -42,12 +45,12 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private Predicate<String> filter;
     private BiFunction<String, Integer, String> formatter;
 
-    public EditBox(Font font, int i, int j, int k, int l, String string) {
-        this(font, i, j, k, l, (EditBox)null, string);
+    public EditBox(Font font, int i, int j, int k, int l, Component component) {
+        this(font, i, j, k, l, (EditBox)null, component);
     }
 
-    public EditBox(Font font, int i, int j, int k, int l, @Nullable EditBox editBox, String string) {
-        super(i, j, k, l, string);
+    public EditBox(Font font, int i, int j, int k, int l, @Nullable EditBox editBox, Component component) {
+        super(i, j, k, l, component);
         this.value = "";
         this.maxLength = 32;
         this.bordered = true;
@@ -56,8 +59,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         this.textColor = 14737632;
         this.textColorUneditable = 7368816;
         this.filter = Objects::nonNull;
-        this.formatter = (stringx, integer) -> {
-            return stringx;
+        this.formatter = (string, integer) -> {
+            return string;
         };
         this.font = font;
         if (editBox != null) {
@@ -78,9 +81,9 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         ++this.frame;
     }
 
-    protected String getNarrationMessage() {
-        String string = this.getMessage();
-        return string.isEmpty() ? "" : I18n.get("gui.narrate.editBox", string, this.value);
+    protected MutableComponent createNarrationMessage() {
+        Component component = this.getMessage();
+        return new TranslatableComponent("gui.narrate.editBox", new Object[]{component, this.value});
     }
 
     public void setValue(String string) {
@@ -112,31 +115,20 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public void insertText(String string) {
-        String string2 = "";
-        String string3 = SharedConstants.filterText(string);
         int i = this.cursorPos < this.highlightPos ? this.cursorPos : this.highlightPos;
         int j = this.cursorPos < this.highlightPos ? this.highlightPos : this.cursorPos;
         int k = this.maxLength - this.value.length() - (i - j);
-        if (!this.value.isEmpty()) {
-            string2 = string2 + this.value.substring(0, i);
+        String string2 = SharedConstants.filterText(string);
+        int l = string2.length();
+        if (k < l) {
+            string2 = string2.substring(0, k);
+            l = k;
         }
 
-        int m;
-        if (k < string3.length()) {
-            string2 = string2 + string3.substring(0, k);
-            m = k;
-        } else {
-            string2 = string2 + string3;
-            m = string3.length();
-        }
-
-        if (!this.value.isEmpty() && j < this.value.length()) {
-            string2 = string2 + this.value.substring(j);
-        }
-
-        if (this.filter.test(string2)) {
-            this.value = string2;
-            this.setCursorPosition(i + m);
+        String string3 = (new StringBuilder(this.value)).replace(i, j, string2).toString();
+        if (this.filter.test(string3)) {
+            this.value = string3;
+            this.setCursorPosition(i + l);
             this.setHighlightPos(this.cursorPos);
             this.onValueChange(this.value);
         }
@@ -174,25 +166,15 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             if (this.highlightPos != this.cursorPos) {
                 this.insertText("");
             } else {
-                boolean bl = i < 0;
-                int j = bl ? this.cursorPos + i : this.cursorPos;
-                int k = bl ? this.cursorPos : this.cursorPos + i;
-                String string = "";
-                if (j >= 0) {
-                    string = this.value.substring(0, j);
-                }
-
-                if (k < this.value.length()) {
-                    string = string + this.value.substring(k);
-                }
-
-                if (this.filter.test(string)) {
-                    this.value = string;
-                    if (bl) {
-                        this.moveCursor(i);
+                int j = this.getCursorPos(i);
+                int k = Math.min(j, this.cursorPos);
+                int l = Math.max(j, this.cursorPos);
+                if (k != l) {
+                    String string = (new StringBuilder(this.value)).delete(k, l).toString();
+                    if (this.filter.test(string)) {
+                        this.value = string;
+                        this.moveCursorTo(k);
                     }
-
-                    this.onValueChange(this.value);
                 }
             }
         }
@@ -237,7 +219,11 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public void moveCursor(int i) {
-        this.moveCursorTo(this.cursorPos + i);
+        this.moveCursorTo(this.getCursorPos(i));
+    }
+
+    private int getCursorPos(int i) {
+        return Util.offsetByCodepoints(this.value, this.cursorPos, i);
     }
 
     public void moveCursorTo(int i) {
@@ -371,8 +357,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
                     j -= 4;
                 }
 
-                String string = this.font.substrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-                this.moveCursorTo(this.font.substrByWidth(string, j).length() + this.displayPos);
+                String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
+                this.moveCursorTo(this.font.plainSubstrByWidth(string, j).length() + this.displayPos);
                 return true;
             } else {
                 return false;
@@ -384,69 +370,72 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         super.setFocused(bl);
     }
 
-    public void renderButton(int i, int j, float f) {
+    public void renderButton(PoseStack poseStack, int i, int j, float f) {
         if (this.isVisible()) {
+            int l;
             if (this.isBordered()) {
-                fill(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);
-                fill(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+                l = this.isFocused() ? -1 : -6250336;
+                fill(poseStack, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, l);
+                fill(poseStack, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
-            int k = this.isEditable ? this.textColor : this.textColorUneditable;
-            int l = this.cursorPos - this.displayPos;
-            int m = this.highlightPos - this.displayPos;
-            String string = this.font.substrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-            boolean bl = l >= 0 && l <= string.length();
+            l = this.isEditable ? this.textColor : this.textColorUneditable;
+            int m = this.cursorPos - this.displayPos;
+            int n = this.highlightPos - this.displayPos;
+            String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
+            boolean bl = m >= 0 && m <= string.length();
             boolean bl2 = this.isFocused() && this.frame / 6 % 2 == 0 && bl;
-            int n = this.bordered ? this.x + 4 : this.x;
-            int o = this.bordered ? this.y + (this.height - 8) / 2 : this.y;
-            int p = n;
-            if (m > string.length()) {
-                m = string.length();
+            int o = this.bordered ? this.x + 4 : this.x;
+            int p = this.bordered ? this.y + (this.height - 8) / 2 : this.y;
+            int q = o;
+            if (n > string.length()) {
+                n = string.length();
             }
 
             if (!string.isEmpty()) {
-                String string2 = bl ? string.substring(0, l) : string;
-                p = this.font.drawShadow((String)this.formatter.apply(string2, this.displayPos), (float)n, (float)o, k);
+                String string2 = bl ? string.substring(0, m) : string;
+                q = this.font.drawShadow(poseStack, (String)this.formatter.apply(string2, this.displayPos), (float)o, (float)p, l);
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
-            int q = p;
+            int r = q;
             if (!bl) {
-                q = l > 0 ? n + this.width : n;
+                r = m > 0 ? o + this.width : o;
             } else if (bl3) {
-                q = p - 1;
-                --p;
+                r = q - 1;
+                --q;
             }
 
-            if (!string.isEmpty() && bl && l < string.length()) {
-                this.font.drawShadow((String)this.formatter.apply(string.substring(l), this.cursorPos), (float)p, (float)o, k);
+            if (!string.isEmpty() && bl && m < string.length()) {
+                this.font.drawShadow(poseStack, (String)this.formatter.apply(string.substring(m), this.cursorPos), (float)q, (float)p, l);
             }
 
             if (!bl3 && this.suggestion != null) {
-                this.font.drawShadow(this.suggestion, (float)(q - 1), (float)o, -8355712);
+                this.font.drawShadow(poseStack, this.suggestion, (float)(r - 1), (float)p, -8355712);
             }
 
             int var10002;
             int var10003;
+            int var10004;
             if (bl2) {
                 if (bl3) {
-                    int var10001 = o - 1;
-                    var10002 = q + 1;
-                    var10003 = o + 1;
+                    var10002 = p - 1;
+                    var10003 = r + 1;
+                    var10004 = p + 1;
                     this.font.getClass();
-                    GuiComponent.fill(q, var10001, var10002, var10003 + 9, -3092272);
+                    GuiComponent.fill(poseStack, r, var10002, var10003, var10004 + 9, -3092272);
                 } else {
-                    this.font.drawShadow("_", (float)q, (float)o, k);
+                    this.font.drawShadow(poseStack, "_", (float)r, (float)p, l);
                 }
             }
 
-            if (m != l) {
-                int r = n + this.font.width(string.substring(0, m));
-                var10002 = o - 1;
-                var10003 = r - 1;
-                int var10004 = o + 1;
+            if (n != m) {
+                int s = o + this.font.width(string.substring(0, n));
+                var10002 = p - 1;
+                var10003 = s - 1;
+                var10004 = p + 1;
                 this.font.getClass();
-                this.renderHighlight(q, var10002, var10003, var10004 + 9);
+                this.renderHighlight(r, var10002, var10003, var10004 + 9);
             }
 
         }
@@ -559,10 +548,10 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             }
 
             int k = this.getInnerWidth();
-            String string = this.font.substrByWidth(this.value.substring(this.displayPos), k);
+            String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), k);
             int l = string.length() + this.displayPos;
             if (this.highlightPos == this.displayPos) {
-                this.displayPos -= this.font.substrByWidth(this.value, k, true).length();
+                this.displayPos -= this.font.plainSubstrByWidth(this.value, k, true).length();
             }
 
             if (this.highlightPos > l) {

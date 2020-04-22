@@ -28,8 +28,8 @@ public class MsgCommand {
 
         while(var3.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-            serverPlayer.sendMessage((new TranslatableComponent("commands.message.display.incoming", new Object[]{commandSourceStack.getDisplayName(), component.deepCopy()})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
-            commandSourceStack.sendSuccess((new TranslatableComponent("commands.message.display.outgoing", new Object[]{serverPlayer.getDisplayName(), component.deepCopy()})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), false);
+            serverPlayer.sendMessage((new TranslatableComponent("commands.message.display.incoming", new Object[]{commandSourceStack.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
+            commandSourceStack.sendSuccess((new TranslatableComponent("commands.message.display.outgoing", new Object[]{serverPlayer.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), false);
         }
 
         return collection.size();

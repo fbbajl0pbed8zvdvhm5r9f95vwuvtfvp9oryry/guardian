@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatMaps;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenCustomHashMap;
@@ -24,15 +25,13 @@ import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraft.world.level.storage.LevelData;
-import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.WorldData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -41,9 +40,9 @@ public class WorldUpgrader {
     private static final ThreadFactory THREAD_FACTORY = (new ThreadFactoryBuilder()).setDaemon(true).build();
     private final String levelName;
     private final boolean eraseCache;
-    private final LevelStorage levelStorage;
+    private final LevelStorageSource.LevelStorageAccess levelStorage;
     private final Thread thread;
-    private final File pathToWorld;
+    private final DataFixer dataFixer;
     private volatile boolean running = true;
     private volatile boolean finished;
     private volatile float progress;
@@ -51,21 +50,21 @@ public class WorldUpgrader {
     private volatile int converted;
     private volatile int skipped;
     private final Object2FloatMap<DimensionType> progressMap = Object2FloatMaps.synchronize(new Object2FloatOpenCustomHashMap(Util.identityStrategy()));
-    private volatile Component status = new TranslatableComponent("optimizeWorld.stage.counting", new Object[0]);
+    private volatile Component status = new TranslatableComponent("optimizeWorld.stage.counting");
     private static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final DimensionDataStorage overworldDataStorage;
 
-    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelData levelData, boolean bl) {
-        this.levelName = levelData.getLevelName();
+    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, WorldData worldData, boolean bl) {
+        this.levelName = worldData.getLevelName();
         this.eraseCache = bl;
-        this.levelStorage = levelStorageAccess.selectLevel((MinecraftServer)null);
-        this.levelStorage.saveLevelData(levelData);
-        this.overworldDataStorage = new DimensionDataStorage(new File(DimensionType.OVERWORLD.getStorageFolder(this.levelStorage.getFolder()), "data"), this.levelStorage.getFixerUpper());
-        this.pathToWorld = this.levelStorage.getFolder();
+        this.dataFixer = dataFixer;
+        this.levelStorage = levelStorageAccess;
+        levelStorageAccess.saveDataTag(worldData);
+        this.overworldDataStorage = new DimensionDataStorage(new File(this.levelStorage.getDimensionPath(DimensionType.OVERWORLD), "data"), dataFixer);
         this.thread = THREAD_FACTORY.newThread(this::work);
         this.thread.setUncaughtExceptionHandler((thread, throwable) -> {
             LOGGER.error("Error upgrading world", throwable);
-            this.status = new TranslatableComponent("optimizeWorld.stage.failed", new Object[0]);
+            this.status = new TranslatableComponent("optimizeWorld.stage.failed");
             this.finished = true;
         });
         this.thread.start();
@@ -82,13 +81,12 @@ public class WorldUpgrader {
     }
 
     private void work() {
-        File file = this.levelStorage.getFolder();
         this.totalChunks = 0;
         ImmutableMap.Builder<DimensionType, ListIterator<ChunkPos>> builder = ImmutableMap.builder();
 
         List list;
-        for(Iterator var3 = DimensionType.getAllTypes().iterator(); var3.hasNext(); this.totalChunks += list.size()) {
-            DimensionType dimensionType = (DimensionType)var3.next();
+        for(Iterator var2 = DimensionType.getAllTypes().iterator(); var2.hasNext(); this.totalChunks += list.size()) {
+            DimensionType dimensionType = (DimensionType)var2.next();
             list = this.getAllChunkPos(dimensionType);
             builder.put(dimensionType, list.listIterator());
         }
@@ -99,25 +97,25 @@ public class WorldUpgrader {
             float f = (float)this.totalChunks;
             ImmutableMap<DimensionType, ListIterator<ChunkPos>> immutableMap = builder.build();
             ImmutableMap.Builder<DimensionType, ChunkStorage> builder2 = ImmutableMap.builder();
-            Iterator var6 = DimensionType.getAllTypes().iterator();
+            Iterator var5 = DimensionType.getAllTypes().iterator();
 
-            while(var6.hasNext()) {
-                DimensionType dimensionType2 = (DimensionType)var6.next();
-                File file2 = dimensionType2.getStorageFolder(file);
-                builder2.put(dimensionType2, new ChunkStorage(new File(file2, "region"), this.levelStorage.getFixerUpper(), true));
+            while(var5.hasNext()) {
+                DimensionType dimensionType2 = (DimensionType)var5.next();
+                File file = this.levelStorage.getDimensionPath(dimensionType2);
+                builder2.put(dimensionType2, new ChunkStorage(new File(file, "region"), this.dataFixer, true));
             }
 
             ImmutableMap<DimensionType, ChunkStorage> immutableMap2 = builder2.build();
             long l = Util.getMillis();
-            this.status = new TranslatableComponent("optimizeWorld.stage.upgrading", new Object[0]);
+            this.status = new TranslatableComponent("optimizeWorld.stage.upgrading");
 
             while(this.running) {
                 boolean bl = false;
                 float g = 0.0F;
 
                 float h;
-                for(Iterator var11 = DimensionType.getAllTypes().iterator(); var11.hasNext(); g += h) {
-                    DimensionType dimensionType3 = (DimensionType)var11.next();
+                for(Iterator var10 = DimensionType.getAllTypes().iterator(); var10.hasNext(); g += h) {
+                    DimensionType dimensionType3 = (DimensionType)var10.next();
                     ListIterator<ChunkPos> listIterator = (ListIterator)immutableMap.get(dimensionType3);
                     ChunkStorage chunkStorage = (ChunkStorage)immutableMap2.get(dimensionType3);
                     if (listIterator.hasNext()) {
@@ -150,15 +148,15 @@ public class WorldUpgrader {
                                     bl2 = true;
                                 }
                             }
-                        } catch (ReportedException var24) {
-                            Throwable throwable = var24.getCause();
+                        } catch (ReportedException var23) {
+                            Throwable throwable = var23.getCause();
                             if (!(throwable instanceof IOException)) {
-                                throw var24;
+                                throw var23;
                             }
 
                             LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)throwable);
-                        } catch (IOException var25) {
-                            LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)var25);
+                        } catch (IOException var24) {
+                            LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)var24);
                         }
 
                         if (bl2) {
@@ -180,16 +178,16 @@ public class WorldUpgrader {
                 }
             }
 
-            this.status = new TranslatableComponent("optimizeWorld.stage.finished", new Object[0]);
-            UnmodifiableIterator var31 = immutableMap2.values().iterator();
+            this.status = new TranslatableComponent("optimizeWorld.stage.finished");
+            UnmodifiableIterator var30 = immutableMap2.values().iterator();
 
-            while(var31.hasNext()) {
-                ChunkStorage chunkStorage2 = (ChunkStorage)var31.next();
+            while(var30.hasNext()) {
+                ChunkStorage chunkStorage2 = (ChunkStorage)var30.next();
 
                 try {
                     chunkStorage2.close();
-                } catch (IOException var23) {
-                    LOGGER.error((String)"Error upgrading chunk", (Throwable)var23);
+                } catch (IOException var22) {
+                    LOGGER.error((String)"Error upgrading chunk", (Throwable)var22);
                 }
             }
 
@@ -201,7 +199,7 @@ public class WorldUpgrader {
     }
 
     private List<ChunkPos> getAllChunkPos(DimensionType dimensionType) {
-        File file = dimensionType.getStorageFolder(this.pathToWorld);
+        File file = this.levelStorage.getDimensionPath(dimensionType);
         File file2 = new File(file, "region");
         File[] files = file2.listFiles((filex, string) -> {
             return string.endsWith(".mca");

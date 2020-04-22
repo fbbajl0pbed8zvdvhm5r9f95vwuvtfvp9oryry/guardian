@@ -9,8 +9,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.storage.loot.PredicateManager;
@@ -26,6 +28,9 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
     });
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("predicate.unknown", new Object[]{object});
+    });
+    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType((object) -> {
+        return new TranslatableComponent("attribute.unknown", new Object[]{object});
     });
 
     public static ResourceLocationArgument id() {
@@ -59,6 +64,13 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         } else {
             return lootItemCondition;
         }
+    }
+
+    public static Attribute getAttribute(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = (ResourceLocation)commandContext.getArgument(string, ResourceLocation.class);
+        return (Attribute)Registry.ATTRIBUTES.getOptional(resourceLocation).orElseThrow(() -> {
+            return ERROR_UNKNOWN_ATTRIBUTE.create(resourceLocation);
+        });
     }
 
     public static ResourceLocation getId(CommandContext<CommandSourceStack> commandContext, String string) {

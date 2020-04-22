@@ -62,7 +62,7 @@ public class FireworkRocketItem extends Item {
         CompoundTag compoundTag = itemStack.getTagElement("Fireworks");
         if (compoundTag != null) {
             if (compoundTag.contains("Flight", 99)) {
-                list.add((new TranslatableComponent("item.minecraft.firework_rocket.flight", new Object[0])).append(" ").append(String.valueOf(compoundTag.getByte("Flight"))).withStyle(ChatFormatting.GRAY));
+                list.add((new TranslatableComponent("item.minecraft.firework_rocket.flight")).append(" ").append(String.valueOf(compoundTag.getByte("Flight"))).withStyle(ChatFormatting.GRAY));
             }
 
             ListTag listTag = compoundTag.getList("Explosions", 10);

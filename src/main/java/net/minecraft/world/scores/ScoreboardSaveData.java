@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.apache.logging.log4j.LogManager;
@@ -72,7 +73,7 @@ public class ScoreboardSaveData extends SavedData {
                 playerTeam.setSeeFriendlyInvisibles(compoundTag.getBoolean("SeeFriendlyInvisibles"));
             }
 
-            Component component3;
+            MutableComponent component3;
             if (compoundTag.contains("MemberNamePrefix", 8)) {
                 component3 = Component.Serializer.fromJson(compoundTag.getString("MemberNamePrefix"));
                 if (component3 != null) {

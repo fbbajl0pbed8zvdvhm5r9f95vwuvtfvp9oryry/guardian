@@ -61,7 +61,7 @@ public class SuggestionProviders {
         });
         SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon), suggestionsBuilder, EntityType::getKey, (entityType) -> {
-                return new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(entityType)), new Object[0]);
+                return new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(entityType)));
             });
         });
     }

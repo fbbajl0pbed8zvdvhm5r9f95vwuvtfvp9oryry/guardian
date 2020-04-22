@@ -14,7 +14,7 @@ public class SmokerBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.smoker", new Object[0]);
+        return new TranslatableComponent("container.smoker");
     }
 
     protected int getBurnDuration(ItemStack itemStack) {

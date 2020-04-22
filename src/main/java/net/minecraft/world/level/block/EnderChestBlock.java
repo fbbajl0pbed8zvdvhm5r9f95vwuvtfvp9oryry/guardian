@@ -143,7 +143,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
         FACING = HorizontalDirectionalBlock.FACING;
         WATERLOGGED = BlockStateProperties.WATERLOGGED;
         SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
-        CONTAINER_TITLE = new TranslatableComponent("container.enderchest", new Object[0]);
+        CONTAINER_TITLE = new TranslatableComponent("container.enderchest");
     }
 }
 

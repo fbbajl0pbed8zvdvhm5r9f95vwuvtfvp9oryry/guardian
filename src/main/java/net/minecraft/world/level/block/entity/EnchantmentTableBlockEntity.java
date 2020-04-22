@@ -102,7 +102,7 @@ public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable
     }
 
     public Component getName() {
-        return (Component)(this.name != null ? this.name : new TranslatableComponent("container.enchant", new Object[0]));
+        return (Component)(this.name != null ? this.name : new TranslatableComponent("container.enchant"));
     }
 
     public void setCustomName(@Nullable Component component) {

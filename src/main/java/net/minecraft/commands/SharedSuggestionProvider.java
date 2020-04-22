@@ -53,10 +53,10 @@ public interface SharedSuggestionProvider {
                 ResourceLocation resourceLocation = (ResourceLocation)function.apply(object);
                 if (bl) {
                     String string2 = resourceLocation.toString();
-                    if (matches(string, string2)) {
+                    if (matchesSubStr(string, string2)) {
                         consumer.accept(object);
                     }
-                } else if (matches(string, resourceLocation.getNamespace()) || resourceLocation.getNamespace().equals("minecraft") && matches(string, resourceLocation.getPath())) {
+                } else if (matchesSubStr(string, resourceLocation.getNamespace()) || resourceLocation.getNamespace().equals("minecraft") && matchesSubStr(string, resourceLocation.getPath())) {
                     consumer.accept(object);
                 }
             }
@@ -197,7 +197,7 @@ public interface SharedSuggestionProvider {
 
         while(var3.hasNext()) {
             String string2 = (String)var3.next();
-            if (matches(string, string2.toLowerCase(Locale.ROOT))) {
+            if (matchesSubStr(string, string2.toLowerCase(Locale.ROOT))) {
                 suggestionsBuilder.suggest(string2);
             }
         }
@@ -208,7 +208,7 @@ public interface SharedSuggestionProvider {
     static CompletableFuture<Suggestions> suggest(Stream<String> stream, SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         stream.filter((string2) -> {
-            return matches(string, string2.toLowerCase(Locale.ROOT));
+            return matchesSubStr(string, string2.toLowerCase(Locale.ROOT));
         }).forEach(suggestionsBuilder::suggest);
         return suggestionsBuilder.buildFuture();
     }
@@ -220,7 +220,7 @@ public interface SharedSuggestionProvider {
 
         for(int var5 = 0; var5 < var4; ++var5) {
             String string2 = var3[var5];
-            if (matches(string, string2.toLowerCase(Locale.ROOT))) {
+            if (matchesSubStr(string, string2.toLowerCase(Locale.ROOT))) {
                 suggestionsBuilder.suggest(string2);
             }
         }
@@ -228,7 +228,7 @@ public interface SharedSuggestionProvider {
         return suggestionsBuilder.buildFuture();
     }
 
-    static boolean matches(String string, String string2) {
+    static boolean matchesSubStr(String string, String string2) {
         for(int i = 0; !string2.startsWith(string, i); ++i) {
             i = string2.indexOf(95, i);
             if (i < 0) {

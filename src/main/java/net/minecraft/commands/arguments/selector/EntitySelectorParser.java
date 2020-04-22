@@ -30,13 +30,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class EntitySelectorParser {
-    public static final SimpleCommandExceptionType ERROR_INVALID_NAME_OR_UUID = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.invalid", new Object[0]));
+    public static final SimpleCommandExceptionType ERROR_INVALID_NAME_OR_UUID = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.invalid"));
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_SELECTOR_TYPE = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("argument.entity.selector.unknown", new Object[]{object});
     });
-    public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.selector.not_allowed", new Object[0]));
-    public static final SimpleCommandExceptionType ERROR_MISSING_SELECTOR_TYPE = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.selector.missing", new Object[0]));
-    public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_OPTIONS = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.options.unterminated", new Object[0]));
+    public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.selector.not_allowed"));
+    public static final SimpleCommandExceptionType ERROR_MISSING_SELECTOR_TYPE = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.selector.missing"));
+    public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_OPTIONS = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.options.unterminated"));
     public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("argument.entity.options.valueless", new Object[]{object});
     });
@@ -464,11 +464,11 @@ public class EntitySelectorParser {
     }
 
     private static void fillSelectorSuggestions(SuggestionsBuilder suggestionsBuilder) {
-        suggestionsBuilder.suggest("@p", new TranslatableComponent("argument.entity.selector.nearestPlayer", new Object[0]));
-        suggestionsBuilder.suggest("@a", new TranslatableComponent("argument.entity.selector.allPlayers", new Object[0]));
-        suggestionsBuilder.suggest("@r", new TranslatableComponent("argument.entity.selector.randomPlayer", new Object[0]));
-        suggestionsBuilder.suggest("@s", new TranslatableComponent("argument.entity.selector.self", new Object[0]));
-        suggestionsBuilder.suggest("@e", new TranslatableComponent("argument.entity.selector.allEntities", new Object[0]));
+        suggestionsBuilder.suggest("@p", new TranslatableComponent("argument.entity.selector.nearestPlayer"));
+        suggestionsBuilder.suggest("@a", new TranslatableComponent("argument.entity.selector.allPlayers"));
+        suggestionsBuilder.suggest("@r", new TranslatableComponent("argument.entity.selector.randomPlayer"));
+        suggestionsBuilder.suggest("@s", new TranslatableComponent("argument.entity.selector.self"));
+        suggestionsBuilder.suggest("@e", new TranslatableComponent("argument.entity.selector.allEntities"));
     }
 
     private CompletableFuture<Suggestions> suggestNameOrSelector(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {

@@ -70,7 +70,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -101,7 +100,6 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.PortalForcer;
 import net.minecraft.world.level.ServerTickList;
@@ -131,7 +129,7 @@ import net.minecraft.world.level.saveddata.maps.MapIndex;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelData;
-import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -149,7 +147,6 @@ public class ServerLevel extends Level {
     private final List<ServerPlayer> players = Lists.newArrayList();
     boolean tickingEntities;
     private final MinecraftServer server;
-    private final LevelStorage levelStorage;
     public boolean noSave;
     private boolean allPlayersSleeping;
     private int emptyTime;
@@ -164,9 +161,9 @@ public class ServerLevel extends Level {
     private final WanderingTraderSpawner wanderingTraderSpawner;
     private final StructureFeatureManager structureFeatureManager;
 
-    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorage levelStorage, LevelData levelData, DimensionType dimensionType, ChunkProgressListener chunkProgressListener) {
+    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelData levelData, DimensionType dimensionType, ChunkProgressListener chunkProgressListener) {
         super(levelData, dimensionType, (level, dimension) -> {
-            return new ServerChunkCache((ServerLevel)level, levelStorage.getFolder(), levelStorage.getFixerUpper(), levelStorage.getStructureManager(), executor, dimension.createRandomLevelGenerator(), minecraftServer.getPlayerList().getViewDistance(), minecraftServer.forceSynchronousWrites(), chunkProgressListener, () -> {
+            return new ServerChunkCache((ServerLevel)level, levelStorageAccess, minecraftServer.getFixerUpper(), minecraftServer.getStructureManager(), executor, dimension.createRandomLevelGenerator(), minecraftServer.getPlayerList().getViewDistance(), minecraftServer.forceSynchronousWrites(), chunkProgressListener, () -> {
                 return minecraftServer.getLevel(DimensionType.OVERWORLD).getDataStorage();
             });
         }, minecraftServer::getProfiler, false);
@@ -179,7 +176,6 @@ public class ServerLevel extends Level {
         this.navigations = Sets.newHashSet();
         this.blockEvents = new ObjectLinkedOpenHashSet();
         this.structureFeatureManager = new StructureFeatureManager();
-        this.levelStorage = levelStorage;
         this.server = minecraftServer;
         this.portalForcer = new PortalForcer(this);
         this.updateSkyBrightness();
@@ -292,10 +288,6 @@ public class ServerLevel extends Level {
             this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(8, this.thunderLevel));
         }
 
-        if (this.getLevelData().isHardcore() && this.getDifficulty() != Difficulty.HARD) {
-            this.getLevelData().setDifficulty(Difficulty.HARD);
-        }
-
         if (this.allPlayersSleeping && this.players.stream().noneMatch((serverPlayer) -> {
             return !serverPlayer.isSpectator() && !serverPlayer.isSleepingLongEnough();
         })) {
@@ -356,7 +348,7 @@ public class ServerLevel extends Level {
             this.tickingEntities = true;
             ObjectIterator<Int2ObjectMap.Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
 
-            label174:
+            label170:
             while(true) {
                 Entity entity2;
                 while(true) {
@@ -369,17 +361,17 @@ public class ServerLevel extends Level {
 
                         profilerFiller.pop();
                         this.tickBlockEntities();
-                        break label174;
+                        break label170;
                     }
 
                     Int2ObjectMap.Entry<Entity> entry = (Int2ObjectMap.Entry)objectIterator.next();
                     entity2 = (Entity)entry.getValue();
                     Entity entity3 = entity2.getVehicle();
-                    if (!this.server.isAnimals() && (entity2 instanceof Animal || entity2 instanceof WaterAnimal)) {
+                    if (!this.server.isSpawningAnimals() && (entity2 instanceof Animal || entity2 instanceof WaterAnimal)) {
                         entity2.remove();
                     }
 
-                    if (!this.server.isNpcsEnabled() && entity2 instanceof Npc) {
+                    if (!this.server.areNpcsEnabled() && entity2 instanceof Npc) {
                         entity2.remove();
                     }
 
@@ -659,7 +651,7 @@ public class ServerLevel extends Level {
         return !this.server.isUnderSpawnProtection(this, blockPos, player) && this.getWorldBorder().isWithinBounds(blockPos);
     }
 
-    public void setInitialSpawn(LevelSettings levelSettings) {
+    public void setInitialSpawn(boolean bl) {
         if (!this.dimension.mayRespawn()) {
             this.levelData.setSpawn(BlockPos.ZERO.above(this.getChunkSource().getGenerator().getSpawnHeight()));
         } else if (this.levelData.getGeneratorType() == LevelType.DEBUG_ALL_BLOCK_STATES) {
@@ -674,13 +666,13 @@ public class ServerLevel extends Level {
                 LOGGER.warn("Unable to find spawn biome");
             }
 
-            boolean bl = false;
+            boolean bl2 = false;
             Iterator var8 = BlockTags.VALID_SPAWN.getValues().iterator();
 
             while(var8.hasNext()) {
                 Block block = (Block)var8.next();
                 if (biomeSource.getSurfaceBlocks().contains(block.defaultBlockState())) {
-                    bl = true;
+                    bl2 = true;
                     break;
                 }
             }
@@ -694,7 +686,7 @@ public class ServerLevel extends Level {
 
             for(int n = 0; n < 1024; ++n) {
                 if (i > -16 && i <= 16 && j > -16 && j <= 16) {
-                    BlockPos blockPos2 = this.dimension.getSpawnPosInChunk(new ChunkPos(chunkPos.x + i, chunkPos.z + j), bl);
+                    BlockPos blockPos2 = this.dimension.getSpawnPosInChunk(new ChunkPos(chunkPos.x + i, chunkPos.z + j), bl2);
                     if (blockPos2 != null) {
                         this.levelData.setSpawn(blockPos2);
                         break;
@@ -711,7 +703,7 @@ public class ServerLevel extends Level {
                 j += l;
             }
 
-            if (levelSettings.hasStartingBonusItems()) {
+            if (bl) {
                 this.generateBonusItemsNearSpawn();
             }
 
@@ -732,12 +724,12 @@ public class ServerLevel extends Level {
         ServerChunkCache serverChunkCache = this.getChunkSource();
         if (!bl2) {
             if (progressListener != null) {
-                progressListener.progressStartNoAbort(new TranslatableComponent("menu.savingLevel", new Object[0]));
+                progressListener.progressStartNoAbort(new TranslatableComponent("menu.savingLevel"));
             }
 
             this.saveLevelData();
             if (progressListener != null) {
-                progressListener.progressStage(new TranslatableComponent("menu.savingChunks", new Object[0]));
+                progressListener.progressStage(new TranslatableComponent("menu.savingChunks"));
             }
 
             serverChunkCache.save(bl);
@@ -1141,7 +1133,7 @@ public class ServerLevel extends Level {
     }
 
     public StructureManager getStructureManager() {
-        return this.levelStorage.getStructureManager();
+        return this.server.getStructureManager();
     }
 
     public <T extends ParticleOptions> int sendParticles(T particleOptions, double d, double e, double f, int i, double g, double h, double j, double k) {
@@ -1189,7 +1181,7 @@ public class ServerLevel extends Level {
 
     @Nullable
     public BlockPos findNearestMapFeature(String string, BlockPos blockPos, int i, boolean bl) {
-        return this.getChunkSource().getGenerator().findNearestMapFeature(this, string, blockPos, i, bl);
+        return !this.levelData.shouldGenerateMapFeatures() ? null : this.getChunkSource().getGenerator().findNearestMapFeature(this, string, blockPos, i, bl);
     }
 
     @Nullable
@@ -1212,10 +1204,6 @@ public class ServerLevel extends Level {
 
     public boolean noSave() {
         return this.noSave;
-    }
-
-    public LevelStorage getLevelStorage() {
-        return this.levelStorage;
     }
 
     public DimensionDataStorage getDataStorage() {
@@ -1368,8 +1356,8 @@ public class ServerLevel extends Level {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var149) {
-                        var4.addSuppressed(var149);
+                    } catch (Throwable var151) {
+                        var4.addSuppressed(var151);
                     }
                 } else {
                     writer.close();
@@ -1393,8 +1381,8 @@ public class ServerLevel extends Level {
                 if (var168 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var148) {
-                        var168.addSuppressed(var148);
+                    } catch (Throwable var153) {
+                        var168.addSuppressed(var153);
                     }
                 } else {
                     writer2.close();
@@ -1417,8 +1405,8 @@ public class ServerLevel extends Level {
                 if (var171 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var152) {
-                        var171.addSuppressed(var152);
+                    } catch (Throwable var150) {
+                        var171.addSuppressed(var150);
                     }
                 } else {
                     writer3.close();
@@ -1441,8 +1429,8 @@ public class ServerLevel extends Level {
                 if (var7 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var151) {
-                        var7.addSuppressed(var151);
+                    } catch (Throwable var152) {
+                        var7.addSuppressed(var152);
                     }
                 } else {
                     writer4.close();
@@ -1465,8 +1453,8 @@ public class ServerLevel extends Level {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var153) {
-                        var8.addSuppressed(var153);
+                    } catch (Throwable var148) {
+                        var8.addSuppressed(var148);
                     }
                 } else {
                     writer5.close();
@@ -1489,8 +1477,8 @@ public class ServerLevel extends Level {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var150) {
-                        var9.addSuppressed(var150);
+                    } catch (Throwable var149) {
+                        var9.addSuppressed(var149);
                     }
                 } else {
                     writer6.close();

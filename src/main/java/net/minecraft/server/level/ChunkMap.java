@@ -86,6 +86,7 @@ import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.logging.log4j.LogManager;
@@ -120,8 +121,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private final Queue<Runnable> unloadQueue;
     private int viewDistance;
 
-    public ChunkMap(ServerLevel serverLevel, File file, DataFixer dataFixer, StructureManager structureManager, Executor executor, BlockableEventLoop<Runnable> blockableEventLoop, LightChunkGetter lightChunkGetter, ChunkGenerator<?> chunkGenerator, ChunkProgressListener chunkProgressListener, Supplier<DimensionDataStorage> supplier, int i, boolean bl) {
-        super(new File(serverLevel.getDimension().getType().getStorageFolder(file), "region"), dataFixer, bl);
+    public ChunkMap(ServerLevel serverLevel, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, StructureManager structureManager, Executor executor, BlockableEventLoop<Runnable> blockableEventLoop, LightChunkGetter lightChunkGetter, ChunkGenerator<?> chunkGenerator, ChunkProgressListener chunkProgressListener, Supplier<DimensionDataStorage> supplier, int i, boolean bl) {
+        super(new File(levelStorageAccess.getDimensionPath(serverLevel.getDimension().getType()), "region"), dataFixer, bl);
         this.visibleChunkMap = this.updatingChunkMap.clone();
         this.pendingUnloads = new Long2ObjectLinkedOpenHashMap();
         this.entitiesInLevel = new LongOpenHashSet();
@@ -132,7 +133,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.chunkTypeCache = new Long2ByteOpenHashMap();
         this.unloadQueue = Queues.newConcurrentLinkedQueue();
         this.structureManager = structureManager;
-        this.storageFolder = serverLevel.getDimension().getType().getStorageFolder(file);
+        this.storageFolder = levelStorageAccess.getDimensionPath(serverLevel.getDimension().getType());
         this.level = serverLevel;
         this.generator = chunkGenerator;
         this.mainThreadExecutor = blockableEventLoop;
@@ -975,7 +976,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         if (!(entity instanceof EnderDragonPart)) {
             if (!(entity instanceof LightningBolt)) {
                 EntityType<?> entityType = entity.getType();
-                int i = entityType.chunkRange() * 16;
+                int i = entityType.clientTrackingRange() * 16;
                 int j = entityType.updateInterval();
                 if (this.entityMap.containsKey(entity.getId())) {
                     throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Entity is already tracked!"));
@@ -1220,7 +1221,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
             while(var3.hasNext()) {
                 Entity entity = (Entity)var3.next();
-                int j = entity.getType().chunkRange() * 16;
+                int j = entity.getType().clientTrackingRange() * 16;
                 if (j > i) {
                     i = j;
                 }

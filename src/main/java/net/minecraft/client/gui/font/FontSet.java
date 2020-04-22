@@ -5,12 +5,12 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.RawGlyph;
-import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
-import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.chars.CharArrayList;
-import it.unimi.dsi.fastutil.chars.CharList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
@@ -26,12 +26,9 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FontSet implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final EmptyGlyph SPACE_GLYPH = new EmptyGlyph();
     private static final GlyphInfo SPACE_INFO = () -> {
         return 4.0F;
@@ -42,9 +39,9 @@ public class FontSet implements AutoCloseable {
     private BakedGlyph missingGlyph;
     private BakedGlyph whiteGlyph;
     private final List<GlyphProvider> providers = Lists.newArrayList();
-    private final Char2ObjectMap<BakedGlyph> glyphs = new Char2ObjectOpenHashMap();
-    private final Char2ObjectMap<GlyphInfo> glyphInfos = new Char2ObjectOpenHashMap();
-    private final Int2ObjectMap<CharList> glyphsByWidth = new Int2ObjectOpenHashMap();
+    private final Int2ObjectMap<BakedGlyph> glyphs = new Int2ObjectOpenHashMap();
+    private final Int2ObjectMap<GlyphInfo> glyphInfos = new Int2ObjectOpenHashMap();
+    private final Int2ObjectMap<IntList> glyphsByWidth = new Int2ObjectOpenHashMap();
     private final List<FontTexture> textures = Lists.newArrayList();
 
     public FontSet(TextureManager textureManager, ResourceLocation resourceLocation) {
@@ -60,26 +57,33 @@ public class FontSet implements AutoCloseable {
         this.glyphsByWidth.clear();
         this.missingGlyph = this.stitch(MissingGlyph.INSTANCE);
         this.whiteGlyph = this.stitch(WhiteGlyph.INSTANCE);
-        Set<GlyphProvider> set = Sets.newHashSet();
+        IntSet intSet = new IntOpenHashSet();
+        Iterator var3 = list.iterator();
 
-        for(char c = 0; c < '\uffff'; ++c) {
+        while(var3.hasNext()) {
+            GlyphProvider glyphProvider = (GlyphProvider)var3.next();
+            intSet.addAll(glyphProvider.getSupportedGlyphs());
+        }
+
+        Set<GlyphProvider> set = Sets.newHashSet();
+        intSet.forEach((i) -> {
             Iterator var4 = list.iterator();
 
             while(var4.hasNext()) {
                 GlyphProvider glyphProvider = (GlyphProvider)var4.next();
-                GlyphInfo glyphInfo = c == ' ' ? SPACE_INFO : glyphProvider.getGlyph(c);
+                GlyphInfo glyphInfo = i == 32 ? SPACE_INFO : glyphProvider.getGlyph(i);
                 if (glyphInfo != null) {
                     set.add(glyphProvider);
                     if (glyphInfo != MissingGlyph.INSTANCE) {
-                        ((CharList)this.glyphsByWidth.computeIfAbsent(Mth.ceil(((GlyphInfo)glyphInfo).getAdvance(false)), (i) -> {
-                            return new CharArrayList();
-                        })).add(c);
+                        ((IntList)this.glyphsByWidth.computeIfAbsent(Mth.ceil(((GlyphInfo)glyphInfo).getAdvance(false)), (ix) -> {
+                            return new IntArrayList();
+                        })).add(i);
                     }
                     break;
                 }
             }
-        }
 
+        });
         Stream var10000 = list.stream();
         set.getClass();
         var10000 = var10000.filter(set::contains);
@@ -114,13 +118,13 @@ public class FontSet implements AutoCloseable {
         this.textures.clear();
     }
 
-    public GlyphInfo getGlyphInfo(char c) {
-        return (GlyphInfo)this.glyphInfos.computeIfAbsent(c, (i) -> {
-            return (GlyphInfo)(i == 32 ? SPACE_INFO : this.getRaw((char)i));
+    public GlyphInfo getGlyphInfo(int i) {
+        return (GlyphInfo)this.glyphInfos.computeIfAbsent(i, (ix) -> {
+            return (GlyphInfo)(ix == 32 ? SPACE_INFO : this.getRaw((char)ix));
         });
     }
 
-    private RawGlyph getRaw(char c) {
+    private RawGlyph getRaw(int i) {
         Iterator var2 = this.providers.iterator();
 
         RawGlyph rawGlyph;
@@ -130,15 +134,15 @@ public class FontSet implements AutoCloseable {
             }
 
             GlyphProvider glyphProvider = (GlyphProvider)var2.next();
-            rawGlyph = glyphProvider.getGlyph(c);
+            rawGlyph = glyphProvider.getGlyph(i);
         } while(rawGlyph == null);
 
         return rawGlyph;
     }
 
-    public BakedGlyph getGlyph(char c) {
-        return (BakedGlyph)this.glyphs.computeIfAbsent(c, (i) -> {
-            return (BakedGlyph)(i == 32 ? SPACE_GLYPH : this.stitch(this.getRaw((char)i)));
+    public BakedGlyph getGlyph(int i) {
+        return (BakedGlyph)this.glyphs.computeIfAbsent(i, (ix) -> {
+            return (BakedGlyph)(ix == 32 ? SPACE_GLYPH : this.stitch(this.getRaw(ix)));
         });
     }
 
@@ -163,8 +167,8 @@ public class FontSet implements AutoCloseable {
     }
 
     public BakedGlyph getRandomGlyph(GlyphInfo glyphInfo) {
-        CharList charList = (CharList)this.glyphsByWidth.get(Mth.ceil(glyphInfo.getAdvance(false)));
-        return charList != null && !charList.isEmpty() ? this.getGlyph(charList.get(RANDOM.nextInt(charList.size()))) : this.missingGlyph;
+        IntList intList = (IntList)this.glyphsByWidth.get(Mth.ceil(glyphInfo.getAdvance(false)));
+        return intList != null && !intList.isEmpty() ? this.getGlyph(intList.getInt(RANDOM.nextInt(intList.size()))) : this.missingGlyph;
     }
 
     public BakedGlyph whiteGlyph() {

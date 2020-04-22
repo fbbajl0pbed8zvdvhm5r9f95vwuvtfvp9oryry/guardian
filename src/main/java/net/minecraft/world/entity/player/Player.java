@@ -27,6 +27,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -886,6 +887,10 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    protected boolean onSoulSpeedBlock() {
+        return !this.abilities.flying && super.onSoulSpeedBlock();
+    }
+
     public void openTextEdit(SignBlockEntity signBlockEntity) {
     }
 
@@ -1219,10 +1224,6 @@ public abstract class Player extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     public void remove() {
         super.remove();
         this.inventoryMenu.removed(this);
@@ -1230,6 +1231,10 @@ public abstract class Player extends LivingEntity {
             this.containerMenu.removed(this);
         }
 
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
     }
 
     public boolean isLocalPlayer() {
@@ -1262,14 +1267,14 @@ public abstract class Player extends LivingEntity {
     public static Optional<Vec3> findRespawnPositionAndUseSpawnBlock(ServerLevel serverLevel, BlockPos blockPos, boolean bl, boolean bl2) {
         BlockState blockState = serverLevel.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block instanceof RespawnAnchorBlock && (Integer)blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) {
+        if (block instanceof RespawnAnchorBlock && (Integer)blockState.getValue(RespawnAnchorBlock.CHARGE) > 0 && RespawnAnchorBlock.canSetSpawn(serverLevel)) {
             Optional<Vec3> optional = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos);
             if (!bl2 && optional.isPresent()) {
                 serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(RespawnAnchorBlock.CHARGE, (Integer)blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
             }
 
             return optional;
-        } else if (block instanceof BedBlock) {
+        } else if (block instanceof BedBlock && BedBlock.canSetSpawn(serverLevel, blockPos)) {
             return BedBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos, 0);
         } else if (!bl) {
             return Optional.empty();
@@ -1615,13 +1620,13 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
+    protected boolean isMovementNoisy() {
+        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowName() {
         return true;
-    }
-
-    protected boolean isMovementNoisy() {
-        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     public void onUpdateAbilities() {
@@ -1734,18 +1739,18 @@ public abstract class Player extends LivingEntity {
     }
 
     public Component getDisplayName() {
-        Component component = PlayerTeam.formatNameForTeam(this.getTeam(), this.getName());
-        return this.decorateDisplayNameComponent(component);
+        MutableComponent mutableComponent = PlayerTeam.formatNameForTeam(this.getTeam(), this.getName());
+        return this.decorateDisplayNameComponent(mutableComponent);
     }
 
     public Component getDisplayNameWithUuid() {
         return (new TextComponent("")).append(this.getName()).append(" (").append(this.gameProfile.getId().toString()).append(")");
     }
 
-    private Component decorateDisplayNameComponent(Component component) {
+    private MutableComponent decorateDisplayNameComponent(MutableComponent mutableComponent) {
         String string = this.getGameProfile().getName();
-        return component.withStyle((style) -> {
-            style.setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " ")).setHoverEvent(this.createHoverEvent()).setInsertion(string);
+        return mutableComponent.withStyle((style) -> {
+            return style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " ")).withHoverEvent(this.createHoverEvent()).withInsertion(string);
         });
     }
 
@@ -1789,6 +1794,11 @@ public abstract class Player extends LivingEntity {
 
     public static UUID createPlayerUUID(String string) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
     }
 
     public boolean setSlot(int i, ItemStack itemStack) {
@@ -1840,9 +1850,8 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    public HumanoidArm getMainArm() {
+        return (Byte)this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1853,10 +1862,6 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    public HumanoidArm getMainArm() {
-        return (Byte)this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     public void setMainArm(HumanoidArm humanoidArm) {
@@ -1966,11 +1971,11 @@ public abstract class Player extends LivingEntity {
 
     public static enum BedSleepingProblem {
         NOT_POSSIBLE_HERE,
-        NOT_POSSIBLE_NOW(new TranslatableComponent("block.minecraft.bed.no_sleep", new Object[0])),
-        TOO_FAR_AWAY(new TranslatableComponent("block.minecraft.bed.too_far_away", new Object[0])),
-        OBSTRUCTED(new TranslatableComponent("block.minecraft.bed.obstructed", new Object[0])),
+        NOT_POSSIBLE_NOW(new TranslatableComponent("block.minecraft.bed.no_sleep")),
+        TOO_FAR_AWAY(new TranslatableComponent("block.minecraft.bed.too_far_away")),
+        OBSTRUCTED(new TranslatableComponent("block.minecraft.bed.obstructed")),
         OTHER_PROBLEM,
-        NOT_SAFE(new TranslatableComponent("block.minecraft.bed.not_safe", new Object[0]));
+        NOT_SAFE(new TranslatableComponent("block.minecraft.bed.not_safe"));
 
         @Nullable
         private final Component message;

@@ -5,12 +5,16 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
 import java.io.Closeable;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -18,6 +22,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.apache.commons.io.IOUtils;
@@ -30,10 +37,12 @@ public class WinScreen extends Screen {
     private static final ResourceLocation LOGO_LOCATION = new ResourceLocation("textures/gui/title/minecraft.png");
     private static final ResourceLocation EDITION_LOCATION = new ResourceLocation("textures/gui/title/edition.png");
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
+    private static final String OBFUSCATE_TOKEN;
     private final boolean poem;
     private final Runnable onFinished;
     private float time;
-    private List<String> lines;
+    private List<Component> lines;
+    private IntSet centeredLines;
     private int totalScrollLength;
     private float scrollSpeed = 0.5F;
 
@@ -69,10 +78,10 @@ public class WinScreen extends Screen {
     protected void init() {
         if (this.lines == null) {
             this.lines = Lists.newArrayList();
+            this.centeredLines = new IntOpenHashSet();
             Resource resource = null;
 
             try {
-                String string = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
                 int i = true;
                 InputStream inputStream;
                 BufferedReader bufferedReader;
@@ -82,52 +91,68 @@ public class WinScreen extends Screen {
                     bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
                     Random random = new Random(8124371L);
 
-                    label113:
+                    label152:
                     while(true) {
-                        String string2;
+                        String string;
                         int j;
-                        if ((string2 = bufferedReader.readLine()) == null) {
+                        if ((string = bufferedReader.readLine()) == null) {
                             inputStream.close();
                             j = 0;
 
                             while(true) {
                                 if (j >= 8) {
-                                    break label113;
+                                    break label152;
                                 }
 
-                                this.lines.add("");
+                                this.lines.add(TextComponent.EMPTY);
                                 ++j;
                             }
                         }
 
+                        String string2;
                         String string3;
-                        String string4;
-                        for(string2 = string2.replaceAll("PLAYERNAME", this.minecraft.getUser().getName()); string2.contains(string); string2 = string3 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string4) {
-                            j = string2.indexOf(string);
-                            string3 = string2.substring(0, j);
-                            string4 = string2.substring(j + string.length());
+                        for(string = string.replaceAll("PLAYERNAME", this.minecraft.getUser().getName()); (j = string.indexOf(OBFUSCATE_TOKEN)) != -1; string = string2 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string3) {
+                            string2 = string.substring(0, j);
+                            string3 = string.substring(j + OBFUSCATE_TOKEN.length());
                         }
 
-                        this.lines.addAll(this.minecraft.font.split(string2, 274));
-                        this.lines.add("");
+                        this.lines.addAll(this.minecraft.font.getSplitter().splitLines((String)string, 274, Style.EMPTY));
+                        this.lines.add(TextComponent.EMPTY);
                     }
                 }
 
                 inputStream = this.minecraft.getResourceManager().getResource(new ResourceLocation("texts/credits.txt")).getInputStream();
                 bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
 
-                String string5;
-                while((string5 = bufferedReader.readLine()) != null) {
-                    string5 = string5.replaceAll("PLAYERNAME", this.minecraft.getUser().getName());
-                    string5 = string5.replaceAll("\t", "    ");
-                    this.lines.addAll(this.minecraft.font.split(string5, 274));
-                    this.lines.add("");
+                String string4;
+                while((string4 = bufferedReader.readLine()) != null) {
+                    string4 = string4.replaceAll("PLAYERNAME", this.minecraft.getUser().getName());
+                    string4 = string4.replaceAll("\t", "    ");
+                    boolean bl2;
+                    if (string4.startsWith("[C]")) {
+                        string4 = string4.substring(3);
+                        bl2 = true;
+                    } else {
+                        bl2 = false;
+                    }
+
+                    List<Component> list = this.minecraft.font.getSplitter().splitLines((String)string4, 274, Style.EMPTY);
+
+                    Component component;
+                    for(Iterator var18 = list.iterator(); var18.hasNext(); this.lines.add(component)) {
+                        component = (Component)var18.next();
+                        if (bl2) {
+                            this.centeredLines.add(this.lines.size());
+                        }
+                    }
+
+                    this.lines.add(TextComponent.EMPTY);
                 }
 
                 inputStream.close();
                 this.totalScrollLength = this.lines.size() * 12;
-            } catch (Exception var14) {
-                LOGGER.error((String)"Couldn't load credits", (Throwable)var14);
+            } catch (Exception var13) {
+                LOGGER.error((String)"Couldn't load credits", (Throwable)var13);
             } finally {
                 IOUtils.closeQuietly((Closeable)resource);
             }
@@ -164,7 +189,7 @@ public class WinScreen extends Screen {
         tesselator.end();
     }
 
-    public void render(int i, int j, float f) {
+    public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBg(i, j, f);
         int k = true;
         int l = this.width / 2 - 137;
@@ -176,10 +201,10 @@ public class WinScreen extends Screen {
         this.minecraft.getTextureManager().bind(LOGO_LOCATION);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableAlphaTest();
-        this.blit(l, m, 0, 0, 155, 44);
-        this.blit(l + 155, m, 0, 45, 155, 44);
+        this.blit(poseStack, l, m, 0, 0, 155, 44);
+        this.blit(poseStack, l + 155, m, 0, 45, 155, 44);
         this.minecraft.getTextureManager().bind(EDITION_LOCATION);
-        blit(l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128, 16);
+        blit(poseStack, l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128, 16);
         RenderSystem.disableAlphaTest();
         int n = m + 100;
 
@@ -193,12 +218,12 @@ public class WinScreen extends Screen {
             }
 
             if ((float)n + g + 12.0F + 8.0F > 0.0F && (float)n + g < (float)this.height) {
-                String string = (String)this.lines.get(o);
-                if (string.startsWith("[C]")) {
-                    this.font.drawShadow(string.substring(3), (float)(l + (274 - this.font.width(string.substring(3))) / 2), (float)n, 16777215);
+                Component component = (Component)this.lines.get(o);
+                if (this.centeredLines.contains(o)) {
+                    this.font.drawShadow(poseStack, component, (float)(l + (274 - this.font.width(component)) / 2), (float)n, 16777215);
                 } else {
                     this.font.random.setSeed((long)((float)((long)o * 4238972211L) + this.time / 4.0F));
-                    this.font.drawShadow(string, (float)l, (float)n, 16777215);
+                    this.font.drawShadow(poseStack, component, (float)l, (float)n, 16777215);
                 }
             }
 
@@ -220,7 +245,11 @@ public class WinScreen extends Screen {
         bufferBuilder.vertex(0.0, 0.0, (double)this.getBlitOffset()).uv(0.0F, 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
         tesselator.end();
         RenderSystem.disableBlend();
-        super.render(i, j, f);
+        super.render(poseStack, i, j, f);
+    }
+
+    static {
+        OBFUSCATE_TOKEN = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
     }
 }
 

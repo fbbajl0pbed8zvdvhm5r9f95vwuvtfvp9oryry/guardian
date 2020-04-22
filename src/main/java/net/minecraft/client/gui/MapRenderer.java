@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.MaterialColor;
@@ -151,8 +152,8 @@ public class MapRenderer implements AutoCloseable {
                 poseStack.popPose();
                 if (mapDecoration.getName() != null) {
                     Font font = Minecraft.getInstance().font;
-                    String string = mapDecoration.getName().getColoredString();
-                    float p = (float)font.width(string);
+                    Component component = mapDecoration.getName();
+                    float p = (float)font.width(component);
                     float var10000 = 25.0F / p;
                     font.getClass();
                     float q = Mth.clamp(var10000, 0.0F, 6.0F / 9.0F);
@@ -160,7 +161,7 @@ public class MapRenderer implements AutoCloseable {
                     poseStack.translate((double)(0.0F + (float)mapDecoration.getX() / 2.0F + 64.0F - p * q / 2.0F), (double)(0.0F + (float)mapDecoration.getY() / 2.0F + 64.0F + 4.0F), -0.02500000037252903);
                     poseStack.scale(q, q, 1.0F);
                     poseStack.translate(0.0, 0.0, -0.10000000149011612);
-                    font.drawInBatch(string, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource, false, Integer.MIN_VALUE, i);
+                    font.drawInBatch((Component)component, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource, false, Integer.MIN_VALUE, i);
                     poseStack.popPose();
                 }
 

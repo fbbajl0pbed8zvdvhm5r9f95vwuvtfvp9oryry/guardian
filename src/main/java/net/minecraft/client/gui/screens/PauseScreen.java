@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsBridge;
 
@@ -17,7 +17,7 @@ public class PauseScreen extends Screen {
     private final boolean showPauseMenu;
 
     public PauseScreen(boolean bl) {
-        super(bl ? new TranslatableComponent("menu.game", new Object[0]) : new TranslatableComponent("menu.paused", new Object[0]));
+        super(bl ? new TranslatableComponent("menu.game") : new TranslatableComponent("menu.paused"));
         this.showPauseMenu = bl;
     }
 
@@ -31,18 +31,18 @@ public class PauseScreen extends Screen {
     private void createPauseMenu() {
         int i = true;
         int j = true;
-        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, I18n.get("menu.returnToGame"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 24 + -16, 204, 20, new TranslatableComponent("menu.returnToGame"), (buttonx) -> {
             this.minecraft.setScreen((Screen)null);
             this.minecraft.mouseHandler.grabMouse();
         }));
-        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 48 + -16, 98, 20, I18n.get("gui.advancements"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 48 + -16, 98, 20, new TranslatableComponent("gui.advancements"), (buttonx) -> {
             this.minecraft.setScreen(new AdvancementsScreen(this.minecraft.player.connection.getAdvancements()));
         }));
-        this.addButton(new Button(this.width / 2 + 4, this.height / 4 + 48 + -16, 98, 20, I18n.get("gui.stats"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 + 4, this.height / 4 + 48 + -16, 98, 20, new TranslatableComponent("gui.stats"), (buttonx) -> {
             this.minecraft.setScreen(new StatsScreen(this, this.minecraft.player.getStats()));
         }));
         String string = SharedConstants.getCurrentVersion().isStable() ? "https://aka.ms/javafeedback?ref=game" : "https://aka.ms/snapshotfeedback?ref=game";
-        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 72 + -16, 98, 20, I18n.get("menu.sendFeedback"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 72 + -16, 98, 20, new TranslatableComponent("menu.sendFeedback"), (buttonx) -> {
             this.minecraft.setScreen(new ConfirmLinkScreen((bl) -> {
                 if (bl) {
                     Util.getPlatform().openUri(string);
@@ -51,7 +51,7 @@ public class PauseScreen extends Screen {
                 this.minecraft.setScreen(this);
             }, string, true));
         }));
-        this.addButton(new Button(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, I18n.get("menu.reportBugs"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, new TranslatableComponent("menu.reportBugs"), (buttonx) -> {
             this.minecraft.setScreen(new ConfirmLinkScreen((bl) -> {
                 if (bl) {
                     Util.getPlatform().openUri("https://aka.ms/snapshotbugs?ref=game");
@@ -60,20 +60,20 @@ public class PauseScreen extends Screen {
                 this.minecraft.setScreen(this);
             }, "https://aka.ms/snapshotbugs?ref=game", true));
         }));
-        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 96 + -16, 98, 20, I18n.get("menu.options"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 96 + -16, 98, 20, new TranslatableComponent("menu.options"), (buttonx) -> {
             this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
         }));
-        Button button = (Button)this.addButton(new Button(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, I18n.get("menu.shareToLan"), (buttonx) -> {
+        Button button = (Button)this.addButton(new Button(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, new TranslatableComponent("menu.shareToLan"), (buttonx) -> {
             this.minecraft.setScreen(new ShareToLanScreen(this));
         }));
         button.active = this.minecraft.hasSingleplayerServer() && !this.minecraft.getSingleplayerServer().isPublished();
-        Button button2 = (Button)this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, I18n.get("menu.returnToMenu"), (buttonx) -> {
+        Button button2 = (Button)this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, new TranslatableComponent("menu.returnToMenu"), (buttonx) -> {
             boolean bl = this.minecraft.isLocalServer();
             boolean bl2 = this.minecraft.isConnectedToRealms();
             buttonx.active = false;
             this.minecraft.level.disconnect();
             if (bl) {
-                this.minecraft.clearLevel(new GenericDirtMessageScreen(new TranslatableComponent("menu.savingLevel", new Object[0])));
+                this.minecraft.clearLevel(new GenericDirtMessageScreen(new TranslatableComponent("menu.savingLevel")));
             } else {
                 this.minecraft.clearLevel();
             }
@@ -89,7 +89,7 @@ public class PauseScreen extends Screen {
 
         }));
         if (!this.minecraft.isLocalServer()) {
-            button2.setMessage(I18n.get("menu.disconnect"));
+            button2.setMessage(new TranslatableComponent("menu.disconnect"));
         }
 
     }
@@ -98,15 +98,15 @@ public class PauseScreen extends Screen {
         super.tick();
     }
 
-    public void render(int i, int j, float f) {
+    public void render(PoseStack poseStack, int i, int j, float f) {
         if (this.showPauseMenu) {
-            this.renderBackground();
-            this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 40, 16777215);
+            this.renderBackground(poseStack);
+            this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 40, 16777215);
         } else {
-            this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 10, 16777215);
+            this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
         }
 
-        super.render(i, j, f);
+        super.render(poseStack, i, j, f);
     }
 }
 

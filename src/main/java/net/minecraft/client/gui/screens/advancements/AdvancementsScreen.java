@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -82,13 +83,13 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    public void render(int i, int j, float f) {
+    public void render(PoseStack poseStack, int i, int j, float f) {
         int k = (this.width - 252) / 2;
         int l = (this.height - 140) / 2;
-        this.renderBackground();
-        this.renderInside(i, j, k, l);
-        this.renderWindow(k, l);
-        this.renderTooltips(i, j, k, l);
+        this.renderBackground(poseStack);
+        this.renderInside(poseStack, i, j, k, l);
+        this.renderWindow(poseStack, k, l);
+        this.renderTooltips(poseStack, i, j, k, l);
     }
 
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
@@ -106,80 +107,80 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    private void renderInside(int i, int j, int k, int l) {
+    private void renderInside(PoseStack poseStack, int i, int j, int k, int l) {
         AdvancementTab advancementTab = this.selectedTab;
         if (advancementTab == null) {
-            fill(k + 9, l + 18, k + 9 + 234, l + 18 + 113, -16777216);
+            fill(poseStack, k + 9, l + 18, k + 9 + 234, l + 18 + 113, -16777216);
             String string = I18n.get("advancements.empty");
             int m = this.font.width(string);
             Font var10000 = this.font;
-            float var10002 = (float)(k + 9 + 117 - m / 2);
-            int var10003 = l + 18 + 56;
+            float var10003 = (float)(k + 9 + 117 - m / 2);
+            int var10004 = l + 18 + 56;
             this.font.getClass();
-            var10000.draw(string, var10002, (float)(var10003 - 9 / 2), -1);
+            var10000.draw(poseStack, (String)string, var10003, (float)(var10004 - 9 / 2), -1);
             var10000 = this.font;
-            var10002 = (float)(k + 9 + 117 - this.font.width(":(") / 2);
-            var10003 = l + 18 + 113;
+            var10003 = (float)(k + 9 + 117 - this.font.width(":(") / 2);
+            var10004 = l + 18 + 113;
             this.font.getClass();
-            var10000.draw(":(", var10002, (float)(var10003 - 9), -1);
+            var10000.draw(poseStack, (String)":(", var10003, (float)(var10004 - 9), -1);
         } else {
             RenderSystem.pushMatrix();
             RenderSystem.translatef((float)(k + 9), (float)(l + 18), 0.0F);
-            advancementTab.drawContents();
+            advancementTab.drawContents(poseStack);
             RenderSystem.popMatrix();
             RenderSystem.depthFunc(515);
             RenderSystem.disableDepthTest();
         }
     }
 
-    public void renderWindow(int i, int j) {
+    public void renderWindow(PoseStack poseStack, int i, int j) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         this.minecraft.getTextureManager().bind(WINDOW_LOCATION);
-        this.blit(i, j, 0, 0, 252, 140);
+        this.blit(poseStack, i, j, 0, 0, 252, 140);
         if (this.tabs.size() > 1) {
             this.minecraft.getTextureManager().bind(TABS_LOCATION);
-            Iterator var3 = this.tabs.values().iterator();
+            Iterator var4 = this.tabs.values().iterator();
 
             AdvancementTab advancementTab2;
-            while(var3.hasNext()) {
-                advancementTab2 = (AdvancementTab)var3.next();
-                advancementTab2.drawTab(i, j, advancementTab2 == this.selectedTab);
+            while(var4.hasNext()) {
+                advancementTab2 = (AdvancementTab)var4.next();
+                advancementTab2.drawTab(poseStack, i, j, advancementTab2 == this.selectedTab);
             }
 
             RenderSystem.enableRescaleNormal();
             RenderSystem.defaultBlendFunc();
-            var3 = this.tabs.values().iterator();
+            var4 = this.tabs.values().iterator();
 
-            while(var3.hasNext()) {
-                advancementTab2 = (AdvancementTab)var3.next();
+            while(var4.hasNext()) {
+                advancementTab2 = (AdvancementTab)var4.next();
                 advancementTab2.drawIcon(i, j, this.itemRenderer);
             }
 
             RenderSystem.disableBlend();
         }
 
-        this.font.draw(I18n.get("gui.advancements"), (float)(i + 8), (float)(j + 6), 4210752);
+        this.font.draw(poseStack, I18n.get("gui.advancements"), (float)(i + 8), (float)(j + 6), 4210752);
     }
 
-    private void renderTooltips(int i, int j, int k, int l) {
+    private void renderTooltips(PoseStack poseStack, int i, int j, int k, int l) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.selectedTab != null) {
             RenderSystem.pushMatrix();
             RenderSystem.enableDepthTest();
             RenderSystem.translatef((float)(k + 9), (float)(l + 18), 400.0F);
-            this.selectedTab.drawTooltips(i - k - 9, j - l - 18, k, l);
+            this.selectedTab.drawTooltips(poseStack, i - k - 9, j - l - 18, k, l);
             RenderSystem.disableDepthTest();
             RenderSystem.popMatrix();
         }
 
         if (this.tabs.size() > 1) {
-            Iterator var5 = this.tabs.values().iterator();
+            Iterator var6 = this.tabs.values().iterator();
 
-            while(var5.hasNext()) {
-                AdvancementTab advancementTab = (AdvancementTab)var5.next();
+            while(var6.hasNext()) {
+                AdvancementTab advancementTab = (AdvancementTab)var6.next();
                 if (advancementTab.isMouseOver(k, l, (double)i, (double)j)) {
-                    this.renderTooltip(advancementTab.getTitle(), i, j);
+                    this.renderTooltip(poseStack, advancementTab.getTitle(), i, j);
                 }
             }
         }

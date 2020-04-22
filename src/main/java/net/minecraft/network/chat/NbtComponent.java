@@ -52,10 +52,6 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
 
     protected abstract Stream<CompoundTag> getData(CommandSourceStack var1) throws CommandSyntaxException;
 
-    public String getContents() {
-        return "";
-    }
-
     public String getNbtPath() {
         return this.nbtPathPattern;
     }
@@ -64,7 +60,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
         return this.interpreting;
     }
 
-    public Component resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
+    public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         if (commandSourceStack != null && this.compiledNbtPath != null) {
             Stream<String> stream = this.getData(commandSourceStack).flatMap((compoundTag) -> {
                 try {
@@ -73,16 +69,16 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
                     return Stream.empty();
                 }
             }).map(Tag::getAsString);
-            return (Component)(this.interpreting ? (Component)stream.flatMap((string) -> {
+            return (MutableComponent)(this.interpreting ? (MutableComponent)stream.flatMap((string) -> {
                 try {
-                    Component component = Component.Serializer.fromJson(string);
-                    return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, component, entity, i));
+                    MutableComponent mutableComponent = Component.Serializer.fromJson(string);
+                    return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, mutableComponent, entity, i));
                 } catch (Exception var5) {
                     LOGGER.warn((String)("Failed to parse component: " + string), (Throwable)var5);
                     return Stream.of();
                 }
-            }).reduce((component, component2) -> {
-                return component.append(", ").append(component2);
+            }).reduce((mutableComponent, mutableComponent2) -> {
+                return mutableComponent.append(", ").append((Component)mutableComponent2);
             }).orElse(new TextComponent("")) : new TextComponent(Joiner.on(", ").join(stream.iterator())));
         } else {
             return new TextComponent("");
@@ -106,7 +102,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.id;
         }
 
-        public Component copy() {
+        public StorageNbtComponent toMutable() {
             return new StorageNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.id);
         }
 
@@ -162,7 +158,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.posPattern;
         }
 
-        public Component copy() {
+        public BlockNbtComponent toMutable() {
             return new BlockNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.posPattern, this.compiledPos);
         }
 
@@ -228,7 +224,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.selectorPattern;
         }
 
-        public Component copy() {
+        public EntityNbtComponent toMutable() {
             return new EntityNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.selectorPattern, this.compiledSelector);
         }
 

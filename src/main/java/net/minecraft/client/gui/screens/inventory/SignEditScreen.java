@@ -10,20 +10,19 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
-import java.util.List;
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
@@ -39,23 +38,29 @@ public class SignEditScreen extends Screen {
     private int frame;
     private int line;
     private TextFieldHelper signField;
+    private final String[] messages = (String[])Util.make(new String[4], (strings) -> {
+        Arrays.fill(strings, "");
+    });
 
     public SignEditScreen(SignBlockEntity signBlockEntity) {
-        super(new TranslatableComponent("sign.edit", new Object[0]));
+        super(new TranslatableComponent("sign.edit"));
         this.sign = signBlockEntity;
     }
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120, 200, 20, I18n.get("gui.done"), (button) -> {
+        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120, 200, 20, CommonComponents.GUI_DONE, (button) -> {
             this.onDone();
         }));
         this.sign.setEditable(false);
-        this.signField = new TextFieldHelper(this.minecraft, () -> {
-            return this.sign.getMessage(this.line).getString();
+        this.signField = new TextFieldHelper(() -> {
+            return this.messages[this.line];
         }, (string) -> {
+            this.messages[this.line] = string;
             this.sign.setMessage(this.line, new TextComponent(string));
-        }, 90);
+        }, TextFieldHelper.createClipboardGetter(this.minecraft), TextFieldHelper.createClipboardSetter(this.minecraft), (string) -> {
+            return this.minecraft.font.width(string) <= 90;
+        });
     }
 
     public void removed() {
@@ -104,11 +109,10 @@ public class SignEditScreen extends Screen {
         }
     }
 
-    public void render(int i, int j, float f) {
+    public void render(PoseStack poseStack, int i, int j, float f) {
         Lighting.setupForFlatItems();
-        this.renderBackground();
-        this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 40, 16777215);
-        PoseStack poseStack = new PoseStack();
+        this.renderBackground(poseStack);
+        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 40, 16777215);
         poseStack.pushPose();
         poseStack.translate((double)(this.width / 2), 0.0, 50.0);
         float g = 93.75F;
@@ -139,35 +143,29 @@ public class SignEditScreen extends Screen {
         poseStack.translate(0.0, 0.3333333432674408, 0.046666666865348816);
         poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int l = this.sign.getColor().getTextColor();
-        String[] strings = new String[4];
-
-        for(int m = 0; m < strings.length; ++m) {
-            strings[m] = this.sign.getRenderMessage(m, (component) -> {
-                List<Component> list = ComponentRenderUtils.wrapComponents(component, 90, this.minecraft.font, false, true);
-                return list.isEmpty() ? "" : ((Component)list.get(0)).getColoredString();
-            });
-        }
-
+        int m = this.signField.getCursorPos();
+        int n = this.signField.getSelectionPos();
+        int o = this.line * 10 - this.messages.length * 5;
         Matrix4f matrix4f = poseStack.last().pose();
-        int n = this.signField.getCursorPos();
-        int o = this.signField.getSelectionPos();
-        int p = this.minecraft.font.isBidirectional() ? -1 : 1;
-        int q = this.line * 10 - this.sign.messages.length * 5;
 
-        int v;
+        int p;
         String string2;
-        int x;
-        int y;
-        for(v = 0; v < strings.length; ++v) {
-            string2 = strings[v];
+        int v;
+        int w;
+        for(p = 0; p < this.messages.length; ++p) {
+            string2 = this.messages[p];
             if (string2 != null) {
-                float s = (float)(-this.minecraft.font.width(string2) / 2);
-                this.minecraft.font.drawInBatch(string2, s, (float)(v * 10 - this.sign.messages.length * 5), l, false, matrix4f, bufferSource, false, 0, 15728880);
-                if (v == this.line && n >= 0 && bl2) {
-                    x = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(n, string2.length()), 0)));
-                    y = (x - this.minecraft.font.width(string2) / 2) * p;
-                    if (n >= string2.length()) {
-                        this.minecraft.font.drawInBatch("_", (float)y, (float)q, l, false, matrix4f, bufferSource, false, 0, 15728880);
+                if (this.font.isBidirectional()) {
+                    string2 = this.font.bidirectionalShaping(string2);
+                }
+
+                float q = (float)(-this.minecraft.font.width(string2) / 2);
+                this.minecraft.font.drawInBatch(string2, q, (float)(p * 10 - this.messages.length * 5), l, false, matrix4f, bufferSource, false, 0, 15728880, false);
+                if (p == this.line && m >= 0 && bl2) {
+                    v = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(m, string2.length()), 0)));
+                    w = v - this.minecraft.font.width(string2) / 2;
+                    if (m >= string2.length()) {
+                        this.minecraft.font.drawInBatch("_", (float)w, (float)o, l, false, matrix4f, bufferSource, false, 0, 15728880, false);
                     }
                 }
             }
@@ -175,39 +173,39 @@ public class SignEditScreen extends Screen {
 
         bufferSource.endBatch();
 
-        for(v = 0; v < strings.length; ++v) {
-            string2 = strings[v];
-            if (string2 != null && v == this.line && n >= 0) {
-                int w = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(n, string2.length()), 0)));
-                x = (w - this.minecraft.font.width(string2) / 2) * p;
-                if (bl2 && n < string2.length()) {
-                    int var34 = q - 1;
-                    int var10003 = x + 1;
+        for(p = 0; p < this.messages.length; ++p) {
+            string2 = this.messages[p];
+            if (string2 != null && p == this.line && m >= 0) {
+                int u = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(m, string2.length()), 0)));
+                v = u - this.minecraft.font.width(string2) / 2;
+                if (bl2 && m < string2.length()) {
+                    int var31 = o - 1;
+                    int var10003 = v + 1;
                     this.minecraft.font.getClass();
-                    fill(matrix4f, x, var34, var10003, q + 9, -16777216 | l);
+                    fill(poseStack, v, var31, var10003, o + 9, -16777216 | l);
                 }
 
-                if (o != n) {
-                    y = Math.min(n, o);
-                    int z = Math.max(n, o);
-                    int ab = (this.minecraft.font.width(string2.substring(0, y)) - this.minecraft.font.width(string2) / 2) * p;
-                    int bb = (this.minecraft.font.width(string2.substring(0, z)) - this.minecraft.font.width(string2) / 2) * p;
-                    int cb = Math.min(ab, bb);
-                    int db = Math.max(ab, bb);
+                if (n != m) {
+                    w = Math.min(m, n);
+                    int x = Math.max(m, n);
+                    int y = this.minecraft.font.width(string2.substring(0, w)) - this.minecraft.font.width(string2) / 2;
+                    int z = this.minecraft.font.width(string2.substring(0, x)) - this.minecraft.font.width(string2) / 2;
+                    int ab = Math.min(y, z);
+                    int bb = Math.max(y, z);
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuilder();
                     RenderSystem.disableTexture();
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-                    float var35 = (float)cb;
+                    float var32 = (float)ab;
                     this.minecraft.font.getClass();
-                    bufferBuilder.vertex(matrix4f, var35, (float)(q + 9), 0.0F).color(0, 0, 255, 255).endVertex();
-                    var35 = (float)db;
+                    bufferBuilder.vertex(matrix4f, var32, (float)(o + 9), 0.0F).color(0, 0, 255, 255).endVertex();
+                    var32 = (float)bb;
                     this.minecraft.font.getClass();
-                    bufferBuilder.vertex(matrix4f, var35, (float)(q + 9), 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.vertex(matrix4f, (float)db, (float)q, 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.vertex(matrix4f, (float)cb, (float)q, 0.0F).color(0, 0, 255, 255).endVertex();
+                    bufferBuilder.vertex(matrix4f, var32, (float)(o + 9), 0.0F).color(0, 0, 255, 255).endVertex();
+                    bufferBuilder.vertex(matrix4f, (float)bb, (float)o, 0.0F).color(0, 0, 255, 255).endVertex();
+                    bufferBuilder.vertex(matrix4f, (float)ab, (float)o, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.end();
                     BufferUploader.end(bufferBuilder);
                     RenderSystem.disableColorLogicOp();
@@ -218,7 +216,7 @@ public class SignEditScreen extends Screen {
 
         poseStack.popPose();
         Lighting.setupFor3DItems();
-        super.render(i, j, f);
+        super.render(poseStack, i, j, f);
     }
 }
 

@@ -545,7 +545,7 @@ public class Inventory implements Container, Nameable {
     }
 
     public Component getName() {
-        return new TranslatableComponent("container.inventory", new Object[0]);
+        return new TranslatableComponent("container.inventory");
     }
 
     public boolean canDestroy(BlockState blockState) {

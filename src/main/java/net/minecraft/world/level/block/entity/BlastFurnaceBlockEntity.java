@@ -14,7 +14,7 @@ public class BlastFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.blast_furnace", new Object[0]);
+        return new TranslatableComponent("container.blast_furnace");
     }
 
     protected int getBurnDuration(ItemStack itemStack) {

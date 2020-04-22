@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.VineBlock;
-import net.minecraft.world.level.levelgen.feature.AbstractTreeFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class TrunkVineDecorator extends TreeDecorator {
@@ -27,28 +27,28 @@ public class TrunkVineDecorator extends TreeDecorator {
             BlockPos blockPos5;
             if (random.nextInt(3) > 0) {
                 blockPos5 = blockPos.west();
-                if (AbstractTreeFeature.isAir(levelAccessor, blockPos5)) {
+                if (Feature.isAir(levelAccessor, blockPos5)) {
                     this.placeVine(levelAccessor, blockPos5, VineBlock.EAST, set, boundingBox);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 blockPos5 = blockPos.east();
-                if (AbstractTreeFeature.isAir(levelAccessor, blockPos5)) {
+                if (Feature.isAir(levelAccessor, blockPos5)) {
                     this.placeVine(levelAccessor, blockPos5, VineBlock.WEST, set, boundingBox);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 blockPos5 = blockPos.north();
-                if (AbstractTreeFeature.isAir(levelAccessor, blockPos5)) {
+                if (Feature.isAir(levelAccessor, blockPos5)) {
                     this.placeVine(levelAccessor, blockPos5, VineBlock.SOUTH, set, boundingBox);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 blockPos5 = blockPos.south();
-                if (AbstractTreeFeature.isAir(levelAccessor, blockPos5)) {
+                if (Feature.isAir(levelAccessor, blockPos5)) {
                     this.placeVine(levelAccessor, blockPos5, VineBlock.NORTH, set, boundingBox);
                 }
             }

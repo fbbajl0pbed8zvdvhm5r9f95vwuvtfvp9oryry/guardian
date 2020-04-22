@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockDataAccessor implements DataAccessor {
-    private static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(new TranslatableComponent("commands.data.block.invalid", new Object[0]));
+    private static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(new TranslatableComponent("commands.data.block.invalid"));
     public static final Function<String, DataCommands.DataProvider> PROVIDER = (string) -> {
         return new DataCommands.DataProvider() {
             public DataAccessor access(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {

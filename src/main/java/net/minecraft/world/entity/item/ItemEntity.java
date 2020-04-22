@@ -307,7 +307,7 @@ public class ItemEntity extends Entity {
 
     public Component getName() {
         Component component = this.getCustomName();
-        return (Component)(component != null ? component : new TranslatableComponent(this.getItem().getDescriptionId(), new Object[0]));
+        return (Component)(component != null ? component : new TranslatableComponent(this.getItem().getDescriptionId()));
     }
 
     public boolean isAttackable() {
@@ -330,6 +330,14 @@ public class ItemEntity extends Entity {
 
     public void setItem(ItemStack itemStack) {
         this.getEntityData().set(DATA_ITEM, itemStack);
+    }
+
+    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        super.onSyncedDataUpdated(entityDataAccessor);
+        if (DATA_ITEM.equals(entityDataAccessor)) {
+            this.getItem().setEntityRepresentation(this);
+        }
+
     }
 
     @Nullable
@@ -386,6 +394,11 @@ public class ItemEntity extends Entity {
 
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getSpin(float f) {
+        return ((float)this.getAge() + f) / 20.0F + this.bobOffs;
     }
 
     static {

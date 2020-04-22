@@ -62,7 +62,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     public Component getName() {
-        return (Component)(this.name != null ? this.name : new TranslatableComponent("block.minecraft.banner", new Object[0]));
+        return (Component)(this.name != null ? this.name : new TranslatableComponent("block.minecraft.banner"));
     }
 
     @Nullable

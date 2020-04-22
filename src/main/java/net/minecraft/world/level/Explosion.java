@@ -181,7 +181,7 @@ public class Explosion {
                 double z = (double)(Mth.sqrt(entity.distanceToSqr(vec3)) / r);
                 if (z <= 1.0) {
                     double ab = entity.getX() - this.x;
-                    double bb = entity.getEyeY() - this.y;
+                    double bb = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
                     double cb = entity.getZ() - this.z;
                     double db = (double)Mth.sqrt(ab * ab + bb * bb + cb * cb);
                     if (db != 0.0) {

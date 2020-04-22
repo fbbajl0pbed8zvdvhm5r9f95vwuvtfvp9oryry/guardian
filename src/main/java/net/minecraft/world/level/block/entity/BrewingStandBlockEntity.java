@@ -68,7 +68,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.brewing", new Object[0]);
+        return new TranslatableComponent("container.brewing");
     }
 
     public int getContainerSize() {

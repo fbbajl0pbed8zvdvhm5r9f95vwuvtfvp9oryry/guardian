@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.ImageButton;
@@ -46,41 +47,40 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         this.recipeBookComponent.tick();
     }
 
-    public void render(int i, int j, float f) {
-        this.renderBackground();
+    public void render(PoseStack poseStack, int i, int j, float f) {
+        this.renderBackground(poseStack);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBg(f, i, j);
-            this.recipeBookComponent.render(i, j, f);
+            this.renderBg(poseStack, f, i, j);
+            this.recipeBookComponent.render(poseStack, i, j, f);
         } else {
-            this.recipeBookComponent.render(i, j, f);
-            super.render(i, j, f);
-            this.recipeBookComponent.renderGhostRecipe(this.leftPos, this.topPos, true, f);
+            this.recipeBookComponent.render(poseStack, i, j, f);
+            super.render(poseStack, i, j, f);
+            this.recipeBookComponent.renderGhostRecipe(poseStack, this.leftPos, this.topPos, true, f);
         }
 
-        this.renderTooltip(i, j);
-        this.recipeBookComponent.renderTooltip(this.leftPos, this.topPos, i, j);
+        this.renderTooltip(poseStack, i, j);
+        this.recipeBookComponent.renderTooltip(poseStack, this.leftPos, this.topPos, i, j);
     }
 
-    protected void renderLabels(int i, int j) {
-        String string = this.title.getColoredString();
-        this.font.draw(string, (float)(this.imageWidth / 2 - this.font.width(string) / 2), 6.0F, 4210752);
-        this.font.draw(this.inventory.getDisplayName().getColoredString(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
+    protected void renderLabels(PoseStack poseStack, int i, int j) {
+        this.font.draw(poseStack, this.title, (float)(this.imageWidth / 2 - this.font.width(this.title) / 2), 6.0F, 4210752);
+        this.font.draw(poseStack, this.inventory.getDisplayName(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
     }
 
-    protected void renderBg(float f, int i, int j) {
+    protected void renderBg(PoseStack poseStack, float f, int i, int j) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.minecraft.getTextureManager().bind(this.texture);
         int k = this.leftPos;
         int l = this.topPos;
-        this.blit(k, l, 0, 0, this.imageWidth, this.imageHeight);
+        this.blit(poseStack, k, l, 0, 0, this.imageWidth, this.imageHeight);
         int n;
         if (((AbstractFurnaceMenu)this.menu).isLit()) {
             n = ((AbstractFurnaceMenu)this.menu).getLitProgress();
-            this.blit(k + 56, l + 36 + 12 - n, 176, 12 - n, 14, n + 1);
+            this.blit(poseStack, k + 56, l + 36 + 12 - n, 176, 12 - n, 14, n + 1);
         }
 
         n = ((AbstractFurnaceMenu)this.menu).getBurnProgress();
-        this.blit(k + 79, l + 34, 176, 14, n + 1, 16);
+        this.blit(poseStack, k + 79, l + 34, 176, 14, n + 1, 16);
     }
 
     public boolean mouseClicked(double d, double e, int i) {

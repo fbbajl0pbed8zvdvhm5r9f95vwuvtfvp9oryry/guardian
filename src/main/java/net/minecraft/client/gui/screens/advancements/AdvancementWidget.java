@@ -2,11 +2,10 @@ package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.Collections;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,8 +13,11 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,13 +25,13 @@ import net.minecraft.world.entity.LivingEntity;
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget extends GuiComponent {
     private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/advancements/widgets.png");
-    private static final Pattern LAST_WORD = Pattern.compile("(.+) \\S+");
+    private static final int[] TEST_SPLIT_OFFSETS = new int[]{0, 10, -10, 25, -25};
     private final AdvancementTab tab;
     private final Advancement advancement;
     private final DisplayInfo display;
-    private final String title;
+    private final Component title;
     private final int width;
-    private final List<String> description;
+    private final List<Component> description;
     private final Minecraft minecraft;
     private AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
@@ -42,50 +44,51 @@ public class AdvancementWidget extends GuiComponent {
         this.advancement = advancement;
         this.display = displayInfo;
         this.minecraft = minecraft;
-        this.title = minecraft.font.substrByWidth(displayInfo.getTitle().getColoredString(), 163);
+        this.title = minecraft.font.substrByWidth(displayInfo.getTitle(), 163);
         this.x = Mth.floor(displayInfo.getX() * 28.0F);
         this.y = Mth.floor(displayInfo.getY() * 27.0F);
         int i = advancement.getMaxCriteraRequired();
         int j = String.valueOf(i).length();
         int k = i > 1 ? minecraft.font.width("  ") + minecraft.font.width("0") * j * 2 + minecraft.font.width("/") : 0;
         int l = 29 + minecraft.font.width(this.title) + k;
-        String string = displayInfo.getDescription().getColoredString();
-        this.description = this.findOptimalLines(string, l);
+        this.description = this.findOptimalLines(displayInfo.getDescription().mutableCopy().withStyle(displayInfo.getFrame().getChatColor()), l);
 
-        String string2;
-        for(Iterator var10 = this.description.iterator(); var10.hasNext(); l = Math.max(l, minecraft.font.width(string2))) {
-            string2 = (String)var10.next();
+        Component component;
+        for(Iterator var9 = this.description.iterator(); var9.hasNext(); l = Math.max(l, minecraft.font.width(component))) {
+            component = (Component)var9.next();
         }
 
         this.width = l + 3 + 5;
     }
 
-    private List<String> findOptimalLines(String string, int i) {
-        if (string.isEmpty()) {
-            return Collections.emptyList();
-        } else {
-            List<String> list = this.minecraft.font.split(string, i);
-            if (list.size() < 2) {
-                return list;
-            } else {
-                String string2 = (String)list.get(0);
-                String string3 = (String)list.get(1);
-                int j = this.minecraft.font.width(string2 + ' ' + string3.split(" ")[0]);
-                if (j - i <= 10) {
-                    return this.minecraft.font.split(string, j);
-                } else {
-                    Matcher matcher = LAST_WORD.matcher(string2);
-                    if (matcher.matches()) {
-                        int k = this.minecraft.font.width(matcher.group(1));
-                        if (i - k <= 10) {
-                            return this.minecraft.font.split(string, k);
-                        }
-                    }
+    private static float getMaxWidth(StringSplitter stringSplitter, List<Component> list) {
+        Stream var10000 = list.stream();
+        stringSplitter.getClass();
+        return (float)var10000.mapToDouble(stringSplitter::stringWidth).max().orElse(0.0);
+    }
 
-                    return list;
-                }
+    private List<Component> findOptimalLines(Component component, int i) {
+        StringSplitter stringSplitter = this.minecraft.font.getSplitter();
+        List<Component> list = null;
+        float f = Float.MAX_VALUE;
+        int[] var6 = TEST_SPLIT_OFFSETS;
+        int var7 = var6.length;
+
+        for(int var8 = 0; var8 < var7; ++var8) {
+            int j = var6[var8];
+            List<Component> list2 = stringSplitter.splitLines(component, i - j, Style.EMPTY);
+            float g = Math.abs(getMaxWidth(stringSplitter, list2) - (float)i);
+            if (g <= 10.0F) {
+                return list2;
+            }
+
+            if (g < f) {
+                f = g;
+                list = list2;
             }
         }
+
+        return list;
     }
 
     @Nullable
@@ -101,7 +104,7 @@ public class AdvancementWidget extends GuiComponent {
         }
     }
 
-    public void drawConnectivity(int i, int j, boolean bl) {
+    public void drawConnectivity(PoseStack poseStack, int i, int j, boolean bl) {
         if (this.parent != null) {
             int k = i + this.parent.x + 13;
             int l = i + this.parent.x + 26 + 4;
@@ -110,31 +113,31 @@ public class AdvancementWidget extends GuiComponent {
             int o = j + this.y + 13;
             int p = bl ? -16777216 : -1;
             if (bl) {
-                this.hLine(l, k, m - 1, p);
-                this.hLine(l + 1, k, m, p);
-                this.hLine(l, k, m + 1, p);
-                this.hLine(n, l - 1, o - 1, p);
-                this.hLine(n, l - 1, o, p);
-                this.hLine(n, l - 1, o + 1, p);
-                this.vLine(l - 1, o, m, p);
-                this.vLine(l + 1, o, m, p);
+                this.hLine(poseStack, l, k, m - 1, p);
+                this.hLine(poseStack, l + 1, k, m, p);
+                this.hLine(poseStack, l, k, m + 1, p);
+                this.hLine(poseStack, n, l - 1, o - 1, p);
+                this.hLine(poseStack, n, l - 1, o, p);
+                this.hLine(poseStack, n, l - 1, o + 1, p);
+                this.vLine(poseStack, l - 1, o, m, p);
+                this.vLine(poseStack, l + 1, o, m, p);
             } else {
-                this.hLine(l, k, m, p);
-                this.hLine(n, l, o, p);
-                this.vLine(l, o, m, p);
+                this.hLine(poseStack, l, k, m, p);
+                this.hLine(poseStack, n, l, o, p);
+                this.vLine(poseStack, l, o, m, p);
             }
         }
 
-        Iterator var10 = this.children.iterator();
+        Iterator var11 = this.children.iterator();
 
-        while(var10.hasNext()) {
-            AdvancementWidget advancementWidget = (AdvancementWidget)var10.next();
-            advancementWidget.drawConnectivity(i, j, bl);
+        while(var11.hasNext()) {
+            AdvancementWidget advancementWidget = (AdvancementWidget)var11.next();
+            advancementWidget.drawConnectivity(poseStack, i, j, bl);
         }
 
     }
 
-    public void draw(int i, int j) {
+    public void draw(PoseStack poseStack, int i, int j) {
         if (!this.display.isHidden() || this.progress != null && this.progress.isDone()) {
             float f = this.progress == null ? 0.0F : this.progress.getPercent();
             AdvancementWidgetType advancementWidgetType2;
@@ -145,15 +148,15 @@ public class AdvancementWidget extends GuiComponent {
             }
 
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
-            this.blit(i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType2.getIndex() * 26, 26, 26);
+            this.blit(poseStack, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType2.getIndex() * 26, 26, 26);
             this.minecraft.getItemRenderer().renderAndDecorateItem((LivingEntity)null, this.display.getIcon(), i + this.x + 8, j + this.y + 5);
         }
 
-        Iterator var5 = this.children.iterator();
+        Iterator var6 = this.children.iterator();
 
-        while(var5.hasNext()) {
-            AdvancementWidget advancementWidget = (AdvancementWidget)var5.next();
-            advancementWidget.draw(i, j);
+        while(var6.hasNext()) {
+            AdvancementWidget advancementWidget = (AdvancementWidget)var6.next();
+            advancementWidget.draw(poseStack, i, j);
         }
 
     }
@@ -166,7 +169,7 @@ public class AdvancementWidget extends GuiComponent {
         this.children.add(advancementWidget);
     }
 
-    public void drawHover(int i, int j, float f, int k, int l) {
+    public void drawHover(PoseStack poseStack, int i, int j, float f, int k, int l) {
         boolean bl = k + i + this.x + this.width + 26 >= this.tab.getScreen().width;
         String string = this.progress == null ? null : this.progress.getProgressText();
         int m = string == null ? 0 : this.minecraft.font.width(string);
@@ -217,68 +220,68 @@ public class AdvancementWidget extends GuiComponent {
         int s = 32 + var10001 * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                this.render9Sprite(r, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
+                this.render9Sprite(poseStack, r, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
             } else {
-                this.render9Sprite(r, p, this.width, s, 10, 200, 26, 0, 52);
+                this.render9Sprite(poseStack, r, p, this.width, s, 10, 200, 26, 0, 52);
             }
         }
 
-        this.blit(r, p, 0, advancementWidgetType10.getIndex() * 26, n, 26);
-        this.blit(r + n, p, 200 - o, advancementWidgetType11.getIndex() * 26, o, 26);
-        this.blit(i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType12.getIndex() * 26, 26, 26);
+        this.blit(poseStack, r, p, 0, advancementWidgetType10.getIndex() * 26, n, 26);
+        this.blit(poseStack, r + n, p, 200 - o, advancementWidgetType11.getIndex() * 26, o, 26);
+        this.blit(poseStack, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType12.getIndex() * 26, 26, 26);
         if (bl) {
-            this.minecraft.font.drawShadow(this.title, (float)(r + 5), (float)(j + this.y + 9), -1);
+            this.minecraft.font.drawShadow(poseStack, (Component)this.title, (float)(r + 5), (float)(j + this.y + 9), -1);
             if (string != null) {
-                this.minecraft.font.drawShadow(string, (float)(i + this.x - m), (float)(j + this.y + 9), -1);
+                this.minecraft.font.drawShadow(poseStack, (String)string, (float)(i + this.x - m), (float)(j + this.y + 9), -1);
             }
         } else {
-            this.minecraft.font.drawShadow(this.title, (float)(i + this.x + 32), (float)(j + this.y + 9), -1);
+            this.minecraft.font.drawShadow(poseStack, (Component)this.title, (float)(i + this.x + 32), (float)(j + this.y + 9), -1);
             if (string != null) {
-                this.minecraft.font.drawShadow(string, (float)(i + this.x + this.width - m - 5), (float)(j + this.y + 9), -1);
+                this.minecraft.font.drawShadow(poseStack, (String)string, (float)(i + this.x + this.width - m - 5), (float)(j + this.y + 9), -1);
             }
         }
 
+        float var10003;
         int t;
-        int var10003;
-        Font var20;
-        String var21;
-        float var22;
+        int var10004;
+        Font var21;
+        Component var22;
         if (bl2) {
             for(t = 0; t < this.description.size(); ++t) {
-                var20 = this.minecraft.font;
-                var21 = (String)this.description.get(t);
-                var22 = (float)(r + 5);
-                var10003 = p + 26 - s + 7;
+                var21 = this.minecraft.font;
+                var22 = (Component)this.description.get(t);
+                var10003 = (float)(r + 5);
+                var10004 = p + 26 - s + 7;
                 this.minecraft.font.getClass();
-                var20.draw(var21, var22, (float)(var10003 + t * 9), -5592406);
+                var21.draw(poseStack, var22, var10003, (float)(var10004 + t * 9), -5592406);
             }
         } else {
             for(t = 0; t < this.description.size(); ++t) {
-                var20 = this.minecraft.font;
-                var21 = (String)this.description.get(t);
-                var22 = (float)(r + 5);
-                var10003 = j + this.y + 9 + 17;
+                var21 = this.minecraft.font;
+                var22 = (Component)this.description.get(t);
+                var10003 = (float)(r + 5);
+                var10004 = j + this.y + 9 + 17;
                 this.minecraft.font.getClass();
-                var20.draw(var21, var22, (float)(var10003 + t * 9), -5592406);
+                var21.draw(poseStack, var22, var10003, (float)(var10004 + t * 9), -5592406);
             }
         }
 
         this.minecraft.getItemRenderer().renderAndDecorateItem((LivingEntity)null, this.display.getIcon(), i + this.x + 8, j + this.y + 5);
     }
 
-    protected void render9Sprite(int i, int j, int k, int l, int m, int n, int o, int p, int q) {
-        this.blit(i, j, p, q, m, m);
-        this.renderRepeating(i + m, j, k - m - m, m, p + m, q, n - m - m, o);
-        this.blit(i + k - m, j, p + n - m, q, m, m);
-        this.blit(i, j + l - m, p, q + o - m, m, m);
-        this.renderRepeating(i + m, j + l - m, k - m - m, m, p + m, q + o - m, n - m - m, o);
-        this.blit(i + k - m, j + l - m, p + n - m, q + o - m, m, m);
-        this.renderRepeating(i, j + m, m, l - m - m, p, q + m, n, o - m - m);
-        this.renderRepeating(i + m, j + m, k - m - m, l - m - m, p + m, q + m, n - m - m, o - m - m);
-        this.renderRepeating(i + k - m, j + m, m, l - m - m, p + n - m, q + m, n, o - m - m);
+    protected void render9Sprite(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, int p, int q) {
+        this.blit(poseStack, i, j, p, q, m, m);
+        this.renderRepeating(poseStack, i + m, j, k - m - m, m, p + m, q, n - m - m, o);
+        this.blit(poseStack, i + k - m, j, p + n - m, q, m, m);
+        this.blit(poseStack, i, j + l - m, p, q + o - m, m, m);
+        this.renderRepeating(poseStack, i + m, j + l - m, k - m - m, m, p + m, q + o - m, n - m - m, o);
+        this.blit(poseStack, i + k - m, j + l - m, p + n - m, q + o - m, m, m);
+        this.renderRepeating(poseStack, i, j + m, m, l - m - m, p, q + m, n, o - m - m);
+        this.renderRepeating(poseStack, i + m, j + m, k - m - m, l - m - m, p + m, q + m, n - m - m, o - m - m);
+        this.renderRepeating(poseStack, i + k - m, j + m, m, l - m - m, p + n - m, q + m, n, o - m - m);
     }
 
-    protected void renderRepeating(int i, int j, int k, int l, int m, int n, int o, int p) {
+    protected void renderRepeating(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, int p) {
         for(int q = 0; q < k; q += o) {
             int r = i + q;
             int s = Math.min(o, k - q);
@@ -286,7 +289,7 @@ public class AdvancementWidget extends GuiComponent {
             for(int t = 0; t < l; t += p) {
                 int u = j + t;
                 int v = Math.min(p, l - t);
-                this.blit(r, u, m, n, s, v);
+                this.blit(poseStack, r, u, m, n, s, v);
             }
         }
 

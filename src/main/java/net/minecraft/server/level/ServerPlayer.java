@@ -466,7 +466,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                     String string = component.getString(256);
                     Component component2 = new TranslatableComponent("death.attack.message_too_long", new Object[]{(new TextComponent(string)).withStyle(ChatFormatting.YELLOW)});
                     Component component3 = (new TranslatableComponent("death.attack.even_more_magic", new Object[]{this.getDisplayName()})).withStyle((style) -> {
-                        style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2));
+                        return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2));
                     });
                     this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component3));
                 }
@@ -858,7 +858,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             AbstractContainerMenu abstractContainerMenu = menuProvider.createMenu(this.containerCounter, this.inventory, this);
             if (abstractContainerMenu == null) {
                 if (this.isSpectator()) {
-                    this.displayClientMessage((new TranslatableComponent("container.spectatorCantOpen", new Object[0])).withStyle(ChatFormatting.RED), true);
+                    this.displayClientMessage((new TranslatableComponent("container.spectatorCantOpen")).withStyle(ChatFormatting.RED), true);
                 }
 
                 return OptionalInt.empty();
@@ -1326,7 +1326,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         if (blockPos != null) {
             boolean bl3 = blockPos.equals(this.respawnPosition) && dimensionType.equals(this.respawnDimension);
             if (bl2 && !bl3) {
-                this.sendMessage(new TranslatableComponent("block.minecraft.set_spawn", new Object[0]));
+                this.sendMessage(new TranslatableComponent("block.minecraft.set_spawn"));
             }
 
             this.respawnPosition = blockPos;

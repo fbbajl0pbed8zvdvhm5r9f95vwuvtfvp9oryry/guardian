@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.gui;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -21,7 +22,7 @@ public abstract class RowButton {
         this.yOffset = l;
     }
 
-    public void drawForRowAt(int i, int j, int k, int l) {
+    public void drawForRowAt(PoseStack poseStack, int i, int j, int k, int l) {
         int m = i + this.xOffset;
         int n = j + this.yOffset;
         boolean bl = false;
@@ -29,10 +30,10 @@ public abstract class RowButton {
             bl = true;
         }
 
-        this.draw(m, n, bl);
+        this.draw(poseStack, m, n, bl);
     }
 
-    protected abstract void draw(int var1, int var2, boolean var3);
+    protected abstract void draw(PoseStack var1, int var2, int var3, boolean var4);
 
     public int getRight() {
         return this.xOffset + this.width;
@@ -44,13 +45,13 @@ public abstract class RowButton {
 
     public abstract void onClick(int var1);
 
-    public static void drawButtonsInRow(List<RowButton> list, RealmsObjectSelectionList<?> realmsObjectSelectionList, int i, int j, int k, int l) {
-        Iterator var6 = list.iterator();
+    public static void drawButtonsInRow(PoseStack poseStack, List<RowButton> list, RealmsObjectSelectionList<?> realmsObjectSelectionList, int i, int j, int k, int l) {
+        Iterator var7 = list.iterator();
 
-        while(var6.hasNext()) {
-            RowButton rowButton = (RowButton)var6.next();
+        while(var7.hasNext()) {
+            RowButton rowButton = (RowButton)var7.next();
             if (realmsObjectSelectionList.getRowWidth() > rowButton.getRight()) {
-                rowButton.drawForRowAt(i, j, k, l);
+                rowButton.drawForRowAt(poseStack, i, j, k, l);
             }
         }
 

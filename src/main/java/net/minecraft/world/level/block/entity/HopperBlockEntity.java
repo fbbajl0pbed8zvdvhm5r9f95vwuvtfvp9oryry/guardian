@@ -83,7 +83,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.hopper", new Object[0]);
+        return new TranslatableComponent("container.hopper");
     }
 
     public void tick() {

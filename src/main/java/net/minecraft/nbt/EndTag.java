@@ -50,7 +50,7 @@ public class EndTag implements Tag {
     }
 
     public Component getPrettyDisplay(String string, int i) {
-        return new TextComponent("");
+        return TextComponent.EMPTY;
     }
 }
 

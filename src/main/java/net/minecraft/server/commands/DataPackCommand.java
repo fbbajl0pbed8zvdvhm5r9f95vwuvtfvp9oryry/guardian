@@ -17,8 +17,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.UnopenedPack;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.WorldData;
 
 public class DataPackCommand {
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PACK = new DynamicCommandExceptionType((object) -> {
@@ -76,12 +75,12 @@ public class DataPackCommand {
         List<UnopenedPack> list = Lists.newArrayList((Iterable)packRepository.getSelected());
         inserter.apply(list, unopenedPack);
         packRepository.setSelected(list);
-        LevelData levelData = commandSourceStack.getServer().getLevel(DimensionType.OVERWORLD).getLevelData();
-        levelData.getEnabledDataPacks().clear();
+        WorldData worldData = commandSourceStack.getServer().getWorldData();
+        worldData.getEnabledDataPacks().clear();
         packRepository.getSelected().forEach((unopenedPackx) -> {
-            levelData.getEnabledDataPacks().add(unopenedPackx.getId());
+            worldData.getEnabledDataPacks().add(unopenedPackx.getId());
         });
-        levelData.getDisabledDataPacks().remove(unopenedPack.getId());
+        worldData.getDisabledDataPacks().remove(unopenedPack.getId());
         commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.enable.success", new Object[]{unopenedPack.getChatLink(true)}), true);
         commandSourceStack.getServer().reloadResources();
         return packRepository.getSelected().size();
@@ -92,12 +91,12 @@ public class DataPackCommand {
         List<UnopenedPack> list = Lists.newArrayList((Iterable)packRepository.getSelected());
         list.remove(unopenedPack);
         packRepository.setSelected(list);
-        LevelData levelData = commandSourceStack.getServer().getLevel(DimensionType.OVERWORLD).getLevelData();
-        levelData.getEnabledDataPacks().clear();
+        WorldData worldData = commandSourceStack.getServer().getWorldData();
+        worldData.getEnabledDataPacks().clear();
         packRepository.getSelected().forEach((unopenedPackx) -> {
-            levelData.getEnabledDataPacks().add(unopenedPackx.getId());
+            worldData.getEnabledDataPacks().add(unopenedPackx.getId());
         });
-        levelData.getDisabledDataPacks().add(unopenedPack.getId());
+        worldData.getDisabledDataPacks().add(unopenedPack.getId());
         commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.disable.success", new Object[]{unopenedPack.getChatLink(true)}), true);
         commandSourceStack.getServer().reloadResources();
         return packRepository.getSelected().size();
@@ -110,7 +109,7 @@ public class DataPackCommand {
     private static int listAvailablePacks(CommandSourceStack commandSourceStack) {
         PackRepository<UnopenedPack> packRepository = commandSourceStack.getServer().getPackRepository();
         if (packRepository.getUnselected().isEmpty()) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.available.none", new Object[0]), false);
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.available.none"), false);
         } else {
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.available.success", new Object[]{packRepository.getUnselected().size(), ComponentUtils.formatList(packRepository.getUnselected(), (unopenedPack) -> {
                 return unopenedPack.getChatLink(false);
@@ -123,7 +122,7 @@ public class DataPackCommand {
     private static int listEnabledPacks(CommandSourceStack commandSourceStack) {
         PackRepository<UnopenedPack> packRepository = commandSourceStack.getServer().getPackRepository();
         if (packRepository.getSelected().isEmpty()) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.enabled.none", new Object[0]), false);
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.enabled.none"), false);
         } else {
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.enabled.success", new Object[]{packRepository.getSelected().size(), ComponentUtils.formatList(packRepository.getSelected(), (unopenedPack) -> {
                 return unopenedPack.getChatLink(true);

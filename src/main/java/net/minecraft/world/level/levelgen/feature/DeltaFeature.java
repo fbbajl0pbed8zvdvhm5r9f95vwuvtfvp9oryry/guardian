@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.feature;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.Dynamic;
 import java.util.Iterator;
 import java.util.Random;
@@ -17,7 +18,8 @@ import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.configurations.DeltaFeatureConfiguration;
 
 public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
-    private static final Direction[] DIRECTIONS = Direction.values();
+    private static final ImmutableList<Block> CANNOT_REPLACE;
+    private static final Direction[] DIRECTIONS;
 
     private static int calculateRadius(Random random, DeltaFeatureConfiguration deltaFeatureConfiguration) {
         return deltaFeatureConfiguration.minimumRadius + random.nextInt(deltaFeatureConfiguration.maximumRadius - deltaFeatureConfiguration.minimumRadius + 1);
@@ -71,14 +73,17 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
     }
 
     private static boolean isClear(LevelAccessor levelAccessor, BlockPos blockPos, DeltaFeatureConfiguration deltaFeatureConfiguration) {
-        if (levelAccessor.getBlockState(blockPos).getBlock() == deltaFeatureConfiguration.contents.getBlock()) {
+        Block block = levelAccessor.getBlockState(blockPos).getBlock();
+        if (block == deltaFeatureConfiguration.contents.getBlock()) {
+            return false;
+        } else if (CANNOT_REPLACE.contains(block)) {
             return false;
         } else {
-            Direction[] var3 = DIRECTIONS;
-            int var4 = var3.length;
+            Direction[] var4 = DIRECTIONS;
+            int var5 = var4.length;
 
-            for(int var5 = 0; var5 < var4; ++var5) {
-                Direction direction = var3[var5];
+            for(int var6 = 0; var6 < var5; ++var6) {
+                Direction direction = var4[var6];
                 boolean bl = levelAccessor.getBlockState(blockPos.relative(direction)).isAir();
                 if (bl && direction != Direction.UP || !bl && direction == Direction.UP) {
                     return false;
@@ -103,6 +108,11 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
         }
 
         return null;
+    }
+
+    static {
+        CANNOT_REPLACE = ImmutableList.of(Blocks.BEDROCK, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_WART, Blocks.CHEST, Blocks.SPAWNER);
+        DIRECTIONS = Direction.values();
     }
 }
 

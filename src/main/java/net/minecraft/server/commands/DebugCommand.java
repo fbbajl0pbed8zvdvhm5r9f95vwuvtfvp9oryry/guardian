@@ -27,8 +27,8 @@ import org.apache.logging.log4j.Logger;
 
 public class DebugCommand {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.notRunning", new Object[0]));
-    private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.alreadyRunning", new Object[0]));
+    private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.notRunning"));
+    private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.alreadyRunning"));
     @Nullable
     private static final FileSystemProvider ZIP_FS_PROVIDER = (FileSystemProvider)FileSystemProvider.installedProviders().stream().filter((fileSystemProvider) -> {
         return fileSystemProvider.getScheme().equalsIgnoreCase("jar");
@@ -113,7 +113,7 @@ public class DebugCommand {
             return 1;
         } catch (IOException var18) {
             LOGGER.error((String)"Failed to save debug dump", (Throwable)var18);
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.debug.reportFailed", new Object[0]));
+            commandSourceStack.sendFailure(new TranslatableComponent("commands.debug.reportFailed"));
             return 0;
         }
     }

@@ -307,7 +307,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Tick
     }
 
     public Component getDisplayName() {
-        return (Component)(this.name != null ? this.name : new TranslatableComponent("container.beacon", new Object[0]));
+        return (Component)(this.name != null ? this.name : new TranslatableComponent("container.beacon"));
     }
 
     static {

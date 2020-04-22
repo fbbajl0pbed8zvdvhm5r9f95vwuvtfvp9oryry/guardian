@@ -22,7 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.properties.Property;
 
 public class ItemParser {
-    public static final SimpleCommandExceptionType ERROR_NO_TAGS_ALLOWED = new SimpleCommandExceptionType(new TranslatableComponent("argument.item.tag.disallowed", new Object[0]));
+    public static final SimpleCommandExceptionType ERROR_NO_TAGS_ALLOWED = new SimpleCommandExceptionType(new TranslatableComponent("argument.item.tag.disallowed"));
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("argument.item.id.invalid", new Object[]{object});
     });

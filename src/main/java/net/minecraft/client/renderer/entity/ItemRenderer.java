@@ -249,7 +249,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 String string2 = string == null ? String.valueOf(itemStack.getCount()) : string;
                 poseStack.translate(0.0, 0.0, (double)(this.blitOffset + 200.0F));
                 MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-                font.drawInBatch(string2, (float)(i + 19 - 2 - font.width(string2)), (float)(j + 6 + 3), 16777215, true, poseStack.last().pose(), bufferSource, false, 0, 15728880);
+                font.drawInBatch((String)string2, (float)(i + 19 - 2 - font.width(string2)), (float)(j + 6 + 3), 16777215, true, poseStack.last().pose(), bufferSource, false, 0, 15728880);
                 bufferSource.endBatch();
             }
 

@@ -72,7 +72,7 @@ public class WrittenBookItem extends Item {
                 list.add((new TranslatableComponent("book.byAuthor", new Object[]{string})).withStyle(ChatFormatting.GRAY));
             }
 
-            list.add((new TranslatableComponent("book.generation." + compoundTag.getInt("generation"), new Object[0])).withStyle(ChatFormatting.GRAY));
+            list.add((new TranslatableComponent("book.generation." + compoundTag.getInt("generation"))).withStyle(ChatFormatting.GRAY));
         }
 
     }

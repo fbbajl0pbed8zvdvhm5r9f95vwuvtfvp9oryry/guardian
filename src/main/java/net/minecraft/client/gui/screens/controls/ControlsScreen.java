@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.controls;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -11,7 +12,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.MouseSettingsScreen;
 import net.minecraft.client.gui.screens.OptionsSubScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
@@ -22,17 +23,17 @@ public class ControlsScreen extends OptionsSubScreen {
     private Button resetButton;
 
     public ControlsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("controls.title", new Object[0]));
+        super(screen, options, new TranslatableComponent("controls.title"));
     }
 
     protected void init() {
-        this.addButton(new Button(this.width / 2 - 155, 18, 150, 20, I18n.get("options.mouse_settings"), (button) -> {
+        this.addButton(new Button(this.width / 2 - 155, 18, 150, 20, new TranslatableComponent("options.mouse_settings"), (button) -> {
             this.minecraft.setScreen(new MouseSettingsScreen(this, this.options));
         }));
         this.addButton(Option.AUTO_JUMP.createButton(this.options, this.width / 2 - 155 + 160, 18, 150));
         this.controlList = new ControlList(this, this.minecraft);
         this.children.add(this.controlList);
-        this.resetButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 29, 150, 20, I18n.get("controls.resetAll"), (button) -> {
+        this.resetButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 29, 150, 20, new TranslatableComponent("controls.resetAll"), (button) -> {
             KeyMapping[] var2 = this.options.keyMappings;
             int var3 = var2.length;
 
@@ -43,7 +44,7 @@ public class ControlsScreen extends OptionsSubScreen {
 
             KeyMapping.resetMapping();
         }));
-        this.addButton(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.get("gui.done"), (button) -> {
+        this.addButton(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }
@@ -76,16 +77,16 @@ public class ControlsScreen extends OptionsSubScreen {
         }
     }
 
-    public void render(int i, int j, float f) {
-        this.renderBackground();
-        this.controlList.render(i, j, f);
-        this.drawCenteredString(this.font, this.title.getColoredString(), this.width / 2, 8, 16777215);
+    public void render(PoseStack poseStack, int i, int j, float f) {
+        this.renderBackground(poseStack);
+        this.controlList.render(poseStack, i, j, f);
+        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
         boolean bl = false;
-        KeyMapping[] var5 = this.options.keyMappings;
-        int var6 = var5.length;
+        KeyMapping[] var6 = this.options.keyMappings;
+        int var7 = var6.length;
 
-        for(int var7 = 0; var7 < var6; ++var7) {
-            KeyMapping keyMapping = var5[var7];
+        for(int var8 = 0; var8 < var7; ++var8) {
+            KeyMapping keyMapping = var6[var8];
             if (!keyMapping.isDefault()) {
                 bl = true;
                 break;
@@ -93,7 +94,7 @@ public class ControlsScreen extends OptionsSubScreen {
         }
 
         this.resetButton.active = bl;
-        super.render(i, j, f);
+        super.render(poseStack, i, j, f);
     }
 }
 

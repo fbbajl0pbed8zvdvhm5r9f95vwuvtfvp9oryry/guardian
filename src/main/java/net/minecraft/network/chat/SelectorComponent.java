@@ -34,15 +34,15 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
         return this.pattern;
     }
 
-    public Component resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        return (Component)(commandSourceStack != null && this.selector != null ? EntitySelector.joinNames(this.selector.findEntities(commandSourceStack)) : new TextComponent(""));
+    public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
+        return (MutableComponent)(commandSourceStack != null && this.selector != null ? EntitySelector.joinNames(this.selector.findEntities(commandSourceStack)) : new TextComponent(""));
     }
 
     public String getContents() {
         return this.pattern;
     }
 
-    public SelectorComponent copy() {
+    public SelectorComponent toMutable() {
         return new SelectorComponent(this.pattern);
     }
 

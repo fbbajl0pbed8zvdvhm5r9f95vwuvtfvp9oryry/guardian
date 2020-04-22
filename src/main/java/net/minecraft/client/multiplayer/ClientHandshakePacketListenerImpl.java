@@ -57,7 +57,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         PublicKey publicKey = clientboundHelloPacket.getPublicKey();
         String string = (new BigInteger(Crypt.digestData(clientboundHelloPacket.getServerId(), publicKey, secretKey))).toString(16);
         ServerboundKeyPacket serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, clientboundHelloPacket.getNonce());
-        this.updateStatus.accept(new TranslatableComponent("connect.authorizing", new Object[0]));
+        this.updateStatus.accept(new TranslatableComponent("connect.authorizing"));
         HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
             Component component = this.authenticateServer(string);
             if (component != null) {
@@ -69,7 +69,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                 LOGGER.warn(component.getString());
             }
 
-            this.updateStatus.accept(new TranslatableComponent("connect.encrypting", new Object[0]));
+            this.updateStatus.accept(new TranslatableComponent("connect.encrypting"));
             this.connection.send(serverboundKeyPacket, (future) -> {
                 this.connection.setEncryptionKey(secretKey);
             });
@@ -82,9 +82,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             this.getMinecraftSessionService().joinServer(this.minecraft.getUser().getGameProfile(), this.minecraft.getUser().getAccessToken(), string);
             return null;
         } catch (AuthenticationUnavailableException var3) {
-            return new TranslatableComponent("disconnect.loginFailedInfo", new Object[]{new TranslatableComponent("disconnect.loginFailedInfo.serversUnavailable", new Object[0])});
+            return new TranslatableComponent("disconnect.loginFailedInfo", new Object[]{new TranslatableComponent("disconnect.loginFailedInfo.serversUnavailable")});
         } catch (InvalidCredentialsException var4) {
-            return new TranslatableComponent("disconnect.loginFailedInfo", new Object[]{new TranslatableComponent("disconnect.loginFailedInfo.invalidSession", new Object[0])});
+            return new TranslatableComponent("disconnect.loginFailedInfo", new Object[]{new TranslatableComponent("disconnect.loginFailedInfo.invalidSession")});
         } catch (AuthenticationException var5) {
             return new TranslatableComponent("disconnect.loginFailedInfo", new Object[]{var5.getMessage()});
         }
@@ -95,7 +95,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     }
 
     public void handleGameProfile(ClientboundGameProfilePacket clientboundGameProfilePacket) {
-        this.updateStatus.accept(new TranslatableComponent("connect.joining", new Object[0]));
+        this.updateStatus.accept(new TranslatableComponent("connect.joining"));
         this.localGameProfile = clientboundGameProfilePacket.getGameProfile();
         this.connection.setProtocol(ConnectionProtocol.PLAY);
         this.connection.setListener(new ClientPacketListener(this.minecraft, this.parent, this.connection, this.localGameProfile));
@@ -126,7 +126,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     }
 
     public void handleCustomQuery(ClientboundCustomQueryPacket clientboundCustomQueryPacket) {
-        this.updateStatus.accept(new TranslatableComponent("connect.negotiating", new Object[0]));
+        this.updateStatus.accept(new TranslatableComponent("connect.negotiating"));
         this.connection.send(new ServerboundCustomQueryPacket(clientboundCustomQueryPacket.getTransactionId(), (FriendlyByteBuf)null));
     }
 }

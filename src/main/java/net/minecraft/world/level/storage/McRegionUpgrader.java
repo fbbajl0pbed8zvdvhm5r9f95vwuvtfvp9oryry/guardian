@@ -12,7 +12,6 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelType;
@@ -37,9 +36,9 @@ public class McRegionUpgrader {
         List<File> list = Lists.newArrayList();
         List<File> list2 = Lists.newArrayList();
         List<File> list3 = Lists.newArrayList();
-        File file = levelStorageAccess.getLevelPath().toFile();
-        File file2 = DimensionType.NETHER.getStorageFolder(file);
-        File file3 = DimensionType.THE_END.getStorageFolder(file);
+        File file = levelStorageAccess.getDimensionPath(DimensionType.OVERWORLD);
+        File file2 = levelStorageAccess.getDimensionPath(DimensionType.NETHER);
+        File file3 = levelStorageAccess.getDimensionPath(DimensionType.THE_END);
         LOGGER.info("Scanning folders...");
         addRegionFiles(file, list);
         if (file2.exists()) {
@@ -52,13 +51,13 @@ public class McRegionUpgrader {
 
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info((String)"Total conversion count is {}", (Object)i);
-        LevelData levelData = levelStorageAccess.getDataTag();
-        long l = levelData != null ? levelData.getSeed() : 0L;
+        WorldData worldData = levelStorageAccess.getDataTag();
+        long l = worldData != null ? worldData.getSeed() : 0L;
         BiomeSourceType<FixedBiomeSourceSettings, FixedBiomeSource> biomeSourceType = BiomeSourceType.FIXED;
         BiomeSourceType<OverworldBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSource biomeSource2;
-        if (levelData != null && levelData.getGeneratorType() == LevelType.FLAT) {
-            biomeSource2 = biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(levelData.getSeed())).setBiome(Biomes.PLAINS));
+        if (worldData != null && worldData.getLevelData(DimensionType.OVERWORLD).getGeneratorType() == LevelType.FLAT) {
+            biomeSource2 = biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(worldData.getSeed())).setBiome(Biomes.PLAINS));
         } else {
             biomeSource2 = biomeSourceType2.create(biomeSourceType2.createSettings(l));
         }
@@ -66,31 +65,21 @@ public class McRegionUpgrader {
         convertRegions(new File(file, "region"), list, biomeSource2, 0, i, progressListener);
         convertRegions(new File(file2, "region"), list2, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(l)).setBiome(Biomes.NETHER_WASTES)), list.size(), i, progressListener);
         convertRegions(new File(file3, "region"), list3, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(l)).setBiome(Biomes.THE_END)), list.size() + list2.size(), i, progressListener);
-        levelData.setVersion(19133);
-        if (levelData.getGeneratorType() == LevelType.NORMAL_1_1) {
-            levelData.setGeneratorProvider(LevelType.NORMAL.getDefaultProvider());
-        }
-
-        makeMcrLevelDatBackup(file);
-        LevelStorage levelStorage = levelStorageAccess.selectLevel((MinecraftServer)null);
-        levelStorage.saveLevelData(levelData);
+        makeMcrLevelDatBackup(levelStorageAccess);
+        levelStorageAccess.saveDataTag(worldData);
         return true;
     }
 
-    private static void makeMcrLevelDatBackup(File file) {
+    private static void makeMcrLevelDatBackup(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+        File file = levelStorageAccess.getLevelPath(LevelResource.LEVEL_DATA_FILE).toFile();
         if (!file.exists()) {
             LOGGER.warn("Unable to create level.dat_mcr backup");
         } else {
-            File file2 = new File(file, "level.dat");
-            if (!file2.exists()) {
+            File file2 = new File(file.getParent(), "level.dat_mcr");
+            if (!file.renameTo(file2)) {
                 LOGGER.warn("Unable to create level.dat_mcr backup");
-            } else {
-                File file3 = new File(file, "level.dat_mcr");
-                if (!file2.renameTo(file3)) {
-                    LOGGER.warn("Unable to create level.dat_mcr backup");
-                }
-
             }
+
         }
     }
 

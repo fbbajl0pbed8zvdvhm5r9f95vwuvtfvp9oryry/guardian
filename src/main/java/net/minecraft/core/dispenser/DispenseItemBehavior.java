@@ -519,7 +519,7 @@ public interface DispenseItemBehavior {
                 }
             }
         });
-        DispenserBlock.registerBehavior(Items.GLOWSTONE, new DefaultDispenseItemBehavior() {
+        DispenserBlock.registerBehavior(Items.GLOWSTONE, new OptionalDispenseItemBehavior() {
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 Direction direction = (Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING);
                 BlockPos blockPos = blockSource.getPos().relative(direction);
@@ -529,6 +529,8 @@ public interface DispenseItemBehavior {
                     if ((Integer)blockState.getValue(RespawnAnchorBlock.CHARGE) != 4) {
                         RespawnAnchorBlock.charge(level, blockPos, blockState);
                         itemStack.shrink(1);
+                    } else {
+                        this.success = false;
                     }
 
                     return itemStack;

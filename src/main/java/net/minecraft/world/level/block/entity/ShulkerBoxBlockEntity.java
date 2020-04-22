@@ -215,7 +215,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.shulkerBox", new Object[0]);
+        return new TranslatableComponent("container.shulkerBox");
     }
 
     public void load(BlockState blockState, CompoundTag compoundTag) {

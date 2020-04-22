@@ -71,7 +71,8 @@ import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelData;
-import net.minecraft.world.level.storage.PlayerIO;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.PlayerDataStorage;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
@@ -95,7 +96,7 @@ public abstract class PlayerList {
     private final UserWhiteList whitelist;
     private final Map<UUID, ServerStatsCounter> stats;
     private final Map<UUID, PlayerAdvancements> advancements;
-    private PlayerIO playerIo;
+    private final PlayerDataStorage playerIo;
     private boolean doWhiteList;
     protected final int maxPlayers;
     private int viewDistance;
@@ -103,7 +104,7 @@ public abstract class PlayerList {
     private boolean allowCheatsForAllPlayers;
     private int sendAllPlayerInfoIn;
 
-    public PlayerList(MinecraftServer minecraftServer, int i) {
+    public PlayerList(MinecraftServer minecraftServer, PlayerDataStorage playerDataStorage, int i) {
         this.bans = new UserBanList(USERBANLIST_FILE);
         this.ipBans = new IpBanList(IPBANLIST_FILE);
         this.ops = new ServerOpList(OPLIST_FILE);
@@ -112,6 +113,7 @@ public abstract class PlayerList {
         this.advancements = Maps.newHashMap();
         this.server = minecraftServer;
         this.maxPlayers = i;
+        this.playerIo = playerDataStorage;
         this.getBans().setEnabled(true);
         this.getIpBans().setEnabled(true);
     }
@@ -150,14 +152,14 @@ public abstract class PlayerList {
         serverPlayer.getRecipeBook().sendInitialRecipeBook(serverPlayer);
         this.updateEntireScoreboard(serverLevel.getScoreboard(), serverPlayer);
         this.server.invalidateStatus();
-        TranslatableComponent component2;
+        TranslatableComponent mutableComponent2;
         if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string)) {
-            component2 = new TranslatableComponent("multiplayer.player.joined", new Object[]{serverPlayer.getDisplayName()});
+            mutableComponent2 = new TranslatableComponent("multiplayer.player.joined", new Object[]{serverPlayer.getDisplayName()});
         } else {
-            component2 = new TranslatableComponent("multiplayer.player.joined.renamed", new Object[]{serverPlayer.getDisplayName(), string});
+            mutableComponent2 = new TranslatableComponent("multiplayer.player.joined.renamed", new Object[]{serverPlayer.getDisplayName(), string});
         }
 
-        this.broadcastMessage(component2.withStyle(ChatFormatting.YELLOW));
+        this.broadcastMessage(mutableComponent2.withStyle(ChatFormatting.YELLOW));
         serverGamePacketListenerImpl.teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.yRot, serverPlayer.xRot);
         this.players.add(serverPlayer);
         this.playersByUUID.put(serverPlayer.getUUID(), serverPlayer);
@@ -253,7 +255,6 @@ public abstract class PlayerList {
     }
 
     public void setLevel(ServerLevel serverLevel) {
-        this.playerIo = serverLevel.getLevelStorage();
         serverLevel.getWorldBorder().addListener(new BorderChangeListener() {
             public void onBorderSizeSet(WorldBorder worldBorder, double d) {
                 PlayerList.this.broadcastAll(new ClientboundSetBorderPacket(worldBorder, ClientboundSetBorderPacket.Type.SET_SIZE));
@@ -285,7 +286,7 @@ public abstract class PlayerList {
 
     @Nullable
     public CompoundTag load(ServerPlayer serverPlayer) {
-        CompoundTag compoundTag = this.server.getLevel(DimensionType.OVERWORLD).getLevelData().getLoadedPlayerTag();
+        CompoundTag compoundTag = this.server.getWorldData().getLoadedPlayerTag();
         CompoundTag compoundTag3;
         if (serverPlayer.getName().getString().equals(this.server.getSingleplayerName()) && compoundTag != null) {
             compoundTag3 = compoundTag;
@@ -352,27 +353,27 @@ public abstract class PlayerList {
 
     @Nullable
     public Component canPlayerLogin(SocketAddress socketAddress, GameProfile gameProfile) {
-        TranslatableComponent component2;
+        TranslatableComponent mutableComponent2;
         if (this.bans.isBanned(gameProfile)) {
             UserBanListEntry userBanListEntry = (UserBanListEntry)this.bans.get(gameProfile);
-            component2 = new TranslatableComponent("multiplayer.disconnect.banned.reason", new Object[]{userBanListEntry.getReason()});
+            mutableComponent2 = new TranslatableComponent("multiplayer.disconnect.banned.reason", new Object[]{userBanListEntry.getReason()});
             if (userBanListEntry.getExpires() != null) {
-                component2.append((Component)(new TranslatableComponent("multiplayer.disconnect.banned.expiration", new Object[]{BAN_DATE_FORMAT.format(userBanListEntry.getExpires())})));
+                mutableComponent2.append((Component)(new TranslatableComponent("multiplayer.disconnect.banned.expiration", new Object[]{BAN_DATE_FORMAT.format(userBanListEntry.getExpires())})));
             }
 
-            return component2;
+            return mutableComponent2;
         } else if (!this.isWhiteListed(gameProfile)) {
-            return new TranslatableComponent("multiplayer.disconnect.not_whitelisted", new Object[0]);
+            return new TranslatableComponent("multiplayer.disconnect.not_whitelisted");
         } else if (this.ipBans.isBanned(socketAddress)) {
             IpBanListEntry ipBanListEntry = this.ipBans.get(socketAddress);
-            component2 = new TranslatableComponent("multiplayer.disconnect.banned_ip.reason", new Object[]{ipBanListEntry.getReason()});
+            mutableComponent2 = new TranslatableComponent("multiplayer.disconnect.banned_ip.reason", new Object[]{ipBanListEntry.getReason()});
             if (ipBanListEntry.getExpires() != null) {
-                component2.append((Component)(new TranslatableComponent("multiplayer.disconnect.banned_ip.expiration", new Object[]{BAN_DATE_FORMAT.format(ipBanListEntry.getExpires())})));
+                mutableComponent2.append((Component)(new TranslatableComponent("multiplayer.disconnect.banned_ip.expiration", new Object[]{BAN_DATE_FORMAT.format(ipBanListEntry.getExpires())})));
             }
 
-            return component2;
+            return mutableComponent2;
         } else {
-            return this.players.size() >= this.maxPlayers && !this.canBypassPlayerLimit(gameProfile) ? new TranslatableComponent("multiplayer.disconnect.server_full", new Object[0]) : null;
+            return this.players.size() >= this.maxPlayers && !this.canBypassPlayerLimit(gameProfile) ? new TranslatableComponent("multiplayer.disconnect.server_full") : null;
         }
     }
 
@@ -396,7 +397,7 @@ public abstract class PlayerList {
 
         while(var8.hasNext()) {
             ServerPlayer serverPlayer3 = (ServerPlayer)var8.next();
-            serverPlayer3.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.duplicate_login", new Object[0]));
+            serverPlayer3.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.duplicate_login"));
         }
 
         Object serverPlayerGameMode2;
@@ -736,7 +737,7 @@ public abstract class PlayerList {
 
     public void removeAll() {
         for(int i = 0; i < this.players.size(); ++i) {
-            ((ServerPlayer)this.players.get(i)).connection.disconnect(new TranslatableComponent("multiplayer.disconnect.server_shutdown", new Object[0]));
+            ((ServerPlayer)this.players.get(i)).connection.disconnect(new TranslatableComponent("multiplayer.disconnect.server_shutdown"));
         }
 
     }
@@ -760,7 +761,7 @@ public abstract class PlayerList {
         UUID uUID = player.getUUID();
         ServerStatsCounter serverStatsCounter = uUID == null ? null : (ServerStatsCounter)this.stats.get(uUID);
         if (serverStatsCounter == null) {
-            File file = new File(this.server.getLevel(DimensionType.OVERWORLD).getLevelStorage().getFolder(), "stats");
+            File file = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
             File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
                 File file3 = new File(file, player.getName().getString() + ".json");
@@ -780,7 +781,7 @@ public abstract class PlayerList {
         UUID uUID = serverPlayer.getUUID();
         PlayerAdvancements playerAdvancements = (PlayerAdvancements)this.advancements.get(uUID);
         if (playerAdvancements == null) {
-            File file = new File(this.server.getLevel(DimensionType.OVERWORLD).getLevelStorage().getFolder(), "advancements");
+            File file = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).toFile();
             File file2 = new File(file, uUID + ".json");
             playerAdvancements = new PlayerAdvancements(this.server, file2, serverPlayer);
             this.advancements.put(uUID, playerAdvancements);

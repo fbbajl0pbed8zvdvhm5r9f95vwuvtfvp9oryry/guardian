@@ -34,6 +34,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -74,13 +75,14 @@ public final class ItemStack {
     public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = (DecimalFormat)Util.make(new DecimalFormat("#.##"), (decimalFormat) -> {
         decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     });
+    private static final Style LORE_STYLE;
     private int count;
     private int popTime;
     @Deprecated
     private final Item item;
     private CompoundTag tag;
     private boolean emptyCacheFlag;
-    private ItemFrame frame;
+    private Entity entityRepresentation;
     private BlockInWorld cachedBreakBlock;
     private boolean cachedBreakBlockResult;
     private BlockInWorld cachedPlaceBlock;
@@ -519,12 +521,12 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public List<Component> getTooltipLines(@Nullable Player player, TooltipFlag tooltipFlag) {
         List<Component> list = Lists.newArrayList();
-        Component component = (new TextComponent("")).append(this.getHoverName()).withStyle(this.getRarity().color);
+        MutableComponent mutableComponent = (new TextComponent("")).append(this.getHoverName()).withStyle(this.getRarity().color);
         if (this.hasCustomHoverName()) {
-            component.withStyle(ChatFormatting.ITALIC);
+            mutableComponent.withStyle(ChatFormatting.ITALIC);
         }
 
-        list.add(component);
+        list.add(mutableComponent);
         if (!tooltipFlag.isAdvanced() && !this.hasCustomHoverName() && this.getItem() == Items.FILLED_MAP) {
             list.add((new TextComponent("#" + MapItem.getMapId(this))).withStyle(ChatFormatting.GRAY));
         }
@@ -550,7 +552,7 @@ public final class ItemStack {
                     if (tooltipFlag.isAdvanced()) {
                         list.add((new TranslatableComponent("item.color", new Object[]{String.format("#%06X", compoundTag.getInt("color"))})).withStyle(ChatFormatting.GRAY));
                     } else {
-                        list.add((new TranslatableComponent("item.dyed", new Object[0])).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
+                        list.add((new TranslatableComponent("item.dyed")).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
                     }
                 }
 
@@ -561,9 +563,9 @@ public final class ItemStack {
                         String string = listTag.getString(j);
 
                         try {
-                            Component component2 = Component.Serializer.fromJson(string);
-                            if (component2 != null) {
-                                list.add(ComponentUtils.mergeStyles(component2, (new Style()).setColor(ChatFormatting.DARK_PURPLE).setItalic(true)));
+                            MutableComponent mutableComponent2 = Component.Serializer.fromJson(string);
+                            if (mutableComponent2 != null) {
+                                list.add(ComponentUtils.mergeStyles(mutableComponent2, LORE_STYLE));
                             }
                         } catch (JsonParseException var19) {
                             compoundTag.remove("Lore");
@@ -580,8 +582,8 @@ public final class ItemStack {
             EquipmentSlot equipmentSlot = var20[j];
             Multimap<Attribute, AttributeModifier> multimap = this.getAttributeModifiers(equipmentSlot);
             if (!multimap.isEmpty() && (i & 2) == 0) {
-                list.add(new TextComponent(""));
-                list.add((new TranslatableComponent("item.modifiers." + equipmentSlot.getName(), new Object[0])).withStyle(ChatFormatting.GRAY));
+                list.add(TextComponent.EMPTY);
+                list.add((new TranslatableComponent("item.modifiers." + equipmentSlot.getName())).withStyle(ChatFormatting.GRAY));
                 Iterator var11 = multimap.entries().iterator();
 
                 while(var11.hasNext()) {
@@ -612,27 +614,27 @@ public final class ItemStack {
                     }
 
                     if (bl) {
-                        list.add((new TextComponent(" ")).append(new TranslatableComponent("attribute.modifier.equals." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.DARK_GREEN));
+                        list.add((new TextComponent(" ")).append(new TranslatableComponent("attribute.modifier.equals." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId())})).withStyle(ChatFormatting.DARK_GREEN));
                     } else if (d > 0.0) {
-                        list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.BLUE));
+                        list.add((new TranslatableComponent("attribute.modifier.plus." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId())})).withStyle(ChatFormatting.BLUE));
                     } else if (d < 0.0) {
                         g *= -1.0;
-                        list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId(), new Object[0])})).withStyle(ChatFormatting.RED));
+                        list.add((new TranslatableComponent("attribute.modifier.take." + attributeModifier.getOperation().toValue(), new Object[]{ATTRIBUTE_MODIFIER_FORMAT.format(g), new TranslatableComponent(((Attribute)entry.getKey()).getDescriptionId())})).withStyle(ChatFormatting.RED));
                     }
                 }
             }
         }
 
         if (this.hasTag() && this.getTag().getBoolean("Unbreakable") && (i & 4) == 0) {
-            list.add((new TranslatableComponent("item.unbreakable", new Object[0])).withStyle(ChatFormatting.BLUE));
+            list.add((new TranslatableComponent("item.unbreakable")).withStyle(ChatFormatting.BLUE));
         }
 
         ListTag listTag3;
         if (this.hasTag() && this.tag.contains("CanDestroy", 9) && (i & 8) == 0) {
             listTag3 = this.tag.getList("CanDestroy", 8);
             if (!listTag3.isEmpty()) {
-                list.add(new TextComponent(""));
-                list.add((new TranslatableComponent("item.canBreak", new Object[0])).withStyle(ChatFormatting.GRAY));
+                list.add(TextComponent.EMPTY);
+                list.add((new TranslatableComponent("item.canBreak")).withStyle(ChatFormatting.GRAY));
 
                 for(l = 0; l < listTag3.size(); ++l) {
                     list.addAll(expandBlockState(listTag3.getString(l)));
@@ -643,8 +645,8 @@ public final class ItemStack {
         if (this.hasTag() && this.tag.contains("CanPlaceOn", 9) && (i & 16) == 0) {
             listTag3 = this.tag.getList("CanPlaceOn", 8);
             if (!listTag3.isEmpty()) {
-                list.add(new TextComponent(""));
-                list.add((new TranslatableComponent("item.canPlace", new Object[0])).withStyle(ChatFormatting.GRAY));
+                list.add(TextComponent.EMPTY);
+                list.add((new TranslatableComponent("item.canPlace")).withStyle(ChatFormatting.GRAY));
 
                 for(l = 0; l < listTag3.size(); ++l) {
                     list.addAll(expandBlockState(listTag3.getString(l)));
@@ -687,15 +689,15 @@ public final class ItemStack {
             boolean bl2 = resourceLocation != null;
             if (bl || bl2) {
                 if (bl) {
-                    return Lists.newArrayList((Iterable)blockState.getBlock().getName().withStyle(ChatFormatting.DARK_GRAY));
+                    return Lists.newArrayList((Object[])(blockState.getBlock().getName().withStyle(ChatFormatting.DARK_GRAY)));
                 }
 
                 Tag<Block> tag = BlockTags.getAllTags().getTag(resourceLocation);
                 if (tag != null) {
                     Collection<Block> collection = tag.getValues();
                     if (!collection.isEmpty()) {
-                        return (Collection)collection.stream().map(Block::getName).map((component) -> {
-                            return component.withStyle(ChatFormatting.DARK_GRAY);
+                        return (Collection)collection.stream().map(Block::getName).map((mutableComponent) -> {
+                            return mutableComponent.withStyle(ChatFormatting.DARK_GRAY);
                         }).collect(Collectors.toList());
                     }
                 }
@@ -703,7 +705,7 @@ public final class ItemStack {
         } catch (CommandSyntaxException var8) {
         }
 
-        return Lists.newArrayList((Iterable)(new TextComponent("missingno")).withStyle(ChatFormatting.DARK_GRAY));
+        return Lists.newArrayList((Object[])((new TextComponent("missingno")).withStyle(ChatFormatting.DARK_GRAY)));
     }
 
     public boolean hasFoil() {
@@ -748,16 +750,21 @@ public final class ItemStack {
     }
 
     public boolean isFramed() {
-        return this.frame != null;
+        return this.entityRepresentation instanceof ItemFrame;
     }
 
-    public void setFramed(@Nullable ItemFrame itemFrame) {
-        this.frame = itemFrame;
+    public void setEntityRepresentation(@Nullable Entity entity) {
+        this.entityRepresentation = entity;
     }
 
     @Nullable
     public ItemFrame getFrame() {
-        return this.emptyCacheFlag ? null : this.frame;
+        return this.entityRepresentation instanceof ItemFrame ? (ItemFrame)this.getEntityRepresentation() : null;
+    }
+
+    @Nullable
+    public Entity getEntityRepresentation() {
+        return !this.emptyCacheFlag ? this.entityRepresentation : null;
     }
 
     public int getBaseRepairCost() {
@@ -810,20 +817,19 @@ public final class ItemStack {
     }
 
     public Component getDisplayName() {
-        Component component = (new TextComponent("")).append(this.getHoverName());
+        MutableComponent mutableComponent = (new TextComponent("")).append(this.getHoverName());
         if (this.hasCustomHoverName()) {
-            component.withStyle(ChatFormatting.ITALIC);
+            mutableComponent.withStyle(ChatFormatting.ITALIC);
         }
 
-        Component component2 = ComponentUtils.wrapInSquareBrackets(component);
+        MutableComponent mutableComponent2 = ComponentUtils.wrapInSquareBrackets(mutableComponent);
         if (!this.emptyCacheFlag) {
-            CompoundTag compoundTag = this.save(new CompoundTag());
-            component2.withStyle(this.getRarity().color).withStyle((style) -> {
-                style.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new TextComponent(compoundTag.toString())));
+            mutableComponent2.withStyle(this.getRarity().color).withStyle((style) -> {
+                return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(this)));
             });
         }
 
-        return component2;
+        return mutableComponent2;
     }
 
     private static boolean areSameBlocks(BlockInWorld blockInWorld, @Nullable BlockInWorld blockInWorld2) {
@@ -931,6 +937,10 @@ public final class ItemStack {
 
     public SoundEvent getEatingSound() {
         return this.getItem().getEatingSound();
+    }
+
+    static {
+        LORE_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withItalic(true);
     }
 }
 

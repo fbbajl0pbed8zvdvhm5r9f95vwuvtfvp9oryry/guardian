@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.font;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
@@ -7,23 +8,20 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.font.GlyphProvider;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.providers.GlyphProviderBuilderType;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -33,7 +31,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,9 +38,11 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class FontManager implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<ResourceLocation, Font> fonts = Maps.newHashMap();
+    public static final ResourceLocation MISSING_FONT = new ResourceLocation("minecraft", "missing");
+    private final FontSet missingFontSet;
+    private final Map<ResourceLocation, FontSet> fontSets = Maps.newHashMap();
     private final TextureManager textureManager;
-    private boolean forceUnicode;
+    private Map<ResourceLocation, ResourceLocation> renames = ImmutableMap.of();
     private final PreparableReloadListener reloadListener = new SimplePreparableReloadListener<Map<ResourceLocation, List<GlyphProvider>>>() {
         protected Map<ResourceLocation, List<GlyphProvider>> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
             profilerFiller.startTick();
@@ -86,27 +85,29 @@ public class FontManager implements AutoCloseable {
                                         try {
                                             String string2 = GsonHelper.getAsString(jsonObject, "type");
                                             GlyphProviderBuilderType glyphProviderBuilderType = GlyphProviderBuilderType.byName(string2);
-                                            if (!FontManager.this.forceUnicode || glyphProviderBuilderType == GlyphProviderBuilderType.LEGACY_UNICODE || !resourceLocation2.equals(Minecraft.DEFAULT_FONT)) {
-                                                profilerFiller.push(string2);
-                                                list.add(glyphProviderBuilderType.create(jsonObject).create(resourceManager));
-                                                profilerFiller.pop();
+                                            profilerFiller.push(string2);
+                                            GlyphProvider glyphProvider = glyphProviderBuilderType.create(jsonObject).create(resourceManager);
+                                            if (glyphProvider != null) {
+                                                list.add(glyphProvider);
                                             }
-                                        } catch (RuntimeException var48) {
-                                            FontManager.LOGGER.warn((String)"Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}", (Object)resourceLocation2, resource.getSourceName(), var48.getMessage());
+
+                                            profilerFiller.pop();
+                                        } catch (RuntimeException var49) {
+                                            FontManager.LOGGER.warn((String)"Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}", (Object)resourceLocation2, resource.getSourceName(), var49.getMessage());
                                         }
                                     }
 
                                     profilerFiller.pop();
-                                } catch (Throwable var49) {
-                                    var15 = var49;
-                                    throw var49;
+                                } catch (Throwable var50) {
+                                    var15 = var50;
+                                    throw var50;
                                 } finally {
                                     if (reader != null) {
                                         if (var15 != null) {
                                             try {
                                                 reader.close();
-                                            } catch (Throwable var47) {
-                                                var15.addSuppressed(var47);
+                                            } catch (Throwable var48) {
+                                                var15.addSuppressed(var48);
                                             }
                                         } else {
                                             reader.close();
@@ -114,16 +115,16 @@ public class FontManager implements AutoCloseable {
                                     }
 
                                 }
-                            } catch (Throwable var51) {
-                                var13 = var51;
-                                throw var51;
+                            } catch (Throwable var52) {
+                                var13 = var52;
+                                throw var52;
                             } finally {
                                 if (inputStream != null) {
                                     if (var13 != null) {
                                         try {
                                             inputStream.close();
-                                        } catch (Throwable var46) {
-                                            var13.addSuppressed(var46);
+                                        } catch (Throwable var47) {
+                                            var13.addSuppressed(var47);
                                         }
                                     } else {
                                         inputStream.close();
@@ -131,29 +132,36 @@ public class FontManager implements AutoCloseable {
                                 }
 
                             }
-                        } catch (RuntimeException var53) {
-                            FontManager.LOGGER.warn((String)"Unable to load font '{}' in fonts.json in resourcepack: '{}': {}", (Object)resourceLocation2, resource.getSourceName(), var53.getMessage());
+                        } catch (RuntimeException var54) {
+                            FontManager.LOGGER.warn((String)"Unable to load font '{}' in fonts.json in resourcepack: '{}': {}", (Object)resourceLocation2, resource.getSourceName(), var54.getMessage());
                         }
                     }
-                } catch (IOException var54) {
-                    FontManager.LOGGER.warn((String)"Unable to load font '{}' in fonts.json: {}", (Object)resourceLocation2, (Object)var54.getMessage());
+                } catch (IOException var55) {
+                    FontManager.LOGGER.warn((String)"Unable to load font '{}' in fonts.json: {}", (Object)resourceLocation2, (Object)var55.getMessage());
                 }
 
                 profilerFiller.push("caching");
+                IntSet intSet = new IntOpenHashSet();
+                Iterator var57 = list.iterator();
 
-                for(char c = 0; c < '\uffff'; ++c) {
-                    if (c != ' ') {
-                        Iterator var56 = Lists.reverse(list).iterator();
+                while(var57.hasNext()) {
+                    GlyphProvider glyphProvider2 = (GlyphProvider)var57.next();
+                    intSet.addAll(glyphProvider2.getSupportedGlyphs());
+                }
 
-                        while(var56.hasNext()) {
-                            GlyphProvider glyphProvider = (GlyphProvider)var56.next();
-                            if (glyphProvider.getGlyph(c) != null) {
+                intSet.forEach((ix) -> {
+                    if (ix != 32) {
+                        Iterator var2 = Lists.reverse(list).iterator();
+
+                        while(var2.hasNext()) {
+                            GlyphProvider glyphProvider = (GlyphProvider)var2.next();
+                            if (glyphProvider.getGlyph(ix) != null) {
                                 break;
                             }
                         }
-                    }
-                }
 
+                    }
+                });
                 profilerFiller.pop();
                 profilerFiller.pop();
             }
@@ -164,13 +172,14 @@ public class FontManager implements AutoCloseable {
 
         protected void apply(Map<ResourceLocation, List<GlyphProvider>> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
             profilerFiller.startTick();
-            profilerFiller.push("reloading");
-            Stream.concat(FontManager.this.fonts.keySet().stream(), map.keySet().stream()).distinct().forEach((resourceLocation) -> {
-                List<GlyphProvider> list = (List)map.getOrDefault(resourceLocation, Collections.emptyList());
-                Collections.reverse(list);
-                ((Font)FontManager.this.fonts.computeIfAbsent(resourceLocation, (resourceLocationx) -> {
-                    return new Font(FontManager.this.textureManager, new FontSet(FontManager.this.textureManager, resourceLocationx));
-                })).reload(list);
+            profilerFiller.push("closing");
+            FontManager.this.fontSets.values().forEach(FontSet::close);
+            FontManager.this.fontSets.clear();
+            profilerFiller.popPush("reloading");
+            map.forEach((resourceLocation, list) -> {
+                FontSet fontSet = new FontSet(FontManager.this.textureManager, resourceLocation);
+                fontSet.reload(Lists.reverse(list));
+                FontManager.this.fontSets.put(resourceLocation, fontSet);
             });
             profilerFiller.pop();
             profilerFiller.endTick();
@@ -181,31 +190,21 @@ public class FontManager implements AutoCloseable {
         }
     };
 
-    public FontManager(TextureManager textureManager, boolean bl) {
+    public FontManager(TextureManager textureManager) {
         this.textureManager = textureManager;
-        this.forceUnicode = bl;
-    }
-
-    @Nullable
-    public Font get(ResourceLocation resourceLocation) {
-        return (Font)this.fonts.computeIfAbsent(resourceLocation, (resourceLocationx) -> {
-            Font font = new Font(this.textureManager, new FontSet(this.textureManager, resourceLocationx));
-            font.reload(Lists.newArrayList((Object[])(new AllMissingGlyphProvider())));
-            return font;
+        this.missingFontSet = (FontSet)Util.make(new FontSet(textureManager, MISSING_FONT), (fontSet) -> {
+            fontSet.reload(Lists.newArrayList((Object[])(new AllMissingGlyphProvider())));
         });
     }
 
-    public void setForceUnicode(boolean bl, Executor executor, Executor executor2) {
-        if (bl != this.forceUnicode) {
-            this.forceUnicode = bl;
-            ResourceManager resourceManager = Minecraft.getInstance().getResourceManager();
-            PreparableReloadListener.PreparationBarrier preparationBarrier = new PreparableReloadListener.PreparationBarrier() {
-                public <T> CompletableFuture<T> wait(T object) {
-                    return CompletableFuture.completedFuture(object);
-                }
-            };
-            this.reloadListener.reload(preparationBarrier, resourceManager, InactiveProfiler.INSTANCE, InactiveProfiler.INSTANCE, executor, executor2);
-        }
+    public void setRenames(Map<ResourceLocation, ResourceLocation> map) {
+        this.renames = map;
+    }
+
+    public Font createFont() {
+        return new Font((resourceLocation) -> {
+            return (FontSet)this.fontSets.getOrDefault(this.renames.getOrDefault(resourceLocation, resourceLocation), this.missingFontSet);
+        });
     }
 
     public PreparableReloadListener getReloadListener() {
@@ -213,7 +212,8 @@ public class FontManager implements AutoCloseable {
     }
 
     public void close() {
-        this.fonts.values().forEach(Font::close);
+        this.fontSets.values().forEach(FontSet::close);
+        this.missingFontSet.close();
     }
 }
 

@@ -7,7 +7,7 @@ public class CommandRuntimeException extends RuntimeException {
     private final Component message;
 
     public CommandRuntimeException(Component component) {
-        super(component.getContents(), (Throwable)null, CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES, CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES);
+        super(component.getString(), (Throwable)null, CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES, CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES);
         this.message = component;
     }
 

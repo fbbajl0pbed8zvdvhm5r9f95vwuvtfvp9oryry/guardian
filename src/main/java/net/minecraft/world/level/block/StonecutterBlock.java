@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StonecutterBlock extends Block {
-    private static final TranslatableComponent CONTAINER_TITLE = new TranslatableComponent("container.stonecutter", new Object[0]);
+    private static final TranslatableComponent CONTAINER_TITLE = new TranslatableComponent("container.stonecutter");
     public static final DirectionProperty FACING;
     protected static final VoxelShape SHAPE;
 

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Ordering;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
@@ -40,15 +41,15 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
 
     }
 
-    public void render(int i, int j, float f) {
-        super.render(i, j, f);
+    public void render(PoseStack poseStack, int i, int j, float f) {
+        super.render(poseStack, i, j, f);
         if (this.doRenderEffects) {
-            this.renderEffects();
+            this.renderEffects(poseStack);
         }
 
     }
 
-    private void renderEffects() {
+    private void renderEffects(PoseStack poseStack) {
         int i = this.leftPos - 124;
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
         if (!collection.isEmpty()) {
@@ -59,51 +60,51 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
             }
 
             Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
-            this.renderBackgrounds(i, j, iterable);
-            this.renderIcons(i, j, iterable);
-            this.renderLabels(i, j, iterable);
+            this.renderBackgrounds(poseStack, i, j, iterable);
+            this.renderIcons(poseStack, i, j, iterable);
+            this.renderLabels(poseStack, i, j, iterable);
         }
     }
 
-    private void renderBackgrounds(int i, int j, Iterable<MobEffectInstance> iterable) {
+    private void renderBackgrounds(PoseStack poseStack, int i, int j, Iterable<MobEffectInstance> iterable) {
         this.minecraft.getTextureManager().bind(INVENTORY_LOCATION);
-        int k = this.topPos;
-
-        for(Iterator var5 = iterable.iterator(); var5.hasNext(); k += j) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var5.next();
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.blit(i, k, 0, 166, 140, 32);
-        }
-
-    }
-
-    private void renderIcons(int i, int j, Iterable<MobEffectInstance> iterable) {
-        MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
         int k = this.topPos;
 
         for(Iterator var6 = iterable.iterator(); var6.hasNext(); k += j) {
             MobEffectInstance mobEffectInstance = (MobEffectInstance)var6.next();
-            MobEffect mobEffect = mobEffectInstance.getEffect();
-            TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
-            this.minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
-            blit(i + 6, k + 7, this.getBlitOffset(), 18, 18, textureAtlasSprite);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.blit(poseStack, i, k, 0, 166, 140, 32);
         }
 
     }
 
-    private void renderLabels(int i, int j, Iterable<MobEffectInstance> iterable) {
+    private void renderIcons(PoseStack poseStack, int i, int j, Iterable<MobEffectInstance> iterable) {
+        MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
         int k = this.topPos;
 
-        for(Iterator var5 = iterable.iterator(); var5.hasNext(); k += j) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var5.next();
+        for(Iterator var7 = iterable.iterator(); var7.hasNext(); k += j) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var7.next();
+            MobEffect mobEffect = mobEffectInstance.getEffect();
+            TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
+            this.minecraft.getTextureManager().bind(textureAtlasSprite.atlas().location());
+            blit(poseStack, i + 6, k + 7, this.getBlitOffset(), 18, 18, textureAtlasSprite);
+        }
+
+    }
+
+    private void renderLabels(PoseStack poseStack, int i, int j, Iterable<MobEffectInstance> iterable) {
+        int k = this.topPos;
+
+        for(Iterator var6 = iterable.iterator(); var6.hasNext(); k += j) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var6.next();
             String string = I18n.get(mobEffectInstance.getEffect().getDescriptionId());
             if (mobEffectInstance.getAmplifier() >= 1 && mobEffectInstance.getAmplifier() <= 9) {
                 string = string + ' ' + I18n.get("enchantment.level." + (mobEffectInstance.getAmplifier() + 1));
             }
 
-            this.font.drawShadow(string, (float)(i + 10 + 18), (float)(k + 6), 16777215);
+            this.font.drawShadow(poseStack, string, (float)(i + 10 + 18), (float)(k + 6), 16777215);
             String string2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F);
-            this.font.drawShadow(string2, (float)(i + 10 + 18), (float)(k + 6 + 10), 8355711);
+            this.font.drawShadow(poseStack, string2, (float)(i + 10 + 18), (float)(k + 6 + 10), 8355711);
         }
 
     }

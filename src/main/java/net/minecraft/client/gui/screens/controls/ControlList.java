@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.controls;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -13,7 +14,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
@@ -35,15 +39,16 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
             String string2 = keyMapping.getCategory();
             if (!string2.equals(string)) {
                 string = string2;
-                this.addEntry(new CategoryEntry(string2));
+                this.addEntry(new CategoryEntry(new TranslatableComponent(string2)));
             }
 
-            int i = minecraft.font.width(I18n.get(keyMapping.getName()));
+            Component component = new TranslatableComponent(keyMapping.getName());
+            int i = minecraft.font.width((Component)component);
             if (i > this.maxNameWidth) {
                 this.maxNameWidth = i;
             }
 
-            this.addEntry(new KeyEntry(keyMapping));
+            this.addEntry(new KeyEntry(keyMapping, component));
         }
 
     }
@@ -59,52 +64,52 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
     @Environment(EnvType.CLIENT)
     public class KeyEntry extends Entry {
         private final KeyMapping key;
-        private final String name;
+        private final Component name;
         private final Button changeButton;
         private final Button resetButton;
 
-        private KeyEntry(final KeyMapping keyMapping) {
+        private KeyEntry(final KeyMapping keyMapping, final Component component) {
             this.key = keyMapping;
-            this.name = I18n.get(keyMapping.getName());
-            this.changeButton = new Button(0, 0, 75, 20, this.name, (button) -> {
+            this.name = component;
+            this.changeButton = new Button(0, 0, 75, 20, component, (button) -> {
                 ControlList.this.controlsScreen.selectedKey = keyMapping;
             }) {
-                protected String getNarrationMessage() {
-                    return keyMapping.isUnbound() ? I18n.get("narrator.controls.unbound", KeyEntry.this.name) : I18n.get("narrator.controls.bound", KeyEntry.this.name, super.getNarrationMessage());
+                protected MutableComponent createNarrationMessage() {
+                    return keyMapping.isUnbound() ? new TranslatableComponent("narrator.controls.unbound", new Object[]{component}) : new TranslatableComponent("narrator.controls.bound", new Object[]{component, super.createNarrationMessage()});
                 }
             };
-            this.resetButton = new Button(0, 0, 50, 20, I18n.get("controls.reset"), (button) -> {
+            this.resetButton = new Button(0, 0, 50, 20, new TranslatableComponent("controls.reset"), (button) -> {
                 ControlList.this.minecraft.options.setKey(keyMapping, keyMapping.getDefaultKey());
                 KeyMapping.resetMapping();
             }) {
-                protected String getNarrationMessage() {
-                    return I18n.get("narrator.controls.reset", KeyEntry.this.name);
+                protected MutableComponent createNarrationMessage() {
+                    return new TranslatableComponent("narrator.controls.reset", new Object[]{component});
                 }
             };
         }
 
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             boolean bl2 = ControlList.this.controlsScreen.selectedKey == this.key;
             Font var10000 = ControlList.this.minecraft.font;
-            String var10001 = this.name;
-            float var10002 = (float)(k + 90 - ControlList.this.maxNameWidth);
-            int var10003 = j + m / 2;
+            Component var10002 = this.name;
+            float var10003 = (float)(k + 90 - ControlList.this.maxNameWidth);
+            int var10004 = j + m / 2;
             ControlList.this.minecraft.font.getClass();
-            var10000.draw(var10001, var10002, (float)(var10003 - 9 / 2), 16777215);
+            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 / 2), 16777215);
             this.resetButton.x = k + 190;
             this.resetButton.y = j;
             this.resetButton.active = !this.key.isDefault();
-            this.resetButton.render(n, o, f);
+            this.resetButton.render(poseStack, n, o, f);
             this.changeButton.x = k + 105;
             this.changeButton.y = j;
             this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
             boolean bl3 = false;
             if (!this.key.isUnbound()) {
-                KeyMapping[] var12 = ControlList.this.minecraft.options.keyMappings;
-                int var13 = var12.length;
+                KeyMapping[] var13 = ControlList.this.minecraft.options.keyMappings;
+                int var14 = var13.length;
 
-                for(int var14 = 0; var14 < var13; ++var14) {
-                    KeyMapping keyMapping = var12[var14];
+                for(int var15 = 0; var15 < var14; ++var15) {
+                    KeyMapping keyMapping = var13[var15];
                     if (keyMapping != this.key && this.key.same(keyMapping)) {
                         bl3 = true;
                         break;
@@ -113,12 +118,12 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
             }
 
             if (bl2) {
-                this.changeButton.setMessage(ChatFormatting.WHITE + "> " + ChatFormatting.YELLOW + this.changeButton.getMessage() + ChatFormatting.WHITE + " <");
+                this.changeButton.setMessage((new TextComponent("> ")).append(this.changeButton.getMessage().mutableCopy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));
             } else if (bl3) {
-                this.changeButton.setMessage(ChatFormatting.RED + this.changeButton.getMessage());
+                this.changeButton.setMessage(this.changeButton.getMessage().mutableCopy().withStyle(ChatFormatting.RED));
             }
 
-            this.changeButton.render(n, o, f);
+            this.changeButton.render(poseStack, n, o, f);
         }
 
         public List<? extends GuiEventListener> children() {
@@ -140,21 +145,21 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
 
     @Environment(EnvType.CLIENT)
     public class CategoryEntry extends Entry {
-        private final String name;
+        private final Component name;
         private final int width;
 
-        public CategoryEntry(String string) {
-            this.name = I18n.get(string);
+        public CategoryEntry(Component component) {
+            this.name = component;
             this.width = ControlList.this.minecraft.font.width(this.name);
         }
 
-        public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             Font var10000 = ControlList.this.minecraft.font;
-            String var10001 = this.name;
-            float var10002 = (float)(ControlList.this.minecraft.screen.width / 2 - this.width / 2);
-            int var10003 = j + m;
+            Component var10002 = this.name;
+            float var10003 = (float)(ControlList.this.minecraft.screen.width / 2 - this.width / 2);
+            int var10004 = j + m;
             ControlList.this.minecraft.font.getClass();
-            var10000.draw(var10001, var10002, (float)(var10003 - 9 - 1), 16777215);
+            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
         }
 
         public boolean changeFocus(boolean bl) {

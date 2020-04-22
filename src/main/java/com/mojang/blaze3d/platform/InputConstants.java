@@ -8,9 +8,14 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.util.LazyLoadedValue;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWCharModsCallbackI;
 import org.lwjgl.glfw.GLFWCursorPosCallbackI;
@@ -83,16 +88,6 @@ public class InputConstants {
 
     }
 
-    @Nullable
-    public static String translateKeyCode(int i) {
-        return GLFW.glfwGetKeyName(i, -1);
-    }
-
-    @Nullable
-    public static String translateScanCode(int i) {
-        return GLFW.glfwGetKeyName(-1, i);
-    }
-
     static {
         MethodHandles.Lookup lookup = MethodHandles.lookup();
         MethodType methodType = MethodType.methodType(Boolean.TYPE);
@@ -118,12 +113,16 @@ public class InputConstants {
         private final String name;
         private final Type type;
         private final int value;
+        private final LazyLoadedValue<Component> displayName;
         private static final Map<String, Key> NAME_MAP = Maps.newHashMap();
 
         private Key(String string, Type type, int i) {
             this.name = string;
             this.type = type;
             this.value = i;
+            this.displayName = new LazyLoadedValue(() -> {
+                return (Component)type.displayTextSupplier.apply(i, string);
+            });
             NAME_MAP.put(string, this);
         }
 
@@ -137,6 +136,10 @@ public class InputConstants {
 
         public String getName() {
             return this.name;
+        }
+
+        public Component getDisplayName() {
+            return (Component)this.displayName.get();
         }
 
         public boolean equals(Object object) {
@@ -161,46 +164,42 @@ public class InputConstants {
 
     @Environment(EnvType.CLIENT)
     public static enum Type {
-        KEYSYM("key.keyboard"),
-        SCANCODE("scancode"),
-        MOUSE("key.mouse");
+        KEYSYM("key.keyboard", (integer, string) -> {
+            String string2 = GLFW.glfwGetKeyName(integer, -1);
+            return (Component)(string2 != null ? new TextComponent(string2) : new TranslatableComponent(string));
+        }),
+        SCANCODE("scancode", (integer, string) -> {
+            String string2 = GLFW.glfwGetKeyName(-1, integer);
+            return (Component)(string2 != null ? new TextComponent(string2) : new TranslatableComponent(string));
+        }),
+        MOUSE("key.mouse", (integer, string) -> {
+            return new TranslatableComponent(string);
+        });
 
-        private static final String[] MOUSE_BUTTON_NAMES;
         private final Int2ObjectMap<Key> map = new Int2ObjectOpenHashMap();
         private final String defaultPrefix;
+        private final BiFunction<Integer, String, Component> displayTextSupplier;
 
         private static void addKey(Type type, String string, int i) {
             Key key = new Key(string, type, i);
             type.map.put(i, key);
         }
 
-        private Type(String string) {
+        private Type(String string, BiFunction biFunction) {
             this.defaultPrefix = string;
+            this.displayTextSupplier = biFunction;
         }
 
         public Key getOrCreate(int i) {
-            if (this.map.containsKey(i)) {
-                return (Key)this.map.get(i);
-            } else {
-                String string3;
+            return (Key)this.map.computeIfAbsent(i, (ix) -> {
+                int j = ix;
                 if (this == MOUSE) {
-                    if (i <= 2) {
-                        string3 = "." + MOUSE_BUTTON_NAMES[i];
-                    } else {
-                        string3 = "." + (i + 1);
-                    }
-                } else {
-                    string3 = "." + i;
+                    j = ix + 1;
                 }
 
-                Key key = new Key(this.defaultPrefix + string3, this, i);
-                this.map.put(i, key);
-                return key;
-            }
-        }
-
-        public String getDefaultPrefix() {
-            return this.defaultPrefix;
+                String string = this.defaultPrefix + "." + j;
+                return new Key(string, this, ix);
+            });
         }
 
         static {
@@ -333,7 +332,6 @@ public class InputConstants {
             addKey(KEYSYM, "key.keyboard.print.screen", 283);
             addKey(KEYSYM, "key.keyboard.world.1", 161);
             addKey(KEYSYM, "key.keyboard.world.2", 162);
-            MOUSE_BUTTON_NAMES = new String[]{"left", "middle", "right"};
         }
     }
 }

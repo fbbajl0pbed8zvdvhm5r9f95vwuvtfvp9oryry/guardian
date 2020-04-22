@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.recipebook;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -47,7 +48,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         }
     }
 
-    public void renderButton(int i, int j, float f) {
+    public void renderButton(PoseStack poseStack, int i, int j, float f) {
         if (this.animationTime > 0.0F) {
             float g = 1.0F + 0.1F * (float)Math.sin((double)(this.animationTime / 15.0F * 3.1415927F));
             RenderSystem.pushMatrix();
@@ -75,7 +76,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         }
 
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.blit(m, this.y, k, l, this.width, this.height);
+        this.blit(poseStack, m, this.y, k, l, this.width, this.height);
         RenderSystem.enableDepthTest();
         this.renderIcon(minecraft.getItemRenderer());
         if (this.animationTime > 0.0F) {

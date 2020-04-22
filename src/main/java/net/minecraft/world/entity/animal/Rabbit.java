@@ -196,7 +196,8 @@ public class Rabbit extends Animal {
         this.wasOnGround = this.onGround;
     }
 
-    public void updateSprintingState() {
+    public boolean canSpawnSprintParticle() {
+        return false;
     }
 
     private void facePoint(double d, double e) {
@@ -321,7 +322,7 @@ public class Rabbit extends Animal {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, true));
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Wolf.class, true));
             if (!this.hasCustomName()) {
-                this.setCustomName(new TranslatableComponent(Util.makeDescriptionId("entity", KILLER_BUNNY), new Object[0]));
+                this.setCustomName(new TranslatableComponent(Util.makeDescriptionId("entity", KILLER_BUNNY)));
             }
         }
 
@@ -365,7 +366,7 @@ public class Rabbit extends Animal {
     @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 1) {
-            this.doSprintParticleEffect();
+            this.spawnSprintParticle();
             this.jumpDuration = 10;
             this.jumpTicks = 0;
         } else {

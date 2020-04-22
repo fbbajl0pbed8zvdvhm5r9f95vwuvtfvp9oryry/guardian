@@ -288,7 +288,7 @@ public class ClientPackSource implements RepositorySource {
             LOGGER.info((String)"Applying server pack {}", (Object)file);
             this.serverPack = new UnopenedResourcePack("server", true, () -> {
                 return new FileResourcePack(file);
-            }, new TranslatableComponent("resourcePack.server.name", new Object[0]), packMetadataSection.getDescription(), PackCompatibility.forFormat(packMetadataSection.getPackFormat()), UnopenedPack.Position.TOP, true, nativeImage);
+            }, new TranslatableComponent("resourcePack.server.name"), packMetadataSection.getDescription(), PackCompatibility.forFormat(packMetadataSection.getPackFormat()), UnopenedPack.Position.TOP, true, nativeImage);
             return Minecraft.getInstance().delayTextureReload();
         }
     }
