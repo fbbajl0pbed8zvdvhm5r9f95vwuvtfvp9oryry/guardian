@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.math.Matrix4f;
@@ -88,28 +89,28 @@ public class DebugScreenOverlay extends GuiComponent {
         this.clientChunk = null;
     }
 
-    public void render() {
+    public void render(PoseStack poseStack) {
         this.minecraft.getProfiler().push("debug");
         RenderSystem.pushMatrix();
         Entity entity = this.minecraft.getCameraEntity();
         this.block = entity.pick(20.0, 0.0F, false);
         this.liquid = entity.pick(20.0, 0.0F, true);
-        this.drawGameInformation();
-        this.drawSystemInformation();
+        this.drawGameInformation(poseStack);
+        this.drawSystemInformation(poseStack);
         RenderSystem.popMatrix();
         if (this.minecraft.options.renderFpsChart) {
             int i = this.minecraft.getWindow().getGuiScaledWidth();
-            this.drawChart(this.minecraft.getFrameTimer(), 0, i / 2, true);
+            this.drawChart(poseStack, this.minecraft.getFrameTimer(), 0, i / 2, true);
             IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
             if (integratedServer != null) {
-                this.drawChart(integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
+                this.drawChart(poseStack, integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
             }
         }
 
         this.minecraft.getProfiler().pop();
     }
 
-    protected void drawGameInformation() {
+    protected void drawGameInformation(PoseStack poseStack) {
         List<String> list = this.getGameInformation();
         list.add("");
         boolean bl = this.minecraft.getSingleplayerServer() != null;
@@ -129,13 +130,13 @@ public class DebugScreenOverlay extends GuiComponent {
                 int k = this.font.width(string);
                 int l = 2;
                 int m = 2 + j * i;
-                fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                this.font.draw(string, 2.0F, m, 14737632);
+                fill(poseStack, 1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
+                this.font.draw(poseStack, string, 2.0F, m, 14737632);
             }
         }
     }
 
-    protected void drawSystemInformation() {
+    protected void drawSystemInformation(PoseStack poseStack) {
         List<String> list = this.getSystemInformation();
 
         for (int i = 0; i < list.size(); i++) {
@@ -145,8 +146,8 @@ public class DebugScreenOverlay extends GuiComponent {
                 int k = this.font.width(string);
                 int l = this.minecraft.getWindow().getGuiScaledWidth() - 2 - k;
                 int m = 2 + j * i;
-                fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
-                this.font.draw(string, l, m, 14737632);
+                fill(poseStack, l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
+                this.font.draw(poseStack, string, l, m, 14737632);
             }
         }
     }
@@ -482,7 +483,7 @@ public class DebugScreenOverlay extends GuiComponent {
         return property.getName() + ": " + string;
     }
 
-    private void drawChart(FrameTimer frameTimer, int i, int j, boolean bl) {
+    private void drawChart(PoseStack poseStack, FrameTimer frameTimer, int i, int j, boolean bl) {
         RenderSystem.disableDepthTest();
         int k = frameTimer.getLogStart();
         int l = frameTimer.getLogEnd();
@@ -504,7 +505,7 @@ public class DebugScreenOverlay extends GuiComponent {
         }
 
         int v = this.minecraft.getWindow().getGuiScaledHeight();
-        fill(i, v - 60, i + p, v, -1873784752);
+        fill(poseStack, i, v - 60, i + p, v, -1873784752);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         RenderSystem.enableBlend();
         RenderSystem.disableTexture();
@@ -533,31 +534,31 @@ public class DebugScreenOverlay extends GuiComponent {
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         if (bl) {
-            fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
-            this.font.draw("60 FPS", i + 2, v - 30 + 2, 14737632);
-            this.hLine(i, i + p - 1, v - 30, -1);
-            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
-            this.font.draw("30 FPS", i + 2, v - 60 + 2, 14737632);
-            this.hLine(i, i + p - 1, v - 60, -1);
+            fill(poseStack, i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
+            this.font.draw(poseStack, "60 FPS", i + 2, v - 30 + 2, 14737632);
+            this.hLine(poseStack, i, i + p - 1, v - 30, -1);
+            fill(poseStack, i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.font.draw(poseStack, "30 FPS", i + 2, v - 60 + 2, 14737632);
+            this.hLine(poseStack, i, i + p - 1, v - 60, -1);
         } else {
-            fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
-            this.font.draw("20 TPS", i + 2, v - 60 + 2, 14737632);
-            this.hLine(i, i + p - 1, v - 60, -1);
+            fill(poseStack, i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            this.font.draw(poseStack, "20 TPS", i + 2, v - 60 + 2, 14737632);
+            this.hLine(poseStack, i, i + p - 1, v - 60, -1);
         }
 
-        this.hLine(i, i + p - 1, v - 1, -1);
-        this.vLine(i, v - 60, v, -1);
-        this.vLine(i + p - 1, v - 60, v, -1);
+        this.hLine(poseStack, i, i + p - 1, v - 1, -1);
+        this.vLine(poseStack, i, v - 60, v, -1);
+        this.vLine(poseStack, i + p - 1, v - 60, v, -1);
         if (bl && this.minecraft.options.framerateLimit > 0 && this.minecraft.options.framerateLimit <= 250) {
-            this.hLine(i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.framerateLimit), -16711681);
+            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.framerateLimit), -16711681);
         }
 
         String string = r + " ms min";
         String string2 = q / p + " ms avg";
         String string3 = s + " ms max";
-        this.font.drawShadow(string, i + 2, v - 60 - 9, 14737632);
-        this.font.drawShadow(string2, i + p / 2 - this.font.width(string2) / 2, v - 60 - 9, 14737632);
-        this.font.drawShadow(string3, i + p - this.font.width(string3), v - 60 - 9, 14737632);
+        this.font.drawShadow(poseStack, string, i + 2, v - 60 - 9, 14737632);
+        this.font.drawShadow(poseStack, string2, i + p / 2 - this.font.width(string2) / 2, v - 60 - 9, 14737632);
+        this.font.drawShadow(poseStack, string3, i + p - this.font.width(string3), v - 60 - 9, 14737632);
         RenderSystem.enableDepthTest();
     }
 

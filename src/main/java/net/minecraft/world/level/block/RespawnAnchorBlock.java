@@ -56,7 +56,7 @@ public class RespawnAnchorBlock extends Block {
                 return InteractionResult.PASS;
             }
 
-            if (level.dimension.getType() != DimensionType.NETHER) {
+            if (!canSetSpawn(level)) {
                 if (!level.isClientSide) {
                     level.removeBlock(blockPos, false);
                     level.explode(
@@ -94,6 +94,10 @@ public class RespawnAnchorBlock extends Block {
                 return blockState.getValue(CHARGE) < 4 ? InteractionResult.PASS : InteractionResult.CONSUME;
             }
         }
+    }
+
+    public static boolean canSetSpawn(Level level) {
+        return level.dimension.getType() == DimensionType.NETHER;
     }
 
     public static void charge(Level level, BlockPos blockPos, BlockState blockState) {

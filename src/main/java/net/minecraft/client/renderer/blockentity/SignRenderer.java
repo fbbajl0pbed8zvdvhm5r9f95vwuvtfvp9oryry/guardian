@@ -8,7 +8,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,6 +15,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
@@ -66,15 +67,16 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         int o = (int)(NativeImage.getG(m) * 0.4);
         int p = (int)(NativeImage.getB(m) * 0.4);
         int q = NativeImage.combine(0, p, o, n);
+        int r = 20;
 
-        for (int r = 0; r < 4; r++) {
-            String string = signBlockEntity.getRenderMessage(r, component -> {
-                List<Component> list = ComponentRenderUtils.wrapComponents(component, 90, font, false, true);
-                return list.isEmpty() ? "" : list.get(0).getColoredString();
+        for (int s = 0; s < 4; s++) {
+            Component component = signBlockEntity.getRenderMessage(s, componentx -> {
+                List<Component> list = font.getSplitter().splitLines(componentx, 90, Style.EMPTY, true);
+                return list.isEmpty() ? TextComponent.EMPTY : list.get(0);
             });
-            if (string != null) {
-                float s = -font.width(string) / 2;
-                font.drawInBatch(string, s, r * 10 - signBlockEntity.messages.length * 5, q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
+            if (component != null) {
+                float t = -font.width(component) / 2;
+                font.drawInBatch(component, t, s * 10 - 20, q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
             }
         }
 

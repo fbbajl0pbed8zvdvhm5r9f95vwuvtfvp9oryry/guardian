@@ -5,7 +5,7 @@ import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelSimulatedRW;
-import net.minecraft.world.level.levelgen.feature.configurations.SmallTreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class AcaciaFoliagePlacer extends FoliagePlacer {
     public AcaciaFoliagePlacer(int i, int j, int k, int l) {
@@ -17,52 +17,32 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    public void createFoliage(
+    protected void createFoliage(
         LevelSimulatedRW levelSimulatedRW,
         Random random,
-        SmallTreeConfiguration smallTreeConfiguration,
+        TreeConfiguration treeConfiguration,
         int i,
-        BlockPos blockPos,
+        FoliagePlacer.FoliageAttachment foliageAttachment,
         int j,
         int k,
-        Set<BlockPos> set
+        Set<BlockPos> set,
+        int l
     ) {
-        int l = this.offset + random.nextInt(this.offsetRandom + 1);
-        smallTreeConfiguration.foliagePlacer.placeLeavesRow(levelSimulatedRW, random, smallTreeConfiguration, blockPos, j, l - 1, k, set);
-        smallTreeConfiguration.foliagePlacer.placeLeavesRow(levelSimulatedRW, random, smallTreeConfiguration, blockPos, j, l, 1, set);
-
-        for (int m = -1; m <= 1; m++) {
-            for (int n = -1; n <= 1; n++) {
-                this.placeLeaf(levelSimulatedRW, random, blockPos.offset(m, 0, n), smallTreeConfiguration, set);
-            }
-        }
-
-        for (int o = 2; o <= k - 1; o++) {
-            this.placeLeaf(levelSimulatedRW, random, blockPos.above(l).east(o), smallTreeConfiguration, set);
-            this.placeLeaf(levelSimulatedRW, random, blockPos.above(l).west(o), smallTreeConfiguration, set);
-            this.placeLeaf(levelSimulatedRW, random, blockPos.above(l).south(o), smallTreeConfiguration, set);
-            this.placeLeaf(levelSimulatedRW, random, blockPos.above(l).north(o), smallTreeConfiguration, set);
-        }
+        boolean bl = foliageAttachment.doubleTrunk();
+        BlockPos blockPos = foliageAttachment.foliagePos().above(l);
+        this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, blockPos, k + foliageAttachment.radiusOffset(), set, -1 - j, bl);
+        this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, blockPos, k - 1, set, -j, bl);
+        this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, blockPos, k + foliageAttachment.radiusOffset() - 1, set, 0, bl);
     }
 
     @Override
-    public int foliageRadius(Random random, int i, SmallTreeConfiguration smallTreeConfiguration) {
-        return this.radius + random.nextInt(this.radiusRandom + 1);
-    }
-
-    @Override
-    public int foliageHeight(Random random, int i) {
+    public int foliageHeight(Random random, int i, TreeConfiguration treeConfiguration) {
         return 0;
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, int m) {
-        return Math.abs(j) == m && Math.abs(l) == m && m > 0;
-    }
-
-    @Override
-    public int getTreeRadiusForHeight(int i, int j, int k) {
-        return k == 0 ? 0 : 2;
+    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
+        return j == 0 ? (i > 1 || k > 1) && i != 0 && k != 0 : i == l && k == l && l > 0;
     }
 }
 

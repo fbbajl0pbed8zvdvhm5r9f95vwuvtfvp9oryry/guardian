@@ -23,6 +23,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -319,7 +320,7 @@ public class FileDownload {
 
             try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.createAccess(string3)) {
                 levelStorageAccess3.renameLevel(string3.trim());
-                Path path3 = levelStorageAccess3.getLevelPath().resolve("level.dat");
+                Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                 deletePlayerTag(path3.toFile());
             } catch (IOException iOException3) {
                 LOGGER.error("Failed to rename unpacked realms level {}", string3, iOException3);

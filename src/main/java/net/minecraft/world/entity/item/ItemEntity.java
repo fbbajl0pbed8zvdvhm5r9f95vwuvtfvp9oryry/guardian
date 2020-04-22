@@ -333,6 +333,14 @@ public class ItemEntity extends Entity {
         this.getEntityData().set(DATA_ITEM, itemStack);
     }
 
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        super.onSyncedDataUpdated(entityDataAccessor);
+        if (DATA_ITEM.equals(entityDataAccessor)) {
+            this.getItem().setEntityRepresentation(this);
+        }
+    }
+
     @Nullable
     public UUID getOwner() {
         return this.owner;
@@ -388,6 +396,11 @@ public class ItemEntity extends Entity {
     @Override
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getSpin(float f) {
+        return (this.getAge() + f) / 20.0F + this.bobOffs;
     }
 }
 
