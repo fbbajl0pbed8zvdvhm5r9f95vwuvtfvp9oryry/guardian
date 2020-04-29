@@ -152,24 +152,21 @@ public class BookEditScreen extends Screen {
         }
 
         this.updateButtonVisibility();
-        this.clearDisplayCache();
+        this.clearDisplayCacheAfterPageChange();
     }
 
     private void pageForward() {
         if (this.currentPage < this.getNumPages() - 1) {
             this.currentPage++;
-            this.pageEdit.setStart();
         } else {
             this.appendPageToBook();
             if (this.currentPage < this.getNumPages() - 1) {
                 this.currentPage++;
             }
-
-            this.pageEdit.setStart();
         }
 
         this.updateButtonVisibility();
-        this.clearDisplayCache();
+        this.clearDisplayCacheAfterPageChange();
     }
 
     @Override
@@ -474,6 +471,10 @@ public class BookEditScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
+        if (super.mouseClicked(d, e, i)) {
+            return true;
+        }
+
         if (i == 0) {
             long l = Util.getMillis();
             BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
@@ -494,7 +495,7 @@ public class BookEditScreen extends Screen {
             this.lastClickTime = l;
         }
 
-        return super.mouseClicked(d, e, i);
+        return true;
     }
 
     private void selectWord(int i) {
@@ -504,6 +505,10 @@ public class BookEditScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        if (super.mouseDragged(d, e, i, f, g)) {
+            return true;
+        }
+
         if (i == 0) {
             BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
             int j = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new BookEditScreen.Pos2i((int)d, (int)e)));
@@ -511,7 +516,7 @@ public class BookEditScreen extends Screen {
             this.clearDisplayCache();
         }
 
-        return super.mouseDragged(d, e, i, f, g);
+        return true;
     }
 
     private BookEditScreen.DisplayCache getDisplayCache() {
@@ -524,6 +529,11 @@ public class BookEditScreen extends Screen {
 
     private void clearDisplayCache() {
         this.displayCache = null;
+    }
+
+    private void clearDisplayCacheAfterPageChange() {
+        this.pageEdit.setCursorToEnd();
+        this.clearDisplayCache();
     }
 
     private BookEditScreen.DisplayCache rebuildDisplayCache() {

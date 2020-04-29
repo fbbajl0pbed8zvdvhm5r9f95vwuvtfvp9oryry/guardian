@@ -78,8 +78,12 @@ public final class TextColor {
     @Nullable
     public static TextColor parseColor(String string) {
         if (string.startsWith("#")) {
-            int i = Integer.parseInt(string.substring(1), 16);
-            return fromRgb(i);
+            try {
+                int i = Integer.parseInt(string.substring(1), 16);
+                return fromRgb(i);
+            } catch (NumberFormatException numberFormatException) {
+                return null;
+            }
         } else {
             return NAMED_COLORS.get(string);
         }

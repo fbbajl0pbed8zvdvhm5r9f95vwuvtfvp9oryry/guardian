@@ -536,7 +536,7 @@
         {pos: [6, 5, 4], state: "minecraft:air"},
         {pos: [7, 5, 4], state: "minecraft:air"},
         {pos: [8, 5, 4], state: "minecraft:air"},
-        {pos: [9, 5, 4], state: "minecraft:chain"},
+        {pos: [9, 5, 4], state: "minecraft:chain{waterlogged:false}"},
         {pos: [10, 5, 4], state: "minecraft:air"},
         {pos: [11, 5, 4], state: "minecraft:air"},
         {pos: [0, 5, 5], state: "minecraft:air"},
@@ -669,7 +669,7 @@
         "minecraft:jigsaw{orientation:up_north}",
         "minecraft:jigsaw{orientation:up_west}",
         "minecraft:chest{waterlogged:false,facing:north,type:single}",
-        "minecraft:chain",
+        "minecraft:chain{waterlogged:false}",
         "minecraft:lantern{hanging:true}",
         "minecraft:jigsaw{orientation:up_east}"
     ]

@@ -22,18 +22,15 @@ public class SnowyDirtBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
     ) {
-        if (direction != Direction.UP) {
-            return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
-        }
-
-        Block block = blockState2.getBlock();
-        return blockState.setValue(SNOWY, block == Blocks.SNOW_BLOCK || block == Blocks.SNOW);
+        return direction != Direction.UP
+            ? super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2)
+            : blockState.setValue(SNOWY, blockState2.is(Blocks.SNOW_BLOCK) || blockState2.is(Blocks.SNOW));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Block block = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().above()).getBlock();
-        return this.defaultBlockState().setValue(SNOWY, block == Blocks.SNOW_BLOCK || block == Blocks.SNOW);
+        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
+        return this.defaultBlockState().setValue(SNOWY, blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.SNOW));
     }
 
     @Override

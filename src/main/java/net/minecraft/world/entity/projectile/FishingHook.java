@@ -32,7 +32,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -314,8 +313,8 @@ public class FishingHook extends Projectile {
                 double d = this.getX() + g * this.timeUntilHooked * 0.1F;
                 double e = Mth.floor(this.getY()) + 1.0F;
                 double j = this.getZ() + h * this.timeUntilHooked * 0.1F;
-                Block block = serverLevel.getBlockState(new BlockPos(d, e - 1.0, j)).getBlock();
-                if (block == Blocks.WATER) {
+                BlockState blockState = serverLevel.getBlockState(new BlockPos(d, e - 1.0, j));
+                if (blockState.is(Blocks.WATER)) {
                     if (this.random.nextFloat() < 0.15F) {
                         serverLevel.sendParticles(ParticleTypes.BUBBLE, d, e - 0.1F, j, 1, g, 0.1, h, 0.0);
                     }
@@ -362,8 +361,8 @@ public class FishingHook extends Projectile {
                 double q = this.getX() + Mth.sin(o) * p * 0.1F;
                 double r = Mth.floor(this.getY()) + 1.0F;
                 double s = this.getZ() + Mth.cos(o) * p * 0.1F;
-                Block block2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s)).getBlock();
-                if (block2 == Blocks.WATER) {
+                BlockState blockState2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s));
+                if (blockState2.is(Blocks.WATER)) {
                     serverLevel.sendParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                 }
             }
@@ -412,7 +411,7 @@ public class FishingHook extends Projectile {
 
     private FishingHook.OpenWaterType getOpenWaterTypeForBlock(BlockPos blockPos) {
         BlockState blockState = this.level.getBlockState(blockPos);
-        if (!blockState.isAir() && blockState.getBlock() != Blocks.LILY_PAD) {
+        if (!blockState.isAir() && !blockState.is(Blocks.LILY_PAD)) {
             FluidState fluidState = blockState.getFluidState();
             return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty()
                 ? FishingHook.OpenWaterType.INSIDE_WATER

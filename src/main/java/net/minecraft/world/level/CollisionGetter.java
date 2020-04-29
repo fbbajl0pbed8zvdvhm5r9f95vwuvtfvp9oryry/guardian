@@ -102,7 +102,7 @@ public interface CollisionGetter extends BlockGetter {
                         if (blockGetter != null) {
                             mutableBlockPos.set(ix, jx, kx);
                             BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
-                            if ((lx != 1 || blockState.hasLargeCollisionShape()) && (lx != 2 || blockState.getBlock() == Blocks.MOVING_PISTON)) {
+                            if ((lx != 1 || blockState.hasLargeCollisionShape()) && (lx != 2 || blockState.is(Blocks.MOVING_PISTON))) {
                                 VoxelShape voxelShapex = blockState.getCollisionShape(CollisionGetter.this, mutableBlockPos, collisionContext);
                                 if (voxelShapex == Shapes.block()) {
                                     if (aABB.intersects(ix, jx, kx, ix + 1.0, jx + 1.0, kx + 1.0)) {

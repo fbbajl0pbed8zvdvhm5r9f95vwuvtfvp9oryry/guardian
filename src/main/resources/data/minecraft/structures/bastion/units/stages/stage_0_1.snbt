@@ -426,7 +426,7 @@
         {pos: [6, 4, 2], state: "minecraft:air"},
         {pos: [7, 4, 2], state: "minecraft:air"},
         {pos: [8, 4, 2], state: "minecraft:air"},
-        {pos: [9, 4, 2], state: "minecraft:chain"},
+        {pos: [9, 4, 2], state: "minecraft:chain{waterlogged:false}"},
         {pos: [11, 4, 2], state: "minecraft:air"},
         {pos: [0, 4, 3], state: "minecraft:air"},
         {pos: [1, 4, 3], state: "minecraft:air"},
@@ -673,7 +673,7 @@
         "minecraft:polished_blackstone_brick_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}",
         "minecraft:cracked_polished_blackstone_bricks",
         "minecraft:jigsaw{orientation:up_north}",
-        "minecraft:chain",
+        "minecraft:chain{waterlogged:false}",
         "minecraft:lava{level:0}",
         "minecraft:jigsaw{orientation:up_east}"
     ]
