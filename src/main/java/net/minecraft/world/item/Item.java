@@ -17,7 +17,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.Tag;
@@ -28,7 +27,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -44,24 +42,9 @@ import net.minecraft.world.phys.Vec3;
 
 public class Item implements ItemLike {
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
-    private static final ItemPropertyFunction PROPERTY_DAMAGED = (itemStack, level, livingEntity) -> itemStack.isDamaged() ? 1.0F : 0.0F;
-    private static final ItemPropertyFunction PROPERTY_DAMAGE = (itemStack, level, livingEntity) -> Mth.clamp(
-        (float)itemStack.getDamageValue() / itemStack.getMaxDamage(), 0.0F, 1.0F
-    );
-    private static final ItemPropertyFunction PROPERTY_LEFTHANDED = (itemStack, level, livingEntity) -> livingEntity != null
-            && livingEntity.getMainArm() != HumanoidArm.RIGHT
-        ? 1.0F
-        : 0.0F;
-    private static final ItemPropertyFunction PROPERTY_COOLDOWN = (itemStack, level, livingEntity) -> livingEntity instanceof Player
-        ? ((Player)livingEntity).getCooldowns().getCooldownPercent(itemStack.getItem(), 0.0F)
-        : 0.0F;
-    private static final ItemPropertyFunction PROPERTY_CUSTOM_MODEL_DATA = (itemStack, level, livingEntity) -> itemStack.hasTag()
-        ? itemStack.getTag().getInt("CustomModelData")
-        : 0.0F;
     protected static final UUID BASE_ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID BASE_ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     protected static final Random random = new Random();
-    private final Map<ResourceLocation, ItemPropertyFunction> properties = Maps.newHashMap();
     protected final CreativeModeTab category;
     private final Rarity rarity;
     private final int maxStackSize;
@@ -87,9 +70,6 @@ public class Item implements ItemLike {
     }
 
     public Item(Item.Properties properties) {
-        this.addProperty(new ResourceLocation("lefthanded"), PROPERTY_LEFTHANDED);
-        this.addProperty(new ResourceLocation("cooldown"), PROPERTY_COOLDOWN);
-        this.addProperty(new ResourceLocation("custom_model_data"), PROPERTY_CUSTOM_MODEL_DATA);
         this.category = properties.category;
         this.rarity = properties.rarity;
         this.craftingRemainingItem = properties.craftingRemainingItem;
@@ -97,24 +77,9 @@ public class Item implements ItemLike {
         this.maxStackSize = properties.maxStackSize;
         this.foodProperties = properties.foodProperties;
         this.isFireResistant = properties.isFireResistant;
-        if (this.maxDamage > 0) {
-            this.addProperty(new ResourceLocation("damaged"), PROPERTY_DAMAGED);
-            this.addProperty(new ResourceLocation("damage"), PROPERTY_DAMAGE);
-        }
     }
 
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int i) {
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public ItemPropertyFunction getProperty(ResourceLocation resourceLocation) {
-        return this.properties.get(resourceLocation);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasProperties() {
-        return !this.properties.isEmpty();
     }
 
     public boolean verifyTagAfterLoad(CompoundTag compoundTag) {
@@ -128,10 +93,6 @@ public class Item implements ItemLike {
     @Override
     public Item asItem() {
         return this;
-    }
-
-    public final void addProperty(ResourceLocation resourceLocation, ItemPropertyFunction itemPropertyFunction) {
-        this.properties.put(resourceLocation, itemPropertyFunction);
     }
 
     public InteractionResult useOn(UseOnContext useOnContext) {
@@ -188,14 +149,14 @@ public class Item implements ItemLike {
         return false;
     }
 
-    @Override
-    public String toString() {
-        return Registry.ITEM.getKey(this).getPath();
-    }
-
     @Environment(EnvType.CLIENT)
     public Component getDescription() {
         return new TranslatableComponent(this.getDescriptionId());
+    }
+
+    @Override
+    public String toString() {
+        return Registry.ITEM.getKey(this).getPath();
     }
 
     protected String getOrCreateDescriptionId() {
@@ -252,12 +213,12 @@ public class Item implements ItemLike {
     public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
-    }
-
     public Component getName(ItemStack itemStack) {
         return new TranslatableComponent(this.getDescriptionId(itemStack));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
     }
 
     public boolean isFoil(ItemStack itemStack) {
@@ -333,13 +294,13 @@ public class Item implements ItemLike {
         return itemStack.getItem() == Items.CROSSBOW;
     }
 
+    public boolean is(Tag<Item> tag) {
+        return tag.contains(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack getDefaultInstance() {
         return new ItemStack(this);
-    }
-
-    public boolean is(Tag<Item> tag) {
-        return tag.contains(this);
     }
 
     public boolean isEdible() {

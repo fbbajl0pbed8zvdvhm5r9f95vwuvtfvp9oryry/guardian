@@ -333,7 +333,7 @@
         {pos: [3, 13, 0], state: "minecraft:air"},
         {pos: [4, 13, 0], state: "minecraft:air"},
         {pos: [0, 13, 1], state: "minecraft:air"},
-        {pos: [1, 13, 1], state: "minecraft:chain"},
+        {pos: [1, 13, 1], state: "minecraft:chain{waterlogged:false}"},
         {pos: [2, 13, 1], state: "minecraft:air"},
         {pos: [3, 13, 1], state: "minecraft:air"},
         {pos: [4, 13, 1], state: "minecraft:air"},
@@ -414,6 +414,6 @@
         "minecraft:jigsaw{orientation:east_up}",
         "minecraft:jigsaw{orientation:south_up}",
         "minecraft:lantern{hanging:true}",
-        "minecraft:chain"
+        "minecraft:chain{waterlogged:false}"
     ]
 }

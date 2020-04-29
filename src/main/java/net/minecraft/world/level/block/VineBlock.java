@@ -106,7 +106,7 @@ public class VineBlock extends Block {
 
         BooleanProperty booleanProperty = PROPERTY_BY_DIRECTION.get(direction);
         BlockState blockState = blockGetter.getBlockState(blockPos.above());
-        return blockState.getBlock() == this && blockState.getValue(booleanProperty);
+        return blockState.is(this) && blockState.getValue(booleanProperty);
     }
 
     public static boolean isAcceptableNeighbour(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
@@ -131,7 +131,7 @@ public class VineBlock extends Block {
                         blockState2 = blockGetter.getBlockState(blockPos2);
                     }
 
-                    bl = blockState2.getBlock() == this && blockState2.getValue(booleanProperty);
+                    bl = blockState2.is(this) && blockState2.getValue(booleanProperty);
                 }
 
                 blockState = blockState.setValue(booleanProperty, bl);
@@ -220,7 +220,7 @@ public class VineBlock extends Block {
                 if (blockPos.getY() > 0) {
                     BlockPos blockPos6 = blockPos.below();
                     BlockState blockState4 = serverLevel.getBlockState(blockPos6);
-                    if (blockState4.isAir() || blockState4.getBlock() == this) {
+                    if (blockState4.isAir() || blockState4.is(this)) {
                         BlockState blockState5 = blockState4.isAir() ? this.defaultBlockState() : blockState4;
                         BlockState blockState6 = this.copyRandomFaces(blockState, blockState5, random);
                         if (blockState5 != blockState6 && this.hasHorizontalConnection(blockState6)) {
@@ -257,7 +257,7 @@ public class VineBlock extends Block {
         int j = 5;
 
         for (BlockPos blockPos2 : iterable) {
-            if (blockGetter.getBlockState(blockPos2).getBlock() == this) {
+            if (blockGetter.getBlockState(blockPos2).is(this)) {
                 if (--j <= 0) {
                     return false;
                 }
@@ -270,16 +270,14 @@ public class VineBlock extends Block {
     @Override
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         BlockState blockState2 = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        return blockState2.getBlock() == this
-            ? this.countFaces(blockState2) < PROPERTY_BY_DIRECTION.size()
-            : super.canBeReplaced(blockState, blockPlaceContext);
+        return blockState2.is(this) ? this.countFaces(blockState2) < PROPERTY_BY_DIRECTION.size() : super.canBeReplaced(blockState, blockPlaceContext);
     }
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        boolean bl = blockState.getBlock() == this;
+        boolean bl = blockState.is(this);
         BlockState blockState2 = bl ? blockState : this.defaultBlockState();
 
         for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {

@@ -396,7 +396,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     float n = fluidState.getHeight(levelReader, blockPos2);
                     float o = Math.max(m, n);
                     ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA)
-                            && blockState.getBlock() != Blocks.MAGMA_BLOCK
+                            && !blockState.is(Blocks.MAGMA_BLOCK)
                             && !CampfireBlock.isLitCampfire(blockState)
                         ? ParticleTypes.RAIN
                         : ParticleTypes.SMOKE;
@@ -914,7 +914,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.renderChunkLayer(RenderType.solid(), poseStack, d, e, g);
         this.renderChunkLayer(RenderType.cutoutMipped(), poseStack, d, e, g);
         this.renderChunkLayer(RenderType.cutout(), poseStack, d, e, g);
-        Lighting.setupLevel(poseStack.last().pose());
+        if (this.level.dimension.getType() == DimensionType.NETHER) {
+            Lighting.setupNetherLevel(poseStack.last().pose());
+        } else {
+            Lighting.setupLevel(poseStack.last().pose());
+        }
+
         profilerFiller.popPush("entities");
         profilerFiller.push("prepare");
         this.renderedEntities = 0;

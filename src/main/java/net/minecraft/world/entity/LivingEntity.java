@@ -95,6 +95,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -307,7 +308,7 @@ public abstract class LivingEntity extends Entity {
         boolean bl2 = bl && ((Player)this).abilities.invulnerable;
         if (this.isAlive()) {
             if (this.isUnderLiquid(FluidTags.WATER)
-                && this.level.getBlockState(new BlockPos(this.getX(), this.getEyeY(), this.getZ())).getBlock() != Blocks.BUBBLE_COLUMN) {
+                && !this.level.getBlockState(new BlockPos(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)) {
                 if (!this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && !bl2) {
                     this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
                     if (this.getAirSupply() == -20) {
@@ -1339,7 +1340,7 @@ public abstract class LivingEntity extends Entity {
     private boolean trapdoorUsableAsLadder(BlockPos blockPos, BlockState blockState) {
         if (blockState.getValue(TrapDoorBlock.OPEN)) {
             BlockState blockState2 = this.level.getBlockState(blockPos.below());
-            if (blockState2.getBlock() == Blocks.LADDER && blockState2.getValue(LadderBlock.FACING) == blockState.getValue(TrapDoorBlock.FACING)) {
+            if (blockState2.is(Blocks.LADDER) && blockState2.getValue(LadderBlock.FACING) == blockState.getValue(TrapDoorBlock.FACING)) {
                 return true;
             }
         }
@@ -1855,7 +1856,7 @@ public abstract class LivingEntity extends Entity {
         return 0.8F;
     }
 
-    public boolean canFloatInLava() {
+    public boolean canStandOnFluid(Fluid fluid) {
         return false;
     }
 
@@ -1868,97 +1869,8 @@ public abstract class LivingEntity extends Entity {
                 this.fallDistance = 0.0F;
             }
 
-            if (!this.isInWater() || this instanceof Player && ((Player)this).abilities.flying) {
-                if (!this.isInLava() || this instanceof Player && ((Player)this).abilities.flying) {
-                    if (this.isFallFlying()) {
-                        Vec3 vec36 = this.getDeltaMovement();
-                        if (vec36.y > -0.5) {
-                            this.fallDistance = 1.0F;
-                        }
-
-                        Vec3 vec37 = this.getLookAngle();
-                        float l = this.xRot * (float) (Math.PI / 180.0);
-                        double m = Math.sqrt(vec37.x * vec37.x + vec37.z * vec37.z);
-                        double n = Math.sqrt(getHorizontalDistanceSqr(vec36));
-                        double o = vec37.length();
-                        float p = Mth.cos(l);
-                        p = (float)(p * (p * Math.min(1.0, o / 0.4)));
-                        vec36 = this.getDeltaMovement().add(0.0, d * (-1.0 + p * 0.75), 0.0);
-                        if (vec36.y < 0.0 && m > 0.0) {
-                            double q = vec36.y * -0.1 * p;
-                            vec36 = vec36.add(vec37.x * q / m, q, vec37.z * q / m);
-                        }
-
-                        if (l < 0.0F && m > 0.0) {
-                            double r = n * -Mth.sin(l) * 0.04;
-                            vec36 = vec36.add(-vec37.x * r / m, r * 3.2, -vec37.z * r / m);
-                        }
-
-                        if (m > 0.0) {
-                            vec36 = vec36.add((vec37.x / m * n - vec36.x) * 0.1, 0.0, (vec37.z / m * n - vec36.z) * 0.1);
-                        }
-
-                        this.setDeltaMovement(vec36.multiply(0.99F, 0.98F, 0.99F));
-                        this.move(MoverType.SELF, this.getDeltaMovement());
-                        if (this.horizontalCollision && !this.level.isClientSide) {
-                            double s = Math.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement()));
-                            double t = n - s;
-                            float u = (float)(t * 10.0 - 3.0);
-                            if (u > 0.0F) {
-                                this.playSound(this.getFallDamageSound((int)u), 1.0F, 1.0F);
-                                this.hurt(DamageSource.FLY_INTO_WALL, u);
-                            }
-                        }
-
-                        if (this.onGround && !this.level.isClientSide) {
-                            this.setSharedFlag(7, false);
-                        }
-                    } else {
-                        BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
-                        float v = this.level.getBlockState(blockPos).getBlock().getFriction();
-                        float w = this.onGround ? v * 0.91F : 0.91F;
-                        Vec3 vec38 = this.handleRelativeFrictionAndCalculateMovement(vec3, v);
-                        double x = vec38.y;
-                        if (this.hasEffect(MobEffects.LEVITATION)) {
-                            x += (0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec38.y) * 0.2;
-                            this.fallDistance = 0.0F;
-                        } else if (this.level.isClientSide && !this.level.hasChunkAt(blockPos)) {
-                            if (this.getY() > 0.0) {
-                                x = -0.1;
-                            } else {
-                                x = 0.0;
-                            }
-                        } else if (!this.isNoGravity()) {
-                            x -= d;
-                        }
-
-                        this.setDeltaMovement(vec38.x * w, x * 0.98F, vec38.z * w);
-                    }
-                } else if (this.canFloatInLava()) {
-                    float i = 0.6F;
-                    float j = 0.54600006F;
-                    Vec3 vec34 = this.handleRelativeFrictionAndCalculateMovement(vec3, 0.54600006F);
-                    vec34 = vec34.multiply(1.0, 0.8F, 1.0);
-                    vec34 = this.getFluidFallingAdjustedMovement(d, bl, vec34);
-                    this.setDeltaMovement(vec34.x * 0.54600006F, vec34.y, vec34.z * 0.54600006F);
-                    if (this.horizontalCollision && this.isFree(vec34.x, vec34.y + 0.6F - this.getY() + this.yo, vec34.z)) {
-                        this.setDeltaMovement(vec34.x * 0.54600006F, 0.3F, vec34.z * 0.54600006F);
-                    }
-                } else {
-                    double k = this.getY();
-                    this.moveRelative(0.02F, vec3);
-                    this.move(MoverType.SELF, this.getDeltaMovement());
-                    this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
-                    if (!this.isNoGravity()) {
-                        this.setDeltaMovement(this.getDeltaMovement().add(0.0, -d / 4.0, 0.0));
-                    }
-
-                    Vec3 vec35 = this.getDeltaMovement();
-                    if (this.horizontalCollision && this.isFree(vec35.x, vec35.y + 0.6F - this.getY() + k, vec35.z)) {
-                        this.setDeltaMovement(vec35.x, 0.3F, vec35.z);
-                    }
-                }
-            } else {
+            FluidState fluidState = this.level.getFluidState(this.blockPosition());
+            if (this.isInWater() && (!(this instanceof Player) || !((Player)this).abilities.flying) && !this.canStandOnFluid(fluidState.getType())) {
                 double e = this.getY();
                 float f = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
                 float g = 0.02F;
@@ -1993,19 +1905,95 @@ public abstract class LivingEntity extends Entity {
                 if (this.horizontalCollision && this.isFree(vec33.x, vec33.y + 0.6F - this.getY() + e, vec33.z)) {
                     this.setDeltaMovement(vec33.x, 0.3F, vec33.z);
                 }
+            } else if (this.isInLava() && (!(this instanceof Player) || !((Player)this).abilities.flying) && !this.canStandOnFluid(fluidState.getType())) {
+                double i = this.getY();
+                this.moveRelative(0.02F, vec3);
+                this.move(MoverType.SELF, this.getDeltaMovement());
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
+                if (!this.isNoGravity()) {
+                    this.setDeltaMovement(this.getDeltaMovement().add(0.0, -d / 4.0, 0.0));
+                }
+
+                Vec3 vec34 = this.getDeltaMovement();
+                if (this.horizontalCollision && this.isFree(vec34.x, vec34.y + 0.6F - this.getY() + i, vec34.z)) {
+                    this.setDeltaMovement(vec34.x, 0.3F, vec34.z);
+                }
+            } else if (this.isFallFlying()) {
+                Vec3 vec35 = this.getDeltaMovement();
+                if (vec35.y > -0.5) {
+                    this.fallDistance = 1.0F;
+                }
+
+                Vec3 vec36 = this.getLookAngle();
+                float j = this.xRot * (float) (Math.PI / 180.0);
+                double k = Math.sqrt(vec36.x * vec36.x + vec36.z * vec36.z);
+                double l = Math.sqrt(getHorizontalDistanceSqr(vec35));
+                double m = vec36.length();
+                float n = Mth.cos(j);
+                n = (float)(n * (n * Math.min(1.0, m / 0.4)));
+                vec35 = this.getDeltaMovement().add(0.0, d * (-1.0 + n * 0.75), 0.0);
+                if (vec35.y < 0.0 && k > 0.0) {
+                    double o = vec35.y * -0.1 * n;
+                    vec35 = vec35.add(vec36.x * o / k, o, vec36.z * o / k);
+                }
+
+                if (j < 0.0F && k > 0.0) {
+                    double p = l * -Mth.sin(j) * 0.04;
+                    vec35 = vec35.add(-vec36.x * p / k, p * 3.2, -vec36.z * p / k);
+                }
+
+                if (k > 0.0) {
+                    vec35 = vec35.add((vec36.x / k * l - vec35.x) * 0.1, 0.0, (vec36.z / k * l - vec35.z) * 0.1);
+                }
+
+                this.setDeltaMovement(vec35.multiply(0.99F, 0.98F, 0.99F));
+                this.move(MoverType.SELF, this.getDeltaMovement());
+                if (this.horizontalCollision && !this.level.isClientSide) {
+                    double q = Math.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement()));
+                    double r = l - q;
+                    float s = (float)(r * 10.0 - 3.0);
+                    if (s > 0.0F) {
+                        this.playSound(this.getFallDamageSound((int)s), 1.0F, 1.0F);
+                        this.hurt(DamageSource.FLY_INTO_WALL, s);
+                    }
+                }
+
+                if (this.onGround && !this.level.isClientSide) {
+                    this.setSharedFlag(7, false);
+                }
+            } else {
+                BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
+                float t = this.level.getBlockState(blockPos).getBlock().getFriction();
+                float u = this.onGround ? t * 0.91F : 0.91F;
+                Vec3 vec37 = this.handleRelativeFrictionAndCalculateMovement(vec3, t);
+                double v = vec37.y;
+                if (this.hasEffect(MobEffects.LEVITATION)) {
+                    v += (0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec37.y) * 0.2;
+                    this.fallDistance = 0.0F;
+                } else if (this.level.isClientSide && !this.level.hasChunkAt(blockPos)) {
+                    if (this.getY() > 0.0) {
+                        v = -0.1;
+                    } else {
+                        v = 0.0;
+                    }
+                } else if (!this.isNoGravity()) {
+                    v -= d;
+                }
+
+                this.setDeltaMovement(vec37.x * u, v * 0.98F, vec37.z * u);
             }
         }
 
         this.animationSpeedOld = this.animationSpeed;
-        double y = this.getX() - this.xo;
-        double z = this.getZ() - this.zo;
-        double ab = this instanceof FlyingAnimal ? this.getY() - this.yo : 0.0;
-        float bb = Mth.sqrt(y * y + ab * ab + z * z) * 4.0F;
-        if (bb > 1.0F) {
-            bb = 1.0F;
+        double w = this.getX() - this.xo;
+        double x = this.getZ() - this.zo;
+        double y = this instanceof FlyingAnimal ? this.getY() - this.yo : 0.0;
+        float z = Mth.sqrt(w * w + y * y + x * x) * 4.0F;
+        if (z > 1.0F) {
+            z = 1.0F;
         }
 
-        this.animationSpeed = this.animationSpeed + (bb - this.animationSpeed) * 0.4F;
+        this.animationSpeed = this.animationSpeed + (z - this.animationSpeed) * 0.4F;
         this.animationPosition = this.animationPosition + this.animationSpeed;
     }
 
@@ -2043,7 +2031,7 @@ public abstract class LivingEntity extends Entity {
             double d = Mth.clamp(vec3.x, -0.15F, 0.15F);
             double e = Mth.clamp(vec3.z, -0.15F, 0.15F);
             double g = Math.max(vec3.y, -0.15F);
-            if (g < 0.0 && this.getFeetBlockState().getBlock() != Blocks.SCAFFOLDING && this.isSuppressingSlidingDownLadder() && this instanceof Player) {
+            if (g < 0.0 && !this.getFeetBlockState().is(Blocks.SCAFFOLDING) && this.isSuppressingSlidingDownLadder() && this instanceof Player) {
                 g = 0.0;
             }
 
@@ -2314,11 +2302,12 @@ public abstract class LivingEntity extends Entity {
         this.level.getProfiler().pop();
         this.level.getProfiler().push("jump");
         if (this.jumping) {
-            boolean bl = this.isInWater() && this.fluidHeight > 0.0;
-            if (!bl || this.onGround && !(this.fluidHeight > 0.4)) {
+            double k = this.getFluidHeight(FluidTags.WATER);
+            boolean bl = this.isInWater() && k > 0.0;
+            if (!bl || this.onGround && !(k > 0.4)) {
                 if (this.isInLava()) {
                     this.jumpInLiquid(FluidTags.LAVA);
-                } else if ((this.onGround || bl && this.fluidHeight <= 0.4) && this.noJumpDelay == 0) {
+                } else if ((this.onGround || bl && k <= 0.4) && this.noJumpDelay == 0) {
                     this.jumpFromGround();
                     this.noJumpDelay = 10;
                 }

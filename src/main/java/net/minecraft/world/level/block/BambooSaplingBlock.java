@@ -60,7 +60,7 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
             return Blocks.AIR.defaultBlockState();
         }
 
-        if (direction == Direction.UP && blockState2.getBlock() == Blocks.BAMBOO) {
+        if (direction == Direction.UP && blockState2.is(Blocks.BAMBOO)) {
             levelAccessor.setBlock(blockPos, Blocks.BAMBOO.defaultBlockState(), 2);
         }
 
