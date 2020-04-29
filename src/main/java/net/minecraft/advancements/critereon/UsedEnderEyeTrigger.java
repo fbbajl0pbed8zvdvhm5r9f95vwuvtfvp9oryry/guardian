@@ -1,6 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -13,16 +12,16 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<TriggerInstance>
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         MinMaxBounds.Floats floats = MinMaxBounds.Floats.fromJson(jsonObject.get("distance"));
-        return new TriggerInstance(floats);
+        return new TriggerInstance(composite, floats);
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos) {
         double d = serverPlayer.getX() - (double)blockPos.getX();
         double e = serverPlayer.getZ() - (double)blockPos.getZ();
         double f = d * d + e * e;
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(f);
         });
     }
@@ -30,8 +29,8 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<TriggerInstance>
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Floats level;
 
-        public TriggerInstance(MinMaxBounds.Floats floats) {
-            super(UsedEnderEyeTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Floats floats) {
+            super(UsedEnderEyeTrigger.ID, composite);
             this.level = floats;
         }
 

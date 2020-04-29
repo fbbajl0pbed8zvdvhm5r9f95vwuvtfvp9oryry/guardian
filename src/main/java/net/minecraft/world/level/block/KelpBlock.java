@@ -23,7 +23,7 @@ public class KelpBlock extends GrowingPlantHeadBlock implements LiquidBlockConta
     }
 
     protected boolean canGrowInto(BlockState blockState) {
-        return blockState.getBlock() == Blocks.WATER;
+        return blockState.is(Blocks.WATER);
     }
 
     protected Block getBodyBlock() {

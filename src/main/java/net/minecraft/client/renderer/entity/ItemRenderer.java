@@ -23,6 +23,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -150,12 +151,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             bakedModel2 = this.itemModelShaper.getItemModel(itemStack);
         }
 
-        return !item.hasProperties() ? bakedModel2 : this.resolveOverrides(bakedModel2, itemStack, level, livingEntity);
-    }
-
-    private BakedModel resolveOverrides(BakedModel bakedModel, ItemStack itemStack, @Nullable Level level, @Nullable LivingEntity livingEntity) {
-        BakedModel bakedModel2 = bakedModel.getOverrides().resolve(bakedModel, itemStack, level, livingEntity);
-        return bakedModel2 == null ? this.itemModelShaper.getModelManager().getMissingModel() : bakedModel2;
+        ClientLevel clientLevel = level instanceof ClientLevel ? (ClientLevel)level : null;
+        BakedModel bakedModel3 = bakedModel2.getOverrides().resolve(bakedModel2, itemStack, clientLevel, livingEntity);
+        return bakedModel3 == null ? this.itemModelShaper.getModelManager().getMissingModel() : bakedModel3;
     }
 
     public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource) {

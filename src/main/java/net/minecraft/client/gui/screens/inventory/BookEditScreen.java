@@ -160,24 +160,21 @@ public class BookEditScreen extends Screen {
         }
 
         this.updateButtonVisibility();
-        this.clearDisplayCache();
+        this.clearDisplayCacheAfterPageChange();
     }
 
     private void pageForward() {
         if (this.currentPage < this.getNumPages() - 1) {
             ++this.currentPage;
-            this.pageEdit.setStart();
         } else {
             this.appendPageToBook();
             if (this.currentPage < this.getNumPages() - 1) {
                 ++this.currentPage;
             }
-
-            this.pageEdit.setStart();
         }
 
         this.updateButtonVisibility();
-        this.clearDisplayCache();
+        this.clearDisplayCacheAfterPageChange();
     }
 
     public void removed() {
@@ -485,29 +482,33 @@ public class BookEditScreen extends Screen {
     }
 
     public boolean mouseClicked(double d, double e, int i) {
-        if (i == 0) {
-            long l = Util.getMillis();
-            DisplayCache displayCache = this.getDisplayCache();
-            int j = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new Pos2i((int)d, (int)e)));
-            if (j >= 0) {
-                if (j == this.lastIndex && l - this.lastClickTime < 250L) {
-                    if (!this.pageEdit.isSelecting()) {
-                        this.selectWord(j);
+        if (super.mouseClicked(d, e, i)) {
+            return true;
+        } else {
+            if (i == 0) {
+                long l = Util.getMillis();
+                DisplayCache displayCache = this.getDisplayCache();
+                int j = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new Pos2i((int)d, (int)e)));
+                if (j >= 0) {
+                    if (j == this.lastIndex && l - this.lastClickTime < 250L) {
+                        if (!this.pageEdit.isSelecting()) {
+                            this.selectWord(j);
+                        } else {
+                            this.pageEdit.selectAll();
+                        }
                     } else {
-                        this.pageEdit.selectAll();
+                        this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
                     }
-                } else {
-                    this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+
+                    this.clearDisplayCache();
                 }
 
-                this.clearDisplayCache();
+                this.lastIndex = j;
+                this.lastClickTime = l;
             }
 
-            this.lastIndex = j;
-            this.lastClickTime = l;
+            return true;
         }
-
-        return super.mouseClicked(d, e, i);
     }
 
     private void selectWord(int i) {
@@ -516,14 +517,18 @@ public class BookEditScreen extends Screen {
     }
 
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (i == 0) {
-            DisplayCache displayCache = this.getDisplayCache();
-            int j = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new Pos2i((int)d, (int)e)));
-            this.pageEdit.setCursorPos(j, true);
-            this.clearDisplayCache();
-        }
+        if (super.mouseDragged(d, e, i, f, g)) {
+            return true;
+        } else {
+            if (i == 0) {
+                DisplayCache displayCache = this.getDisplayCache();
+                int j = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new Pos2i((int)d, (int)e)));
+                this.pageEdit.setCursorPos(j, true);
+                this.clearDisplayCache();
+            }
 
-        return super.mouseDragged(d, e, i, f, g);
+            return true;
+        }
     }
 
     private DisplayCache getDisplayCache() {
@@ -536,6 +541,11 @@ public class BookEditScreen extends Screen {
 
     private void clearDisplayCache() {
         this.displayCache = null;
+    }
+
+    private void clearDisplayCacheAfterPageChange() {
+        this.pageEdit.setCursorToEnd();
+        this.clearDisplayCache();
     }
 
     private DisplayCache rebuildDisplayCache() {

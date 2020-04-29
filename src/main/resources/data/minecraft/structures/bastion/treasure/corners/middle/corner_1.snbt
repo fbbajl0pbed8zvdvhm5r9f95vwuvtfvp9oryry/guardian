@@ -185,7 +185,7 @@
         {pos: [0, 7, 1], state: "minecraft:air"},
         {pos: [1, 7, 1], state: "minecraft:air"},
         {pos: [2, 7, 1], state: "minecraft:air"},
-        {pos: [3, 7, 1], state: "minecraft:chain"},
+        {pos: [3, 7, 1], state: "minecraft:chain{waterlogged:false}"},
         {pos: [4, 7, 1], state: "minecraft:air"},
         {pos: [0, 7, 2], state: "minecraft:air"},
         {pos: [1, 7, 2], state: "minecraft:air"},
@@ -210,7 +210,7 @@
         {pos: [0, 8, 1], state: "minecraft:air"},
         {pos: [1, 8, 1], state: "minecraft:air"},
         {pos: [2, 8, 1], state: "minecraft:air"},
-        {pos: [3, 8, 1], state: "minecraft:chain"},
+        {pos: [3, 8, 1], state: "minecraft:chain{waterlogged:false}"},
         {pos: [4, 8, 1], state: "minecraft:air"},
         {pos: [0, 8, 2], state: "minecraft:air"},
         {pos: [1, 8, 2], state: "minecraft:air"},
@@ -389,6 +389,6 @@
         "minecraft:blackstone",
         "minecraft:basalt{axis:y}",
         "minecraft:lantern{hanging:true}",
-        "minecraft:chain"
+        "minecraft:chain{waterlogged:false}"
     ]
 }

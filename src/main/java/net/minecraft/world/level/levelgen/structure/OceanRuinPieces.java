@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -210,7 +211,7 @@ public class OceanRuinPieces {
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(m, o, n);
                 BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
 
-                for(FluidState fluidState = blockGetter.getFluidState(mutableBlockPos); (blockState.isAir() || fluidState.is(FluidTags.WATER) || blockState.getBlock().is(BlockTags.ICE)) && o > 1; fluidState = blockGetter.getFluidState(mutableBlockPos)) {
+                for(FluidState fluidState = blockGetter.getFluidState(mutableBlockPos); (blockState.isAir() || fluidState.is(FluidTags.WATER) || blockState.getBlock().is((Tag)BlockTags.ICE)) && o > 1; fluidState = blockGetter.getFluidState(mutableBlockPos)) {
                     --o;
                     mutableBlockPos.set(m, o, n);
                     blockState = blockGetter.getBlockState(mutableBlockPos);

@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -218,7 +219,7 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
                 if (bl7) {
                     return false;
                 } else {
-                    return blockState2.getBlock().is(BlockTags.WALL_POST_OVERRIDE) || isCovered(voxelShape, POST_TEST);
+                    return blockState2.getBlock().is((Tag)BlockTags.WALL_POST_OVERRIDE) || isCovered(voxelShape, POST_TEST);
                 }
             }
         }

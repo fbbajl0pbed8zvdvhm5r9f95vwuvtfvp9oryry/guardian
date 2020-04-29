@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -489,9 +489,12 @@ public class Cat extends TamableAnimal {
 
                     BlockPos blockPos = this.ownerPlayer.blockPosition();
                     BlockState blockState = this.cat.level.getBlockState(blockPos);
-                    if (blockState.getBlock().is(BlockTags.BEDS)) {
-                        Direction direction = (Direction)blockState.getValue(BedBlock.FACING);
-                        this.goalPos = new BlockPos(blockPos.getX() - direction.getStepX(), blockPos.getY(), blockPos.getZ() - direction.getStepZ());
+                    if (blockState.getBlock().is((Tag)BlockTags.BEDS)) {
+                        this.goalPos = (BlockPos)blockState.getOptionalValue(BedBlock.FACING).map((direction) -> {
+                            return blockPos.relative(direction.getOpposite());
+                        }).orElseGet(() -> {
+                            return new BlockPos(blockPos);
+                        });
                         return !this.spaceIsOccupied();
                     }
                 }

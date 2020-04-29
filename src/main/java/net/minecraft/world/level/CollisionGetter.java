@@ -124,7 +124,7 @@ public interface CollisionGetter extends BlockGetter {
                             mutableBlockPos.set(i, j, k);
                             blockState = blockGetter.getBlockState(mutableBlockPos);
                         } while(l == 1 && !blockState.hasLargeCollisionShape());
-                    } while(l == 2 && blockState.getBlock() != Blocks.MOVING_PISTON);
+                    } while(l == 2 && !blockState.is(Blocks.MOVING_PISTON));
 
                     VoxelShape voxelShapex = blockState.getCollisionShape(CollisionGetter.this, mutableBlockPos, collisionContext);
                     if (voxelShapex == Shapes.block()) {

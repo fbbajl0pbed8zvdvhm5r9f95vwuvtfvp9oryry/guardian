@@ -32,6 +32,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -53,7 +54,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -62,7 +62,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 @Environment(EnvType.CLIENT)
 public class ParticleEngine implements PreparableReloadListener {
     private static final List<ParticleRenderType> RENDER_ORDER;
-    protected Level level;
+    protected ClientLevel level;
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
     private final Queue<TrackingEmitter> trackingEmitters = Queues.newArrayDeque();
     private final TextureManager textureManager;
@@ -72,10 +72,10 @@ public class ParticleEngine implements PreparableReloadListener {
     private final Map<ResourceLocation, MutableSpriteSet> spriteSets = Maps.newHashMap();
     private final TextureAtlas textureAtlas;
 
-    public ParticleEngine(Level level, TextureManager textureManager) {
+    public ParticleEngine(ClientLevel clientLevel, TextureManager textureManager) {
         this.textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
         textureManager.register((ResourceLocation)this.textureAtlas.location(), (AbstractTexture)this.textureAtlas);
-        this.level = level;
+        this.level = clientLevel;
         this.textureManager = textureManager;
         this.registerProviders();
     }
@@ -422,8 +422,8 @@ public class ParticleEngine implements PreparableReloadListener {
         }
     }
 
-    public void setLevel(@Nullable Level level) {
-        this.level = level;
+    public void setLevel(@Nullable ClientLevel clientLevel) {
+        this.level = clientLevel;
         this.particles.clear();
         this.trackingEmitters.clear();
     }

@@ -162,7 +162,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     public boolean wonGame;
 
     public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ServerPlayerGameMode serverPlayerGameMode) {
-        super(serverLevel, gameProfile);
+        super(serverLevel, serverLevel.getSharedSpawnPos(), gameProfile);
         this.respawnDimension = DimensionType.OVERWORLD;
         serverPlayerGameMode.player = this;
         this.gameMode = serverPlayerGameMode;
@@ -176,7 +176,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     private void fudgeSpawnLocation(ServerLevel serverLevel) {
         BlockPos blockPos = serverLevel.getSharedSpawnPos();
-        if (serverLevel.dimension.isHasSkyLight() && serverLevel.getLevelData().getGameType() != GameType.ADVENTURE) {
+        if (serverLevel.dimension.isHasSkyLight() && serverLevel.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
             int i = Math.max(0, this.server.getSpawnRadius(serverLevel));
             int j = Mth.floor(serverLevel.getWorldBorder().getDistanceToBorder((double)blockPos.getX(), (double)blockPos.getZ()));
             if (j < i) {
@@ -594,7 +594,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.dimension = dimensionType;
             ServerLevel serverLevel2 = this.server.getLevel(dimensionType);
             LevelData levelData = serverLevel2.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(dimensionType, LevelData.obfuscateSeed(levelData.getSeed()), levelData.getGeneratorType(), this.gameMode.getGameModeForPlayer()));
+            this.connection.send(new ClientboundRespawnPacket(dimensionType, LevelData.obfuscateSeed(levelData.getSeed()), levelData.getGeneratorType(), this.gameMode.getGameModeForPlayer(), true));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             PlayerList playerList = this.server.getPlayerList();
             playerList.sendPlayerPermissionLevel(this);
@@ -1292,7 +1292,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             ServerLevel serverLevel2 = this.getLevel();
             this.dimension = serverLevel.dimension.getType();
             LevelData levelData = serverLevel.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(this.dimension, LevelData.obfuscateSeed(levelData.getSeed()), levelData.getGeneratorType(), this.gameMode.getGameModeForPlayer()));
+            this.connection.send(new ClientboundRespawnPacket(this.dimension, LevelData.obfuscateSeed(levelData.getSeed()), levelData.getGeneratorType(), this.gameMode.getGameModeForPlayer(), true));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             this.server.getPlayerList().sendPlayerPermissionLevel(this);
             serverLevel2.removePlayerImmediately(this);

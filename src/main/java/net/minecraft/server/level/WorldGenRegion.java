@@ -52,7 +52,6 @@ public class WorldGenRegion implements LevelAccessor {
     private final int size;
     private final ServerLevel level;
     private final long seed;
-    private final int seaLevel;
     private final LevelData levelData;
     private final Random random;
     private final Dimension dimension;
@@ -80,7 +79,6 @@ public class WorldGenRegion implements LevelAccessor {
             this.level = serverLevel;
             this.seed = serverLevel.getSeed();
             this.settings = serverLevel.getChunkSource().getGenerator().getSettings();
-            this.seaLevel = serverLevel.getSeaLevel();
             this.levelData = serverLevel.getLevelData();
             this.random = serverLevel.getRandom();
             this.dimension = serverLevel.getDimension();
@@ -303,7 +301,7 @@ public class WorldGenRegion implements LevelAccessor {
     }
 
     public int getSeaLevel() {
-        return this.seaLevel;
+        return this.level.getSeaLevel();
     }
 
     public Random getRandom() {

@@ -58,7 +58,7 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getClickedPos();
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPos);
-        if (blockState.getBlock() == this) {
+        if (blockState.is(this)) {
             return (BlockState)((BlockState)blockState.setValue(TYPE, SlabType.DOUBLE)).setValue(WATERLOGGED, false);
         } else {
             FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPos);

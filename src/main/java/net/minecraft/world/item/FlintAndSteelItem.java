@@ -59,7 +59,9 @@ public class FlintAndSteelItem extends Item {
     }
 
     public static boolean canLightCampFire(BlockState blockState) {
-        return blockState.getBlock().is(BlockTags.CAMPFIRES) && !(Boolean)blockState.getValue(BlockStateProperties.WATERLOGGED) && !(Boolean)blockState.getValue(BlockStateProperties.LIT);
+        return blockState.is(BlockTags.CAMPFIRES, (blockStateBase) -> {
+            return blockStateBase.hasProperty(BlockStateProperties.WATERLOGGED) && blockStateBase.hasProperty(BlockStateProperties.LIT);
+        }) && !(Boolean)blockState.getValue(BlockStateProperties.WATERLOGGED) && !(Boolean)blockState.getValue(BlockStateProperties.LIT);
     }
 
     public static boolean canUse(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
@@ -69,7 +71,7 @@ public class FlintAndSteelItem extends Item {
 
         while(var5.hasNext()) {
             Direction direction = (Direction)var5.next();
-            if (levelAccessor.getBlockState(blockPos.relative(direction)).getBlock() == Blocks.OBSIDIAN && NetherPortalBlock.isPortal(levelAccessor, blockPos) != null) {
+            if (levelAccessor.getBlockState(blockPos.relative(direction)).is(Blocks.OBSIDIAN) && NetherPortalBlock.isPortal(levelAccessor, blockPos) != null) {
                 bl = true;
             }
         }

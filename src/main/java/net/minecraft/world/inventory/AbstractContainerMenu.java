@@ -41,7 +41,7 @@ public abstract class AbstractContainerMenu {
 
     protected static boolean stillValid(ContainerLevelAccess containerLevelAccess, Player player, Block block) {
         return (Boolean)containerLevelAccess.evaluate((level, blockPos) -> {
-            return level.getBlockState(blockPos).getBlock() != block ? false : player.distanceToSqr((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5) <= 64.0;
+            return !level.getBlockState(blockPos).is(block) ? false : player.distanceToSqr((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5) <= 64.0;
         }, true);
     }
 

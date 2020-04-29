@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +24,7 @@ public class NetherForestVegetationFeature extends Feature<BlockPileConfiguratio
     }
 
     public static boolean place(LevelAccessor levelAccessor, Random random, BlockPos blockPos, BlockPileConfiguration blockPileConfiguration, int i, int j) {
-        for(Block block = levelAccessor.getBlockState(blockPos.below()).getBlock(); !block.is(BlockTags.NYLIUM) && blockPos.getY() > 0; block = levelAccessor.getBlockState(blockPos).getBlock()) {
+        for(Block block = levelAccessor.getBlockState(blockPos.below()).getBlock(); !block.is((Tag)BlockTags.NYLIUM) && blockPos.getY() > 0; block = levelAccessor.getBlockState(blockPos).getBlock()) {
             blockPos = blockPos.below();
         }
 

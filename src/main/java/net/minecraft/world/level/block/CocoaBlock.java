@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -48,7 +49,7 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         Block block = levelReader.getBlockState(blockPos.relative((Direction)blockState.getValue(FACING))).getBlock();
-        return block.is(BlockTags.JUNGLE_LOGS);
+        return block.is((Tag)BlockTags.JUNGLE_LOGS);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

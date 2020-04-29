@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
@@ -21,7 +22,7 @@ public class LeadItem extends Item {
         Level level = useOnContext.getLevel();
         BlockPos blockPos = useOnContext.getClickedPos();
         Block block = level.getBlockState(blockPos).getBlock();
-        if (block.is(BlockTags.FENCES)) {
+        if (block.is((Tag)BlockTags.FENCES)) {
             Player player = useOnContext.getPlayer();
             if (!level.isClientSide && player != null) {
                 bindPlayerMobs(player, level, blockPos);

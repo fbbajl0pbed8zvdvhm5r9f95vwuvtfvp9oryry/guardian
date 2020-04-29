@@ -49,7 +49,7 @@ public class SetEntityLookTarget extends Behavior<LivingEntity> {
             list.stream().filter(this.predicate).filter((livingEntity2) -> {
                 return livingEntity2.distanceToSqr(livingEntity) <= (double)this.maxDistSqr;
             }).findFirst().ifPresent((livingEntityx) -> {
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx)));
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
             });
         });
     }

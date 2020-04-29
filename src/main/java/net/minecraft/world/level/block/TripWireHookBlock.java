@@ -104,14 +104,14 @@ public class TripWireHookBlock extends Block {
         for(int k = 1; k < 42; ++k) {
             blockPos3 = blockPos.relative(direction, k);
             BlockState blockState3 = level.getBlockState(blockPos3);
-            if (blockState3.getBlock() == Blocks.TRIPWIRE_HOOK) {
+            if (blockState3.is(Blocks.TRIPWIRE_HOOK)) {
                 if (blockState3.getValue(FACING) == direction.getOpposite()) {
                     j = k;
                 }
                 break;
             }
 
-            if (blockState3.getBlock() != Blocks.TRIPWIRE && k != i) {
+            if (!blockState3.is(Blocks.TRIPWIRE) && k != i) {
                 blockStates[k] = null;
                 bl5 = false;
             } else {
@@ -186,7 +186,7 @@ public class TripWireHookBlock extends Block {
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+        if (!bl && !blockState.is(blockState2.getBlock())) {
             boolean bl2 = (Boolean)blockState.getValue(ATTACHED);
             boolean bl3 = (Boolean)blockState.getValue(POWERED);
             if (bl2 || bl3) {

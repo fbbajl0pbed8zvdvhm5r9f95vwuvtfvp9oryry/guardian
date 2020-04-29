@@ -64,10 +64,9 @@ public class SnowLayerBlock extends Block {
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        Block block = blockState2.getBlock();
-        if (block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER) {
-            if (block != Blocks.HONEY_BLOCK && block != Blocks.SOUL_SAND) {
-                return Block.isFaceFull(blockState2.getCollisionShape(levelReader, blockPos.below()), Direction.UP) || block == this && (Integer)blockState2.getValue(LAYERS) == 8;
+        if (!blockState2.is(Blocks.ICE) && !blockState2.is(Blocks.PACKED_ICE) && !blockState2.is(Blocks.BARRIER)) {
+            if (!blockState2.is(Blocks.HONEY_BLOCK) && !blockState2.is(Blocks.SOUL_SAND)) {
+                return Block.isFaceFull(blockState2.getCollisionShape(levelReader, blockPos.below()), Direction.UP) || blockState2.getBlock() == this && (Integer)blockState2.getValue(LAYERS) == 8;
             } else {
                 return true;
             }
@@ -104,7 +103,7 @@ public class SnowLayerBlock extends Block {
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        if (blockState.getBlock() == this) {
+        if (blockState.is(this)) {
             int i = (Integer)blockState.getValue(LAYERS);
             return (BlockState)blockState.setValue(LAYERS, Math.min(8, i + 1));
         } else {

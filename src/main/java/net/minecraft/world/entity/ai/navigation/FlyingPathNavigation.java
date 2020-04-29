@@ -43,7 +43,7 @@ public class FlyingPathNavigation extends PathNavigation {
         if (!this.isDone()) {
             Vec3 vec32;
             if (this.canUpdatePath()) {
-                this.updatePath();
+                this.followThePath();
             } else if (this.path != null && this.path.getIndex() < this.path.getSize()) {
                 vec32 = this.path.getPos(this.mob, this.path.getIndex());
                 if (Mth.floor(this.mob.getX()) == Mth.floor(vec32.x) && Mth.floor(this.mob.getY()) == Mth.floor(vec32.y) && Mth.floor(this.mob.getZ()) == Mth.floor(vec32.z)) {

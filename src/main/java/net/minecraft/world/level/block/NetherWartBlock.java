@@ -30,7 +30,7 @@ public class NetherWartBlock extends BushBlock {
     }
 
     protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.getBlock() == Blocks.SOUL_SAND;
+        return blockState.is(Blocks.SOUL_SAND);
     }
 
     public boolean isRandomlyTicking(BlockState blockState) {

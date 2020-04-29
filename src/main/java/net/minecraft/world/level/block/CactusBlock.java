@@ -43,7 +43,7 @@ public class CactusBlock extends Block {
         BlockPos blockPos2 = blockPos.above();
         if (serverLevel.isEmptyBlock(blockPos2)) {
             int i;
-            for(i = 1; serverLevel.getBlockState(blockPos.below(i)).getBlock() == this; ++i) {
+            for(i = 1; serverLevel.getBlockState(blockPos.below(i)).is(this); ++i) {
             }
 
             if (i < 3) {
@@ -84,8 +84,8 @@ public class CactusBlock extends Block {
         Material material;
         do {
             if (!var4.hasNext()) {
-                Block block = levelReader.getBlockState(blockPos.below()).getBlock();
-                return (block == Blocks.CACTUS || block == Blocks.SAND || block == Blocks.RED_SAND) && !levelReader.getBlockState(blockPos.above()).getMaterial().isLiquid();
+                BlockState blockState3 = levelReader.getBlockState(blockPos.below());
+                return (blockState3.is(Blocks.CACTUS) || blockState3.is(Blocks.SAND) || blockState3.is(Blocks.RED_SAND)) && !levelReader.getBlockState(blockPos.above()).getMaterial().isLiquid();
             }
 
             direction = (Direction)var4.next();

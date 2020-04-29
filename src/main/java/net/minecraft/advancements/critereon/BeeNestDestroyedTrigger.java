@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
@@ -19,11 +17,11 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(jsonObject);
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("num_bees_inside"));
-        return new TriggerInstance(block, itemPredicate, ints);
+        return new TriggerInstance(composite, block, itemPredicate, ints);
     }
 
     @Nullable
@@ -39,25 +37,26 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
     }
 
     public void trigger(ServerPlayer serverPlayer, Block block, ItemStack itemStack, int i) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(block, itemStack, i);
         });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
+        @Nullable
         private final Block block;
         private final ItemPredicate item;
         private final MinMaxBounds.Ints numBees;
 
-        public TriggerInstance(Block block, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            super(BeeNestDestroyedTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
+            super(BeeNestDestroyedTrigger.ID, composite);
             this.block = block;
             this.item = itemPredicate;
             this.numBees = ints;
         }
 
         public static TriggerInstance destroyedBeeNest(Block block, ItemPredicate.Builder builder, MinMaxBounds.Ints ints) {
-            return new TriggerInstance(block, builder.build(), ints);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, block, builder.build(), ints);
         }
 
         public boolean matches(Block block, ItemStack itemStack, int i) {
@@ -68,8 +67,8 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
             }
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.block != null) {
                 jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
             }

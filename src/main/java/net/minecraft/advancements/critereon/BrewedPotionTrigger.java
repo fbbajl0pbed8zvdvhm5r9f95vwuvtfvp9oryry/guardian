@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
@@ -18,7 +16,7 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         Potion potion = null;
         if (jsonObject.has("potion")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "potion"));
@@ -27,11 +25,11 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
             });
         }
 
-        return new TriggerInstance(potion);
+        return new TriggerInstance(composite, potion);
     }
 
     public void trigger(ServerPlayer serverPlayer, Potion potion) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(potion);
         });
     }
@@ -39,21 +37,21 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final Potion potion;
 
-        public TriggerInstance(@Nullable Potion potion) {
-            super(BrewedPotionTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Potion potion) {
+            super(BrewedPotionTrigger.ID, composite);
             this.potion = potion;
         }
 
         public static TriggerInstance brewedPotion() {
-            return new TriggerInstance((Potion)null);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, (Potion)null);
         }
 
         public boolean matches(Potion potion) {
             return this.potion == null || this.potion == potion;
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.potion != null) {
                 jsonObject.addProperty("potion", Registry.POTION.getKey(this.potion).toString());
             }

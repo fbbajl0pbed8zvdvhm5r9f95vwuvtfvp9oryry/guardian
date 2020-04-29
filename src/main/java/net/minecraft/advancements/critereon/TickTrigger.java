@@ -1,6 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,8 +11,8 @@ public class TickTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        return new TriggerInstance();
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+        return new TriggerInstance(composite);
     }
 
     public void trigger(ServerPlayer serverPlayer) {
@@ -21,8 +20,8 @@ public class TickTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        public TriggerInstance() {
-            super(TickTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite) {
+            super(TickTrigger.ID, composite);
         }
     }
 }

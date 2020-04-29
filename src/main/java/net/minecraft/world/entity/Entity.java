@@ -6,6 +6,8 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.UnmodifiableIterator;
+import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
+import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -65,6 +67,7 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
@@ -157,7 +160,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public int tickCount;
     private int remainingFireTicks;
     protected boolean wasInWater;
-    protected double fluidHeight;
+    protected Object2DoubleMap<Tag<Fluid>> fluidHeight;
     protected boolean wasUnderWater;
     protected boolean isInLava;
     public int invulnerableTime;
@@ -207,6 +210,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.nextFlap = 1.0F;
         this.random = new Random();
         this.remainingFireTicks = -this.getFireImmuneTicks();
+        this.fluidHeight = new Object2DoubleArrayMap(2);
         this.firstTick = true;
         this.uuid = Mth.createInsecureUUID(this.random);
         this.stringUUID = this.uuid.toString();
@@ -326,7 +330,7 @@ public abstract class Entity implements Nameable, CommandSource {
         this.removed = true;
     }
 
-    protected void setPose(Pose pose) {
+    public void setPose(Pose pose) {
         this.entityData.set(DATA_POSE, pose);
     }
 
@@ -554,7 +558,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 double d = vec32.x;
                 double e = vec32.y;
                 double f = vec32.z;
-                if (!block.is(BlockTags.CLIMBABLE)) {
+                if (!block.is((Tag)BlockTags.CLIMBABLE)) {
                     e = 0.0;
                 }
 
@@ -614,7 +618,7 @@ public abstract class Entity implements Nameable, CommandSource {
             BlockPos blockPos2 = blockPos.below();
             BlockState blockState = this.level.getBlockState(blockPos2);
             Block block = blockState.getBlock();
-            if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock) {
+            if (block.is((Tag)BlockTags.FENCES) || block.is((Tag)BlockTags.WALLS) || block instanceof FenceGateBlock) {
                 return blockPos2;
             }
         }
@@ -849,7 +853,7 @@ public abstract class Entity implements Nameable, CommandSource {
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         if (!blockState.getMaterial().isLiquid()) {
             BlockState blockState2 = this.level.getBlockState(blockPos.above());
-            SoundType soundType = blockState2.getBlock() == Blocks.SNOW ? blockState2.getSoundType() : blockState.getSoundType();
+            SoundType soundType = blockState2.is(Blocks.SNOW) ? blockState2.getSoundType() : blockState.getSoundType();
             this.playSound(soundType.getStepSound(), soundType.getVolume() * 0.15F, soundType.getPitch());
         }
     }
@@ -938,7 +942,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     private boolean isInBubbleColumn() {
-        return this.level.getBlockState(this.blockPosition()).getBlock() == Blocks.BUBBLE_COLUMN;
+        return this.level.getBlockState(this.blockPosition()).is(Blocks.BUBBLE_COLUMN);
     }
 
     public boolean isInWaterOrRain() {
@@ -967,6 +971,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     protected boolean updateInWaterStateAndDoFluidPushing() {
+        this.fluidHeight.clear();
         this.updateInWaterStateAndDoWaterCurrentPushing();
         if (this.isInWater()) {
             return true;
@@ -1412,6 +1417,11 @@ public abstract class Entity implements Nameable, CommandSource {
             this.xRot = listTag3.getFloat(1);
             this.yRotO = this.yRot;
             this.xRotO = this.xRot;
+            if (listTag3.isEmpty() && this instanceof Shulker) {
+                this.yRot = 180.0F;
+                this.yRotO = 180.0F;
+            }
+
             this.setYHeadRot(this.yRot);
             this.setYBodyRot(this.yRot);
             this.fallDistance = compoundTag.getFloat("FallDistance");
@@ -2013,7 +2023,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     private static Component removeAction(Component component) {
-        MutableComponent mutableComponent = component.mutableCopy().withStyle((style) -> {
+        MutableComponent mutableComponent = component.toMutable().withStyle((style) -> {
             return style.withClickEvent((ClickEvent)null);
         });
         Iterator var2 = component.getSiblings().iterator();
@@ -2058,7 +2068,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public String toString() {
-        return String.format(Locale.ROOT, "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]", this.getClass().getSimpleName(), this.getName().getContents(), this.id, this.level == null ? "~NULL~" : this.level.getLevelData().getLevelName(), this.getX(), this.getY(), this.getZ());
+        return String.format(Locale.ROOT, "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]", this.getClass().getSimpleName(), this.getName().getContents(), this.id, this.level == null ? "~NULL~" : this.level.toString(), this.getX(), this.getY(), this.getZ());
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
@@ -2748,13 +2758,13 @@ public abstract class Entity implements Nameable, CommandSource {
                 this.setDeltaMovement(this.getDeltaMovement().add(vec3.scale(d)));
             }
 
-            this.fluidHeight = e;
+            this.fluidHeight.put(tag, e);
             return bl2;
         }
     }
 
-    public double getFluidHeight() {
-        return this.fluidHeight;
+    public double getFluidHeight(Tag<Fluid> tag) {
+        return this.fluidHeight.getDouble(tag);
     }
 
     public final float getBbWidth() {

@@ -775,7 +775,7 @@ public class StructureTemplate {
         public List<StructureBlockInfo> blocks(Block block) {
             return (List)this.cache.computeIfAbsent(block, (blockx) -> {
                 return (List)this.blocks.stream().filter((structureBlockInfo) -> {
-                    return structureBlockInfo.state.getBlock() == blockx;
+                    return structureBlockInfo.state.is(blockx);
                 }).collect(Collectors.toList());
             });
         }

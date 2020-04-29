@@ -58,8 +58,6 @@ public class ChatComponent extends GuiComponent {
                 double g = 9.0 * (this.minecraft.options.chatLineSpacing + 1.0);
                 double h = -8.0 * (this.minecraft.options.chatLineSpacing + 1.0) + 4.0 * this.minecraft.options.chatLineSpacing;
                 int m = 0;
-                poseStack.pushPose();
-                poseStack.translate(0.0, 0.0, -100.0);
 
                 int n;
                 int y;
@@ -77,11 +75,15 @@ public class ChatComponent extends GuiComponent {
                             if (bb > 3) {
                                 int s = false;
                                 double t = (double)(-n) * g;
+                                poseStack.pushPose();
+                                poseStack.translate(0.0, 0.0, 50.0);
                                 fill(poseStack, -2, (int)(t - g), 0 + l + 4, (int)t, cb << 24);
                                 RenderSystem.enableBlend();
+                                poseStack.translate(0.0, 0.0, 50.0);
                                 this.minecraft.font.drawShadow(poseStack, guiMessage.getMessage(), 0.0F, (float)((int)(t + h)), 16777215 + (bb << 24));
                                 RenderSystem.disableAlphaTest();
                                 RenderSystem.disableBlend();
+                                poseStack.popPose();
                             }
                         }
                     }
@@ -91,14 +93,17 @@ public class ChatComponent extends GuiComponent {
                 if (!this.chatQueue.isEmpty()) {
                     n = (int)(128.0 * e);
                     x = (int)(255.0 * f);
+                    poseStack.pushPose();
+                    poseStack.translate(0.0, 0.0, 50.0);
                     fill(poseStack, -2, 0, l + 4, 9, x << 24);
                     RenderSystem.enableBlend();
+                    poseStack.translate(0.0, 0.0, 50.0);
                     this.minecraft.font.drawShadow(poseStack, (Component)(new TranslatableComponent("chat.queue", new Object[]{this.chatQueue.size()})), 0.0F, 1.0F, 16777215 + (n << 24));
+                    poseStack.popPose();
                     RenderSystem.disableAlphaTest();
                     RenderSystem.disableBlend();
                 }
 
-                poseStack.popPose();
                 if (bl) {
                     this.minecraft.font.getClass();
                     int w = 9;

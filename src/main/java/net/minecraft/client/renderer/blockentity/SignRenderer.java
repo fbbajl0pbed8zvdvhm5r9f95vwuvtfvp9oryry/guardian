@@ -75,7 +75,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
 
         for(int s = 0; s < 4; ++s) {
             Component component = signBlockEntity.getRenderMessage(s, (componentx) -> {
-                List<Component> list = font.getSplitter().splitLines(componentx, 90, Style.EMPTY, true);
+                List<Component> list = font.getSplitter().splitLines((Component)componentx, 90, Style.EMPTY);
                 return list.isEmpty() ? TextComponent.EMPTY : (Component)list.get(0);
             });
             if (component != null) {

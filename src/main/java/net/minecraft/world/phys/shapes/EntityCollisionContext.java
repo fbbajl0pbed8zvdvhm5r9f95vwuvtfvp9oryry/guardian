@@ -1,31 +1,55 @@
 package net.minecraft.world.phys.shapes;
 
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 
 public class EntityCollisionContext implements CollisionContext {
     protected static final CollisionContext EMPTY;
     private final boolean descending;
     private final double entityBottom;
     private final Item heldItem;
+    private final Predicate<Fluid> canStandOnFluid;
 
-    protected EntityCollisionContext(boolean bl, double d, Item item) {
+    protected EntityCollisionContext(boolean bl, double d, Item item, Predicate<Fluid> predicate) {
         this.descending = bl;
         this.entityBottom = d;
         this.heldItem = item;
+        this.canStandOnFluid = predicate;
     }
 
     @Deprecated
     protected EntityCollisionContext(Entity entity) {
-        this(entity.isDescending(), entity.getY(), entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem().getItem() : Items.AIR);
+        boolean var10001 = entity.isDescending();
+        double var10002 = entity.getY();
+        Item var10003 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem().getItem() : Items.AIR;
+        Predicate var2;
+        if (entity instanceof LivingEntity) {
+            LivingEntity var10004 = (LivingEntity)entity;
+            ((LivingEntity)entity).getClass();
+            var2 = var10004::canStandOnFluid;
+        } else {
+            var2 = (fluid) -> {
+                return false;
+            };
+        }
+
+        this(var10001, var10002, var10003, var2);
     }
 
     public boolean isHoldingItem(Item item) {
         return this.heldItem == item;
+    }
+
+    public boolean canStandOnFluid(FluidState fluidState, FlowingFluid flowingFluid) {
+        return this.canStandOnFluid.test(flowingFluid) && !fluidState.getType().isSame(flowingFluid);
     }
 
     public boolean isDescending() {
@@ -37,7 +61,9 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     static {
-        EMPTY = new EntityCollisionContext(false, -1.7976931348623157E308, Items.AIR) {
+        EMPTY = new EntityCollisionContext(false, -1.7976931348623157E308, Items.AIR, (fluid) -> {
+            return false;
+        }) {
             public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
                 return bl;
             }

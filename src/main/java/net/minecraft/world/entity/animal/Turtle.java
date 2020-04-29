@@ -170,7 +170,7 @@ public class Turtle extends Animal {
     }
 
     public static boolean checkTurtleSpawnRules(EntityType<Turtle> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random) {
-        return blockPos.getY() < levelAccessor.getSeaLevel() + 4 && levelAccessor.getBlockState(blockPos.below()).getBlock() == Blocks.SAND && levelAccessor.getRawBrightness(blockPos, 0) > 8;
+        return blockPos.getY() < levelAccessor.getSeaLevel() + 4 && levelAccessor.getBlockState(blockPos.below()).is(Blocks.SAND) && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
 
     protected void registerGoals() {
@@ -262,7 +262,7 @@ public class Turtle extends Animal {
         if (!this.isGoingHome() && levelReader.getFluidState(blockPos).is(FluidTags.WATER)) {
             return 10.0F;
         } else {
-            return levelReader.getBlockState(blockPos.below()).getBlock() == Blocks.SAND ? 10.0F : levelReader.getBrightness(blockPos) - 0.5F;
+            return levelReader.getBlockState(blockPos.below()).is(Blocks.SAND) ? 10.0F : levelReader.getBrightness(blockPos) - 0.5F;
         }
     }
 
@@ -270,7 +270,7 @@ public class Turtle extends Animal {
         super.aiStep();
         if (this.isAlive() && this.isLayingEgg() && this.layEggCounter >= 1 && this.layEggCounter % 5 == 0) {
             BlockPos blockPos = this.blockPosition();
-            if (this.level.getBlockState(blockPos.below()).getBlock() == Blocks.SAND) {
+            if (this.level.getBlockState(blockPos.below()).is(Blocks.SAND)) {
                 this.level.levelEvent(2001, blockPos, Block.getId(Blocks.SAND.defaultBlockState()));
             }
         }
@@ -337,7 +337,7 @@ public class Turtle extends Animal {
             if (this.mob instanceof Turtle) {
                 Turtle turtle = (Turtle)this.mob;
                 if (turtle.isTravelling()) {
-                    return this.level.getBlockState(blockPos).getBlock() == Blocks.WATER;
+                    return this.level.getBlockState(blockPos).is(Blocks.WATER);
                 }
             }
 
@@ -415,8 +415,7 @@ public class Turtle extends Animal {
         }
 
         protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            Block block = levelReader.getBlockState(blockPos).getBlock();
-            return block == Blocks.WATER;
+            return levelReader.getBlockState(blockPos).is(Blocks.WATER);
         }
     }
 
@@ -472,12 +471,7 @@ public class Turtle extends Animal {
         }
 
         protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            if (!levelReader.isEmptyBlock(blockPos.above())) {
-                return false;
-            } else {
-                Block block = levelReader.getBlockState(blockPos).getBlock();
-                return block == Blocks.SAND;
-            }
+            return !levelReader.isEmptyBlock(blockPos.above()) ? false : levelReader.getBlockState(blockPos).is(Blocks.SAND);
         }
     }
 
@@ -620,7 +614,7 @@ public class Turtle extends Animal {
                     vec32 = RandomPos.getPosTowards(this.turtle, 8, 7, vec3);
                 }
 
-                if (vec32 != null && !bl && this.turtle.level.getBlockState(new BlockPos(vec32)).getBlock() != Blocks.WATER) {
+                if (vec32 != null && !bl && !this.turtle.level.getBlockState(new BlockPos(vec32)).is(Blocks.WATER)) {
                     vec32 = RandomPos.getPosTowards(this.turtle, 16, 5, vec3);
                 }
 

@@ -44,6 +44,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.player.Player;
@@ -64,10 +65,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
-import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
@@ -78,6 +81,7 @@ public class ClientLevel extends Level {
     private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectOpenHashMap();
     private final ClientPacketListener connection;
     private final LevelRenderer levelRenderer;
+    private final ClientLevelData clientLevelData;
     private final Minecraft minecraft = Minecraft.getInstance();
     private final List<AbstractClientPlayer> players = Lists.newArrayList();
     private Scoreboard scoreboard = new Scoreboard();
@@ -89,10 +93,11 @@ public class ClientLevel extends Level {
         object2ObjectArrayMap.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache());
     });
 
-    public ClientLevel(ClientPacketListener clientPacketListener, LevelData levelData, DimensionType dimensionType, int i, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer) {
-        super(levelData, dimensionType, (level, dimension) -> {
+    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, DimensionType dimensionType, int i, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer) {
+        super(clientLevelData, dimensionType, (level, dimension) -> {
             return new ClientChunkCache((ClientLevel)level, i);
         }, supplier, true);
+        this.clientLevelData = clientLevelData;
         this.connection = clientPacketListener;
         this.levelRenderer = levelRenderer;
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8));
@@ -363,7 +368,7 @@ public class ClientLevel extends Level {
             }
         }
 
-        if (bl && blockState.getBlock() == Blocks.BARRIER) {
+        if (bl && blockState.is(Blocks.BARRIER)) {
             this.addParticle(ParticleTypes.BARRIER, (double)m + 0.5, (double)n + 0.5, (double)o + 0.5, 0.0, 0.0, 0.0);
         }
 
@@ -743,6 +748,145 @@ public class ClientLevel extends Level {
             }
 
             return (k / j & 255) << 16 | (l / j & 255) << 8 | m / j & 255;
+        }
+    }
+
+    public BlockPos getSharedSpawnPos() {
+        BlockPos blockPos = new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn());
+        if (!this.getWorldBorder().isWithinBounds(blockPos)) {
+            blockPos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ()));
+        }
+
+        return blockPos;
+    }
+
+    public void setDefaultSpawnPos(BlockPos blockPos) {
+        this.levelData.setSpawn(blockPos);
+    }
+
+    public String toString() {
+        return "ClientLevel";
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class ClientLevelData implements WritableLevelData {
+        private final long seed;
+        private final ChunkGeneratorProvider generatorProvider;
+        private final boolean hardcore;
+        private final GameRules gameRules;
+        private int xSpawn;
+        private int ySpawn;
+        private int zSpawn;
+        private long gameTime;
+        private long dayTime;
+        private boolean raining;
+        private Difficulty difficulty;
+        private boolean difficultyLocked;
+
+        public ClientLevelData(long l, Difficulty difficulty, boolean bl, ChunkGeneratorProvider chunkGeneratorProvider) {
+            this.seed = l;
+            this.difficulty = difficulty;
+            this.hardcore = bl;
+            this.generatorProvider = chunkGeneratorProvider;
+            this.gameRules = new GameRules();
+        }
+
+        public long getSeed() {
+            return this.seed;
+        }
+
+        public int getXSpawn() {
+            return this.xSpawn;
+        }
+
+        public int getYSpawn() {
+            return this.ySpawn;
+        }
+
+        public int getZSpawn() {
+            return this.zSpawn;
+        }
+
+        public long getGameTime() {
+            return this.gameTime;
+        }
+
+        public long getDayTime() {
+            return this.dayTime;
+        }
+
+        public void setXSpawn(int i) {
+            this.xSpawn = i;
+        }
+
+        public void setYSpawn(int i) {
+            this.ySpawn = i;
+        }
+
+        public void setZSpawn(int i) {
+            this.zSpawn = i;
+        }
+
+        public void setGameTime(long l) {
+            this.gameTime = l;
+        }
+
+        public void setDayTime(long l) {
+            this.dayTime = l;
+        }
+
+        public void setSpawn(BlockPos blockPos) {
+            this.xSpawn = blockPos.getX();
+            this.ySpawn = blockPos.getY();
+            this.zSpawn = blockPos.getZ();
+        }
+
+        public boolean isThundering() {
+            return false;
+        }
+
+        public boolean isRaining() {
+            return this.raining;
+        }
+
+        public void setRaining(boolean bl) {
+            this.raining = bl;
+        }
+
+        public boolean isHardcore() {
+            return this.hardcore;
+        }
+
+        public LevelType getGeneratorType() {
+            return this.generatorProvider.getType();
+        }
+
+        public ChunkGeneratorProvider getGeneratorProvider() {
+            return this.generatorProvider;
+        }
+
+        public GameRules getGameRules() {
+            return this.gameRules;
+        }
+
+        public Difficulty getDifficulty() {
+            return this.difficulty;
+        }
+
+        public boolean isDifficultyLocked() {
+            return this.difficultyLocked;
+        }
+
+        public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
+            WritableLevelData.super.fillCrashReportCategory(crashReportCategory);
+        }
+
+        public void setDifficulty(Difficulty difficulty) {
+            this.difficulty = difficulty;
+        }
+
+        public void setDifficultyLocked(boolean bl) {
+            this.difficultyLocked = bl;
         }
     }
 }

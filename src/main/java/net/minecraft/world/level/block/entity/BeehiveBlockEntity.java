@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Bee;
@@ -175,7 +176,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
 
                             if (beeReleaseStatus == BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED) {
                                 bee.dropOffNectar();
-                                if (blockState.getBlock().is(BlockTags.BEEHIVES)) {
+                                if (blockState.getBlock().is((Tag)BlockTags.BEEHIVES)) {
                                     int i = getHoneyLevel(blockState);
                                     if (i < 5) {
                                         int j = this.level.random.nextInt(100) == 0 ? 2 : 1;

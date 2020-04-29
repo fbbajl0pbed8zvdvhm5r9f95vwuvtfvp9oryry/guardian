@@ -201,7 +201,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
                     for(int l = 255; l > (blockPos2 == null ? 0 : blockPos2.getY()); --l) {
                         BlockPos blockPos3 = new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
                         BlockState blockState = blockGetter.getBlockState(blockPos3);
-                        if (blockState.isCollisionShapeFullBlock(blockGetter, blockPos3) && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
+                        if (blockState.isCollisionShapeFullBlock(blockGetter, blockPos3) && (bl || !blockState.is(Blocks.BEDROCK))) {
                             blockPos2 = blockPos3;
                             break;
                         }
@@ -245,7 +245,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
                             blockState = levelChunk.getBlockState(blockPos4);
                             blockPos5 = blockPos4.above();
                             blockPos6 = blockPos4.above(2);
-                        } while(blockState.getBlock() != Blocks.END_STONE);
+                        } while(!blockState.is(Blocks.END_STONE));
                     } while(levelChunk.getBlockState(blockPos5).isCollisionShapeFullBlock(levelChunk, blockPos5));
                 } while(levelChunk.getBlockState(blockPos6).isCollisionShapeFullBlock(levelChunk, blockPos6));
 

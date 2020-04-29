@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -86,6 +87,11 @@ public abstract class AbstractStateHolder<O, S> implements StateHolder<S> {
         } else {
             return (Comparable)property.getValueClass().cast(comparable);
         }
+    }
+
+    public <T extends Comparable<T>> Optional<T> getOptionalValue(Property<T> property) {
+        Comparable<?> comparable = (Comparable)this.values.get(property);
+        return comparable == null ? Optional.empty() : Optional.of(property.getValueClass().cast(comparable));
     }
 
     public <T extends Comparable<T>, V extends T> S setValue(Property<T> property, V comparable) {

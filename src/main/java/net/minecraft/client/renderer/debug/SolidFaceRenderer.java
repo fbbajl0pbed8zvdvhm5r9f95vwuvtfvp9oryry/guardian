@@ -49,7 +49,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 blockPos2 = (BlockPos)var11.next();
                 blockState = blockGetter.getBlockState(blockPos2);
-            } while(blockState.getBlock() == Blocks.AIR);
+            } while(blockState.is(Blocks.AIR));
 
             VoxelShape voxelShape = blockState.getShape(blockGetter, blockPos2);
             Iterator var15 = voxelShape.toAabbs().iterator();

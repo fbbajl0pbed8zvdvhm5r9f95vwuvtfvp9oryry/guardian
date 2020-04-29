@@ -43,7 +43,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
     }
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState2.getBlock() != blockState.getBlock()) {
+        if (!blockState2.is(blockState.getBlock())) {
             this.trySpawnGolem(level, blockPos);
         }
     }
@@ -157,7 +157,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
     static {
         FACING = HorizontalDirectionalBlock.FACING;
         PUMPKINS_PREDICATE = (blockState) -> {
-            return blockState != null && (blockState.getBlock() == Blocks.CARVED_PUMPKIN || blockState.getBlock() == Blocks.JACK_O_LANTERN);
+            return blockState != null && (blockState.is(Blocks.CARVED_PUMPKIN) || blockState.is(Blocks.JACK_O_LANTERN));
         };
     }
 }

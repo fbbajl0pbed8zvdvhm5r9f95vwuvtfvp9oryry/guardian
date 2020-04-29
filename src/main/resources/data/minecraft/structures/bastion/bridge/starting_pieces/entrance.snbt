@@ -12016,7 +12016,7 @@
         {pos: [8, 23, 16], state: "minecraft:air"},
         {pos: [9, 23, 16], state: "minecraft:air"},
         {pos: [10, 23, 16], state: "minecraft:air"},
-        {pos: [11, 23, 16], state: "minecraft:chain"},
+        {pos: [11, 23, 16], state: "minecraft:chain{waterlogged:false}"},
         {pos: [12, 23, 16], state: "minecraft:air"},
         {pos: [13, 23, 16], state: "minecraft:air"},
         {pos: [14, 23, 16], state: "minecraft:air"},
@@ -12409,7 +12409,7 @@
         {pos: [7, 24, 15], state: "minecraft:air"},
         {pos: [8, 24, 15], state: "minecraft:air"},
         {pos: [9, 24, 15], state: "minecraft:air"},
-        {pos: [10, 24, 15], state: "minecraft:chain"},
+        {pos: [10, 24, 15], state: "minecraft:chain{waterlogged:false}"},
         {pos: [11, 24, 15], state: "minecraft:air"},
         {pos: [12, 24, 15], state: "minecraft:air"},
         {pos: [13, 24, 15], state: "minecraft:air"},
@@ -12418,7 +12418,7 @@
         {pos: [8, 24, 16], state: "minecraft:air"},
         {pos: [9, 24, 16], state: "minecraft:air"},
         {pos: [10, 24, 16], state: "minecraft:air"},
-        {pos: [11, 24, 16], state: "minecraft:chain"},
+        {pos: [11, 24, 16], state: "minecraft:chain{waterlogged:false}"},
         {pos: [12, 24, 16], state: "minecraft:air"},
         {pos: [13, 24, 16], state: "minecraft:air"},
         {pos: [14, 24, 16], state: "minecraft:air"},
@@ -13769,6 +13769,6 @@
         "minecraft:polished_blackstone_brick_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}",
         "minecraft:chest{waterlogged:false,facing:south,type:single}",
         "minecraft:lantern{hanging:true}",
-        "minecraft:chain"
+        "minecraft:chain{waterlogged:false}"
     ]
 }

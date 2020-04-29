@@ -103,7 +103,7 @@ public class UpgradeData {
             int k = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 1 : (bl2 ? 0 : 15));
             int l = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
             int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
+            int n = chunkPos.getMinBlockZ() + (bl5 && (bl || bl2) ? 14 : (bl4 ? 0 : 15));
             Direction[] directions = Direction.values();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             Iterator var18 = BlockPos.betweenClosed(k, 0, m, l, level.getMaxBuildHeight() - 1, n).iterator();
@@ -236,7 +236,7 @@ public class UpgradeData {
         },
         CHEST(new Block[]{Blocks.CHEST, Blocks.TRAPPED_CHEST}) {
             public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-                if (blockState2.getBlock() == blockState.getBlock() && direction.getAxis().isHorizontal() && blockState.getValue(ChestBlock.TYPE) == ChestType.SINGLE && blockState2.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
+                if (blockState2.is(blockState.getBlock()) && direction.getAxis().isHorizontal() && blockState.getValue(ChestBlock.TYPE) == ChestType.SINGLE && blockState2.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
                     Direction direction2 = (Direction)blockState.getValue(ChestBlock.FACING);
                     if (direction.getAxis() != direction2.getAxis() && direction2 == blockState2.getValue(ChestBlock.FACING)) {
                         ChestType chestType = direction == direction2.getClockWise() ? ChestType.LEFT : ChestType.RIGHT;
@@ -326,7 +326,7 @@ public class UpgradeData {
             public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
                 if ((Integer)blockState.getValue(StemBlock.AGE) == 7) {
                     StemGrownBlock stemGrownBlock = ((StemBlock)blockState.getBlock()).getFruit();
-                    if (blockState2.getBlock() == stemGrownBlock) {
+                    if (blockState2.is(stemGrownBlock)) {
                         return (BlockState)stemGrownBlock.getAttachedStem().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction);
                     }
                 }

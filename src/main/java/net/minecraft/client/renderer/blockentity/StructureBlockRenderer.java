@@ -114,7 +114,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                 blockPos4 = (BlockPos)var9.next();
                 BlockState blockState = blockGetter.getBlockState(blockPos4);
                 bl2 = blockState.isAir();
-                bl3 = blockState.getBlock() == Blocks.STRUCTURE_VOID;
+                bl3 = blockState.is(Blocks.STRUCTURE_VOID);
             } while(!bl2 && !bl3);
 
             float f = bl2 ? 0.05F : 0.0F;

@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -13,12 +14,17 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 
 public class EntityPredicate {
     public static final EntityPredicate ANY;
-    public static final EntityPredicate[] ANY_ARRAY;
     private final EntityTypePredicate entityType;
     private final DistancePredicate distanceToPlayer;
     private final LocationPredicate location;
@@ -114,21 +120,6 @@ public class EntityPredicate {
         }
     }
 
-    public static EntityPredicate[] fromJsonArray(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, "entities");
-            EntityPredicate[] entityPredicates = new EntityPredicate[jsonArray.size()];
-
-            for(int i = 0; i < jsonArray.size(); ++i) {
-                entityPredicates[i] = fromJson(jsonArray.get(i));
-            }
-
-            return entityPredicates;
-        } else {
-            return ANY_ARRAY;
-        }
-    }
-
     public JsonElement serializeToJson() {
         if (this == ANY) {
             return JsonNull.INSTANCE;
@@ -152,29 +143,88 @@ public class EntityPredicate {
         }
     }
 
-    public static JsonElement serializeArrayToJson(EntityPredicate[] entityPredicates) {
-        if (entityPredicates == ANY_ARRAY) {
-            return JsonNull.INSTANCE;
-        } else {
-            JsonArray jsonArray = new JsonArray();
-            EntityPredicate[] var2 = entityPredicates;
-            int var3 = entityPredicates.length;
-
-            for(int var4 = 0; var4 < var3; ++var4) {
-                EntityPredicate entityPredicate = var2[var4];
-                JsonElement jsonElement = entityPredicate.serializeToJson();
-                if (!jsonElement.isJsonNull()) {
-                    jsonArray.add(jsonElement);
-                }
-            }
-
-            return jsonArray;
-        }
+    public static LootContext createContext(ServerPlayer serverPlayer, Entity entity) {
+        return (new LootContext.Builder(serverPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, entity).withParameter(LootContextParams.BLOCK_POS, entity.blockPosition()).withParameter(LootContextParams.ORIGIN, serverPlayer.position()).withRandom(serverPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_ENTITY);
     }
 
     static {
         ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, FishingHookPredicate.ANY, (String)null, (ResourceLocation)null);
-        ANY_ARRAY = new EntityPredicate[0];
+    }
+
+    public static class Composite {
+        public static final Composite ANY = new Composite(new LootItemCondition[0]);
+        private final LootItemCondition[] conditions;
+        private final Predicate<LootContext> compositePredicates;
+
+        private Composite(LootItemCondition[] lootItemConditions) {
+            this.conditions = lootItemConditions;
+            this.compositePredicates = LootItemConditions.andConditions(lootItemConditions);
+        }
+
+        public static Composite fromJson(JsonObject jsonObject, String string, DeserializationContext deserializationContext) {
+            JsonElement jsonElement = jsonObject.get(string);
+            return fromElement(string, deserializationContext, jsonElement);
+        }
+
+        public static Composite[] fromJsonArray(JsonObject jsonObject, String string, DeserializationContext deserializationContext) {
+            JsonElement jsonElement = jsonObject.get(string);
+            if (jsonElement != null && !jsonElement.isJsonNull()) {
+                JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, string);
+                Composite[] composites = new Composite[jsonArray.size()];
+
+                for(int i = 0; i < jsonArray.size(); ++i) {
+                    composites[i] = fromElement(string + "[" + i + "]", deserializationContext, jsonArray.get(i));
+                }
+
+                return composites;
+            } else {
+                return new Composite[0];
+            }
+        }
+
+        private static Composite fromElement(String string, DeserializationContext deserializationContext, @Nullable JsonElement jsonElement) {
+            if (jsonElement != null && jsonElement.isJsonArray()) {
+                LootItemCondition[] lootItemConditions = deserializationContext.deserializeConditions(jsonElement.getAsJsonArray(), deserializationContext.getAdvancementId().toString() + "/" + string, LootContextParamSets.ADVANCEMENT_ENTITY);
+                return new Composite(lootItemConditions);
+            } else {
+                EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonElement);
+                return wrap(entityPredicate);
+            }
+        }
+
+        public static Composite wrap(EntityPredicate entityPredicate) {
+            if (entityPredicate == EntityPredicate.ANY) {
+                return ANY;
+            } else {
+                LootItemCondition lootItemCondition = LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, entityPredicate).build();
+                return new Composite(new LootItemCondition[]{lootItemCondition});
+            }
+        }
+
+        public boolean matches(LootContext lootContext) {
+            return this.compositePredicates.test(lootContext);
+        }
+
+        public JsonElement toJson(SerializationContext serializationContext) {
+            return (JsonElement)(this.conditions.length == 0 ? JsonNull.INSTANCE : serializationContext.serializeConditions(this.conditions));
+        }
+
+        public static JsonElement toJson(Composite[] composites, SerializationContext serializationContext) {
+            if (composites.length == 0) {
+                return JsonNull.INSTANCE;
+            } else {
+                JsonArray jsonArray = new JsonArray();
+                Composite[] var3 = composites;
+                int var4 = composites.length;
+
+                for(int var5 = 0; var5 < var4; ++var5) {
+                    Composite composite = var3[var5];
+                    jsonArray.add(composite.toJson(serializationContext));
+                }
+
+                return jsonArray;
+            }
+        }
     }
 
     public static class Builder {

@@ -45,10 +45,9 @@ public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
     }
 
     private void followPlayer(Villager villager) {
-        EntityTracker entityTracker = new EntityTracker(villager.getTradingPlayer());
         Brain<?> brain = villager.getBrain();
-        brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(entityTracker, this.speedModifier, 2)));
-        brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)entityTracker);
+        brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(villager.getTradingPlayer(), false), this.speedModifier, 2)));
+        brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(villager.getTradingPlayer(), true)));
     }
 }
 

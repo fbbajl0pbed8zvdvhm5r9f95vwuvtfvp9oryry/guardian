@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -91,7 +92,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
+        if (!blockState.is(blockState2.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
             if (blockEntity instanceof CampfireBlockEntity) {
                 Containers.dropContents(level, blockPos, ((CampfireBlockEntity)blockEntity).getItems());
@@ -118,7 +119,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     private boolean isSmokeSource(BlockState blockState) {
-        return blockState.getBlock() == Blocks.HAY_BLOCK;
+        return blockState.is(Blocks.HAY_BLOCK);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -212,7 +213,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     public static boolean isLitCampfire(BlockState blockState) {
-        return blockState.getBlock().is(BlockTags.CAMPFIRES) && blockState.hasProperty(LIT) && (Boolean)blockState.getValue(LIT);
+        return blockState.getBlock().is((Tag)BlockTags.CAMPFIRES) && blockState.hasProperty(LIT) && (Boolean)blockState.getValue(LIT);
     }
 
     public FluidState getFluidState(BlockState blockState) {

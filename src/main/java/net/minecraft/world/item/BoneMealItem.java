@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -70,7 +71,7 @@ public class BoneMealItem extends Item {
     }
 
     public static boolean growWaterPlant(ItemStack itemStack, Level level, BlockPos blockPos, @Nullable Direction direction) {
-        if (level.getBlockState(blockPos).getBlock() == Blocks.WATER && level.getFluidState(blockPos).getAmount() == 8) {
+        if (level.getBlockState(blockPos).is(Blocks.WATER) && level.getFluidState(blockPos).getAmount() == 8) {
             if (!(level instanceof ServerLevel)) {
                 return true;
             } else {
@@ -97,7 +98,7 @@ public class BoneMealItem extends Item {
                         }
                     }
 
-                    if (blockState.getBlock().is(BlockTags.WALL_CORALS)) {
+                    if (blockState.getBlock().is((Tag)BlockTags.WALL_CORALS)) {
                         for(k = 0; !blockState.canSurvive(level, blockPos2) && k < 4; ++k) {
                             blockState = (BlockState)blockState.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
                         }
@@ -105,9 +106,9 @@ public class BoneMealItem extends Item {
 
                     if (blockState.canSurvive(level, blockPos2)) {
                         BlockState blockState2 = level.getBlockState(blockPos2);
-                        if (blockState2.getBlock() == Blocks.WATER && level.getFluidState(blockPos2).getAmount() == 8) {
+                        if (blockState2.is(Blocks.WATER) && level.getFluidState(blockPos2).getAmount() == 8) {
                             level.setBlock(blockPos2, blockState, 3);
-                        } else if (blockState2.getBlock() == Blocks.SEAGRASS && random.nextInt(10) == 0) {
+                        } else if (blockState2.is(Blocks.SEAGRASS) && random.nextInt(10) == 0) {
                             ((BonemealableBlock)Blocks.SEAGRASS).performBonemeal((ServerLevel)level, random, blockPos2, blockState2);
                         }
                     }

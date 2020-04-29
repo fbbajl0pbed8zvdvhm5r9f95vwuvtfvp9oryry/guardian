@@ -56,7 +56,7 @@ public class McRegionUpgrader {
         BiomeSourceType<FixedBiomeSourceSettings, FixedBiomeSource> biomeSourceType = BiomeSourceType.FIXED;
         BiomeSourceType<OverworldBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSource biomeSource2;
-        if (worldData != null && worldData.getLevelData(DimensionType.OVERWORLD).getGeneratorType() == LevelType.FLAT) {
+        if (worldData != null && worldData.overworldData().getGeneratorType() == LevelType.FLAT) {
             biomeSource2 = biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(worldData.getSeed())).setBiome(Biomes.PLAINS));
         } else {
             biomeSource2 = biomeSourceType2.create(biomeSourceType2.createSettings(l));

@@ -21,7 +21,7 @@ public class BlockMatchTest extends RuleTest {
     }
 
     public boolean test(BlockState blockState, Random random) {
-        return blockState.getBlock() == this.block;
+        return blockState.is(this.block);
     }
 
     protected RuleTestType getType() {

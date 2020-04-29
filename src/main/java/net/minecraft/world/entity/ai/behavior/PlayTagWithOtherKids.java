@@ -57,8 +57,8 @@ public class PlayTagWithOtherKids extends Behavior<PathfinderMob> {
     private static void chaseKid(PathfinderMob pathfinderMob, LivingEntity livingEntity) {
         Brain<?> brain = pathfinderMob.getBrain();
         brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntity);
-        brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntity)));
-        brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntity), 0.6F, 1)));
+        brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntity, true)));
+        brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntity, false), 0.6F, 1)));
     }
 
     private Optional<LivingEntity> findSomeoneToChase(PathfinderMob pathfinderMob) {

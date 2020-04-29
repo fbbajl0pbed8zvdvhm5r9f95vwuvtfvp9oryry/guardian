@@ -44,7 +44,7 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
                 return livingEntity2.distanceToSqr(livingEntity) <= (double)this.interactionRangeSqr;
             }).filter(this::isMatchingTarget).findFirst().ifPresent((livingEntityx) -> {
                 brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntityx);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx)));
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
             });
         });
     }

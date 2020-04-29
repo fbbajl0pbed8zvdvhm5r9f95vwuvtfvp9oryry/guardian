@@ -106,7 +106,7 @@ public class FallingBlockEntity extends Entity {
             BlockPos blockPos2;
             if (this.time++ == 0) {
                 blockPos2 = this.blockPosition();
-                if (this.level.getBlockState(blockPos2).getBlock() == block) {
+                if (this.level.getBlockState(blockPos2).is(block)) {
                     this.level.removeBlock(blockPos2, false);
                 } else if (!this.level.isClientSide) {
                     this.remove();
@@ -143,7 +143,7 @@ public class FallingBlockEntity extends Entity {
                 } else {
                     BlockState blockState = this.level.getBlockState(blockPos2);
                     this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
-                    if (blockState.getBlock() != Blocks.MOVING_PISTON) {
+                    if (!blockState.is(Blocks.MOVING_PISTON)) {
                         this.remove();
                         if (!this.cancelDrop) {
                             boolean bl3 = blockState.canBeReplaced(new DirectionalPlaceContext(this.level, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP));

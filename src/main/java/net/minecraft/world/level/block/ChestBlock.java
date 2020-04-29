@@ -89,7 +89,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
 
-        if (blockState2.getBlock() == this && direction.getAxis().isHorizontal()) {
+        if (blockState2.is(this) && direction.getAxis().isHorizontal()) {
             ChestType chestType = (ChestType)blockState2.getValue(TYPE);
             if (blockState.getValue(TYPE) == ChestType.SINGLE && chestType != ChestType.SINGLE && blockState.getValue(FACING) == blockState2.getValue(FACING) && getConnectedDirection(blockState2) == direction.getOpposite()) {
                 return (BlockState)blockState.setValue(TYPE, chestType.getOpposite());
@@ -156,7 +156,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     @Nullable
     private Direction candidatePartnerFacing(BlockPlaceContext blockPlaceContext, Direction direction) {
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().relative(direction));
-        return blockState.getBlock() == this && blockState.getValue(TYPE) == ChestType.SINGLE ? (Direction)blockState.getValue(FACING) : null;
+        return blockState.is(this) && blockState.getValue(TYPE) == ChestType.SINGLE ? (Direction)blockState.getValue(FACING) : null;
     }
 
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
@@ -170,7 +170,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
+        if (!blockState.is(blockState2.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
             if (blockEntity instanceof Container) {
                 Containers.dropContents(level, blockPos, (Container)blockEntity);

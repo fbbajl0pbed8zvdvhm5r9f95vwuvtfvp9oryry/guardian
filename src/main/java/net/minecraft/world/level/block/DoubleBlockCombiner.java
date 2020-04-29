@@ -26,7 +26,7 @@ public class DoubleBlockCombiner {
             } else {
                 BlockPos blockPos2 = blockPos.relative((Direction)function2.apply(blockState));
                 BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-                if (blockState2.getBlock() == blockState.getBlock()) {
+                if (blockState2.is(blockState.getBlock())) {
                     BlockType blockType2 = (BlockType)function.apply(blockState2);
                     if (blockType2 != DoubleBlockCombiner.BlockType.SINGLE && blockType != blockType2 && blockState2.getValue(directionProperty) == blockState.getValue(directionProperty)) {
                         if (biPredicate.test(levelAccessor, blockPos2)) {

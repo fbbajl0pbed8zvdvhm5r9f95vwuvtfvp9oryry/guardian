@@ -74,10 +74,9 @@ public class BambooBlock extends Block implements BonemealableBlock {
         } else {
             BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().below());
             if (blockState.is(BlockTags.BAMBOO_PLANTABLE_ON)) {
-                Block block = blockState.getBlock();
-                if (block == Blocks.BAMBOO_SAPLING) {
+                if (blockState.is(Blocks.BAMBOO_SAPLING)) {
                     return (BlockState)this.defaultBlockState().setValue(AGE, 0);
-                } else if (block == Blocks.BAMBOO) {
+                } else if (blockState.is(Blocks.BAMBOO)) {
                     int i = (Integer)blockState.getValue(AGE) > 0 ? 1 : 0;
                     return (BlockState)this.defaultBlockState().setValue(AGE, i);
                 } else {
@@ -121,7 +120,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
             levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
-        if (direction == Direction.UP && blockState2.getBlock() == Blocks.BAMBOO && (Integer)blockState2.getValue(AGE) > (Integer)blockState.getValue(AGE)) {
+        if (direction == Direction.UP && blockState2.is(Blocks.BAMBOO) && (Integer)blockState2.getValue(AGE) > (Integer)blockState.getValue(AGE)) {
             levelAccessor.setBlock(blockPos, (BlockState)blockState.cycle(AGE), 2);
         }
 
@@ -168,10 +167,10 @@ public class BambooBlock extends Block implements BonemealableBlock {
         BlockState blockState3 = level.getBlockState(blockPos2);
         BambooLeaves bambooLeaves = BambooLeaves.NONE;
         if (i >= 1) {
-            if (blockState2.getBlock() == Blocks.BAMBOO && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
-                if (blockState2.getBlock() == Blocks.BAMBOO && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
+            if (blockState2.is(Blocks.BAMBOO) && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
+                if (blockState2.is(Blocks.BAMBOO) && blockState2.getValue(LEAVES) != BambooLeaves.NONE) {
                     bambooLeaves = BambooLeaves.LARGE;
-                    if (blockState3.getBlock() == Blocks.BAMBOO) {
+                    if (blockState3.is(Blocks.BAMBOO)) {
                         level.setBlock(blockPos.below(), (BlockState)blockState2.setValue(LEAVES, BambooLeaves.SMALL), 3);
                         level.setBlock(blockPos2, (BlockState)blockState3.setValue(LEAVES, BambooLeaves.NONE), 3);
                     }
@@ -181,14 +180,14 @@ public class BambooBlock extends Block implements BonemealableBlock {
             }
         }
 
-        int j = (Integer)blockState.getValue(AGE) != 1 && blockState3.getBlock() != Blocks.BAMBOO ? 0 : 1;
+        int j = (Integer)blockState.getValue(AGE) != 1 && !blockState3.is(Blocks.BAMBOO) ? 0 : 1;
         int k = (i < 11 || !(random.nextFloat() < 0.25F)) && i != 15 ? 0 : 1;
         level.setBlock(blockPos.above(), (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(AGE, j)).setValue(LEAVES, bambooLeaves)).setValue(STAGE, k), 3);
     }
 
     protected int getHeightAboveUpToMax(BlockGetter blockGetter, BlockPos blockPos) {
         int i;
-        for(i = 0; i < 16 && blockGetter.getBlockState(blockPos.above(i + 1)).getBlock() == Blocks.BAMBOO; ++i) {
+        for(i = 0; i < 16 && blockGetter.getBlockState(blockPos.above(i + 1)).is(Blocks.BAMBOO); ++i) {
         }
 
         return i;
@@ -196,7 +195,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
 
     protected int getHeightBelowUpToMax(BlockGetter blockGetter, BlockPos blockPos) {
         int i;
-        for(i = 0; i < 16 && blockGetter.getBlockState(blockPos.below(i + 1)).getBlock() == Blocks.BAMBOO; ++i) {
+        for(i = 0; i < 16 && blockGetter.getBlockState(blockPos.below(i + 1)).is(Blocks.BAMBOO); ++i) {
         }
 
         return i;

@@ -188,7 +188,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             BlockState blockState = this.level.getBlockState(blockPos);
             Direction direction2;
             if (!blockState.isAir()) {
-                if (blockState.getBlock() == Blocks.MOVING_PISTON) {
+                if (blockState.is(Blocks.MOVING_PISTON)) {
                     direction2 = (Direction)blockState.getValue(PistonBaseBlock.FACING);
                     if (this.level.isEmptyBlock(blockPos.relative(direction2))) {
                         blockPos = blockPos.relative(direction2);
@@ -196,7 +196,7 @@ public class Shulker extends AbstractGolem implements Enemy {
                     } else {
                         this.teleportSomewhere();
                     }
-                } else if (blockState.getBlock() == Blocks.PISTON_HEAD) {
+                } else if (blockState.is(Blocks.PISTON_HEAD)) {
                     direction2 = (Direction)blockState.getValue(PistonHeadBlock.FACING);
                     if (this.level.isEmptyBlock(blockPos.relative(direction2))) {
                         blockPos = blockPos.relative(direction2);

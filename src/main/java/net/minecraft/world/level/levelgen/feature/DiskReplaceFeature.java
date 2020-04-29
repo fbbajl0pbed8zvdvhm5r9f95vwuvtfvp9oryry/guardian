@@ -37,7 +37,7 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
 
                             while(var16.hasNext()) {
                                 BlockState blockState2 = (BlockState)var16.next();
-                                if (blockState2.getBlock() == blockState.getBlock()) {
+                                if (blockState2.is(blockState.getBlock())) {
                                     levelAccessor.setBlock(blockPos2, diskConfiguration.state, 2);
                                     ++i;
                                     break;

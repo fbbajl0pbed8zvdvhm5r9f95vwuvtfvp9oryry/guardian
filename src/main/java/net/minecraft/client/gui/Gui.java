@@ -50,6 +50,7 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.MenuProvider;
@@ -262,7 +263,7 @@ public class Gui extends GuiComponent {
 
                     u = r << 24 & -16777216;
                     v = font.width(this.overlayMessageString);
-                    this.drawBackdrop(poseStack, font, -4, v);
+                    this.drawBackdrop(poseStack, font, -4, v, 16777215 | u);
                     font.draw(poseStack, this.overlayMessageString, (float)(-v / 2), -4.0F, t | u);
                     RenderSystem.disableBlend();
                     RenderSystem.popMatrix();
@@ -294,14 +295,14 @@ public class Gui extends GuiComponent {
                     RenderSystem.scalef(4.0F, 4.0F, 4.0F);
                     t = r << 24 & -16777216;
                     u = font.width(this.title);
-                    this.drawBackdrop(poseStack, font, -10, u);
+                    this.drawBackdrop(poseStack, font, -10, u, 16777215 | t);
                     font.drawShadow(poseStack, this.title, (float)(-u / 2), -10.0F, 16777215 | t);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
                         v = font.width(this.subtitle);
-                        this.drawBackdrop(poseStack, font, 5, v);
+                        this.drawBackdrop(poseStack, font, 5, v, 16777215 | t);
                         font.drawShadow(poseStack, this.subtitle, (float)(-v / 2), 5.0F, 16777215 | t);
                         RenderSystem.popMatrix();
                     }
@@ -351,15 +352,15 @@ public class Gui extends GuiComponent {
         RenderSystem.enableAlphaTest();
     }
 
-    private void drawBackdrop(PoseStack poseStack, Font font, int i, int j) {
-        int k = this.minecraft.options.getBackgroundColor(0.0F);
-        if (k != 0) {
-            int l = -j / 2;
-            int var10001 = l - 2;
+    private void drawBackdrop(PoseStack poseStack, Font font, int i, int j, int k) {
+        int l = this.minecraft.options.getBackgroundColor(0.0F);
+        if (l != 0) {
+            int m = -j / 2;
+            int var10001 = m - 2;
             int var10002 = i - 2;
-            int var10003 = l + j + 2;
+            int var10003 = m + j + 2;
             font.getClass();
-            fill(poseStack, var10001, var10002, var10003, i + 9 + 2, k);
+            fill(poseStack, var10001, var10002, var10003, i + 9 + 2, FastColor.ARGB32.multiply(l, k));
         }
 
     }

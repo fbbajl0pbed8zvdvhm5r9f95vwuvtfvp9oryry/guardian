@@ -34,7 +34,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -303,7 +302,7 @@ public class FishingHook extends Projectile {
             double q;
             double r;
             double s;
-            Block block2;
+            BlockState blockState2;
             if (this.timeUntilHooked > 0) {
                 this.timeUntilHooked -= i;
                 if (this.timeUntilHooked > 0) {
@@ -314,8 +313,8 @@ public class FishingHook extends Projectile {
                     q = this.getX() + (double)(o * (float)this.timeUntilHooked * 0.1F);
                     r = (double)((float)Mth.floor(this.getY()) + 1.0F);
                     s = this.getZ() + (double)(p * (float)this.timeUntilHooked * 0.1F);
-                    block2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s)).getBlock();
-                    if (block2 == Blocks.WATER) {
+                    blockState2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s));
+                    if (blockState2.is(Blocks.WATER)) {
                         if (this.random.nextFloat() < 0.15F) {
                             serverLevel.sendParticles(ParticleTypes.BUBBLE, q, r - 0.10000000149011612, s, 1, (double)o, 0.1, (double)p, 0.0);
                         }
@@ -350,8 +349,8 @@ public class FishingHook extends Projectile {
                     q = this.getX() + (double)(Mth.sin(o) * p * 0.1F);
                     r = (double)((float)Mth.floor(this.getY()) + 1.0F);
                     s = this.getZ() + (double)(Mth.cos(o) * p * 0.1F);
-                    block2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s)).getBlock();
-                    if (block2 == Blocks.WATER) {
+                    blockState2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s));
+                    if (blockState2.is(Blocks.WATER)) {
                         serverLevel.sendParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.10000000149011612, 0.0, 0.10000000149011612, 0.0);
                     }
                 }
@@ -401,7 +400,7 @@ public class FishingHook extends Projectile {
 
     private OpenWaterType getOpenWaterTypeForBlock(BlockPos blockPos) {
         BlockState blockState = this.level.getBlockState(blockPos);
-        if (!blockState.isAir() && blockState.getBlock() != Blocks.LILY_PAD) {
+        if (!blockState.isAir() && !blockState.is(Blocks.LILY_PAD)) {
             FluidState fluidState = blockState.getFluidState();
             return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty() ? FishingHook.OpenWaterType.INSIDE_WATER : FishingHook.OpenWaterType.INVALID;
         } else {

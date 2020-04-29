@@ -139,7 +139,7 @@ public class ConduitBlockEntity extends BlockEntity implements TickableBlockEnti
 
                         for(int var11 = 0; var11 < var10; ++var11) {
                             Block block = var9[var11];
-                            if (blockState.getBlock() == block) {
+                            if (blockState.is(block)) {
                                 this.effectBlocks.add(blockPos2);
                             }
                         }

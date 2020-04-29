@@ -28,8 +28,7 @@ public class FungusBlock extends BushBlock implements BonemealableBlock {
     }
 
     protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        Block block = blockState.getBlock();
-        return blockState.is(BlockTags.NYLIUM) || block == Blocks.SOUL_SOIL || super.mayPlaceOn(blockState, blockGetter, blockPos);
+        return blockState.is(BlockTags.NYLIUM) || blockState.is(Blocks.SOUL_SOIL) || super.mayPlaceOn(blockState, blockGetter, blockPos);
     }
 
     public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {

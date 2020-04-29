@@ -77,7 +77,7 @@ public class EditWorldScreen extends Screen {
                     makeBackupAndShowToast(this.levelAccess);
                 }
 
-                this.minecraft.setScreen(OptimizeWorldScreen.create(this.callback, this.levelAccess, bl2));
+                this.minecraft.setScreen(OptimizeWorldScreen.create(this.callback, this.minecraft.getFixerUpper(), this.levelAccess, bl2));
             }, new TranslatableComponent("optimizeWorld.confirm.title"), new TranslatableComponent("optimizeWorld.confirm.description"), true));
         }));
         this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, new TranslatableComponent("selectWorld.edit.save"), (buttonx) -> {

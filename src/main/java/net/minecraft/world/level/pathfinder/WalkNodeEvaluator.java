@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -40,45 +41,50 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     public Node getStart() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int l;
+        int i = Mth.floor(this.mob.getY());
+        BlockState blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)i, this.mob.getZ()));
         BlockPos blockPos;
-        if (this.canFloat() && this.mob.isInWater()) {
-            l = Mth.floor(this.mob.getY());
+        if (!this.mob.canStandOnFluid(blockState.getFluidState().getType())) {
+            if (this.canFloat() && this.mob.isInWater()) {
+                while(true) {
+                    if (blockState.getBlock() != Blocks.WATER && blockState.getFluidState() != Fluids.WATER.getSource(false)) {
+                        --i;
+                        break;
+                    }
 
-            for(BlockState blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)l, this.mob.getZ())); blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.getSource(false); blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)l, this.mob.getZ()))) {
-                ++l;
+                    ++i;
+                    blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)i, this.mob.getZ()));
+                }
+            } else if (this.mob.isOnGround()) {
+                i = Mth.floor(this.mob.getY() + 0.5);
+            } else {
+                for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > 0; blockPos = blockPos.below()) {
+                }
+
+                i = blockPos.above().getY();
             }
-
-            --l;
-        } else if (this.mob.isInLava() && this.mob.canFloatInLava()) {
-            l = Mth.floor(this.mob.getY());
-            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos(this.mob.getX(), (double)l, this.mob.getZ());
-
-            for(BlockState blockState2 = this.level.getBlockState(mutableBlockPos2); blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getSource(false); blockState2 = this.level.getBlockState(mutableBlockPos2)) {
-                ++l;
-                mutableBlockPos2.set(this.mob.getX(), (double)l, this.mob.getZ());
-            }
-
-            --l;
-        } else if (this.mob.isOnGround()) {
-            l = Mth.floor(this.mob.getY() + 0.5);
         } else {
-            for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > 0; blockPos = blockPos.below()) {
-            }
+            while(true) {
+                if (!this.mob.canStandOnFluid(blockState.getFluidState().getType())) {
+                    --i;
+                    break;
+                }
 
-            l = blockPos.above().getY();
+                ++i;
+                blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)i, this.mob.getZ()));
+            }
         }
 
         blockPos = this.mob.blockPosition();
-        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos.getX(), l, blockPos.getZ());
+        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos.getX(), i, blockPos.getZ());
         if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
             AABB aABB = this.mob.getBoundingBox();
-            if (this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, (double)l, aABB.minZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, (double)l, aABB.maxZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, (double)l, aABB.minZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, (double)l, aABB.maxZ))) {
+            if (this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, (double)i, aABB.minZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, (double)i, aABB.maxZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, (double)i, aABB.minZ)) || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, (double)i, aABB.maxZ))) {
                 return this.getNode(mutableBlockPos);
             }
         }
 
-        return this.getNode(blockPos.getX(), l, blockPos.getZ());
+        return this.getNode(blockPos.getX(), i, blockPos.getZ());
     }
 
     private boolean hasPositiveMalus(BlockPos blockPos) {
@@ -402,10 +408,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     if (l != 0 || n != 0) {
                         mutableBlockPos.set(l + i, m + j, n + k);
                         BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
-                        Block block = blockState.getBlock();
-                        if (block == Blocks.CACTUS) {
+                        if (blockState.is(Blocks.CACTUS)) {
                             blockPathTypes = BlockPathTypes.DANGER_CACTUS;
-                        } else if (block == Blocks.SWEET_BERRY_BUSH) {
+                        } else if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
                             blockPathTypes = BlockPathTypes.DANGER_OTHER;
                         } else if (isBurningBlock(blockState)) {
                             blockPathTypes = BlockPathTypes.DANGER_FIRE;
@@ -424,14 +429,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         Material material = blockState.getMaterial();
         if (blockState.isAir()) {
             return BlockPathTypes.OPEN;
-        } else if (!block.is(BlockTags.TRAPDOORS) && block != Blocks.LILY_PAD) {
-            if (block == Blocks.CACTUS) {
+        } else if (!blockState.is(BlockTags.TRAPDOORS) && !blockState.is(Blocks.LILY_PAD)) {
+            if (blockState.is(Blocks.CACTUS)) {
                 return BlockPathTypes.DAMAGE_CACTUS;
-            } else if (block == Blocks.SWEET_BERRY_BUSH) {
+            } else if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
                 return BlockPathTypes.DAMAGE_OTHER;
-            } else if (block == Blocks.HONEY_BLOCK) {
+            } else if (blockState.is(Blocks.HONEY_BLOCK)) {
                 return BlockPathTypes.STICKY_HONEY;
-            } else if (block == Blocks.COCOA) {
+            } else if (blockState.is(Blocks.COCOA)) {
                 return BlockPathTypes.COCOA;
             } else if (isBurningBlock(blockState)) {
                 return BlockPathTypes.DAMAGE_FIRE;
@@ -445,17 +450,19 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (block.is(BlockTags.FENCES) || block.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                return BlockPathTypes.FENCE;
-            } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                return BlockPathTypes.BLOCKED;
-            } else {
-                FluidState fluidState = blockGetter.getFluidState(blockPos);
-                if (fluidState.is(FluidTags.WATER)) {
-                    return BlockPathTypes.WATER;
+            } else if (!block.is((Tag)BlockTags.FENCES) && !block.is((Tag)BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
+                if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                    return BlockPathTypes.BLOCKED;
                 } else {
-                    return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
+                    FluidState fluidState = blockGetter.getFluidState(blockPos);
+                    if (fluidState.is(FluidTags.WATER)) {
+                        return BlockPathTypes.WATER;
+                    } else {
+                        return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
+                    }
                 }
+            } else {
+                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;
@@ -463,8 +470,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     }
 
     private static boolean isBurningBlock(BlockState blockState) {
-        Block block = blockState.getBlock();
-        return block.is(BlockTags.FIRE) || block == Blocks.LAVA || block == Blocks.MAGMA_BLOCK || CampfireBlock.isLitCampfire(blockState);
+        return blockState.is(BlockTags.FIRE) || blockState.is(Blocks.LAVA) || blockState.is(Blocks.MAGMA_BLOCK) || CampfireBlock.isLitCampfire(blockState);
     }
 }
 

@@ -97,7 +97,7 @@ public class TurtleEggBlock extends Block {
     }
 
     private boolean onSand(BlockGetter blockGetter, BlockPos blockPos) {
-        return blockGetter.getBlockState(blockPos.below()).getBlock() == Blocks.SAND;
+        return blockGetter.getBlockState(blockPos.below()).is(Blocks.SAND);
     }
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
@@ -128,7 +128,7 @@ public class TurtleEggBlock extends Block {
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        return blockState.getBlock() == this ? (BlockState)blockState.setValue(EGGS, Math.min(4, (Integer)blockState.getValue(EGGS) + 1)) : super.getStateForPlacement(blockPlaceContext);
+        return blockState.is(this) ? (BlockState)blockState.setValue(EGGS, Math.min(4, (Integer)blockState.getValue(EGGS) + 1)) : super.getStateForPlacement(blockPlaceContext);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

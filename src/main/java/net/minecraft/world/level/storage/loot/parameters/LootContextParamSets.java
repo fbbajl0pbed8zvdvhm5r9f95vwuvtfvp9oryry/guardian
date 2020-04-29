@@ -34,6 +34,9 @@ public class LootContextParamSets {
     public static final LootContextParamSet ADVANCEMENT_REWARD = register("advancement_reward", (builder) -> {
         builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.BLOCK_POS);
     });
+    public static final LootContextParamSet ADVANCEMENT_ENTITY = register("advancement_entity", (builder) -> {
+        builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.ORIGIN).required(LootContextParams.BLOCK_POS);
+    });
     public static final LootContextParamSet ALL_PARAMS = register("generic", (builder) -> {
         builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.LAST_DAMAGE_PLAYER).required(LootContextParams.DAMAGE_SOURCE).required(LootContextParams.KILLER_ENTITY).required(LootContextParams.DIRECT_KILLER_ENTITY).required(LootContextParams.BLOCK_POS).required(LootContextParams.BLOCK_STATE).required(LootContextParams.BLOCK_ENTITY).required(LootContextParams.TOOL).required(LootContextParams.EXPLOSION_RADIUS);
     });

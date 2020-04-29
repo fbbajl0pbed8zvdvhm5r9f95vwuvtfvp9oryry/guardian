@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,14 +12,14 @@ public class LevitationTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("duration"));
-        return new TriggerInstance(distancePredicate, ints);
+        return new TriggerInstance(composite, distancePredicate, ints);
     }
 
     public void trigger(ServerPlayer serverPlayer, Vec3 vec3, int i) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(serverPlayer, vec3, i);
         });
     }
@@ -30,14 +28,14 @@ public class LevitationTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         private final DistancePredicate distance;
         private final MinMaxBounds.Ints duration;
 
-        public TriggerInstance(DistancePredicate distancePredicate, MinMaxBounds.Ints ints) {
-            super(LevitationTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, DistancePredicate distancePredicate, MinMaxBounds.Ints ints) {
+            super(LevitationTrigger.ID, composite);
             this.distance = distancePredicate;
             this.duration = ints;
         }
 
         public static TriggerInstance levitated(DistancePredicate distancePredicate) {
-            return new TriggerInstance(distancePredicate, MinMaxBounds.Ints.ANY);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, distancePredicate, MinMaxBounds.Ints.ANY);
         }
 
         public boolean matches(ServerPlayer serverPlayer, Vec3 vec3, int i) {
@@ -48,8 +46,8 @@ public class LevitationTrigger extends SimpleCriterionTrigger<TriggerInstance> {
             }
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             jsonObject.add("distance", this.distance.serializeToJson());
             jsonObject.add("duration", this.duration.serializeToJson());
             return jsonObject;

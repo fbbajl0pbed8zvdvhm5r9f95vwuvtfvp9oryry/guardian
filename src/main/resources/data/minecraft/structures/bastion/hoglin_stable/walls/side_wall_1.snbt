@@ -2708,7 +2708,7 @@
         {pos: [10, 10, 11], state: "minecraft:air"},
         {pos: [11, 10, 11], state: "minecraft:air"},
         {pos: [9, 10, 12], state: "minecraft:air"},
-        {pos: [10, 10, 12], state: "minecraft:chain"},
+        {pos: [10, 10, 12], state: "minecraft:chain{waterlogged:false}"},
         {pos: [11, 10, 12], state: "minecraft:air"},
         {pos: [13, 10, 13], state: "minecraft:air"},
         {pos: [14, 10, 13], state: "minecraft:air"},
@@ -5949,7 +5949,7 @@
         "minecraft:jigsaw{orientation:up_north}",
         "minecraft:chiseled_polished_blackstone",
         "minecraft:lantern{hanging:true}",
-        "minecraft:chain",
+        "minecraft:chain{waterlogged:false}",
         "minecraft:jigsaw{orientation:up_west}"
     ]
 }

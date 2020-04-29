@@ -113,6 +113,10 @@ public class Block extends BlockBehaviour implements ItemLike {
         return tag.contains(this);
     }
 
+    public boolean is(Block block) {
+        return this == block;
+    }
+
     public static BlockState updateFromNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
         BlockState blockState2 = blockState;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -150,7 +154,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public static boolean isExceptionForConnection(Block block) {
-        return block instanceof LeavesBlock || block == Blocks.BARRIER || block == Blocks.CARVED_PUMPKIN || block == Blocks.JACK_O_LANTERN || block == Blocks.MELON || block == Blocks.PUMPKIN || block.is(BlockTags.SHULKER_BOXES);
+        return block instanceof LeavesBlock || block == Blocks.BARRIER || block == Blocks.CARVED_PUMPKIN || block == Blocks.JACK_O_LANTERN || block == Blocks.MELON || block == Blocks.PUMPKIN || block.is((Tag)BlockTags.SHULKER_BOXES);
     }
 
     public boolean isRandomlyTicking(BlockState blockState) {
@@ -354,7 +358,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         level.levelEvent(player, 2001, blockPos, getId(blockState));
-        if (this.is(BlockTags.GUARDED_BY_PIGLINS)) {
+        if (this.is((Tag)BlockTags.GUARDED_BY_PIGLINS)) {
             PiglinAi.angerNearbyPiglinsThatSee(player);
         }
 

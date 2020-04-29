@@ -47,10 +47,10 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
             mutableBlockPos.set(o, s, p);
             BlockState blockState6 = chunkAccess.getBlockState(mutableBlockPos);
             int u;
-            if (blockState5.getBlock() == blockState.getBlock() && (blockState6.isAir() || blockState6 == blockState2)) {
+            if (blockState5.is(blockState.getBlock()) && (blockState6.isAir() || blockState6 == blockState2)) {
                 for(u = 0; u < q; ++u) {
                     mutableBlockPos.move(Direction.UP);
-                    if (chunkAccess.getBlockState(mutableBlockPos).getBlock() != blockState.getBlock()) {
+                    if (!chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock())) {
                         break;
                     }
 
@@ -60,8 +60,8 @@ public abstract class NetherCappedSurfaceBuilder extends SurfaceBuilder<SurfaceB
                 mutableBlockPos.set(o, s, p);
             }
 
-            if ((blockState5.isAir() || blockState5 == blockState2) && blockState6.getBlock() == blockState.getBlock()) {
-                for(u = 0; u < r && chunkAccess.getBlockState(mutableBlockPos).getBlock() == blockState.getBlock(); ++u) {
+            if ((blockState5.isAir() || blockState5 == blockState2) && blockState6.is(blockState.getBlock())) {
+                for(u = 0; u < r && chunkAccess.getBlockState(mutableBlockPos).is(blockState.getBlock()); ++u) {
                     if (bl && s >= n - 4 && s <= n + 1) {
                         chunkAccess.setBlockState(mutableBlockPos, this.getPatchBlockState(), false);
                     } else {

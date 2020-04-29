@@ -73,10 +73,10 @@ public class LiquidBlockRenderer {
             return false;
         } else {
             boolean bl8 = false;
-            float j = 0.5F;
-            float k = 1.0F;
-            float l = 0.8F;
-            float m = 0.6F;
+            float j = blockAndTintGetter.getShade(Direction.DOWN, true);
+            float k = blockAndTintGetter.getShade(Direction.UP, true);
+            float l = blockAndTintGetter.getShade(Direction.NORTH, true);
+            float m = blockAndTintGetter.getShade(Direction.WEST, true);
             float n = this.getWaterHeight(blockAndTintGetter, blockPos, fluidState.getType());
             float o = this.getWaterHeight(blockAndTintGetter, blockPos.south(), fluidState.getType());
             float p = this.getWaterHeight(blockAndTintGetter, blockPos.east().south(), fluidState.getType());
@@ -149,9 +149,9 @@ public class LiquidBlockRenderer {
                 lb = Mth.lerp(sb, lb, pb);
                 nb = Mth.lerp(sb, nb, pb);
                 int tb = this.getLightColor(blockAndTintGetter, blockPos);
-                ed = 1.0F * f;
-                fd = 1.0F * g;
-                gd = 1.0F * h;
+                ed = k * f;
+                fd = k * g;
+                gd = k * h;
                 this.vertex(vertexConsumer, d + 0.0, e + (double)n, r + 0.0, ed, fd, gd, gb, hb, tb);
                 this.vertex(vertexConsumer, d + 0.0, e + (double)o, r + 1.0, ed, fd, gd, yc, jb, tb);
                 this.vertex(vertexConsumer, d + 1.0, e + (double)p, r + 1.0, ed, fd, gd, zc, lb, tb);
@@ -170,9 +170,9 @@ public class LiquidBlockRenderer {
                 zc = textureAtlasSprites[0].getV0();
                 mb = textureAtlasSprites[0].getV1();
                 int bc = this.getLightColor(blockAndTintGetter, blockPos.below());
-                jb = 0.5F * f;
-                lb = 0.5F * g;
-                nb = 0.5F * h;
+                jb = j * f;
+                lb = j * g;
+                nb = j * h;
                 this.vertex(vertexConsumer, d, e + (double)t, r + 1.0, jb, lb, nb, gb, mb, bc);
                 this.vertex(vertexConsumer, d, e + (double)t, r, jb, lb, nb, gb, zc, bc);
                 this.vertex(vertexConsumer, d + 1.0, e + (double)t, r, jb, lb, nb, yc, zc, bc);
@@ -242,10 +242,10 @@ public class LiquidBlockRenderer {
                     float hd = textureAtlasSprite3.getV((double)((1.0F - zc) * 16.0F * 0.5F));
                     float id = textureAtlasSprite3.getV(8.0);
                     int jd = this.getLightColor(blockAndTintGetter, blockPos2);
-                    float kd = fc < 2 ? 0.8F : 0.6F;
-                    float ld = 1.0F * kd * f;
-                    float md = 1.0F * kd * g;
-                    float nd = 1.0F * kd * h;
+                    float kd = fc < 2 ? l : m;
+                    float ld = k * kd * f;
+                    float md = k * kd * g;
+                    float nd = k * kd * h;
                     this.vertex(vertexConsumer, ad, e + (double)yc, cd, ld, md, nd, ed, gd, jd);
                     this.vertex(vertexConsumer, bd, e + (double)zc, dd, ld, md, nd, fd, hd, jd);
                     this.vertex(vertexConsumer, bd, e + (double)t, dd, ld, md, nd, fd, id, jd);

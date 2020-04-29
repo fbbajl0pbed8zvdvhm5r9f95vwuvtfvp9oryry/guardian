@@ -1,12 +1,10 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.EnumSet;
+import com.google.common.collect.UnmodifiableIterator;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -31,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RedStoneWireBlock extends Block {
@@ -40,56 +39,106 @@ public class RedStoneWireBlock extends Block {
     public static final EnumProperty<RedstoneSide> WEST;
     public static final IntegerProperty POWER;
     public static final Map<Direction, EnumProperty<RedstoneSide>> PROPERTY_BY_DIRECTION;
-    protected static final VoxelShape[] SHAPE_BY_INDEX;
+    private static final VoxelShape SHAPE_DOT;
+    private static final Map<Direction, VoxelShape> SHAPES_FLOOR;
+    private static final Map<Direction, VoxelShape> SHAPES_UP;
+    private final Map<BlockState, VoxelShape> SHAPES_CACHE = Maps.newHashMap();
     private boolean shouldSignal = true;
-    private final Set<BlockPos> toUpdate = Sets.newHashSet();
 
     public RedStoneWireBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(NORTH, RedstoneSide.NONE)).setValue(EAST, RedstoneSide.NONE)).setValue(SOUTH, RedstoneSide.NONE)).setValue(WEST, RedstoneSide.NONE)).setValue(POWER, 0));
+        UnmodifiableIterator var2 = this.getStateDefinition().getPossibleStates().iterator();
+
+        while(var2.hasNext()) {
+            BlockState blockState = (BlockState)var2.next();
+            if ((Integer)blockState.getValue(POWER) == 0) {
+                this.SHAPES_CACHE.put(blockState, this.calculateShape(blockState));
+            }
+        }
+
+    }
+
+    private VoxelShape calculateShape(BlockState blockState) {
+        VoxelShape voxelShape = SHAPE_DOT;
+        Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
+
+        while(var3.hasNext()) {
+            Direction direction = (Direction)var3.next();
+            RedstoneSide redstoneSide = (RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction));
+            if (redstoneSide == RedstoneSide.SIDE) {
+                voxelShape = Shapes.or(voxelShape, (VoxelShape)SHAPES_FLOOR.get(direction));
+            } else if (redstoneSide == RedstoneSide.UP) {
+                voxelShape = Shapes.or(voxelShape, (VoxelShape)SHAPES_UP.get(direction));
+            }
+        }
+
+        return voxelShape;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_INDEX[getAABBIndex(blockState)];
-    }
-
-    private static int getAABBIndex(BlockState blockState) {
-        int i = 0;
-        boolean bl = blockState.getValue(NORTH) != RedstoneSide.NONE;
-        boolean bl2 = blockState.getValue(EAST) != RedstoneSide.NONE;
-        boolean bl3 = blockState.getValue(SOUTH) != RedstoneSide.NONE;
-        boolean bl4 = blockState.getValue(WEST) != RedstoneSide.NONE;
-        if (bl || bl3 && !bl && !bl2 && !bl4) {
-            i |= 1 << Direction.NORTH.get2DDataValue();
-        }
-
-        if (bl2 || bl4 && !bl && !bl2 && !bl3) {
-            i |= 1 << Direction.EAST.get2DDataValue();
-        }
-
-        if (bl3 || bl && !bl2 && !bl3 && !bl4) {
-            i |= 1 << Direction.SOUTH.get2DDataValue();
-        }
-
-        if (bl4 || bl2 && !bl && !bl3 && !bl4) {
-            i |= 1 << Direction.WEST.get2DDataValue();
-        }
-
-        return i;
+        return (VoxelShape)this.SHAPES_CACHE.get(blockState.setValue(POWER, 0));
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        return (BlockState)((BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(WEST, this.getConnectingSide(blockGetter, blockPos, Direction.WEST))).setValue(EAST, this.getConnectingSide(blockGetter, blockPos, Direction.EAST))).setValue(NORTH, this.getConnectingSide(blockGetter, blockPos, Direction.NORTH))).setValue(SOUTH, this.getConnectingSide(blockGetter, blockPos, Direction.SOUTH));
+        return this.getConnectionState(blockPlaceContext.getLevel(), this.defaultBlockState(), blockPlaceContext.getClickedPos());
+    }
+
+    private BlockState getConnectionState(BlockGetter blockGetter, BlockState blockState, BlockPos blockPos) {
+        blockState = this.getMissingConnections(blockGetter, (BlockState)this.defaultBlockState().setValue(POWER, blockState.getValue(POWER)), blockPos);
+        boolean bl = ((RedstoneSide)blockState.getValue(NORTH)).isConnected();
+        boolean bl2 = ((RedstoneSide)blockState.getValue(SOUTH)).isConnected();
+        boolean bl3 = ((RedstoneSide)blockState.getValue(EAST)).isConnected();
+        boolean bl4 = ((RedstoneSide)blockState.getValue(WEST)).isConnected();
+        boolean bl5 = !bl && !bl2;
+        boolean bl6 = !bl3 && !bl4;
+        if (!bl4 && bl5) {
+            blockState = (BlockState)blockState.setValue(WEST, RedstoneSide.SIDE);
+        }
+
+        if (!bl3 && bl5) {
+            blockState = (BlockState)blockState.setValue(EAST, RedstoneSide.SIDE);
+        }
+
+        if (!bl && bl6) {
+            blockState = (BlockState)blockState.setValue(NORTH, RedstoneSide.SIDE);
+        }
+
+        if (!bl2 && bl6) {
+            blockState = (BlockState)blockState.setValue(SOUTH, RedstoneSide.SIDE);
+        }
+
+        return blockState;
+    }
+
+    private BlockState getMissingConnections(BlockGetter blockGetter, BlockState blockState, BlockPos blockPos) {
+        boolean bl = !blockGetter.getBlockState(blockPos.above()).isRedstoneConductor(blockGetter, blockPos);
+        Iterator var5 = Direction.Plane.HORIZONTAL.iterator();
+
+        while(var5.hasNext()) {
+            Direction direction = (Direction)var5.next();
+            if (!((RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction))).isConnected()) {
+                RedstoneSide redstoneSide = this.getConnectingSide(blockGetter, blockPos, direction, bl);
+                blockState = (BlockState)blockState.setValue((Property)PROPERTY_BY_DIRECTION.get(direction), redstoneSide);
+            }
+        }
+
+        return blockState;
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (direction == Direction.DOWN) {
             return blockState;
+        } else if (direction == Direction.UP) {
+            return this.getConnectionState(levelAccessor, blockState, blockPos);
         } else {
-            return direction == Direction.UP ? (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(WEST, this.getConnectingSide(levelAccessor, blockPos, Direction.WEST))).setValue(EAST, this.getConnectingSide(levelAccessor, blockPos, Direction.EAST))).setValue(NORTH, this.getConnectingSide(levelAccessor, blockPos, Direction.NORTH))).setValue(SOUTH, this.getConnectingSide(levelAccessor, blockPos, Direction.SOUTH)) : (BlockState)blockState.setValue((Property)PROPERTY_BY_DIRECTION.get(direction), this.getConnectingSide(levelAccessor, blockPos, direction));
+            RedstoneSide redstoneSide = this.getConnectingSide(levelAccessor, blockPos, direction);
+            return redstoneSide.isConnected() == ((RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction))).isConnected() && !isCross(blockState) ? (BlockState)blockState.setValue((Property)PROPERTY_BY_DIRECTION.get(direction), redstoneSide) : this.getConnectionState(levelAccessor, (BlockState)((BlockState)this.defaultBlockState().setValue(POWER, blockState.getValue(POWER))).setValue((Property)PROPERTY_BY_DIRECTION.get(direction), redstoneSide), blockPos);
         }
+    }
+
+    private static boolean isCross(BlockState blockState) {
+        return ((RedstoneSide)blockState.getValue(NORTH)).isConnected() && ((RedstoneSide)blockState.getValue(SOUTH)).isConnected() && ((RedstoneSide)blockState.getValue(EAST)).isConnected() && ((RedstoneSide)blockState.getValue(WEST)).isConnected();
     }
 
     public void updateIndirectNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i) {
@@ -99,10 +148,10 @@ public class RedStoneWireBlock extends Block {
         while(var6.hasNext()) {
             Direction direction = (Direction)var6.next();
             RedstoneSide redstoneSide = (RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction));
-            if (redstoneSide != RedstoneSide.NONE && levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction)).getBlock() != this) {
+            if (redstoneSide != RedstoneSide.NONE && !levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction)).is(this)) {
                 mutableBlockPos.move(Direction.DOWN);
                 BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
-                if (blockState2.getBlock() != Blocks.OBSERVER) {
+                if (!blockState2.is(Blocks.OBSERVER)) {
                     BlockPos blockPos2 = mutableBlockPos.relative(direction.getOpposite());
                     BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), levelAccessor.getBlockState(blockPos2), levelAccessor, mutableBlockPos, blockPos2);
                     updateOrDestroy(blockState2, blockState3, levelAccessor, mutableBlockPos, i);
@@ -110,7 +159,7 @@ public class RedStoneWireBlock extends Block {
 
                 mutableBlockPos.setWithOffset(blockPos, direction).move(Direction.UP);
                 BlockState blockState4 = levelAccessor.getBlockState(mutableBlockPos);
-                if (blockState4.getBlock() != Blocks.OBSERVER) {
+                if (!blockState4.is(Blocks.OBSERVER)) {
                     BlockPos blockPos3 = mutableBlockPos.relative(direction.getOpposite());
                     BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), levelAccessor.getBlockState(blockPos3), levelAccessor, mutableBlockPos, blockPos3);
                     updateOrDestroy(blockState4, blockState5, levelAccessor, mutableBlockPos, i);
@@ -121,13 +170,15 @@ public class RedStoneWireBlock extends Block {
     }
 
     private RedstoneSide getConnectingSide(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        return this.getConnectingSide(blockGetter, blockPos, direction, !blockGetter.getBlockState(blockPos.above()).isRedstoneConductor(blockGetter, blockPos));
+    }
+
+    private RedstoneSide getConnectingSide(BlockGetter blockGetter, BlockPos blockPos, Direction direction, boolean bl) {
         BlockPos blockPos2 = blockPos.relative(direction);
         BlockState blockState = blockGetter.getBlockState(blockPos2);
-        BlockPos blockPos3 = blockPos.above();
-        BlockState blockState2 = blockGetter.getBlockState(blockPos3);
-        if (!blockState2.isRedstoneConductor(blockGetter, blockPos3)) {
-            boolean bl = blockState.isFaceSturdy(blockGetter, blockPos2, Direction.UP) || blockState.getBlock() == Blocks.HOPPER;
-            if (bl && shouldConnectTo(blockGetter.getBlockState(blockPos2.above()))) {
+        if (bl) {
+            boolean bl2 = blockState.isFaceSturdy(blockGetter, blockPos2, Direction.UP) || blockState.is(Blocks.HOPPER);
+            if (bl2 && shouldConnectTo(blockGetter.getBlockState(blockPos2.above()))) {
                 if (blockState.isCollisionShapeFullBlock(blockGetter, blockPos2)) {
                     return RedstoneSide.UP;
                 }
@@ -142,80 +193,71 @@ public class RedStoneWireBlock extends Block {
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.below();
         BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return blockState2.isFaceSturdy(levelReader, blockPos2, Direction.UP) || blockState2.getBlock() == Blocks.HOPPER;
+        return blockState2.isFaceSturdy(levelReader, blockPos2, Direction.UP) || blockState2.is(Blocks.HOPPER);
     }
 
-    private BlockState updatePowerStrength(Level level, BlockPos blockPos, BlockState blockState) {
-        blockState = this.updatePowerStrengthImpl(level, blockPos, blockState);
-        List<BlockPos> list = Lists.newArrayList((Iterable)this.toUpdate);
-        this.toUpdate.clear();
-        Iterator var5 = list.iterator();
+    private void updatePowerStrength(Level level, BlockPos blockPos, BlockState blockState) {
+        int i = this.calculateTargetStrength(level, blockPos);
+        if ((Integer)blockState.getValue(POWER) != i) {
+            if (level.getBlockState(blockPos) == blockState) {
+                level.setBlock(blockPos, (BlockState)blockState.setValue(POWER, i), 2);
+            }
 
-        while(var5.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var5.next();
-            level.updateNeighborsAt(blockPos2, this);
+            Set<BlockPos> set = Sets.newHashSet();
+            set.add(blockPos);
+            Direction[] var6 = Direction.values();
+            int var7 = var6.length;
+
+            for(int var8 = 0; var8 < var7; ++var8) {
+                Direction direction = var6[var8];
+                set.add(blockPos.relative(direction));
+            }
+
+            Iterator var10 = set.iterator();
+
+            while(var10.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var10.next();
+                level.updateNeighborsAt(blockPos2, this);
+            }
         }
 
-        return blockState;
     }
 
-    private BlockState updatePowerStrengthImpl(Level level, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = blockState;
-        int i = (Integer)blockState.getValue(POWER);
+    private int calculateTargetStrength(Level level, BlockPos blockPos) {
         this.shouldSignal = false;
-        int j = level.getBestNeighborSignal(blockPos);
+        int i = level.getBestNeighborSignal(blockPos);
         this.shouldSignal = true;
-        int k = 0;
-        if (j < 15) {
-            Iterator var8 = Direction.Plane.HORIZONTAL.iterator();
+        int j = 0;
+        if (i < 15) {
+            Iterator var5 = Direction.Plane.HORIZONTAL.iterator();
 
-            label43:
             while(true) {
-                while(true) {
-                    if (!var8.hasNext()) {
-                        break label43;
-                    }
-
-                    Direction direction = (Direction)var8.next();
+                while(var5.hasNext()) {
+                    Direction direction = (Direction)var5.next();
                     BlockPos blockPos2 = blockPos.relative(direction);
-                    BlockState blockState3 = level.getBlockState(blockPos2);
-                    k = this.checkTarget(k, blockState3);
+                    BlockState blockState = level.getBlockState(blockPos2);
+                    j = Math.max(j, this.getWireSignal(blockState));
                     BlockPos blockPos3 = blockPos.above();
-                    if (blockState3.isRedstoneConductor(level, blockPos2) && !level.getBlockState(blockPos3).isRedstoneConductor(level, blockPos3)) {
-                        k = this.checkTarget(k, level.getBlockState(blockPos2.above()));
-                    } else if (!blockState3.isRedstoneConductor(level, blockPos2)) {
-                        k = this.checkTarget(k, level.getBlockState(blockPos2.below()));
+                    if (blockState.isRedstoneConductor(level, blockPos2) && !level.getBlockState(blockPos3).isRedstoneConductor(level, blockPos3)) {
+                        j = Math.max(j, this.getWireSignal(level.getBlockState(blockPos2.above())));
+                    } else if (!blockState.isRedstoneConductor(level, blockPos2)) {
+                        j = Math.max(j, this.getWireSignal(level.getBlockState(blockPos2.below())));
                     }
                 }
+
+                return Math.max(i, j - 1);
             }
+        } else {
+            return Math.max(i, j - 1);
         }
+    }
 
-        int l = k - 1;
-        if (j > l) {
-            l = j;
-        }
-
-        if (i != l) {
-            blockState = (BlockState)blockState.setValue(POWER, l);
-            if (level.getBlockState(blockPos) == blockState2) {
-                level.setBlock(blockPos, blockState, 2);
-            }
-
-            this.toUpdate.add(blockPos);
-            Direction[] var14 = Direction.values();
-            int var15 = var14.length;
-
-            for(int var16 = 0; var16 < var15; ++var16) {
-                Direction direction2 = var14[var16];
-                this.toUpdate.add(blockPos.relative(direction2));
-            }
-        }
-
-        return blockState;
+    private int getWireSignal(BlockState blockState) {
+        return blockState.is(this) ? (Integer)blockState.getValue(POWER) : 0;
     }
 
     private void checkCornerChangeAt(Level level, BlockPos blockPos) {
-        if (level.getBlockState(blockPos).getBlock() == this) {
+        if (level.getBlockState(blockPos).is(this)) {
             level.updateNeighborsAt(blockPos, this);
             Direction[] var3 = Direction.values();
             int var4 = var3.length;
@@ -229,40 +271,21 @@ public class RedStoneWireBlock extends Block {
     }
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState2.getBlock() != blockState.getBlock() && !level.isClientSide) {
+        if (!blockState2.is(blockState.getBlock()) && !level.isClientSide) {
             this.updatePowerStrength(level, blockPos, blockState);
             Iterator var6 = Direction.Plane.VERTICAL.iterator();
 
-            Direction direction3;
             while(var6.hasNext()) {
-                direction3 = (Direction)var6.next();
-                level.updateNeighborsAt(blockPos.relative(direction3), this);
+                Direction direction = (Direction)var6.next();
+                level.updateNeighborsAt(blockPos.relative(direction), this);
             }
 
-            var6 = Direction.Plane.HORIZONTAL.iterator();
-
-            while(var6.hasNext()) {
-                direction3 = (Direction)var6.next();
-                this.checkCornerChangeAt(level, blockPos.relative(direction3));
-            }
-
-            var6 = Direction.Plane.HORIZONTAL.iterator();
-
-            while(var6.hasNext()) {
-                direction3 = (Direction)var6.next();
-                BlockPos blockPos2 = blockPos.relative(direction3);
-                if (level.getBlockState(blockPos2).isRedstoneConductor(level, blockPos2)) {
-                    this.checkCornerChangeAt(level, blockPos2.above());
-                } else {
-                    this.checkCornerChangeAt(level, blockPos2.below());
-                }
-            }
-
+            this.updateNeighborsOfNeighboringWires(level, blockPos);
         }
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!bl && blockState.getBlock() != blockState2.getBlock()) {
+        if (!bl && !blockState.is(blockState2.getBlock())) {
             super.onRemove(blockState, level, blockPos, blockState2, bl);
             if (!level.isClientSide) {
                 Direction[] var6 = Direction.values();
@@ -274,37 +297,32 @@ public class RedStoneWireBlock extends Block {
                 }
 
                 this.updatePowerStrength(level, blockPos, blockState);
-                Iterator var10 = Direction.Plane.HORIZONTAL.iterator();
-
-                Direction direction3;
-                while(var10.hasNext()) {
-                    direction3 = (Direction)var10.next();
-                    this.checkCornerChangeAt(level, blockPos.relative(direction3));
-                }
-
-                var10 = Direction.Plane.HORIZONTAL.iterator();
-
-                while(var10.hasNext()) {
-                    direction3 = (Direction)var10.next();
-                    BlockPos blockPos2 = blockPos.relative(direction3);
-                    if (level.getBlockState(blockPos2).isRedstoneConductor(level, blockPos2)) {
-                        this.checkCornerChangeAt(level, blockPos2.above());
-                    } else {
-                        this.checkCornerChangeAt(level, blockPos2.below());
-                    }
-                }
-
+                this.updateNeighborsOfNeighboringWires(level, blockPos);
             }
         }
     }
 
-    private int checkTarget(int i, BlockState blockState) {
-        if (blockState.getBlock() != this) {
-            return i;
-        } else {
-            int j = (Integer)blockState.getValue(POWER);
-            return j > i ? j : i;
+    private void updateNeighborsOfNeighboringWires(Level level, BlockPos blockPos) {
+        Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
+
+        Direction direction2;
+        while(var3.hasNext()) {
+            direction2 = (Direction)var3.next();
+            this.checkCornerChangeAt(level, blockPos.relative(direction2));
         }
+
+        var3 = Direction.Plane.HORIZONTAL.iterator();
+
+        while(var3.hasNext()) {
+            direction2 = (Direction)var3.next();
+            BlockPos blockPos2 = blockPos.relative(direction2);
+            if (level.getBlockState(blockPos2).isRedstoneConductor(level, blockPos2)) {
+                this.checkCornerChangeAt(level, blockPos2.above());
+            } else {
+                this.checkCornerChangeAt(level, blockPos2.below());
+            }
+        }
+
     }
 
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
@@ -324,69 +342,29 @@ public class RedStoneWireBlock extends Block {
     }
 
     public int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (!this.shouldSignal) {
-            return 0;
-        } else {
+        if (this.shouldSignal && direction != Direction.DOWN) {
             int i = (Integer)blockState.getValue(POWER);
             if (i == 0) {
                 return 0;
-            } else if (direction == Direction.UP) {
-                return i;
             } else {
-                EnumSet<Direction> enumSet = EnumSet.noneOf(Direction.class);
-                Iterator var7 = Direction.Plane.HORIZONTAL.iterator();
-
-                while(var7.hasNext()) {
-                    Direction direction2 = (Direction)var7.next();
-                    if (this.isPowerSourceAt(blockGetter, blockPos, direction2)) {
-                        enumSet.add(direction2);
-                    }
-                }
-
-                if (direction.getAxis().isHorizontal() && enumSet.isEmpty()) {
-                    return i;
-                } else if (enumSet.contains(direction) && !enumSet.contains(direction.getCounterClockWise()) && !enumSet.contains(direction.getClockWise())) {
-                    return i;
-                } else {
-                    return 0;
-                }
+                return direction != Direction.UP && !((RedstoneSide)this.getConnectionState(blockGetter, blockState, blockPos).getValue((Property)PROPERTY_BY_DIRECTION.get(direction.getOpposite()))).isConnected() ? 0 : i;
             }
-        }
-    }
-
-    private boolean isPowerSourceAt(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        BlockPos blockPos2 = blockPos.relative(direction);
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        boolean bl = blockState.isRedstoneConductor(blockGetter, blockPos2);
-        BlockPos blockPos3 = blockPos.above();
-        boolean bl2 = blockGetter.getBlockState(blockPos3).isRedstoneConductor(blockGetter, blockPos3);
-        if (!bl2 && bl && shouldConnectTo(blockGetter, blockPos2.above())) {
-            return true;
-        } else if (shouldConnectTo(blockState, direction)) {
-            return true;
-        } else if (blockState.getBlock() == Blocks.REPEATER && (Boolean)blockState.getValue(DiodeBlock.POWERED) && blockState.getValue(DiodeBlock.FACING) == direction) {
-            return true;
         } else {
-            return !bl && shouldConnectTo(blockGetter, blockPos2.below());
+            return 0;
         }
-    }
-
-    protected static boolean shouldConnectTo(BlockGetter blockGetter, BlockPos blockPos) {
-        return shouldConnectTo(blockGetter.getBlockState(blockPos));
     }
 
     protected static boolean shouldConnectTo(BlockState blockState) {
-        return shouldConnectTo((BlockState)blockState, (Direction)null);
+        return shouldConnectTo(blockState, (Direction)null);
     }
 
     protected static boolean shouldConnectTo(BlockState blockState, @Nullable Direction direction) {
-        Block block = blockState.getBlock();
-        if (block == Blocks.REDSTONE_WIRE) {
+        if (blockState.is(Blocks.REDSTONE_WIRE)) {
             return true;
-        } else if (blockState.getBlock() == Blocks.REPEATER) {
+        } else if (blockState.is(Blocks.REPEATER)) {
             Direction direction2 = (Direction)blockState.getValue(RepeaterBlock.FACING);
             return direction2 == direction || direction2.getOpposite() == direction;
-        } else if (Blocks.OBSERVER == blockState.getBlock()) {
+        } else if (blockState.is(Blocks.OBSERVER)) {
             return direction == blockState.getValue(ObserverBlock.FACING);
         } else {
             return blockState.isSignalSource() && direction != null;
@@ -471,7 +449,9 @@ public class RedStoneWireBlock extends Block {
         WEST = BlockStateProperties.WEST_REDSTONE;
         POWER = BlockStateProperties.POWER;
         PROPERTY_BY_DIRECTION = Maps.newEnumMap((Map)ImmutableMap.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST));
-        SHAPE_BY_INDEX = new VoxelShape[]{Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 13.0), Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 16.0), Block.box(0.0, 0.0, 3.0, 13.0, 1.0, 13.0), Block.box(0.0, 0.0, 3.0, 13.0, 1.0, 16.0), Block.box(3.0, 0.0, 0.0, 13.0, 1.0, 13.0), Block.box(3.0, 0.0, 0.0, 13.0, 1.0, 16.0), Block.box(0.0, 0.0, 0.0, 13.0, 1.0, 13.0), Block.box(0.0, 0.0, 0.0, 13.0, 1.0, 16.0), Block.box(3.0, 0.0, 3.0, 16.0, 1.0, 13.0), Block.box(3.0, 0.0, 3.0, 16.0, 1.0, 16.0), Block.box(0.0, 0.0, 3.0, 16.0, 1.0, 13.0), Block.box(0.0, 0.0, 3.0, 16.0, 1.0, 16.0), Block.box(3.0, 0.0, 0.0, 16.0, 1.0, 13.0), Block.box(3.0, 0.0, 0.0, 16.0, 1.0, 16.0), Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 13.0), Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0)};
+        SHAPE_DOT = Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 13.0);
+        SHAPES_FLOOR = Maps.newEnumMap((Map)ImmutableMap.of(Direction.NORTH, Block.box(3.0, 0.0, 0.0, 13.0, 1.0, 13.0), Direction.SOUTH, Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 16.0), Direction.EAST, Block.box(3.0, 0.0, 3.0, 16.0, 1.0, 13.0), Direction.WEST, Block.box(0.0, 0.0, 3.0, 13.0, 1.0, 13.0)));
+        SHAPES_UP = Maps.newEnumMap((Map)ImmutableMap.of(Direction.NORTH, Shapes.or((VoxelShape)SHAPES_FLOOR.get(Direction.NORTH), Block.box(3.0, 0.0, 0.0, 13.0, 16.0, 1.0)), Direction.SOUTH, Shapes.or((VoxelShape)SHAPES_FLOOR.get(Direction.SOUTH), Block.box(3.0, 0.0, 15.0, 13.0, 16.0, 16.0)), Direction.EAST, Shapes.or((VoxelShape)SHAPES_FLOOR.get(Direction.EAST), Block.box(15.0, 0.0, 3.0, 16.0, 16.0, 13.0)), Direction.WEST, Shapes.or((VoxelShape)SHAPES_FLOOR.get(Direction.WEST), Block.box(0.0, 0.0, 3.0, 1.0, 16.0, 13.0))));
     }
 }
 

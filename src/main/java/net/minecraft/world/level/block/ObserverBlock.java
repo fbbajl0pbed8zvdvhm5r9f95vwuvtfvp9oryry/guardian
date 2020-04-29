@@ -80,7 +80,7 @@ public class ObserverBlock extends DirectionalBlock {
     }
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
+        if (!blockState.is(blockState2.getBlock())) {
             if (!level.isClientSide() && (Boolean)blockState.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(blockPos, this)) {
                 BlockState blockState3 = (BlockState)blockState.setValue(POWERED, false);
                 level.setBlock(blockPos, blockState3, 18);
@@ -91,7 +91,7 @@ public class ObserverBlock extends DirectionalBlock {
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
+        if (!blockState.is(blockState2.getBlock())) {
             if (!level.isClientSide && (Boolean)blockState.getValue(POWERED) && level.getBlockTicks().hasScheduledTick(blockPos, this)) {
                 this.updateNeighborsInFront(level, blockPos, (BlockState)blockState.setValue(POWERED, false));
             }

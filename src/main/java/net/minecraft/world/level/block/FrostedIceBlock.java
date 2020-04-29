@@ -38,7 +38,7 @@ public class FrostedIceBlock extends IceBlock {
                 Direction direction = var6[var8];
                 mutableBlockPos.setWithOffset(blockPos, direction);
                 BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos);
-                if (blockState2.getBlock() == this && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
+                if (blockState2.is(this) && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
                     serverLevel.getBlockTicks().scheduleTick(mutableBlockPos, this, Mth.nextInt(random, 20, 40));
                 }
             }
@@ -76,7 +76,7 @@ public class FrostedIceBlock extends IceBlock {
         for(int var8 = 0; var8 < var7; ++var8) {
             Direction direction = var6[var8];
             mutableBlockPos.setWithOffset(blockPos, direction);
-            if (blockGetter.getBlockState(mutableBlockPos).getBlock() == this) {
+            if (blockGetter.getBlockState(mutableBlockPos).is(this)) {
                 ++j;
                 if (j >= i) {
                     return false;

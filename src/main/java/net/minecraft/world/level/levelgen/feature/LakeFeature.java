@@ -101,7 +101,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                                 blockPos3 = blockPos.offset(bb, db - 1, cb);
                                 if (isDirt(levelAccessor.getBlockState(blockPos3).getBlock()) && levelAccessor.getBrightness(LightLayer.SKY, blockPos.offset(bb, db, cb)) > 0) {
                                     Biome biome = levelAccessor.getBiome(blockPos3);
-                                    if (biome.getSurfaceBuilderConfig().getTopMaterial().getBlock() == Blocks.MYCELIUM) {
+                                    if (biome.getSurfaceBuilderConfig().getTopMaterial().is(Blocks.MYCELIUM)) {
                                         levelAccessor.setBlock(blockPos3, Blocks.MYCELIUM.defaultBlockState(), 2);
                                     } else {
                                         levelAccessor.setBlock(blockPos3, Blocks.GRASS_BLOCK.defaultBlockState(), 2);

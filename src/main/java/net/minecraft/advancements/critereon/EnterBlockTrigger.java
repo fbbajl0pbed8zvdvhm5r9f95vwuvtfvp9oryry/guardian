@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
@@ -19,7 +17,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(jsonObject);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
         if (block != null) {
@@ -28,7 +26,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
             });
         }
 
-        return new TriggerInstance(block, statePropertiesPredicate);
+        return new TriggerInstance(composite, block, statePropertiesPredicate);
     }
 
     @Nullable
@@ -44,7 +42,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockState blockState) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(blockState);
         });
     }
@@ -53,18 +51,18 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         private final Block block;
         private final StatePropertiesPredicate state;
 
-        public TriggerInstance(@Nullable Block block, StatePropertiesPredicate statePropertiesPredicate) {
-            super(EnterBlockTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, StatePropertiesPredicate statePropertiesPredicate) {
+            super(EnterBlockTrigger.ID, composite);
             this.block = block;
             this.state = statePropertiesPredicate;
         }
 
         public static TriggerInstance entersBlock(Block block) {
-            return new TriggerInstance(block, StatePropertiesPredicate.ANY);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, block, StatePropertiesPredicate.ANY);
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.block != null) {
                 jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
             }
@@ -74,7 +72,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         }
 
         public boolean matches(BlockState blockState) {
-            if (this.block != null && blockState.getBlock() != this.block) {
+            if (this.block != null && !blockState.is(this.block)) {
                 return false;
             } else {
                 return this.state.matches(blockState);

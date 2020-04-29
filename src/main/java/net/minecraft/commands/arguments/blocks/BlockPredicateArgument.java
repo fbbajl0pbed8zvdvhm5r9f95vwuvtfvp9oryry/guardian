@@ -139,7 +139,7 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
 
         public boolean test(BlockInWorld blockInWorld) {
             BlockState blockState = blockInWorld.getState();
-            if (blockState.getBlock() != this.state.getBlock()) {
+            if (!blockState.is(this.state.getBlock())) {
                 return false;
             } else {
                 Iterator var3 = this.properties.iterator();

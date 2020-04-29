@@ -15,6 +15,7 @@ import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -23,6 +24,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,9 +48,11 @@ import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -207,6 +212,7 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
             list.add(String.format("Chunk: %d %d %d in %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15, blockPos.getX() >> 4, blockPos.getY() >> 4, blockPos.getZ() >> 4));
             list.add(String.format(Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string7, Mth.wrapDegrees(entity.yRot), Mth.wrapDegrees(entity.xRot)));
+            int m;
             if (this.minecraft.level != null) {
                 if (this.minecraft.level.hasChunkAt(blockPos)) {
                     LevelChunk levelChunk = this.getClientChunk();
@@ -215,8 +221,8 @@ public class DebugScreenOverlay extends GuiComponent {
                     } else {
                         int i = this.minecraft.level.getChunkSource().getLightEngine().getRawBrightness(blockPos, 0);
                         int j = this.minecraft.level.getBrightness(LightLayer.SKY, blockPos);
-                        int k = this.minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
-                        list.add("Client Light: " + i + " (" + j + " sky, " + k + " block)");
+                        m = this.minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
+                        list.add("Client Light: " + i + " (" + j + " sky, " + m + " block)");
                         LevelChunk levelChunk2 = this.getServerChunk();
                         if (levelChunk2 != null) {
                             LevelLightEngine levelLightEngine = level.getChunkSource().getLightEngine();
@@ -277,20 +283,23 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add("Outside of world...");
             }
 
+            ServerLevel serverLevel = this.getServerLevel();
+            if (serverLevel != null) {
+                NaturalSpawner.SpawnState spawnState = serverLevel.getChunkSource().getLastSpawnState();
+                if (spawnState != null) {
+                    Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
+                    m = spawnState.getSpawnableChunkCount();
+                    list.add("SC: " + m + ", " + (String)Stream.of(MobCategory.values()).map((mobCategory) -> {
+                        return Character.toUpperCase(mobCategory.getName().charAt(0)) + ": " + object2IntMap.getInt(mobCategory);
+                    }).collect(Collectors.joining(", ")));
+                } else {
+                    list.add("SC: N/A");
+                }
+            }
+
             PostChain postChain = this.minecraft.gameRenderer.currentEffect();
             if (postChain != null) {
                 list.add("Shader: " + postChain.getName());
-            }
-
-            BlockPos blockPos3;
-            if (this.block.getType() == HitResult.Type.BLOCK) {
-                blockPos3 = ((BlockHitResult)this.block).getBlockPos();
-                list.add(String.format("Looking at block: %d %d %d", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()));
-            }
-
-            if (this.liquid.getType() == HitResult.Type.BLOCK) {
-                blockPos3 = ((BlockHitResult)this.liquid).getBlockPos();
-                list.add(String.format("Looking at liquid: %d %d %d", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()));
             }
 
             list.add(this.minecraft.getSoundManager().getDebugString() + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
@@ -299,16 +308,15 @@ public class DebugScreenOverlay extends GuiComponent {
     }
 
     @Nullable
-    private String getServerChunkStats() {
+    private ServerLevel getServerLevel() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        if (integratedServer != null) {
-            ServerLevel serverLevel = integratedServer.getLevel(this.minecraft.level.getDimension().getType());
-            if (serverLevel != null) {
-                return serverLevel.gatherChunkSourceStats();
-            }
-        }
+        return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.getDimension().getType()) : null;
+    }
 
-        return null;
+    @Nullable
+    private String getServerChunkStats() {
+        ServerLevel serverLevel = this.getServerLevel();
+        return serverLevel != null ? serverLevel.gatherChunkSourceStats() : null;
     }
 
     private Level getLevel() {
@@ -320,18 +328,15 @@ public class DebugScreenOverlay extends GuiComponent {
     @Nullable
     private LevelChunk getServerChunk() {
         if (this.serverChunk == null) {
-            IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-            if (integratedServer != null) {
-                ServerLevel serverLevel = integratedServer.getLevel(this.minecraft.level.dimension.getType());
-                if (serverLevel != null) {
-                    this.serverChunk = serverLevel.getChunkSource().getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false).thenApply((either) -> {
-                        return (LevelChunk)either.map((chunkAccess) -> {
-                            return (LevelChunk)chunkAccess;
-                        }, (chunkLoadingFailure) -> {
-                            return null;
-                        });
+            ServerLevel serverLevel = this.getServerLevel();
+            if (serverLevel != null) {
+                this.serverChunk = serverLevel.getChunkSource().getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false).thenApply((either) -> {
+                    return (LevelChunk)either.map((chunkAccess) -> {
+                        return (LevelChunk)chunkAccess;
+                    }, (chunkLoadingFailure) -> {
+                        return null;
                     });
-                }
+                });
             }
 
             if (this.serverChunk == null) {
@@ -368,7 +373,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 blockPos2 = ((BlockHitResult)this.block).getBlockPos();
                 BlockState blockState = this.minecraft.level.getBlockState(blockPos2);
                 list.add("");
-                list.add(ChatFormatting.UNDERLINE + "Targeted Block");
+                list.add(ChatFormatting.UNDERLINE + "Targeted Block: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
                 list.add(String.valueOf(Registry.BLOCK.getKey(blockState.getBlock())));
                 var12 = blockState.getValues().entrySet().iterator();
 
@@ -389,7 +394,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 blockPos2 = ((BlockHitResult)this.liquid).getBlockPos();
                 FluidState fluidState = this.minecraft.level.getFluidState(blockPos2);
                 list.add("");
-                list.add(ChatFormatting.UNDERLINE + "Targeted Fluid");
+                list.add(ChatFormatting.UNDERLINE + "Targeted Fluid: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
                 list.add(String.valueOf(Registry.FLUID.getKey(fluidState.getType())));
                 var12 = fluidState.getValues().entrySet().iterator();
 

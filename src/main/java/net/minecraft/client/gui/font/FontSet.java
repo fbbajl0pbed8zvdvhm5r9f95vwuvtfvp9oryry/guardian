@@ -120,7 +120,7 @@ public class FontSet implements AutoCloseable {
 
     public GlyphInfo getGlyphInfo(int i) {
         return (GlyphInfo)this.glyphInfos.computeIfAbsent(i, (ix) -> {
-            return (GlyphInfo)(ix == 32 ? SPACE_INFO : this.getRaw((char)ix));
+            return (GlyphInfo)(ix == 32 ? SPACE_INFO : this.getRaw(ix));
         });
     }
 

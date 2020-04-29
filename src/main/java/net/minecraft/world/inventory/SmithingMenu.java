@@ -23,7 +23,7 @@ public class SmithingMenu extends ItemCombinerMenu {
     }
 
     protected boolean isValidBlock(BlockState blockState) {
-        return blockState.getBlock() == Blocks.SMITHING_TABLE;
+        return blockState.is(Blocks.SMITHING_TABLE);
     }
 
     protected boolean mayPickup(Player player, boolean bl) {

@@ -2,8 +2,6 @@ package net.minecraft.advancements.critereon;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Collection;
 import java.util.Iterator;
@@ -13,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.storage.loot.LootContext;
 
 public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     private static final ResourceLocation ID = new ResourceLocation("killed_by_crossbow");
@@ -21,58 +20,68 @@ public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<TriggerInsta
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        EntityPredicate[] entityPredicates = EntityPredicate.fromJsonArray(jsonObject.get("victims"));
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+        EntityPredicate.Composite[] composites = EntityPredicate.Composite.fromJsonArray(jsonObject, "victims", deserializationContext);
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("unique_entity_types"));
-        return new TriggerInstance(entityPredicates, ints);
+        return new TriggerInstance(composite, composites, ints);
     }
 
-    public void trigger(ServerPlayer serverPlayer, Collection<Entity> collection, int i) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
-            return triggerInstance.matches(serverPlayer, collection, i);
+    public void trigger(ServerPlayer serverPlayer, Collection<Entity> collection) {
+        List<LootContext> list = Lists.newArrayList();
+        Set<EntityType<?>> set = Sets.newHashSet();
+        Iterator var5 = collection.iterator();
+
+        while(var5.hasNext()) {
+            Entity entity = (Entity)var5.next();
+            set.add(entity.getType());
+            list.add(EntityPredicate.createContext(serverPlayer, entity));
+        }
+
+        this.trigger(serverPlayer, (triggerInstance) -> {
+            return triggerInstance.matches(list, set.size());
         });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate[] victims;
+        private final EntityPredicate.Composite[] victims;
         private final MinMaxBounds.Ints uniqueEntityTypes;
 
-        public TriggerInstance(EntityPredicate[] entityPredicates, MinMaxBounds.Ints ints) {
-            super(KilledByCrossbowTrigger.ID);
-            this.victims = entityPredicates;
+        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite[] composites, MinMaxBounds.Ints ints) {
+            super(KilledByCrossbowTrigger.ID, composite);
+            this.victims = composites;
             this.uniqueEntityTypes = ints;
         }
 
         public static TriggerInstance crossbowKilled(EntityPredicate.Builder... builders) {
-            EntityPredicate[] entityPredicates = new EntityPredicate[builders.length];
+            EntityPredicate.Composite[] composites = new EntityPredicate.Composite[builders.length];
 
             for(int i = 0; i < builders.length; ++i) {
                 EntityPredicate.Builder builder = builders[i];
-                entityPredicates[i] = builder.build();
+                composites[i] = EntityPredicate.Composite.wrap(builder.build());
             }
 
-            return new TriggerInstance(entityPredicates, MinMaxBounds.Ints.ANY);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, composites, MinMaxBounds.Ints.ANY);
         }
 
         public static TriggerInstance crossbowKilled(MinMaxBounds.Ints ints) {
-            EntityPredicate[] entityPredicates = new EntityPredicate[0];
-            return new TriggerInstance(entityPredicates, ints);
+            EntityPredicate.Composite[] composites = new EntityPredicate.Composite[0];
+            return new TriggerInstance(EntityPredicate.Composite.ANY, composites, ints);
         }
 
-        public boolean matches(ServerPlayer serverPlayer, Collection<Entity> collection, int i) {
+        public boolean matches(Collection<LootContext> collection, int i) {
             if (this.victims.length > 0) {
-                List<Entity> list = Lists.newArrayList((Iterable)collection);
-                EntityPredicate[] var5 = this.victims;
-                int var6 = var5.length;
+                List<LootContext> list = Lists.newArrayList((Iterable)collection);
+                EntityPredicate.Composite[] var4 = this.victims;
+                int var5 = var4.length;
 
-                for(int var7 = 0; var7 < var6; ++var7) {
-                    EntityPredicate entityPredicate = var5[var7];
+                for(int var6 = 0; var6 < var5; ++var6) {
+                    EntityPredicate.Composite composite = var4[var6];
                     boolean bl = false;
-                    Iterator<Entity> iterator = list.iterator();
+                    Iterator<LootContext> iterator = list.iterator();
 
                     while(iterator.hasNext()) {
-                        Entity entity = (Entity)iterator.next();
-                        if (entityPredicate.matches(serverPlayer, entity)) {
+                        LootContext lootContext = (LootContext)iterator.next();
+                        if (composite.matches(lootContext)) {
                             iterator.remove();
                             bl = true;
                             break;
@@ -85,24 +94,12 @@ public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<TriggerInsta
                 }
             }
 
-            if (this.uniqueEntityTypes == MinMaxBounds.Ints.ANY) {
-                return true;
-            } else {
-                Set<EntityType<?>> set = Sets.newHashSet();
-                Iterator var13 = collection.iterator();
-
-                while(var13.hasNext()) {
-                    Entity entity2 = (Entity)var13.next();
-                    set.add(entity2.getType());
-                }
-
-                return this.uniqueEntityTypes.matches(set.size()) && this.uniqueEntityTypes.matches(i);
-            }
+            return this.uniqueEntityTypes.matches(i);
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.add("victims", EntityPredicate.serializeArrayToJson(this.victims));
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
+            jsonObject.add("victims", EntityPredicate.Composite.toJson(this.victims, serializationContext));
             jsonObject.add("unique_entity_types", this.uniqueEntityTypes.serializeToJson());
             return jsonObject;
         }

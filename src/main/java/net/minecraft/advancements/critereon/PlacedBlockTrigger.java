@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
@@ -22,7 +20,7 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(jsonObject);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
         if (block != null) {
@@ -33,7 +31,7 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
 
         LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("location"));
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
-        return new TriggerInstance(block, statePropertiesPredicate, locationPredicate, itemPredicate);
+        return new TriggerInstance(composite, block, statePropertiesPredicate, locationPredicate, itemPredicate);
     }
 
     @Nullable
@@ -50,7 +48,7 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos, ItemStack itemStack) {
         BlockState blockState = serverPlayer.getLevel().getBlockState(blockPos);
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(blockState, blockPos, serverPlayer.getLevel(), itemStack);
         });
     }
@@ -61,8 +59,8 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         private final LocationPredicate location;
         private final ItemPredicate item;
 
-        public TriggerInstance(@Nullable Block block, StatePropertiesPredicate statePropertiesPredicate, LocationPredicate locationPredicate, ItemPredicate itemPredicate) {
-            super(PlacedBlockTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, StatePropertiesPredicate statePropertiesPredicate, LocationPredicate locationPredicate, ItemPredicate itemPredicate) {
+            super(PlacedBlockTrigger.ID, composite);
             this.block = block;
             this.state = statePropertiesPredicate;
             this.location = locationPredicate;
@@ -70,11 +68,11 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         }
 
         public static TriggerInstance placedBlock(Block block) {
-            return new TriggerInstance(block, StatePropertiesPredicate.ANY, LocationPredicate.ANY, ItemPredicate.ANY);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, block, StatePropertiesPredicate.ANY, LocationPredicate.ANY, ItemPredicate.ANY);
         }
 
         public boolean matches(BlockState blockState, BlockPos blockPos, ServerLevel serverLevel, ItemStack itemStack) {
-            if (this.block != null && blockState.getBlock() != this.block) {
+            if (this.block != null && !blockState.is(this.block)) {
                 return false;
             } else if (!this.state.matches(blockState)) {
                 return false;
@@ -85,8 +83,8 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
             }
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.block != null) {
                 jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
             }

@@ -33,7 +33,7 @@ public class HugeMushroomBlock extends Block {
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return blockState2.getBlock() == this ? (BlockState)blockState.setValue((Property)PROPERTY_BY_DIRECTION.get(direction), false) : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+        return blockState2.is(this) ? (BlockState)blockState.setValue((Property)PROPERTY_BY_DIRECTION.get(direction), false) : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 
     public BlockState rotate(BlockState blockState, Rotation rotation) {

@@ -72,7 +72,7 @@ public class LadderBlock extends Block implements SimpleWaterloggedBlock {
         BlockState blockState2;
         if (!blockPlaceContext.replacingClickedOnBlock()) {
             blockState2 = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().relative(blockPlaceContext.getClickedFace().getOpposite()));
-            if (blockState2.getBlock() == this && blockState2.getValue(FACING) == blockPlaceContext.getClickedFace()) {
+            if (blockState2.is(this) && blockState2.getValue(FACING) == blockPlaceContext.getClickedFace()) {
                 return null;
             }
         }

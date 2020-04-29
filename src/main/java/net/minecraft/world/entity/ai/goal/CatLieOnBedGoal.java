@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.level.LevelReader;
@@ -47,7 +48,7 @@ public class CatLieOnBedGoal extends MoveToBlockGoal {
     }
 
     protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.isEmptyBlock(blockPos.above()) && levelReader.getBlockState(blockPos).getBlock().is(BlockTags.BEDS);
+        return levelReader.isEmptyBlock(blockPos.above()) && levelReader.getBlockState(blockPos).getBlock().is((Tag)BlockTags.BEDS);
     }
 }
 

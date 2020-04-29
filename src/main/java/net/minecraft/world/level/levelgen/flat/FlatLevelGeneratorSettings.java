@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGeneratorType;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.feature.BastionPieces;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.MineshaftFeature;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfi
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.MultiJigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OceanRuinConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RuinedPortalConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfiguration;
@@ -62,6 +64,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
     private static final ConfiguredFeature<?, ? extends StructureFeature<?>> RUINED_PORTAL_COMPOSITE_FEATURE;
     private static final ConfiguredFeature<?, ? extends StructureFeature<?>> OCEAN_RUIN_COMPOSITE_FEATURE;
     private static final ConfiguredFeature<?, ? extends StructureFeature<?>> PILLAGER_OUTPOST_COMPOSITE_FEATURE;
+    private static final ConfiguredFeature<?, ? extends StructureFeature<?>> BASTION_REMNANT_COMMPOSITE_FEATURE;
     private static final ConfiguredFeature<?, ?> WATER_LAKE_COMPOSITE_FEATURE;
     private static final ConfiguredFeature<?, ?> LAVA_LAKE_COMPOSITE_FEATURE;
     public static final Map<ConfiguredFeature<?, ?>, GenerationStep.Decoration> STRUCTURE_FEATURES_STEP;
@@ -121,13 +124,13 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
 
             for(int k = flatLayerInfo2.getStart(); k < flatLayerInfo2.getStart() + flatLayerInfo2.getHeight(); ++k) {
                 BlockState blockState = flatLayerInfo2.getBlockState();
-                if (blockState.getBlock() != Blocks.AIR) {
+                if (!blockState.is(Blocks.AIR)) {
                     this.voidGen = false;
                     this.layers[k] = blockState;
                 }
             }
 
-            if (flatLayerInfo2.getBlockState().getBlock() == Blocks.AIR) {
+            if (flatLayerInfo2.getBlockState().is(Blocks.AIR)) {
                 j += flatLayerInfo2.getHeight();
             } else {
                 this.seaLevel += flatLayerInfo2.getHeight() + j;
@@ -441,6 +444,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
         RUINED_PORTAL_COMPOSITE_FEATURE = Feature.RUINED_PORTAL.configured(new RuinedPortalConfiguration());
         OCEAN_RUIN_COMPOSITE_FEATURE = Feature.OCEAN_RUIN.configured(new OceanRuinConfiguration(OceanRuinFeature.Type.COLD, 0.3F, 0.1F));
         PILLAGER_OUTPOST_COMPOSITE_FEATURE = Feature.PILLAGER_OUTPOST.configured(FeatureConfiguration.NONE);
+        BASTION_REMNANT_COMMPOSITE_FEATURE = Feature.BASTION_REMNANT.configured(new MultiJigsawConfiguration(BastionPieces.POOLS));
         WATER_LAKE_COMPOSITE_FEATURE = Feature.LAKE.configured(new BlockStateConfiguration(Blocks.WATER.defaultBlockState())).decorated(FeatureDecorator.WATER_LAKE.configured(new ChanceDecoratorConfiguration(4)));
         LAVA_LAKE_COMPOSITE_FEATURE = Feature.LAKE.configured(new BlockStateConfiguration(Blocks.LAVA.defaultBlockState())).decorated(FeatureDecorator.LAVA_LAKE.configured(new ChanceDecoratorConfiguration(80)));
         STRUCTURE_FEATURES_STEP = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
@@ -461,6 +465,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
             hashMap.put(FORTRESS_COMPOSITE_FEATURE, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
             hashMap.put(OCEAN_MONUMENT_COMPOSITE_FEATURE, GenerationStep.Decoration.SURFACE_STRUCTURES);
             hashMap.put(PILLAGER_OUTPOST_COMPOSITE_FEATURE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+            hashMap.put(BASTION_REMNANT_COMMPOSITE_FEATURE, GenerationStep.Decoration.SURFACE_STRUCTURES);
         });
         STRUCTURE_FEATURES = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
             hashMap.put("mineshaft", new ConfiguredFeature[]{MINESHAFT_COMPOSITE_FEATURE});
@@ -475,6 +480,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
             hashMap.put("fortress", new ConfiguredFeature[]{FORTRESS_COMPOSITE_FEATURE});
             hashMap.put("pillager_outpost", new ConfiguredFeature[]{PILLAGER_OUTPOST_COMPOSITE_FEATURE});
             hashMap.put("ruined_portal", new ConfiguredFeature[]{RUINED_PORTAL_COMPOSITE_FEATURE});
+            hashMap.put("bastion_remnant", new ConfiguredFeature[]{BASTION_REMNANT_COMMPOSITE_FEATURE});
         });
         STRUCTURE_FEATURES_DEFAULT = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
             hashMap.put(MINESHAFT_COMPOSITE_FEATURE, new MineshaftConfiguration(0.004, MineshaftFeature.Type.NORMAL));
@@ -491,6 +497,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
             hashMap.put(WOOLAND_MANSION_COMPOSITE_FEATURE, FeatureConfiguration.NONE);
             hashMap.put(FORTRESS_COMPOSITE_FEATURE, FeatureConfiguration.NONE);
             hashMap.put(PILLAGER_OUTPOST_COMPOSITE_FEATURE, FeatureConfiguration.NONE);
+            hashMap.put(BASTION_REMNANT_COMMPOSITE_FEATURE, new MultiJigsawConfiguration(BastionPieces.POOLS));
         });
     }
 }

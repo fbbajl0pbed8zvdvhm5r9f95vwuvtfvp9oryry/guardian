@@ -42,19 +42,19 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     public static boolean isFree(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
         return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
             Block block = blockState.getBlock();
-            return blockState.isAir() || blockState.is(BlockTags.LEAVES) || isDirt(block) || block.is(BlockTags.LOGS) || block.is(BlockTags.SAPLINGS) || block == Blocks.VINE || block == Blocks.WATER;
+            return blockState.isAir() || blockState.is(BlockTags.LEAVES) || isDirt(block) || blockState.is(BlockTags.LOGS) || blockState.is(BlockTags.SAPLINGS) || blockState.is(Blocks.VINE) || blockState.is(Blocks.WATER);
         });
     }
 
     private static boolean isVine(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
         return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
-            return blockState.getBlock() == Blocks.VINE;
+            return blockState.is(Blocks.VINE);
         });
     }
 
     private static boolean isBlockWater(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
         return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
-            return blockState.getBlock() == Blocks.WATER;
+            return blockState.is(Blocks.WATER);
         });
     }
 

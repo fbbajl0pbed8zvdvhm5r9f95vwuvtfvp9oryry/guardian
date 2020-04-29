@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -113,7 +114,7 @@ public class LeashFenceKnotEntity extends HangingEntity {
     }
 
     public boolean survives() {
-        return this.level.getBlockState(this.pos).getBlock().is(BlockTags.FENCES);
+        return this.level.getBlockState(this.pos).getBlock().is((Tag)BlockTags.FENCES);
     }
 
     public static LeashFenceKnotEntity getOrCreateKnot(Level level, BlockPos blockPos) {

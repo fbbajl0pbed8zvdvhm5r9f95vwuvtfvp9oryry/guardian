@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,13 +12,13 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<TriggerInsta
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         DamagePredicate damagePredicate = DamagePredicate.fromJson(jsonObject.get("damage"));
-        return new TriggerInstance(damagePredicate);
+        return new TriggerInstance(composite, damagePredicate);
     }
 
     public void trigger(ServerPlayer serverPlayer, DamageSource damageSource, float f, float g, boolean bl) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(serverPlayer, damageSource, f, g, bl);
         });
     }
@@ -28,21 +26,21 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<TriggerInsta
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final DamagePredicate damage;
 
-        public TriggerInstance(DamagePredicate damagePredicate) {
-            super(EntityHurtPlayerTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, DamagePredicate damagePredicate) {
+            super(EntityHurtPlayerTrigger.ID, composite);
             this.damage = damagePredicate;
         }
 
         public static TriggerInstance entityHurtPlayer(DamagePredicate.Builder builder) {
-            return new TriggerInstance(builder.build());
+            return new TriggerInstance(EntityPredicate.Composite.ANY, builder.build());
         }
 
         public boolean matches(ServerPlayer serverPlayer, DamageSource damageSource, float f, float g, boolean bl) {
             return this.damage.matches(serverPlayer, damageSource, f, g, bl);
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             jsonObject.add("damage", this.damage.serializeToJson());
             return jsonObject;
         }

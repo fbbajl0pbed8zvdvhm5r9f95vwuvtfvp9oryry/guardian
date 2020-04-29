@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -48,7 +49,7 @@ public class NormalDimension extends Dimension {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, 0, j);
         Biome biome = this.level.getBiome(mutableBlockPos);
         BlockState blockState = biome.getSurfaceBuilderConfig().getTopMaterial();
-        if (bl && !blockState.getBlock().is(BlockTags.VALID_SPAWN)) {
+        if (bl && !blockState.getBlock().is((Tag)BlockTags.VALID_SPAWN)) {
             return null;
         } else {
             LevelChunk levelChunk = this.level.getChunk(i >> 4, j >> 4);

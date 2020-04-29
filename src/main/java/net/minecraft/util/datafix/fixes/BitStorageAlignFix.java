@@ -6,6 +6,7 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List;
@@ -29,26 +30,42 @@ public class BitStorageAlignFix extends DataFix {
         OpticFinder<java.util.List<Pair<String, Dynamic<?>>>> opticFinder4 = DSL.fieldFinder("Palette", DSL.list(type4));
         return this.fixTypeEverywhereTyped("BitStorageAlignFix", type, this.getOutputSchema().getType(References.CHUNK), (typed) -> {
             return typed.updateTyped(opticFinder, (typedx) -> {
-                return typedx.updateTyped(opticFinder2, (typed) -> {
-                    return typed.updateTyped(opticFinder3, (typedx) -> {
-                        int i = (Integer)typedx.getOptional(opticFinder4).map((list) -> {
-                            return Math.max(4, DataFixUtils.ceillog2(list.size()));
-                        }).orElse(0);
-                        return i != 0 && !Mth.isPowerOfTwo(i) ? typedx.update(DSL.remainderFinder(), (dynamic) -> {
-                            return this.fixBlockStates(dynamic, i);
-                        }) : typedx;
+                return this.updateHeightmaps(updateSections(opticFinder2, opticFinder3, opticFinder4, typedx));
+            });
+        });
+    }
+
+    private Typed<?> updateHeightmaps(Typed<?> typed) {
+        return typed.update(DSL.remainderFinder(), (dynamic) -> {
+            return dynamic.update("Heightmaps", (dynamic2) -> {
+                return dynamic2.updateMapValues((pair) -> {
+                    return pair.mapSecond((dynamic2) -> {
+                        return updateBitStorage(dynamic, dynamic2, 256, 9);
                     });
                 });
             });
         });
     }
 
-    private Dynamic<?> fixBlockStates(Dynamic<?> dynamic, int i) {
-        return dynamic.update("BlockStates", (dynamic2) -> {
-            long[] ls = dynamic2.asLongStream().toArray();
-            long[] ms = addPadding(4096, i, ls);
-            return dynamic.createLongList(LongStream.of(ms));
+    private static Typed<?> updateSections(OpticFinder<?> opticFinder, OpticFinder<?> opticFinder2, OpticFinder<java.util.List<Pair<String, Dynamic<?>>>> opticFinder3, Typed<?> typed) {
+        return typed.updateTyped(opticFinder, (typedx) -> {
+            return typedx.updateTyped(opticFinder2, (typed) -> {
+                int i = (Integer)typed.getOptional(opticFinder3).map((list) -> {
+                    return Math.max(4, DataFixUtils.ceillog2(list.size()));
+                }).orElse(0);
+                return i != 0 && !Mth.isPowerOfTwo(i) ? typed.update(DSL.remainderFinder(), (dynamic) -> {
+                    return dynamic.update("BlockStates", (dynamic2) -> {
+                        return updateBitStorage(dynamic, dynamic2, 4096, i);
+                    });
+                }) : typed;
+            });
         });
+    }
+
+    private static Dynamic<?> updateBitStorage(Dynamic<?> dynamic, Dynamic<?> dynamic2, int i, int j) {
+        long[] ls = dynamic2.asLongStream().toArray();
+        long[] ms = addPadding(i, j, ls);
+        return dynamic.createLongList(LongStream.of(ms));
     }
 
     public static long[] addPadding(int i, int j, long[] ls) {

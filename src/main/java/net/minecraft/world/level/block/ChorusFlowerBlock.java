@@ -141,18 +141,17 @@ public class ChorusFlowerBlock extends Block {
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        Block block = blockState2.getBlock();
-        if (block != this.plant && block != Blocks.END_STONE) {
+        if (blockState2.getBlock() != this.plant && !blockState2.is(Blocks.END_STONE)) {
             if (!blockState2.isAir()) {
                 return false;
             } else {
                 boolean bl = false;
-                Iterator var7 = Direction.Plane.HORIZONTAL.iterator();
+                Iterator var6 = Direction.Plane.HORIZONTAL.iterator();
 
-                while(var7.hasNext()) {
-                    Direction direction = (Direction)var7.next();
+                while(var6.hasNext()) {
+                    Direction direction = (Direction)var6.next();
                     BlockState blockState3 = levelReader.getBlockState(blockPos.relative(direction));
-                    if (blockState3.getBlock() == this.plant) {
+                    if (blockState3.is(this.plant)) {
                         if (bl) {
                             return false;
                         }

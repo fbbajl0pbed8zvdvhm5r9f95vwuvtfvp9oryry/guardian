@@ -37,7 +37,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.getBlock() == Blocks.FARMLAND;
+        return blockState.is(Blocks.FARMLAND);
     }
 
     public IntegerProperty getAgeProperty() {
@@ -99,7 +99,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
             for(int j = -1; j <= 1; ++j) {
                 float g = 0.0F;
                 BlockState blockState = blockGetter.getBlockState(blockPos2.offset(i, 0, j));
-                if (blockState.getBlock() == Blocks.FARMLAND) {
+                if (blockState.is(Blocks.FARMLAND)) {
                     g = 1.0F;
                     if ((Integer)blockState.getValue(FarmBlock.MOISTURE) > 0) {
                         g = 3.0F;

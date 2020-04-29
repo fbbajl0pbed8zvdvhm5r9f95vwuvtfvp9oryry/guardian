@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -99,7 +100,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
     }
 
     private boolean isWall(BlockState blockState) {
-        return blockState.getBlock().is(BlockTags.WALLS);
+        return blockState.getBlock().is((Tag)BlockTags.WALLS);
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {

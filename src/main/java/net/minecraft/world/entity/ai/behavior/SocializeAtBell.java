@@ -35,8 +35,8 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
                 return livingEntity2.distanceToSqr(livingEntity) <= 32.0;
             }).findFirst().ifPresent((livingEntityx) -> {
                 brain.setMemory(MemoryModuleType.INTERACTION_TARGET, (Object)livingEntityx);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx)));
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntityx), 0.3F, 1)));
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntityx, false), 0.3F, 1)));
             });
         });
     }

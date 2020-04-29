@@ -515,7 +515,7 @@ public class Bee extends Animal implements FlyingAnimal {
     }
 
     private boolean isFlowerValid(BlockPos blockPos) {
-        return this.level.isLoaded(blockPos) && this.level.getBlockState(blockPos).getBlock().is(BlockTags.FLOWERS);
+        return this.level.isLoaded(blockPos) && this.level.getBlockState(blockPos).getBlock().is((Tag)BlockTags.FLOWERS);
     }
 
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
@@ -677,7 +677,7 @@ public class Bee extends Animal implements FlyingAnimal {
                     Block block = blockState.getBlock();
                     boolean bl = false;
                     IntegerProperty integerProperty = null;
-                    if (block.is(BlockTags.BEE_GROWABLES)) {
+                    if (block.is((Tag)BlockTags.BEE_GROWABLES)) {
                         if (block instanceof CropBlock) {
                             CropBlock cropBlock = (CropBlock)block;
                             if (!cropBlock.isMaxAge(blockState)) {
@@ -764,7 +764,7 @@ public class Bee extends Animal implements FlyingAnimal {
     class BeePollinateGoal extends BaseBeeGoal {
         private final Predicate<BlockState> VALID_POLLINATION_BLOCKS = (blockState) -> {
             if (blockState.is(BlockTags.TALL_FLOWERS)) {
-                if (blockState.getBlock() == Blocks.SUNFLOWER) {
+                if (blockState.is(Blocks.SUNFLOWER)) {
                     return blockState.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER;
                 } else {
                     return true;

@@ -117,7 +117,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             o = l + 13;
             p = this.startIndex + 16;
 
-            for(int q = this.startIndex; q < p && q < BannerPattern.COUNT - 5; ++q) {
+            for(int q = this.startIndex; q < p && q < BannerPattern.COUNT - BannerPattern.PATTERN_ITEM_COUNT; ++q) {
                 int r = q - this.startIndex;
                 int s = n + r % 4 * 14;
                 int t = o + r / 4 * 14;
@@ -256,7 +256,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     static {
-        TOTAL_PATTERN_ROWS = (BannerPattern.COUNT - 5 - 1 + 4 - 1) / 4;
+        TOTAL_PATTERN_ROWS = (BannerPattern.COUNT - BannerPattern.PATTERN_ITEM_COUNT - 1 + 4 - 1) / 4;
     }
 }
 

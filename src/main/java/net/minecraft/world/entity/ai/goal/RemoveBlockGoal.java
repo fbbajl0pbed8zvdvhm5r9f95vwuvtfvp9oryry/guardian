@@ -113,7 +113,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
 
     @Nullable
     private BlockPos getPosWithBlock(BlockPos blockPos, BlockGetter blockGetter) {
-        if (blockGetter.getBlockState(blockPos).getBlock() == this.blockToRemove) {
+        if (blockGetter.getBlockState(blockPos).is(this.blockToRemove)) {
             return blockPos;
         } else {
             BlockPos[] blockPoss = new BlockPos[]{blockPos.below(), blockPos.west(), blockPos.east(), blockPos.north(), blockPos.south(), blockPos.below().below()};
@@ -122,7 +122,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
 
             for(int var6 = 0; var6 < var5; ++var6) {
                 BlockPos blockPos2 = var4[var6];
-                if (blockGetter.getBlockState(blockPos2).getBlock() == this.blockToRemove) {
+                if (blockGetter.getBlockState(blockPos2).is(this.blockToRemove)) {
                     return blockPos2;
                 }
             }
@@ -136,7 +136,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
         if (chunkAccess == null) {
             return false;
         } else {
-            return chunkAccess.getBlockState(blockPos).getBlock() == this.blockToRemove && chunkAccess.getBlockState(blockPos.above()).isAir() && chunkAccess.getBlockState(blockPos.above(2)).isAir();
+            return chunkAccess.getBlockState(blockPos).is(this.blockToRemove) && chunkAccess.getBlockState(blockPos.above()).isAir() && chunkAccess.getBlockState(blockPos.above(2)).isAir();
         }
     }
 }

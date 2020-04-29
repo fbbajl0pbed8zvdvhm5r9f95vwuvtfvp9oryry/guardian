@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -23,7 +22,7 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         if (blockPos.getY() > levelAccessor.getSeaLevel() - 1) {
             return false;
-        } else if (levelAccessor.getBlockState(blockPos).getBlock() != Blocks.WATER && levelAccessor.getBlockState(blockPos.below()).getBlock() != Blocks.WATER) {
+        } else if (!levelAccessor.getBlockState(blockPos).is(Blocks.WATER) && !levelAccessor.getBlockState(blockPos.below()).is(Blocks.WATER)) {
             return false;
         } else {
             boolean bl = false;
@@ -33,7 +32,7 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
             int k;
             for(k = 0; k < j; ++k) {
                 Direction direction = var8[k];
-                if (direction != Direction.DOWN && levelAccessor.getBlockState(blockPos.relative(direction)).getBlock() == Blocks.PACKED_ICE) {
+                if (direction != Direction.DOWN && levelAccessor.getBlockState(blockPos.relative(direction)).is(Blocks.PACKED_ICE)) {
                     bl = true;
                     break;
                 }
@@ -54,15 +53,14 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
                     if (k >= 1) {
                         BlockPos blockPos2 = blockPos.offset(random.nextInt(k) - random.nextInt(k), j, random.nextInt(k) - random.nextInt(k));
                         BlockState blockState = levelAccessor.getBlockState(blockPos2);
-                        Block block = blockState.getBlock();
-                        if (blockState.getMaterial() == Material.AIR || block == Blocks.WATER || block == Blocks.PACKED_ICE || block == Blocks.ICE) {
-                            Direction[] var14 = Direction.values();
-                            int var15 = var14.length;
+                        if (blockState.getMaterial() == Material.AIR || blockState.is(Blocks.WATER) || blockState.is(Blocks.PACKED_ICE) || blockState.is(Blocks.ICE)) {
+                            Direction[] var13 = Direction.values();
+                            int var14 = var13.length;
 
-                            for(int var16 = 0; var16 < var15; ++var16) {
-                                Direction direction2 = var14[var16];
-                                Block block2 = levelAccessor.getBlockState(blockPos2.relative(direction2)).getBlock();
-                                if (block2 == Blocks.BLUE_ICE) {
+                            for(int var15 = 0; var15 < var14; ++var15) {
+                                Direction direction2 = var13[var15];
+                                BlockState blockState2 = levelAccessor.getBlockState(blockPos2.relative(direction2));
+                                if (blockState2.is(Blocks.BLUE_ICE)) {
                                     levelAccessor.setBlock(blockPos2, Blocks.BLUE_ICE.defaultBlockState(), 2);
                                     break;
                                 }

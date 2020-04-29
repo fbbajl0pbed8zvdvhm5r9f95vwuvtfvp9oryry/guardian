@@ -1,7 +1,5 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
@@ -16,14 +14,14 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
         DimensionType dimensionType = jsonObject.has("from") ? DimensionType.getByName(new ResourceLocation(GsonHelper.getAsString(jsonObject, "from"))) : null;
         DimensionType dimensionType2 = jsonObject.has("to") ? DimensionType.getByName(new ResourceLocation(GsonHelper.getAsString(jsonObject, "to"))) : null;
-        return new TriggerInstance(dimensionType, dimensionType2);
+        return new TriggerInstance(composite, dimensionType, dimensionType2);
     }
 
     public void trigger(ServerPlayer serverPlayer, DimensionType dimensionType, DimensionType dimensionType2) {
-        this.trigger(serverPlayer.getAdvancements(), (triggerInstance) -> {
+        this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(dimensionType, dimensionType2);
         });
     }
@@ -34,14 +32,14 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
         @Nullable
         private final DimensionType to;
 
-        public TriggerInstance(@Nullable DimensionType dimensionType, @Nullable DimensionType dimensionType2) {
-            super(ChangeDimensionTrigger.ID);
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable DimensionType dimensionType, @Nullable DimensionType dimensionType2) {
+            super(ChangeDimensionTrigger.ID, composite);
             this.from = dimensionType;
             this.to = dimensionType2;
         }
 
         public static TriggerInstance changedDimensionTo(DimensionType dimensionType) {
-            return new TriggerInstance((DimensionType)null, dimensionType);
+            return new TriggerInstance(EntityPredicate.Composite.ANY, (DimensionType)null, dimensionType);
         }
 
         public boolean matches(DimensionType dimensionType, DimensionType dimensionType2) {
@@ -52,8 +50,8 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
             }
         }
 
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.from != null) {
                 jsonObject.addProperty("from", DimensionType.getName(this.from).toString());
             }
