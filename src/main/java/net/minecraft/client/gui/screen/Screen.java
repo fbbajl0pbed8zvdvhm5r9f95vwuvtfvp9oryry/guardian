@@ -106,81 +106,81 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return this.addChild(button);
     }
 
-    protected <T extends Element> T addChild(T element) {
-        this.children.add(element);
-        return element;
+    protected <T extends Element> T addChild(T child) {
+        this.children.add(child);
+        return child;
     }
 
-    protected void renderTooltip(MatrixStack matrixStack, ItemStack itemStack, int i, int j) {
-        this.renderTooltip(matrixStack, this.getTooltipFromItem(itemStack), i, j);
+    protected void renderTooltip(MatrixStack matrices, ItemStack stack, int x, int y) {
+        this.renderTooltip(matrices, this.getTooltipFromItem(stack), x, y);
     }
 
     public List<Text> getTooltipFromItem(ItemStack stack) {
         return stack.getTooltip(this.client.player, this.client.options.advancedItemTooltips ? TooltipContext.Default.ADVANCED : TooltipContext.Default.NORMAL);
     }
 
-    public void renderTooltip(MatrixStack matrixStack, Text text, int i, int j) {
-        this.renderTooltip(matrixStack, Arrays.asList(text), i, j);
+    public void renderTooltip(MatrixStack matrices, Text line, int x, int y) {
+        this.renderTooltip(matrices, Arrays.asList(line), x, y);
     }
 
-    public void renderTooltip(MatrixStack matrixStack, List<Text> list, int i, int j) {
-        if (!list.isEmpty()) {
+    public void renderTooltip(MatrixStack matrices, List<Text> lines, int x, int y) {
+        if (!lines.isEmpty()) {
             RenderSystem.disableRescaleNormal();
             RenderSystem.disableDepthTest();
-            int k = 0;
+            int i = 0;
 
-            for (Text text : list) {
-                int l = this.textRenderer.getWidth(text);
-                if (l > k) {
-                    k = l;
+            for (Text text : lines) {
+                int j = this.textRenderer.getStringWidth(text);
+                if (j > i) {
+                    i = j;
                 }
             }
 
-            int m = i + 12;
-            int n = j - 12;
-            int o = k;
-            int p = 8;
-            if (list.size() > 1) {
-                p += 2 + (list.size() - 1) * 10;
+            int k = x + 12;
+            int l = y - 12;
+            int m = i;
+            int n = 8;
+            if (lines.size() > 1) {
+                n += 2 + (lines.size() - 1) * 10;
             }
 
-            if (m + k > this.width) {
-                m -= 28 + k;
+            if (k + i > this.width) {
+                k -= 28 + i;
             }
 
-            if (n + p + 6 > this.height) {
-                n = this.height - p - 6;
+            if (l + n + 6 > this.height) {
+                l = this.height - n - 6;
             }
 
             this.setZOffset(300);
             this.itemRenderer.zOffset = 300.0F;
-            int q = -267386864;
-            this.fillGradient(matrixStack, m - 3, n - 4, m + o + 3, n - 3, -267386864, -267386864);
-            this.fillGradient(matrixStack, m - 3, n + p + 3, m + o + 3, n + p + 4, -267386864, -267386864);
-            this.fillGradient(matrixStack, m - 3, n - 3, m + o + 3, n + p + 3, -267386864, -267386864);
-            this.fillGradient(matrixStack, m - 4, n - 3, m - 3, n + p + 3, -267386864, -267386864);
-            this.fillGradient(matrixStack, m + o + 3, n - 3, m + o + 4, n + p + 3, -267386864, -267386864);
-            int r = 1347420415;
-            int s = 1344798847;
-            this.fillGradient(matrixStack, m - 3, n - 3 + 1, m - 3 + 1, n + p + 3 - 1, 1347420415, 1344798847);
-            this.fillGradient(matrixStack, m + o + 2, n - 3 + 1, m + o + 3, n + p + 3 - 1, 1347420415, 1344798847);
-            this.fillGradient(matrixStack, m - 3, n - 3, m + o + 3, n - 3 + 1, 1347420415, 1347420415);
-            this.fillGradient(matrixStack, m - 3, n + p + 2, m + o + 3, n + p + 3, 1344798847, 1344798847);
+            int o = -267386864;
+            this.fillGradient(matrices, k - 3, l - 4, k + m + 3, l - 3, -267386864, -267386864);
+            this.fillGradient(matrices, k - 3, l + n + 3, k + m + 3, l + n + 4, -267386864, -267386864);
+            this.fillGradient(matrices, k - 3, l - 3, k + m + 3, l + n + 3, -267386864, -267386864);
+            this.fillGradient(matrices, k - 4, l - 3, k - 3, l + n + 3, -267386864, -267386864);
+            this.fillGradient(matrices, k + m + 3, l - 3, k + m + 4, l + n + 3, -267386864, -267386864);
+            int p = 1347420415;
+            int q = 1344798847;
+            this.fillGradient(matrices, k - 3, l - 3 + 1, k - 3 + 1, l + n + 3 - 1, 1347420415, 1344798847);
+            this.fillGradient(matrices, k + m + 2, l - 3 + 1, k + m + 3, l + n + 3 - 1, 1347420415, 1344798847);
+            this.fillGradient(matrices, k - 3, l - 3, k + m + 3, l - 3 + 1, 1347420415, 1347420415);
+            this.fillGradient(matrices, k - 3, l + n + 2, k + m + 3, l + n + 3, 1344798847, 1344798847);
             VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
-            matrixStack.translate(0.0, 0.0, this.itemRenderer.zOffset);
-            Matrix4f matrix4f = matrixStack.peek().getModel();
+            matrices.translate(0.0, 0.0, this.itemRenderer.zOffset);
+            Matrix4f matrix4f = matrices.peek().getModel();
 
-            for (int t = 0; t < list.size(); t++) {
-                Text text2 = list.get(t);
+            for (int r = 0; r < lines.size(); r++) {
+                Text text2 = lines.get(r);
                 if (text2 != null) {
-                    this.textRenderer.draw(text2, m, n, -1, true, matrix4f, immediate, false, 0, 15728880);
+                    this.textRenderer.draw(text2, k, l, -1, true, matrix4f, immediate, false, 0, 15728880);
                 }
 
-                if (t == 0) {
-                    n += 2;
+                if (r == 0) {
+                    l += 2;
                 }
 
-                n += 10;
+                l += 10;
             }
 
             immediate.draw();
@@ -191,22 +191,22 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         }
     }
 
-    protected void renderTextHoverEffect(MatrixStack matrixStack, @Nullable Text text, int i, int j) {
+    protected void renderTextHoverEffect(MatrixStack matrices, @Nullable Text text, int i, int j) {
         if (text != null && text.getStyle().getHoverEvent() != null) {
             HoverEvent hoverEvent = text.getStyle().getHoverEvent();
             HoverEvent.ItemStackContent itemStackContent = hoverEvent.getValue(HoverEvent.Action.SHOW_ITEM);
             if (itemStackContent != null) {
-                this.renderTooltip(matrixStack, itemStackContent.asStack(), i, j);
+                this.renderTooltip(matrices, itemStackContent.asStack(), i, j);
             } else {
                 HoverEvent.EntityContent entityContent = hoverEvent.getValue(HoverEvent.Action.SHOW_ENTITY);
                 if (entityContent != null) {
                     if (this.client.options.advancedItemTooltips) {
-                        this.renderTooltip(matrixStack, entityContent.asTooltip(), i, j);
+                        this.renderTooltip(matrices, entityContent.asTooltip(), i, j);
                     }
                 } else {
                     Text text2 = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
                     if (text2 != null) {
-                        this.renderTooltip(matrixStack, this.client.textRenderer.wrapLines(text2, Math.max(this.width / 2, 200)), i, j);
+                        this.renderTooltip(matrices, this.client.textRenderer.wrapLines(text2, Math.max(this.width / 2, 200)), i, j);
                     }
                 }
             }
@@ -309,15 +309,15 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     public void removed() {
     }
 
-    public void renderBackground(MatrixStack matrixStack) {
-        this.renderBackground(matrixStack, 0);
+    public void renderBackground(MatrixStack matrices) {
+        this.renderBackground(matrices, 0);
     }
 
-    public void renderBackground(MatrixStack matrixStack, int i) {
+    public void renderBackground(MatrixStack matrices, int alpha) {
         if (this.client.world != null) {
-            this.fillGradient(matrixStack, 0, 0, this.width, this.height, -1072689136, -804253680);
+            this.fillGradient(matrices, 0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
-            this.renderDirtBackground(i);
+            this.renderDirtBackground(alpha);
         }
     }
 

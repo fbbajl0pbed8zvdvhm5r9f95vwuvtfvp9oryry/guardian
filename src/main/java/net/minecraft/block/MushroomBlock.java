@@ -42,7 +42,7 @@ public class MushroomBlock extends Block {
 
     @Override
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, IWorld world, BlockPos pos, BlockPos posFrom) {
-        return newState.getBlock() == this
+        return newState.isOf(this)
             ? state.with(FACING_PROPERTIES.get(direction), false)
             : super.getStateForNeighborUpdate(state, direction, newState, world, pos, posFrom);
     }

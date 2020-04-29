@@ -3,7 +3,6 @@ package net.minecraft.world.gen.foliage;
 import com.mojang.datafixers.Dynamic;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_4647$class_5208;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.gen.feature.TreeFeatureConfig;
@@ -21,23 +20,23 @@ public class AcaciaFoliagePlacer extends FoliagePlacer {
     protected void generate(
         ModifiableTestableWorld world,
         Random random,
-        TreeFeatureConfig treeFeatureConfig,
+        TreeFeatureConfig config,
         int trunkHeight,
-        class_4647$class_5208 lvt5,
+        FoliagePlacer.TreeNode treeNode,
         int foliageHeight,
         int radius,
         Set<BlockPos> leaves,
         int i
     ) {
-        boolean bl = lvt5.method_27390();
-        BlockPos blockPos = lvt5.method_27388().up(i);
-        this.generate(world, random, treeFeatureConfig, blockPos, radius + lvt5.method_27389(), leaves, -1 - foliageHeight, bl);
-        this.generate(world, random, treeFeatureConfig, blockPos, radius - 1, leaves, -foliageHeight, bl);
-        this.generate(world, random, treeFeatureConfig, blockPos, radius + lvt5.method_27389() - 1, leaves, 0, bl);
+        boolean bl = treeNode.isGiantTrunk();
+        BlockPos blockPos = treeNode.getCenter().up(i);
+        this.generate(world, random, config, blockPos, radius + treeNode.getFoliageRadius(), leaves, -1 - foliageHeight, bl);
+        this.generate(world, random, config, blockPos, radius - 1, leaves, -foliageHeight, bl);
+        this.generate(world, random, config, blockPos, radius + treeNode.getFoliageRadius() - 1, leaves, 0, bl);
     }
 
     @Override
-    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig treeFeatureConfig) {
+    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig config) {
         return 0;
     }
 

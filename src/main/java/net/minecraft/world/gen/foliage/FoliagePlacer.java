@@ -6,7 +6,6 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_4647$class_5208;
 import net.minecraft.util.dynamic.DynamicSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -29,17 +28,17 @@ public abstract class FoliagePlacer implements DynamicSerializable {
         this.type = type;
     }
 
-    public void method_27385(
-        ModifiableTestableWorld modifiableTestableWorld,
+    public void generate(
+        ModifiableTestableWorld world,
         Random random,
-        TreeFeatureConfig treeFeatureConfig,
-        int i,
-        class_4647$class_5208 lvt5,
-        int j,
-        int k,
-        Set<BlockPos> set
+        TreeFeatureConfig config,
+        int trunkHeight,
+        FoliagePlacer.TreeNode treeNode,
+        int foliageHeight,
+        int radius,
+        Set<BlockPos> leaves
     ) {
-        this.generate(modifiableTestableWorld, random, treeFeatureConfig, i, lvt5, j, k, set, this.method_27386(random));
+        this.generate(world, random, config, trunkHeight, treeNode, foliageHeight, radius, leaves, this.method_27386(random));
     }
 
     /**
@@ -48,16 +47,16 @@ public abstract class FoliagePlacer implements DynamicSerializable {
     protected abstract void generate(
         ModifiableTestableWorld world,
         Random random,
-        TreeFeatureConfig treeFeatureConfig,
+        TreeFeatureConfig config,
         int trunkHeight,
-        class_4647$class_5208 var5,
+        FoliagePlacer.TreeNode treeNode,
         int foliageHeight,
         int radius,
         Set<BlockPos> leaves,
         int i
     );
 
-    public abstract int getHeight(Random random, int trunkHeight, TreeFeatureConfig treeFeatureConfig);
+    public abstract int getHeight(Random random, int trunkHeight, TreeFeatureConfig config);
 
     public int getRadius(Random random, int baseHeight) {
         return this.radius + random.nextInt(this.randomRadius + 1);
@@ -84,25 +83,25 @@ public abstract class FoliagePlacer implements DynamicSerializable {
     }
 
     protected void generate(
-        ModifiableTestableWorld modifiableTestableWorld,
+        ModifiableTestableWorld world,
         Random random,
-        TreeFeatureConfig treeFeatureConfig,
+        TreeFeatureConfig config,
         BlockPos blockPos,
         int baseHeight,
-        Set<BlockPos> set,
+        Set<BlockPos> leaves,
         int i,
-        boolean bl
+        boolean giantTrunk
     ) {
-        int j = bl ? 1 : 0;
+        int j = giantTrunk ? 1 : 0;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int k = -baseHeight; k <= baseHeight + j; k++) {
             for (int l = -baseHeight; l <= baseHeight + j; l++) {
-                if (!this.method_27387(random, k, i, l, baseHeight, bl)) {
+                if (!this.method_27387(random, k, i, l, baseHeight, giantTrunk)) {
                     mutable.set(blockPos, k, i, l);
-                    if (AbstractTreeFeature.method_27371(modifiableTestableWorld, mutable)) {
-                        modifiableTestableWorld.setBlockState(mutable, treeFeatureConfig.leavesProvider.getBlockState(random, mutable), 19);
-                        set.add(mutable.toImmutable());
+                    if (AbstractTreeFeature.canReplace(world, mutable)) {
+                        world.setBlockState(mutable, config.leavesProvider.getBlockState(random, mutable), 19);
+                        leaves.add(mutable.toImmutable());
                     }
                 }
             }
@@ -118,6 +117,36 @@ public abstract class FoliagePlacer implements DynamicSerializable {
             .put(ops.createString("offset"), ops.createInt(this.offset))
             .put(ops.createString("offset_random"), ops.createInt(this.randomOffset));
         return new Dynamic<>(ops, ops.createMap(builder.build())).getValue();
+    }
+
+    /**
+     * A point on a tree to generate foliage around
+     */
+    public static final class TreeNode {
+        private final BlockPos center;
+        private final int foliageRadius;
+        private final boolean giantTrunk;
+
+        public TreeNode(BlockPos center, int foliageRadius, boolean giantTrunk) {
+            this.center = center;
+            this.foliageRadius = foliageRadius;
+            this.giantTrunk = giantTrunk;
+        }
+
+        public BlockPos getCenter() {
+            return this.center;
+        }
+
+        public int getFoliageRadius() {
+            return this.foliageRadius;
+        }
+
+        /**
+         * Whether this node is the top of a giant (2x2 block) trunk
+         */
+        public boolean isGiantTrunk() {
+            return this.giantTrunk;
+        }
     }
 }
 

@@ -27,9 +27,7 @@ import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
@@ -45,23 +43,9 @@ import net.minecraft.world.World;
 
 public class Item implements ItemConvertible {
     public static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
-    private static final ItemPropertyGetter DAMAGED_PROPERTY_GETTER = (stack, world, entity) -> stack.isDamaged() ? 1.0F : 0.0F;
-    private static final ItemPropertyGetter DAMAGE_PROPERTY_GETTER = (stack, world, entity) -> MathHelper.clamp(
-        (float)stack.getDamage() / stack.getMaxDamage(), 0.0F, 1.0F
-    );
-    private static final ItemPropertyGetter LEFTHANDED_PROPERTY_GETTER = (stack, world, entity) -> entity != null && entity.getMainArm() != Arm.RIGHT
-        ? 1.0F
-        : 0.0F;
-    private static final ItemPropertyGetter COOLDOWN_PROPERTY_GETTER = (stack, world, entity) -> entity instanceof PlayerEntity
-        ? ((PlayerEntity)entity).getItemCooldownManager().getCooldownProgress(stack.getItem(), 0.0F)
-        : 0.0F;
-    private static final ItemPropertyGetter CUSTOM_DATA_PROPERTY_GETTER = (stack, world, entity) -> stack.hasTag()
-        ? stack.getTag().getInt("CustomModelData")
-        : 0.0F;
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     protected static final Random RANDOM = new Random();
-    private final Map<Identifier, ItemPropertyGetter> propertyGetters = Maps.newHashMap();
     protected final ItemGroup group;
     private final Rarity rarity;
     private final int maxCount;
@@ -87,9 +71,6 @@ public class Item implements ItemConvertible {
     }
 
     public Item(Item.Settings settings) {
-        this.addPropertyGetter(new Identifier("lefthanded"), LEFTHANDED_PROPERTY_GETTER);
-        this.addPropertyGetter(new Identifier("cooldown"), COOLDOWN_PROPERTY_GETTER);
-        this.addPropertyGetter(new Identifier("custom_model_data"), CUSTOM_DATA_PROPERTY_GETTER);
         this.group = settings.group;
         this.rarity = settings.rarity;
         this.recipeRemainder = settings.recipeRemainder;
@@ -97,24 +78,9 @@ public class Item implements ItemConvertible {
         this.maxCount = settings.maxCount;
         this.foodComponent = settings.foodComponent;
         this.fireproof = settings.fireproof;
-        if (this.maxDamage > 0) {
-            this.addPropertyGetter(new Identifier("damaged"), DAMAGED_PROPERTY_GETTER);
-            this.addPropertyGetter(new Identifier("damage"), DAMAGE_PROPERTY_GETTER);
-        }
     }
 
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
-    }
-
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public ItemPropertyGetter getPropertyGetter(Identifier id) {
-        return this.propertyGetters.get(id);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasPropertyGetters() {
-        return !this.propertyGetters.isEmpty();
     }
 
     public boolean postProcessTag(CompoundTag tag) {
@@ -128,10 +94,6 @@ public class Item implements ItemConvertible {
     @Override
     public Item asItem() {
         return this;
-    }
-
-    public final void addPropertyGetter(Identifier id, ItemPropertyGetter property) {
-        this.propertyGetters.put(id, property);
     }
 
     public ActionResult useOnBlock(ItemUsageContext context) {
@@ -188,14 +150,14 @@ public class Item implements ItemConvertible {
         return false;
     }
 
-    @Override
-    public String toString() {
-        return Registry.ITEM.getId(this).getPath();
-    }
-
     @Environment(EnvType.CLIENT)
     public Text getName() {
         return new TranslatableText(this.getTranslationKey());
+    }
+
+    @Override
+    public String toString() {
+        return Registry.ITEM.getId(this).getPath();
     }
 
     protected String getOrCreateTranslationKey() {
@@ -252,12 +214,12 @@ public class Item implements ItemConvertible {
     public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-    }
-
     public Text getName(ItemStack stack) {
         return new TranslatableText(this.getTranslationKey(stack));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
     }
 
     public boolean hasEnchantmentGlint(ItemStack stack) {
@@ -333,13 +295,13 @@ public class Item implements ItemConvertible {
         return stack.getItem() == Items.CROSSBOW;
     }
 
+    public boolean isIn(Tag<Item> tag) {
+        return tag.contains(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack getStackForRender() {
         return new ItemStack(this);
-    }
-
-    public boolean isIn(Tag<Item> tag) {
-        return tag.contains(this);
     }
 
     public boolean isFood() {

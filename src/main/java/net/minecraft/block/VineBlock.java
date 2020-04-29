@@ -103,7 +103,7 @@ public class VineBlock extends Block {
 
         BooleanProperty booleanProperty = FACING_PROPERTIES.get(side);
         BlockState blockState = world.getBlockState(pos.up());
-        return blockState.getBlock() == this && blockState.get(booleanProperty);
+        return blockState.isOf(this) && blockState.get(booleanProperty);
     }
 
     public static boolean shouldConnectTo(BlockView world, BlockPos pos, Direction direction) {
@@ -128,7 +128,7 @@ public class VineBlock extends Block {
                         blockState = world.getBlockState(blockPos);
                     }
 
-                    bl = blockState.getBlock() == this && blockState.get(booleanProperty);
+                    bl = blockState.isOf(this) && blockState.get(booleanProperty);
                 }
 
                 state = state.with(booleanProperty, bl);
@@ -213,7 +213,7 @@ public class VineBlock extends Block {
                 if (pos.getY() > 0) {
                     BlockPos blockPos5 = pos.down();
                     BlockState blockState3 = world.getBlockState(blockPos5);
-                    if (blockState3.isAir() || blockState3.getBlock() == this) {
+                    if (blockState3.isAir() || blockState3.isOf(this)) {
                         BlockState blockState4 = blockState3.isAir() ? this.getDefaultState() : blockState3;
                         BlockState blockState5 = this.getGrownState(state, blockState4, random);
                         if (blockState4 != blockState5 && this.hasHorizontalSide(blockState5)) {
@@ -248,7 +248,7 @@ public class VineBlock extends Block {
         int j = 5;
 
         for (BlockPos blockPos : iterable) {
-            if (world.getBlockState(blockPos).getBlock() == this && --j <= 0) {
+            if (world.getBlockState(blockPos).isOf(this) && --j <= 0) {
                 return false;
             }
         }
@@ -259,14 +259,14 @@ public class VineBlock extends Block {
     @Override
     public boolean canReplace(BlockState state, ItemPlacementContext context) {
         BlockState blockState = context.getWorld().getBlockState(context.getBlockPos());
-        return blockState.getBlock() == this ? this.getAdjacentBlockCount(blockState) < FACING_PROPERTIES.size() : super.canReplace(state, context);
+        return blockState.isOf(this) ? this.getAdjacentBlockCount(blockState) < FACING_PROPERTIES.size() : super.canReplace(state, context);
     }
 
     @Nullable
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
-        boolean bl = blockState.getBlock() == this;
+        boolean bl = blockState.isOf(this);
         BlockState blockState2 = bl ? blockState : this.getDefaultState();
 
         for (Direction direction : ctx.getPlacementDirections()) {

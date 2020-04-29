@@ -9,7 +9,6 @@ import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
-import net.minecraft.class_4647$class_5208;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -31,6 +30,7 @@ import net.minecraft.world.TestableWorld;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
+import net.minecraft.world.gen.foliage.FoliagePlacer;
 
 public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
     public AbstractTreeFeature(Function<Dynamic<?>, ? extends TreeFeatureConfig> function) {
@@ -45,20 +45,20 @@ public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
                 return state.isAir()
                     || state.isIn(BlockTags.LEAVES)
                     || isDirt(block)
-                    || block.isIn(BlockTags.LOGS)
-                    || block.isIn(BlockTags.SAPLINGS)
-                    || block == Blocks.VINE
-                    || block == Blocks.WATER;
+                    || state.isIn(BlockTags.LOGS)
+                    || state.isIn(BlockTags.SAPLINGS)
+                    || state.isOf(Blocks.VINE)
+                    || state.isOf(Blocks.WATER);
             }
         );
     }
 
     private static boolean isVine(TestableWorld world, BlockPos pos) {
-        return world.testBlockState(pos, state -> state.getBlock() == Blocks.VINE);
+        return world.testBlockState(pos, state -> state.isOf(Blocks.VINE));
     }
 
     private static boolean isWater(TestableWorld world, BlockPos pos) {
-        return world.testBlockState(pos, state -> state.getBlock() == Blocks.WATER);
+        return world.testBlockState(pos, state -> state.isOf(Blocks.WATER));
     }
 
     public static boolean isAirOrLeaves(TestableWorld world, BlockPos pos) {
@@ -83,7 +83,7 @@ public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
         world.setBlockState(pos, state, 19);
     }
 
-    public static boolean method_27371(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos) {
+    public static boolean canReplace(ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos) {
         return isAirOrLeaves(modifiableTestableWorld, blockPos)
             || isReplaceablePlant(modifiableTestableWorld, blockPos)
             || isWater(modifiableTestableWorld, blockPos);
@@ -98,10 +98,10 @@ public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
         BlockBox box,
         TreeFeatureConfig config
     ) {
-        int i = config.field_24136.getHeight(random);
-        int j = config.field_24135.getHeight(random, i, config);
+        int i = config.trunkPlacer.getHeight(random);
+        int j = config.foliagePlacer.getHeight(random, i, config);
         int k = i - j;
-        int l = config.field_24135.getRadius(random, k);
+        int l = config.foliagePlacer.getRadius(random, k);
         BlockPos blockPos;
         if (!config.skipFluidCheck) {
             int m = world.getTopPosition(Heightmap.Type.OCEAN_FLOOR, pos).getY();
@@ -111,12 +111,12 @@ public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
             }
 
             int o;
-            if (config.field_24139 == Heightmap.Type.OCEAN_FLOOR) {
+            if (config.heightmap == Heightmap.Type.OCEAN_FLOOR) {
                 o = m;
-            } else if (config.field_24139 == Heightmap.Type.WORLD_SURFACE) {
+            } else if (config.heightmap == Heightmap.Type.WORLD_SURFACE) {
                 o = n;
             } else {
-                o = world.getTopPosition(config.field_24139, pos).getY();
+                o = world.getTopPosition(config.heightmap, pos).getY();
             }
 
             blockPos = new BlockPos(pos.getX(), o, pos.getZ());
@@ -133,16 +133,16 @@ public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
         }
 
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        OptionalInt optionalInt = config.field_24137.method_27377();
+        OptionalInt optionalInt = config.featureSize.getMinClippedHeight();
         int r = i;
 
         for (int s = 0; s <= i + 1; s++) {
-            int t = config.field_24137.method_27378(i, s);
+            int t = config.featureSize.method_27378(i, s);
 
             for (int u = -t; u <= t; u++) {
                 for (int v = -t; v <= t; v++) {
                     mutable.set(blockPos, u, s, v);
-                    if (!canTreeReplace(world, mutable) || !config.field_24138 && isVine(world, mutable)) {
+                    if (!canTreeReplace(world, mutable) || !config.ignoreVines && isVine(world, mutable)) {
                         if (!optionalInt.isPresent() || s - 1 < optionalInt.getAsInt() + 1) {
                             return false;
                         }
@@ -155,8 +155,8 @@ public class AbstractTreeFeature extends Feature<TreeFeatureConfig> {
         }
 
         int w = r;
-        List<class_4647$class_5208> list = config.field_24136.generate(world, random, w, blockPos, logPositions, box, config);
-        list.forEach(lvt7 -> config.field_24135.method_27385(world, random, config, w, lvt7, j, l, leavesPositions));
+        List<FoliagePlacer.TreeNode> list = config.trunkPlacer.generate(world, random, w, blockPos, logPositions, box, config);
+        list.forEach(treeNode -> config.foliagePlacer.generate(world, random, config, w, treeNode, j, l, leavesPositions));
         return true;
     }
 

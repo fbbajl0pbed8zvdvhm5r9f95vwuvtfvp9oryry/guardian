@@ -154,24 +154,21 @@ public class BookEditScreen extends Screen {
         }
 
         this.updateButtons();
-        this.method_27577();
+        this.method_27872();
     }
 
     private void openNextPage() {
         if (this.currentPage < this.countPages() - 1) {
             this.currentPage++;
-            this.field_24269.method_27566();
         } else {
             this.appendNewPage();
             if (this.currentPage < this.countPages() - 1) {
                 this.currentPage++;
             }
-
-            this.field_24269.method_27566();
         }
 
         this.updateButtons();
-        this.method_27577();
+        this.method_27872();
     }
 
     @Override
@@ -476,6 +473,10 @@ public class BookEditScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+
         if (button == 0) {
             long l = Util.getMeasuringTimeMs();
             class_473$class_5233 lvt8 = this.method_27576();
@@ -496,7 +497,7 @@ public class BookEditScreen extends Screen {
             this.lastClickTime = l;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return true;
     }
 
     private void method_27589(int i) {
@@ -506,6 +507,10 @@ public class BookEditScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)) {
+            return true;
+        }
+
         if (button == 0) {
             class_473$class_5233 lvt10 = this.method_27576();
             int i = lvt10.method_27602(this.textRenderer, this.method_27582(new class_473$class_5234((int)mouseX, (int)mouseY)));
@@ -513,7 +518,7 @@ public class BookEditScreen extends Screen {
             this.method_27577();
         }
 
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return true;
     }
 
     private class_473$class_5233 method_27576() {
@@ -526,6 +531,11 @@ public class BookEditScreen extends Screen {
 
     private void method_27577() {
         this.field_24268 = null;
+    }
+
+    private void method_27872() {
+        this.field_24269.moveCaretToEnd();
+        this.method_27577();
     }
 
     private class_473$class_5233 method_27578() {

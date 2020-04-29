@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5217;
+import net.minecraft.class_638$class_5271;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -60,6 +60,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.TickScheduler;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -76,6 +77,7 @@ public class ClientWorld extends World {
     private final Int2ObjectMap<Entity> regularEntities = new Int2ObjectOpenHashMap<>();
     private final ClientPlayNetworkHandler netHandler;
     private final WorldRenderer worldRenderer;
+    private final class_638$class_5271 field_24430;
     private final MinecraftClient client = MinecraftClient.getInstance();
     private final List<AbstractClientPlayerEntity> players = Lists.newArrayList();
     private Scoreboard scoreboard = new Scoreboard();
@@ -89,13 +91,14 @@ public class ClientWorld extends World {
 
     public ClientWorld(
         ClientPlayNetworkHandler clientPlayNetworkHandler,
-        class_5217 levelInfo,
+        class_638$class_5271 levelInfo,
         DimensionType dimensionType,
         int chunkLoadDistance,
         Supplier<Profiler> supplier,
         WorldRenderer worldRenderer
     ) {
         super(levelInfo, dimensionType, (world, dimension) -> new ClientChunkManager((ClientWorld)world, chunkLoadDistance), supplier, true);
+        this.field_24430 = levelInfo;
         this.netHandler = clientPlayNetworkHandler;
         this.worldRenderer = worldRenderer;
         this.setSpawnPos(new BlockPos(8, 64, 8));
@@ -346,7 +349,7 @@ public class ClientWorld extends World {
             }
         }
 
-        if (spawnBarrierParticles && blockState.getBlock() == Blocks.BARRIER) {
+        if (spawnBarrierParticles && blockState.isOf(Blocks.BARRIER)) {
             this.addParticle(ParticleTypes.BARRIER, i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
         }
 
@@ -557,14 +560,14 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void playGlobalEvent(int type, BlockPos pos, int data) {
-        this.worldRenderer.playGlobalEvent(type, pos, data);
+    public void syncGlobalEvent(int eventId, BlockPos pos, int data) {
+        this.worldRenderer.processGlobalEvent(eventId, pos, data);
     }
 
     @Override
-    public void playLevelEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data) {
+    public void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data) {
         try {
-            this.worldRenderer.playLevelEvent(player, eventId, pos, data);
+            this.worldRenderer.processWorldEvent(player, eventId, pos, data);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Playing level event");
             CrashReportSection crashReportSection = crashReport.addElement("Level event being played");
@@ -767,6 +770,26 @@ public class ClientWorld extends World {
         }
 
         return (k / j & 0xFF) << 16 | (l / j & 0xFF) << 8 | m / j & 0xFF;
+    }
+
+    public BlockPos getSpawnPos() {
+        BlockPos blockPos = new BlockPos(this.properties.getSpawnX(), this.properties.getSpawnY(), this.properties.getSpawnZ());
+        if (!this.getWorldBorder().contains(blockPos)) {
+            blockPos = this.getTopPosition(
+                Heightmap.Type.MOTION_BLOCKING, new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
+            );
+        }
+
+        return blockPos;
+    }
+
+    public void setSpawnPos(BlockPos pos) {
+        this.properties.setSpawnPos(pos);
+    }
+
+    @Override
+    public String toString() {
+        return "ClientLevel";
     }
 }
 

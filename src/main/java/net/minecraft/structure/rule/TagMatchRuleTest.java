@@ -34,7 +34,7 @@ public class TagMatchRuleTest extends RuleTest {
     @Override
     protected <T> Dynamic<T> serialize(DynamicOps<T> ops) {
         return new Dynamic<>(
-            ops, ops.createMap(ImmutableMap.of(ops.createString("tag"), ops.createString(BlockTags.getContainer().method_26798(this.tag).toString())))
+            ops, ops.createMap(ImmutableMap.of(ops.createString("tag"), ops.createString(BlockTags.getContainer().checkId(this.tag).toString())))
         );
     }
 }

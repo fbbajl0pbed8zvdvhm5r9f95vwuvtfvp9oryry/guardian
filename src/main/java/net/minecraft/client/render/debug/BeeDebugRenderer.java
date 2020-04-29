@@ -11,13 +11,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4703$class_5243;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -27,7 +28,7 @@ import net.minecraft.util.math.Position;
 public class BeeDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
     private final Map<BlockPos, BeeDebugRenderer.Hive> hives = Maps.newHashMap();
-    private final Map<UUID, class_4703$class_5243> bees = Maps.newHashMap();
+    private final Map<UUID, BeeDebugRenderer.Bee> bees = Maps.newHashMap();
     private UUID targetedEntity;
 
     public BeeDebugRenderer(MinecraftClient client) {
@@ -45,8 +46,8 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
         this.hives.put(hive.pos, hive);
     }
 
-    public void addBee(class_4703$class_5243 lvt1) {
-        this.bees.put(lvt1.field_24322, lvt1);
+    public void addBee(BeeDebugRenderer.Bee bee) {
+        this.bees.put(bee.uuid, bee);
     }
 
     @Override
@@ -67,7 +68,7 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     private void removeInvalidBees() {
-        this.bees.entrySet().removeIf(entry -> this.client.world.getEntityById(entry.getValue().field_24323) == null);
+        this.bees.entrySet().removeIf(entry -> this.client.world.getEntityById(entry.getValue().entityId) == null);
     }
 
     private void removeOutdatedHives() {
@@ -77,9 +78,9 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
 
     private void render() {
         BlockPos blockPos = this.getCameraPos().getBlockPos();
-        this.bees.values().forEach(lvt1 -> {
-            if (this.isInRange(lvt1)) {
-                this.drawBee(lvt1);
+        this.bees.values().forEach(bee -> {
+            if (this.isInRange(bee)) {
+                this.drawBee(bee);
             }
         });
         this.drawFlowers();
@@ -106,20 +107,20 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
 
     private Map<BlockPos, Set<UUID>> getBlacklistingBees() {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
-        this.bees.values().forEach(lvt1 -> lvt1.field_24330.forEach(blockPos -> addToMap(map, lvt1, blockPos)));
+        this.bees.values().forEach(bee -> bee.blacklist.forEach(blockPos -> addToMap(map, bee, blockPos)));
         return map;
     }
 
     private void drawFlowers() {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
-        this.bees.values().stream().filter(class_4703$class_5243::method_27651).forEach(lvt1 -> {
-            Set<UUID> set = map.get(lvt1.field_24327);
+        this.bees.values().stream().filter(BeeDebugRenderer.Bee::hasFlower).forEach(bee -> {
+            Set<UUID> set = map.get(bee.flower);
             if (set == null) {
                 set = Sets.newHashSet();
-                map.put(lvt1.field_24327, set);
+                map.put(bee.flower, set);
             }
 
-            set.add(lvt1.method_27648());
+            set.add(bee.getUuid());
         });
         map.entrySet().forEach(entry -> {
             BlockPos blockPos = entry.getKey();
@@ -141,14 +142,14 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    private static void addToMap(Map<BlockPos, Set<UUID>> map, class_4703$class_5243 lvt1, BlockPos pos) {
+    private static void addToMap(Map<BlockPos, Set<UUID>> map, BeeDebugRenderer.Bee bee, BlockPos pos) {
         Set<UUID> set = map.get(pos);
         if (set == null) {
             set = Sets.newHashSet();
             map.put(pos, set);
         }
 
-        set.add(lvt1.method_27648());
+        set.add(bee.getUuid());
     }
 
     private static void drawHive(BlockPos pos) {
@@ -185,50 +186,44 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
         }
 
         drawString("Honey: " + hive.honeyLevel, hive, i++, -23296);
-        drawString(hive.field_21544 + (hive.sedated ? " (sedated)" : ""), hive, i++, -1);
+        drawString(hive.label + (hive.sedated ? " (sedated)" : ""), hive, i++, -1);
     }
 
-    private void drawPath(class_4703$class_5243 lvt1) {
-        if (lvt1.field_24325 != null) {
+    private void drawPath(BeeDebugRenderer.Bee bee) {
+        if (bee.path != null) {
             PathfindingDebugRenderer.drawPath(
-                lvt1.field_24325,
-                0.5F,
-                false,
-                false,
-                this.getCameraPos().getPos().getX(),
-                this.getCameraPos().getPos().getY(),
-                this.getCameraPos().getPos().getZ()
+                bee.path, 0.5F, false, false, this.getCameraPos().getPos().getX(), this.getCameraPos().getPos().getY(), this.getCameraPos().getPos().getZ()
             );
         }
     }
 
-    private void drawBee(class_4703$class_5243 lvt1) {
-        boolean bl = this.isTargeted(lvt1);
+    private void drawBee(BeeDebugRenderer.Bee bee) {
+        boolean bl = this.isTargeted(bee);
         int i = 0;
-        drawString(lvt1.field_24324, i++, lvt1.toString(), -1, 0.03F);
-        if (lvt1.field_24326 == null) {
-            drawString(lvt1.field_24324, i++, "No hive", -98404, 0.02F);
+        drawString(bee.position, i++, bee.toString(), -1, 0.03F);
+        if (bee.hive == null) {
+            drawString(bee.position, i++, "No hive", -98404, 0.02F);
         } else {
-            drawString(lvt1.field_24324, i++, "Hive: " + this.getPositionString(lvt1, lvt1.field_24326), -256, 0.02F);
+            drawString(bee.position, i++, "Hive: " + this.getPositionString(bee, bee.hive), -256, 0.02F);
         }
 
-        if (lvt1.field_24327 == null) {
-            drawString(lvt1.field_24324, i++, "No flower", -98404, 0.02F);
+        if (bee.flower == null) {
+            drawString(bee.position, i++, "No flower", -98404, 0.02F);
         } else {
-            drawString(lvt1.field_24324, i++, "Flower: " + this.getPositionString(lvt1, lvt1.field_24327), -256, 0.02F);
+            drawString(bee.position, i++, "Flower: " + this.getPositionString(bee, bee.flower), -256, 0.02F);
         }
 
-        for (String string : lvt1.field_24329) {
-            drawString(lvt1.field_24324, i++, string, -16711936, 0.02F);
+        for (String string : bee.labels) {
+            drawString(bee.position, i++, string, -16711936, 0.02F);
         }
 
         if (bl) {
-            this.drawPath(lvt1);
+            this.drawPath(bee);
         }
 
-        if (lvt1.field_24328 > 0) {
-            int j = lvt1.field_24328 < 600 ? -3355444 : -23296;
-            drawString(lvt1.field_24324, i++, "Travelling: " + lvt1.field_24328 + " ticks", j, 0.02F);
+        if (bee.travelTicks > 0) {
+            int j = bee.travelTicks < 600 ? -3355444 : -23296;
+            drawString(bee.position, i++, "Travelling: " + bee.travelTicks + " ticks", j, 0.02F);
         }
     }
 
@@ -261,39 +256,39 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
         return this.client.gameRenderer.getCamera();
     }
 
-    private String getPositionString(class_4703$class_5243 lvt1, BlockPos pos) {
-        float f = MathHelper.sqrt(pos.getSquaredDistance(lvt1.field_24324.getX(), lvt1.field_24324.getY(), lvt1.field_24324.getZ(), true));
+    private String getPositionString(BeeDebugRenderer.Bee bee, BlockPos pos) {
+        float f = MathHelper.sqrt(pos.getSquaredDistance(bee.position.getX(), bee.position.getY(), bee.position.getZ(), true));
         double d = Math.round(f * 10.0F) / 10.0;
         return pos.toShortString() + " (dist " + d + ")";
     }
 
-    private boolean isTargeted(class_4703$class_5243 lvt1) {
-        return Objects.equals(this.targetedEntity, lvt1.field_24322);
+    private boolean isTargeted(BeeDebugRenderer.Bee bee) {
+        return Objects.equals(this.targetedEntity, bee.uuid);
     }
 
-    private boolean isInRange(class_4703$class_5243 lvt1) {
+    private boolean isInRange(BeeDebugRenderer.Bee bee) {
         PlayerEntity playerEntity = this.client.player;
-        BlockPos blockPos = new BlockPos(playerEntity.getX(), lvt1.field_24324.getY(), playerEntity.getZ());
-        BlockPos blockPos2 = new BlockPos(lvt1.field_24324);
+        BlockPos blockPos = new BlockPos(playerEntity.getX(), bee.position.getY(), playerEntity.getZ());
+        BlockPos blockPos2 = new BlockPos(bee.position);
         return blockPos.isWithinDistance(blockPos2, 30.0);
     }
 
     private Collection<UUID> getBeesForHive(BlockPos hivePos) {
-        return this.bees.values().stream().filter(lvt1 -> lvt1.method_27649(hivePos)).map(class_4703$class_5243::method_27648).collect(Collectors.toSet());
+        return this.bees.values().stream().filter(bee -> bee.isHiveAt(hivePos)).map(BeeDebugRenderer.Bee::getUuid).collect(Collectors.toSet());
     }
 
     private Map<BlockPos, List<String>> getBeesByHive() {
         Map<BlockPos, List<String>> map = Maps.newHashMap();
 
-        for (class_4703$class_5243 lvt3 : this.bees.values()) {
-            if (lvt3.field_24326 != null && !this.hives.containsKey(lvt3.field_24326)) {
-                List<String> list = map.get(lvt3.field_24326);
+        for (BeeDebugRenderer.Bee bee : this.bees.values()) {
+            if (bee.hive != null && !this.hives.containsKey(bee.hive)) {
+                List<String> list = map.get(bee.hive);
                 if (list == null) {
                     list = Lists.newArrayList();
-                    map.put(lvt3.field_24326, list);
+                    map.put(bee.hive, list);
                 }
 
-                list.add(lvt3.method_27650());
+                list.add(bee.getName());
             }
         }
 
@@ -305,17 +300,64 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class Bee {
+        public final UUID uuid;
+        public final int entityId;
+        public final Position position;
+        @Nullable
+        public final Path path;
+        @Nullable
+        public final BlockPos hive;
+        @Nullable
+        public final BlockPos flower;
+        public final int travelTicks;
+        public final List<String> labels = Lists.newArrayList();
+        public final Set<BlockPos> blacklist = Sets.newHashSet();
+
+        public Bee(UUID uuid, int entityId, Position position, Path path, BlockPos hive, BlockPos flower, int travelTicks) {
+            this.uuid = uuid;
+            this.entityId = entityId;
+            this.position = position;
+            this.path = path;
+            this.hive = hive;
+            this.flower = flower;
+            this.travelTicks = travelTicks;
+        }
+
+        public boolean isHiveAt(BlockPos pos) {
+            return this.hive != null && this.hive.equals(pos);
+        }
+
+        public UUID getUuid() {
+            return this.uuid;
+        }
+
+        public String getName() {
+            return NameGenerator.name(this.uuid);
+        }
+
+        @Override
+        public String toString() {
+            return this.getName();
+        }
+
+        public boolean hasFlower() {
+            return this.flower != null;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Hive {
         public final BlockPos pos;
-        public final String field_21544;
+        public final String label;
         public final int beeCount;
         public final int honeyLevel;
         public final boolean sedated;
         public final long time;
 
-        public Hive(BlockPos pos, String string, int beeCount, int honeyLevel, boolean sedated, long time) {
+        public Hive(BlockPos pos, String label, int beeCount, int honeyLevel, boolean sedated, long time) {
             this.pos = pos;
-            this.field_21544 = string;
+            this.label = label;
             this.beeCount = beeCount;
             this.honeyLevel = honeyLevel;
             this.sedated = sedated;

@@ -255,7 +255,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             Text text = bl4 ? this.server.version.shallowCopy().formatted(Formatting.DARK_RED) : this.server.playerCountLabel;
-            int k = this.client.textRenderer.getWidth(text);
+            int k = this.client.textRenderer.getStringWidth(text);
             this.client.textRenderer.draw(matrices, text, width + height - k - 15 - 2, y + 1, 8421504);
             int l = 0;
             int m;

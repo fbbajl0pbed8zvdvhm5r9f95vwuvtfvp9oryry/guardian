@@ -37,7 +37,9 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
     @Override
     protected void renderHeader(MatrixStack matrixStack, int y, int i, Tessellator tessellator) {
         Text text = new LiteralText("").append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
-        this.client.textRenderer.draw(matrixStack, text, y + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.top + 3, i), 16777215);
+        this.client
+            .textRenderer
+            .draw(matrixStack, text, y + this.width / 2 - this.client.textRenderer.getStringWidth(text) / 2, Math.min(this.top + 3, i), 16777215);
     }
 
     @Override
@@ -147,7 +149,7 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
                 }
             }
 
-            int l = this.client.textRenderer.getWidth(text);
+            int l = this.client.textRenderer.getStringWidth(text);
             if (l > 157) {
                 Text text3 = this.client.textRenderer.trimToWidth(text, 157 - this.client.textRenderer.getWidth("...")).append("...");
                 this.client.textRenderer.drawWithShadow(matrices, text3, width + 32 + 2, y + 1, 16777215);

@@ -65,7 +65,7 @@ public class GrindstoneScreenHandler extends ScreenHandler {
                         world.spawnEntity(new ExperienceOrbEntity(world, blockPos.getX(), blockPos.getY() + 0.5, blockPos.getZ() + 0.5, j));
                     }
 
-                    world.playLevelEvent(1042, blockPos, 0);
+                    world.syncWorldEvent(1042, blockPos, 0);
                 });
                 GrindstoneScreenHandler.this.input.setStack(0, ItemStack.EMPTY);
                 GrindstoneScreenHandler.this.input.setStack(1, ItemStack.EMPTY);

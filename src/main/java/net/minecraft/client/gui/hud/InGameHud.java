@@ -245,8 +245,8 @@ public class InGameHud extends DrawableHelper {
                     }
 
                     int o = m << 24 & 0xFF000000;
-                    int p = textRenderer.getWidth(this.overlayMessage);
-                    this.drawTextBackground(matrixStack, textRenderer, -4, p);
+                    int p = textRenderer.getStringWidth(this.overlayMessage);
+                    this.drawTextBackground(matrixStack, textRenderer, -4, p, 16777215 | o);
                     textRenderer.draw(matrixStack, this.overlayMessage, -p / 2, -4.0F, n | o);
                     RenderSystem.disableBlend();
                     RenderSystem.popMatrix();
@@ -277,15 +277,15 @@ public class InGameHud extends DrawableHelper {
                     RenderSystem.pushMatrix();
                     RenderSystem.scalef(4.0F, 4.0F, 4.0F);
                     int t = r << 24 & 0xFF000000;
-                    int u = textRenderer.getWidth(this.title);
-                    this.drawTextBackground(matrixStack, textRenderer, -10, u);
+                    int u = textRenderer.getStringWidth(this.title);
+                    this.drawTextBackground(matrixStack, textRenderer, -10, u, 16777215 | t);
                     textRenderer.drawWithShadow(matrixStack, this.title, -u / 2, -10.0F, 16777215 | t);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
-                        int v = textRenderer.getWidth(this.subtitle);
-                        this.drawTextBackground(matrixStack, textRenderer, 5, v);
+                        int v = textRenderer.getStringWidth(this.subtitle);
+                        this.drawTextBackground(matrixStack, textRenderer, 5, v, 16777215 | t);
                         textRenderer.drawWithShadow(matrixStack, this.subtitle, -v / 2, 5.0F, 16777215 | t);
                         RenderSystem.popMatrix();
                     }
@@ -336,11 +336,11 @@ public class InGameHud extends DrawableHelper {
         RenderSystem.enableAlphaTest();
     }
 
-    private void drawTextBackground(MatrixStack matrixStack, TextRenderer textRenderer, int i, int j) {
-        int k = this.client.options.getTextBackgroundColor(0.0F);
-        if (k != 0) {
-            int l = -j / 2;
-            fill(matrixStack, l - 2, i - 2, l + j + 2, i + 9 + 2, k);
+    private void drawTextBackground(MatrixStack matrixStack, TextRenderer textRenderer, int i, int j, int k) {
+        int l = this.client.options.getTextBackgroundColor(0.0F);
+        if (l != 0) {
+            int m = -j / 2;
+            fill(matrixStack, m - 2, i - 2, m + j + 2, i + 9 + 2, BackgroundHelper.ColorMixer.mixColor(l, k));
         }
     }
 
@@ -577,7 +577,7 @@ public class InGameHud extends DrawableHelper {
                 mutableText.formatted(Formatting.ITALIC);
             }
 
-            int i = this.getFontRenderer().getWidth(mutableText);
+            int i = this.getFontRenderer().getStringWidth(mutableText);
             int j = (this.scaledWidth - i) / 2;
             int k = this.scaledHeight - 59;
             if (!this.client.interactionManager.hasStatusBars()) {
@@ -631,7 +631,7 @@ public class InGameHud extends DrawableHelper {
 
         List<Pair<ScoreboardPlayerScore, Text>> list2 = Lists.newArrayListWithCapacity(collection.size());
         Text text = scoreboardObjective.getDisplayName();
-        int i = this.getFontRenderer().getWidth(text);
+        int i = this.getFontRenderer().getStringWidth(text);
         int j = i;
         int k = this.getFontRenderer().getWidth(": ");
 
@@ -639,7 +639,9 @@ public class InGameHud extends DrawableHelper {
             Team team = scoreboard.getPlayerTeam(scoreboardPlayerScore.getPlayerName());
             Text text2 = Team.modifyText(team, new LiteralText(scoreboardPlayerScore.getPlayerName()));
             list2.add(Pair.of(scoreboardPlayerScore, text2));
-            j = Math.max(j, this.getFontRenderer().getWidth(text2) + k + this.getFontRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore())));
+            j = Math.max(
+                j, this.getFontRenderer().getStringWidth(text2) + k + this.getFontRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore()))
+            );
         }
 
         int l = collection.size() * 9;

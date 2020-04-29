@@ -138,7 +138,7 @@ public class MapRenderer implements AutoCloseable {
                     if (mapIcon.getText() != null) {
                         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
                         Text text = mapIcon.getText();
-                        float p = textRenderer.getWidth(text);
+                        float p = textRenderer.getStringWidth(text);
                         float q = MathHelper.clamp(25.0F / p, 0.0F, 6.0F / 9.0F);
                         matrixStack.push();
                         matrixStack.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F - p * q / 2.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F + 4.0F, -0.025F);

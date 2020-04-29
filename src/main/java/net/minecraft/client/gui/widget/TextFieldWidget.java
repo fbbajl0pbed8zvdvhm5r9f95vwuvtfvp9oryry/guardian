@@ -369,60 +369,60 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
     }
 
     @Override
-    public void renderButton(MatrixStack matrixStack, int i, int j, float f) {
+    public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         if (this.isVisible()) {
             if (this.hasBorder()) {
-                int k = this.isFocused() ? -1 : -6250336;
-                fill(matrixStack, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, k);
-                fill(matrixStack, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+                int i = this.isFocused() ? -1 : -6250336;
+                fill(matrices, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, i);
+                fill(matrices, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
-            int l = this.editable ? this.editableColor : this.uneditableColor;
-            int m = this.selectionStart - this.firstCharacterIndex;
-            int n = this.selectionEnd - this.firstCharacterIndex;
+            int j = this.editable ? this.editableColor : this.uneditableColor;
+            int k = this.selectionStart - this.firstCharacterIndex;
+            int l = this.selectionEnd - this.firstCharacterIndex;
             String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            boolean bl = m >= 0 && m <= string.length();
+            boolean bl = k >= 0 && k <= string.length();
             boolean bl2 = this.isFocused() && this.focusedTicks / 6 % 2 == 0 && bl;
-            int o = this.focused ? this.x + 4 : this.x;
-            int p = this.focused ? this.y + (this.height - 8) / 2 : this.y;
-            int q = o;
-            if (n > string.length()) {
-                n = string.length();
+            int m = this.focused ? this.x + 4 : this.x;
+            int n = this.focused ? this.y + (this.height - 8) / 2 : this.y;
+            int o = m;
+            if (l > string.length()) {
+                l = string.length();
             }
 
             if (!string.isEmpty()) {
-                String string2 = bl ? string.substring(0, m) : string;
-                q = this.textRenderer.drawWithShadow(matrixStack, this.renderTextProvider.apply(string2, this.firstCharacterIndex), q, p, l);
+                String string2 = bl ? string.substring(0, k) : string;
+                o = this.textRenderer.drawWithShadow(matrices, this.renderTextProvider.apply(string2, this.firstCharacterIndex), o, n, j);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int r = q;
+            int p = o;
             if (!bl) {
-                r = m > 0 ? o + this.width : o;
+                p = k > 0 ? m + this.width : m;
             } else if (bl3) {
-                r--;
-                q--;
+                p--;
+                o--;
             }
 
-            if (!string.isEmpty() && bl && m < string.length()) {
-                this.textRenderer.drawWithShadow(matrixStack, this.renderTextProvider.apply(string.substring(m), this.selectionStart), q, p, l);
+            if (!string.isEmpty() && bl && k < string.length()) {
+                this.textRenderer.drawWithShadow(matrices, this.renderTextProvider.apply(string.substring(k), this.selectionStart), o, n, j);
             }
 
             if (!bl3 && this.suggestion != null) {
-                this.textRenderer.drawWithShadow(matrixStack, this.suggestion, r - 1, p, -8355712);
+                this.textRenderer.drawWithShadow(matrices, this.suggestion, p - 1, n, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    DrawableHelper.fill(matrixStack, r, p - 1, r + 1, p + 1 + 9, -3092272);
+                    DrawableHelper.fill(matrices, p, n - 1, p + 1, n + 1 + 9, -3092272);
                 } else {
-                    this.textRenderer.drawWithShadow(matrixStack, "_", r, p, l);
+                    this.textRenderer.drawWithShadow(matrices, "_", p, n, j);
                 }
             }
 
-            if (n != m) {
-                int s = o + this.textRenderer.getWidth(string.substring(0, n));
-                this.drawSelectionHighlight(r, p - 1, s - 1, p + 1 + 9);
+            if (l != k) {
+                int q = m + this.textRenderer.getWidth(string.substring(0, l));
+                this.drawSelectionHighlight(p, n - 1, q - 1, n + 1 + 9);
             }
         }
     }

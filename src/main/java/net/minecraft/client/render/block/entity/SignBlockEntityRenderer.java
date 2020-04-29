@@ -71,11 +71,11 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
 
         for (int s = 0; s < 4; s++) {
             Text text = signBlockEntity.getTextBeingEditedOnRow(s, textx -> {
-                List<Text> list = textRenderer.getTextHandler().wrapLines(textx, 90, Style.EMPTY, true);
+                List<Text> list = textRenderer.getTextHandler().wrapLines(textx, 90, Style.EMPTY);
                 return list.isEmpty() ? LiteralText.EMPTY : list.get(0);
             });
             if (text != null) {
-                float t = -textRenderer.getWidth(text) / 2;
+                float t = -textRenderer.getStringWidth(text) / 2;
                 textRenderer.draw(text, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
             }
         }

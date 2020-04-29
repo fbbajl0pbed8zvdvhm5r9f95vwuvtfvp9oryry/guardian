@@ -42,56 +42,53 @@ public class LandPathNodeMaker extends PathNodeMaker {
     @Override
     public PathNode getStart() {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        int i;
-        if (this.canSwim() && this.entity.isTouchingWater()) {
-            i = MathHelper.floor(this.entity.getY());
-            BlockState blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), i, this.entity.getZ()));
+        int i = MathHelper.floor(this.entity.getY());
+        BlockState blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), i, this.entity.getZ()));
+        if (!this.entity.canWalkOnLava(blockState.getFluidState().getFluid())) {
+            if (this.canSwim() && this.entity.isTouchingWater()) {
+                while (true) {
+                    if (blockState.getBlock() != Blocks.WATER && blockState.getFluidState() != Fluids.WATER.getStill(false)) {
+                        i--;
+                        break;
+                    }
 
-            while (blockState.getBlock() == Blocks.WATER || blockState.getFluidState() == Fluids.WATER.getStill(false)) {
+                    blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), ++i, this.entity.getZ()));
+                }
+            } else if (this.entity.isOnGround()) {
+                i = MathHelper.floor(this.entity.getY() + 0.5);
+            } else {
+                BlockPos blockPos = this.entity.getBlockPos();
+
+                while (
+                    (
+                            this.cachedWorld.getBlockState(blockPos).isAir()
+                                || this.cachedWorld.getBlockState(blockPos).canPathfindThrough(this.cachedWorld, blockPos, NavigationType.LAND)
+                        )
+                        && blockPos.getY() > 0
+                ) {
+                    blockPos = blockPos.down();
+                }
+
+                i = blockPos.up().getY();
+            }
+        } else {
+            while (this.entity.canWalkOnLava(blockState.getFluidState().getFluid())) {
                 blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), ++i, this.entity.getZ()));
             }
 
             i--;
-        } else if (this.entity.isInLava() && this.entity.canWalkOnLava()) {
-            i = MathHelper.floor(this.entity.getY());
-            BlockPos.Mutable mutable2 = new BlockPos.Mutable(this.entity.getX(), i, this.entity.getZ());
-
-            for (BlockState blockState2 = this.cachedWorld.getBlockState(mutable2);
-                blockState2.getBlock() == Blocks.LAVA || blockState2.getFluidState() == Fluids.LAVA.getStill(false);
-                blockState2 = this.cachedWorld.getBlockState(mutable2)
-            ) {
-                mutable2.set(this.entity.getX(), ++i, this.entity.getZ());
-            }
-
-            i--;
-        } else if (this.entity.isOnGround()) {
-            i = MathHelper.floor(this.entity.getY() + 0.5);
-        } else {
-            BlockPos blockPos = this.entity.getBlockPos();
-
-            while (
-                (
-                        this.cachedWorld.getBlockState(blockPos).isAir()
-                            || this.cachedWorld.getBlockState(blockPos).canPathfindThrough(this.cachedWorld, blockPos, NavigationType.LAND)
-                    )
-                    && blockPos.getY() > 0
-            ) {
-                blockPos = blockPos.down();
-            }
-
-            i = blockPos.up().getY();
         }
 
         BlockPos blockPos2 = this.entity.getBlockPos();
         PathNodeType pathNodeType = this.getNodeType(this.entity, blockPos2.getX(), i, blockPos2.getZ());
         if (this.entity.getPathfindingPenalty(pathNodeType) < 0.0F) {
             Box box = this.entity.getBoundingBox();
-            BlockPos.Mutable mutable3 = mutable;
-            if (this.method_27139(mutable3.set(box.x1, i, box.z1))
-                || this.method_27139(mutable3.set(box.x1, i, box.z2))
-                || this.method_27139(mutable3.set(box.x2, i, box.z1))
-                || this.method_27139(mutable3.set(box.x2, i, box.z2))) {
-                return this.method_27137(mutable3);
+            BlockPos.Mutable mutable2 = mutable;
+            if (this.method_27139(mutable2.set(box.x1, i, box.z1))
+                || this.method_27139(mutable2.set(box.x1, i, box.z2))
+                || this.method_27139(mutable2.set(box.x2, i, box.z1))
+                || this.method_27139(mutable2.set(box.x2, i, box.z2))) {
+                return this.method_27137(mutable2);
             }
         }
 
@@ -458,10 +455,9 @@ public class LandPathNodeMaker extends PathNodeMaker {
                     if (l != 0 || n != 0) {
                         mutable.set(l + i, m + j, n + k);
                         BlockState blockState = blockView.getBlockState(mutable);
-                        Block block = blockState.getBlock();
-                        if (block == Blocks.CACTUS) {
+                        if (blockState.isOf(Blocks.CACTUS)) {
                             pathNodeType = PathNodeType.DANGER_CACTUS;
-                        } else if (block == Blocks.SWEET_BERRY_BUSH) {
+                        } else if (blockState.isOf(Blocks.SWEET_BERRY_BUSH)) {
                             pathNodeType = PathNodeType.DANGER_OTHER;
                         } else if (method_27138(blockState)) {
                             pathNodeType = PathNodeType.DANGER_FIRE;
@@ -482,23 +478,23 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return PathNodeType.OPEN;
         }
 
-        if (block.isIn(BlockTags.TRAPDOORS) || block == Blocks.LILY_PAD) {
+        if (blockState.isIn(BlockTags.TRAPDOORS) || blockState.isOf(Blocks.LILY_PAD)) {
             return PathNodeType.TRAPDOOR;
         }
 
-        if (block == Blocks.CACTUS) {
+        if (blockState.isOf(Blocks.CACTUS)) {
             return PathNodeType.DAMAGE_CACTUS;
         }
 
-        if (block == Blocks.SWEET_BERRY_BUSH) {
+        if (blockState.isOf(Blocks.SWEET_BERRY_BUSH)) {
             return PathNodeType.DAMAGE_OTHER;
         }
 
-        if (block == Blocks.HONEY_BLOCK) {
+        if (blockState.isOf(Blocks.HONEY_BLOCK)) {
             return PathNodeType.STICKY_HONEY;
         }
 
-        if (block == Blocks.COCOA) {
+        if (blockState.isOf(Blocks.COCOA)) {
             return PathNodeType.COCOA;
         }
 
@@ -543,8 +539,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
     }
 
     private static boolean method_27138(BlockState blockState) {
-        Block block = blockState.getBlock();
-        return block.isIn(BlockTags.FIRE) || block == Blocks.LAVA || block == Blocks.MAGMA_BLOCK || CampfireBlock.isLitCampfire(blockState);
+        return blockState.isIn(BlockTags.FIRE)
+            || blockState.isOf(Blocks.LAVA)
+            || blockState.isOf(Blocks.MAGMA_BLOCK)
+            || CampfireBlock.isLitCampfire(blockState);
     }
 }
 

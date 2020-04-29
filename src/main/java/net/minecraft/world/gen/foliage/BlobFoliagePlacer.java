@@ -6,7 +6,6 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_4647$class_5208;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.gen.feature.TreeFeatureConfig;
@@ -37,22 +36,22 @@ public class BlobFoliagePlacer extends FoliagePlacer {
     protected void generate(
         ModifiableTestableWorld world,
         Random random,
-        TreeFeatureConfig treeFeatureConfig,
+        TreeFeatureConfig config,
         int trunkHeight,
-        class_4647$class_5208 lvt5,
+        FoliagePlacer.TreeNode treeNode,
         int foliageHeight,
         int radius,
         Set<BlockPos> leaves,
         int i
     ) {
         for (int j = i; j >= i - foliageHeight; j--) {
-            int k = Math.max(radius + lvt5.method_27389() - 1 - j / 2, 0);
-            this.generate(world, random, treeFeatureConfig, lvt5.method_27388(), k, leaves, j, lvt5.method_27390());
+            int k = Math.max(radius + treeNode.getFoliageRadius() - 1 - j / 2, 0);
+            this.generate(world, random, config, treeNode.getCenter(), k, leaves, j, treeNode.isGiantTrunk());
         }
     }
 
     @Override
-    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig treeFeatureConfig) {
+    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig config) {
         return this.height;
     }
 

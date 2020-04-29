@@ -15,6 +15,6 @@ public interface CriteriaMerger {
     };
     CriteriaMerger OR = collection -> new String[][]{collection.toArray(new String[0])};
 
-    String[][] createRequirements(Collection<String> collection);
+    String[][] createRequirements(Collection<String> criteriaNames);
 }
 

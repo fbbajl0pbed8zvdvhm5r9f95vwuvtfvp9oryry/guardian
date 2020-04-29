@@ -419,7 +419,7 @@
         {pos: [3, 4, 2], state: "minecraft:air"},
         {pos: [4, 4, 2], state: "minecraft:air"},
         {pos: [5, 4, 2], state: "minecraft:air"},
-        {pos: [6, 4, 2], state: "minecraft:chain"},
+        {pos: [6, 4, 2], state: "minecraft:chain{waterlogged:false}"},
         {pos: [7, 4, 2], state: "minecraft:air"},
         {pos: [8, 4, 2], state: "minecraft:air"},
         {pos: [9, 4, 2], state: "minecraft:air"},
@@ -507,7 +507,7 @@
         {pos: [3, 5, 2], state: "minecraft:air"},
         {pos: [4, 5, 2], state: "minecraft:air"},
         {pos: [5, 5, 2], state: "minecraft:air"},
-        {pos: [6, 5, 2], state: "minecraft:chain"},
+        {pos: [6, 5, 2], state: "minecraft:chain{waterlogged:false}"},
         {pos: [7, 5, 2], state: "minecraft:air"},
         {pos: [8, 5, 2], state: "minecraft:air"},
         {pos: [9, 5, 2], state: "minecraft:air"},
@@ -659,6 +659,6 @@
         "minecraft:jigsaw{orientation:up_north}",
         "minecraft:air",
         "minecraft:jigsaw{orientation:up_east}",
-        "minecraft:chain"
+        "minecraft:chain{waterlogged:false}"
     ]
 }

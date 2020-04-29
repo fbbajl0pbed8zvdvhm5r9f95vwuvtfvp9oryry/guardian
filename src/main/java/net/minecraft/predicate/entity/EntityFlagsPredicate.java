@@ -46,25 +46,25 @@ public class EntityFlagsPredicate {
     }
 
     @Nullable
-    private static Boolean deserializeBoolean(JsonObject json, String key) {
+    private static Boolean nullableBooleanFromJson(JsonObject json, String key) {
         return json.has(key) ? JsonHelper.getBoolean(json, key) : null;
     }
 
-    public static EntityFlagsPredicate deserialize(@Nullable JsonElement element) {
-        if (element != null && !element.isJsonNull()) {
-            JsonObject jsonObject = JsonHelper.asObject(element, "entity flags");
-            Boolean boolean_ = deserializeBoolean(jsonObject, "is_on_fire");
-            Boolean boolean_2 = deserializeBoolean(jsonObject, "is_sneaking");
-            Boolean boolean_3 = deserializeBoolean(jsonObject, "is_sprinting");
-            Boolean boolean_4 = deserializeBoolean(jsonObject, "is_swimming");
-            Boolean boolean_5 = deserializeBoolean(jsonObject, "is_baby");
+    public static EntityFlagsPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = JsonHelper.asObject(json, "entity flags");
+            Boolean boolean_ = nullableBooleanFromJson(jsonObject, "is_on_fire");
+            Boolean boolean_2 = nullableBooleanFromJson(jsonObject, "is_sneaking");
+            Boolean boolean_3 = nullableBooleanFromJson(jsonObject, "is_sprinting");
+            Boolean boolean_4 = nullableBooleanFromJson(jsonObject, "is_swimming");
+            Boolean boolean_5 = nullableBooleanFromJson(jsonObject, "is_baby");
             return new EntityFlagsPredicate(boolean_, boolean_2, boolean_3, boolean_4, boolean_5);
         } else {
             return ANY;
         }
     }
 
-    private void serializeBoolean(JsonObject json, String key, @Nullable Boolean value) {
+    private void nullableBooleanToJson(JsonObject json, String key, @Nullable Boolean value) {
         if (value != null) {
             json.addProperty(key, value);
         }
@@ -76,11 +76,11 @@ public class EntityFlagsPredicate {
         }
 
         JsonObject jsonObject = new JsonObject();
-        this.serializeBoolean(jsonObject, "is_on_fire", this.isOnFire);
-        this.serializeBoolean(jsonObject, "is_sneaking", this.isSneaking);
-        this.serializeBoolean(jsonObject, "is_sprinting", this.isSprinting);
-        this.serializeBoolean(jsonObject, "is_swimming", this.isSwimming);
-        this.serializeBoolean(jsonObject, "is_baby", this.isBaby);
+        this.nullableBooleanToJson(jsonObject, "is_on_fire", this.isOnFire);
+        this.nullableBooleanToJson(jsonObject, "is_sneaking", this.isSneaking);
+        this.nullableBooleanToJson(jsonObject, "is_sprinting", this.isSprinting);
+        this.nullableBooleanToJson(jsonObject, "is_swimming", this.isSwimming);
+        this.nullableBooleanToJson(jsonObject, "is_baby", this.isBaby);
         return jsonObject;
     }
 

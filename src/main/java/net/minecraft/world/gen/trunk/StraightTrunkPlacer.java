@@ -5,11 +5,11 @@ import com.mojang.datafixers.Dynamic;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_4647$class_5208;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.gen.feature.TreeFeatureConfig;
+import net.minecraft.world.gen.foliage.FoliagePlacer;
 
 public class StraightTrunkPlacer extends TrunkPlacer {
     public StraightTrunkPlacer(int baseHeight, int firstRandomHeight, int secondRandomHeight) {
@@ -21,7 +21,7 @@ public class StraightTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public List<class_4647$class_5208> generate(
+    public List<FoliagePlacer.TreeNode> generate(
         ModifiableTestableWorld world, Random random, int trunkHeight, BlockPos pos, Set<BlockPos> set, BlockBox blockBox, TreeFeatureConfig treeFeatureConfig
     ) {
         method_27400(world, pos.down());
@@ -30,7 +30,7 @@ public class StraightTrunkPlacer extends TrunkPlacer {
             method_27402(world, random, pos.up(i), set, blockBox, treeFeatureConfig);
         }
 
-        return ImmutableList.of(new class_4647$class_5208(pos.up(trunkHeight), 0, false));
+        return ImmutableList.of(new FoliagePlacer.TreeNode(pos.up(trunkHeight), 0, false));
     }
 }
 

@@ -22,22 +22,22 @@ public abstract class CombinedEntry extends LootEntry {
     }
 
     @Override
-    public void check(LootTableReporter lootTableReporter) {
-        super.check(lootTableReporter);
+    public void check(LootTableReporter reporter) {
+        super.check(reporter);
         if (this.children.length == 0) {
-            lootTableReporter.report("Empty children list");
+            reporter.report("Empty children list");
         }
 
         for (int i = 0; i < this.children.length; i++) {
-            this.children[i].check(lootTableReporter.makeChild(".entry[" + i + "]"));
+            this.children[i].check(reporter.makeChild(".entry[" + i + "]"));
         }
     }
 
     protected abstract EntryCombiner combine(EntryCombiner[] children);
 
     @Override
-    public final boolean expand(LootContext lootContext, Consumer<LootChoice> consumer) {
-        return !this.test(lootContext) ? false : this.predicate.expand(lootContext, consumer);
+    public final boolean expand(LootContext context, Consumer<LootChoice> choiceConsumer) {
+        return !this.test(context) ? false : this.predicate.expand(context, choiceConsumer);
     }
 
     public static <T extends CombinedEntry> CombinedEntry.Serializer<T> createSerializer(Identifier id, Class<T> type, final CombinedEntry.Factory<T> entry) {

@@ -41,20 +41,20 @@ public abstract class LeafEntry extends LootEntry {
     }
 
     @Override
-    public void check(LootTableReporter lootTableReporter) {
-        super.check(lootTableReporter);
+    public void check(LootTableReporter reporter) {
+        super.check(reporter);
 
         for (int i = 0; i < this.functions.length; i++) {
-            this.functions[i].check(lootTableReporter.makeChild(".functions[" + i + "]"));
+            this.functions[i].check(reporter.makeChild(".functions[" + i + "]"));
         }
     }
 
     protected abstract void drop(Consumer<ItemStack> itemDropper, LootContext context);
 
     @Override
-    public boolean expand(LootContext lootContext, Consumer<LootChoice> consumer) {
-        if (this.test(lootContext)) {
-            consumer.accept(this.choice);
+    public boolean expand(LootContext context, Consumer<LootChoice> choiceConsumer) {
+        if (this.test(context)) {
+            choiceConsumer.accept(this.choice);
             return true;
         } else {
             return false;

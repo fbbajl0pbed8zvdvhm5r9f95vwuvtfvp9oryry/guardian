@@ -1866,7 +1866,7 @@ public class ChestLootTableGenerator implements Consumer<BiConsumer<Identifier, 
                         )
                         .withEntry(ItemEntry.builder(Items.FLINT_AND_STEEL).setWeight(40))
                         .withEntry(ItemEntry.builder(Items.FIRE_CHARGE).setWeight(40))
-                        .withEntry(ItemEntry.builder(Items.GOLDEN_APPLE).setWeight(40))
+                        .withEntry(ItemEntry.builder(Items.GOLDEN_APPLE).setWeight(15))
                         .withEntry(
                             ItemEntry.builder(Items.GOLD_NUGGET)
                                 .setWeight(15)

@@ -1749,7 +1749,7 @@
         {pos: [23, 4, 11], state: "minecraft:polished_blackstone_bricks"},
         {pos: [22, 4, 11], state: "minecraft:polished_blackstone_brick_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}"},
         {pos: [11, 7, 19], state: "minecraft:spawner", nbt: {Delay: 0s, MaxNearbyEntities: 6s, MaxSpawnDelay: 800s, MinSpawnDelay: 200s, RequiredPlayerRange: 16s, SpawnCount: 4s, SpawnData: {id: "minecraft:magma_cube"}, SpawnPotentials: [{Entity: {id: "minecraft:magma_cube"}, Weight: 1}], SpawnRange: 4s, id: "minecraft:mob_spawner"}},
-        {pos: [11, 8, 19], state: "minecraft:chain"},
+        {pos: [11, 8, 19], state: "minecraft:chain{waterlogged:false}"},
         {pos: [13, 9, 0], state: "minecraft:polished_blackstone_bricks"},
         {pos: [11, 9, 1], state: "minecraft:polished_blackstone_bricks"},
         {pos: [12, 9, 1], state: "minecraft:polished_blackstone_bricks"},
@@ -1917,7 +1917,7 @@
         "minecraft:air",
         "minecraft:polished_blackstone_brick_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}",
         "minecraft:spawner",
-        "minecraft:chain",
+        "minecraft:chain{waterlogged:false}",
         "minecraft:jigsaw{orientation:up_west}",
         "minecraft:jigsaw{orientation:up_north}"
     ]

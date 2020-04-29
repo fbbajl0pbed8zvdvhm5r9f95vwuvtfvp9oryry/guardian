@@ -55,7 +55,7 @@ public class BambooSaplingBlock extends Block implements Fertilizable {
             return Blocks.AIR.getDefaultState();
         }
 
-        if (direction == Direction.UP && newState.getBlock() == Blocks.BAMBOO) {
+        if (direction == Direction.UP && newState.isOf(Blocks.BAMBOO)) {
             world.setBlockState(pos, Blocks.BAMBOO.getDefaultState(), 2);
         }
 

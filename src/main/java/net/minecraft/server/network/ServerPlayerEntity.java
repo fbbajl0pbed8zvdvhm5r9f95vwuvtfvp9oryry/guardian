@@ -147,7 +147,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     private final ServerRecipeBook recipeBook;
     private Vec3d levitationStartPos;
     private int levitationStartTick;
-    private boolean field_13964;
+    private boolean disconnected;
     @Nullable
     private Vec3d enteredNetherPos;
     private ChunkSectionPos cameraPosition = ChunkSectionPos.from(0, 0, 0);
@@ -160,7 +160,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public boolean notInAnyWorld;
 
     public ServerPlayerEntity(MinecraftServer server, ServerWorld world, GameProfile profile, ServerPlayerInteractionManager serverPlayerInteractionManager) {
-        super(world, profile);
+        super(world, world.method_27911(), profile);
         serverPlayerInteractionManager.player = this;
         this.interactionManager = serverPlayerInteractionManager;
         this.server = server;
@@ -172,8 +172,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     private void moveToSpawn(ServerWorld world) {
-        BlockPos blockPos = world.getSpawnPos();
-        if (world.dimension.hasSkyLight() && world.getLevelProperties().getGameMode() != GameMode.ADVENTURE) {
+        BlockPos blockPos = world.method_27911();
+        if (world.dimension.hasSkyLight() && world.getServer().method_27728().getGameMode() != GameMode.ADVENTURE) {
             int i = Math.max(0, this.server.getSpawnRadius(world));
             int j = MathHelper.floor(world.getWorldBorder().getDistanceInsideBorder(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
@@ -604,7 +604,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(
-                        newDimension, class_5217.method_27418(lvt5.getSeed()), lvt5.getGeneratorType(), this.interactionManager.getGameMode()
+                        newDimension, class_5217.method_27418(lvt5.getSeed()), lvt5.getGeneratorType(), this.interactionManager.getGameMode(), true
                     )
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(lvt5.getDifficulty(), lvt5.isDifficultyLocked()));
@@ -1029,16 +1029,16 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.syncedExperience = -1;
     }
 
-    public void method_14231() {
-        this.field_13964 = true;
+    public void onDisconnect() {
+        this.disconnected = true;
         this.removeAllPassengers();
         if (this.isSleeping()) {
             this.wakeUp(true, false);
         }
     }
 
-    public boolean method_14239() {
-        return this.field_13964;
+    public boolean isDisconnected() {
+        return this.disconnected;
     }
 
     public void markHealthDirty() {
@@ -1346,7 +1346,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(
-                        this.dimension, class_5217.method_27418(lvt11.getSeed()), lvt11.getGeneratorType(), this.interactionManager.getGameMode()
+                        this.dimension, class_5217.method_27418(lvt11.getSeed()), lvt11.getGeneratorType(), this.interactionManager.getGameMode(), true
                     )
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(lvt11.getDifficulty(), lvt11.isDifficultyLocked()));

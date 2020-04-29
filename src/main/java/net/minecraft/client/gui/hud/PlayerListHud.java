@@ -68,7 +68,7 @@ public class PlayerListHud extends DrawableHelper {
         int k = 0;
 
         for (PlayerListEntry playerListEntry : list) {
-            int l = this.client.textRenderer.getWidth(this.getPlayerName(playerListEntry));
+            int l = this.client.textRenderer.getStringWidth(this.getPlayerName(playerListEntry));
             j = Math.max(j, l);
             if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
                 l = this.client.textRenderer.getWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), scoreboardObjective).getScore());
@@ -106,7 +106,7 @@ public class PlayerListHud extends DrawableHelper {
             list2 = this.client.textRenderer.wrapLines(this.header, i - 50);
 
             for (Text text : list2) {
-                v = Math.max(v, this.client.textRenderer.getWidth(text));
+                v = Math.max(v, this.client.textRenderer.getStringWidth(text));
             }
         }
 
@@ -115,7 +115,7 @@ public class PlayerListHud extends DrawableHelper {
             list3 = this.client.textRenderer.wrapLines(this.footer, i - 50);
 
             for (Text text2 : list3) {
-                v = Math.max(v, this.client.textRenderer.getWidth(text2));
+                v = Math.max(v, this.client.textRenderer.getStringWidth(text2));
             }
         }
 
@@ -123,7 +123,7 @@ public class PlayerListHud extends DrawableHelper {
             fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
             for (Text text3 : list2) {
-                int w = this.client.textRenderer.getWidth(text3);
+                int w = this.client.textRenderer.getStringWidth(text3);
                 this.client.textRenderer.drawWithShadow(matrixStack, text3, i / 2 - w / 2, u, -1);
                 u += 9;
             }
@@ -183,7 +183,7 @@ public class PlayerListHud extends DrawableHelper {
             fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
             for (Text text4 : list3) {
-                int jb = this.client.textRenderer.getWidth(text4);
+                int jb = this.client.textRenderer.getStringWidth(text4);
                 this.client.textRenderer.drawWithShadow(matrixStack, text4, i / 2 - jb / 2, u, -1);
                 u += 9;
             }

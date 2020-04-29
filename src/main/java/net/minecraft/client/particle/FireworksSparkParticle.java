@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.FireworkItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,7 +18,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class FireworksSparkParticle {
@@ -32,17 +32,17 @@ public class FireworksSparkParticle {
         private boolean field_3802;
 
         private Explosion(
-            World world,
-            double d,
-            double e,
-            double f,
+            ClientWorld world,
+            double x,
+            double y,
+            double z,
             double velocityX,
             double velocityY,
             double velocityZ,
             ParticleManager particleManager,
             SpriteProvider spriteProvider
         ) {
-            super(world, d, e, f, spriteProvider, -0.004F);
+            super(world, x, y, z, spriteProvider, -0.004F);
             this.velocityX = velocityX;
             this.velocityY = velocityY;
             this.velocityZ = velocityZ;
@@ -98,9 +98,11 @@ public class FireworksSparkParticle {
             this.spriteProvider = spriteProvider;
         }
 
-        public Particle createParticle(DefaultParticleType defaultParticleType, World world, double d, double e, double f, double g, double h, double i) {
+        public Particle createParticle(
+            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+        ) {
             FireworksSparkParticle.Explosion explosion = new FireworksSparkParticle.Explosion(
-                world, d, e, f, g, h, i, MinecraftClient.getInstance().particleManager, this.spriteProvider
+                clientWorld, d, e, f, g, h, i, MinecraftClient.getInstance().particleManager, this.spriteProvider
             );
             explosion.setColorAlpha(0.99F);
             return explosion;
@@ -115,7 +117,7 @@ public class FireworksSparkParticle {
         private boolean flicker;
 
         public FireworkParticle(
-            World world,
+            ClientWorld world,
             double x,
             double y,
             double z,
@@ -352,8 +354,8 @@ public class FireworksSparkParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Flash extends SpriteBillboardParticle {
-        private Flash(World x, double y, double d, double e) {
-            super(x, y, d, e);
+        private Flash(ClientWorld world, double x, double y, double z) {
+            super(world, x, y, z);
             this.maxAge = 4;
         }
 
@@ -382,8 +384,10 @@ public class FireworksSparkParticle {
             this.spriteProvider = spriteProvider;
         }
 
-        public Particle createParticle(DefaultParticleType defaultParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            FireworksSparkParticle.Flash flash = new FireworksSparkParticle.Flash(world, d, e, f);
+        public Particle createParticle(
+            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+        ) {
+            FireworksSparkParticle.Flash flash = new FireworksSparkParticle.Flash(clientWorld, d, e, f);
             flash.setSprite(this.spriteProvider);
             return flash;
         }

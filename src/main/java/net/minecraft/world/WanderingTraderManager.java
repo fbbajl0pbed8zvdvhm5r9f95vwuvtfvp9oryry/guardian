@@ -3,7 +3,7 @@ package net.minecraft.world;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_5217;
+import net.minecraft.class_5268;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.SpawnType;
@@ -20,14 +20,15 @@ import net.minecraft.world.poi.PointOfInterestType;
 public class WanderingTraderManager {
     private final Random random = new Random();
     private final ServerWorld world;
+    private final class_5268 field_24387;
     private int spawnTimer;
     private int spawnDelay;
     private int spawnChance;
 
-    public WanderingTraderManager(ServerWorld world) {
+    public WanderingTraderManager(ServerWorld world, class_5268 lvt2) {
         this.world = world;
+        this.field_24387 = lvt2;
         this.spawnTimer = 1200;
-        class_5217 lvt2 = world.getLevelProperties();
         this.spawnDelay = lvt2.getWanderingTraderSpawnDelay();
         this.spawnChance = lvt2.getWanderingTraderSpawnChance();
         if (this.spawnDelay == 0 && this.spawnChance == 0) {
@@ -42,15 +43,14 @@ public class WanderingTraderManager {
         if (this.world.getGameRules().getBoolean(GameRules.DO_TRADER_SPAWNING)) {
             if (--this.spawnTimer <= 0) {
                 this.spawnTimer = 1200;
-                class_5217 lvt1 = this.world.getLevelProperties();
                 this.spawnDelay -= 1200;
-                lvt1.setWanderingTraderSpawnDelay(this.spawnDelay);
+                this.field_24387.setWanderingTraderSpawnDelay(this.spawnDelay);
                 if (this.spawnDelay <= 0) {
                     this.spawnDelay = 24000;
                     if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
                         int i = this.spawnChance;
                         this.spawnChance = MathHelper.clamp(this.spawnChance + 25, 25, 75);
-                        lvt1.setWanderingTraderSpawnChance(this.spawnChance);
+                        this.field_24387.setWanderingTraderSpawnChance(this.spawnChance);
                         if (this.random.nextInt(100) <= i) {
                             if (this.method_18018()) {
                                 this.spawnChance = 25;
@@ -92,7 +92,7 @@ public class WanderingTraderManager {
                     this.spawnLlama(wanderingTraderEntity, 4);
                 }
 
-                this.world.getLevelProperties().setWanderingTraderId(wanderingTraderEntity.getUuid());
+                this.field_24387.setWanderingTraderId(wanderingTraderEntity.getUuid());
                 wanderingTraderEntity.setDespawnDelay(48000);
                 wanderingTraderEntity.setWanderTarget(blockPos2);
                 wanderingTraderEntity.setPositionTarget(blockPos2, 16);

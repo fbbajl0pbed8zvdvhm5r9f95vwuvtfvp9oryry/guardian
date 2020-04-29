@@ -67,7 +67,7 @@ public class StrafePlayerPhase extends AbstractPhase {
                         double s = this.field_7062.getBodyY(0.5) - p;
                         double t = this.field_7062.getZ() - q;
                         if (!this.dragon.isSilent()) {
-                            this.dragon.world.playLevelEvent(null, 1017, this.dragon.getBlockPos(), 0);
+                            this.dragon.world.syncWorldEvent(null, 1017, this.dragon.getBlockPos(), 0);
                         }
 
                         DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.world, this.dragon, r, s, t);

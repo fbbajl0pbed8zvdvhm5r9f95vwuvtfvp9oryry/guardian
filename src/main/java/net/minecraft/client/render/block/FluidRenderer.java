@@ -74,10 +74,10 @@ public class FluidRenderer {
         }
 
         boolean bl8 = false;
-        float j = 0.5F;
-        float k = 1.0F;
-        float l = 0.8F;
-        float m = 0.6F;
+        float j = world.getBrightness(Direction.DOWN, true);
+        float k = world.getBrightness(Direction.UP, true);
+        float l = world.getBrightness(Direction.NORTH, true);
+        float m = world.getBrightness(Direction.WEST, true);
         float n = this.getNorthWestCornerFluidHeight(world, pos, state.getFluid());
         float o = this.getNorthWestCornerFluidHeight(world, pos.south(), state.getFluid());
         float p = this.getNorthWestCornerFluidHeight(world, pos.east().south(), state.getFluid());
@@ -142,9 +142,9 @@ public class FluidRenderer {
             z = MathHelper.lerp(sb, z, pb);
             bb = MathHelper.lerp(sb, bb, pb);
             int tb = this.getLight(world, pos);
-            float ub = 1.0F * f;
-            float vb = 1.0F * g;
-            float wb = 1.0F * h;
+            float ub = k * f;
+            float vb = k * g;
+            float wb = k * h;
             this.vertex(vertexConsumer, d + 0.0, e + n, r + 0.0, ub, vb, wb, u, v, tb);
             this.vertex(vertexConsumer, d + 0.0, e + o, r + 1.0, ub, vb, wb, w, x, tb);
             this.vertex(vertexConsumer, d + 1.0, e + p, r + 1.0, ub, vb, wb, y, z, tb);
@@ -163,9 +163,9 @@ public class FluidRenderer {
             float zb = sprites[0].getMinV();
             float ac = sprites[0].getMaxV();
             int bc = this.getLight(world, pos.down());
-            float cc = 0.5F * f;
-            float dc = 0.5F * g;
-            float ec = 0.5F * h;
+            float cc = j * f;
+            float dc = j * g;
+            float ec = j * h;
             this.vertex(vertexConsumer, d, e + t, r + 1.0, cc, dc, ec, xb, ac, bc);
             this.vertex(vertexConsumer, d, e + t, r, cc, dc, ec, xb, zb, bc);
             this.vertex(vertexConsumer, d + 1.0, e + t, r, cc, dc, ec, yb, zb, bc);
@@ -237,10 +237,10 @@ public class FluidRenderer {
                 float hd = sprite3.getFrameV((1.0F - hc) * 16.0F * 0.5F);
                 float id = sprite3.getFrameV(8.0);
                 int jd = this.getLight(world, blockPos);
-                float kd = fc < 2 ? 0.8F : 0.6F;
-                float ld = 1.0F * kd * f;
-                float md = 1.0F * kd * g;
-                float nd = 1.0F * kd * h;
+                float kd = fc < 2 ? l : m;
+                float ld = k * kd * f;
+                float md = k * kd * g;
+                float nd = k * kd * h;
                 this.vertex(vertexConsumer, ic, e + gc, kc, ld, md, nd, ed, gd, jd);
                 this.vertex(vertexConsumer, jc, e + hc, lc, ld, md, nd, fd, hd, jd);
                 this.vertex(vertexConsumer, jc, e + t, lc, ld, md, nd, fd, id, jd);

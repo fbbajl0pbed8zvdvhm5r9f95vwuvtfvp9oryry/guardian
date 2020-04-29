@@ -6,7 +6,6 @@ import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_4647$class_5208;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ModifiableTestableWorld;
 import net.minecraft.world.gen.feature.TreeFeatureConfig;
@@ -36,9 +35,9 @@ public class PineFoliagePlacer extends FoliagePlacer {
     protected void generate(
         ModifiableTestableWorld world,
         Random random,
-        TreeFeatureConfig treeFeatureConfig,
+        TreeFeatureConfig config,
         int trunkHeight,
-        class_4647$class_5208 lvt5,
+        FoliagePlacer.TreeNode treeNode,
         int foliageHeight,
         int radius,
         Set<BlockPos> leaves,
@@ -47,10 +46,10 @@ public class PineFoliagePlacer extends FoliagePlacer {
         int j = 0;
 
         for (int k = i; k >= i - foliageHeight; k--) {
-            this.generate(world, random, treeFeatureConfig, lvt5.method_27388(), j, leaves, k, lvt5.method_27390());
+            this.generate(world, random, config, treeNode.getCenter(), j, leaves, k, treeNode.isGiantTrunk());
             if (j >= 1 && k == i - foliageHeight + 1) {
                 j--;
-            } else if (j < radius + lvt5.method_27389()) {
+            } else if (j < radius + treeNode.getFoliageRadius()) {
                 j++;
             }
         }
@@ -62,7 +61,7 @@ public class PineFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig treeFeatureConfig) {
+    public int getHeight(Random random, int trunkHeight, TreeFeatureConfig config) {
         return this.height + random.nextInt(this.randomHeight + 1);
     }
 

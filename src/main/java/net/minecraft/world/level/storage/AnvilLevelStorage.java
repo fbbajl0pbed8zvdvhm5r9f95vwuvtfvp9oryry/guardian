@@ -55,7 +55,7 @@ public class AnvilLevelStorage {
         BiomeSourceType<FixedBiomeSourceConfig, FixedBiomeSource> biomeSourceType = BiomeSourceType.FIXED;
         BiomeSourceType<VanillaLayeredBiomeSourceConfig, VanillaLayeredBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSource biomeSource;
-        if (lvt9 != null && lvt9.method_27437(DimensionType.OVERWORLD).getGeneratorType() == LevelGeneratorType.FLAT) {
+        if (lvt9 != null && lvt9.method_27859().getGeneratorType() == LevelGeneratorType.FLAT) {
             biomeSource = biomeSourceType.applyConfig(biomeSourceType.getConfig(lvt9.getSeed()).setBiome(Biomes.PLAINS));
         } else {
             biomeSource = biomeSourceType2.applyConfig(biomeSourceType2.getConfig(l));

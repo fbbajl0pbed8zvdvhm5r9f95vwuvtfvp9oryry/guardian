@@ -386,7 +386,7 @@
         {pos: [6, 4, 2], state: "minecraft:air"},
         {pos: [1, 4, 3], state: "minecraft:air"},
         {pos: [2, 4, 3], state: "minecraft:air"},
-        {pos: [3, 4, 3], state: "minecraft:chain"},
+        {pos: [3, 4, 3], state: "minecraft:chain{waterlogged:false}"},
         {pos: [4, 4, 3], state: "minecraft:air"},
         {pos: [5, 4, 3], state: "minecraft:air"},
         {pos: [6, 4, 3], state: "minecraft:air"},
@@ -504,6 +504,6 @@
         "minecraft:blackstone_wall{east:none,waterlogged:false,south:low,north:low,west:none,up:false}",
         "minecraft:blackstone_wall{east:none,waterlogged:false,south:none,north:low,west:none,up:true}",
         "minecraft:lantern{hanging:true}",
-        "minecraft:chain"
+        "minecraft:chain{waterlogged:false}"
     ]
 }

@@ -7,10 +7,10 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockFallingDustParticle extends SpriteBillboardParticle {
@@ -18,7 +18,7 @@ public class BlockFallingDustParticle extends SpriteBillboardParticle {
     private final SpriteProvider spriteProvider;
 
     private BlockFallingDustParticle(
-        World world, double x, double y, double z, float colorRed, float colorGreen, float colorBlue, SpriteProvider spriteProvider
+        ClientWorld world, double x, double y, double z, float colorRed, float colorGreen, float colorBlue, SpriteProvider spriteProvider
     ) {
         super(world, x, y, z);
         this.spriteProvider = spriteProvider;
@@ -75,7 +75,7 @@ public class BlockFallingDustParticle extends SpriteBillboardParticle {
 
         @Nullable
         public Particle createParticle(
-            BlockStateParticleEffect blockStateParticleEffect, World world, double d, double e, double f, double g, double h, double i
+            BlockStateParticleEffect blockStateParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             BlockState blockState = blockStateParticleEffect.getBlockState();
             if (!blockState.isAir() && blockState.getRenderType() == BlockRenderType.INVISIBLE) {
@@ -83,15 +83,15 @@ public class BlockFallingDustParticle extends SpriteBillboardParticle {
             }
 
             BlockPos blockPos = new BlockPos(d, e, f);
-            int j = MinecraftClient.getInstance().getBlockColorMap().getColor(blockState, world, blockPos);
+            int j = MinecraftClient.getInstance().getBlockColorMap().getColor(blockState, clientWorld, blockPos);
             if (blockState.getBlock() instanceof FallingBlock) {
-                j = ((FallingBlock)blockState.getBlock()).getColor(blockState, world, blockPos);
+                j = ((FallingBlock)blockState.getBlock()).getColor(blockState, clientWorld, blockPos);
             }
 
             float k = (j >> 16 & 0xFF) / 255.0F;
             float l = (j >> 8 & 0xFF) / 255.0F;
             float m = (j & 0xFF) / 255.0F;
-            return new BlockFallingDustParticle(world, d, e, f, k, l, m, this.spriteProvider);
+            return new BlockFallingDustParticle(clientWorld, d, e, f, k, l, m, this.spriteProvider);
         }
     }
 }

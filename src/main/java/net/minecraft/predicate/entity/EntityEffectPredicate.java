@@ -27,7 +27,7 @@ public class EntityEffectPredicate {
     }
 
     public static EntityEffectPredicate create() {
-        return new EntityEffectPredicate(Maps.newHashMap());
+        return new EntityEffectPredicate(Maps.newLinkedHashMap());
     }
 
     public EntityEffectPredicate withEffect(StatusEffect statusEffect) {
@@ -47,13 +47,13 @@ public class EntityEffectPredicate {
         return this == EMPTY ? true : this.test(livingEntity.getActiveStatusEffects());
     }
 
-    public boolean test(Map<StatusEffect, StatusEffectInstance> map) {
+    public boolean test(Map<StatusEffect, StatusEffectInstance> effects) {
         if (this == EMPTY) {
             return true;
         }
 
         for (Entry<StatusEffect, EntityEffectPredicate.EffectData> entry : this.effects.entrySet()) {
-            StatusEffectInstance statusEffectInstance = map.get(entry.getKey());
+            StatusEffectInstance statusEffectInstance = effects.get(entry.getKey());
             if (!entry.getValue().test(statusEffectInstance)) {
                 return false;
             }
@@ -62,19 +62,17 @@ public class EntityEffectPredicate {
         return true;
     }
 
-    public static EntityEffectPredicate deserialize(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = JsonHelper.asObject(jsonElement, "effects");
-            Map<StatusEffect, EntityEffectPredicate.EffectData> map = Maps.newHashMap();
+    public static EntityEffectPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = JsonHelper.asObject(json, "effects");
+            Map<StatusEffect, EntityEffectPredicate.EffectData> map = Maps.newLinkedHashMap();
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 Identifier identifier = new Identifier(entry.getKey());
                 StatusEffect statusEffect = Registry.STATUS_EFFECT
                     .getOrEmpty(identifier)
                     .orElseThrow(() -> new JsonSyntaxException("Unknown effect '" + identifier + "'"));
-                EntityEffectPredicate.EffectData effectData = EntityEffectPredicate.EffectData.deserialize(
-                    JsonHelper.asObject(entry.getValue(), entry.getKey())
-                );
+                EntityEffectPredicate.EffectData effectData = EntityEffectPredicate.EffectData.fromJson(JsonHelper.asObject(entry.getValue(), entry.getKey()));
                 map.put(statusEffect, effectData);
             }
 
@@ -92,7 +90,7 @@ public class EntityEffectPredicate {
         JsonObject jsonObject = new JsonObject();
 
         for (Entry<StatusEffect, EntityEffectPredicate.EffectData> entry : this.effects.entrySet()) {
-            jsonObject.add(Registry.STATUS_EFFECT.getId(entry.getKey()).toString(), entry.getValue().serialize());
+            jsonObject.add(Registry.STATUS_EFFECT.getId(entry.getKey()).toString(), entry.getValue().toJson());
         }
 
         return jsonObject;
@@ -131,7 +129,7 @@ public class EntityEffectPredicate {
             }
         }
 
-        public JsonElement serialize() {
+        public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();
             jsonObject.add("amplifier", this.amplifier.toJson());
             jsonObject.add("duration", this.duration.toJson());
@@ -140,7 +138,7 @@ public class EntityEffectPredicate {
             return jsonObject;
         }
 
-        public static EntityEffectPredicate.EffectData deserialize(JsonObject json) {
+        public static EntityEffectPredicate.EffectData fromJson(JsonObject json) {
             NumberRange.IntRange intRange = NumberRange.IntRange.fromJson(json.get("amplifier"));
             NumberRange.IntRange intRange2 = NumberRange.IntRange.fromJson(json.get("duration"));
             Boolean boolean_ = json.has("ambient") ? JsonHelper.getBoolean(json, "ambient") : null;

@@ -746,8 +746,7 @@ public class Structure {
         public List<Structure.StructureBlockInfo> getAllOf(Block block) {
             return this.blockToInfos
                 .computeIfAbsent(
-                    block,
-                    blockx -> this.infos.stream().filter(structureBlockInfo -> structureBlockInfo.state.getBlock() == blockx).collect(Collectors.toList())
+                    block, blockx -> this.infos.stream().filter(structureBlockInfo -> structureBlockInfo.state.isOf(blockx)).collect(Collectors.toList())
                 );
         }
     }

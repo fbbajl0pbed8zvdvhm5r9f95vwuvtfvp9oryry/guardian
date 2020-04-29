@@ -385,7 +385,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                     float n = fluidState.getHeight(worldView, blockPos2);
                     float o = Math.max(m, n);
                     ParticleEffect particleEffect = !fluidState.matches(FluidTags.LAVA)
-                            && blockState.getBlock() != Blocks.MAGMA_BLOCK
+                            && !blockState.isOf(Blocks.MAGMA_BLOCK)
                             && !CampfireBlock.isLitCampfire(blockState)
                         ? ParticleTypes.RAIN
                         : ParticleTypes.SMOKE;
@@ -720,7 +720,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.needsTerrainUpdate = false;
             this.visibleChunks.clear();
             Queue<WorldRenderer.ChunkInfo> queue = Queues.newArrayDeque();
-            Entity.setRenderDistanceMultiplier(MathHelper.clamp(this.client.options.viewDistance / 8.0, 1.0, 2.5) * this.client.options.field_24214);
+            Entity.setRenderDistanceMultiplier(MathHelper.clamp(this.client.options.viewDistance / 8.0, 1.0, 2.5) * this.client.options.entityDistanceScaling);
             boolean bl = this.client.chunkCullingEnabled;
             if (builtChunk != null) {
                 if (spectator && this.world.getBlockState(blockPos).isOpaqueFullCube(this.world, blockPos)) {
@@ -909,7 +909,12 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         this.renderLayer(RenderLayer.getSolid(), matrices, d, e, f);
         this.renderLayer(RenderLayer.getCutoutMipped(), matrices, d, e, f);
         this.renderLayer(RenderLayer.getCutout(), matrices, d, e, f);
-        DiffuseLighting.enableForLevel(matrices.peek().getModel());
+        if (this.world.dimension.getType() == DimensionType.THE_NETHER) {
+            DiffuseLighting.enableForLevel(matrices.peek().getModel());
+        } else {
+            DiffuseLighting.method_27869(matrices.peek().getModel());
+        }
+
         profiler.swap("entities");
         profiler.push("prepare");
         this.regularEntityCount = 0;
@@ -2278,7 +2283,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     public void method_3267() {
     }
 
-    public void playGlobalEvent(int eventId, BlockPos pos, int i) {
+    public void processGlobalEvent(int eventId, BlockPos pos, int i) {
         switch (eventId) {
             case 1023:
             case 1028:
@@ -2309,9 +2314,9 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         }
     }
 
-    public void playLevelEvent(PlayerEntity source, int type, BlockPos pos, int data) {
+    public void processWorldEvent(PlayerEntity source, int eventId, BlockPos pos, int data) {
         Random random = this.world.random;
-        switch (type) {
+        switch (eventId) {
             case 1000:
                 this.world.playSound(pos, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
@@ -2628,7 +2633,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 float ab = (data >> 16 & 0xFF) / 255.0F;
                 float bb = (data >> 8 & 0xFF) / 255.0F;
                 float cb = (data >> 0 & 0xFF) / 255.0F;
-                ParticleEffect particleEffect = type == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
+                ParticleEffect particleEffect = eventId == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
 
                 for (int db = 0; db < 100; db++) {
                     double eb = random.nextDouble() * 4.0;

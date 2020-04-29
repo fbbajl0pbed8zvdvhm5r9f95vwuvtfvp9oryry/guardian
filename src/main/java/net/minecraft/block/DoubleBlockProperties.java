@@ -38,7 +38,7 @@ public class DoubleBlockProperties {
 
         BlockPos blockPos = pos.offset(function.apply(state));
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() == state.getBlock()) {
+        if (blockState.isOf(state.getBlock())) {
             DoubleBlockProperties.Type type2 = typeMapper.apply(blockState);
             if (type2 != DoubleBlockProperties.Type.SINGLE && type != type2 && blockState.get(directionProperty) == state.get(directionProperty)) {
                 if (fallbackTester.test(world, blockPos)) {
