@@ -30,7 +30,7 @@ public class WarpedForestBiome extends Biome {
             return (double)random.nextFloat() * -1.9 * (double)random.nextFloat() * 0.1;
         }, (random) -> {
             return 0.0;
-        })).ambientLoopSound(SoundEvents.AMBIENT_WARPED_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_WARPED_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_WARPED_FOREST)).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.7F, 0.0F, 0.0F, 0.7F))));
+        })).ambientLoopSound(SoundEvents.AMBIENT_WARPED_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_WARPED_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_WARPED_FOREST)).build()).parent((String)null).optimalParameters(ImmutableList.of(new Biome.ClimateParameters(0.0F, 0.5F, 0.0F, 0.0F, 0.375F))));
         this.addStructureStart(Feature.NETHER_BRIDGE.configured(FeatureConfiguration.NONE));
         this.addStructureStart(Feature.BASTION_REMNANT.configured(new MultiJigsawConfiguration(BastionPieces.POOLS)));
         BiomeDefaultFeatures.addStructureFeaturePlacement(this);

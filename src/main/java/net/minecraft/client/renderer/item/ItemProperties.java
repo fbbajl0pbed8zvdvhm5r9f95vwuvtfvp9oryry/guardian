@@ -101,24 +101,27 @@ public class ItemProperties {
             private long lastUpdateTick;
 
             public float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
-                boolean bl = livingEntity != null;
-                Entity entity = bl ? livingEntity : itemStack.getFrame();
-                if (clientLevel == null && entity != null && ((Entity)entity).level instanceof ClientLevel) {
-                    clientLevel = (ClientLevel)((Entity)entity).level;
-                }
-
-                if (clientLevel == null) {
+                Entity entity = livingEntity != null ? livingEntity : itemStack.getEntityRepresentation();
+                if (entity == null) {
                     return 0.0F;
                 } else {
-                    double e;
-                    if (clientLevel.dimension.isNaturalDimension()) {
-                        e = (double)clientLevel.getTimeOfDay(1.0F);
-                    } else {
-                        e = Math.random();
+                    if (clientLevel == null && ((Entity)entity).level instanceof ClientLevel) {
+                        clientLevel = (ClientLevel)((Entity)entity).level;
                     }
 
-                    e = this.wobble(clientLevel, e);
-                    return (float)e;
+                    if (clientLevel == null) {
+                        return 0.0F;
+                    } else {
+                        double e;
+                        if (clientLevel.dimension.isNaturalDimension()) {
+                            e = (double)clientLevel.getTimeOfDay(1.0F);
+                        } else {
+                            e = Math.random();
+                        }
+
+                        e = this.wobble(clientLevel, e);
+                        return (float)e;
+                    }
                 }
             }
 

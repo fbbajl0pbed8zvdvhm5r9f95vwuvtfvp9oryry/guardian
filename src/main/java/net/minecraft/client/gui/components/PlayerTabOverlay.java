@@ -180,7 +180,7 @@ public class PlayerTabOverlay extends GuiComponent {
                     bb += 9;
                 }
 
-                this.minecraft.font.drawShadow(poseStack, this.getNameForDisplay(playerInfo2), (float)bb, (float)cb, -1862270977);
+                this.minecraft.font.drawShadow(poseStack, this.getNameForDisplay(playerInfo2), (float)bb, (float)cb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
                 if (objective != null && playerInfo2.getGameMode() != GameType.SPECTATOR) {
                     int hb = bb + j + 1;
                     int ib = hb + r;

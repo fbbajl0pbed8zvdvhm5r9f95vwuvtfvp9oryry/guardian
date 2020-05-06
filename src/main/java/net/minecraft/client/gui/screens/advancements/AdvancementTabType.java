@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -68,7 +67,7 @@ enum AdvancementTabType {
                 m += 5;
         }
 
-        itemRenderer.renderAndDecorateItem((LivingEntity)null, itemStack, l, m);
+        itemRenderer.renderAndDecorateFakeItem(itemStack, l, m);
     }
 
     public int getX(int i) {

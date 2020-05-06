@@ -52,7 +52,7 @@ public class BlockColors {
             return blockAndTintGetter != null && blockPos != null ? BiomeColors.getAverageWaterColor(blockAndTintGetter, blockPos) : -1;
         }, Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {
-            return RedStoneWireBlock.getColorForData((Integer)blockState.getValue(RedStoneWireBlock.POWER));
+            return RedStoneWireBlock.getColorForPower((Integer)blockState.getValue(RedStoneWireBlock.POWER));
         }, Blocks.REDSTONE_WIRE);
         blockColors.addColoringState(RedStoneWireBlock.POWER, Blocks.REDSTONE_WIRE);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {

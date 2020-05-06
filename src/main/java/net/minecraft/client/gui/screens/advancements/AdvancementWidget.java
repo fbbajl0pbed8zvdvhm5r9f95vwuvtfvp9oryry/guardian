@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget extends GuiComponent {
@@ -149,7 +148,7 @@ public class AdvancementWidget extends GuiComponent {
 
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             this.blit(poseStack, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType2.getIndex() * 26, 26, 26);
-            this.minecraft.getItemRenderer().renderAndDecorateItem((LivingEntity)null, this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+            this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
         }
 
         Iterator var6 = this.children.iterator();
@@ -266,7 +265,7 @@ public class AdvancementWidget extends GuiComponent {
             }
         }
 
-        this.minecraft.getItemRenderer().renderAndDecorateItem((LivingEntity)null, this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+        this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
     }
 
     protected void render9Sprite(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, int p, int q) {

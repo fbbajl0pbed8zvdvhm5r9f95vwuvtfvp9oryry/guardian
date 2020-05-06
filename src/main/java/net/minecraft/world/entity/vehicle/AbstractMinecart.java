@@ -1,6 +1,9 @@
 package net.minecraft.world.entity.vehicle;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.datafixers.util.Pair;
 import java.util.Iterator;
 import java.util.List;
@@ -23,9 +26,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +42,7 @@ import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
@@ -48,6 +55,7 @@ public abstract class AbstractMinecart extends Entity {
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_BLOCK;
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_OFFSET;
     private static final EntityDataAccessor<Boolean> DATA_ID_CUSTOM_DISPLAY;
+    private static final ImmutableMap<Pose, ImmutableList<Integer>> POSE_DISMOUNT_HEIGHTS;
     private boolean flipped;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS;
     private int lSteps;
@@ -117,6 +125,68 @@ public abstract class AbstractMinecart extends Entity {
 
     public double getRideHeight() {
         return 0.0;
+    }
+
+    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
+        Direction direction = this.getMotionDirection();
+        if (direction.getAxis() == Direction.Axis.Y) {
+            return super.getDismountLocationForPassenger(livingEntity);
+        } else {
+            int[][] is = DismountHelper.offsetsForDirection(direction);
+            BlockPos blockPos = this.blockPosition();
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            ImmutableList<Pose> immutableList = livingEntity.getDismountPoses();
+            UnmodifiableIterator var7 = immutableList.iterator();
+
+            while(var7.hasNext()) {
+                Pose pose = (Pose)var7.next();
+                EntityDimensions entityDimensions = livingEntity.getDimensions(pose);
+                float f = Math.min(entityDimensions.width, 1.0F) / 2.0F;
+                UnmodifiableIterator var11 = ((ImmutableList)POSE_DISMOUNT_HEIGHTS.get(pose)).iterator();
+
+                while(var11.hasNext()) {
+                    int i = (Integer)var11.next();
+                    int[][] var13 = is;
+                    int var14 = is.length;
+
+                    for(int var15 = 0; var15 < var14; ++var15) {
+                        int[] js = var13[var15];
+                        mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY() + i, blockPos.getZ() + js[1]);
+                        double d = this.level.getRelativeFloorHeight(mutableBlockPos, (blockState) -> {
+                            if (blockState.is(BlockTags.CLIMBABLE)) {
+                                return true;
+                            } else {
+                                return blockState.getBlock() instanceof TrapDoorBlock && (Boolean)blockState.getValue(TrapDoorBlock.OPEN);
+                            }
+                        });
+                        if (DismountHelper.isFloorValid(d)) {
+                            AABB aABB = new AABB((double)(-f), d, (double)(-f), (double)f, d + (double)entityDimensions.height, (double)f);
+                            Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
+                            if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec3))) {
+                                livingEntity.setPose(pose);
+                                return vec3;
+                            }
+                        }
+                    }
+                }
+            }
+
+            double e = this.getBoundingBox().maxY;
+            mutableBlockPos.set((double)blockPos.getX(), e, (double)blockPos.getZ());
+            UnmodifiableIterator var22 = immutableList.iterator();
+
+            while(var22.hasNext()) {
+                Pose pose2 = (Pose)var22.next();
+                double g = (double)livingEntity.getDimensions(pose2).height;
+                double h = (double)mutableBlockPos.getY() + this.level.getRelativeCeilingHeight(mutableBlockPos, e - (double)mutableBlockPos.getY() + g);
+                if (e + g <= h) {
+                    livingEntity.setPose(pose2);
+                    break;
+                }
+            }
+
+            return super.getDismountLocationForPassenger(livingEntity);
+        }
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
@@ -739,6 +809,7 @@ public abstract class AbstractMinecart extends Entity {
         DATA_ID_DISPLAY_BLOCK = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
         DATA_ID_DISPLAY_OFFSET = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
         DATA_ID_CUSTOM_DISPLAY = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.BOOLEAN);
+        POSE_DISMOUNT_HEIGHTS = ImmutableMap.of(Pose.STANDING, ImmutableList.of(0, 1, -1), Pose.CROUCHING, ImmutableList.of(0, 1, -1), Pose.SWIMMING, ImmutableList.of(0, 1));
         EXITS = (Map)Util.make(Maps.newEnumMap(RailShape.class), (enumMap) -> {
             Vec3i vec3i = Direction.WEST.getNormal();
             Vec3i vec3i2 = Direction.EAST.getNormal();

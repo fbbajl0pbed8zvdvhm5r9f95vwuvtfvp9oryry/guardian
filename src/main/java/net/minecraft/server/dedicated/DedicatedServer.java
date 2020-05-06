@@ -514,7 +514,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     public void stopServer() {
         super.stopServer();
-        Util.shutdownBackgroundExecutor();
+        Util.shutdownExecutors();
     }
 
     public boolean isSingleplayerOwner(GameProfile gameProfile) {

@@ -252,8 +252,6 @@ public class EntityType<T extends Entity> {
     private final boolean summon;
     private final boolean fireImmune;
     private final boolean canSpawnFarFromPlayer;
-    private final int instantDespawnDistance;
-    private final int noDespawnDistance;
     private final int clientTrackingRange;
     private final int updateInterval;
     @Nullable
@@ -276,18 +274,16 @@ public class EntityType<T extends Entity> {
         return Registry.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(string));
     }
 
-    public EntityType(EntityFactory<T> entityFactory, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, int i, int j, EntityDimensions entityDimensions, int k, int l) {
+    public EntityType(EntityFactory<T> entityFactory, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, EntityDimensions entityDimensions, int i, int j) {
         this.factory = entityFactory;
         this.category = mobCategory;
         this.canSpawnFarFromPlayer = bl4;
-        this.instantDespawnDistance = i;
-        this.noDespawnDistance = j;
         this.serialize = bl;
         this.summon = bl2;
         this.fireImmune = bl3;
         this.dimensions = entityDimensions;
-        this.clientTrackingRange = k;
-        this.updateInterval = l;
+        this.clientTrackingRange = i;
+        this.updateInterval = j;
     }
 
     @Nullable
@@ -375,14 +371,6 @@ public class EntityType<T extends Entity> {
 
     public boolean canSpawnFarFromPlayer() {
         return this.canSpawnFarFromPlayer;
-    }
-
-    public int getInstantDespawnDistance() {
-        return this.instantDespawnDistance;
-    }
-
-    public int getNoDespawnDistance() {
-        return this.noDespawnDistance;
     }
 
     public MobCategory getCategory() {
@@ -516,7 +504,7 @@ public class EntityType<T extends Entity> {
         CAT = register("cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8));
         CAVE_SPIDER = register("cave_spider", EntityType.Builder.of(CaveSpider::new, MobCategory.MONSTER).sized(0.7F, 0.5F).clientTrackingRange(8));
         CHICKEN = register("chicken", EntityType.Builder.of(Chicken::new, MobCategory.CREATURE).sized(0.4F, 0.7F).clientTrackingRange(10));
-        COD = register("cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_CREATURE).sized(0.5F, 0.3F).instantDespawnDistance(64).clientTrackingRange(4));
+        COD = register("cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).clientTrackingRange(4));
         COW = register("cow", EntityType.Builder.of(Cow::new, MobCategory.CREATURE).sized(0.9F, 1.4F).clientTrackingRange(10));
         CREEPER = register("creeper", EntityType.Builder.of(Creeper::new, MobCategory.MONSTER).sized(0.6F, 1.7F).clientTrackingRange(8));
         DOLPHIN = register("dolphin", EntityType.Builder.of(Dolphin::new, MobCategory.WATER_CREATURE).sized(0.9F, 0.6F));
@@ -569,10 +557,10 @@ public class EntityType<T extends Entity> {
         PILLAGER = register("pillager", EntityType.Builder.of(Pillager::new, MobCategory.MONSTER).canSpawnFarFromPlayer().sized(0.6F, 1.95F).clientTrackingRange(8));
         POLAR_BEAR = register("polar_bear", EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).sized(1.4F, 1.4F).clientTrackingRange(10));
         TNT = register("tnt", EntityType.Builder.of(PrimedTnt::new, MobCategory.MISC).fireImmune().sized(0.98F, 0.98F).clientTrackingRange(10).updateInterval(10));
-        PUFFERFISH = register("pufferfish", EntityType.Builder.of(Pufferfish::new, MobCategory.WATER_CREATURE).sized(0.7F, 0.7F).instantDespawnDistance(64).clientTrackingRange(4));
+        PUFFERFISH = register("pufferfish", EntityType.Builder.of(Pufferfish::new, MobCategory.WATER_AMBIENT).sized(0.7F, 0.7F).clientTrackingRange(4));
         RABBIT = register("rabbit", EntityType.Builder.of(Rabbit::new, MobCategory.CREATURE).sized(0.4F, 0.5F).clientTrackingRange(8));
         RAVAGER = register("ravager", EntityType.Builder.of(Ravager::new, MobCategory.MONSTER).sized(1.95F, 2.2F).clientTrackingRange(10));
-        SALMON = register("salmon", EntityType.Builder.of(Salmon::new, MobCategory.WATER_CREATURE).sized(0.7F, 0.4F).instantDespawnDistance(64).clientTrackingRange(4));
+        SALMON = register("salmon", EntityType.Builder.of(Salmon::new, MobCategory.WATER_AMBIENT).sized(0.7F, 0.4F).clientTrackingRange(4));
         SHEEP = register("sheep", EntityType.Builder.of(Sheep::new, MobCategory.CREATURE).sized(0.9F, 1.3F).clientTrackingRange(10));
         SHULKER = register("shulker", EntityType.Builder.of(Shulker::new, MobCategory.MONSTER).fireImmune().canSpawnFarFromPlayer().sized(1.0F, 1.0F).clientTrackingRange(10));
         SHULKER_BULLET = register("shulker_bullet", EntityType.Builder.of(ShulkerBullet::new, MobCategory.MISC).sized(0.3125F, 0.3125F).clientTrackingRange(8));
@@ -594,7 +582,7 @@ public class EntityType<T extends Entity> {
         POTION = register("potion", EntityType.Builder.of(ThrownPotion::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
         TRIDENT = register("trident", EntityType.Builder.of(ThrownTrident::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
         TRADER_LLAMA = register("trader_llama", EntityType.Builder.of(TraderLlama::new, MobCategory.CREATURE).sized(0.9F, 1.87F).clientTrackingRange(10));
-        TROPICAL_FISH = register("tropical_fish", EntityType.Builder.of(TropicalFish::new, MobCategory.WATER_CREATURE).sized(0.5F, 0.4F).instantDespawnDistance(64).clientTrackingRange(4));
+        TROPICAL_FISH = register("tropical_fish", EntityType.Builder.of(TropicalFish::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.4F).clientTrackingRange(4));
         TURTLE = register("turtle", EntityType.Builder.of(Turtle::new, MobCategory.CREATURE).sized(1.2F, 0.4F).clientTrackingRange(10));
         VEX = register("vex", EntityType.Builder.of(Vex::new, MobCategory.MONSTER).fireImmune().sized(0.4F, 0.8F).clientTrackingRange(8));
         VILLAGER = register("villager", EntityType.Builder.of(Villager::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10));
@@ -626,8 +614,6 @@ public class EntityType<T extends Entity> {
         private boolean summon = true;
         private boolean fireImmune;
         private boolean canSpawnFarFromPlayer;
-        private int instantDespawnDistance = 128;
-        private int noDespawnDistance = 32;
         private int clientTrackingRange = 5;
         private int updateInterval = 3;
         private EntityDimensions dimensions = EntityDimensions.scalable(0.6F, 1.8F);
@@ -673,11 +659,6 @@ public class EntityType<T extends Entity> {
             return this;
         }
 
-        public Builder<T> instantDespawnDistance(int i) {
-            this.instantDespawnDistance = i;
-            return this;
-        }
-
         public Builder<T> clientTrackingRange(int i) {
             this.clientTrackingRange = i;
             return this;
@@ -701,7 +682,7 @@ public class EntityType<T extends Entity> {
                 }
             }
 
-            return new EntityType(this.factory, this.category, this.serialize, this.summon, this.fireImmune, this.canSpawnFarFromPlayer, this.instantDespawnDistance, this.noDespawnDistance, this.dimensions, this.clientTrackingRange, this.updateInterval);
+            return new EntityType(this.factory, this.category, this.serialize, this.summon, this.fireImmune, this.canSpawnFarFromPlayer, this.dimensions, this.clientTrackingRange, this.updateInterval);
         }
     }
 }

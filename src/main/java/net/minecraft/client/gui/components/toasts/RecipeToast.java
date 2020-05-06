@@ -7,7 +7,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -39,9 +38,9 @@ public class RecipeToast implements Toast {
             ItemStack itemStack = recipe.getToastSymbol();
             RenderSystem.pushMatrix();
             RenderSystem.scalef(0.6F, 0.6F, 1.0F);
-            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateItem((LivingEntity)null, itemStack, 3, 3);
+            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(itemStack, 3, 3);
             RenderSystem.popMatrix();
-            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateItem((LivingEntity)null, recipe.getResultItem(), 8, 8);
+            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(recipe.getResultItem(), 8, 8);
             return l - this.lastChanged >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         }
     }

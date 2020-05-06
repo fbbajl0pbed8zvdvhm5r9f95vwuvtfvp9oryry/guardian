@@ -12,13 +12,13 @@ import net.minecraft.world.level.block.DispenserBlock;
 
 public class ShulkerBoxDispenseBehavior extends OptionalDispenseItemBehavior {
     protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        this.success = false;
+        this.setSuccess(false);
         Item item = itemStack.getItem();
         if (item instanceof BlockItem) {
             Direction direction = (Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING);
             BlockPos blockPos = blockSource.getPos().relative(direction);
             Direction direction2 = blockSource.getLevel().isEmptyBlock(blockPos.below()) ? direction : Direction.UP;
-            this.success = ((BlockItem)item).place(new DirectionalPlaceContext(blockSource.getLevel(), blockPos, direction, itemStack, direction2)) == InteractionResult.SUCCESS;
+            this.setSuccess(((BlockItem)item).place(new DirectionalPlaceContext(blockSource.getLevel(), blockPos, direction, itemStack, direction2)) == InteractionResult.SUCCESS);
         }
 
         return itemStack;

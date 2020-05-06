@@ -45,6 +45,7 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -61,7 +62,6 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class Strider extends Animal implements ItemSteerable, Saddleable {
     private static final Ingredient FOOD_ITEMS;
@@ -196,40 +196,40 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         Vec3[] var9 = vec3s;
         int var10 = vec3s.length;
 
+        double g;
         for(int var11 = 0; var11 < var10; ++var11) {
             Vec3 vec3 = var9[var11];
             mutableBlockPos.set(this.getX() + vec3.x, d, this.getZ() + vec3.z);
 
-            for(double f = d; f > e; --f) {
+            for(g = d; g > e; --g) {
                 set.add(mutableBlockPos.immutable());
                 mutableBlockPos.move(Direction.DOWN);
             }
         }
 
-        Iterator var18 = set.iterator();
+        Iterator var17 = set.iterator();
 
         while(true) {
             BlockPos blockPos;
             do {
-                if (!var18.hasNext()) {
+                if (!var17.hasNext()) {
                     return new Vec3(this.getX(), this.getBoundingBox().maxY, this.getZ());
                 }
 
-                blockPos = (BlockPos)var18.next();
+                blockPos = (BlockPos)var17.next();
             } while(this.level.getFluidState(blockPos).is(FluidTags.LAVA));
 
-            Vec3 vec32 = Vec3.atBottomCenterOf(blockPos);
-            UnmodifiableIterator var21 = livingEntity.getDismountPoses().iterator();
+            UnmodifiableIterator var19 = livingEntity.getDismountPoses().iterator();
 
-            while(var21.hasNext()) {
-                Pose pose = (Pose)var21.next();
-                AABB aABB = livingEntity.getLocalBoundsForPose(pose).move(vec32);
-                double g = this.level.getRelativeFloorHeight(blockPos);
-                if (!Double.isInfinite(g) && g < 1.0) {
-                    AABB aABB2 = aABB.move(0.0, g, 0.0);
-                    if (this.level.getBlockCollisions(livingEntity, aABB2).allMatch(VoxelShape::isEmpty)) {
+            while(var19.hasNext()) {
+                Pose pose = (Pose)var19.next();
+                g = this.level.getRelativeFloorHeight(blockPos);
+                if (DismountHelper.isFloorValid(g)) {
+                    AABB aABB = livingEntity.getLocalBoundsForPose(pose);
+                    Vec3 vec32 = Vec3.upFromBottomCenterOf(blockPos, g);
+                    if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec32))) {
                         livingEntity.setPose(pose);
-                        return new Vec3(vec32.x, (double)blockPos.getY() + g, vec32.z);
+                        return vec32;
                     }
                 }
             }

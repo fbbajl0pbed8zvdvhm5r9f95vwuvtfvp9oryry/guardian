@@ -14,7 +14,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
@@ -64,7 +63,7 @@ public class AdvancementToast implements Toast {
                 }
             }
 
-            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateItem((LivingEntity)null, displayInfo.getIcon(), 8, 8);
+            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(displayInfo.getIcon(), 8, 8);
             return l >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         } else {
             return Toast.Visibility.HIDE;

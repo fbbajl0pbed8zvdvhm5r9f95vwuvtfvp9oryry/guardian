@@ -1,7 +1,9 @@
 package net.minecraft.world.entity.animal;
 
+import com.google.common.collect.UnmodifiableIterator;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -18,7 +20,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ItemBasedSteering;
 import net.minecraft.world.entity.ItemSteerable;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -33,11 +37,13 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class Pig extends Animal implements ItemSteerable, Saddleable {
@@ -161,6 +167,40 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
             this.level.playSound((Player)null, (Entity)this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
         }
 
+    }
+
+    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
+        Direction direction = this.getMotionDirection();
+        if (direction.getAxis() == Direction.Axis.Y) {
+            return super.getDismountLocationForPassenger(livingEntity);
+        } else {
+            int[][] is = DismountHelper.offsetsForDirection(direction);
+            BlockPos blockPos = this.blockPosition();
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            UnmodifiableIterator var6 = livingEntity.getDismountPoses().iterator();
+
+            while(var6.hasNext()) {
+                Pose pose = (Pose)var6.next();
+                AABB aABB = livingEntity.getLocalBoundsForPose(pose);
+                int[][] var9 = is;
+                int var10 = is.length;
+
+                for(int var11 = 0; var11 < var10; ++var11) {
+                    int[] js = var9[var11];
+                    mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
+                    double d = this.level.getRelativeFloorHeight(mutableBlockPos);
+                    if (DismountHelper.isFloorValid(d)) {
+                        Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
+                        if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec3))) {
+                            livingEntity.setPose(pose);
+                            return vec3;
+                        }
+                    }
+                }
+            }
+
+            return super.getDismountLocationForPassenger(livingEntity);
+        }
     }
 
     public void thunderHit(LightningBolt lightningBolt) {
