@@ -49,7 +49,7 @@ public class MoveThroughVillageGoal extends Goal {
 
         ServerLevel serverLevel = (ServerLevel)this.mob.level;
         BlockPos blockPos = this.mob.blockPosition();
-        if (!serverLevel.closeToVillage(blockPos, 6)) {
+        if (!serverLevel.isCloseToVillage(blockPos, 6)) {
             return false;
         }
 

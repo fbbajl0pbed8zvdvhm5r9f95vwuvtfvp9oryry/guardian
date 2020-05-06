@@ -37,8 +37,11 @@ public class SleepInBed extends Behavior<LivingEntity> {
         }
 
         Optional<SerializableLong> optional = brain.getMemory(MemoryModuleType.LAST_WOKEN);
-        if (optional.isPresent() && serverLevel.getGameTime() - optional.get().value() < 100L) {
-            return false;
+        if (optional.isPresent()) {
+            long l = serverLevel.getGameTime() - optional.get().value();
+            if (l > 0L && l < 100L) {
+                return false;
+            }
         }
 
         BlockState blockState = serverLevel.getBlockState(globalPos.pos());

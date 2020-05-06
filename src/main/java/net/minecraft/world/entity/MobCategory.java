@@ -5,11 +5,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public enum MobCategory {
-    MONSTER("monster", 70, false, false),
-    CREATURE("creature", 10, true, true),
-    AMBIENT("ambient", 15, true, false),
-    WATER_CREATURE("water_creature", 15, true, false),
-    MISC("misc", 15, true, false);
+    MONSTER("monster", 70, false, 128),
+    CREATURE("creature", 10, true),
+    AMBIENT("ambient", 15, true, 128),
+    WATER_CREATURE("water_creature", 5, true, 128),
+    WATER_AMBIENT("water_ambient", 20, true, 64),
+    MISC("misc", -1, true);
 
     private static final Map<String, MobCategory> BY_NAME = Arrays.stream(values())
         .collect(Collectors.toMap(MobCategory::getName, mobCategory -> (MobCategory)mobCategory));
@@ -17,12 +18,23 @@ public enum MobCategory {
     private final boolean isFriendly;
     private final boolean isPersistent;
     private final String name;
+    private final int noDespawnDistance = 32;
+    private final int despawnDistance;
 
-    MobCategory(String string, int i, boolean bl, boolean bl2) {
+    MobCategory(String string, int i, boolean bl) {
         this.name = string;
         this.max = i;
         this.isFriendly = bl;
-        this.isPersistent = bl2;
+        this.isPersistent = true;
+        this.despawnDistance = Integer.MAX_VALUE;
+    }
+
+    MobCategory(String string, int i, boolean bl, int j) {
+        this.name = string;
+        this.max = i;
+        this.isFriendly = bl;
+        this.isPersistent = false;
+        this.despawnDistance = j;
     }
 
     public String getName() {
@@ -39,6 +51,14 @@ public enum MobCategory {
 
     public boolean isPersistent() {
         return this.isPersistent;
+    }
+
+    public int getDespawnDistance() {
+        return this.despawnDistance;
+    }
+
+    public int getNoDespawnDistance() {
+        return 32;
     }
 }
 

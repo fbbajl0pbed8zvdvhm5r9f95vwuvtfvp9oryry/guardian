@@ -107,9 +107,12 @@ public class ItemProperties {
 
             @Override
             public float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
-                boolean bl = livingEntity != null;
-                Entity entity = bl ? livingEntity : itemStack.getFrame();
-                if (clientLevel == null && entity != null && entity.level instanceof ClientLevel) {
+                Entity entity = livingEntity != null ? livingEntity : itemStack.getEntityRepresentation();
+                if (entity == null) {
+                    return 0.0F;
+                }
+
+                if (clientLevel == null && entity.level instanceof ClientLevel) {
                     clientLevel = (ClientLevel)entity.level;
                 }
 
