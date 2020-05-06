@@ -130,7 +130,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             int i = 0;
 
             for (Text text : lines) {
-                int j = this.textRenderer.getStringWidth(text);
+                int j = this.textRenderer.getWidth(text);
                 if (j > i) {
                     i = j;
                 }
@@ -309,29 +309,48 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     public void removed() {
     }
 
+    /**
+     * Renders the background of this screen.
+     * 
+     * <p>If the client is in a world, renders the translucent background gradient.
+     * Otherwise {@linkplain #renderBackgroundTexture(int) renders the background texture}.
+     */
     public void renderBackground(MatrixStack matrices) {
         this.renderBackground(matrices, 0);
     }
 
-    public void renderBackground(MatrixStack matrices, int alpha) {
+    /**
+     * Renders the background of this screen.
+     * 
+     * <p>If the client is in a world, renders the translucent background gradient.
+     * Otherwise {@linkplain #renderBackgroundTexture(int) renders the background texture}.
+     * 
+     * @param vOffset an offset applied to the V coordinate of the background texture
+     */
+    public void renderBackground(MatrixStack matrices, int vOffset) {
         if (this.client.world != null) {
             this.fillGradient(matrices, 0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
-            this.renderDirtBackground(alpha);
+            this.renderBackgroundTexture(vOffset);
         }
     }
 
-    public void renderDirtBackground(int alpha) {
+    /**
+     * Renders the fullscreen {@linkplain #BACKGROUND_TEXTURE background texture} of this screen.
+     * 
+     * @param vOffset an offset applied to the V coordinate of the background texture
+     */
+    public void renderBackgroundTexture(int vOffset) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         this.client.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
         bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-        bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0F, this.height / 32.0F + alpha).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, this.height / 32.0F + alpha).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.width, 0.0, 0.0).texture(this.width / 32.0F, alpha).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0F, alpha).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0F, this.height / 32.0F + vOffset).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, this.height / 32.0F + vOffset).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(this.width, 0.0, 0.0).texture(this.width / 32.0F, vOffset).color(64, 64, 64, 255).next();
+        bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0F, vOffset).color(64, 64, 64, 255).next();
         tessellator.draw();
     }
 

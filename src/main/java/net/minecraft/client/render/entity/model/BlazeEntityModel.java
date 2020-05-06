@@ -36,29 +36,29 @@ public class BlazeEntityModel<T extends Entity> extends CompositeEntityModel<T> 
     }
 
     @Override
-    public void setAngles(T entity, float limbAngle, float limbDistance, float customAngle, float headYaw, float headPitch) {
-        float f = customAngle * (float) Math.PI * -0.1F;
+    public void setAngles(T entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
+        float f = animationProgress * (float) Math.PI * -0.1F;
 
         for (int i = 0; i < 4; i++) {
-            this.rods[i].pivotY = -2.0F + MathHelper.cos((i * 2 + customAngle) * 0.25F);
+            this.rods[i].pivotY = -2.0F + MathHelper.cos((i * 2 + animationProgress) * 0.25F);
             this.rods[i].pivotX = MathHelper.cos(f) * 9.0F;
             this.rods[i].pivotZ = MathHelper.sin(f) * 9.0F;
             f += (float) (Math.PI / 2);
         }
 
-        f = (float) (Math.PI / 4) + customAngle * (float) Math.PI * 0.03F;
+        f = (float) (Math.PI / 4) + animationProgress * (float) Math.PI * 0.03F;
 
         for (int j = 4; j < 8; j++) {
-            this.rods[j].pivotY = 2.0F + MathHelper.cos((j * 2 + customAngle) * 0.25F);
+            this.rods[j].pivotY = 2.0F + MathHelper.cos((j * 2 + animationProgress) * 0.25F);
             this.rods[j].pivotX = MathHelper.cos(f) * 7.0F;
             this.rods[j].pivotZ = MathHelper.sin(f) * 7.0F;
             f += (float) (Math.PI / 2);
         }
 
-        f = 0.47123894F + customAngle * (float) Math.PI * -0.05F;
+        f = 0.47123894F + animationProgress * (float) Math.PI * -0.05F;
 
         for (int k = 8; k < 12; k++) {
-            this.rods[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + customAngle) * 0.5F);
+            this.rods[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + animationProgress) * 0.5F);
             this.rods[k].pivotX = MathHelper.cos(f) * 5.0F;
             this.rods[k].pivotZ = MathHelper.sin(f) * 5.0F;
             f += (float) (Math.PI / 2);

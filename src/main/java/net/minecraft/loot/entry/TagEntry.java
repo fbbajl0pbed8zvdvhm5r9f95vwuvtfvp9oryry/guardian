@@ -27,8 +27,8 @@ public class TagEntry extends LeafEntry {
     }
 
     @Override
-    public void drop(Consumer<ItemStack> itemDropper, LootContext context) {
-        this.name.values().forEach(item -> itemDropper.accept(new ItemStack(item)));
+    public void generateLoot(Consumer<ItemStack> lootConsumer, LootContext context) {
+        this.name.values().forEach(item -> lootConsumer.accept(new ItemStack(item)));
     }
 
     private boolean grow(LootContext context, Consumer<LootChoice> lootChoiceExpander) {
@@ -39,8 +39,8 @@ public class TagEntry extends LeafEntry {
         for (final Item item : this.name.values()) {
             lootChoiceExpander.accept(new LeafEntry.Choice() {
                 @Override
-                public void drop(Consumer<ItemStack> itemDropper, LootContext contextx) {
-                    itemDropper.accept(new ItemStack(item));
+                public void generateLoot(Consumer<ItemStack> lootConsumer, LootContext contextx) {
+                    lootConsumer.accept(new ItemStack(item));
                 }
             });
         }

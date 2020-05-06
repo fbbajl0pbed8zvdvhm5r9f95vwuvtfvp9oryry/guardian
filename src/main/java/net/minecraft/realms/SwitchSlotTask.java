@@ -47,7 +47,7 @@ public class SwitchSlotTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't switch world!");
-                this.method_27453(exception.toString());
+                this.error(exception.toString());
             }
         }
     }

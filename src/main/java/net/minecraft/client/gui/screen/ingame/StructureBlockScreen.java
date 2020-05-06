@@ -450,51 +450,51 @@ public class StructureBlockScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices);
         StructureBlockMode structureBlockMode = this.structureBlock.getMode();
-        this.drawStringWithShadow(matrices, this.textRenderer, this.title, this.width / 2, 10, 16777215);
+        this.drawCenteredText(matrices, this.textRenderer, this.title, this.width / 2, 10, 16777215);
         if (structureBlockMode != StructureBlockMode.DATA) {
-            this.drawString(matrices, this.textRenderer, I18n.translate("structure_block.structure_name"), this.width / 2 - 153, 30, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, I18n.translate("structure_block.structure_name"), this.width / 2 - 153, 30, 10526880);
             this.inputName.render(matrices, mouseX, mouseY, delta);
         }
 
         if (structureBlockMode == StructureBlockMode.LOAD || structureBlockMode == StructureBlockMode.SAVE) {
-            this.drawString(matrices, this.textRenderer, I18n.translate("structure_block.position"), this.width / 2 - 153, 70, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, I18n.translate("structure_block.position"), this.width / 2 - 153, 70, 10526880);
             this.inputPosX.render(matrices, mouseX, mouseY, delta);
             this.inputPosY.render(matrices, mouseX, mouseY, delta);
             this.inputPosZ.render(matrices, mouseX, mouseY, delta);
             String string = I18n.translate("structure_block.include_entities");
             int i = this.textRenderer.getWidth(string);
-            this.drawString(matrices, this.textRenderer, string, this.width / 2 + 154 - i, 150, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, string, this.width / 2 + 154 - i, 150, 10526880);
         }
 
         if (structureBlockMode == StructureBlockMode.SAVE) {
-            this.drawString(matrices, this.textRenderer, I18n.translate("structure_block.size"), this.width / 2 - 153, 110, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, I18n.translate("structure_block.size"), this.width / 2 - 153, 110, 10526880);
             this.inputSizeX.render(matrices, mouseX, mouseY, delta);
             this.inputSizeY.render(matrices, mouseX, mouseY, delta);
             this.inputSizeZ.render(matrices, mouseX, mouseY, delta);
             String string2 = I18n.translate("structure_block.detect_size");
             int j = this.textRenderer.getWidth(string2);
-            this.drawString(matrices, this.textRenderer, string2, this.width / 2 + 154 - j, 110, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, string2, this.width / 2 + 154 - j, 110, 10526880);
             String string3 = I18n.translate("structure_block.show_air");
             int k = this.textRenderer.getWidth(string3);
-            this.drawString(matrices, this.textRenderer, string3, this.width / 2 + 154 - k, 70, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, string3, this.width / 2 + 154 - k, 70, 10526880);
         }
 
         if (structureBlockMode == StructureBlockMode.LOAD) {
-            this.drawString(matrices, this.textRenderer, I18n.translate("structure_block.integrity"), this.width / 2 - 153, 110, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, I18n.translate("structure_block.integrity"), this.width / 2 - 153, 110, 10526880);
             this.inputIntegrity.render(matrices, mouseX, mouseY, delta);
             this.inputSeed.render(matrices, mouseX, mouseY, delta);
             String string4 = I18n.translate("structure_block.show_boundingbox");
             int l = this.textRenderer.getWidth(string4);
-            this.drawString(matrices, this.textRenderer, string4, this.width / 2 + 154 - l, 70, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, string4, this.width / 2 + 154 - l, 70, 10526880);
         }
 
         if (structureBlockMode == StructureBlockMode.DATA) {
-            this.drawString(matrices, this.textRenderer, I18n.translate("structure_block.custom_data"), this.width / 2 - 153, 110, 10526880);
+            this.drawStringWithShadow(matrices, this.textRenderer, I18n.translate("structure_block.custom_data"), this.width / 2 - 153, 110, 10526880);
             this.inputMetadata.render(matrices, mouseX, mouseY, delta);
         }
 
         String string5 = "structure_block.mode_info." + structureBlockMode.asString();
-        this.drawString(matrices, this.textRenderer, I18n.translate(string5), this.width / 2 - 153, 174, 10526880);
+        this.drawStringWithShadow(matrices, this.textRenderer, I18n.translate(string5), this.width / 2 - 153, 174, 10526880);
         super.render(matrices, mouseX, mouseY, delta);
     }
 

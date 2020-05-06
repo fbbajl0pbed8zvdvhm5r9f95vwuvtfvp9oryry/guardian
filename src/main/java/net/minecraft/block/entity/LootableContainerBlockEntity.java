@@ -62,10 +62,10 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
             LootTable lootTable = this.world.getServer().getLootManager().getTable(this.lootTableId);
             this.lootTableId = null;
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
-                .put(LootContextParameters.POSITION, new BlockPos(this.pos))
-                .setRandom(this.lootTableSeed);
+                .parameter(LootContextParameters.POSITION, new BlockPos(this.pos))
+                .random(this.lootTableSeed);
             if (player != null) {
-                builder.setLuck(player.getLuck()).put(LootContextParameters.THIS_ENTITY, player);
+                builder.luck(player.getLuck()).parameter(LootContextParameters.THIS_ENTITY, player);
             }
 
             lootTable.supplyInventory(this, builder.build(LootContextTypes.CHEST));
@@ -143,7 +143,7 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
     public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
         if (this.checkUnlocked(player)) {
             this.checkLootInteraction(inv.player);
-            return this.createContainer(syncId, inv);
+            return this.createScreenHandler(syncId, inv);
         } else {
             return null;
         }

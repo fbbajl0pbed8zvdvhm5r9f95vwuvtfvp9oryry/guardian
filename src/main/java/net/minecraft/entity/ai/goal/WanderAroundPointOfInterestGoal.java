@@ -10,8 +10,8 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 
 public class WanderAroundPointOfInterestGoal extends WanderAroundGoal {
-    public WanderAroundPointOfInterestGoal(MobEntityWithAi mobEntityWithAi, double d) {
-        super(mobEntityWithAi, d, 10);
+    public WanderAroundPointOfInterestGoal(MobEntityWithAi mobEntityWithAi, double d, boolean bl) {
+        super(mobEntityWithAi, d, 10, bl);
     }
 
     @Override
@@ -29,7 +29,7 @@ public class WanderAroundPointOfInterestGoal extends WanderAroundGoal {
         ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(blockPos);
         ChunkSectionPos chunkSectionPos2 = LookTargetUtil.getPosClosestToOccupiedPointOfInterest(serverWorld, chunkSectionPos, 2);
         return chunkSectionPos2 != chunkSectionPos
-            ? TargetFinder.findTargetTowards(this.mob, 10, 7, Vec3d.method_24955(chunkSectionPos2.getCenterPos()))
+            ? TargetFinder.findTargetTowards(this.mob, 10, 7, Vec3d.ofBottomCenter(chunkSectionPos2.getCenterPos()))
             : null;
     }
 }

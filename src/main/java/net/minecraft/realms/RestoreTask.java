@@ -64,7 +64,7 @@ public class RestoreTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't restore backup", exception);
-                this.method_27453(exception.getLocalizedMessage());
+                this.error(exception.getLocalizedMessage());
                 return;
             }
         }

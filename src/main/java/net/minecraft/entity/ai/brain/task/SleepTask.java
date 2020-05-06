@@ -37,8 +37,11 @@ public class SleepTask extends Task<LivingEntity> {
         }
 
         Optional<Timestamp> optional = brain.getOptionalMemory(MemoryModuleType.LAST_WOKEN);
-        if (optional.isPresent() && world.getTime() - optional.get().getTime() < 100L) {
-            return false;
+        if (optional.isPresent()) {
+            long l = world.getTime() - optional.get().getTime();
+            if (l > 0L && l < 100L) {
+                return false;
+            }
         }
 
         BlockState blockState = world.getBlockState(globalPos.getPos());

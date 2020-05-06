@@ -67,7 +67,7 @@ public class DownloadTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't download world data", exception);
-                this.method_27453(exception.getLocalizedMessage());
+                this.error(exception.getLocalizedMessage());
                 return;
             }
         }

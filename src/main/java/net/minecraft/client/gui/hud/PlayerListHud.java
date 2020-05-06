@@ -68,7 +68,7 @@ public class PlayerListHud extends DrawableHelper {
         int k = 0;
 
         for (PlayerListEntry playerListEntry : list) {
-            int l = this.client.textRenderer.getStringWidth(this.getPlayerName(playerListEntry));
+            int l = this.client.textRenderer.getWidth(this.getPlayerName(playerListEntry));
             j = Math.max(j, l);
             if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
                 l = this.client.textRenderer.getWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), scoreboardObjective).getScore());
@@ -106,7 +106,7 @@ public class PlayerListHud extends DrawableHelper {
             list2 = this.client.textRenderer.wrapLines(this.header, i - 50);
 
             for (Text text : list2) {
-                v = Math.max(v, this.client.textRenderer.getStringWidth(text));
+                v = Math.max(v, this.client.textRenderer.getWidth(text));
             }
         }
 
@@ -115,7 +115,7 @@ public class PlayerListHud extends DrawableHelper {
             list3 = this.client.textRenderer.wrapLines(this.footer, i - 50);
 
             for (Text text2 : list3) {
-                v = Math.max(v, this.client.textRenderer.getStringWidth(text2));
+                v = Math.max(v, this.client.textRenderer.getWidth(text2));
             }
         }
 
@@ -123,7 +123,7 @@ public class PlayerListHud extends DrawableHelper {
             fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
             for (Text text3 : list2) {
-                int w = this.client.textRenderer.getStringWidth(text3);
+                int w = this.client.textRenderer.getWidth(text3);
                 this.client.textRenderer.drawWithShadow(matrixStack, text3, i / 2 - w / 2, u, -1);
                 u += 9;
             }
@@ -165,7 +165,11 @@ public class PlayerListHud extends DrawableHelper {
                     bb += 9;
                 }
 
-                this.client.textRenderer.drawWithShadow(matrixStack, this.getPlayerName(playerListEntry2), bb, cb, -1862270977);
+                this.client
+                    .textRenderer
+                    .drawWithShadow(
+                        matrixStack, this.getPlayerName(playerListEntry2), bb, cb, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
+                    );
                 if (scoreboardObjective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
                     int hb = bb + j + 1;
                     int ib = hb + p;
@@ -183,7 +187,7 @@ public class PlayerListHud extends DrawableHelper {
             fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
             for (Text text4 : list3) {
-                int jb = this.client.textRenderer.getStringWidth(text4);
+                int jb = this.client.textRenderer.getWidth(text4);
                 this.client.textRenderer.drawWithShadow(matrixStack, text4, i / 2 - jb / 2, u, -1);
                 u += 9;
             }

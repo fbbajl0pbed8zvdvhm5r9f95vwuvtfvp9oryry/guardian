@@ -107,9 +107,12 @@ public class ModelPredicateProviderRegistry {
 
             @Override
             public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity) {
-                boolean bl = entity != null;
-                Entity entity2 = bl ? entity : stack.getFrame();
-                if (world == null && entity2 != null && entity2.world instanceof ClientWorld) {
+                Entity entity2 = entity != null ? entity : stack.getHolder();
+                if (entity2 == null) {
+                    return 0.0F;
+                }
+
+                if (world == null && entity2.world instanceof ClientWorld) {
                     world = (ClientWorld)entity2.world;
                 }
 
@@ -176,7 +179,7 @@ public class ModelPredicateProviderRegistry {
                         }
 
                         e = MathHelper.floorMod(e / 360.0, 1.0);
-                        double f = this.getAngleToPos(Vec3d.method_24953(blockPos), entity2) / (float) (Math.PI * 2);
+                        double f = this.getAngleToPos(Vec3d.ofCenter(blockPos), entity2) / (float) (Math.PI * 2);
                         double g;
                         if (bl) {
                             if (this.value.shouldUpdate(l)) {

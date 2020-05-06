@@ -75,7 +75,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
                 return list.isEmpty() ? LiteralText.EMPTY : list.get(0);
             });
             if (text != null) {
-                float t = -textRenderer.getStringWidth(text) / 2;
+                float t = -textRenderer.getWidth(text) / 2;
                 textRenderer.draw(text, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
             }
         }

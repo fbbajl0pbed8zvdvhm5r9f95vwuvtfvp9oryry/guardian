@@ -49,7 +49,7 @@ public class LootTablesProvider implements DataProvider {
         Path path = this.root.getOutput();
         Map<Identifier, LootTable> map = Maps.newHashMap();
         this.lootTypeGenerators.forEach(pair -> pair.getFirst().get().accept((identifierx, builder) -> {
-            if (map.put(identifierx, builder.withType(pair.getSecond()).create()) != null) {
+            if (map.put(identifierx, builder.type(pair.getSecond()).build()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + identifierx);
             }
         }));
@@ -59,7 +59,7 @@ public class LootTablesProvider implements DataProvider {
             lootTableReporter.report("Missing built-in table: " + identifier);
         }
 
-        map.forEach((identifierx, lootTable) -> LootManager.check(lootTableReporter, identifierx, lootTable));
+        map.forEach((identifierx, lootTable) -> LootManager.validate(lootTableReporter, identifierx, lootTable));
         Multimap<String, String> multimap = lootTableReporter.getMessages();
         if (!multimap.isEmpty()) {
             multimap.forEach((string, string2) -> LOGGER.warn("Found validation problem in " + string + ": " + string2));

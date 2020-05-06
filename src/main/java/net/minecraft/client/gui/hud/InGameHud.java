@@ -245,7 +245,7 @@ public class InGameHud extends DrawableHelper {
                     }
 
                     int o = m << 24 & 0xFF000000;
-                    int p = textRenderer.getStringWidth(this.overlayMessage);
+                    int p = textRenderer.getWidth(this.overlayMessage);
                     this.drawTextBackground(matrixStack, textRenderer, -4, p, 16777215 | o);
                     textRenderer.draw(matrixStack, this.overlayMessage, -p / 2, -4.0F, n | o);
                     RenderSystem.disableBlend();
@@ -277,14 +277,14 @@ public class InGameHud extends DrawableHelper {
                     RenderSystem.pushMatrix();
                     RenderSystem.scalef(4.0F, 4.0F, 4.0F);
                     int t = r << 24 & 0xFF000000;
-                    int u = textRenderer.getStringWidth(this.title);
+                    int u = textRenderer.getWidth(this.title);
                     this.drawTextBackground(matrixStack, textRenderer, -10, u, 16777215 | t);
                     textRenderer.drawWithShadow(matrixStack, this.title, -u / 2, -10.0F, 16777215 | t);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
-                        int v = textRenderer.getStringWidth(this.subtitle);
+                        int v = textRenderer.getWidth(this.subtitle);
                         this.drawTextBackground(matrixStack, textRenderer, 5, v, 16777215 | t);
                         textRenderer.drawWithShadow(matrixStack, this.subtitle, -v / 2, 5.0F, 16777215 | t);
                         RenderSystem.popMatrix();
@@ -577,7 +577,7 @@ public class InGameHud extends DrawableHelper {
                 mutableText.formatted(Formatting.ITALIC);
             }
 
-            int i = this.getFontRenderer().getStringWidth(mutableText);
+            int i = this.getFontRenderer().getWidth(mutableText);
             int j = (this.scaledWidth - i) / 2;
             int k = this.scaledHeight - 59;
             if (!this.client.interactionManager.hasStatusBars()) {
@@ -631,7 +631,7 @@ public class InGameHud extends DrawableHelper {
 
         List<Pair<ScoreboardPlayerScore, Text>> list2 = Lists.newArrayListWithCapacity(collection.size());
         Text text = scoreboardObjective.getDisplayName();
-        int i = this.getFontRenderer().getStringWidth(text);
+        int i = this.getFontRenderer().getWidth(text);
         int j = i;
         int k = this.getFontRenderer().getWidth(": ");
 
@@ -639,9 +639,7 @@ public class InGameHud extends DrawableHelper {
             Team team = scoreboard.getPlayerTeam(scoreboardPlayerScore.getPlayerName());
             Text text2 = Team.modifyText(team, new LiteralText(scoreboardPlayerScore.getPlayerName()));
             list2.add(Pair.of(scoreboardPlayerScore, text2));
-            j = Math.max(
-                j, this.getFontRenderer().getStringWidth(text2) + k + this.getFontRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore()))
-            );
+            j = Math.max(j, this.getFontRenderer().getWidth(text2) + k + this.getFontRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore())));
         }
 
         int l = collection.size() * 9;
@@ -1032,7 +1030,7 @@ public class InGameHud extends DrawableHelper {
                 RenderSystem.translatef(-(i + 8), -(j + 12), 0.0F);
             }
 
-            this.itemRenderer.renderGuiItem(playerEntity, itemStack, i, j);
+            this.itemRenderer.method_27951(playerEntity, itemStack, i, j);
             if (g > 0.0F) {
                 RenderSystem.popMatrix();
             }

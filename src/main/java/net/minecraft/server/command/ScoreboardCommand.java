@@ -34,10 +34,10 @@ public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVES_ADD_DUPLICATE_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.scoreboard.objectives.add.duplicate")
     );
-    private static final SimpleCommandExceptionType OBJECTIVES_DISPLAY_ALREADYEMPTY_EXCEPTION = new SimpleCommandExceptionType(
+    private static final SimpleCommandExceptionType OBJECTIVES_DISPLAY_ALREADY_EMPTY_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.scoreboard.objectives.display.alreadyEmpty")
     );
-    private static final SimpleCommandExceptionType OBJECTIVES_DISPLAY_ALREADYSET_EXCEPTION = new SimpleCommandExceptionType(
+    private static final SimpleCommandExceptionType OBJECTIVES_DISPLAY_ALREADY_SET_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.scoreboard.objectives.display.alreadySet")
     );
     private static final SimpleCommandExceptionType PLAYERS_ENABLE_FAILED_EXCEPTION = new SimpleCommandExceptionType(
@@ -330,7 +330,7 @@ public class ScoreboardCommand {
         return literalArgumentBuilder;
     }
 
-    private static CompletableFuture<Suggestions> suggestDisabled(ServerCommandSource source, Collection<String> targets, SuggestionsBuilder suggestionsBuilder) {
+    private static CompletableFuture<Suggestions> suggestDisabled(ServerCommandSource source, Collection<String> targets, SuggestionsBuilder builder) {
         List<String> list = Lists.newArrayList();
         Scoreboard scoreboard = source.getMinecraftServer().getScoreboard();
 
@@ -351,7 +351,7 @@ public class ScoreboardCommand {
             }
         }
 
-        return CommandSource.suggestMatching(list, suggestionsBuilder);
+        return CommandSource.suggestMatching(list, builder);
     }
 
     private static int executeGet(ServerCommandSource source, String target, ScoreboardObjective objective) throws CommandSyntaxException {
@@ -567,7 +567,7 @@ public class ScoreboardCommand {
     private static int executeClearDisplay(ServerCommandSource source, int slot) throws CommandSyntaxException {
         Scoreboard scoreboard = source.getMinecraftServer().getScoreboard();
         if (scoreboard.getObjectiveForSlot(slot) == null) {
-            throw OBJECTIVES_DISPLAY_ALREADYEMPTY_EXCEPTION.create();
+            throw OBJECTIVES_DISPLAY_ALREADY_EMPTY_EXCEPTION.create();
         }
 
         scoreboard.setObjectiveSlot(slot, null);
@@ -578,7 +578,7 @@ public class ScoreboardCommand {
     private static int executeSetDisplay(ServerCommandSource source, int slot, ScoreboardObjective objective) throws CommandSyntaxException {
         Scoreboard scoreboard = source.getMinecraftServer().getScoreboard();
         if (scoreboard.getObjectiveForSlot(slot) == objective) {
-            throw OBJECTIVES_DISPLAY_ALREADYSET_EXCEPTION.create();
+            throw OBJECTIVES_DISPLAY_ALREADY_SET_EXCEPTION.create();
         }
 
         scoreboard.setObjectiveSlot(slot, objective);

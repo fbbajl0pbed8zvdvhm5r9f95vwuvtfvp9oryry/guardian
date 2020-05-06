@@ -82,9 +82,9 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     @Nullable
     @Override
     public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
-        return this.checkUnlocked(player) ? this.createContainer(syncId, inv) : null;
+        return this.checkUnlocked(player) ? this.createScreenHandler(syncId, inv) : null;
     }
 
-    protected abstract ScreenHandler createContainer(int i, PlayerInventory playerInventory);
+    protected abstract ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory);
 }
 

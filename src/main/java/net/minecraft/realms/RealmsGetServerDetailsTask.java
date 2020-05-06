@@ -60,14 +60,14 @@ public class RealmsGetServerDetailsTask extends LongRunningTask {
                     bl4 = true;
                 } else {
                     bl2 = true;
-                    this.method_27453(realmsServiceException.toString());
+                    this.error(realmsServiceException.toString());
                     LOGGER.error("Couldn't connect to world", realmsServiceException);
                 }
                 break;
             } catch (Exception exception) {
                 bl2 = true;
                 LOGGER.error("Couldn't connect to world", exception);
-                this.method_27453(exception.getLocalizedMessage());
+                this.error(exception.getLocalizedMessage());
                 break;
             }
 
