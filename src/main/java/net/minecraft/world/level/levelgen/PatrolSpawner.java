@@ -51,7 +51,7 @@ public class PatrolSpawner {
             return 0;
         }
 
-        if (serverLevel.closeToVillage(player.blockPosition(), 2)) {
+        if (serverLevel.isCloseToVillage(player.blockPosition(), 2)) {
             return 0;
         }
 

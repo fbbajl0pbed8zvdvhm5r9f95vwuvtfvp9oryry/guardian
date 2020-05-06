@@ -120,6 +120,14 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         }
     }
 
+    public static VertexConsumer getArmorFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {
+        return bl2
+            ? VertexMultiConsumer.create(
+                multiBufferSource.getBuffer(bl ? RenderType.armorGlint() : RenderType.armorEntityGlint()), multiBufferSource.getBuffer(renderType)
+            )
+            : multiBufferSource.getBuffer(renderType);
+    }
+
     public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {
         return bl2
             ? VertexMultiConsumer.create(
@@ -220,10 +228,18 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     public void renderAndDecorateItem(ItemStack itemStack, int i, int j) {
-        this.renderAndDecorateItem(Minecraft.getInstance().player, itemStack, i, j);
+        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j);
     }
 
-    public void renderAndDecorateItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
+    public void renderAndDecorateFakeItem(ItemStack itemStack, int i, int j) {
+        this.tryRenderGuiItem(null, itemStack, i, j);
+    }
+
+    public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
+        this.tryRenderGuiItem(livingEntity, itemStack, i, j);
+    }
+
+    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
         if (!itemStack.isEmpty()) {
             this.blitOffset += 50.0F;
 
