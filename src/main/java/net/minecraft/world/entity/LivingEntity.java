@@ -1813,7 +1813,7 @@ public abstract class LivingEntity extends Entity {
             vec32 = new Vec3(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
         }
 
-        this.setPos(vec32.x, vec32.y, vec32.z);
+        this.teleportTo(vec32.x, vec32.y, vec32.z);
     }
 
     @Environment(EnvType.CLIENT)

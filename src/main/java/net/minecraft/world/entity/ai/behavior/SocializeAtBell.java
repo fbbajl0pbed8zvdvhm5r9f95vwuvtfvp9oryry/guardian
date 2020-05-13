@@ -36,7 +36,7 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
         Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.MEETING_POINT);
         return serverLevel.getRandom().nextInt(100) == 0
             && optional.isPresent()
-            && Objects.equals(serverLevel.getDimension().getType(), optional.get().dimension())
+            && Objects.equals(serverLevel.dimensionType(), optional.get().dimension())
             && optional.get().pos().closerThan(livingEntity.position(), 4.0)
             && brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
                 .get()

@@ -6,6 +6,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -19,11 +20,14 @@ import net.minecraft.data.HashCache;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.TagParser;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SnbtToNbt implements DataProvider {
+    @Nullable
+    private static final Path dumpSnbtTo = null;
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator generator;
     private final List<SnbtToNbt.Filter> filters = Lists.newArrayList();
@@ -77,11 +81,19 @@ public class SnbtToNbt implements DataProvider {
     private SnbtToNbt.TaskResult readStructure(Path path, String string) {
         try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
             String string2 = IOUtils.toString(bufferedReader);
+            CompoundTag compoundTag = this.applyFilters(string, TagParser.parseTag(string2));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            NbtIo.writeCompressed(this.applyFilters(string, TagParser.parseTag(string2)), byteArrayOutputStream);
+            NbtIo.writeCompressed(compoundTag, byteArrayOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
             String string3 = SHA1.hashBytes(bs).toString();
-            return new SnbtToNbt.TaskResult(string, bs, string3);
+            String string4;
+            if (dumpSnbtTo != null) {
+                string4 = compoundTag.getPrettyDisplay("    ", 0).getString() + "\n";
+            } else {
+                string4 = null;
+            }
+
+            return new SnbtToNbt.TaskResult(string, bs, string4, string3);
         } catch (CommandSyntaxException commandSyntaxException) {
             LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", string, path, commandSyntaxException);
         } catch (IOException iOException) {
@@ -92,20 +104,30 @@ public class SnbtToNbt implements DataProvider {
     }
 
     private void storeStructureIfChanged(HashCache hashCache, SnbtToNbt.TaskResult taskResult, Path path) {
-        Path path2 = path.resolve(taskResult.name + ".nbt");
+        if (taskResult.snbtPayload != null) {
+            Path path2 = dumpSnbtTo.resolve(taskResult.name + ".snbt");
+
+            try {
+                FileUtils.write(path2.toFile(), taskResult.snbtPayload, StandardCharsets.UTF_8);
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path2, iOException);
+            }
+        }
+
+        Path path3 = path.resolve(taskResult.name + ".nbt");
 
         try {
-            if (!Objects.equals(hashCache.getHash(path2), taskResult.hash) || !Files.exists(path2)) {
-                Files.createDirectories(path2.getParent());
+            if (!Objects.equals(hashCache.getHash(path3), taskResult.hash) || !Files.exists(path3)) {
+                Files.createDirectories(path3.getParent());
 
-                try (OutputStream outputStream = Files.newOutputStream(path2)) {
+                try (OutputStream outputStream = Files.newOutputStream(path3)) {
                     outputStream.write(taskResult.payload);
                 }
             }
 
-            hashCache.putNew(path2, taskResult.hash);
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path2, iOException);
+            hashCache.putNew(path3, taskResult.hash);
+        } catch (IOException iOException2) {
+            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path3, iOException2);
         }
     }
 
@@ -117,12 +139,15 @@ public class SnbtToNbt implements DataProvider {
     static class TaskResult {
         private final String name;
         private final byte[] payload;
+        @Nullable
+        private final String snbtPayload;
         private final String hash;
 
-        public TaskResult(String string, byte[] bs, String string2) {
+        public TaskResult(String string, byte[] bs, @Nullable String string2, String string3) {
             this.name = string;
             this.payload = bs;
-            this.hash = string2;
+            this.snbtPayload = string2;
+            this.hash = string3;
         }
     }
 }

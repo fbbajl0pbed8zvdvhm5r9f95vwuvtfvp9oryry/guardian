@@ -5,14 +5,13 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.material.Material;
 
@@ -24,14 +23,14 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
     }
 
     public boolean place(
-        LevelAccessor levelAccessor,
+        WorldGenLevel worldGenLevel,
         StructureFeatureManager structureFeatureManager,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
         BlockStateConfiguration blockStateConfiguration
     ) {
-        while (blockPos.getY() > 5 && levelAccessor.isEmptyBlock(blockPos)) {
+        while (blockPos.getY() > 5 && worldGenLevel.isEmptyBlock(blockPos)) {
             blockPos = blockPos.below();
         }
 
@@ -40,7 +39,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
         }
 
         blockPos = blockPos.below(4);
-        if (structureFeatureManager.startsForFeature(SectionPos.of(blockPos), Feature.VILLAGE, levelAccessor).findAny().isPresent()) {
+        if (structureFeatureManager.startsForFeature(SectionPos.of(blockPos), Feature.VILLAGE).findAny().isPresent()) {
             return false;
         }
 
@@ -83,12 +82,12 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = levelAccessor.getBlockState(blockPos.offset(s, u, t)).getMaterial();
+                        Material material = worldGenLevel.getBlockState(blockPos.offset(s, u, t)).getMaterial();
                         if (u >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && levelAccessor.getBlockState(blockPos.offset(s, u, t)) != blockStateConfiguration.state) {
+                        if (u < 4 && !material.isSolid() && worldGenLevel.getBlockState(blockPos.offset(s, u, t)) != blockStateConfiguration.state) {
                             return false;
                         }
                     }
@@ -100,7 +99,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        levelAccessor.setBlock(blockPos.offset(v, x, w), x >= 4 ? AIR : blockStateConfiguration.state, 2);
+                        worldGenLevel.setBlock(blockPos.offset(v, x, w), x >= 4 ? AIR : blockStateConfiguration.state, 2);
                     }
                 }
             }
@@ -111,13 +110,13 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.offset(y, ab - 1, z);
-                        if (isDirt(levelAccessor.getBlockState(blockPos2).getBlock())
-                            && levelAccessor.getBrightness(LightLayer.SKY, blockPos.offset(y, ab, z)) > 0) {
-                            Biome biome = levelAccessor.getBiome(blockPos2);
+                        if (isDirt(worldGenLevel.getBlockState(blockPos2).getBlock())
+                            && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(y, ab, z)) > 0) {
+                            Biome biome = worldGenLevel.getBiome(blockPos2);
                             if (biome.getSurfaceBuilderConfig().getTopMaterial().is(Blocks.MYCELIUM)) {
-                                levelAccessor.setBlock(blockPos2, Blocks.MYCELIUM.defaultBlockState(), 2);
+                                worldGenLevel.setBlock(blockPos2, Blocks.MYCELIUM.defaultBlockState(), 2);
                             } else {
-                                levelAccessor.setBlock(blockPos2, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                                worldGenLevel.setBlock(blockPos2, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
                             }
                         }
                     }
@@ -138,8 +137,8 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && levelAccessor.getBlockState(blockPos.offset(bb, db, cb)).getMaterial().isSolid()) {
-                            levelAccessor.setBlock(blockPos.offset(bb, db, cb), Blocks.STONE.defaultBlockState(), 2);
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && worldGenLevel.getBlockState(blockPos.offset(bb, db, cb)).getMaterial().isSolid()) {
+                            worldGenLevel.setBlock(blockPos.offset(bb, db, cb), Blocks.STONE.defaultBlockState(), 2);
                         }
                     }
                 }
@@ -151,8 +150,8 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.offset(eb, 4, fb);
-                    if (levelAccessor.getBiome(blockPos3).shouldFreeze(levelAccessor, blockPos3, false)) {
-                        levelAccessor.setBlock(blockPos3, Blocks.ICE.defaultBlockState(), 2);
+                    if (worldGenLevel.getBiome(blockPos3).shouldFreeze(worldGenLevel, blockPos3, false)) {
+                        worldGenLevel.setBlock(blockPos3, Blocks.ICE.defaultBlockState(), 2);
                     }
                 }
             }

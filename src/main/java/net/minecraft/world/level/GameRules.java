@@ -148,6 +148,7 @@ public class GameRules {
         this.rules = GAME_RULE_TYPES.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().createRule()));
     }
 
+    @Environment(EnvType.CLIENT)
     private GameRules(Map<GameRules.Key<?>, GameRules.Value<?>> map) {
         this.rules = map;
     }
@@ -170,12 +171,13 @@ public class GameRules {
         });
     }
 
-    public GameRules copy() {
-        return new GameRules(this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().copy())));
-    }
-
     public static void visitGameRuleTypes(GameRules.GameRuleTypeVisitor gameRuleTypeVisitor) {
         GAME_RULE_TYPES.forEach((key, type) -> callVisitorCap(gameRuleTypeVisitor, (GameRules.Key<?>)key, (GameRules.Type<?>)type));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public GameRules copy() {
+        return new GameRules(this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().copy())));
     }
 
     private static <T extends GameRules.Value<T>> void callVisitorCap(
@@ -255,6 +257,7 @@ public class GameRules {
             return this;
         }
 
+        @Environment(EnvType.CLIENT)
         protected GameRules.BooleanValue copy() {
             return new GameRules.BooleanValue(this.type, this.value);
         }
@@ -365,13 +368,14 @@ public class GameRules {
             return this;
         }
 
-        protected GameRules.IntegerValue copy() {
-            return new GameRules.IntegerValue(this.type, this.value);
-        }
-
         public void setFrom(GameRules.IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
             this.value = integerValue.value;
             this.onChanged(minecraftServer);
+        }
+
+        @Environment(EnvType.CLIENT)
+        protected GameRules.IntegerValue copy() {
+            return new GameRules.IntegerValue(this.type, this.value);
         }
     }
 
@@ -477,6 +481,7 @@ public class GameRules {
 
         protected abstract T getSelf();
 
+        @Environment(EnvType.CLIENT)
         protected abstract T copy();
 
         public abstract void setFrom(T value, @Nullable MinecraftServer minecraftServer);
