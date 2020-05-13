@@ -26,7 +26,7 @@ public class StrollAroundPoi extends Behavior<PathfinderMob> {
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
         Optional<GlobalPos> optional = pathfinderMob.getBrain().getMemory(this.memoryType);
         return optional.isPresent()
-            && Objects.equals(serverLevel.getDimension().getType(), optional.get().dimension())
+            && Objects.equals(serverLevel.dimensionType(), optional.get().dimension())
             && optional.get().pos().closerThan(pathfinderMob.position(), this.maxDistanceFromPoi);
     }
 

@@ -2059,7 +2059,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         if (this.player != null) {
-            if (this.player.level.dimension instanceof TheEndDimension) {
+            if (this.player.level.getDimension() instanceof TheEndDimension) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? Musics.END_BOSS : Musics.END;
             } else {
                 Biome.BiomeCategory biomeCategory = this.player.level.getBiome(this.player.blockPosition()).getBiomeCategory();

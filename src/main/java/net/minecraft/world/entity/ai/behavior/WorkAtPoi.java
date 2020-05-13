@@ -29,7 +29,7 @@ public class WorkAtPoi extends Behavior<Villager> {
 
         this.lastCheck = serverLevel.getGameTime();
         GlobalPos globalPos = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).get();
-        return Objects.equals(globalPos.dimension(), serverLevel.getDimension().getType()) && globalPos.pos().closerThan(villager.position(), 1.73);
+        return Objects.equals(globalPos.dimension(), serverLevel.dimensionType()) && globalPos.pos().closerThan(villager.position(), 1.73);
     }
 
     protected void start(ServerLevel serverLevel, Villager villager, long l) {
@@ -53,7 +53,7 @@ public class WorkAtPoi extends Behavior<Villager> {
         }
 
         GlobalPos globalPos = optional.get();
-        return Objects.equals(globalPos.dimension(), serverLevel.getDimension().getType()) && globalPos.pos().closerThan(villager.position(), 1.73);
+        return Objects.equals(globalPos.dimension(), serverLevel.dimensionType()) && globalPos.pos().closerThan(villager.position(), 1.73);
     }
 }
 
