@@ -35,7 +35,7 @@ public class PhantomSpawner {
                 return 0;
             } else {
                 this.nextTick += (60 + random.nextInt(60)) * 20;
-                if (serverLevel.getSkyDarken() < 5 && serverLevel.dimension.isHasSkyLight()) {
+                if (serverLevel.getSkyDarken() < 5 && serverLevel.dimensionType().hasSkyLight()) {
                     return 0;
                 } else {
                     int i = 0;
@@ -62,7 +62,7 @@ public class PhantomSpawner {
                                         } while(player.isSpectator());
 
                                         blockPos = player.blockPosition();
-                                    } while(serverLevel.dimension.isHasSkyLight() && (blockPos.getY() < serverLevel.getSeaLevel() || !serverLevel.canSeeSky(blockPos)));
+                                    } while(serverLevel.dimensionType().hasSkyLight() && (blockPos.getY() < serverLevel.getSeaLevel() || !serverLevel.canSeeSky(blockPos)));
 
                                     difficultyInstance = serverLevel.getCurrentDifficultyAt(blockPos);
                                 } while(!difficultyInstance.isHarderThan(random.nextFloat() * 3.0F));

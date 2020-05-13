@@ -10,12 +10,11 @@ import java.util.function.Function;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -31,11 +30,11 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         super(function);
     }
 
-    protected int getSpacing(DimensionType dimensionType, ChunkGeneratorSettings chunkGeneratorSettings) {
+    protected int getSpacing(ChunkGeneratorSettings chunkGeneratorSettings) {
         return chunkGeneratorSettings.getMonumentsSpacing();
     }
 
-    protected int getSeparation(DimensionType dimensionType, ChunkGeneratorSettings chunkGeneratorSettings) {
+    protected int getSeparation(ChunkGeneratorSettings chunkGeneratorSettings) {
         return chunkGeneratorSettings.getMonumentsSeparation();
     }
 
@@ -47,29 +46,29 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         return false;
     }
 
-    protected boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos) {
+    protected boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator chunkGenerator, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos) {
         Set<Biome> set = chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 16);
-        Iterator var9 = set.iterator();
+        Iterator var11 = set.iterator();
 
         Biome biome2;
         do {
-            if (!var9.hasNext()) {
+            if (!var11.hasNext()) {
                 Set<Biome> set2 = chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 29);
-                Iterator var13 = set2.iterator();
+                Iterator var15 = set2.iterator();
 
                 Biome biome3;
                 do {
-                    if (!var13.hasNext()) {
+                    if (!var15.hasNext()) {
                         return true;
                     }
 
-                    biome3 = (Biome)var13.next();
+                    biome3 = (Biome)var15.next();
                 } while(biome3.getBiomeCategory() == Biome.BiomeCategory.OCEAN || biome3.getBiomeCategory() == Biome.BiomeCategory.RIVER);
 
                 return false;
             }
 
-            biome2 = (Biome)var9.next();
+            biome2 = (Biome)var11.next();
         } while(chunkGenerator.isBiomeValidStartForStructure(biome2, this));
 
         return false;
@@ -102,7 +101,7 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
             super(structureFeature, i, j, boundingBox, k, l);
         }
 
-        public void generatePieces(ChunkGenerator<?> chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+        public void generatePieces(ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             this.generatePieces(i, j);
         }
 
@@ -115,13 +114,13 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
             this.isCreated = true;
         }
 
-        public void postProcess(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+        public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
             if (!this.isCreated) {
                 this.pieces.clear();
                 this.generatePieces(this.getChunkX(), this.getChunkZ());
             }
 
-            super.postProcess(levelAccessor, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos);
+            super.postProcess(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos);
         }
     }
 }

@@ -39,7 +39,7 @@ public class IglooFeature extends RandomScatteredFeature<NoneFeatureConfiguratio
             super(structureFeature, i, j, boundingBox, k, l);
         }
 
-        public void generatePieces(ChunkGenerator<?> chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+        public void generatePieces(ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             NoneFeatureConfiguration noneFeatureConfiguration = (NoneFeatureConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.IGLOO);
             int k = i * 16;
             int l = j * 16;

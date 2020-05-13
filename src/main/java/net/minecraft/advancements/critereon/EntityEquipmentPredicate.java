@@ -88,5 +88,51 @@ public class EntityEquipmentPredicate {
         ANY = new EntityEquipmentPredicate(ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY);
         CAPTAIN = new EntityEquipmentPredicate(ItemPredicate.Builder.item().of((ItemLike)Items.WHITE_BANNER).hasNbt(Raid.getLeaderBannerInstance().getTag()).build(), ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY);
     }
+
+    public static class Builder {
+        private ItemPredicate head;
+        private ItemPredicate chest;
+        private ItemPredicate legs;
+        private ItemPredicate feet;
+        private ItemPredicate mainhand;
+        private ItemPredicate offhand;
+
+        public Builder() {
+            this.head = ItemPredicate.ANY;
+            this.chest = ItemPredicate.ANY;
+            this.legs = ItemPredicate.ANY;
+            this.feet = ItemPredicate.ANY;
+            this.mainhand = ItemPredicate.ANY;
+            this.offhand = ItemPredicate.ANY;
+        }
+
+        public static Builder equipment() {
+            return new Builder();
+        }
+
+        public Builder head(ItemPredicate itemPredicate) {
+            this.head = itemPredicate;
+            return this;
+        }
+
+        public Builder chest(ItemPredicate itemPredicate) {
+            this.chest = itemPredicate;
+            return this;
+        }
+
+        public Builder legs(ItemPredicate itemPredicate) {
+            this.legs = itemPredicate;
+            return this;
+        }
+
+        public Builder feet(ItemPredicate itemPredicate) {
+            this.feet = itemPredicate;
+            return this;
+        }
+
+        public EntityEquipmentPredicate build() {
+            return new EntityEquipmentPredicate(this.head, this.chest, this.legs, this.feet, this.mainhand, this.offhand);
+        }
+    }
 }
 

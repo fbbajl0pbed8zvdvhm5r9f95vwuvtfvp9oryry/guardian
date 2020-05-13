@@ -50,7 +50,8 @@ import org.apache.logging.log4j.Logger;
 
 public class Util {
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
-    private static final ExecutorService BACKGROUND_EXECUTOR = makeBackgroundExecutor();
+    private static final ExecutorService BOOTSTRAP_EXECUTOR = makeExecutor("Bootstrap");
+    private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
     private static final ExecutorService IO_POOL = makeIoExecutor();
     public static LongSupplier timeSource = System::nanoTime;
     private static final Logger LOGGER = LogManager.getLogger();
@@ -79,7 +80,7 @@ public class Util {
         return Instant.now().toEpochMilli();
     }
 
-    private static ExecutorService makeBackgroundExecutor() {
+    private static ExecutorService makeExecutor(String string) {
         int i = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 7);
         Object executorService2;
         if (i <= 0) {
@@ -97,12 +98,16 @@ public class Util {
                         super.onTermination(throwable);
                     }
                 };
-                forkJoinWorkerThread.setName("Worker-" + WORKER_COUNT.getAndIncrement());
+                forkJoinWorkerThread.setName("Worker-" + string + "-" + WORKER_COUNT.getAndIncrement());
                 return forkJoinWorkerThread;
             }, Util::onThreadException, true);
         }
 
         return (ExecutorService)executorService2;
+    }
+
+    public static Executor bootstrapExecutor() {
+        return BOOTSTRAP_EXECUTOR;
     }
 
     public static Executor backgroundExecutor() {

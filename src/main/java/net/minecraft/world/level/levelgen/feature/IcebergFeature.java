@@ -8,11 +8,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.material.Material;
 
@@ -21,8 +21,8 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockStateConfiguration blockStateConfiguration) {
-        blockPos = new BlockPos(blockPos.getX(), levelAccessor.getSeaLevel(), blockPos.getZ());
+    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, BlockStateConfiguration blockStateConfiguration) {
+        blockPos = new BlockPos(blockPos.getX(), worldGenLevel.getSeaLevel(), blockPos.getZ());
         boolean bl = random.nextDouble() > 0.7;
         BlockState blockState = blockStateConfiguration.state;
         double d = random.nextDouble() * 2.0 * Math.PI;
@@ -48,13 +48,13 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
                 for(v = 0; v < l; ++v) {
                     w = bl2 ? this.heightDependentRadiusEllipse(v, l, n) : this.heightDependentRadiusRound(random, v, l, n);
                     if (bl2 || t < w) {
-                        this.generateIcebergBlock(levelAccessor, random, blockPos, l, t, v, u, w, o, bl2, j, d, bl, blockState);
+                        this.generateIcebergBlock(worldGenLevel, random, blockPos, l, t, v, u, w, o, bl2, j, d, bl, blockState);
                     }
                 }
             }
         }
 
-        this.smooth(levelAccessor, blockPos, n, l, bl2, i);
+        this.smooth(worldGenLevel, blockPos, n, l, bl2, i);
 
         for(t = -o; t < o; ++t) {
             for(u = -o; u < o; ++u) {
@@ -62,7 +62,7 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
                     w = bl2 ? Mth.ceil((float)o * (1.0F - (float)Math.pow((double)v, 2.0) / ((float)m * 8.0F))) : o;
                     int x = this.heightDependentRadiusSteep(random, -v, m, n);
                     if (t < x) {
-                        this.generateIcebergBlock(levelAccessor, random, blockPos, m, t, v, u, x, w, bl2, j, d, bl, blockState);
+                        this.generateIcebergBlock(worldGenLevel, random, blockPos, m, t, v, u, x, w, bl2, j, d, bl, blockState);
                     }
                 }
             }
@@ -70,7 +70,7 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
 
         boolean bl3 = bl2 ? random.nextDouble() > 0.1 : random.nextDouble() > 0.7;
         if (bl3) {
-            this.generateCutOut(random, levelAccessor, n, l, blockPos, bl2, i, d, j);
+            this.generateCutOut(random, worldGenLevel, n, l, blockPos, bl2, i, d, j);
         }
 
         return true;

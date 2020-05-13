@@ -430,7 +430,7 @@ public class Raid {
 
                     Raider raider = (Raider)var4.next();
                     BlockPos blockPos = raider.blockPosition();
-                    if (!raider.removed && raider.dimension == this.level.getDimension().getType() && !(this.center.distSqr(blockPos) >= 12544.0)) {
+                    if (!raider.removed && raider.dimension == this.level.dimensionType() && !(this.center.distSqr(blockPos) >= 12544.0)) {
                         if (raider.tickCount > 600) {
                             if (this.level.getEntity(raider.getUUID()) == null) {
                                 set.add(raider);

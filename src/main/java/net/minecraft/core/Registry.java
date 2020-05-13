@@ -47,7 +47,6 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.chunk.ChunkGeneratorType;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
@@ -137,14 +136,11 @@ public abstract class Registry<T> implements IdMap<T> {
     public static final Registry<ParticleType<? extends ParticleOptions>> PARTICLE_TYPE = registerSimple("particle_type", () -> {
         return ParticleTypes.BLOCK;
     });
-    public static final Registry<BiomeSourceType<?, ?>> BIOME_SOURCE_TYPE = registerSimple("biome_source_type", () -> {
+    public static final Registry<BiomeSourceType> BIOME_SOURCE_TYPE = registerSimple("biome_source_type", () -> {
         return BiomeSourceType.VANILLA_LAYERED;
     });
     public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE = registerSimple("block_entity_type", () -> {
         return BlockEntityType.FURNACE;
-    });
-    public static final Registry<ChunkGeneratorType<?, ?>> CHUNK_GENERATOR_TYPE = registerSimple("chunk_generator_type", () -> {
-        return ChunkGeneratorType.FLAT;
     });
     public static final Registry<DimensionType> DIMENSION_TYPE = registerSimple("dimension_type", () -> {
         return DimensionType.OVERWORLD;

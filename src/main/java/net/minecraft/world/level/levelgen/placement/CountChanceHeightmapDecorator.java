@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class CountChanceHeightmapDecorator extends FeatureDecorator<FrequencyChanceDecoratorConfiguration> {
@@ -16,7 +15,7 @@ public class CountChanceHeightmapDecorator extends FeatureDecorator<FrequencyCha
         super(function);
     }
 
-    public Stream<BlockPos> getPositions(LevelAccessor levelAccessor, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, FrequencyChanceDecoratorConfiguration frequencyChanceDecoratorConfiguration, BlockPos blockPos) {
+    public Stream<BlockPos> getPositions(LevelAccessor levelAccessor, ChunkGenerator chunkGenerator, Random random, FrequencyChanceDecoratorConfiguration frequencyChanceDecoratorConfiguration, BlockPos blockPos) {
         return IntStream.range(0, frequencyChanceDecoratorConfiguration.count).filter((i) -> {
             return random.nextFloat() < frequencyChanceDecoratorConfiguration.chance;
         }).mapToObj((i) -> {

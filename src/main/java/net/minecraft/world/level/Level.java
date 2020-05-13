@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -77,6 +76,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected final List<BlockEntity> pendingBlockEntities = Lists.newArrayList();
     protected final List<BlockEntity> blockEntitiesToUnload = Lists.newArrayList();
     private final Thread thread;
+    private final boolean isDebug;
     private int skyDarken;
     protected int randValue = (new Random()).nextInt();
     protected final int addend = 1013904223;
@@ -85,8 +85,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float oThunderLevel;
     protected float thunderLevel;
     public final Random random = new Random();
-    public final Dimension dimension;
-    protected final ChunkSource chunkSource;
+    private final Dimension dimension;
     protected final WritableLevelData levelData;
     private final Supplier<ProfilerFiller> profiler;
     public final boolean isClientSide;
@@ -94,15 +93,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
 
-    protected Level(WritableLevelData writableLevelData, DimensionType dimensionType, BiFunction<Level, Dimension, ChunkSource> biFunction, Supplier<ProfilerFiller> supplier, boolean bl) {
+    protected Level(WritableLevelData writableLevelData, DimensionType dimensionType, Supplier<ProfilerFiller> supplier, boolean bl, boolean bl2, long l) {
         this.profiler = supplier;
         this.levelData = writableLevelData;
         this.dimension = dimensionType.create(this);
-        this.chunkSource = (ChunkSource)biFunction.apply(this, this.dimension);
         this.isClientSide = bl;
-        this.worldBorder = this.dimension.createWorldBorder();
+        this.worldBorder = this.getDimension().createWorldBorder();
         this.thread = Thread.currentThread();
-        this.biomeManager = new BiomeManager(this, bl ? writableLevelData.getSeed() : LevelData.obfuscateSeed(writableLevelData.getSeed()), dimensionType.getBiomeZoomer());
+        this.biomeManager = new BiomeManager(this, l, dimensionType.getBiomeZoomer());
+        this.isDebug = bl2;
     }
 
     public boolean isClientSide() {
@@ -193,7 +192,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
-        ChunkAccess chunkAccess = this.chunkSource.getChunk(i, j, chunkStatus, bl);
+        ChunkAccess chunkAccess = this.getChunkSource().getChunk(i, j, chunkStatus, bl);
         if (chunkAccess == null && bl) {
             throw new IllegalStateException("Should always be able to create a chunk!");
         } else {
@@ -204,7 +203,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public boolean setBlock(BlockPos blockPos, BlockState blockState, int i) {
         if (isOutsideBuildHeight(blockPos)) {
             return false;
-        } else if (!this.isClientSide && this.levelData.getGeneratorType() == LevelType.DEBUG_ALL_BLOCK_STATES) {
+        } else if (!this.isClientSide && this.isDebug()) {
             return false;
         } else {
             LevelChunk levelChunk = this.getChunkAt(blockPos);
@@ -383,11 +382,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public boolean isDay() {
-        return this.dimension.getType() == DimensionType.OVERWORLD && this.skyDarken < 4;
+        return this.dimensionType() == DimensionType.OVERWORLD && this.skyDarken < 4;
     }
 
     public boolean isNight() {
-        return this.dimension.getType() == DimensionType.OVERWORLD && !this.isDay();
+        return this.dimensionType() == DimensionType.OVERWORLD && !this.isDay();
     }
 
     public void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
@@ -470,7 +469,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             BlockEntity blockEntity = (BlockEntity)iterator.next();
             if (!blockEntity.isRemoved() && blockEntity.hasLevel()) {
                 BlockPos blockPos = blockEntity.getBlockPos();
-                if (this.chunkSource.isTickingChunk(blockPos) && this.getWorldBorder().isWithinBounds(blockPos)) {
+                if (this.getChunkSource().isTickingChunk(blockPos) && this.getWorldBorder().isWithinBounds(blockPos)) {
                     try {
                         profilerFiller.push(() -> {
                             return String.valueOf(BlockEntityType.getKey(blockEntity.getType()));
@@ -669,7 +668,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public String gatherChunkSourceStats() {
-        return this.chunkSource.gatherStats();
+        return this.getChunkSource().gatherStats();
     }
 
     @Nullable
@@ -727,7 +726,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public boolean isLoaded(BlockPos blockPos) {
-        return isOutsideBuildHeight(blockPos) ? false : this.chunkSource.hasChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        return isOutsideBuildHeight(blockPos) ? false : this.getChunkSource().hasChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
     public boolean loadedAndEntityCanStandOnFace(BlockPos blockPos, Entity entity, Direction direction) {
@@ -765,7 +764,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public void close() throws IOException {
-        this.chunkSource.close();
+        this.getChunkSource().close();
     }
 
     @Nullable
@@ -873,10 +872,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this;
     }
 
-    public LevelType getGeneratorType() {
-        return this.levelData.getGeneratorType();
-    }
-
     public int getDirectSignalTo(BlockPos blockPos) {
         int i = 0;
         i = Math.max(i, this.getDirectSignal(blockPos.below(), Direction.DOWN));
@@ -954,16 +949,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    public void setGameTime(long l) {
-        this.levelData.setGameTime(l);
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
     }
 
-    public long getSeed() {
-        return this.levelData.getSeed();
+    public void setGameTime(long l) {
+        this.levelData.setGameTime(l);
     }
 
     public long getGameTime() {
@@ -993,10 +984,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void broadcastEntityEvent(Entity entity, byte b) {
     }
 
-    public ChunkSource getChunkSource() {
-        return this.chunkSource;
-    }
-
     public void blockEvent(BlockPos blockPos, Block block, int i, int j) {
         this.getBlockState(blockPos).triggerEvent(this, blockPos, i, j);
     }
@@ -1013,28 +1000,28 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
+    public float getRainLevel(float f) {
+        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
     }
 
-    public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
-    }
-
-    public boolean isThundering() {
-        if (this.dimension.isHasSkyLight() && !this.dimension.isHasCeiling()) {
-            return (double)this.getThunderLevel(1.0F) > 0.9;
-        } else {
-            return false;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRainLevel(float f) {
         this.oRainLevel = f;
         this.rainLevel = f;
+    }
+
+    public boolean isThundering() {
+        if (this.dimensionType().hasSkyLight() && !this.dimensionType().hasCeiling()) {
+            return (double)this.getThunderLevel(1.0F) > 0.9;
+        } else {
+            return false;
+        }
     }
 
     public boolean isRaining() {
@@ -1074,10 +1061,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         crashReportCategory.setDetail("All players", () -> {
             return this.players().size() + " total; " + this.players();
         });
-        ChunkSource var10002 = this.chunkSource;
+        ChunkSource var10002 = this.getChunkSource();
         crashReportCategory.setDetail("Chunk stats", var10002::gatherStats);
         crashReportCategory.setDetail("Level dimension", () -> {
-            return this.dimension.getType().toString();
+            return this.dimensionType().toString();
         });
 
         try {
@@ -1091,11 +1078,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
@@ -1149,6 +1136,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.dimension;
     }
 
+    public DimensionType dimensionType() {
+        return this.dimension.getType();
+    }
+
     public Random getRandom() {
         return this.random;
     }
@@ -1181,6 +1172,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public BiomeManager getBiomeManager() {
         return this.biomeManager;
+    }
+
+    public final boolean isDebug() {
+        return this.isDebug;
     }
 }
 

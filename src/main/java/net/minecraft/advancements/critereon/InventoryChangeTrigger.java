@@ -69,18 +69,18 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstan
             this.predicates = itemPredicates;
         }
 
-        public static TriggerInstance hasItem(ItemPredicate... itemPredicates) {
+        public static TriggerInstance hasItems(ItemPredicate... itemPredicates) {
             return new TriggerInstance(EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, itemPredicates);
         }
 
-        public static TriggerInstance hasItem(ItemLike... itemLikes) {
+        public static TriggerInstance hasItems(ItemLike... itemLikes) {
             ItemPredicate[] itemPredicates = new ItemPredicate[itemLikes.length];
 
             for(int i = 0; i < itemLikes.length; ++i) {
                 itemPredicates[i] = new ItemPredicate((Tag)null, itemLikes[i].asItem(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion)null, NbtPredicate.ANY);
             }
 
-            return hasItem(itemPredicates);
+            return hasItems(itemPredicates);
         }
 
         public JsonObject serializeToJson(SerializationContext serializationContext) {

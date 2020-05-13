@@ -8,10 +8,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
 import net.minecraft.world.level.timers.TimerQueue;
 
 public class DerivedLevelData implements ServerLevelData {
@@ -23,10 +21,6 @@ public class DerivedLevelData implements ServerLevelData {
         this.dimensionType = dimensionType;
         this.worldData = worldData;
         this.wrapped = serverLevelData;
-    }
-
-    public long getSeed() {
-        return this.worldData.getSeed();
     }
 
     public int getXSpawn() {
@@ -110,23 +104,11 @@ public class DerivedLevelData implements ServerLevelData {
     public void setRainTime(int i) {
     }
 
-    public boolean shouldGenerateMapFeatures() {
-        return this.wrapped.shouldGenerateMapFeatures();
-    }
-
     public void setGameType(GameType gameType) {
     }
 
     public boolean isHardcore() {
         return this.worldData.isHardcore();
-    }
-
-    public LevelType getGeneratorType() {
-        return this.wrapped.getGeneratorType();
-    }
-
-    public ChunkGeneratorProvider getGeneratorProvider() {
-        return this.wrapped.getGeneratorProvider();
     }
 
     public boolean getAllowCommands() {

@@ -14,7 +14,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -33,26 +32,26 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
         super(function);
     }
 
-    public boolean featureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, WorldgenRandom worldgenRandom, int i, int j, Biome biome) {
-        ChunkPos chunkPos = this.getPotentialFeatureChunk(chunkGenerator, worldgenRandom, i, j);
-        return this.isFeatureChunk(biomeManager, chunkGenerator, worldgenRandom, i, j, biome, chunkPos);
+    public boolean featureChunk(BiomeManager biomeManager, ChunkGenerator chunkGenerator, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunk(chunkGenerator.getSettings(), l, worldgenRandom, i, j);
+        return this.isFeatureChunk(biomeManager, chunkGenerator, l, worldgenRandom, i, j, biome, chunkPos);
     }
 
-    protected boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator<?> chunkGenerator, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos) {
-        if (this.currentSeed != chunkGenerator.getSeed()) {
+    protected boolean isFeatureChunk(BiomeManager biomeManager, ChunkGenerator chunkGenerator, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos) {
+        if (this.currentSeed != l) {
             this.reset();
         }
 
         if (!this.isSpotSelected) {
-            this.generatePositions(chunkGenerator);
+            this.generatePositions(chunkGenerator, l);
             this.isSpotSelected = true;
         }
 
-        ChunkPos[] var8 = this.strongholdPos;
-        int var9 = var8.length;
+        ChunkPos[] var10 = this.strongholdPos;
+        int var11 = var10.length;
 
-        for(int var10 = 0; var10 < var9; ++var10) {
-            ChunkPos chunkPos2 = var8[var10];
+        for(int var12 = 0; var12 < var11; ++var12) {
+            ChunkPos chunkPos2 = var10[var12];
             if (i == chunkPos2.x && j == chunkPos2.z) {
                 return true;
             }
@@ -80,7 +79,7 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
     }
 
     @Nullable
-    public BlockPos getNearestGeneratedFeature(ServerLevel serverLevel, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, int i, boolean bl) {
+    public BlockPos getNearestGeneratedFeature(ServerLevel serverLevel, ChunkGenerator chunkGenerator, BlockPos blockPos, int i, boolean bl) {
         if (!chunkGenerator.canGenerateStructure(this)) {
             return null;
         } else {
@@ -89,7 +88,7 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
             }
 
             if (!this.isSpotSelected) {
-                this.generatePositions(chunkGenerator);
+                this.generatePositions(chunkGenerator, serverLevel.getSeed());
                 this.isSpotSelected = true;
             }
 
@@ -116,13 +115,13 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
         }
     }
 
-    private void generatePositions(ChunkGenerator<?> chunkGenerator) {
-        this.currentSeed = chunkGenerator.getSeed();
+    private void generatePositions(ChunkGenerator chunkGenerator, long l) {
+        this.currentSeed = l;
         List<Biome> list = Lists.newArrayList();
-        Iterator var3 = Registry.BIOME.iterator();
+        Iterator var5 = Registry.BIOME.iterator();
 
-        while(var3.hasNext()) {
-            Biome biome = (Biome)var3.next();
+        while(var5.hasNext()) {
+            Biome biome = (Biome)var5.next();
             if (biome != null && chunkGenerator.isBiomeValidStartForStructure(biome, this)) {
                 list.add(biome);
             }
@@ -132,45 +131,45 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
         int j = chunkGenerator.getSettings().getStrongholdsCount();
         int k = chunkGenerator.getSettings().getStrongholdsSpread();
         this.strongholdPos = new ChunkPos[j];
-        int l = 0;
-        Iterator var7 = this.discoveredStarts.iterator();
+        int m = 0;
+        Iterator var9 = this.discoveredStarts.iterator();
 
-        while(var7.hasNext()) {
-            StructureStart structureStart = (StructureStart)var7.next();
-            if (l < this.strongholdPos.length) {
-                this.strongholdPos[l++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
+        while(var9.hasNext()) {
+            StructureStart structureStart = (StructureStart)var9.next();
+            if (m < this.strongholdPos.length) {
+                this.strongholdPos[m++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
             }
         }
 
         Random random = new Random();
-        random.setSeed(chunkGenerator.getSeed());
+        random.setSeed(l);
         double d = random.nextDouble() * Math.PI * 2.0;
-        int m = l;
-        if (l < this.strongholdPos.length) {
-            int n = 0;
+        int n = m;
+        if (m < this.strongholdPos.length) {
             int o = 0;
+            int p = 0;
 
-            for(int p = 0; p < this.strongholdPos.length; ++p) {
-                double e = (double)(4 * i + i * o * 6) + (random.nextDouble() - 0.5) * (double)i * 2.5;
-                int q = (int)Math.round(Math.cos(d) * e);
-                int r = (int)Math.round(Math.sin(d) * e);
-                BlockPos blockPos = chunkGenerator.getBiomeSource().findBiomeHorizontal((q << 4) + 8, chunkGenerator.getSeaLevel(), (r << 4) + 8, 112, list, random);
+            for(int q = 0; q < this.strongholdPos.length; ++q) {
+                double e = (double)(4 * i + i * p * 6) + (random.nextDouble() - 0.5) * (double)i * 2.5;
+                int r = (int)Math.round(Math.cos(d) * e);
+                int s = (int)Math.round(Math.sin(d) * e);
+                BlockPos blockPos = chunkGenerator.getBiomeSource().findBiomeHorizontal((r << 4) + 8, chunkGenerator.getSeaLevel(), (s << 4) + 8, 112, list, random);
                 if (blockPos != null) {
-                    q = blockPos.getX() >> 4;
-                    r = blockPos.getZ() >> 4;
+                    r = blockPos.getX() >> 4;
+                    s = blockPos.getZ() >> 4;
                 }
 
-                if (p >= m) {
-                    this.strongholdPos[p] = new ChunkPos(q, r);
+                if (q >= n) {
+                    this.strongholdPos[q] = new ChunkPos(r, s);
                 }
 
                 d += 6.283185307179586 / (double)k;
-                ++n;
-                if (n == k) {
-                    ++o;
-                    n = 0;
-                    k += 2 * k / (o + 1);
-                    k = Math.min(k, this.strongholdPos.length - p);
+                ++o;
+                if (o == k) {
+                    ++p;
+                    o = 0;
+                    k += 2 * k / (p + 1);
+                    k = Math.min(k, this.strongholdPos.length - q);
                     d += random.nextDouble() * Math.PI * 2.0;
                 }
             }
@@ -179,19 +178,21 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
     }
 
     public static class StrongholdStart extends StructureStart {
+        private final long seed;
+
         public StrongholdStart(StructureFeature<?> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
             super(structureFeature, i, j, boundingBox, k, l);
+            this.seed = l;
         }
 
-        public void generatePieces(ChunkGenerator<?> chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+        public void generatePieces(ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             int k = 0;
-            long l = chunkGenerator.getSeed();
 
             StrongholdPieces.StartPiece startPiece;
             do {
                 this.pieces.clear();
                 this.boundingBox = BoundingBox.getUnknownBox();
-                this.random.setLargeFeatureSeed(l + (long)(k++), i, j);
+                this.random.setLargeFeatureSeed(this.seed + (long)(k++), i, j);
                 StrongholdPieces.resetPieces();
                 startPiece = new StrongholdPieces.StartPiece(this.random, (i << 4) + 2, (j << 4) + 2);
                 this.pieces.add(startPiece);
@@ -199,8 +200,8 @@ public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration
                 List<StructurePiece> list = startPiece.pendingChildren;
 
                 while(!list.isEmpty()) {
-                    int m = this.random.nextInt(list.size());
-                    StructurePiece structurePiece = (StructurePiece)list.remove(m);
+                    int l = this.random.nextInt(list.size());
+                    StructurePiece structurePiece = (StructurePiece)list.remove(l);
                     structurePiece.addChildren(startPiece, this.pieces, this.random);
                 }
 

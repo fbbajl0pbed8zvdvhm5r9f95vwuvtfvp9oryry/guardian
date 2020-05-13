@@ -28,6 +28,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -79,47 +80,72 @@ public class StructureTemplate {
             Iterator var12 = BlockPos.betweenClosed(blockPos4, blockPos5).iterator();
 
             while(true) {
-                while(true) {
-                    BlockPos blockPos6;
-                    BlockPos blockPos7;
-                    BlockState blockState;
-                    do {
-                        if (!var12.hasNext()) {
-                            List<StructureBlockInfo> list4 = Lists.newArrayList();
-                            list4.addAll(list);
-                            list4.addAll(list2);
-                            list4.addAll(list3);
-                            this.palettes.clear();
-                            this.palettes.add(new Palette(list4));
-                            if (bl) {
-                                this.fillEntityList(level, blockPos4, blockPos5.offset(1, 1, 1));
-                            } else {
-                                this.entityInfoList.clear();
-                            }
-
-                            return;
+                BlockPos blockPos6;
+                BlockPos blockPos7;
+                BlockState blockState;
+                do {
+                    if (!var12.hasNext()) {
+                        List<StructureBlockInfo> list4 = buildInfoList(list, list2, list3);
+                        this.palettes.clear();
+                        this.palettes.add(new Palette(list4));
+                        if (bl) {
+                            this.fillEntityList(level, blockPos4, blockPos5.offset(1, 1, 1));
+                        } else {
+                            this.entityInfoList.clear();
                         }
 
-                        blockPos6 = (BlockPos)var12.next();
-                        blockPos7 = blockPos6.subtract(blockPos4);
-                        blockState = level.getBlockState(blockPos6);
-                    } while(block != null && block == blockState.getBlock());
-
-                    BlockEntity blockEntity = level.getBlockEntity(blockPos6);
-                    if (blockEntity != null) {
-                        CompoundTag compoundTag = blockEntity.save(new CompoundTag());
-                        compoundTag.remove("x");
-                        compoundTag.remove("y");
-                        compoundTag.remove("z");
-                        list2.add(new StructureBlockInfo(blockPos7, blockState, compoundTag));
-                    } else if (!blockState.isSolidRender(level, blockPos6) && !blockState.isCollisionShapeFullBlock(level, blockPos6)) {
-                        list3.add(new StructureBlockInfo(blockPos7, blockState, (CompoundTag)null));
-                    } else {
-                        list.add(new StructureBlockInfo(blockPos7, blockState, (CompoundTag)null));
+                        return;
                     }
+
+                    blockPos6 = (BlockPos)var12.next();
+                    blockPos7 = blockPos6.subtract(blockPos4);
+                    blockState = level.getBlockState(blockPos6);
+                } while(block != null && block == blockState.getBlock());
+
+                BlockEntity blockEntity = level.getBlockEntity(blockPos6);
+                StructureBlockInfo structureBlockInfo2;
+                if (blockEntity != null) {
+                    CompoundTag compoundTag = blockEntity.save(new CompoundTag());
+                    compoundTag.remove("x");
+                    compoundTag.remove("y");
+                    compoundTag.remove("z");
+                    structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, compoundTag);
+                } else {
+                    structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, (CompoundTag)null);
                 }
+
+                addToLists(structureBlockInfo2, list, list2, list3);
             }
         }
+    }
+
+    private static void addToLists(StructureBlockInfo structureBlockInfo, List<StructureBlockInfo> list, List<StructureBlockInfo> list2, List<StructureBlockInfo> list3) {
+        if (structureBlockInfo.nbt != null) {
+            list2.add(structureBlockInfo);
+        } else if (!structureBlockInfo.state.getBlock().hasDynamicShape() && structureBlockInfo.state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
+            list.add(structureBlockInfo);
+        } else {
+            list3.add(structureBlockInfo);
+        }
+
+    }
+
+    private static List<StructureBlockInfo> buildInfoList(List<StructureBlockInfo> list, List<StructureBlockInfo> list2, List<StructureBlockInfo> list3) {
+        Comparator<StructureBlockInfo> comparator = Comparator.comparingInt((structureBlockInfo) -> {
+            return structureBlockInfo.pos.getY();
+        }).thenComparingInt((structureBlockInfo) -> {
+            return structureBlockInfo.pos.getX();
+        }).thenComparingInt((structureBlockInfo) -> {
+            return structureBlockInfo.pos.getZ();
+        });
+        list.sort(comparator);
+        list3.sort(comparator);
+        list2.sort(comparator);
+        List<StructureBlockInfo> list4 = Lists.newArrayList();
+        list4.addAll(list);
+        list4.addAll(list3);
+        list4.addAll(list2);
+        return list4;
     }
 
     private void fillEntityList(Level level, BlockPos blockPos, BlockPos blockPos2) {
@@ -705,14 +731,16 @@ public class StructureTemplate {
 
     private void loadPalette(ListTag listTag, ListTag listTag2) {
         SimplePalette simplePalette = new SimplePalette();
-        List<StructureBlockInfo> list = Lists.newArrayList();
 
-        int j;
-        for(j = 0; j < listTag.size(); ++j) {
-            simplePalette.addMapping(NbtUtils.readBlockState(listTag.getCompound(j)), j);
+        for(int i = 0; i < listTag.size(); ++i) {
+            simplePalette.addMapping(NbtUtils.readBlockState(listTag.getCompound(i)), i);
         }
 
-        for(j = 0; j < listTag2.size(); ++j) {
+        List<StructureBlockInfo> list = Lists.newArrayList();
+        List<StructureBlockInfo> list2 = Lists.newArrayList();
+        List<StructureBlockInfo> list3 = Lists.newArrayList();
+
+        for(int j = 0; j < listTag2.size(); ++j) {
             CompoundTag compoundTag = listTag2.getCompound(j);
             ListTag listTag3 = compoundTag.getList("pos", 3);
             BlockPos blockPos = new BlockPos(listTag3.getInt(0), listTag3.getInt(1), listTag3.getInt(2));
@@ -724,13 +752,12 @@ public class StructureTemplate {
                 compoundTag3 = null;
             }
 
-            list.add(new StructureBlockInfo(blockPos, blockState, compoundTag3));
+            StructureBlockInfo structureBlockInfo = new StructureBlockInfo(blockPos, blockState, compoundTag3);
+            addToLists(structureBlockInfo, list, list2, list3);
         }
 
-        list.sort(Comparator.comparingInt((structureBlockInfo) -> {
-            return structureBlockInfo.pos.getY();
-        }));
-        this.palettes.add(new Palette(list));
+        List<StructureBlockInfo> list4 = buildInfoList(list, list2, list3);
+        this.palettes.add(new Palette(list4));
     }
 
     private ListTag newIntegerList(int... is) {

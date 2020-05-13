@@ -6,11 +6,10 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
 
 public class DiskReplaceFeature extends Feature<DiskConfiguration> {
@@ -18,8 +17,8 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, DiskConfiguration diskConfiguration) {
-        if (!levelAccessor.getFluidState(blockPos).is(FluidTags.WATER)) {
+    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DiskConfiguration diskConfiguration) {
+        if (!worldGenLevel.getFluidState(blockPos).is(FluidTags.WATER)) {
             return false;
         } else {
             int i = 0;
@@ -32,13 +31,13 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
                     if (m * m + n * n <= j * j) {
                         for(int o = blockPos.getY() - diskConfiguration.ySize; o <= blockPos.getY() + diskConfiguration.ySize; ++o) {
                             BlockPos blockPos2 = new BlockPos(k, o, l);
-                            BlockState blockState = levelAccessor.getBlockState(blockPos2);
+                            BlockState blockState = worldGenLevel.getBlockState(blockPos2);
                             Iterator var16 = diskConfiguration.targets.iterator();
 
                             while(var16.hasNext()) {
                                 BlockState blockState2 = (BlockState)var16.next();
                                 if (blockState2.is(blockState.getBlock())) {
-                                    levelAccessor.setBlock(blockPos2, diskConfiguration.state, 2);
+                                    worldGenLevel.setBlock(blockPos2, diskConfiguration.state, 2);
                                     ++i;
                                     break;
                                 }

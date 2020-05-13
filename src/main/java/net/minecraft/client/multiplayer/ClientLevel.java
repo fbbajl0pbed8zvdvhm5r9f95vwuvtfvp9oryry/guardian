@@ -25,6 +25,7 @@ import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -55,7 +56,6 @@ import net.minecraft.world.level.EmptyTickList;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -65,7 +65,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -82,6 +81,7 @@ public class ClientLevel extends Level {
     private final ClientPacketListener connection;
     private final LevelRenderer levelRenderer;
     private final ClientLevelData clientLevelData;
+    private final DimensionSpecialEffects effects;
     private final Minecraft minecraft = Minecraft.getInstance();
     private final List<AbstractClientPlayer> players = Lists.newArrayList();
     private Scoreboard scoreboard = new Scoreboard();
@@ -92,17 +92,22 @@ public class ClientLevel extends Level {
         object2ObjectArrayMap.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache());
         object2ObjectArrayMap.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache());
     });
+    private final ClientChunkCache chunkSource;
 
-    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, DimensionType dimensionType, int i, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer) {
-        super(clientLevelData, dimensionType, (level, dimension) -> {
-            return new ClientChunkCache((ClientLevel)level, i);
-        }, supplier, true);
+    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, DimensionType dimensionType, int i, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer, boolean bl, long l) {
+        super(clientLevelData, dimensionType, supplier, true, bl, l);
+        this.chunkSource = new ClientChunkCache(this, i);
         this.clientLevelData = clientLevelData;
         this.connection = clientPacketListener;
         this.levelRenderer = levelRenderer;
+        this.effects = DimensionSpecialEffects.forType(dimensionType);
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8));
         this.updateSkyBrightness();
         this.prepareWeather();
+    }
+
+    public DimensionSpecialEffects effects() {
+        return this.effects;
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -508,7 +513,7 @@ public class ClientLevel extends Level {
     }
 
     public ClientChunkCache getChunkSource() {
-        return (ClientChunkCache)super.getChunkSource();
+        return this.chunkSource;
     }
 
     @Nullable
@@ -687,10 +692,6 @@ public class ClientLevel extends Level {
         return h * h * 0.5F;
     }
 
-    public double getHorizonHeight() {
-        return this.levelData.getGeneratorType() == LevelType.FLAT ? 0.0 : 63.0;
-    }
-
     public int getSkyFlashTime() {
         return this.skyFlashTime;
     }
@@ -700,7 +701,7 @@ public class ClientLevel extends Level {
     }
 
     public float getShade(Direction direction, boolean bl) {
-        boolean bl2 = this.dimension.getType() == DimensionType.NETHER;
+        boolean bl2 = this.dimensionType() == DimensionType.NETHER;
         if (!bl) {
             return bl2 ? 0.9F : 1.0F;
         } else {
@@ -768,12 +769,15 @@ public class ClientLevel extends Level {
         return "ClientLevel";
     }
 
+    public ClientLevelData getLevelData() {
+        return this.clientLevelData;
+    }
+
     @Environment(EnvType.CLIENT)
     public static class ClientLevelData implements WritableLevelData {
-        private final long seed;
-        private final ChunkGeneratorProvider generatorProvider;
         private final boolean hardcore;
         private final GameRules gameRules;
+        private final boolean isFlat;
         private int xSpawn;
         private int ySpawn;
         private int zSpawn;
@@ -783,16 +787,11 @@ public class ClientLevel extends Level {
         private Difficulty difficulty;
         private boolean difficultyLocked;
 
-        public ClientLevelData(long l, Difficulty difficulty, boolean bl, ChunkGeneratorProvider chunkGeneratorProvider) {
-            this.seed = l;
+        public ClientLevelData(Difficulty difficulty, boolean bl, boolean bl2) {
             this.difficulty = difficulty;
             this.hardcore = bl;
-            this.generatorProvider = chunkGeneratorProvider;
+            this.isFlat = bl2;
             this.gameRules = new GameRules();
-        }
-
-        public long getSeed() {
-            return this.seed;
         }
 
         public int getXSpawn() {
@@ -857,14 +856,6 @@ public class ClientLevel extends Level {
             return this.hardcore;
         }
 
-        public LevelType getGeneratorType() {
-            return this.generatorProvider.getType();
-        }
-
-        public ChunkGeneratorProvider getGeneratorProvider() {
-            return this.generatorProvider;
-        }
-
         public GameRules getGameRules() {
             return this.gameRules;
         }
@@ -887,6 +878,14 @@ public class ClientLevel extends Level {
 
         public void setDifficultyLocked(boolean bl) {
             this.difficultyLocked = bl;
+        }
+
+        public double getHorizonHeight() {
+            return this.isFlat ? 0.0 : 63.0;
+        }
+
+        public double getClearColorScale() {
+            return this.isFlat ? 1.0 : 0.03125;
         }
     }
 }

@@ -11,6 +11,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,6 +25,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
@@ -514,8 +516,17 @@ public abstract class Mob extends LivingEntity {
     protected void pickUpItem(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         if (this.equipItemIfPossible(itemStack)) {
+            this.onItemPickup(itemEntity);
             this.take(itemEntity, itemStack.getCount());
             itemEntity.remove();
+        }
+
+    }
+
+    protected void onItemPickup(ItemEntity itemEntity) {
+        Player player = itemEntity.getThrower() != null ? this.level.getPlayerByUUID(itemEntity.getThrower()) : null;
+        if (player instanceof ServerPlayer) {
+            CriteriaTriggers.ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayer)player, itemEntity.getItem(), this);
         }
 
     }
@@ -1169,12 +1180,6 @@ public abstract class Mob extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
-    }
-
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
@@ -1182,6 +1187,12 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {

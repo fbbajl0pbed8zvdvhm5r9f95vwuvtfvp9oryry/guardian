@@ -19,7 +19,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.dimension.Dimension;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
@@ -56,16 +55,16 @@ public class FogRenderer {
             int o = previousBiomeFog >> 16 & 255;
             int p = previousBiomeFog >> 8 & 255;
             int q = previousBiomeFog & 255;
-            float h = Mth.clamp((float)(l - biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
-            bb = Mth.lerp(h, (float)o, (float)k);
-            eb = Mth.lerp(h, (float)p, (float)m);
-            ab = Mth.lerp(h, (float)q, (float)n);
-            fogRed = bb / 255.0F;
-            fogGreen = eb / 255.0F;
-            fogBlue = ab / 255.0F;
+            bb = Mth.clamp((float)(l - biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
+            eb = Mth.lerp(bb, (float)o, (float)k);
+            ab = Mth.lerp(bb, (float)p, (float)m);
+            float t = Mth.lerp(bb, (float)q, (float)n);
+            fogRed = eb / 255.0F;
+            fogGreen = ab / 255.0F;
+            fogBlue = t / 255.0F;
             if (targetBiomeFog != gb) {
                 targetBiomeFog = gb;
-                previousBiomeFog = Mth.floor(bb) << 16 | Mth.floor(eb) << 8 | Mth.floor(ab);
+                previousBiomeFog = Mth.floor(eb) << 16 | Mth.floor(ab) << 8 | Mth.floor(t);
                 biomeChangedTime = l;
             }
         } else if (fluidState.is(FluidTags.LAVA)) {
@@ -82,10 +81,9 @@ public class FogRenderer {
             float x = (float)vec3.z;
             float y = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * 6.2831855F) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeManager biomeManager = clientLevel.getBiomeManager();
-            Dimension dimension = clientLevel.getDimension();
             Vec3 vec32 = camera.getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
             Vec3 vec33 = CubicSampler.gaussianSampleVec3(vec32, (ix, j, kx) -> {
-                return dimension.getBrightnessDependentFogColor(Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, j, kx).getFogColor()), y);
+                return clientLevel.effects().getBrightnessDependentFogColor(Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, j, kx).getFogColor()), y);
             });
             fogRed = (float)vec33.x();
             fogGreen = (float)vec33.y();
@@ -99,7 +97,7 @@ public class FogRenderer {
                 }
 
                 if (ab > 0.0F) {
-                    float[] fs = clientLevel.dimension.getSunriseColor(clientLevel.getTimeOfDay(f), f);
+                    float[] fs = clientLevel.effects().getSunriseColor(clientLevel.getTimeOfDay(f), f);
                     if (fs != null) {
                         ab *= fs[3];
                         fogRed = fogRed * (1.0F - ab) + fs[0] * ab;
@@ -132,7 +130,7 @@ public class FogRenderer {
             biomeChangedTime = -1L;
         }
 
-        double d = camera.getPosition().y * clientLevel.dimension.getClearColorScale();
+        double d = camera.getPosition().y * clientLevel.getLevelData().getClearColorScale();
         if (camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).hasEffect(MobEffects.BLINDNESS)) {
             gb = ((LivingEntity)camera.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
             if (gb < 20) {

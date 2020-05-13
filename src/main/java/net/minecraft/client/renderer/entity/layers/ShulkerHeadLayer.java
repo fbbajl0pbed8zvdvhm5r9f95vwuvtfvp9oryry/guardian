@@ -6,7 +6,6 @@ import com.mojang.math.Quaternion;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShulkerModel;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -31,19 +30,10 @@ public class ShulkerHeadLayer extends RenderLayer<Shulker, ShulkerModel<Shulker>
         poseStack.mulPose(quaternion);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0, -1.0, 0.0);
-        ModelPart modelPart = ((ShulkerModel)this.getParentModel()).getHead();
-        modelPart.yRot = k * 0.017453292F;
-        modelPart.xRot = l * 0.017453292F;
         DyeColor dyeColor = shulker.getColor();
-        ResourceLocation resourceLocation2;
-        if (dyeColor == null) {
-            resourceLocation2 = ShulkerRenderer.DEFAULT_TEXTURE_LOCATION;
-        } else {
-            resourceLocation2 = ShulkerRenderer.TEXTURE_LOCATION[dyeColor.getId()];
-        }
-
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(resourceLocation2));
-        modelPart.render(poseStack, vertexConsumer, i, LivingEntityRenderer.getOverlayCoords(shulker, 0.0F));
+        ResourceLocation resourceLocation = dyeColor == null ? ShulkerRenderer.DEFAULT_TEXTURE_LOCATION : ShulkerRenderer.TEXTURE_LOCATION[dyeColor.getId()];
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entitySolid(resourceLocation));
+        ((ShulkerModel)this.getParentModel()).getHead().render(poseStack, vertexConsumer, i, LivingEntityRenderer.getOverlayCoords(shulker, 0.0F));
         poseStack.popPose();
     }
 }

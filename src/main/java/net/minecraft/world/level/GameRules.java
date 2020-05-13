@@ -80,6 +80,7 @@ public class GameRules {
         }));
     }
 
+    @Environment(EnvType.CLIENT)
     private GameRules(Map<Key<?>, Value<?>> map) {
         this.rules = map;
     }
@@ -105,16 +106,17 @@ public class GameRules {
         });
     }
 
-    public GameRules copy() {
-        return new GameRules((Map)this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
-            return ((Value)entry.getValue()).copy();
-        })));
-    }
-
     public static void visitGameRuleTypes(GameRuleTypeVisitor gameRuleTypeVisitor) {
         GAME_RULE_TYPES.forEach((key, type) -> {
             callVisitorCap(gameRuleTypeVisitor, key, type);
         });
+    }
+
+    @Environment(EnvType.CLIENT)
+    public GameRules copy() {
+        return new GameRules((Map)this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
+            return ((Value)entry.getValue()).copy();
+        })));
     }
 
     private static <T extends Value<T>> void callVisitorCap(GameRuleTypeVisitor gameRuleTypeVisitor, Key<?> key, Type<?> type) {
@@ -240,6 +242,7 @@ public class GameRules {
             return this;
         }
 
+        @Environment(EnvType.CLIENT)
         protected BooleanValue copy() {
             return new BooleanValue(this.type, this.value);
         }
@@ -315,13 +318,14 @@ public class GameRules {
             return this;
         }
 
-        protected IntegerValue copy() {
-            return new IntegerValue(this.type, this.value);
-        }
-
         public void setFrom(IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
             this.value = integerValue.value;
             this.onChanged(minecraftServer);
+        }
+
+        @Environment(EnvType.CLIENT)
+        protected IntegerValue copy() {
+            return new IntegerValue(this.type, this.value);
         }
     }
 
@@ -358,6 +362,7 @@ public class GameRules {
 
         protected abstract T getSelf();
 
+        @Environment(EnvType.CLIENT)
         protected abstract T copy();
 
         public abstract void setFrom(T var1, @Nullable MinecraftServer var2);

@@ -62,12 +62,14 @@ public class MultiPlayerGameMode {
     private int destroyDelay;
     private boolean isDestroying;
     private GameType localPlayerMode;
+    private GameType prevLocalPlayerMode;
     private final Object2ObjectLinkedOpenHashMap<Pair<BlockPos, ServerboundPlayerActionPacket.Action>, PosAndRot> unAckedActions;
     private int carriedIndex;
 
     public MultiPlayerGameMode(Minecraft minecraft, ClientPacketListener clientPacketListener) {
         this.destroyingItem = ItemStack.EMPTY;
         this.localPlayerMode = GameType.SURVIVAL;
+        this.prevLocalPlayerMode = GameType.SURVIVAL;
         this.unAckedActions = new Object2ObjectLinkedOpenHashMap();
         this.minecraft = minecraft;
         this.connection = clientPacketListener;
@@ -78,6 +80,10 @@ public class MultiPlayerGameMode {
     }
 
     public void setLocalMode(GameType gameType) {
+        if (gameType != this.localPlayerMode) {
+            this.prevLocalPlayerMode = this.localPlayerMode;
+        }
+
         this.localPlayerMode = gameType;
         this.localPlayerMode.updatePlayerAbilities(this.minecraft.player.abilities);
     }
@@ -395,6 +401,10 @@ public class MultiPlayerGameMode {
 
     public boolean isAlwaysFlying() {
         return this.localPlayerMode == GameType.SPECTATOR;
+    }
+
+    public GameType getPrevPlayerMode() {
+        return this.prevLocalPlayerMode;
     }
 
     public GameType getPlayerMode() {

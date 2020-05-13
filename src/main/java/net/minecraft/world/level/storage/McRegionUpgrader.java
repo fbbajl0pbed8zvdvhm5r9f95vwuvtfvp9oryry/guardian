@@ -14,14 +14,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelType;
 import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.BiomeSourceType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.biome.FixedBiomeSourceSettings;
 import net.minecraft.world.level.biome.OverworldBiomeSource;
-import net.minecraft.world.level.biome.OverworldBiomeSourceSettings;
 import net.minecraft.world.level.chunk.storage.OldChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -52,19 +48,17 @@ public class McRegionUpgrader {
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info((String)"Total conversion count is {}", (Object)i);
         WorldData worldData = levelStorageAccess.getDataTag();
-        long l = worldData != null ? worldData.getSeed() : 0L;
-        BiomeSourceType<FixedBiomeSourceSettings, FixedBiomeSource> biomeSourceType = BiomeSourceType.FIXED;
-        BiomeSourceType<OverworldBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
-        BiomeSource biomeSource2;
-        if (worldData != null && worldData.overworldData().getGeneratorType() == LevelType.FLAT) {
-            biomeSource2 = biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(worldData.getSeed())).setBiome(Biomes.PLAINS));
+        long l = worldData != null ? worldData.worldGenSettings().seed() : 0L;
+        Object biomeSource2;
+        if (worldData != null && worldData.worldGenSettings().isFlatWorld()) {
+            biomeSource2 = new FixedBiomeSource(Biomes.PLAINS);
         } else {
-            biomeSource2 = biomeSourceType2.create(biomeSourceType2.createSettings(l));
+            biomeSource2 = new OverworldBiomeSource(l, false, 4);
         }
 
-        convertRegions(new File(file, "region"), list, biomeSource2, 0, i, progressListener);
-        convertRegions(new File(file2, "region"), list2, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(l)).setBiome(Biomes.NETHER_WASTES)), list.size(), i, progressListener);
-        convertRegions(new File(file3, "region"), list3, biomeSourceType.create(((FixedBiomeSourceSettings)biomeSourceType.createSettings(l)).setBiome(Biomes.THE_END)), list.size() + list2.size(), i, progressListener);
+        convertRegions(new File(file, "region"), list, (BiomeSource)biomeSource2, 0, i, progressListener);
+        convertRegions(new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
+        convertRegions(new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
         makeMcrLevelDatBackup(levelStorageAccess);
         levelStorageAccess.saveDataTag(worldData);
         return true;

@@ -6,7 +6,7 @@ import java.util.concurrent.TimeUnit;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.LevelType;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
     public final boolean onlineMode = this.get("online-mode", true);
@@ -20,13 +20,9 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final String motd = this.get("motd", "A Minecraft Server");
     public final boolean forceGameMode = this.get("force-gamemode", false);
     public final boolean enforceWhitelist = this.get("enforce-whitelist", false);
-    public final boolean generateStructures = this.get("generate-structures", true);
     public final Difficulty difficulty;
     public final GameType gamemode;
     public final String levelName;
-    public final String levelSeed;
-    public final LevelType levelType;
-    public final String generatorSettings;
     public final int serverPort;
     public final int maxBuildHeight;
     public final Boolean announcePlayerAchievements;
@@ -59,15 +55,13 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final int entityBroadcastRangePercentage;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
+    public final WorldGenSettings worldGenSettings;
 
     public DedicatedServerProperties(Properties properties) {
         super(properties);
         this.difficulty = (Difficulty)this.get("difficulty", dispatchNumberOrString(Difficulty::byId, Difficulty::byName), Difficulty::getKey, Difficulty.EASY);
         this.gamemode = (GameType)this.get("gamemode", dispatchNumberOrString(GameType::byId, GameType::byName), GameType::getName, GameType.SURVIVAL);
         this.levelName = this.get("level-name", "world");
-        this.levelSeed = this.get("level-seed", "");
-        this.levelType = (LevelType)this.get("level-type", LevelType::getLevelType, LevelType::getName, LevelType.NORMAL);
-        this.generatorSettings = this.get("generator-settings", "");
         this.serverPort = this.get("server-port", 25565);
         this.maxBuildHeight = this.get("max-build-height", (integer) -> {
             return Mth.clamp((integer + 8) / 16 * 16, 64, 256);
@@ -109,6 +103,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         }, 100);
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
+        this.worldGenSettings = WorldGenSettings.read(properties);
     }
 
     public static DedicatedServerProperties fromFile(Path path) {

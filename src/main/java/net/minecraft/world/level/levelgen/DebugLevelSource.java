@@ -3,6 +3,8 @@ package net.minecraft.world.level.levelgen;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.WorldGenRegion;
@@ -12,31 +14,34 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
-public class DebugLevelSource extends ChunkGenerator<DebugGeneratorSettings> {
+public class DebugLevelSource extends ChunkGenerator {
+    public static final ChunkGenerator INSTANCE = new DebugLevelSource();
     private static final List<BlockState> ALL_BLOCKS;
     private static final int GRID_WIDTH;
     private static final int GRID_HEIGHT;
     protected static final BlockState AIR;
     protected static final BlockState BARRIER;
 
-    public DebugLevelSource(LevelAccessor levelAccessor, BiomeSource biomeSource, DebugGeneratorSettings debugGeneratorSettings) {
-        super(levelAccessor, biomeSource, debugGeneratorSettings);
+    private DebugLevelSource() {
+        super(new FixedBiomeSource(Biomes.PLAINS), new ChunkGeneratorSettings());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChunkGenerator withSeed(long l) {
+        return this;
     }
 
     public void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {
     }
 
-    public void applyCarvers(BiomeManager biomeManager, ChunkAccess chunkAccess, GenerationStep.Carving carving) {
-    }
-
-    public int getSpawnHeight() {
-        return this.level.getSeaLevel() + 1;
+    public void applyCarvers(long l, BiomeManager biomeManager, ChunkAccess chunkAccess, GenerationStep.Carving carving) {
     }
 
     public void applyBiomeDecoration(WorldGenRegion worldGenRegion, StructureFeatureManager structureFeatureManager) {

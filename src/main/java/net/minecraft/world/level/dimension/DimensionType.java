@@ -23,18 +23,22 @@ public class DimensionType implements Serializable {
     private final String folder;
     private final BiFunction<Level, DimensionType, ? extends Dimension> factory;
     private final boolean hasSkylight;
+    private final boolean hasCeiling;
+    private final boolean ultraWarm;
     private final BiomeZoomer biomeZoomer;
 
     private static DimensionType register(String string, DimensionType dimensionType) {
         return (DimensionType)Registry.registerMapping(Registry.DIMENSION_TYPE, dimensionType.id, string, dimensionType);
     }
 
-    protected DimensionType(int i, String string, String string2, BiFunction<Level, DimensionType, ? extends Dimension> biFunction, boolean bl, BiomeZoomer biomeZoomer) {
+    protected DimensionType(int i, String string, String string2, BiFunction<Level, DimensionType, ? extends Dimension> biFunction, boolean bl, boolean bl2, boolean bl3, BiomeZoomer biomeZoomer) {
         this.id = i;
         this.fileSuffix = string;
         this.folder = string2;
         this.factory = biFunction;
         this.hasSkylight = bl;
+        this.hasCeiling = bl2;
+        this.ultraWarm = bl3;
         this.biomeZoomer = biomeZoomer;
     }
 
@@ -85,6 +89,14 @@ public class DimensionType implements Serializable {
         return this.hasSkylight;
     }
 
+    public boolean hasCeiling() {
+        return this.hasCeiling;
+    }
+
+    public boolean ultraWarm() {
+        return this.ultraWarm;
+    }
+
     public BiomeZoomer getBiomeZoomer() {
         return this.biomeZoomer;
     }
@@ -94,9 +106,9 @@ public class DimensionType implements Serializable {
     }
 
     static {
-        OVERWORLD = register("overworld", new DimensionType(1, "", "", NormalDimension::new, true, FuzzyOffsetConstantColumnBiomeZoomer.INSTANCE));
-        NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new, false, FuzzyOffsetBiomeZoomer.INSTANCE));
-        THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new, false, FuzzyOffsetBiomeZoomer.INSTANCE));
+        OVERWORLD = register("overworld", new DimensionType(1, "", "", NormalDimension::new, true, false, false, FuzzyOffsetConstantColumnBiomeZoomer.INSTANCE));
+        NETHER = register("the_nether", new DimensionType(0, "_nether", "DIM-1", NetherDimension::new, false, true, true, FuzzyOffsetBiomeZoomer.INSTANCE));
+        THE_END = register("the_end", new DimensionType(2, "_end", "DIM1", TheEndDimension::new, false, false, false, FuzzyOffsetBiomeZoomer.INSTANCE));
     }
 }
 

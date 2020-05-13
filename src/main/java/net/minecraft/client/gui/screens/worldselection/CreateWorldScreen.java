@@ -1,15 +1,14 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.CreateBuffetWorldScreen;
-import net.minecraft.client.gui.screens.CreateFlatWorldScreen;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -21,27 +20,22 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.LevelType;
-import net.minecraft.world.level.levelgen.ChunkGeneratorProvider;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.WorldData;
-import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class CreateWorldScreen extends Screen {
     private final Screen lastScreen;
     private EditBox nameEdit;
-    private EditBox seedEdit;
     private String resultFolder;
     private SelectedGameMode gameMode;
     @Nullable
     private SelectedGameMode oldGameMode;
     private Difficulty selectedDifficulty;
     private Difficulty effectiveDifficulty;
-    private boolean features;
     private boolean commands;
     private boolean commandsChanged;
-    private boolean bonusItems;
-    private boolean hardCore;
+    public boolean hardCore;
     private boolean done;
     private boolean displayOptions;
     private Button createButton;
@@ -49,35 +43,50 @@ public class CreateWorldScreen extends Screen {
     private Button difficultyButton;
     private Button moreOptionsButton;
     private Button gameRulesButton;
-    private Button featuresButton;
-    private Button bonusItemsButton;
-    private Button typeButton;
     private Button commandsButton;
-    private Button customizeTypeButton;
     private Component gameModeHelp1;
     private Component gameModeHelp2;
-    private String initSeed;
     private String initName;
     private GameRules gameRules;
-    private int levelTypeIndex;
-    public ChunkGeneratorProvider levelTypeOptions;
+    public final WorldGenSettingsComponent worldGenSettingsComponent;
+
+    public CreateWorldScreen(@Nullable Screen screen, WorldData worldData) {
+        this(screen, new WorldGenSettingsComponent(worldData.getLevelSettings().worldGenSettings()));
+        LevelSettings levelSettings = worldData.getLevelSettings();
+        this.initName = levelSettings.getLevelName();
+        this.commands = levelSettings.getAllowCommands();
+        this.commandsChanged = true;
+        this.selectedDifficulty = levelSettings.getDifficulty();
+        this.effectiveDifficulty = this.selectedDifficulty;
+        this.gameRules.assignFrom(worldData.getGameRules(), (MinecraftServer)null);
+        if (levelSettings.isHardcore()) {
+            this.gameMode = CreateWorldScreen.SelectedGameMode.HARDCORE;
+        } else if (levelSettings.getGameType().isSurvival()) {
+            this.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
+        } else if (levelSettings.getGameType().isCreative()) {
+            this.gameMode = CreateWorldScreen.SelectedGameMode.CREATIVE;
+        }
+
+    }
 
     public CreateWorldScreen(@Nullable Screen screen) {
+        this(screen, new WorldGenSettingsComponent());
+    }
+
+    private CreateWorldScreen(@Nullable Screen screen, WorldGenSettingsComponent worldGenSettingsComponent) {
         super(new TranslatableComponent("selectWorld.create"));
         this.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
         this.selectedDifficulty = Difficulty.NORMAL;
         this.effectiveDifficulty = Difficulty.NORMAL;
-        this.features = true;
         this.gameRules = new GameRules();
-        this.levelTypeOptions = LevelType.NORMAL.getDefaultProvider();
         this.lastScreen = screen;
-        this.initSeed = "";
         this.initName = I18n.get("selectWorld.newWorld");
+        this.worldGenSettingsComponent = worldGenSettingsComponent;
     }
 
     public void tick() {
         this.nameEdit.tick();
-        this.seedEdit.tick();
+        this.worldGenSettingsComponent.tick();
     }
 
     protected void init() {
@@ -125,63 +134,7 @@ public class CreateWorldScreen extends Screen {
                 return (new TranslatableComponent("options.difficulty")).append(": ").append(CreateWorldScreen.this.effectiveDifficulty.getDisplayName());
             }
         });
-        this.seedEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, new TranslatableComponent("selectWorld.enterSeed"));
-        this.seedEdit.setValue(this.initSeed);
-        this.seedEdit.setResponder((string) -> {
-            this.initSeed = this.seedEdit.getValue();
-        });
-        this.children.add(this.seedEdit);
-        this.featuresButton = (Button)this.addButton(new Button(this.width / 2 - 155, 100, 150, 20, new TranslatableComponent("selectWorld.mapFeatures"), (button) -> {
-            this.features = !this.features;
-            button.queueNarration(250);
-        }) {
-            public Component getMessage() {
-                return super.getMessage().mutableCopy().append(" ").append(CommonComponents.optionStatus(CreateWorldScreen.this.features));
-            }
-
-            protected MutableComponent createNarrationMessage() {
-                return super.createNarrationMessage().append(". ").append((Component)(new TranslatableComponent("selectWorld.mapFeatures.info")));
-            }
-        });
-        this.featuresButton.visible = false;
-        this.typeButton = (Button)this.addButton(new Button(this.width / 2 + 5, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (button) -> {
-            ++this.levelTypeIndex;
-            if (this.levelTypeIndex >= LevelType.LEVEL_TYPES.length) {
-                this.levelTypeIndex = 0;
-            }
-
-            while(!this.isValidLevelType()) {
-                ++this.levelTypeIndex;
-                if (this.levelTypeIndex >= LevelType.LEVEL_TYPES.length) {
-                    this.levelTypeIndex = 0;
-                }
-            }
-
-            this.levelTypeOptions = this.getLevelType().getDefaultProvider();
-            this.setDisplayOptions(this.displayOptions);
-            button.queueNarration(250);
-        }) {
-            public Component getMessage() {
-                return super.getMessage().mutableCopy().append(" ").append(CreateWorldScreen.this.getLevelType().getDescription());
-            }
-
-            protected MutableComponent createNarrationMessage() {
-                LevelType levelType = CreateWorldScreen.this.getLevelType();
-                return levelType.hasHelpText() ? super.createNarrationMessage().append(". ").append(levelType.getHelpText()) : super.createNarrationMessage();
-            }
-        });
-        this.typeButton.visible = false;
-        this.customizeTypeButton = (Button)this.addButton(new Button(this.width / 2 + 5, 120, 150, 20, new TranslatableComponent("selectWorld.customizeType"), (button) -> {
-            if (this.getLevelType() == LevelType.FLAT) {
-                this.minecraft.setScreen(new CreateFlatWorldScreen(this, this.levelTypeOptions));
-            }
-
-            if (this.getLevelType() == LevelType.BUFFET) {
-                this.minecraft.setScreen(new CreateBuffetWorldScreen(this, this.levelTypeOptions));
-            }
-
-        }));
-        this.customizeTypeButton.visible = false;
+        this.worldGenSettingsComponent.init(this, this.minecraft, this.font);
         this.commandsButton = (Button)this.addButton(new Button(this.width / 2 - 155, 151, 150, 20, new TranslatableComponent("selectWorld.allowCommands"), (button) -> {
             this.commandsChanged = true;
             this.commands = !this.commands;
@@ -196,15 +149,6 @@ public class CreateWorldScreen extends Screen {
             }
         });
         this.commandsButton.visible = false;
-        this.bonusItemsButton = (Button)this.addButton(new Button(this.width / 2 + 5, 151, 150, 20, new TranslatableComponent("selectWorld.bonusItems"), (button) -> {
-            this.bonusItems = !this.bonusItems;
-            button.queueNarration(250);
-        }) {
-            public Component getMessage() {
-                return super.getMessage().mutableCopy().append(" ").append(CommonComponents.optionStatus(CreateWorldScreen.this.bonusItems && !CreateWorldScreen.this.hardCore));
-            }
-        });
-        this.bonusItemsButton.visible = false;
         this.createButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
             this.onCreate();
         }));
@@ -223,14 +167,10 @@ public class CreateWorldScreen extends Screen {
                 });
             }));
         }));
-        this.setDisplayOptions(this.displayOptions);
+        this.updateDisplayOptions();
         this.setInitialFocus(this.nameEdit);
         this.setGameMode(this.gameMode);
         this.updateResultFolder();
-    }
-
-    private LevelType getLevelType() {
-        return LevelType.LEVEL_TYPES[this.levelTypeIndex];
     }
 
     private void updateGameModeHelp() {
@@ -266,45 +206,17 @@ public class CreateWorldScreen extends Screen {
         this.minecraft.setScreen((Screen)null);
         if (!this.done) {
             this.done = true;
-            long l = (new Random()).nextLong();
-            String string = this.seedEdit.getValue();
-            if (!StringUtils.isEmpty(string)) {
-                try {
-                    long m = Long.parseLong(string);
-                    if (m != 0L) {
-                        l = m;
-                    }
-                } catch (NumberFormatException var6) {
-                    l = (long)string.hashCode();
-                }
-            }
-
+            WorldGenSettings worldGenSettings = this.worldGenSettingsComponent.makeSettings(this.hardCore);
             LevelSettings levelSettings2;
-            if (this.getLevelType() == LevelType.DEBUG_ALL_BLOCK_STATES) {
+            if (worldGenSettings.isDebug()) {
                 GameRules gameRules = new GameRules();
                 ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_DAYLIGHT)).set(false, (MinecraftServer)null);
-                levelSettings2 = (new LevelSettings(this.nameEdit.getValue().trim(), l, GameType.SPECTATOR, false, false, Difficulty.PEACEFUL, this.levelTypeOptions, gameRules)).enableSinglePlayerCommands();
+                levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), GameType.SPECTATOR, false, Difficulty.PEACEFUL, true, gameRules, worldGenSettings);
             } else {
-                levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), l, this.gameMode.gameType, this.features, this.hardCore, this.effectiveDifficulty, this.levelTypeOptions, this.gameRules);
-                if (this.bonusItems && !this.hardCore) {
-                    levelSettings2.enableStartingBonusItems();
-                }
-
-                if (this.commands && !this.hardCore) {
-                    levelSettings2.enableSinglePlayerCommands();
-                }
+                levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), this.gameMode.gameType, this.hardCore, this.effectiveDifficulty, this.commands && !this.hardCore, this.gameRules, worldGenSettings);
             }
 
             this.minecraft.selectLevel(this.resultFolder, levelSettings2);
-        }
-    }
-
-    private boolean isValidLevelType() {
-        LevelType levelType = this.getLevelType();
-        if (levelType != null && levelType.isSelectable()) {
-            return levelType == LevelType.DEBUG_ALL_BLOCK_STATES ? hasShiftDown() : true;
-        } else {
-            return false;
         }
     }
 
@@ -320,13 +232,13 @@ public class CreateWorldScreen extends Screen {
         if (selectedGameMode == CreateWorldScreen.SelectedGameMode.HARDCORE) {
             this.hardCore = true;
             this.commandsButton.active = false;
-            this.bonusItemsButton.active = false;
+            this.worldGenSettingsComponent.bonusItemsButton.active = false;
             this.effectiveDifficulty = Difficulty.HARD;
             this.difficultyButton.active = false;
         } else {
             this.hardCore = false;
             this.commandsButton.active = true;
-            this.bonusItemsButton.active = true;
+            this.worldGenSettingsComponent.bonusItemsButton.active = true;
             this.effectiveDifficulty = this.selectedDifficulty;
             this.difficultyButton.active = true;
         }
@@ -335,35 +247,32 @@ public class CreateWorldScreen extends Screen {
         this.updateGameModeHelp();
     }
 
+    public void updateDisplayOptions() {
+        this.setDisplayOptions(this.displayOptions);
+    }
+
     private void setDisplayOptions(boolean bl) {
         this.displayOptions = bl;
         this.modeButton.visible = !this.displayOptions;
         this.difficultyButton.visible = !this.displayOptions;
-        this.typeButton.visible = this.displayOptions;
-        if (this.getLevelType() == LevelType.DEBUG_ALL_BLOCK_STATES) {
+        if (this.worldGenSettingsComponent.isDebug()) {
             this.modeButton.active = false;
             if (this.oldGameMode == null) {
                 this.oldGameMode = this.gameMode;
             }
 
             this.setGameMode(CreateWorldScreen.SelectedGameMode.DEBUG);
-            this.featuresButton.visible = false;
-            this.bonusItemsButton.visible = false;
             this.commandsButton.visible = false;
-            this.customizeTypeButton.visible = false;
         } else {
             this.modeButton.active = true;
             if (this.oldGameMode != null) {
                 this.setGameMode(this.oldGameMode);
             }
 
-            this.featuresButton.visible = this.displayOptions && this.getLevelType() != LevelType.CUSTOMIZED;
-            this.bonusItemsButton.visible = this.displayOptions;
             this.commandsButton.visible = this.displayOptions;
-            this.customizeTypeButton.visible = this.displayOptions && this.getLevelType().hasCustomOptions();
         }
 
-        this.seedEdit.setVisible(this.displayOptions);
+        this.worldGenSettingsComponent.setDisplayOptions(this.displayOptions);
         this.nameEdit.setVisible(!this.displayOptions);
         if (this.displayOptions) {
             this.moreOptionsButton.setMessage(CommonComponents.GUI_DONE);
@@ -400,18 +309,11 @@ public class CreateWorldScreen extends Screen {
         if (this.displayOptions) {
             this.drawString(poseStack, this.font, I18n.get("selectWorld.enterSeed"), this.width / 2 - 100, 47, -6250336);
             this.drawString(poseStack, this.font, I18n.get("selectWorld.seedInfo"), this.width / 2 - 100, 85, -6250336);
-            if (this.featuresButton.visible) {
-                this.drawString(poseStack, this.font, I18n.get("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, -6250336);
-            }
-
             if (this.commandsButton.visible) {
                 this.drawString(poseStack, this.font, I18n.get("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, -6250336);
             }
 
-            this.seedEdit.render(poseStack, i, j, f);
-            if (LevelType.LEVEL_TYPES[this.levelTypeIndex].hasHelpText()) {
-                this.font.drawWordWrap(this.getLevelType().getHelpText(), this.typeButton.x + 2, this.typeButton.y + 22, this.typeButton.getWidth(), 10526880);
-            }
+            this.worldGenSettingsComponent.render(poseStack, i, j, f);
         } else {
             this.drawString(poseStack, this.font, I18n.get("selectWorld.enterName"), this.width / 2 - 100, 47, -6250336);
             this.drawString(poseStack, this.font, I18n.get("selectWorld.resultFolder") + " " + this.resultFolder, this.width / 2 - 100, 85, -6250336);
@@ -423,28 +325,12 @@ public class CreateWorldScreen extends Screen {
         super.render(poseStack, i, j, f);
     }
 
-    public void copyFromWorld(WorldData worldData) {
-        LevelSettings levelSettings = worldData.getLevelSettings();
-        this.initName = levelSettings.getLevelName();
-        this.initSeed = Long.toString(levelSettings.getSeed());
-        this.levelTypeOptions = levelSettings.getGeneratorProvider();
-        LevelType levelType = this.levelTypeOptions.getType() == LevelType.CUSTOMIZED ? LevelType.NORMAL : levelSettings.getGeneratorProvider().getType();
-        this.levelTypeIndex = levelType.getId();
-        this.features = levelSettings.shouldGenerateMapFeatures();
-        this.commands = levelSettings.getAllowCommands();
-        this.commandsChanged = true;
-        this.bonusItems = levelSettings.hasStartingBonusItems();
-        this.selectedDifficulty = levelSettings.getDifficulty();
-        this.effectiveDifficulty = this.selectedDifficulty;
-        this.gameRules.assignFrom(worldData.getGameRules(), (MinecraftServer)null);
-        if (levelSettings.isHardcore()) {
-            this.gameMode = CreateWorldScreen.SelectedGameMode.HARDCORE;
-        } else if (levelSettings.getGameType().isSurvival()) {
-            this.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
-        } else if (levelSettings.getGameType().isCreative()) {
-            this.gameMode = CreateWorldScreen.SelectedGameMode.CREATIVE;
-        }
+    protected <T extends GuiEventListener> T addWidget(T guiEventListener) {
+        return super.addWidget(guiEventListener);
+    }
 
+    protected <T extends AbstractWidget> T addButton(T abstractWidget) {
+        return super.addButton(abstractWidget);
     }
 
     @Environment(EnvType.CLIENT)

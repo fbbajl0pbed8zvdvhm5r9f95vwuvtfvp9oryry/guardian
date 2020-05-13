@@ -36,7 +36,7 @@ public class ClientChunkCache extends ChunkSource {
     public ClientChunkCache(ClientLevel clientLevel, int i) {
         this.level = clientLevel;
         this.emptyChunk = new EmptyLevelChunk(clientLevel, new ChunkPos(0, 0));
-        this.lightEngine = new LevelLightEngine(this, true, clientLevel.getDimension().isHasSkyLight());
+        this.lightEngine = new LevelLightEngine(this, true, clientLevel.dimensionType().hasSkyLight());
         this.storage = new Storage(calculateStorageRange(i));
     }
 

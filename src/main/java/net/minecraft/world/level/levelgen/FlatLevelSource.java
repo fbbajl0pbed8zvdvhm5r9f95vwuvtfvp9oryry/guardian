@@ -1,11 +1,14 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.collect.Lists;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -16,9 +19,10 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -30,19 +34,27 @@ import net.minecraft.world.level.levelgen.feature.configurations.LayerConfigurat
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
 
-public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> {
-    private final Biome biomeWrapper = this.getBiomeFromSettings();
+public class FlatLevelSource extends ChunkGenerator {
+    private final Biome biomeWrapper;
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
     private final CatSpawner catSpawner = new CatSpawner();
+    private final FlatLevelGeneratorSettings settings;
 
-    public FlatLevelSource(LevelAccessor levelAccessor, BiomeSource biomeSource, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        super(levelAccessor, biomeSource, flatLevelGeneratorSettings);
+    public FlatLevelSource(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+        super(new FixedBiomeSource(flatLevelGeneratorSettings.getBiome()), flatLevelGeneratorSettings.structureSettings());
+        this.settings = flatLevelGeneratorSettings;
+        this.biomeWrapper = this.getBiomeFromSettings();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChunkGenerator withSeed(long l) {
+        return this;
     }
 
     private Biome getBiomeFromSettings() {
-        Biome biome = ((FlatLevelGeneratorSettings)this.settings).getBiome();
+        Biome biome = this.settings.getBiome();
         FlatLevelBiomeWrapper flatLevelBiomeWrapper = new FlatLevelBiomeWrapper(biome.getSurfaceBuilder(), biome.getPrecipitation(), biome.getBiomeCategory(), biome.getDepth(), biome.getScale(), biome.getTemperature(), biome.getDownfall(), biome.getSpecialEffects(), biome.getParent());
-        Map<String, Map<String, String>> map = ((FlatLevelGeneratorSettings)this.settings).getStructuresOptions();
+        Map<String, Map<String, String>> map = this.settings.getStructuresOptions();
         Iterator var4 = map.keySet().iterator();
 
         while(true) {
@@ -50,7 +62,7 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
             int var8;
             do {
                 if (!var4.hasNext()) {
-                    boolean bl = (!((FlatLevelGeneratorSettings)this.settings).isVoidGen() || biome == Biomes.THE_VOID) && map.containsKey("decoration");
+                    boolean bl = (!this.settings.isVoidGen() || biome == Biomes.THE_VOID) && map.containsKey("decoration");
                     if (bl) {
                         List<GenerationStep.Decoration> list = Lists.newArrayList();
                         list.add(GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
@@ -71,12 +83,12 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
                         }
                     }
 
-                    BlockState[] blockStates = ((FlatLevelGeneratorSettings)this.settings).getLayers();
+                    BlockState[] blockStates = this.settings.getLayers();
 
                     for(int i = 0; i < blockStates.length; ++i) {
                         BlockState blockState = blockStates[i];
                         if (blockState != null && !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
-                            ((FlatLevelGeneratorSettings)this.settings).deleteLayer(i);
+                            this.settings.deleteLayer(i);
                             flatLevelBiomeWrapper.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(i, blockState)));
                         }
                     }
@@ -108,8 +120,16 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
     }
 
     public int getSpawnHeight() {
-        ChunkAccess chunkAccess = this.level.getChunk(0, 0);
-        return chunkAccess.getHeight(Heightmap.Types.MOTION_BLOCKING, 8, 8);
+        BlockState[] blockStates = this.settings.getLayers();
+
+        for(int i = 0; i < blockStates.length; ++i) {
+            BlockState blockState = blockStates[i] == null ? Blocks.AIR.defaultBlockState() : blockStates[i];
+            if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
+                return i - 1;
+            }
+        }
+
+        return blockStates.length;
     }
 
     protected Biome getCarvingOrDecorationBiome(BiomeManager biomeManager, BlockPos blockPos) {
@@ -121,7 +141,7 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
     }
 
     public void fillFromNoise(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
-        BlockState[] blockStates = ((FlatLevelGeneratorSettings)this.settings).getLayers();
+        BlockState[] blockStates = this.settings.getLayers();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Heightmap heightmap = chunkAccess.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap heightmap2 = chunkAccess.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
@@ -142,7 +162,7 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
     }
 
     public int getBaseHeight(int i, int j, Heightmap.Types types) {
-        BlockState[] blockStates = ((FlatLevelGeneratorSettings)this.settings).getLayers();
+        BlockState[] blockStates = this.settings.getLayers();
 
         for(int k = blockStates.length - 1; k >= 0; --k) {
             BlockState blockState = blockStates[k];
@@ -155,7 +175,11 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
     }
 
     public BlockGetter getBaseColumn(int i, int j) {
-        return new NoiseColumn(((FlatLevelGeneratorSettings)this.settings).getLayers());
+        return new NoiseColumn((BlockState[])Arrays.stream(this.settings.getLayers()).map((blockState) -> {
+            return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
+        }).toArray((ix) -> {
+            return new BlockState[ix];
+        }));
     }
 
     public void tickCustomSpawners(ServerLevel serverLevel, boolean bl, boolean bl2) {
@@ -174,7 +198,7 @@ public class FlatLevelSource extends ChunkGenerator<FlatLevelGeneratorSettings> 
 
     @Nullable
     public BlockPos findNearestMapFeature(ServerLevel serverLevel, String string, BlockPos blockPos, int i, boolean bl) {
-        return !((FlatLevelGeneratorSettings)this.settings).getStructuresOptions().keySet().contains(string.toLowerCase(Locale.ROOT)) ? null : super.findNearestMapFeature(serverLevel, string, blockPos, i, bl);
+        return !this.settings.getStructuresOptions().keySet().contains(string.toLowerCase(Locale.ROOT)) ? null : super.findNearestMapFeature(serverLevel, string, blockPos, i, bl);
     }
 
     class FlatLevelBiomeWrapper extends Biome {

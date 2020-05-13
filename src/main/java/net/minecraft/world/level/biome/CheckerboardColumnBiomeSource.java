@@ -1,15 +1,22 @@
 package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableSet;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     private final Biome[] allowedBiomes;
     private final int bitShift;
 
-    public CheckerboardColumnBiomeSource(CheckerboardBiomeSourceSettings checkerboardBiomeSourceSettings) {
-        super(ImmutableSet.copyOf((Object[])checkerboardBiomeSourceSettings.getAllowedBiomes()));
-        this.allowedBiomes = checkerboardBiomeSourceSettings.getAllowedBiomes();
-        this.bitShift = checkerboardBiomeSourceSettings.getSize() + 2;
+    public CheckerboardColumnBiomeSource(Biome[] biomes, int i) {
+        super(ImmutableSet.copyOf((Object[])biomes));
+        this.allowedBiomes = biomes;
+        this.bitShift = i + 2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BiomeSource withSeed(long l) {
+        return this;
     }
 
     public Biome getNoiseBiome(int i, int j, int k) {

@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.OptionalDynamic;
 import com.mojang.datafixers.types.DynamicOps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
@@ -19,13 +20,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGeneratorType;
 import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.feature.BastionPieces;
@@ -47,7 +46,7 @@ import net.minecraft.world.level.levelgen.structure.OceanRuinFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
+public class FlatLevelGeneratorSettings {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ConfiguredFeature<?, ? extends StructureFeature<?>> MINESHAFT_COMPOSITE_FEATURE;
     private static final ConfiguredFeature<?, ? extends StructureFeature<?>> VILLAGE_COMPOSITE_FEATURE;
@@ -70,12 +69,28 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
     public static final Map<ConfiguredFeature<?, ?>, GenerationStep.Decoration> STRUCTURE_FEATURES_STEP;
     public static final Map<String, ConfiguredFeature<?, ?>[]> STRUCTURE_FEATURES;
     public static final Map<ConfiguredFeature<?, ? extends StructureFeature<?>>, FeatureConfiguration> STRUCTURE_FEATURES_DEFAULT;
-    private final List<FlatLayerInfo> layersInfo = Lists.newArrayList();
-    private final Map<String, Map<String, String>> structuresOptions = Maps.newHashMap();
+    private final ChunkGeneratorSettings structureSettings;
+    private final List<FlatLayerInfo> layersInfo;
+    private final Map<String, Map<String, String>> structuresOptions;
     private Biome biome;
-    private final BlockState[] layers = new BlockState[256];
+    private final BlockState[] layers;
     private boolean voidGen;
     private int seaLevel;
+
+    public FlatLevelGeneratorSettings() {
+        this(new ChunkGeneratorSettings());
+    }
+
+    public FlatLevelGeneratorSettings(ChunkGeneratorSettings chunkGeneratorSettings) {
+        this.layersInfo = Lists.newArrayList();
+        this.structuresOptions = Maps.newHashMap();
+        this.layers = new BlockState[256];
+        this.structureSettings = chunkGeneratorSettings;
+    }
+
+    public ChunkGeneratorSettings structureSettings() {
+        return this.structureSettings;
+    }
 
     @Nullable
     public static Block byString(String string) {
@@ -270,7 +285,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
     }
 
     public static FlatLevelGeneratorSettings fromObject(Dynamic<?> dynamic) {
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = (FlatLevelGeneratorSettings)ChunkGeneratorType.FLAT.createSettings();
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings();
         List<Pair<Integer, Block>> list = dynamic.get("layers").asList((dynamicx) -> {
             return Pair.of(dynamicx.get("height").asInt(1), byString(dynamicx.get("block").asString("")));
         });
@@ -287,7 +302,11 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
             } else {
                 flatLevelGeneratorSettings.getLayersInfo().addAll(list2);
                 flatLevelGeneratorSettings.updateLayers();
-                flatLevelGeneratorSettings.setBiome((Biome)Registry.BIOME.get(new ResourceLocation(dynamic.get("biome").asString(""))));
+                OptionalDynamic<?> optionalDynamic = dynamic.get("biome");
+                flatLevelGeneratorSettings.setBiome((Biome)Registry.BIOME.getOptional(new ResourceLocation(optionalDynamic.asString(""))).orElseGet(() -> {
+                    LOGGER.error("Unknown biome, defaulting to plains: " + optionalDynamic);
+                    return Biomes.PLAINS;
+                }));
                 dynamic.get("structures").flatMap(Dynamic::getMapValues).ifPresent((map) -> {
                     map.keySet().forEach((dynamic) -> {
                         dynamic.asString().map((string) -> {
@@ -301,7 +320,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
     }
 
     public static FlatLevelGeneratorSettings getDefault() {
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = (FlatLevelGeneratorSettings)ChunkGeneratorType.FLAT.createSettings();
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings();
         flatLevelGeneratorSettings.setBiome(Biomes.PLAINS);
         flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.BEDROCK));
         flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(2, Blocks.DIRT));
@@ -317,7 +336,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
         if (!iterator.hasNext()) {
             return getDefault();
         } else {
-            FlatLevelGeneratorSettings flatLevelGeneratorSettings = (FlatLevelGeneratorSettings)ChunkGeneratorType.FLAT.createSettings();
+            FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings();
             List<FlatLayerInfo> list = getLayersInfoFromString((String)iterator.next());
             if (list.isEmpty()) {
                 return getDefault();
@@ -380,40 +399,7 @@ public class FlatLevelGeneratorSettings extends ChunkGeneratorSettings {
     @Environment(EnvType.CLIENT)
     private void addStructureOption(String string, String string2, String string3) {
         ((Map)this.structuresOptions.get(string)).put(string2, string3);
-        if ("village".equals(string) && "distance".equals(string2)) {
-            this.villagesSpacing = Mth.getInt(string3, this.villagesSpacing, 9);
-        }
-
-        if ("biome_1".equals(string) && "distance".equals(string2)) {
-            this.templesSpacing = Mth.getInt(string3, this.templesSpacing, 9);
-        }
-
-        if ("stronghold".equals(string)) {
-            if ("distance".equals(string2)) {
-                this.strongholdsDistance = Mth.getInt(string3, this.strongholdsDistance, 1);
-            } else if ("count".equals(string2)) {
-                this.strongholdsCount = Mth.getInt(string3, this.strongholdsCount, 1);
-            } else if ("spread".equals(string2)) {
-                this.strongholdsSpread = Mth.getInt(string3, this.strongholdsSpread, 1);
-            }
-        }
-
-        if ("oceanmonument".equals(string)) {
-            if ("separation".equals(string2)) {
-                this.monumentsSeparation = Mth.getInt(string3, this.monumentsSeparation, 1);
-            } else if ("spacing".equals(string2)) {
-                this.monumentsSpacing = Mth.getInt(string3, this.monumentsSpacing, 1);
-            }
-        }
-
-        if ("endcity".equals(string) && "distance".equals(string2)) {
-            this.endCitySpacing = Mth.getInt(string3, this.endCitySpacing, 1);
-        }
-
-        if ("mansion".equals(string) && "distance".equals(string2)) {
-            this.woodlandMansionSpacing = Mth.getInt(string3, this.woodlandMansionSpacing, 1);
-        }
-
+        this.structureSettings.setOption(string, string2, string3);
     }
 
     public boolean isVoidGen() {

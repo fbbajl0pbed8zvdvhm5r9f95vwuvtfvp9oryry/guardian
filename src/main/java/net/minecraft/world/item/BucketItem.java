@@ -121,7 +121,7 @@ public class BucketItem extends Item {
             if (!blockState.isAir() && !bl && (!(blockState.getBlock() instanceof LiquidBlockContainer) || !((LiquidBlockContainer)blockState.getBlock()).canPlaceLiquid(level, blockPos, blockState, this.content))) {
                 return blockHitResult == null ? false : this.emptyBucket(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), (BlockHitResult)null);
             } else {
-                if (level.dimension.isUltraWarm() && this.content.is(FluidTags.WATER)) {
+                if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
                     int i = blockPos.getX();
                     int j = blockPos.getY();
                     int k = blockPos.getZ();

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.collect.UnmodifiableIterator;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
@@ -33,6 +34,13 @@ public class CrossCollisionBlock extends Block implements SimpleWaterloggedBlock
         super(properties);
         this.collisionShapeByIndex = this.makeShapes(f, g, j, 0.0F, j);
         this.shapeByIndex = this.makeShapes(f, g, h, 0.0F, i);
+        UnmodifiableIterator var7 = this.stateDefinition.getPossibleStates().iterator();
+
+        while(var7.hasNext()) {
+            BlockState blockState = (BlockState)var7.next();
+            this.getAABBIndex(blockState);
+        }
+
     }
 
     protected VoxelShape[] makeShapes(float f, float g, float h, float i, float j) {

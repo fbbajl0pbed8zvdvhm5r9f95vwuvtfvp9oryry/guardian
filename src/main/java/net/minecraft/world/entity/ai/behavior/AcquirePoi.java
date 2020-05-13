@@ -62,7 +62,7 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
                 poiManager.take(this.poiType.getPredicate(), (blockPos2) -> {
                     return blockPos2.equals(blockPos);
                 }, blockPos, 1);
-                pathfinderMob.getBrain().setMemory(this.memoryType, (Object)GlobalPos.of(serverLevel.getDimension().getType(), blockPos));
+                pathfinderMob.getBrain().setMemory(this.memoryType, (Object)GlobalPos.of(serverLevel.dimensionType(), blockPos));
                 DebugPackets.sendPoiTicketCountPacket(serverLevel, blockPos);
             });
         } else if (this.triedCount < 5) {

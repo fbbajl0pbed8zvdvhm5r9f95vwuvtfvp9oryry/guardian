@@ -7,12 +7,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -46,11 +45,11 @@ public class FossilFeature extends Feature<NoneFeatureConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
-        Random random2 = levelAccessor.getRandom();
+    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+        Random random2 = worldGenLevel.getRandom();
         Rotation rotation = Rotation.getRandom(random2);
         int i = random2.nextInt(fossils.length);
-        StructureManager structureManager = ((ServerLevel)levelAccessor.getLevel()).getServer().getStructureManager();
+        StructureManager structureManager = ((ServerLevel)worldGenLevel.getLevel()).getServer().getStructureManager();
         StructureTemplate structureTemplate = structureManager.getOrCreate(fossils[i]);
         StructureTemplate structureTemplate2 = structureManager.getOrCreate(fossilsCoal[i]);
         ChunkPos chunkPos = new ChunkPos(blockPos);
@@ -64,7 +63,7 @@ public class FossilFeature extends Feature<NoneFeatureConfiguration> {
         int m;
         for(m = 0; m < blockPos2.getX(); ++m) {
             for(int n = 0; n < blockPos2.getZ(); ++n) {
-                l = Math.min(l, levelAccessor.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, blockPos.getX() + m + j, blockPos.getZ() + n + k));
+                l = Math.min(l, worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, blockPos.getX() + m + j, blockPos.getZ() + n + k));
             }
         }
 
@@ -72,11 +71,11 @@ public class FossilFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos blockPos3 = structureTemplate.getZeroPositionWithTransform(blockPos.offset(j, m, k), Mirror.NONE, rotation);
         BlockRotProcessor blockRotProcessor = new BlockRotProcessor(0.9F);
         structurePlaceSettings.clearProcessors().addProcessor(blockRotProcessor);
-        structureTemplate.placeInWorld(levelAccessor, blockPos3, blockPos3, structurePlaceSettings, 4);
+        structureTemplate.placeInWorld(worldGenLevel, blockPos3, blockPos3, structurePlaceSettings, 4);
         structurePlaceSettings.popProcessor(blockRotProcessor);
         BlockRotProcessor blockRotProcessor2 = new BlockRotProcessor(0.1F);
         structurePlaceSettings.clearProcessors().addProcessor(blockRotProcessor2);
-        structureTemplate2.placeInWorld(levelAccessor, blockPos3, blockPos3, structurePlaceSettings, 4);
+        structureTemplate2.placeInWorld(worldGenLevel, blockPos3, blockPos3, structurePlaceSettings, 4);
         return true;
     }
 

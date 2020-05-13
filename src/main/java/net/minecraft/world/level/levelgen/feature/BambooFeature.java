@@ -5,14 +5,13 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BambooBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 
@@ -26,12 +25,12 @@ public class BambooFeature extends Feature<ProbabilityFeatureConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         int i = 0;
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable();
-        if (levelAccessor.isEmptyBlock(mutableBlockPos)) {
-            if (Blocks.BAMBOO.defaultBlockState().canSurvive(levelAccessor, mutableBlockPos)) {
+        if (worldGenLevel.isEmptyBlock(mutableBlockPos)) {
+            if (Blocks.BAMBOO.defaultBlockState().canSurvive(worldGenLevel, mutableBlockPos)) {
                 int j = random.nextInt(12) + 5;
                 int k;
                 if (random.nextFloat() < probabilityFeatureConfiguration.probability) {
@@ -42,24 +41,24 @@ public class BambooFeature extends Feature<ProbabilityFeatureConfiguration> {
                             int n = l - blockPos.getX();
                             int o = m - blockPos.getZ();
                             if (n * n + o * o <= k * k) {
-                                mutableBlockPos2.set(l, levelAccessor.getHeight(Heightmap.Types.WORLD_SURFACE, l, m) - 1, m);
-                                if (isDirt(levelAccessor.getBlockState(mutableBlockPos2).getBlock())) {
-                                    levelAccessor.setBlock(mutableBlockPos2, Blocks.PODZOL.defaultBlockState(), 2);
+                                mutableBlockPos2.set(l, worldGenLevel.getHeight(Heightmap.Types.WORLD_SURFACE, l, m) - 1, m);
+                                if (isDirt(worldGenLevel.getBlockState(mutableBlockPos2).getBlock())) {
+                                    worldGenLevel.setBlock(mutableBlockPos2, Blocks.PODZOL.defaultBlockState(), 2);
                                 }
                             }
                         }
                     }
                 }
 
-                for(k = 0; k < j && levelAccessor.isEmptyBlock(mutableBlockPos); ++k) {
-                    levelAccessor.setBlock(mutableBlockPos, BAMBOO_TRUNK, 2);
+                for(k = 0; k < j && worldGenLevel.isEmptyBlock(mutableBlockPos); ++k) {
+                    worldGenLevel.setBlock(mutableBlockPos, BAMBOO_TRUNK, 2);
                     mutableBlockPos.move(Direction.UP, 1);
                 }
 
                 if (mutableBlockPos.getY() - blockPos.getY() >= 3) {
-                    levelAccessor.setBlock(mutableBlockPos, BAMBOO_FINAL_LARGE, 2);
-                    levelAccessor.setBlock(mutableBlockPos.move(Direction.DOWN, 1), BAMBOO_TOP_LARGE, 2);
-                    levelAccessor.setBlock(mutableBlockPos.move(Direction.DOWN, 1), BAMBOO_TOP_SMALL, 2);
+                    worldGenLevel.setBlock(mutableBlockPos, BAMBOO_FINAL_LARGE, 2);
+                    worldGenLevel.setBlock(mutableBlockPos.move(Direction.DOWN, 1), BAMBOO_TOP_LARGE, 2);
+                    worldGenLevel.setBlock(mutableBlockPos.move(Direction.DOWN, 1), BAMBOO_TOP_SMALL, 2);
                 }
             }
 

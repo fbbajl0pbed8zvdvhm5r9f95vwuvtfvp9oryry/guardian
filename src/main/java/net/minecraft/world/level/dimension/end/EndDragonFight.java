@@ -76,6 +76,7 @@ public class EndDragonFight {
     private DragonRespawnAnimation respawnStage;
     private int respawnTime;
     private List<EndCrystal> respawnCrystals;
+    private boolean populateGateways;
 
     public EndDragonFight(ServerLevel serverLevel, CompoundTag compoundTag) {
         this.dragonEvent = (ServerBossEvent)(new ServerBossEvent(new TranslatableComponent("entity.minecraft.ender_dragon"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS)).setPlayBossMusic(true).setCreateWorldFog(true);
@@ -108,8 +109,7 @@ public class EndDragonFight {
                 this.gateways.add(listTag.getInt(i));
             }
         } else {
-            this.gateways.addAll(ContiguousSet.create(Range.closedOpen(0, 20), DiscreteDomain.integers()));
-            Collections.shuffle(this.gateways, new Random(serverLevel.getSeed()));
+            this.populateGateways = true;
         }
 
         this.exitPortalPattern = BlockPatternBuilder.start().aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ").aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ").aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ").aisle("  ###  ", " #   # ", "#     #", "#  #  #", "#     #", " #   # ", "  ###  ").aisle("       ", "  ###  ", " ##### ", " ##### ", " ##### ", "  ###  ", "       ").where('#', BlockInWorld.hasState(BlockPredicate.forBlock(Blocks.BEDROCK))).build();
@@ -377,6 +377,12 @@ public class EndDragonFight {
     }
 
     private void spawnNewGateway() {
+        if (this.populateGateways) {
+            this.populateGateways = false;
+            this.gateways.addAll(ContiguousSet.create(Range.closedOpen(0, 20), DiscreteDomain.integers()));
+            Collections.shuffle(this.gateways, new Random(this.level.getSeed()));
+        }
+
         if (!this.gateways.isEmpty()) {
             int i = (Integer)this.gateways.remove(this.gateways.size() - 1);
             int j = Mth.floor(96.0 * Math.cos(2.0 * (-3.141592653589793 + 0.15707963267948966 * (double)i)));

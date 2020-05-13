@@ -29,7 +29,7 @@ public class SetSpawnCommand {
     }
 
     private static int setSpawn(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, BlockPos blockPos) {
-        DimensionType dimensionType = commandSourceStack.getLevel().getDimension().getType();
+        DimensionType dimensionType = commandSourceStack.getLevel().dimensionType();
         Iterator var4 = collection.iterator();
 
         while(var4.hasNext()) {

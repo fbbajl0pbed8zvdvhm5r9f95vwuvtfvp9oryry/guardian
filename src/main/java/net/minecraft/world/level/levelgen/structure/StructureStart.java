@@ -10,8 +10,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -39,7 +39,7 @@ public abstract class StructureStart {
         this.boundingBox = boundingBox;
     }
 
-    public abstract void generatePieces(ChunkGenerator<?> var1, StructureManager var2, int var3, int var4, Biome var5);
+    public abstract void generatePieces(ChunkGenerator var1, StructureManager var2, int var3, int var4, Biome var5);
 
     public BoundingBox getBoundingBox() {
         return this.boundingBox;
@@ -49,7 +49,7 @@ public abstract class StructureStart {
         return this.pieces;
     }
 
-    public void postProcess(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
+    public void postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos) {
         synchronized(this.pieces) {
             if (!this.pieces.isEmpty()) {
                 BoundingBox boundingBox2 = ((StructurePiece)this.pieces.get(0)).boundingBox;
@@ -59,7 +59,7 @@ public abstract class StructureStart {
 
                 while(iterator.hasNext()) {
                     StructurePiece structurePiece = (StructurePiece)iterator.next();
-                    if (structurePiece.getBoundingBox().intersects(boundingBox) && !structurePiece.postProcess(levelAccessor, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, blockPos)) {
+                    if (structurePiece.getBoundingBox().intersects(boundingBox) && !structurePiece.postProcess(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, blockPos)) {
                         iterator.remove();
                     }
                 }
@@ -186,7 +186,7 @@ public abstract class StructureStart {
 
     static {
         INVALID_START = new StructureStart(Feature.MINESHAFT, 0, 0, BoundingBox.getUnknownBox(), 0, 0L) {
-            public void generatePieces(ChunkGenerator<?> chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
+            public void generatePieces(ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome) {
             }
         };
     }

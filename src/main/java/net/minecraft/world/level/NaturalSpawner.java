@@ -120,7 +120,7 @@ public final class NaturalSpawner {
 
     public static void spawnCategoryForPosition(MobCategory mobCategory, ServerLevel serverLevel, ChunkAccess chunkAccess, BlockPos blockPos, SpawnPredicate spawnPredicate, AfterSpawnCallback afterSpawnCallback) {
         StructureFeatureManager structureFeatureManager = serverLevel.structureFeatureManager();
-        ChunkGenerator<?> chunkGenerator = serverLevel.getChunkSource().getGenerator();
+        ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
         int i = blockPos.getY();
         BlockState blockState = chunkAccess.getBlockState(blockPos);
         if (!blockState.isRedstoneConductor(chunkAccess, blockPos)) {
@@ -147,7 +147,7 @@ public final class NaturalSpawner {
                         double d = player.distanceToSqr((double)f, (double)i, (double)g);
                         if (isRightDistanceToPlayerAndSpawnPoint(serverLevel, chunkAccess, mutableBlockPos, d)) {
                             if (spawnerData == null) {
-                                spawnerData = getRandomSpawnMobAt(structureFeatureManager, chunkGenerator, mobCategory, serverLevel.random, mutableBlockPos);
+                                spawnerData = getRandomSpawnMobAt(serverLevel, structureFeatureManager, chunkGenerator, mobCategory, serverLevel.random, mutableBlockPos);
                                 if (spawnerData == null) {
                                     break;
                                 }
@@ -196,13 +196,13 @@ public final class NaturalSpawner {
         }
     }
 
-    private static boolean isValidSpawnPostitionForType(ServerLevel serverLevel, MobCategory mobCategory, StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, Biome.SpawnerData spawnerData, BlockPos.MutableBlockPos mutableBlockPos, double d) {
+    private static boolean isValidSpawnPostitionForType(ServerLevel serverLevel, MobCategory mobCategory, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Biome.SpawnerData spawnerData, BlockPos.MutableBlockPos mutableBlockPos, double d) {
         EntityType<?> entityType = spawnerData.type;
         if (entityType.getCategory() == MobCategory.MISC) {
             return false;
         } else if (!entityType.canSpawnFarFromPlayer() && d > (double)(entityType.getCategory().getDespawnDistance() * entityType.getCategory().getDespawnDistance())) {
             return false;
-        } else if (entityType.canSummon() && canSpawnMobAt(structureFeatureManager, chunkGenerator, mobCategory, spawnerData, mutableBlockPos)) {
+        } else if (entityType.canSummon() && canSpawnMobAt(serverLevel, structureFeatureManager, chunkGenerator, mobCategory, spawnerData, mutableBlockPos)) {
             SpawnPlacements.Type type = SpawnPlacements.getPlacementType(entityType);
             if (!isSpawnPositionOk(type, serverLevel, mutableBlockPos, entityType)) {
                 return false;
@@ -241,13 +241,13 @@ public final class NaturalSpawner {
     }
 
     @Nullable
-    private static Biome.SpawnerData getRandomSpawnMobAt(StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, MobCategory mobCategory, Random random, BlockPos blockPos) {
-        List<Biome.SpawnerData> list = chunkGenerator.getMobsAt(structureFeatureManager, mobCategory, blockPos);
+    private static Biome.SpawnerData getRandomSpawnMobAt(ServerLevel serverLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, MobCategory mobCategory, Random random, BlockPos blockPos) {
+        List<Biome.SpawnerData> list = chunkGenerator.getMobsAt(serverLevel.getBiome(blockPos), structureFeatureManager, mobCategory, blockPos);
         return list.isEmpty() ? null : (Biome.SpawnerData)WeighedRandom.getRandomItem(random, list);
     }
 
-    private static boolean canSpawnMobAt(StructureFeatureManager structureFeatureManager, ChunkGenerator<?> chunkGenerator, MobCategory mobCategory, Biome.SpawnerData spawnerData, BlockPos blockPos) {
-        return chunkGenerator.getMobsAt(structureFeatureManager, mobCategory, blockPos).contains(spawnerData);
+    private static boolean canSpawnMobAt(ServerLevel serverLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, MobCategory mobCategory, Biome.SpawnerData spawnerData, BlockPos blockPos) {
+        return chunkGenerator.getMobsAt(serverLevel.getBiome(blockPos), structureFeatureManager, mobCategory, blockPos).contains(spawnerData);
     }
 
     private static BlockPos getRandomPosWithin(Level level, LevelChunk levelChunk) {

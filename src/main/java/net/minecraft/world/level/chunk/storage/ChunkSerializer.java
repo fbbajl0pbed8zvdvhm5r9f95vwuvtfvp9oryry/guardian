@@ -61,7 +61,7 @@ public class ChunkSerializer {
     private static final Logger LOGGER = LogManager.getLogger();
 
     public static ProtoChunk read(ServerLevel serverLevel, StructureManager structureManager, PoiManager poiManager, ChunkPos chunkPos, CompoundTag compoundTag) {
-        ChunkGenerator<?> chunkGenerator = serverLevel.getChunkSource().getGenerator();
+        ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
         BiomeSource biomeSource = chunkGenerator.getBiomeSource();
         CompoundTag compoundTag2 = compoundTag.getCompound("Level");
         ChunkPos chunkPos2 = new ChunkPos(compoundTag2.getInt("xPos"), compoundTag2.getInt("zPos"));
@@ -81,7 +81,7 @@ public class ChunkSerializer {
         ListTag listTag = compoundTag2.getList("Sections", 10);
         int i = true;
         LevelChunkSection[] levelChunkSections = new LevelChunkSection[16];
-        boolean bl2 = serverLevel.getDimension().isHasSkyLight();
+        boolean bl2 = serverLevel.dimensionType().hasSkyLight();
         ChunkSource chunkSource = serverLevel.getChunkSource();
         LevelLightEngine levelLightEngine = chunkSource.getLightEngine();
         if (bl) {
@@ -184,7 +184,7 @@ public class ChunkSerializer {
 
         Heightmap.primeHeightmaps((ChunkAccess)chunkAccess2, enumSet);
         CompoundTag compoundTag5 = compoundTag2.getCompound("Structures");
-        ((ChunkAccess)chunkAccess2).setAllStarts(unpackStructureStart(chunkGenerator, structureManager, compoundTag5));
+        ((ChunkAccess)chunkAccess2).setAllStarts(unpackStructureStart(structureManager, compoundTag5, serverLevel.getSeed()));
         ((ChunkAccess)chunkAccess2).setAllReferences(unpackStructureReferences(chunkPos, compoundTag5));
         if (compoundTag2.getBoolean("shouldSave")) {
             ((ChunkAccess)chunkAccess2).setUnsaved(true);
@@ -446,14 +446,14 @@ public class ChunkSerializer {
         return compoundTag;
     }
 
-    private static Map<String, StructureStart> unpackStructureStart(ChunkGenerator<?> chunkGenerator, StructureManager structureManager, CompoundTag compoundTag) {
+    private static Map<String, StructureStart> unpackStructureStart(StructureManager structureManager, CompoundTag compoundTag, long l) {
         Map<String, StructureStart> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("Starts");
-        Iterator var5 = compoundTag2.getAllKeys().iterator();
+        Iterator var6 = compoundTag2.getAllKeys().iterator();
 
-        while(var5.hasNext()) {
-            String string = (String)var5.next();
-            map.put(string, StructureFeatureIO.loadStaticStart(chunkGenerator, structureManager, compoundTag2.getCompound(string)));
+        while(var6.hasNext()) {
+            String string = (String)var6.next();
+            map.put(string, StructureFeatureIO.loadStaticStart(structureManager, compoundTag2.getCompound(string), l));
         }
 
         return map;

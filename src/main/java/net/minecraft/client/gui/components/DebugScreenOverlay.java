@@ -206,7 +206,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add(string8);
             }
 
-            list.add(DimensionType.getName(this.minecraft.level.dimension.getType()).toString() + " FC: " + Integer.toString(((LongSet)longSet).size()));
+            list.add(DimensionType.getName(this.minecraft.level.dimensionType()).toString() + " FC: " + Integer.toString(((LongSet)longSet).size()));
             list.add("");
             list.add(String.format(Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCameraEntity().getX(), this.minecraft.getCameraEntity().getY(), this.minecraft.getCameraEntity().getZ()));
             list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
@@ -310,7 +310,7 @@ public class DebugScreenOverlay extends GuiComponent {
     @Nullable
     private ServerLevel getServerLevel() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.getDimension().getType()) : null;
+        return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.dimensionType()) : null;
     }
 
     @Nullable
@@ -321,7 +321,7 @@ public class DebugScreenOverlay extends GuiComponent {
 
     private Level getLevel() {
         return (Level)DataFixUtils.orElse(Optional.ofNullable(this.minecraft.getSingleplayerServer()).map((integratedServer) -> {
-            return integratedServer.getLevel(this.minecraft.level.dimension.getType());
+            return integratedServer.getLevel(this.minecraft.level.dimensionType());
         }), this.minecraft.level);
     }
 

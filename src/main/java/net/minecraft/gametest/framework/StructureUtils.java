@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -193,26 +192,18 @@ public class StructureUtils {
     }
 
     private static void clearBlock(int i, BlockPos blockPos, ServerLevel serverLevel) {
-        ChunkGeneratorSettings chunkGeneratorSettings = serverLevel.getChunkSource().getGenerator().getSettings();
-        BlockState blockState5;
-        if (chunkGeneratorSettings instanceof FlatLevelGeneratorSettings) {
-            BlockState[] blockStates = ((FlatLevelGeneratorSettings)chunkGeneratorSettings).getLayers();
-            if (blockPos.getY() < i) {
-                blockState5 = blockStates[blockPos.getY() - 1];
-            } else {
-                blockState5 = Blocks.AIR.defaultBlockState();
-            }
-        } else if (blockPos.getY() == i - 1) {
-            blockState5 = serverLevel.getBiome(blockPos).getSurfaceBuilderConfig().getTopMaterial();
-        } else if (blockPos.getY() < i - 1) {
-            blockState5 = serverLevel.getBiome(blockPos).getSurfaceBuilderConfig().getUnderMaterial();
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = FlatLevelGeneratorSettings.getDefault();
+        BlockState[] blockStates = flatLevelGeneratorSettings.getLayers();
+        BlockState blockState2;
+        if (blockPos.getY() < i) {
+            blockState2 = blockStates[blockPos.getY() - 1];
         } else {
-            blockState5 = Blocks.AIR.defaultBlockState();
+            blockState2 = Blocks.AIR.defaultBlockState();
         }
 
-        BlockInput blockInput = new BlockInput(blockState5, Collections.emptySet(), (CompoundTag)null);
+        BlockInput blockInput = new BlockInput(blockState2, Collections.emptySet(), (CompoundTag)null);
         blockInput.place(serverLevel, blockPos, 2);
-        serverLevel.blockUpdated(blockPos, blockState5.getBlock());
+        serverLevel.blockUpdated(blockPos, blockState2.getBlock());
     }
 
     private static boolean doesStructureContain(BlockPos blockPos, BlockPos blockPos2, ServerLevel serverLevel) {

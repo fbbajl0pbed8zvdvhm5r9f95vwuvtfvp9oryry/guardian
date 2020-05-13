@@ -5,11 +5,10 @@ import java.util.Iterator;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockBlobConfiguration;
 
 public class BlockBlobFeature extends Feature<BlockBlobConfiguration> {
@@ -17,15 +16,15 @@ public class BlockBlobFeature extends Feature<BlockBlobConfiguration> {
         super(function);
     }
 
-    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, BlockBlobConfiguration blockBlobConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, BlockBlobConfiguration blockBlobConfiguration) {
         while(true) {
             label48: {
                 if (blockPos.getY() > 3) {
-                    if (levelAccessor.isEmptyBlock(blockPos.below())) {
+                    if (worldGenLevel.isEmptyBlock(blockPos.below())) {
                         break label48;
                     }
 
-                    Block block = levelAccessor.getBlockState(blockPos.below()).getBlock();
+                    Block block = worldGenLevel.getBlockState(blockPos.below()).getBlock();
                     if (!isDirt(block) && !isStone(block)) {
                         break label48;
                     }
@@ -47,7 +46,7 @@ public class BlockBlobFeature extends Feature<BlockBlobConfiguration> {
                     while(var13.hasNext()) {
                         BlockPos blockPos2 = (BlockPos)var13.next();
                         if (blockPos2.distSqr(blockPos) <= (double)(f * f)) {
-                            levelAccessor.setBlock(blockPos2, blockBlobConfiguration.state, 4);
+                            worldGenLevel.setBlock(blockPos2, blockBlobConfiguration.state, 4);
                         }
                     }
 

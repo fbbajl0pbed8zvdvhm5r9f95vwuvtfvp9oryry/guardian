@@ -5,11 +5,10 @@ import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.ChunkGeneratorSettings;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> {
@@ -24,7 +23,7 @@ public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> 
         return Math.max(Math.abs(i - k), Math.abs(j - l));
     }
 
-    public boolean place(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         ChunkPos chunkPos = new ChunkPos(blockPos);
         if (checkerboardDistance(chunkPos.x, chunkPos.z, PLATFORM_ORIGIN_CHUNK.x, PLATFORM_ORIGIN_CHUNK.z) > 1) {
             return true;
@@ -36,9 +35,9 @@ public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> 
                     if (checkerboardDistance(PLATFORM_ORIGIN.getX(), PLATFORM_ORIGIN.getZ(), j, i) <= 16) {
                         mutableBlockPos.set(j, PLATFORM_ORIGIN.getY(), i);
                         if (mutableBlockPos.equals(PLATFORM_ORIGIN)) {
-                            levelAccessor.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
+                            worldGenLevel.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
                         } else {
-                            levelAccessor.setBlock(mutableBlockPos, Blocks.STONE.defaultBlockState(), 2);
+                            worldGenLevel.setBlock(mutableBlockPos, Blocks.STONE.defaultBlockState(), 2);
                         }
                     }
                 }

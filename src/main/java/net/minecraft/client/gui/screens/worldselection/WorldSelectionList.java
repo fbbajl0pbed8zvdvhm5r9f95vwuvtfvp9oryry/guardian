@@ -401,14 +401,13 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         public void recreateWorld() {
             try {
                 this.minecraft.setScreen(new ProgressScreen());
-                CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
-                Throwable var3 = null;
+                Throwable var2 = null;
 
                 try {
                     WorldData worldData = levelStorageAccess.getDataTag();
                     if (worldData != null) {
-                        createWorldScreen.copyFromWorld(worldData);
+                        CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen, worldData);
                         if (this.summary.isOldCustomizedWorld()) {
                             this.minecraft.setScreen(new ConfirmScreen((bl) -> {
                                 this.minecraft.setScreen((Screen)(bl ? createWorldScreen : this.screen));
@@ -418,15 +417,15 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                         }
                     }
                 } catch (Throwable var13) {
-                    var3 = var13;
+                    var2 = var13;
                     throw var13;
                 } finally {
                     if (levelStorageAccess != null) {
-                        if (var3 != null) {
+                        if (var2 != null) {
                             try {
                                 levelStorageAccess.close();
                             } catch (Throwable var12) {
-                                var3.addSuppressed(var12);
+                                var2.addSuppressed(var12);
                             }
                         } else {
                             levelStorageAccess.close();
