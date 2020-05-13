@@ -6,15 +6,12 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
-import net.minecraft.world.level.LevelGeneratorOptions;
-import net.minecraft.world.level.LevelGeneratorType;
 
 @Environment(EnvType.CLIENT)
 public class class_638$class_5271 implements class_5269 {
-    private final long field_24431;
-    private final LevelGeneratorOptions field_24432;
     private final boolean field_24433;
     private final GameRules field_24434;
+    private final boolean field_24607;
     private int field_24435;
     private int field_24436;
     private int field_24437;
@@ -24,17 +21,11 @@ public class class_638$class_5271 implements class_5269 {
     private Difficulty field_24441;
     private boolean field_24442;
 
-    public class_638$class_5271(long l, Difficulty difficulty, boolean bl, LevelGeneratorOptions levelGeneratorOptions) {
-        this.field_24431 = l;
+    public class_638$class_5271(Difficulty difficulty, boolean bl, boolean bl2) {
         this.field_24441 = difficulty;
         this.field_24433 = bl;
-        this.field_24432 = levelGeneratorOptions;
+        this.field_24607 = bl2;
         this.field_24434 = new GameRules();
-    }
-
-    @Override
-    public long getSeed() {
-        return this.field_24431;
     }
 
     @Override
@@ -115,16 +106,6 @@ public class class_638$class_5271 implements class_5269 {
     }
 
     @Override
-    public LevelGeneratorType getGeneratorType() {
-        return this.field_24432.getType();
-    }
-
-    @Override
-    public LevelGeneratorOptions getGeneratorOptions() {
-        return this.field_24432;
-    }
-
-    @Override
     public GameRules getGameRules() {
         return this.field_24434;
     }
@@ -150,6 +131,14 @@ public class class_638$class_5271 implements class_5269 {
 
     public void method_27876(boolean bl) {
         this.field_24442 = bl;
+    }
+
+    public double method_28105() {
+        return this.field_24607 ? 0.0 : 63.0;
+    }
+
+    public double method_28106() {
+        return this.field_24607 ? 1.0 : 0.03125;
     }
 }
 

@@ -1852,7 +1852,7 @@ public abstract class LivingEntity extends Entity {
             vec3d2 = new Vec3d(vehicle.getX(), vehicle.getY() + vehicle.getHeight(), vehicle.getZ());
         }
 
-        this.updatePosition(vec3d2.x, vec3d2.y, vec3d2.z);
+        this.requestTeleport(vec3d2.x, vec3d2.y, vec3d2.z);
     }
 
     @Environment(EnvType.CLIENT)

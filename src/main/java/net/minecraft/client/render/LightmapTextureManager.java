@@ -111,7 +111,7 @@ public class LightmapTextureManager implements AutoCloseable {
                         float s = q * ((q * 0.6F + 0.4F) * 0.6F + 0.4F);
                         float t = q * (q * q * 0.6F + 0.4F);
                         vector3f2.set(r, s, t);
-                        if (clientWorld.dimension.getType() == DimensionType.THE_END) {
+                        if (clientWorld.method_27983() == DimensionType.THE_END) {
                             vector3f2.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
                         } else {
                             Vector3f vector3f3 = vector3f.copy();
@@ -164,7 +164,7 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     private float getBrightness(World world, int i) {
-        return world.dimension.getBrightness(i);
+        return world.getDimension().getBrightness(i);
     }
 
     public static int pack(int block, int sky) {

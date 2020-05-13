@@ -354,11 +354,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         }
 
         this.chunkLoadDistance = packet.getChunkLoadDistance();
-        class_638$class_5271 lvt2 = new class_638$class_5271(
-            packet.getSeed(), Difficulty.NORMAL, packet.isHardcore(), packet.getGeneratorType().getDefaultOptions()
+        boolean bl = packet.method_28119();
+        boolean bl2 = packet.isHardcore();
+        class_638$class_5271 lvt4 = new class_638$class_5271(Difficulty.NORMAL, packet.method_28118(), bl2);
+        this.field_24321 = lvt4;
+        this.world = new ClientWorld(
+            this, lvt4, packet.getDimension(), this.chunkLoadDistance, this.client::getProfiler, this.client.worldRenderer, bl, packet.getSeed()
         );
-        this.field_24321 = lvt2;
-        this.world = new ClientWorld(this, lvt2, packet.getDimension(), this.chunkLoadDistance, this.client::getProfiler, this.client.worldRenderer);
         this.client.joinWorld(this.world);
         if (this.client.player == null) {
             this.client.player = this.client
@@ -1034,11 +1036,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         this.positionLookSetup = false;
         if (dimensionType != clientPlayerEntity.dimension) {
             Scoreboard scoreboard = this.world.getScoreboard();
-            class_638$class_5271 lvt6 = new class_638$class_5271(
-                packet.getSha256Seed(), this.field_24321.getDifficulty(), this.field_24321.isHardcore(), packet.getGeneratorType().getDefaultOptions()
+            boolean bl = packet.method_28120();
+            boolean bl2 = packet.method_28121();
+            class_638$class_5271 lvt8 = new class_638$class_5271(this.field_24321.getDifficulty(), this.field_24321.isHardcore(), bl2);
+            this.field_24321 = lvt8;
+            this.world = new ClientWorld(
+                this, lvt8, packet.getDimension(), this.chunkLoadDistance, this.client::getProfiler, this.client.worldRenderer, bl, packet.getSha256Seed()
             );
-            this.field_24321 = lvt6;
-            this.world = new ClientWorld(this, lvt6, packet.getDimension(), this.chunkLoadDistance, this.client::getProfiler, this.client.worldRenderer);
             this.world.setScoreboard(scoreboard);
             this.client.joinWorld(this.world);
             this.client.openScreen(new DownloadingTerrainScreen());

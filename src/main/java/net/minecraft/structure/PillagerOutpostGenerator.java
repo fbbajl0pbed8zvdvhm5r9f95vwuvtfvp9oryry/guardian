@@ -20,7 +20,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class PillagerOutpostGenerator {
     public static void addPieces(
-        ChunkGenerator<?> chunkGenerator, StructureManager structureManager, BlockPos pos, List<StructurePiece> pieces, ChunkRandom random
+        ChunkGenerator chunkGenerator, StructureManager structureManager, BlockPos pos, List<StructurePiece> pieces, ChunkRandom random
     ) {
         StructurePoolBasedGenerator.addPieces(
             new Identifier("pillager_outpost/base_plates"),

@@ -21,7 +21,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeAccess;
-import net.minecraft.world.dimension.Dimension;
 
 @Environment(EnvType.CLIENT)
 public class BackgroundRenderer {
@@ -75,10 +74,9 @@ public class BackgroundRenderer {
             float x = (float)vec3d.z;
             float y = MathHelper.clamp(MathHelper.cos(clientWorld.getSkyAngle(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeAccess biomeAccess = clientWorld.getBiomeAccess();
-            Dimension dimension = clientWorld.getDimension();
             Vec3d vec3d2 = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
             Vec3d vec3d3 = CubicSampler.sampleColor(
-                vec3d2, (ix, j, k) -> dimension.modifyFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(ix, j, k).getFogColor()), y)
+                vec3d2, (ix, j, k) -> clientWorld.method_28103().method_28112(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(ix, j, k).getFogColor()), y)
             );
             red = (float)vec3d3.getX();
             green = (float)vec3d3.getY();
@@ -92,7 +90,7 @@ public class BackgroundRenderer {
                 }
 
                 if (ab > 0.0F) {
-                    float[] fs = clientWorld.dimension.getBackgroundColor(clientWorld.getSkyAngle(f), f);
+                    float[] fs = clientWorld.method_28103().method_28109(clientWorld.getSkyAngle(f), f);
                     if (fs != null) {
                         ab *= fs[3];
                         red = red * (1.0F - ab) + fs[0] * ab;
@@ -125,7 +123,7 @@ public class BackgroundRenderer {
             lastWaterFogColorUpdateTime = -1L;
         }
 
-        double d = camera.getPos().y * clientWorld.dimension.getHorizonShadingRatio();
+        double d = camera.getPos().y * clientWorld.getLevelProperties().method_28106();
         if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
             int gb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
             if (gb < 20) {

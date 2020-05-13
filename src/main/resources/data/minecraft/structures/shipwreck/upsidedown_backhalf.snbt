@@ -7,112 +7,7 @@
                 Name: "minecraft:oak_planks"
             },
             {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_fence",
-                Properties: {
-                    east: "false",
-                    north: "false",
-                    south: "false",
-                    waterlogged: "false",
-                    west: "false"
-                }
-            },
-            {
                 Name: "minecraft:spruce_planks"
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_slab",
-                Properties: {
-                    type: "bottom",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_slab",
-                Properties: {
-                    type: "bottom",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_fence",
-                Properties: {
-                    east: "false",
-                    north: "false",
-                    south: "false",
-                    waterlogged: "false",
-                    west: "false"
-                }
             },
             {
                 Name: "minecraft:oak_log",
@@ -121,9 +16,100 @@
                 }
             },
             {
-                Name: "minecraft:structure_block",
+                Name: "minecraft:oak_stairs",
                 Properties: {
-                    mode: "data"
+                    facing: "east",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_fence",
+                Properties: {
+                    east: "false",
+                    north: "false",
+                    south: "false",
+                    waterlogged: "false",
+                    west: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_slab",
+                Properties: {
+                    type: "bottom",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_slab",
+                Properties: {
+                    type: "bottom",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_fence",
+                Properties: {
+                    east: "false",
+                    north: "false",
+                    south: "false",
+                    waterlogged: "false",
+                    west: "false"
                 }
             },
             {
@@ -136,16 +122,6 @@
                 }
             },
             {
-                Name: "minecraft:oak_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
                     facing: "west",
@@ -174,10 +150,12 @@
                 }
             },
             {
-                Name: "minecraft:chest",
+                Name: "minecraft:oak_trapdoor",
                 Properties: {
-                    facing: "east",
-                    type: "single",
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
                     waterlogged: "false"
                 }
             },
@@ -187,6 +165,28 @@
                     facing: "north",
                     half: "bottom",
                     shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:structure_block",
+                Properties: {
+                    mode: "data"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "east",
+                    type: "single",
                     waterlogged: "false"
                 }
             }
@@ -196,112 +196,7 @@
                 Name: "minecraft:jungle_planks"
             },
             {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_fence",
-                Properties: {
-                    east: "false",
-                    north: "false",
-                    south: "false",
-                    waterlogged: "false",
-                    west: "false"
-                }
-            },
-            {
                 Name: "minecraft:spruce_planks"
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_slab",
-                Properties: {
-                    type: "bottom",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_slab",
-                Properties: {
-                    type: "bottom",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_fence",
-                Properties: {
-                    east: "false",
-                    north: "false",
-                    south: "false",
-                    waterlogged: "false",
-                    west: "false"
-                }
             },
             {
                 Name: "minecraft:jungle_log",
@@ -310,9 +205,100 @@
                 }
             },
             {
-                Name: "minecraft:structure_block",
+                Name: "minecraft:jungle_stairs",
                 Properties: {
-                    mode: "data"
+                    facing: "east",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_fence",
+                Properties: {
+                    east: "false",
+                    north: "false",
+                    south: "false",
+                    waterlogged: "false",
+                    west: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_slab",
+                Properties: {
+                    type: "bottom",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_slab",
+                Properties: {
+                    type: "bottom",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_fence",
+                Properties: {
+                    east: "false",
+                    north: "false",
+                    south: "false",
+                    waterlogged: "false",
+                    west: "false"
                 }
             },
             {
@@ -325,16 +311,6 @@
                 }
             },
             {
-                Name: "minecraft:jungle_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
                     facing: "west",
@@ -360,6 +336,39 @@
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_trapdoor",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:structure_block",
+                Properties: {
+                    mode: "data"
                 }
             },
             {
@@ -369,15 +378,6 @@
                     type: "single",
                     waterlogged: "false"
                 }
-            },
-            {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
             }
         ],
         [
@@ -385,18 +385,18 @@
                 Name: "minecraft:dark_oak_planks"
             },
             {
-                Name: "minecraft:dark_oak_stairs",
+                Name: "minecraft:jungle_planks"
+            },
+            {
+                Name: "minecraft:dark_oak_log",
                 Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
+                    axis: "y"
                 }
             },
             {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    facing: "west",
+                    facing: "east",
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
@@ -413,10 +413,25 @@
                 }
             },
             {
-                Name: "minecraft:jungle_planks"
+                Name: "minecraft:dark_oak_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
             },
             {
                 Name: "minecraft:dark_oak_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
                 Properties: {
                     facing: "south",
                     half: "top",
@@ -434,17 +449,8 @@
             {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    facing: "south",
+                    facing: "north",
                     half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
                 }
@@ -452,17 +458,9 @@
             {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    facing: "north",
+                    facing: "south",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
                     waterlogged: "false"
                 }
             },
@@ -493,9 +491,67 @@
                 }
             },
             {
-                Name: "minecraft:dark_oak_log",
+                Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    axis: "y"
+                    facing: "east",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:dark_oak_trapdoor",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:dark_oak_trapdoor",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
                 }
             },
             {
@@ -505,66 +561,10 @@
                 }
             },
             {
-                Name: "minecraft:dark_oak_stairs",
-                Properties: {
-                    facing: "east",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:dark_oak_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:dark_oak_trapdoor",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:chest",
                 Properties: {
                     facing: "east",
                     type: "single",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
                     waterlogged: "false"
                 }
             }
@@ -574,18 +574,18 @@
                 Name: "minecraft:dark_oak_planks"
             },
             {
-                Name: "minecraft:dark_oak_stairs",
+                Name: "minecraft:spruce_planks"
+            },
+            {
+                Name: "minecraft:dark_oak_log",
                 Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
+                    axis: "y"
                 }
             },
             {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    facing: "west",
+                    facing: "east",
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
@@ -602,10 +602,25 @@
                 }
             },
             {
-                Name: "minecraft:spruce_planks"
+                Name: "minecraft:dark_oak_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
             },
             {
                 Name: "minecraft:dark_oak_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_stairs",
                 Properties: {
                     facing: "south",
                     half: "top",
@@ -623,17 +638,8 @@
             {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    facing: "south",
+                    facing: "north",
                     half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
                 }
@@ -641,17 +647,9 @@
             {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
-                    facing: "north",
+                    facing: "south",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
                     waterlogged: "false"
                 }
             },
@@ -682,18 +680,6 @@
                 }
             },
             {
-                Name: "minecraft:dark_oak_log",
-                Properties: {
-                    axis: "y"
-                }
-            },
-            {
-                Name: "minecraft:structure_block",
-                Properties: {
-                    mode: "data"
-                }
-            },
-            {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
                     facing: "east",
@@ -703,16 +689,6 @@
                 }
             },
             {
-                Name: "minecraft:dark_oak_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
                     facing: "west",
@@ -738,6 +714,39 @@
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:dark_oak_trapdoor",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:structure_block",
+                Properties: {
+                    mode: "data"
                 }
             },
             {
@@ -747,15 +756,6 @@
                     type: "single",
                     waterlogged: "false"
                 }
-            },
-            {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
             }
         ],
         [
@@ -763,18 +763,18 @@
                 Name: "minecraft:spruce_planks"
             },
             {
-                Name: "minecraft:spruce_stairs",
+                Name: "minecraft:oak_planks"
+            },
+            {
+                Name: "minecraft:spruce_log",
                 Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
+                    axis: "y"
                 }
             },
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "west",
+                    facing: "east",
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
@@ -791,10 +791,25 @@
                 }
             },
             {
-                Name: "minecraft:oak_planks"
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
             },
             {
                 Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
                 Properties: {
                     facing: "south",
                     half: "top",
@@ -812,17 +827,8 @@
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "south",
+                    facing: "north",
                     half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
                 }
@@ -830,17 +836,9 @@
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "north",
+                    facing: "south",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
                     waterlogged: "false"
                 }
             },
@@ -871,9 +869,67 @@
                 }
             },
             {
-                Name: "minecraft:spruce_log",
+                Name: "minecraft:spruce_stairs",
                 Properties: {
-                    axis: "y"
+                    facing: "east",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_trapdoor",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_trapdoor",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
                 }
             },
             {
@@ -883,66 +939,10 @@
                 }
             },
             {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "east",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_trapdoor",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:chest",
                 Properties: {
                     facing: "east",
                     type: "single",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
                     waterlogged: "false"
                 }
             }
@@ -952,18 +952,18 @@
                 Name: "minecraft:spruce_planks"
             },
             {
-                Name: "minecraft:spruce_stairs",
+                Name: "minecraft:jungle_planks"
+            },
+            {
+                Name: "minecraft:spruce_log",
                 Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
+                    axis: "y"
                 }
             },
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "west",
+                    facing: "east",
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
@@ -980,10 +980,25 @@
                 }
             },
             {
-                Name: "minecraft:jungle_planks"
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
             },
             {
                 Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
                 Properties: {
                     facing: "south",
                     half: "top",
@@ -1001,17 +1016,8 @@
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "south",
+                    facing: "north",
                     half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
                 }
@@ -1019,17 +1025,9 @@
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "north",
+                    facing: "south",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
                     waterlogged: "false"
                 }
             },
@@ -1060,9 +1058,67 @@
                 }
             },
             {
-                Name: "minecraft:spruce_log",
+                Name: "minecraft:spruce_stairs",
                 Properties: {
-                    axis: "y"
+                    facing: "east",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_trapdoor",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_trapdoor",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:jungle_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
                 }
             },
             {
@@ -1072,66 +1128,10 @@
                 }
             },
             {
-                Name: "minecraft:spruce_stairs",
-                Properties: {
-                    facing: "east",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:spruce_trapdoor",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:chest",
                 Properties: {
                     facing: "east",
                     type: "single",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:jungle_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
                     waterlogged: "false"
                 }
             }
@@ -1141,18 +1141,18 @@
                 Name: "minecraft:spruce_planks"
             },
             {
-                Name: "minecraft:spruce_stairs",
+                Name: "minecraft:dark_oak_planks"
+            },
+            {
+                Name: "minecraft:spruce_log",
                 Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
+                    axis: "y"
                 }
             },
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "west",
+                    facing: "east",
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
@@ -1169,10 +1169,25 @@
                 }
             },
             {
-                Name: "minecraft:dark_oak_planks"
+                Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
             },
             {
                 Name: "minecraft:spruce_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:dark_oak_stairs",
                 Properties: {
                     facing: "south",
                     half: "top",
@@ -1190,17 +1205,8 @@
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "south",
+                    facing: "north",
                     half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:dark_oak_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
                 }
@@ -1208,17 +1214,9 @@
             {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
-                    facing: "north",
+                    facing: "south",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
                     waterlogged: "false"
                 }
             },
@@ -1249,18 +1247,6 @@
                 }
             },
             {
-                Name: "minecraft:spruce_log",
-                Properties: {
-                    axis: "y"
-                }
-            },
-            {
-                Name: "minecraft:structure_block",
-                Properties: {
-                    mode: "data"
-                }
-            },
-            {
                 Name: "minecraft:spruce_stairs",
                 Properties: {
                     facing: "east",
@@ -1270,16 +1256,6 @@
                 }
             },
             {
-                Name: "minecraft:spruce_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
-                    waterlogged: "false"
-                }
-            },
-            {
                 Name: "minecraft:dark_oak_stairs",
                 Properties: {
                     facing: "west",
@@ -1305,6 +1281,39 @@
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:spruce_trapdoor",
+                Properties: {
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:dark_oak_stairs",
+                Properties: {
+                    facing: "north",
+                    half: "bottom",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:structure_block",
+                Properties: {
+                    mode: "data"
                 }
             },
             {
@@ -1314,15 +1323,6 @@
                     type: "single",
                     waterlogged: "false"
                 }
-            },
-            {
-                Name: "minecraft:dark_oak_stairs",
-                Properties: {
-                    facing: "north",
-                    half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
             }
         ],
         [
@@ -1330,18 +1330,18 @@
                 Name: "minecraft:oak_planks"
             },
             {
-                Name: "minecraft:oak_stairs",
+                Name: "minecraft:birch_planks"
+            },
+            {
+                Name: "minecraft:oak_log",
                 Properties: {
-                    facing: "east",
-                    half: "top",
-                    shape: "outer_right",
-                    waterlogged: "false"
+                    axis: "y"
                 }
             },
             {
                 Name: "minecraft:oak_stairs",
                 Properties: {
-                    facing: "west",
+                    facing: "east",
                     half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
@@ -1358,10 +1358,25 @@
                 }
             },
             {
-                Name: "minecraft:birch_planks"
+                Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "west",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
             },
             {
                 Name: "minecraft:oak_stairs",
+                Properties: {
+                    facing: "south",
+                    half: "top",
+                    shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:birch_stairs",
                 Properties: {
                     facing: "south",
                     half: "top",
@@ -1379,17 +1394,8 @@
             {
                 Name: "minecraft:oak_stairs",
                 Properties: {
-                    facing: "south",
+                    facing: "north",
                     half: "bottom",
-                    shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:birch_stairs",
-                Properties: {
-                    facing: "south",
-                    half: "top",
                     shape: "outer_right",
                     waterlogged: "false"
                 }
@@ -1397,17 +1403,9 @@
             {
                 Name: "minecraft:oak_stairs",
                 Properties: {
-                    facing: "north",
+                    facing: "south",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:chest",
-                Properties: {
-                    facing: "north",
-                    type: "single",
                     waterlogged: "false"
                 }
             },
@@ -1438,33 +1436,11 @@
                 }
             },
             {
-                Name: "minecraft:oak_log",
-                Properties: {
-                    axis: "y"
-                }
-            },
-            {
-                Name: "minecraft:structure_block",
-                Properties: {
-                    mode: "data"
-                }
-            },
-            {
                 Name: "minecraft:oak_stairs",
                 Properties: {
                     facing: "east",
                     half: "bottom",
                     shape: "outer_right",
-                    waterlogged: "false"
-                }
-            },
-            {
-                Name: "minecraft:oak_trapdoor",
-                Properties: {
-                    facing: "west",
-                    half: "bottom",
-                    open: "false",
-                    powered: "false",
                     waterlogged: "false"
                 }
             },
@@ -1497,10 +1473,12 @@
                 }
             },
             {
-                Name: "minecraft:chest",
+                Name: "minecraft:oak_trapdoor",
                 Properties: {
-                    facing: "east",
-                    type: "single",
+                    facing: "west",
+                    half: "bottom",
+                    open: "false",
+                    powered: "false",
                     waterlogged: "false"
                 }
             },
@@ -1510,6 +1488,28 @@
                     facing: "north",
                     half: "bottom",
                     shape: "outer_right",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "north",
+                    type: "single",
+                    waterlogged: "false"
+                }
+            },
+            {
+                Name: "minecraft:structure_block",
+                Properties: {
+                    mode: "data"
+                }
+            },
+            {
+                Name: "minecraft:chest",
+                Properties: {
+                    facing: "east",
+                    type: "single",
                     waterlogged: "false"
                 }
             }
@@ -1526,6 +1526,22 @@
         },
         {
             pos: [
+                1,
+                0,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                0,
+                14
+            ],
+            state: 0
+        },
+        {
+            pos: [
                 3,
                 0,
                 9
@@ -1550,38 +1566,6 @@
         },
         {
             pos: [
-                7,
-                0,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                0,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                0,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                0,
-                14
-            ],
-            state: 0
-        },
-        {
-            pos: [
                 6,
                 0,
                 14
@@ -1590,387 +1574,107 @@
         },
         {
             pos: [
-                0,
+                7,
                 0,
                 9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                0,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                1,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                1,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                1,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                1,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                1,
+                10
             ],
             state: 1
         },
         {
             pos: [
-                8,
-                0,
-                9
+                1,
+                1,
+                11
             ],
-            state: 2
+            state: 0
         },
         {
             pos: [
-                0,
-                0,
+                1,
+                1,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                1,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                1,
                 10
             ],
             state: 1
         },
         {
             pos: [
-                8,
-                0,
-                10
-            ],
-            state: 2
-        },
-        {
-            pos: [
-                0,
-                0,
+                2,
+                1,
                 11
             ],
             state: 1
         },
         {
             pos: [
-                1,
-                0,
-                11
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                7,
-                0,
-                11
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                8,
-                0,
-                11
-            ],
-            state: 2
-        },
-        {
-            pos: [
-                1,
-                0,
-                12
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                7,
-                0,
-                12
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                3,
-                0,
-                14
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                5,
-                0,
-                14
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                3,
-                0,
-                15
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                4,
-                0,
-                15
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                5,
-                0,
-                15
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                0,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                1,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                0,
-                1,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                2,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                1,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                8,
-                1,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                0,
-                1,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                1,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                1,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                1,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                1,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                1,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                1,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                1,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                8,
-                1,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                1,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
                 2,
                 1,
                 12
             ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                1,
-                12
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                1,
-                12
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                1,
-                12
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                1,
-                12
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                1,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                1,
-                13
-            ],
-            state: 0
+            state: 1
         },
         {
             pos: [
@@ -1978,47 +1682,7 @@
                 1,
                 13
             ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                1,
-                13
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                1,
-                13
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                1,
-                13
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                1,
-                13
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                1,
-                13
-            ],
-            state: 0
+            state: 1
         },
         {
             pos: [
@@ -2032,6 +1696,46 @@
             pos: [
                 3,
                 1,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                1,
+                10
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                1,
+                11
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                1,
+                12
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                1,
+                13
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                1,
                 14
             ],
             state: 0
@@ -2040,25 +1744,49 @@
             pos: [
                 4,
                 1,
-                14
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                1,
-                14
+                9
             ],
             state: 0
         },
         {
             pos: [
-                6,
+                4,
+                1,
+                10
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                1,
+                11
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                1,
+                12
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                1,
+                13
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
                 1,
                 14
             ],
-            state: 0
+            state: 1
         },
         {
             pos: [
@@ -2070,15 +1798,1767 @@
         },
         {
             pos: [
-                0,
+                5,
                 1,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                1,
+                10
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                1,
+                11
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                1,
+                12
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                1,
+                13
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                1,
+                14
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                1,
+                10
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                1,
+                11
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                1,
+                12
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                1,
+                13
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                1,
+                14
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                1,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                1,
+                10
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                1,
+                11
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                1,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                1,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                1,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                1,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                1,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                2,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                2,
                 8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                2,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                2,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                2,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                2,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                2,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                2,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                2,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                2,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                2,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                2,
+                14
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                2,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                2,
+                14
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                2,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                2,
+                8
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                2,
+                8
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                2,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                2,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                2,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                2,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                2,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                2,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                2,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                2,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                3,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                0,
+                3,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                3,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                3,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                3,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                3,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                3,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                3,
+                4
+            ],
+            state: 2
+        },
+        {
+            pos: [
+                4,
+                3,
+                14
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                3,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                3,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                3,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                3,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                3,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                3,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                3,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                8,
+                3,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                4,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                1,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                1,
+                4,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                4,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                4,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                4,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                4,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                4,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                2,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                2,
+                4,
+                6
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                2,
+                4,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                4,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                4,
+                6
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                3,
+                4,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                4,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                4,
+                4
+            ],
+            state: 2
+        },
+        {
+            pos: [
+                4,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                4,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                4,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                4,
+                6
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                4,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                4,
+                13
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                4,
+                2
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                4,
+                3
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                4,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                4,
+                6
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                6,
+                4,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                4,
+                1
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                4,
+                2
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                4,
+                3
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                4,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                4,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                7,
+                4,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                4,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                4,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                4,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                4,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                5,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                5,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                5,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                1,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                5,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                5,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                5,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                5,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                5,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                5,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                5,
+                4
+            ],
+            state: 2
+        },
+        {
+            pos: [
+                4,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                5,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                5,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                5,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                5,
+                12
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                5,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                5,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                5,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                5,
+                12
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                5,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                5,
+                2
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                5,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                5,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                5,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                7,
+                5,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                6,
+                2
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                6,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                6,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                6,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                2,
+                6,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                6,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                6,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                6,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                6,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                6,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                6,
+                4
+            ],
+            state: 2
+        },
+        {
+            pos: [
+                4,
+                6,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                6,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                6,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                6,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                6,
+                12
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                6,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                6,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                6,
+                10
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                6,
+                11
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                6,
+                2
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                6,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                6,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                6,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                6,
+                6,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                1
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                2
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                3
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                3,
+                7,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                2
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                3
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                9
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                7,
+                10
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                7,
+                11
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                5,
+                7,
+                3
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                7,
+                4
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                7,
+                5
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                7,
+                6
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                7,
+                7
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                5,
+                7,
+                8
+            ],
+            state: 0
+        },
+        {
+            pos: [
+                4,
+                8,
+                1
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                2
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                3
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                4
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                5
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                6
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                7
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                4,
+                8,
+                8
+            ],
+            state: 1
+        },
+        {
+            pos: [
+                0,
+                0,
+                9
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                0,
+                0,
+                10
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                0,
+                0,
+                11
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                1,
+                0,
+                11
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                1,
+                0,
+                12
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                3,
+                0,
+                14
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                3,
+                0,
+                15
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                4,
+                0,
+                15
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                5,
+                0,
+                14
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                5,
+                0,
+                15
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                7,
+                0,
+                11
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                7,
+                0,
+                12
+            ],
+            state: 4
+        },
+        {
+            pos: [
+                8,
+                0,
+                9
             ],
             state: 5
         },
         {
             pos: [
-                3,
+                8,
+                0,
+                10
+            ],
+            state: 5
+        },
+        {
+            pos: [
+                8,
+                0,
+                11
+            ],
+            state: 5
+        },
+        {
+            pos: [
+                0,
                 1,
                 8
             ],
@@ -2086,15 +3566,63 @@
         },
         {
             pos: [
-                4,
+                2,
                 1,
-                8
+                9
             ],
             state: 7
         },
         {
             pos: [
+                3,
+                1,
+                8
+            ],
+            state: 8
+        },
+        {
+            pos: [
+                3,
+                1,
+                15
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                4,
+                1,
+                8
+            ],
+            state: 10
+        },
+        {
+            pos: [
                 5,
+                1,
+                8
+            ],
+            state: 8
+        },
+        {
+            pos: [
+                5,
+                1,
+                15
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                6,
+                1,
+                9
+            ],
+            state: 7
+        },
+        {
+            pos: [
+                8,
                 1,
                 8
             ],
@@ -2102,8 +3630,336 @@
         },
         {
             pos: [
-                8,
+                0,
+                2,
+                6
+            ],
+            state: 6
+        },
+        {
+            pos: [
                 1,
+                2,
+                7
+            ],
+            state: 7
+        },
+        {
+            pos: [
+                2,
+                2,
+                8
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                2,
+                2,
+                9
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                2,
+                2,
+                13
+            ],
+            state: 13
+        },
+        {
+            pos: [
+                2,
+                2,
+                14
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                3,
+                2,
+                8
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                3,
+                2,
+                9
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                4,
+                2,
+                9
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                5,
+                2,
+                8
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                5,
+                2,
+                9
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                6,
+                2,
+                9
+            ],
+            state: 12
+        },
+        {
+            pos: [
+                6,
+                2,
+                13
+            ],
+            state: 13
+        },
+        {
+            pos: [
+                6,
+                2,
+                14
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                7,
+                2,
+                7
+            ],
+            state: 7
+        },
+        {
+            pos: [
+                8,
+                2,
+                6
+            ],
+            state: 6
+        },
+        {
+            pos: [
+                0,
+                3,
+                9
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                0,
+                3,
+                10
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                0,
+                3,
+                11
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                1,
+                3,
+                6
+            ],
+            state: 7
+        },
+        {
+            pos: [
+                1,
+                3,
+                10
+            ],
+            state: 5
+        },
+        {
+            pos: [
+                1,
+                3,
+                13
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                3,
+                3,
+                13
+            ],
+            state: 6
+        },
+        {
+            pos: [
+                3,
+                3,
+                14
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                4,
+                3,
+                13
+            ],
+            state: 6
+        },
+        {
+            pos: [
+                5,
+                3,
+                13
+            ],
+            state: 6
+        },
+        {
+            pos: [
+                5,
+                3,
+                14
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                7,
+                3,
+                6
+            ],
+            state: 7
+        },
+        {
+            pos: [
+                7,
+                3,
+                10
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                7,
+                3,
+                13
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                8,
+                3,
+                9
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                3,
+                10
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                3,
+                11
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                0,
+                4,
+                4
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                0,
+                4,
+                5
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                0,
+                4,
+                6
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                0,
+                4,
+                7
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                0,
+                4,
+                8
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                4,
+                11
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                4,
+                12
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                4,
+                3
+            ],
+            state: 15
+        },
+        {
+            pos: [
+                2,
+                4,
                 8
             ],
             state: 5
@@ -2111,234 +3967,618 @@
         {
             pos: [
                 2,
-                1,
-                9
+                4,
+                13
             ],
-            state: 8
-        },
-        {
-            pos: [
-                6,
-                1,
-                9
-            ],
-            state: 8
+            state: 9
         },
         {
             pos: [
                 3,
-                1,
-                15
+                4,
+                3
+            ],
+            state: 16
+        },
+        {
+            pos: [
+                4,
+                4,
+                3
+            ],
+            state: 16
+        },
+        {
+            pos: [
+                4,
+                4,
+                6
+            ],
+            state: 17
+        },
+        {
+            pos: [
+                4,
+                4,
+                7
+            ],
+            state: 8
+        },
+        {
+            pos: [
+                4,
+                4,
+                14
             ],
             state: 9
         },
         {
             pos: [
                 5,
-                1,
-                15
+                4,
+                2
+            ],
+            state: 18
+        },
+        {
+            pos: [
+                5,
+                4,
+                3
+            ],
+            state: 16
+        },
+        {
+            pos: [
+                6,
+                4,
+                8
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                6,
+                4,
+                13
             ],
             state: 9
         },
         {
             pos: [
-                0,
-                2,
-                7
+                7,
+                4,
+                11
             ],
-            state: 0
+            state: 11
         },
         {
             pos: [
-                2,
-                2,
-                7
+                7,
+                4,
+                12
             ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                2,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                2,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                2,
-                7
-            ],
-            state: 0
+            state: 11
         },
         {
             pos: [
                 8,
-                2,
-                7
+                4,
+                1
             ],
-            state: 0
+            state: 11
         },
         {
             pos: [
-                0,
-                2,
+                8,
+                4,
+                2
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                4,
+                3
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                4,
+                4
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                4,
+                5
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                4,
+                6
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                4,
+                7
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                8,
+                4,
                 8
             ],
-            state: 0
+            state: 11
         },
         {
             pos: [
                 1,
-                2,
-                8
+                5,
+                9
             ],
-            state: 0
+            state: 14
         },
         {
             pos: [
-                6,
+                1,
+                5,
+                10
+            ],
+            state: 14
+        },
+        {
+            pos: [
                 2,
-                8
+                5,
+                12
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                3,
+                5,
+                13
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                4,
+                5,
+                13
             ],
             state: 4
         },
         {
             pos: [
-                7,
-                2,
-                8
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                8,
-                2,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                0,
-                2,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                2,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                2,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                2,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                0,
-                2,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                2,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                2,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                2,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                2,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                2,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                2,
+                5,
+                5,
                 13
             ],
-            state: 0
+            state: 9
+        },
+        {
+            pos: [
+                6,
+                5,
+                12
+            ],
+            state: 9
         },
         {
             pos: [
                 7,
-                2,
-                13
+                5,
+                9
             ],
-            state: 0
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                5,
+                10
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                1,
+                6,
+                3
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                6,
+                4
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                6,
+                5
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                6,
+                6
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                6,
+                7
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                1,
+                6,
+                8
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                6,
+                3
+            ],
+            state: 5
+        },
+        {
+            pos: [
+                2,
+                6,
+                6
+            ],
+            state: 5
+        },
+        {
+            pos: [
+                2,
+                6,
+                9
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                6,
+                10
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                6,
+                11
+            ],
+            state: 9
         },
         {
             pos: [
                 3,
-                2,
-                14
+                6,
+                12
             ],
-            state: 0
+            state: 9
         },
         {
             pos: [
                 5,
-                2,
-                14
+                6,
+                12
             ],
-            state: 0
+            state: 9
+        },
+        {
+            pos: [
+                6,
+                6,
+                3
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                6,
+                6,
+                6
+            ],
+            state: 3
+        },
+        {
+            pos: [
+                6,
+                6,
+                9
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                6,
+                10
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                6,
+                11
+            ],
+            state: 9
+        },
+        {
+            pos: [
+                7,
+                6,
+                2
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                6,
+                3
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                6,
+                4
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                6,
+                5
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                6,
+                6
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                6,
+                7
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                7,
+                6,
+                8
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                2,
+                7,
+                3
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                7,
+                4
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                7,
+                5
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                7,
+                6
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                7,
+                7
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                2,
+                7,
+                8
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                3,
+                7,
+                9
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                3,
+                7,
+                10
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                3,
+                7,
+                11
+            ],
+            state: 14
+        },
+        {
+            pos: [
+                4,
+                7,
+                12
+            ],
+            state: 19
+        },
+        {
+            pos: [
+                5,
+                7,
+                9
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                5,
+                7,
+                10
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                5,
+                7,
+                11
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                0
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                1
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                2
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                3
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                4
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                5
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                6
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                7
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                6,
+                7,
+                8
+            ],
+            state: 11
+        },
+        {
+            pos: [
+                4,
+                8,
+                9
+            ],
+            state: 19
         },
         {
             nbt: {
@@ -2351,327 +4591,7 @@
                 2,
                 12
             ],
-            state: 10
-        },
-        {
-            pos: [
-                0,
-                2,
-                6
-            ],
-            state: 5
-        },
-        {
-            pos: [
-                8,
-                2,
-                6
-            ],
-            state: 5
-        },
-        {
-            pos: [
-                1,
-                2,
-                7
-            ],
-            state: 8
-        },
-        {
-            pos: [
-                7,
-                2,
-                7
-            ],
-            state: 8
-        },
-        {
-            pos: [
-                2,
-                2,
-                8
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                3,
-                2,
-                8
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                5,
-                2,
-                8
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                2,
-                2,
-                9
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                3,
-                2,
-                9
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                4,
-                2,
-                9
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                5,
-                2,
-                9
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                6,
-                2,
-                9
-            ],
-            state: 12
-        },
-        {
-            pos: [
-                2,
-                2,
-                13
-            ],
-            state: 13
-        },
-        {
-            pos: [
-                6,
-                2,
-                13
-            ],
-            state: 13
-        },
-        {
-            pos: [
-                2,
-                2,
-                14
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                6,
-                2,
-                14
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                4,
-                3,
-                4
-            ],
-            state: 14
-        },
-        {
-            pos: [
-                0,
-                3,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                3,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                0,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                3,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                0,
-                3,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                3,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                3,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                3,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                3,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                3,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                3,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                3,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                3,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                3,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                3,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                3,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                3,
-                14
-            ],
-            state: 0
+            state: 20
         },
         {
             nbt: {
@@ -2700,1015 +4620,7 @@
                 3,
                 12
             ],
-            state: 15
-        },
-        {
-            pos: [
-                1,
-                3,
-                6
-            ],
-            state: 8
-        },
-        {
-            pos: [
-                7,
-                3,
-                6
-            ],
-            state: 8
-        },
-        {
-            pos: [
-                0,
-                3,
-                9
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                8,
-                3,
-                9
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                3,
-                10
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                1,
-                3,
-                10
-            ],
-            state: 2
-        },
-        {
-            pos: [
-                7,
-                3,
-                10
-            ],
-            state: 1
-        },
-        {
-            pos: [
-                8,
-                3,
-                10
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                3,
-                11
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                8,
-                3,
-                11
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                1,
-                3,
-                13
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                3,
-                3,
-                13
-            ],
-            state: 5
-        },
-        {
-            pos: [
-                4,
-                3,
-                13
-            ],
-            state: 5
-        },
-        {
-            pos: [
-                5,
-                3,
-                13
-            ],
-            state: 5
-        },
-        {
-            pos: [
-                7,
-                3,
-                13
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                3,
-                3,
-                14
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                5,
-                3,
-                14
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                7,
-                4,
-                1
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                4,
-                2
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                4,
-                2
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                4,
-                3
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                4,
-                3
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                1,
-                4,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                2,
-                4,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                4,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                4,
-                4
-            ],
-            state: 14
-        },
-        {
-            pos: [
-                5,
-                4,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                4,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                4,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                1,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                2,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                4,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                1,
-                4,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                4,
-                6
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                3,
-                4,
-                6
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                4,
-                6
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                4,
-                6
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                7,
-                4,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                4,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                4,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                4,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                4,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                4,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                4,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                4,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                4,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                4,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                4,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                4,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                4,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                4,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                4,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                4,
-                13
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                8,
-                4,
-                1
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                5,
-                4,
-                2
-            ],
-            state: 17
-        },
-        {
-            pos: [
-                8,
-                4,
-                2
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                4,
-                3
-            ],
-            state: 18
-        },
-        {
-            pos: [
-                3,
-                4,
-                3
-            ],
-            state: 19
-        },
-        {
-            pos: [
-                4,
-                4,
-                3
-            ],
-            state: 19
-        },
-        {
-            pos: [
-                5,
-                4,
-                3
-            ],
-            state: 19
-        },
-        {
-            pos: [
-                8,
-                4,
-                3
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                4,
-                4
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                8,
-                4,
-                4
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                4,
-                5
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                8,
-                4,
-                5
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                4,
-                6
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                4,
-                4,
-                6
-            ],
-            state: 20
-        },
-        {
-            pos: [
-                8,
-                4,
-                6
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                4,
-                7
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                4,
-                4,
-                7
-            ],
-            state: 6
-        },
-        {
-            pos: [
-                8,
-                4,
-                7
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                0,
-                4,
-                8
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                2,
-                4,
-                8
-            ],
-            state: 2
-        },
-        {
-            pos: [
-                6,
-                4,
-                8
-            ],
-            state: 1
-        },
-        {
-            pos: [
-                8,
-                4,
-                8
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                4,
-                11
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                4,
-                11
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                4,
-                12
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                4,
-                12
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                4,
-                13
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                6,
-                4,
-                13
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                4,
-                4,
-                14
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                7,
-                5,
-                2
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                5,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                5,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                5,
-                4
-            ],
-            state: 14
-        },
-        {
-            pos: [
-                6,
-                5,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                5,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                5,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                5,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                5,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                5,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                5,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                5,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                1,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                7,
-                5,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                5,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                5,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                5,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                5,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                5,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                5,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                5,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                5,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                5,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                5,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                5,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                5,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                5,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                5,
-                12
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                5,
-                12
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                5,
-                5,
-                12
-            ],
-            state: 0
+            state: 21
         },
         {
             nbt: {
@@ -3721,279 +4633,7 @@
                 5,
                 5
             ],
-            state: 21
-        },
-        {
-            pos: [
-                1,
-                5,
-                9
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                5,
-                9
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                5,
-                10
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                5,
-                10
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                5,
-                12
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                6,
-                5,
-                12
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                3,
-                5,
-                13
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                4,
-                5,
-                13
-            ],
-            state: 3
-        },
-        {
-            pos: [
-                5,
-                5,
-                13
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                2,
-                6,
-                2
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                6,
-                2
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                6,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                6,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                6,
-                4
-            ],
-            state: 14
-        },
-        {
-            pos: [
-                6,
-                6,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                6,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                6,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                6,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                6,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                2,
-                6,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                6,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                6,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                6,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                6,
-                6,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                6,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                6,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                6,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                6,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                6,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                6,
-                10
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                6,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                6,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                6,
-                11
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                6,
-                12
-            ],
-            state: 4
+            state: 22
         },
         {
             nbt: {
@@ -4022,647 +4662,7 @@
                 6,
                 5
             ],
-            state: 15
-        },
-        {
-            pos: [
-                7,
-                6,
-                2
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                6,
-                3
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                2,
-                6,
-                3
-            ],
-            state: 2
-        },
-        {
-            pos: [
-                6,
-                6,
-                3
-            ],
-            state: 1
-        },
-        {
-            pos: [
-                7,
-                6,
-                3
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                6,
-                4
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                6,
-                4
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                6,
-                5
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                6,
-                5
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                6,
-                6
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                2,
-                6,
-                6
-            ],
-            state: 2
-        },
-        {
-            pos: [
-                6,
-                6,
-                6
-            ],
-            state: 1
-        },
-        {
-            pos: [
-                7,
-                6,
-                6
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                6,
-                7
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                6,
-                7
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                1,
-                6,
-                8
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                7,
-                6,
-                8
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                6,
-                9
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                6,
-                9
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                6,
-                10
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                6,
-                10
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                6,
-                11
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                6,
-                6,
-                11
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                3,
-                6,
-                12
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                5,
-                6,
-                12
-            ],
-            state: 9
-        },
-        {
-            pos: [
-                3,
-                7,
-                1
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                2
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                2
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                3
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                3
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                7,
-                3
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                7,
-                4
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                7,
-                5
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                7,
-                6
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                7,
-                7
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                3,
-                7,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                5,
-                7,
-                8
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                9
-            ],
-            state: 0
-        },
-        {
-            pos: [
-                4,
-                7,
-                10
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                7,
-                11
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                6,
-                7,
-                0
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                6,
-                7,
-                1
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                6,
-                7,
-                2
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                7,
-                3
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                7,
-                3
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                7,
-                4
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                7,
-                4
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                7,
-                5
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                7,
-                5
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                7,
-                6
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                7,
-                6
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                7,
-                7
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                7,
-                7
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                2,
-                7,
-                8
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                6,
-                7,
-                8
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                3,
-                7,
-                9
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                5,
-                7,
-                9
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                3,
-                7,
-                10
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                5,
-                7,
-                10
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                3,
-                7,
-                11
-            ],
-            state: 16
-        },
-        {
-            pos: [
-                5,
-                7,
-                11
-            ],
-            state: 11
-        },
-        {
-            pos: [
-                4,
-                7,
-                12
-            ],
-            state: 22
-        },
-        {
-            pos: [
-                4,
-                8,
-                1
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                2
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                3
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                4
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                5
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                6
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                7
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                8
-            ],
-            state: 4
-        },
-        {
-            pos: [
-                4,
-                8,
-                9
-            ],
-            state: 22
+            state: 21
         }
     ]
 }

@@ -396,12 +396,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         public void recreate() {
             try {
                 this.client.openScreen(new ProgressScreen());
-                CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen);
 
                 try (LevelStorage.Session session = this.client.getLevelStorage().createSession(this.level.getName())) {
-                    class_5219 lvt4 = session.readLevelProperties();
-                    if (lvt4 != null) {
-                        createWorldScreen.recreateLevel(lvt4);
+                    class_5219 lvt3 = session.readLevelProperties();
+                    if (lvt3 != null) {
+                        CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen, lvt3);
                         if (this.level.isLegacyCustomizedWorld()) {
                             this.client
                                 .openScreen(

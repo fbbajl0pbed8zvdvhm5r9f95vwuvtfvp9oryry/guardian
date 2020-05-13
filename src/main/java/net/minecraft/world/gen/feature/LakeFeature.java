@@ -8,12 +8,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.IWorld;
 import net.minecraft.world.LightType;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
 public class LakeFeature extends Feature<SingleStateFeatureConfig> {
     private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.getDefaultState();
@@ -23,14 +22,14 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
     }
 
     public boolean generate(
-        IWorld iWorld,
+        ServerWorldAccess serverWorldAccess,
         StructureAccessor structureAccessor,
-        ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
+        ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
         SingleStateFeatureConfig singleStateFeatureConfig
     ) {
-        while (blockPos.getY() > 5 && iWorld.isAir(blockPos)) {
+        while (blockPos.getY() > 5 && serverWorldAccess.isAir(blockPos)) {
             blockPos = blockPos.down();
         }
 
@@ -39,7 +38,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
         }
 
         blockPos = blockPos.down(4);
-        if (structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(blockPos), Feature.VILLAGE, iWorld).findAny().isPresent()) {
+        if (structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(blockPos), Feature.VILLAGE).findAny().isPresent()) {
             return false;
         }
 
@@ -82,12 +81,12 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = iWorld.getBlockState(blockPos.add(s, u, t)).getMaterial();
+                        Material material = serverWorldAccess.getBlockState(blockPos.add(s, u, t)).getMaterial();
                         if (u >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && iWorld.getBlockState(blockPos.add(s, u, t)) != singleStateFeatureConfig.state) {
+                        if (u < 4 && !material.isSolid() && serverWorldAccess.getBlockState(blockPos.add(s, u, t)) != singleStateFeatureConfig.state) {
                             return false;
                         }
                     }
@@ -99,7 +98,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        iWorld.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : singleStateFeatureConfig.state, 2);
+                        serverWorldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : singleStateFeatureConfig.state, 2);
                     }
                 }
             }
@@ -110,12 +109,13 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (isDirt(iWorld.getBlockState(blockPos2).getBlock()) && iWorld.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
-                            Biome biome = iWorld.getBiome(blockPos2);
+                        if (isDirt(serverWorldAccess.getBlockState(blockPos2).getBlock())
+                            && serverWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
+                            Biome biome = serverWorldAccess.getBiome(blockPos2);
                             if (biome.getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {
-                                iWorld.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
+                                serverWorldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
                             } else {
-                                iWorld.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), 2);
+                                serverWorldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), 2);
                             }
                         }
                     }
@@ -136,8 +136,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && iWorld.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
-                            iWorld.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), 2);
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && serverWorldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
+                            serverWorldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), 2);
                         }
                     }
                 }
@@ -149,8 +149,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (iWorld.getBiome(blockPos3).canSetIce(iWorld, blockPos3, false)) {
-                        iWorld.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
+                    if (serverWorldAccess.getBiome(blockPos3).canSetIce(serverWorldAccess, blockPos3, false)) {
+                        serverWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
                     }
                 }
             }

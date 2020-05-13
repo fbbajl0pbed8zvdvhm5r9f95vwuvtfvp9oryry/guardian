@@ -36,7 +36,7 @@ public class ClientChunkManager extends ChunkManager {
     public ClientChunkManager(ClientWorld world, int loadDistance) {
         this.world = world;
         this.emptyChunk = new EmptyChunk(world, new ChunkPos(0, 0));
-        this.lightingProvider = new LightingProvider(this, true, world.getDimension().hasSkyLight());
+        this.lightingProvider = new LightingProvider(this, true, world.method_27983().hasSkyLight());
         this.chunks = new ClientChunkManager.ClientChunkMap(getChunkMapRadius(loadDistance));
     }
 
@@ -118,8 +118,7 @@ public class ClientChunkManager extends ChunkManager {
         return worldChunk;
     }
 
-    @Override
-    public void tick(BooleanSupplier shouldKeepTicking) {
+    public void method_28102(BooleanSupplier booleanSupplier) {
     }
 
     public void setChunkMapCenter(int x, int z) {

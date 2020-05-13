@@ -8,10 +8,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.predicate.block.BlockStatePredicate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.IWorld;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
 public class DesertWellFeature extends Feature<DefaultFeatureConfig> {
     private static final BlockStatePredicate CAN_GENERATE = BlockStatePredicate.forBlock(Blocks.SAND);
@@ -24,26 +23,26 @@ public class DesertWellFeature extends Feature<DefaultFeatureConfig> {
     }
 
     public boolean generate(
-        IWorld iWorld,
+        ServerWorldAccess serverWorldAccess,
         StructureAccessor structureAccessor,
-        ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
+        ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
         DefaultFeatureConfig defaultFeatureConfig
     ) {
         blockPos = blockPos.up();
 
-        while (iWorld.isAir(blockPos) && blockPos.getY() > 2) {
+        while (serverWorldAccess.isAir(blockPos) && blockPos.getY() > 2) {
             blockPos = blockPos.down();
         }
 
-        if (!CAN_GENERATE.test(iWorld.getBlockState(blockPos))) {
+        if (!CAN_GENERATE.test(serverWorldAccess.getBlockState(blockPos))) {
             return false;
         }
 
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
-                if (iWorld.isAir(blockPos.add(i, -1, j)) && iWorld.isAir(blockPos.add(i, -2, j))) {
+                if (serverWorldAccess.isAir(blockPos.add(i, -1, j)) && serverWorldAccess.isAir(blockPos.add(i, -2, j))) {
                     return false;
                 }
             }
@@ -52,45 +51,45 @@ public class DesertWellFeature extends Feature<DefaultFeatureConfig> {
         for (int k = -1; k <= 0; k++) {
             for (int l = -2; l <= 2; l++) {
                 for (int m = -2; m <= 2; m++) {
-                    iWorld.setBlockState(blockPos.add(l, k, m), this.wall, 2);
+                    serverWorldAccess.setBlockState(blockPos.add(l, k, m), this.wall, 2);
                 }
             }
         }
 
-        iWorld.setBlockState(blockPos, this.fluidInside, 2);
+        serverWorldAccess.setBlockState(blockPos, this.fluidInside, 2);
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
-            iWorld.setBlockState(blockPos.offset(direction), this.fluidInside, 2);
+            serverWorldAccess.setBlockState(blockPos.offset(direction), this.fluidInside, 2);
         }
 
         for (int n = -2; n <= 2; n++) {
             for (int o = -2; o <= 2; o++) {
                 if (n == -2 || n == 2 || o == -2 || o == 2) {
-                    iWorld.setBlockState(blockPos.add(n, 1, o), this.wall, 2);
+                    serverWorldAccess.setBlockState(blockPos.add(n, 1, o), this.wall, 2);
                 }
             }
         }
 
-        iWorld.setBlockState(blockPos.add(2, 1, 0), this.slab, 2);
-        iWorld.setBlockState(blockPos.add(-2, 1, 0), this.slab, 2);
-        iWorld.setBlockState(blockPos.add(0, 1, 2), this.slab, 2);
-        iWorld.setBlockState(blockPos.add(0, 1, -2), this.slab, 2);
+        serverWorldAccess.setBlockState(blockPos.add(2, 1, 0), this.slab, 2);
+        serverWorldAccess.setBlockState(blockPos.add(-2, 1, 0), this.slab, 2);
+        serverWorldAccess.setBlockState(blockPos.add(0, 1, 2), this.slab, 2);
+        serverWorldAccess.setBlockState(blockPos.add(0, 1, -2), this.slab, 2);
 
         for (int p = -1; p <= 1; p++) {
             for (int q = -1; q <= 1; q++) {
                 if (p == 0 && q == 0) {
-                    iWorld.setBlockState(blockPos.add(p, 4, q), this.wall, 2);
+                    serverWorldAccess.setBlockState(blockPos.add(p, 4, q), this.wall, 2);
                 } else {
-                    iWorld.setBlockState(blockPos.add(p, 4, q), this.slab, 2);
+                    serverWorldAccess.setBlockState(blockPos.add(p, 4, q), this.slab, 2);
                 }
             }
         }
 
         for (int r = 1; r <= 3; r++) {
-            iWorld.setBlockState(blockPos.add(-1, r, -1), this.wall, 2);
-            iWorld.setBlockState(blockPos.add(-1, r, 1), this.wall, 2);
-            iWorld.setBlockState(blockPos.add(1, r, -1), this.wall, 2);
-            iWorld.setBlockState(blockPos.add(1, r, 1), this.wall, 2);
+            serverWorldAccess.setBlockState(blockPos.add(-1, r, -1), this.wall, 2);
+            serverWorldAccess.setBlockState(blockPos.add(-1, r, 1), this.wall, 2);
+            serverWorldAccess.setBlockState(blockPos.add(1, r, -1), this.wall, 2);
+            serverWorldAccess.setBlockState(blockPos.add(1, r, 1), this.wall, 2);
         }
 
         return true;

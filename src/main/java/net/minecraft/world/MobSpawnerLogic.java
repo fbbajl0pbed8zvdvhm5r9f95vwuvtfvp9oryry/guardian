@@ -50,12 +50,7 @@ public abstract class MobSpawnerLogic {
         } catch (InvalidIdentifierException invalidIdentifierException) {
             BlockPos blockPos = this.getPos();
             LOGGER.warn(
-                "Invalid entity id '{}' at spawner {}:[{},{},{}]",
-                string,
-                this.getWorld().dimension.getType(),
-                blockPos.getX(),
-                blockPos.getY(),
-                blockPos.getZ()
+                "Invalid entity id '{}' at spawner {}:[{},{},{}]", string, this.getWorld().method_27983(), blockPos.getX(), blockPos.getY(), blockPos.getZ()
             );
             return null;
         }

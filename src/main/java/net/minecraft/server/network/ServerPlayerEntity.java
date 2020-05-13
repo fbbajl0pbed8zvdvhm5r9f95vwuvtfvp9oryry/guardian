@@ -114,6 +114,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.TraderOfferList;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.dimension.DimensionType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -173,7 +174,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     private void moveToSpawn(ServerWorld world) {
         BlockPos blockPos = world.method_27911();
-        if (world.dimension.hasSkyLight() && world.getServer().method_27728().getGameMode() != GameMode.ADVENTURE) {
+        if (world.method_27983().hasSkyLight() && world.getServer().method_27728().getGameMode() != GameMode.ADVENTURE) {
             int i = Math.max(0, this.server.getSpawnRadius(world));
             int j = MathHelper.floor(world.getWorldBorder().getDistanceInsideBorder(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
@@ -194,7 +195,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
                 int q = (o + n * p) % k;
                 int r = q % (i * 2 + 1);
                 int s = q / (i * 2 + 1);
-                BlockPos blockPos2 = world.getDimension().getTopSpawningBlockPosition(blockPos.getX() + r - i, blockPos.getZ() + s - i, false);
+                BlockPos blockPos2 = world.getDimension().getTopSpawningBlockPosition(world.getSeed(), blockPos.getX() + r - i, blockPos.getZ() + s - i, false);
                 if (blockPos2 != null) {
                     this.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
                     if (world.doesNotCollide(this)) {
@@ -604,7 +605,12 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(
-                        newDimension, class_5217.method_27418(lvt5.getSeed()), lvt5.getGeneratorType(), this.interactionManager.getGameMode(), true
+                        newDimension,
+                        BiomeAccess.method_27984(serverWorld2.getSeed()),
+                        this.interactionManager.getGameMode(),
+                        serverWorld2.method_27982(),
+                        serverWorld2.method_28125(),
+                        true
                     )
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(lvt5.getDifficulty(), lvt5.isDifficultyLocked()));
@@ -695,8 +701,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     private void dimensionChanged(ServerWorld targetWorld) {
-        DimensionType dimensionType = targetWorld.dimension.getType();
-        DimensionType dimensionType2 = this.world.dimension.getType();
+        DimensionType dimensionType = targetWorld.method_27983();
+        DimensionType dimensionType2 = this.world.method_27983();
         Criteria.CHANGED_DIMENSION.trigger(this, dimensionType, dimensionType2);
         if (dimensionType == DimensionType.THE_NETHER && dimensionType2 == DimensionType.OVERWORLD && this.enteredNetherPos != null) {
             Criteria.NETHER_TRAVEL.trigger(this, this.enteredNetherPos);
@@ -738,7 +744,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             return Either.left(PlayerEntity.SleepFailureReason.OTHER_PROBLEM);
         }
 
-        if (!this.world.dimension.hasVisibleSky()) {
+        if (!this.world.getDimension().hasVisibleSky()) {
             return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_HERE);
         }
 
@@ -750,7 +756,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             return Either.left(PlayerEntity.SleepFailureReason.OBSTRUCTED);
         }
 
-        this.setSpawnPoint(this.world.getDimension().getType(), pos, false, true);
+        this.setSpawnPoint(this.world.method_27983(), pos, false, true);
         if (this.world.isDay()) {
             return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_NOW);
         }
@@ -1341,12 +1347,17 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.networkHandler.requestTeleport(x, y, z, yaw, pitch);
         } else {
             ServerWorld serverWorld = this.getServerWorld();
-            this.dimension = targetWorld.dimension.getType();
+            this.dimension = targetWorld.method_27983();
             class_5217 lvt11 = targetWorld.getLevelProperties();
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(
-                        this.dimension, class_5217.method_27418(lvt11.getSeed()), lvt11.getGeneratorType(), this.interactionManager.getGameMode(), true
+                        this.dimension,
+                        BiomeAccess.method_27984(targetWorld.getSeed()),
+                        this.interactionManager.getGameMode(),
+                        targetWorld.method_27982(),
+                        targetWorld.method_28125(),
+                        true
                     )
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(lvt11.getDifficulty(), lvt11.isDifficultyLocked()));

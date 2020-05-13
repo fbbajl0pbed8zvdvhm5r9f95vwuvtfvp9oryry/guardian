@@ -117,7 +117,7 @@ public final class SpawnHelper {
         SpawnGroup group, ServerWorld world, Chunk chunk, BlockPos pos, SpawnHelper.Checker checker, SpawnHelper.Runner runner
     ) {
         StructureAccessor structureAccessor = world.getStructureAccessor();
-        ChunkGenerator<?> chunkGenerator = world.getChunkManager().getChunkGenerator();
+        ChunkGenerator chunkGenerator = world.getChunkManager().getChunkGenerator();
         int i = pos.getY();
         BlockState blockState = chunk.getBlockState(pos);
         if (!blockState.isSolidBlock(chunk, pos)) {
@@ -144,7 +144,7 @@ public final class SpawnHelper {
                         double d = playerEntity.squaredDistanceTo(f, i, g);
                         if (isAcceptableSpawnPosition(world, chunk, mutable, d)) {
                             if (spawnEntry == null) {
-                                spawnEntry = pickRandomSpawnEntry(structureAccessor, chunkGenerator, group, world.random, mutable);
+                                spawnEntry = pickRandomSpawnEntry(world, structureAccessor, chunkGenerator, group, world.random, mutable);
                                 if (spawnEntry == null) {
                                     break;
                                 }
@@ -201,7 +201,7 @@ public final class SpawnHelper {
         ServerWorld world,
         SpawnGroup group,
         StructureAccessor structureAccessor,
-        ChunkGenerator<?> chunkGenerator,
+        ChunkGenerator chunkGenerator,
         Biome.SpawnEntry spawnEntry,
         BlockPos.Mutable pos,
         double squaredDistance
@@ -216,7 +216,7 @@ public final class SpawnHelper {
             return false;
         }
 
-        if (entityType.isSummonable() && containsSpawnEntry(structureAccessor, chunkGenerator, group, spawnEntry, pos)) {
+        if (entityType.isSummonable() && containsSpawnEntry(world, structureAccessor, chunkGenerator, group, spawnEntry, pos)) {
             SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
             if (!canSpawn(location, world, pos, entityType)) {
                 return false;
@@ -254,16 +254,21 @@ public final class SpawnHelper {
 
     @Nullable
     private static Biome.SpawnEntry pickRandomSpawnEntry(
-        StructureAccessor structureAccessor, ChunkGenerator<?> chunkGenerator, SpawnGroup group, Random random, BlockPos pos
+        ServerWorld serverWorld, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, SpawnGroup spawnGroup, Random random, BlockPos blockPos
     ) {
-        List<Biome.SpawnEntry> list = chunkGenerator.getEntitySpawnList(structureAccessor, group, pos);
+        List<Biome.SpawnEntry> list = chunkGenerator.getEntitySpawnList(serverWorld.getBiome(blockPos), structureAccessor, spawnGroup, blockPos);
         return list.isEmpty() ? null : WeightedPicker.getRandom(random, list);
     }
 
     private static boolean containsSpawnEntry(
-        StructureAccessor structureAccessor, ChunkGenerator<?> chunkGenerator, SpawnGroup group, Biome.SpawnEntry spawnEntry, BlockPos pos
+        ServerWorld serverWorld,
+        StructureAccessor structureAccessor,
+        ChunkGenerator chunkGenerator,
+        SpawnGroup spawnGroup,
+        Biome.SpawnEntry spawnEntry,
+        BlockPos blockPos
     ) {
-        return chunkGenerator.getEntitySpawnList(structureAccessor, group, pos).contains(spawnEntry);
+        return chunkGenerator.getEntitySpawnList(serverWorld.getBiome(blockPos), structureAccessor, spawnGroup, blockPos).contains(spawnEntry);
     }
 
     private static BlockPos getSpawnPos(World world, WorldChunk chunk) {
@@ -317,7 +322,7 @@ public final class SpawnHelper {
         }
     }
 
-    public static void populateEntities(IWorld world, Biome biome, int chunkX, int chunkZ, Random random) {
+    public static void populateEntities(WorldAccess world, Biome biome, int chunkX, int chunkZ, Random random) {
         List<Biome.SpawnEntry> list = biome.getEntitySpawnList(SpawnGroup.CREATURE);
         if (!list.isEmpty()) {
             int i = chunkX << 4;

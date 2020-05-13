@@ -11,8 +11,6 @@ import net.minecraft.world.biome.layer.util.LayerFactory;
 import net.minecraft.world.biome.layer.util.LayerSampleContext;
 import net.minecraft.world.biome.layer.util.LayerSampler;
 import net.minecraft.world.biome.source.BiomeLayerSampler;
-import net.minecraft.world.gen.chunk.OverworldChunkGeneratorConfig;
-import net.minecraft.world.level.LevelGeneratorType;
 
 public class BiomeLayers {
     protected static final int WARM_OCEAN_ID = Registry.BIOME.getRawId(Biomes.WARM_OCEAN);
@@ -38,68 +36,64 @@ public class BiomeLayers {
         return layerFactory;
     }
 
-    public static <T extends LayerSampler, C extends LayerSampleContext<T>> LayerFactory<T> build(
-        LevelGeneratorType generatorType, OverworldChunkGeneratorConfig settings, LongFunction<C> contextProvider
-    ) {
-        LayerFactory<T> layerFactory = ContinentLayer.INSTANCE.create(contextProvider.apply(1L));
-        layerFactory = ScaleLayer.FUZZY.create(contextProvider.apply(2000L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(1L), layerFactory);
-        layerFactory = ScaleLayer.NORMAL.create(contextProvider.apply(2001L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(50L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(70L), layerFactory);
-        layerFactory = AddIslandLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
-        LayerFactory<T> layerFactory2 = OceanTemperatureLayer.INSTANCE.create(contextProvider.apply(2L));
-        layerFactory2 = stack(2001L, ScaleLayer.NORMAL, layerFactory2, 6, contextProvider);
-        layerFactory = AddColdClimatesLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(3L), layerFactory);
-        layerFactory = AddClimateLayers.AddTemperateBiomesLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
-        layerFactory = AddClimateLayers.AddCoolBiomesLayer.INSTANCE.create(contextProvider.apply(2L), layerFactory);
-        layerFactory = AddClimateLayers.AddSpecialBiomesLayer.INSTANCE.create(contextProvider.apply(3L), layerFactory);
-        layerFactory = ScaleLayer.NORMAL.create(contextProvider.apply(2002L), layerFactory);
-        layerFactory = ScaleLayer.NORMAL.create(contextProvider.apply(2003L), layerFactory);
-        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(4L), layerFactory);
-        layerFactory = AddMushroomIslandLayer.INSTANCE.create(contextProvider.apply(5L), layerFactory);
-        layerFactory = AddDeepOceanLayer.INSTANCE.create(contextProvider.apply(4L), layerFactory);
-        layerFactory = stack(1000L, ScaleLayer.NORMAL, layerFactory, 0, contextProvider);
-        int i = generatorType == LevelGeneratorType.LARGE_BIOMES ? 6 : settings.getBiomeSize();
-        int j = settings.getRiverSize();
+    private static <T extends LayerSampler, C extends LayerSampleContext<T>> LayerFactory<T> build(boolean bl, int i, int j, LongFunction<C> longFunction) {
+        LayerFactory<T> layerFactory = ContinentLayer.INSTANCE.create(longFunction.apply(1L));
+        layerFactory = ScaleLayer.FUZZY.create(longFunction.apply(2000L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(1L), layerFactory);
+        layerFactory = ScaleLayer.NORMAL.create(longFunction.apply(2001L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(50L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(70L), layerFactory);
+        layerFactory = AddIslandLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
+        LayerFactory<T> layerFactory2 = OceanTemperatureLayer.INSTANCE.create(longFunction.apply(2L));
+        layerFactory2 = stack(2001L, ScaleLayer.NORMAL, layerFactory2, 6, longFunction);
+        layerFactory = AddColdClimatesLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(3L), layerFactory);
+        layerFactory = AddClimateLayers.AddTemperateBiomesLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
+        layerFactory = AddClimateLayers.AddCoolBiomesLayer.INSTANCE.create(longFunction.apply(2L), layerFactory);
+        layerFactory = AddClimateLayers.AddSpecialBiomesLayer.INSTANCE.create(longFunction.apply(3L), layerFactory);
+        layerFactory = ScaleLayer.NORMAL.create(longFunction.apply(2002L), layerFactory);
+        layerFactory = ScaleLayer.NORMAL.create(longFunction.apply(2003L), layerFactory);
+        layerFactory = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(4L), layerFactory);
+        layerFactory = AddMushroomIslandLayer.INSTANCE.create(longFunction.apply(5L), layerFactory);
+        layerFactory = AddDeepOceanLayer.INSTANCE.create(longFunction.apply(4L), layerFactory);
+        layerFactory = stack(1000L, ScaleLayer.NORMAL, layerFactory, 0, longFunction);
         LayerFactory<T> layerFactory3 = layerFactory;
-        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 0, contextProvider);
-        layerFactory3 = SimpleLandNoiseLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory3);
+        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 0, longFunction);
+        layerFactory3 = SimpleLandNoiseLayer.INSTANCE.create(longFunction.apply(100L), layerFactory3);
         LayerFactory<T> layerFactory4 = layerFactory;
-        layerFactory4 = new SetBaseBiomesLayer(generatorType, settings.getForcedBiome()).create(contextProvider.apply(200L), layerFactory4);
-        layerFactory4 = AddBambooJungleLayer.INSTANCE.create(contextProvider.apply(1001L), layerFactory4);
-        layerFactory4 = stack(1000L, ScaleLayer.NORMAL, layerFactory4, 2, contextProvider);
-        layerFactory4 = EaseBiomeEdgeLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
+        layerFactory4 = new SetBaseBiomesLayer(bl).create(longFunction.apply(200L), layerFactory4);
+        layerFactory4 = AddBambooJungleLayer.INSTANCE.create(longFunction.apply(1001L), layerFactory4);
+        layerFactory4 = stack(1000L, ScaleLayer.NORMAL, layerFactory4, 2, longFunction);
+        layerFactory4 = EaseBiomeEdgeLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4);
         LayerFactory<T> layerFactory5 = layerFactory3;
-        layerFactory5 = stack(1000L, ScaleLayer.NORMAL, layerFactory5, 2, contextProvider);
-        layerFactory4 = AddHillsLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4, layerFactory5);
-        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 2, contextProvider);
-        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, j, contextProvider);
-        layerFactory3 = NoiseToRiverLayer.INSTANCE.create(contextProvider.apply(1L), layerFactory3);
-        layerFactory3 = SmoothenShorelineLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory3);
-        layerFactory4 = AddSunflowerPlainsLayer.INSTANCE.create(contextProvider.apply(1001L), layerFactory4);
+        layerFactory5 = stack(1000L, ScaleLayer.NORMAL, layerFactory5, 2, longFunction);
+        layerFactory4 = AddHillsLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4, layerFactory5);
+        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 2, longFunction);
+        layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, j, longFunction);
+        layerFactory3 = NoiseToRiverLayer.INSTANCE.create(longFunction.apply(1L), layerFactory3);
+        layerFactory3 = SmoothenShorelineLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory3);
+        layerFactory4 = AddSunflowerPlainsLayer.INSTANCE.create(longFunction.apply(1001L), layerFactory4);
 
         for (int k = 0; k < i; k++) {
-            layerFactory4 = ScaleLayer.NORMAL.create(contextProvider.apply(1000 + k), layerFactory4);
+            layerFactory4 = ScaleLayer.NORMAL.create(longFunction.apply(1000 + k), layerFactory4);
             if (k == 0) {
-                layerFactory4 = IncreaseEdgeCurvatureLayer.INSTANCE.create(contextProvider.apply(3L), layerFactory4);
+                layerFactory4 = IncreaseEdgeCurvatureLayer.INSTANCE.create(longFunction.apply(3L), layerFactory4);
             }
 
             if (k == 1 || i == 1) {
-                layerFactory4 = AddEdgeBiomesLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
+                layerFactory4 = AddEdgeBiomesLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4);
             }
         }
 
-        layerFactory4 = SmoothenShorelineLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
-        layerFactory4 = AddRiversLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory3);
-        return ApplyOceanTemperatureLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory2);
+        layerFactory4 = SmoothenShorelineLayer.INSTANCE.create(longFunction.apply(1000L), layerFactory4);
+        layerFactory4 = AddRiversLayer.INSTANCE.create(longFunction.apply(100L), layerFactory4, layerFactory3);
+        return ApplyOceanTemperatureLayer.INSTANCE.create(longFunction.apply(100L), layerFactory4, layerFactory2);
     }
 
-    public static BiomeLayerSampler build(long seed, LevelGeneratorType generatorType, OverworldChunkGeneratorConfig settings) {
-        int i = 25;
-        LayerFactory<CachingLayerSampler> layerFactory = build(generatorType, settings, salt -> new CachingLayerContext(25, seed, salt));
+    public static BiomeLayerSampler build(long seed, boolean bl, int i, int j) {
+        int k = 25;
+        LayerFactory<CachingLayerSampler> layerFactory = build(bl, i, j, salt -> new CachingLayerContext(25, seed, salt));
         return new BiomeLayerSampler(layerFactory);
     }
 

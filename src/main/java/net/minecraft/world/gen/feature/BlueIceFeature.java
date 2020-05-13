@@ -8,10 +8,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.IWorld;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 
 public class BlueIceFeature extends Feature<DefaultFeatureConfig> {
     public BlueIceFeature(Function<Dynamic<?>, ? extends DefaultFeatureConfig> function) {
@@ -19,25 +18,25 @@ public class BlueIceFeature extends Feature<DefaultFeatureConfig> {
     }
 
     public boolean generate(
-        IWorld iWorld,
+        ServerWorldAccess serverWorldAccess,
         StructureAccessor structureAccessor,
-        ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
+        ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
         DefaultFeatureConfig defaultFeatureConfig
     ) {
-        if (blockPos.getY() > iWorld.getSeaLevel() - 1) {
+        if (blockPos.getY() > serverWorldAccess.getSeaLevel() - 1) {
             return false;
         }
 
-        if (!iWorld.getBlockState(blockPos).isOf(Blocks.WATER) && !iWorld.getBlockState(blockPos.down()).isOf(Blocks.WATER)) {
+        if (!serverWorldAccess.getBlockState(blockPos).isOf(Blocks.WATER) && !serverWorldAccess.getBlockState(blockPos.down()).isOf(Blocks.WATER)) {
             return false;
         }
 
         boolean bl = false;
 
         for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN && iWorld.getBlockState(blockPos.offset(direction)).isOf(Blocks.PACKED_ICE)) {
+            if (direction != Direction.DOWN && serverWorldAccess.getBlockState(blockPos.offset(direction)).isOf(Blocks.PACKED_ICE)) {
                 bl = true;
                 break;
             }
@@ -47,7 +46,7 @@ public class BlueIceFeature extends Feature<DefaultFeatureConfig> {
             return false;
         }
 
-        iWorld.setBlockState(blockPos, Blocks.BLUE_ICE.getDefaultState(), 2);
+        serverWorldAccess.setBlockState(blockPos, Blocks.BLUE_ICE.getDefaultState(), 2);
 
         for (int i = 0; i < 200; i++) {
             int j = random.nextInt(5) - random.nextInt(6);
@@ -58,15 +57,15 @@ public class BlueIceFeature extends Feature<DefaultFeatureConfig> {
 
             if (k >= 1) {
                 BlockPos blockPos2 = blockPos.add(random.nextInt(k) - random.nextInt(k), j, random.nextInt(k) - random.nextInt(k));
-                BlockState blockState = iWorld.getBlockState(blockPos2);
+                BlockState blockState = serverWorldAccess.getBlockState(blockPos2);
                 if (blockState.getMaterial() == Material.AIR
                     || blockState.isOf(Blocks.WATER)
                     || blockState.isOf(Blocks.PACKED_ICE)
                     || blockState.isOf(Blocks.ICE)) {
                     for (Direction direction2 : Direction.values()) {
-                        BlockState blockState2 = iWorld.getBlockState(blockPos2.offset(direction2));
+                        BlockState blockState2 = serverWorldAccess.getBlockState(blockPos2.offset(direction2));
                         if (blockState2.isOf(Blocks.BLUE_ICE)) {
-                            iWorld.setBlockState(blockPos2, Blocks.BLUE_ICE.getDefaultState(), 2);
+                            serverWorldAccess.setBlockState(blockPos2, Blocks.BLUE_ICE.getDefaultState(), 2);
                             break;
                         }
                     }

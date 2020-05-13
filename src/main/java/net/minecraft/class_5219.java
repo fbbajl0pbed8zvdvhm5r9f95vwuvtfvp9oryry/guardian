@@ -59,6 +59,7 @@ public interface class_5219 {
 
     class_5268 method_27859();
 
+    @Environment(EnvType.CLIENT)
     LevelInfo getLevelInfo();
 
     CompoundTag cloneWorldTag(@Nullable CompoundTag tag);
@@ -72,8 +73,6 @@ public interface class_5219 {
     GameMode getGameMode();
 
     void setGameMode(GameMode gameMode);
-
-    long getSeed();
 
     @Environment(EnvType.CLIENT)
     long getLastPlayed();
@@ -95,5 +94,7 @@ public interface class_5219 {
     CompoundTag getWorldData(DimensionType dimensionType);
 
     void setWorldData(DimensionType dimensionType, CompoundTag tag);
+
+    class_5285 method_28057();
 }
 

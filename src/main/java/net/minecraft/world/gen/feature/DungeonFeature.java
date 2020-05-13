@@ -15,10 +15,9 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.IWorld;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.ChunkGeneratorConfig;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -32,9 +31,9 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
     }
 
     public boolean generate(
-        IWorld iWorld,
+        ServerWorldAccess serverWorldAccess,
         StructureAccessor structureAccessor,
-        ChunkGenerator<? extends ChunkGeneratorConfig> chunkGenerator,
+        ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
         DefaultFeatureConfig defaultFeatureConfig
@@ -54,7 +53,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
             for (int t = -1; t <= 4; t++) {
                 for (int u = p; u <= q; u++) {
                     BlockPos blockPos2 = blockPos.add(s, t, u);
-                    Material material = iWorld.getBlockState(blockPos2).getMaterial();
+                    Material material = serverWorldAccess.getBlockState(blockPos2).getMaterial();
                     boolean bl = material.isSolid();
                     if (t == -1 && !bl) {
                         return false;
@@ -64,7 +63,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         return false;
                     }
 
-                    if ((s == k || s == l || u == p || u == q) && t == 0 && iWorld.isAir(blockPos2) && iWorld.isAir(blockPos2.up())) {
+                    if ((s == k || s == l || u == p || u == q) && t == 0 && serverWorldAccess.isAir(blockPos2) && serverWorldAccess.isAir(blockPos2.up())) {
                         r++;
                     }
                 }
@@ -77,16 +76,17 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     for (int x = p; x <= q; x++) {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (!iWorld.getBlockState(blockPos3).isOf(Blocks.CHEST)) {
-                                iWorld.setBlockState(blockPos3, AIR, 2);
+                            if (!serverWorldAccess.getBlockState(blockPos3).isOf(Blocks.CHEST)) {
+                                serverWorldAccess.setBlockState(blockPos3, AIR, 2);
                             }
-                        } else if (blockPos3.getY() >= 0 && !iWorld.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
-                            iWorld.setBlockState(blockPos3, AIR, 2);
-                        } else if (iWorld.getBlockState(blockPos3).getMaterial().isSolid() && !iWorld.getBlockState(blockPos3).isOf(Blocks.CHEST)) {
+                        } else if (blockPos3.getY() >= 0 && !serverWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
+                            serverWorldAccess.setBlockState(blockPos3, AIR, 2);
+                        } else if (serverWorldAccess.getBlockState(blockPos3).getMaterial().isSolid()
+                            && !serverWorldAccess.getBlockState(blockPos3).isOf(Blocks.CHEST)) {
                             if (w == -1 && random.nextInt(4) != 0) {
-                                iWorld.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
+                                serverWorldAccess.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
                             } else {
-                                iWorld.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), 2);
+                                serverWorldAccess.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), 2);
                             }
                         }
                     }
@@ -99,26 +99,28 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     int bb = blockPos.getY();
                     int cb = blockPos.getZ() + random.nextInt(o * 2 + 1) - o;
                     BlockPos blockPos4 = new BlockPos(ab, bb, cb);
-                    if (iWorld.isAir(blockPos4)) {
+                    if (serverWorldAccess.isAir(blockPos4)) {
                         int db = 0;
 
                         for (Direction direction : Direction.Type.HORIZONTAL) {
-                            if (iWorld.getBlockState(blockPos4.offset(direction)).getMaterial().isSolid()) {
+                            if (serverWorldAccess.getBlockState(blockPos4.offset(direction)).getMaterial().isSolid()) {
                                 db++;
                             }
                         }
 
                         if (db == 1) {
-                            iWorld.setBlockState(blockPos4, StructurePiece.method_14916(iWorld, blockPos4, Blocks.CHEST.getDefaultState()), 2);
-                            LootableContainerBlockEntity.setLootTable(iWorld, random, blockPos4, LootTables.SIMPLE_DUNGEON_CHEST);
+                            serverWorldAccess.setBlockState(
+                                blockPos4, StructurePiece.method_14916(serverWorldAccess, blockPos4, Blocks.CHEST.getDefaultState()), 2
+                            );
+                            LootableContainerBlockEntity.setLootTable(serverWorldAccess, random, blockPos4, LootTables.SIMPLE_DUNGEON_CHEST);
                             break;
                         }
                     }
                 }
             }
 
-            iWorld.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
-            BlockEntity blockEntity = iWorld.getBlockEntity(blockPos);
+            serverWorldAccess.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
+            BlockEntity blockEntity = serverWorldAccess.getBlockEntity(blockPos);
             if (blockEntity instanceof MobSpawnerBlockEntity) {
                 ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(this.getMobSpawnerEntity(random));
             } else {

@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5294;
 import net.minecraft.class_638$class_5271;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -69,7 +70,6 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.level.ColorResolver;
-import net.minecraft.world.level.LevelGeneratorType;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
@@ -78,6 +78,7 @@ public class ClientWorld extends World {
     private final ClientPlayNetworkHandler netHandler;
     private final WorldRenderer worldRenderer;
     private final class_638$class_5271 field_24430;
+    private final class_5294 field_24606;
     private final MinecraftClient client = MinecraftClient.getInstance();
     private final List<AbstractClientPlayerEntity> players = Lists.newArrayList();
     private Scoreboard scoreboard = new Scoreboard();
@@ -88,29 +89,38 @@ public class ClientWorld extends World {
         object2ObjectArrayMap.put(BiomeColors.FOLIAGE_COLOR, new BiomeColorCache());
         object2ObjectArrayMap.put(BiomeColors.WATER_COLOR, new BiomeColorCache());
     });
+    private final ClientChunkManager field_24605;
 
     public ClientWorld(
         ClientPlayNetworkHandler clientPlayNetworkHandler,
-        class_638$class_5271 levelInfo,
+        class_638$class_5271 lvt2,
         DimensionType dimensionType,
         int chunkLoadDistance,
         Supplier<Profiler> supplier,
-        WorldRenderer worldRenderer
+        WorldRenderer worldRenderer,
+        boolean bl,
+        long l
     ) {
-        super(levelInfo, dimensionType, (world, dimension) -> new ClientChunkManager((ClientWorld)world, chunkLoadDistance), supplier, true);
-        this.field_24430 = levelInfo;
+        super(lvt2, dimensionType, supplier, true, bl, l);
+        this.field_24605 = new ClientChunkManager(this, chunkLoadDistance);
+        this.field_24430 = lvt2;
         this.netHandler = clientPlayNetworkHandler;
         this.worldRenderer = worldRenderer;
+        this.field_24606 = class_5294.method_28111(dimensionType);
         this.setSpawnPos(new BlockPos(8, 64, 8));
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
+    }
+
+    public class_5294 method_28103() {
+        return this.field_24606;
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
         this.getWorldBorder().tick();
         this.tickTime();
         this.getProfiler().push("blocks");
-        this.chunkManager.tick(booleanSupplier);
+        this.field_24605.method_28102(booleanSupplier);
         this.getProfiler().pop();
     }
 
@@ -226,7 +236,7 @@ public class ClientWorld extends World {
 
     public void unloadBlockEntities(WorldChunk chunk) {
         this.unloadedBlockEntities.addAll(chunk.getBlockEntities().values());
-        this.chunkManager.getLightingProvider().setLightEnabled(chunk.getPos(), false);
+        this.field_24605.getLightingProvider().setLightEnabled(chunk.getPos(), false);
     }
 
     public void resetChunkColor(int i, int j) {
@@ -511,7 +521,7 @@ public class ClientWorld extends World {
     }
 
     public ClientChunkManager getChunkManager() {
-        return (ClientChunkManager)super.getChunkManager();
+        return this.field_24605;
     }
 
     @Nullable
@@ -704,10 +714,6 @@ public class ClientWorld extends World {
         return h * h * 0.5F;
     }
 
-    public double getSkyDarknessHeight() {
-        return this.properties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public int getLightningTicksLeft() {
         return this.lightningTicksLeft;
     }
@@ -719,7 +725,7 @@ public class ClientWorld extends World {
 
     @Override
     public float getBrightness(Direction direction, boolean shaded) {
-        boolean bl = this.dimension.getType() == DimensionType.THE_NETHER;
+        boolean bl = this.method_27983() == DimensionType.THE_NETHER;
         if (!shaded) {
             return bl ? 0.9F : 1.0F;
         }
@@ -790,6 +796,10 @@ public class ClientWorld extends World {
     @Override
     public String toString() {
         return "ClientLevel";
+    }
+
+    public class_638$class_5271 getLevelProperties() {
+        return this.field_24430;
     }
 }
 

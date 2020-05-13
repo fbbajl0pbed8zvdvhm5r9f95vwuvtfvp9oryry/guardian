@@ -6,6 +6,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -16,11 +17,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.util.Util;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SnbtProvider implements DataProvider {
+    @Nullable
+    private static final Path field_24615 = null;
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator root;
     private final List<SnbtProvider.Tweaker> write = Lists.newArrayList();
@@ -76,11 +80,19 @@ public class SnbtProvider implements DataProvider {
     private SnbtProvider.CompressedData toCompressedNbt(Path path, String name) {
         try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
             String string = IOUtils.toString(bufferedReader);
+            CompoundTag compoundTag = this.write(name, StringNbtReader.parse(string));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            NbtIo.writeCompressed(this.write(name, StringNbtReader.parse(string)), byteArrayOutputStream);
+            NbtIo.writeCompressed(compoundTag, byteArrayOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
             String string2 = SHA1.hashBytes(bs).toString();
-            return new SnbtProvider.CompressedData(name, bs, string2);
+            String string3;
+            if (field_24615 != null) {
+                string3 = compoundTag.toText("    ", 0).getString() + "\n";
+            } else {
+                string3 = null;
+            }
+
+            return new SnbtProvider.CompressedData(name, bs, string3, string2);
         } catch (CommandSyntaxException commandSyntaxException) {
             LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", name, path, commandSyntaxException);
         } catch (IOException iOException) {
@@ -91,32 +103,45 @@ public class SnbtProvider implements DataProvider {
     }
 
     private void write(DataCache dataCache, SnbtProvider.CompressedData compressedData, Path path) {
-        Path path2 = path.resolve(compressedData.name + ".nbt");
+        if (compressedData.field_24616 != null) {
+            Path path2 = field_24615.resolve(compressedData.name + ".snbt");
+
+            try {
+                FileUtils.write(path2.toFile(), compressedData.field_24616, StandardCharsets.UTF_8);
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't write structure SNBT {} at {}", compressedData.name, path2, iOException);
+            }
+        }
+
+        Path path3 = path.resolve(compressedData.name + ".nbt");
 
         try {
-            if (!Objects.equals(dataCache.getOldSha1(path2), compressedData.sha1) || !Files.exists(path2)) {
-                Files.createDirectories(path2.getParent());
+            if (!Objects.equals(dataCache.getOldSha1(path3), compressedData.sha1) || !Files.exists(path3)) {
+                Files.createDirectories(path3.getParent());
 
-                try (OutputStream outputStream = Files.newOutputStream(path2)) {
+                try (OutputStream outputStream = Files.newOutputStream(path3)) {
                     outputStream.write(compressedData.bytes);
                 }
             }
 
-            dataCache.updateSha1(path2, compressedData.sha1);
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't write structure {} at {}", compressedData.name, path2, iOException);
+            dataCache.updateSha1(path3, compressedData.sha1);
+        } catch (IOException iOException2) {
+            LOGGER.error("Couldn't write structure {} at {}", compressedData.name, path3, iOException2);
         }
     }
 
     static class CompressedData {
         private final String name;
         private final byte[] bytes;
+        @Nullable
+        private final String field_24616;
         private final String sha1;
 
-        public CompressedData(String name, byte[] bytes, String sha1) {
+        public CompressedData(String name, byte[] bytes, @Nullable String sha1, String string) {
             this.name = name;
             this.bytes = bytes;
-            this.sha1 = sha1;
+            this.field_24616 = sha1;
+            this.sha1 = string;
         }
     }
 

@@ -3,10 +3,10 @@
     data: [
         {pos: [0, 0, 0], state: "minecraft:smooth_sandstone"},
         {pos: [0, 0, 1], state: "minecraft:smooth_sandstone"},
-        {pos: [1, 0, 1], state: "minecraft:smooth_sandstone"},
-        {pos: [2, 0, 1], state: "minecraft:smooth_sandstone"},
         {pos: [0, 0, 2], state: "minecraft:smooth_sandstone"},
+        {pos: [1, 0, 1], state: "minecraft:smooth_sandstone"},
         {pos: [1, 0, 2], state: "minecraft:smooth_sandstone"},
+        {pos: [2, 0, 1], state: "minecraft:smooth_sandstone"},
         {pos: [1, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 2], state: "minecraft:air"},
