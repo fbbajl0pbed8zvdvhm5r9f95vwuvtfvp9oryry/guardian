@@ -48,10 +48,10 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
         PathNodeType pathNodeType = this.getNodeType(this.entity, blockPos.getX(), i, blockPos.getZ());
         if (this.entity.getPathfindingPenalty(pathNodeType) < 0.0F) {
             Set<BlockPos> set = Sets.newHashSet();
-            set.add(new BlockPos(this.entity.getBoundingBox().x1, i, this.entity.getBoundingBox().z1));
-            set.add(new BlockPos(this.entity.getBoundingBox().x1, i, this.entity.getBoundingBox().z2));
-            set.add(new BlockPos(this.entity.getBoundingBox().x2, i, this.entity.getBoundingBox().z1));
-            set.add(new BlockPos(this.entity.getBoundingBox().x2, i, this.entity.getBoundingBox().z2));
+            set.add(new BlockPos(this.entity.getBoundingBox().minX, i, this.entity.getBoundingBox().minZ));
+            set.add(new BlockPos(this.entity.getBoundingBox().minX, i, this.entity.getBoundingBox().maxZ));
+            set.add(new BlockPos(this.entity.getBoundingBox().maxX, i, this.entity.getBoundingBox().minZ));
+            set.add(new BlockPos(this.entity.getBoundingBox().maxX, i, this.entity.getBoundingBox().maxZ));
 
             for (BlockPos blockPos2 : set) {
                 PathNodeType pathNodeType2 = this.getNodeType(this.entity, blockPos2);

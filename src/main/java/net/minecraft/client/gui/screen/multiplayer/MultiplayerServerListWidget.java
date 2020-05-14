@@ -144,13 +144,15 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public void render(MatrixStack matrices, int x, int y, int width, int height, int mouseX, int mouseY, int i, boolean bl, float tickDelta) {
-            this.client.textRenderer.draw(matrices, I18n.translate("lanServer.title"), width + 32 + 3, y + 1, 16777215);
-            this.client.textRenderer.draw(matrices, this.server.getMotd(), width + 32 + 3, y + 12, 8421504);
+        public void render(
+            MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+        ) {
+            this.client.textRenderer.draw(matrices, I18n.translate("lanServer.title"), x + 32 + 3, y + 1, 16777215);
+            this.client.textRenderer.draw(matrices, this.server.getMotd(), x + 32 + 3, y + 12, 8421504);
             if (this.client.options.hideServerAddress) {
-                this.client.textRenderer.draw(matrices, I18n.translate("selectServer.hiddenAddress"), width + 32 + 3, y + 12 + 11, 3158064);
+                this.client.textRenderer.draw(matrices, I18n.translate("selectServer.hiddenAddress"), x + 32 + 3, y + 12 + 11, 3158064);
             } else {
-                this.client.textRenderer.draw(matrices, this.server.getAddressPort(), width + 32 + 3, y + 12 + 11, 3158064);
+                this.client.textRenderer.draw(matrices, this.server.getAddressPort(), x + 32 + 3, y + 12 + 11, 3158064);
             }
         }
 
@@ -175,15 +177,17 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         private final MinecraftClient client = MinecraftClient.getInstance();
 
         @Override
-        public void render(MatrixStack matrices, int x, int y, int width, int height, int mouseX, int mouseY, int i, boolean bl, float tickDelta) {
-            int j = y + mouseX / 2 - 9 / 2;
+        public void render(
+            MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+        ) {
+            int i = y + entryHeight / 2 - 9 / 2;
             this.client
                 .textRenderer
                 .draw(
                     matrices,
                     I18n.translate("lanServer.scanning"),
                     this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(I18n.translate("lanServer.scanning")) / 2,
-                    j,
+                    i,
                     16777215
                 );
             String string;
@@ -202,7 +206,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
             this.client
                 .textRenderer
-                .draw(matrices, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, j + 9, 8421504);
+                .draw(matrices, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, i + 9, 8421504);
         }
     }
 
@@ -225,7 +229,9 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public void render(MatrixStack matrices, int x, int y, int width, int height, int mouseX, int mouseY, int i, boolean bl, float tickDelta) {
+        public void render(
+            MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+        ) {
             if (!this.server.online) {
                 this.server.online = true;
                 this.server.ping = -2L;
@@ -244,40 +250,40 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 });
             }
 
-            boolean bl2 = this.server.protocolVersion > SharedConstants.getGameVersion().getProtocolVersion();
-            boolean bl3 = this.server.protocolVersion < SharedConstants.getGameVersion().getProtocolVersion();
-            boolean bl4 = bl2 || bl3;
-            this.client.textRenderer.draw(matrices, this.server.name, width + 32 + 3, y + 1, 16777215);
-            List<Text> list = this.client.textRenderer.wrapLines(this.server.label, height - 32 - 2);
+            boolean bl = this.server.protocolVersion > SharedConstants.getGameVersion().getProtocolVersion();
+            boolean bl2 = this.server.protocolVersion < SharedConstants.getGameVersion().getProtocolVersion();
+            boolean bl3 = bl || bl2;
+            this.client.textRenderer.draw(matrices, this.server.name, x + 32 + 3, y + 1, 16777215);
+            List<Text> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
 
-            for (int j = 0; j < Math.min(list.size(), 2); j++) {
-                this.client.textRenderer.draw(matrices, list.get(j), width + 32 + 3, y + 12 + 9 * j, 8421504);
+            for (int i = 0; i < Math.min(list.size(), 2); i++) {
+                this.client.textRenderer.draw(matrices, list.get(i), x + 32 + 3, y + 12 + 9 * i, 8421504);
             }
 
-            Text text = bl4 ? this.server.version.shallowCopy().formatted(Formatting.DARK_RED) : this.server.playerCountLabel;
-            int k = this.client.textRenderer.getWidth(text);
-            this.client.textRenderer.draw(matrices, text, width + height - k - 15 - 2, y + 1, 8421504);
-            int l = 0;
-            int m;
+            Text text = bl3 ? this.server.version.shallowCopy().formatted(Formatting.DARK_RED) : this.server.playerCountLabel;
+            int j = this.client.textRenderer.getWidth(text);
+            this.client.textRenderer.draw(matrices, text, x + entryWidth - j - 15 - 2, y + 1, 8421504);
+            int k = 0;
+            int l;
             List<Text> list2;
             Text text2;
-            if (bl4) {
-                m = 5;
-                text2 = new TranslatableText(bl2 ? "multiplayer.status.client_out_of_date" : "multiplayer.status.server_out_of_date");
+            if (bl3) {
+                l = 5;
+                text2 = new TranslatableText(bl ? "multiplayer.status.client_out_of_date" : "multiplayer.status.server_out_of_date");
                 list2 = this.server.playerListSummary;
             } else if (this.server.online && this.server.ping != -2L) {
                 if (this.server.ping < 0L) {
-                    m = 5;
+                    l = 5;
                 } else if (this.server.ping < 150L) {
-                    m = 0;
+                    l = 0;
                 } else if (this.server.ping < 300L) {
-                    m = 1;
+                    l = 1;
                 } else if (this.server.ping < 600L) {
-                    m = 2;
+                    l = 2;
                 } else if (this.server.ping < 1000L) {
-                    m = 3;
+                    l = 3;
                 } else {
-                    m = 4;
+                    l = 4;
                 }
 
                 if (this.server.ping < 0L) {
@@ -288,10 +294,10 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     list2 = this.server.playerListSummary;
                 }
             } else {
-                l = 1;
-                m = (int)(Util.getMeasuringTimeMs() / 100L + x * 2 & 7L);
-                if (m > 4) {
-                    m = 8 - m;
+                k = 1;
+                l = (int)(Util.getMeasuringTimeMs() / 100L + index * 2 & 7L);
+                if (l > 4) {
+                    l = 8 - l;
                 }
 
                 text2 = new TranslatableText("multiplayer.status.pinging");
@@ -300,7 +306,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
-            DrawableHelper.drawTexture(matrices, width + height - 15, y, l * 10, 176 + m * 8, 10, 8, 256, 256);
+            DrawableHelper.drawTexture(matrices, x + entryWidth - 15, y, k * 10, 176 + l * 8, 10, 8, 256, 256);
             if (this.server.getIcon() != null && !this.server.getIcon().equals(this.iconUri)) {
                 this.iconUri = this.server.getIcon();
                 this.updateIcon();
@@ -308,46 +314,46 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             if (this.icon != null) {
-                this.draw(matrices, width, y, this.iconTextureId);
+                this.draw(matrices, x, y, this.iconTextureId);
             } else {
-                this.draw(matrices, width, y, MultiplayerServerListWidget.UNKNOWN_SERVER_TEXTURE);
+                this.draw(matrices, x, y, MultiplayerServerListWidget.UNKNOWN_SERVER_TEXTURE);
             }
 
-            int u = mouseY - width;
-            int v = i - y;
-            if (u >= height - 15 && u <= height - 5 && v >= 0 && v <= 8) {
+            int t = mouseX - x;
+            int u = mouseY - y;
+            if (t >= entryWidth - 15 && t <= entryWidth - 5 && u >= 0 && u <= 8) {
                 this.screen.setTooltip(Collections.singletonList(text2));
-            } else if (u >= height - k - 15 - 2 && u <= height - 15 - 2 && v >= 0 && v <= 8) {
+            } else if (t >= entryWidth - j - 15 - 2 && t <= entryWidth - 15 - 2 && u >= 0 && u <= 8) {
                 this.screen.setTooltip(list2);
             }
 
-            if (this.client.options.touchscreen || bl) {
+            if (this.client.options.touchscreen || hovered) {
                 this.client.getTextureManager().bindTexture(MultiplayerServerListWidget.SERVER_SELECTION_TEXTURE);
-                DrawableHelper.fill(matrices, width, y, width + 32, y + 32, -1601138544);
+                DrawableHelper.fill(matrices, x, y, x + 32, y + 32, -1601138544);
                 RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                int w = mouseY - width;
-                int z = i - y;
+                int v = mouseX - x;
+                int w = mouseY - y;
                 if (this.method_20136()) {
-                    if (w < 32 && w > 16) {
-                        DrawableHelper.drawTexture(matrices, width, y, 0.0F, 32.0F, 32, 32, 256, 256);
+                    if (v < 32 && v > 16) {
+                        DrawableHelper.drawTexture(matrices, x, y, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        DrawableHelper.drawTexture(matrices, width, y, 0.0F, 0.0F, 32, 32, 256, 256);
+                        DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
-                if (x > 0) {
-                    if (w < 16 && z < 16) {
-                        DrawableHelper.drawTexture(matrices, width, y, 96.0F, 32.0F, 32, 32, 256, 256);
+                if (index > 0) {
+                    if (v < 16 && w < 16) {
+                        DrawableHelper.drawTexture(matrices, x, y, 96.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        DrawableHelper.drawTexture(matrices, width, y, 96.0F, 0.0F, 32, 32, 256, 256);
+                        DrawableHelper.drawTexture(matrices, x, y, 96.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
-                if (x < this.screen.getServerList().size() - 1) {
-                    if (w < 16 && z > 16) {
-                        DrawableHelper.drawTexture(matrices, width, y, 64.0F, 32.0F, 32, 32, 256, 256);
+                if (index < this.screen.getServerList().size() - 1) {
+                    if (v < 16 && w > 16) {
+                        DrawableHelper.drawTexture(matrices, x, y, 64.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        DrawableHelper.drawTexture(matrices, width, y, 64.0F, 0.0F, 32, 32, 256, 256);
+                        DrawableHelper.drawTexture(matrices, x, y, 64.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
             }

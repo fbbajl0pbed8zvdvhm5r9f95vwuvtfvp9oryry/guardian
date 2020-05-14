@@ -84,10 +84,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
         if (this.entity.getPathfindingPenalty(pathNodeType) < 0.0F) {
             Box box = this.entity.getBoundingBox();
             BlockPos.Mutable mutable2 = mutable;
-            if (this.method_27139(mutable2.set(box.x1, i, box.z1))
-                || this.method_27139(mutable2.set(box.x1, i, box.z2))
-                || this.method_27139(mutable2.set(box.x2, i, box.z1))
-                || this.method_27139(mutable2.set(box.x2, i, box.z2))) {
+            if (this.method_27139(mutable2.set(box.minX, i, box.minZ))
+                || this.method_27139(mutable2.set(box.minX, i, box.maxZ))
+                || this.method_27139(mutable2.set(box.maxX, i, box.minZ))
+                || this.method_27139(mutable2.set(box.maxX, i, box.maxZ))) {
                 return this.method_27137(mutable2);
             }
         }

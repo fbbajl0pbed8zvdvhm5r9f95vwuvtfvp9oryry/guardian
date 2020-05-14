@@ -1575,7 +1575,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             session = this.levelStorage.createSession(name);
         } catch (IOException iOException) {
             LOGGER.warn("Failed to read level {} data", name, iOException);
-            SystemToast.method_27023(this, name);
+            SystemToast.addWorldAccessFailureToast(this, name);
             this.openScreen(null);
             return;
         }

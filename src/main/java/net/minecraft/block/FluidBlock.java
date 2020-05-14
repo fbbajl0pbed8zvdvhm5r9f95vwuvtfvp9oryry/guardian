@@ -175,7 +175,7 @@ public class FluidBlock extends Block implements FluidDrainable {
         if (this.fluid.isIn(FluidTags.LAVA)) {
             float f = pos.getY() + state.getFluidState().getHeight(world, pos);
             Box box = entity.getBoundingBox();
-            if (box.y1 < f || f > box.y2) {
+            if (box.minY < f || f > box.maxY) {
                 entity.setInLava();
             }
         }

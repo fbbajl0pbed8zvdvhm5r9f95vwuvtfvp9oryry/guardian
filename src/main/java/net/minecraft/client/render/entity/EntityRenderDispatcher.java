@@ -420,11 +420,11 @@ public class EntityRenderDispatcher {
                         }
 
                         Box box = voxelShape.getBoundingBox();
-                        double d = pos.getX() + box.x1;
-                        double e = pos.getX() + box.x2;
-                        double g = pos.getY() + box.y1;
-                        double h = pos.getZ() + box.z1;
-                        double i = pos.getZ() + box.z2;
+                        double d = pos.getX() + box.minX;
+                        double e = pos.getX() + box.maxX;
+                        double g = pos.getY() + box.minY;
+                        double h = pos.getZ() + box.minZ;
+                        double i = pos.getZ() + box.maxZ;
                         float j = (float)(d - x);
                         float k = (float)(e - x);
                         float l = (float)(g - y);

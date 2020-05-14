@@ -94,5 +94,42 @@ public class EntityEquipmentPredicate {
         jsonObject.add("offhand", this.offhand.toJson());
         return jsonObject;
     }
+
+    public static class Builder {
+        private ItemPredicate head = ItemPredicate.ANY;
+        private ItemPredicate chest = ItemPredicate.ANY;
+        private ItemPredicate legs = ItemPredicate.ANY;
+        private ItemPredicate feet = ItemPredicate.ANY;
+        private ItemPredicate mainhand = ItemPredicate.ANY;
+        private ItemPredicate offhand = ItemPredicate.ANY;
+
+        public static EntityEquipmentPredicate.Builder create() {
+            return new EntityEquipmentPredicate.Builder();
+        }
+
+        public EntityEquipmentPredicate.Builder head(ItemPredicate head) {
+            this.head = head;
+            return this;
+        }
+
+        public EntityEquipmentPredicate.Builder chest(ItemPredicate chest) {
+            this.chest = chest;
+            return this;
+        }
+
+        public EntityEquipmentPredicate.Builder legs(ItemPredicate legs) {
+            this.legs = legs;
+            return this;
+        }
+
+        public EntityEquipmentPredicate.Builder feet(ItemPredicate feet) {
+            this.feet = feet;
+            return this;
+        }
+
+        public EntityEquipmentPredicate build() {
+            return new EntityEquipmentPredicate(this.head, this.chest, this.legs, this.feet, this.mainhand, this.offhand);
+        }
+    }
 }
 

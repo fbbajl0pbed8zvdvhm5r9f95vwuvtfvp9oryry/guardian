@@ -163,8 +163,8 @@ public class class_5285 {
     private static ChunkGenerator method_28011(long l) {
         TheEndBiomeSource theEndBiomeSource = new TheEndBiomeSource(l);
         class_5284 lvt3 = new class_5284(new ChunkGeneratorConfig());
-        lvt3.method_28003(Blocks.END_STONE.getDefaultState());
-        lvt3.method_28004(Blocks.AIR.getDefaultState());
+        lvt3.setDefaultBlock(Blocks.END_STONE.getDefaultState());
+        lvt3.setDefaultFluid(Blocks.AIR.getDefaultState());
         return new FloatingIslandsChunkGenerator(theEndBiomeSource, l, lvt3);
     }
 
@@ -172,10 +172,10 @@ public class class_5285 {
         ImmutableList<Biome> immutableList = ImmutableList.of(
             Biomes.NETHER_WASTES, Biomes.SOUL_SAND_VALLEY, Biomes.CRIMSON_FOREST, Biomes.WARPED_FOREST, Biomes.BASALT_DELTAS
         );
-        MultiNoiseBiomeSource multiNoiseBiomeSource = MultiNoiseBiomeSource.method_27986(l, immutableList);
+        MultiNoiseBiomeSource multiNoiseBiomeSource = MultiNoiseBiomeSource.fromBiomes(l, immutableList);
         CavesChunkGeneratorConfig cavesChunkGeneratorConfig = new CavesChunkGeneratorConfig(new ChunkGeneratorConfig());
-        cavesChunkGeneratorConfig.method_28003(Blocks.NETHERRACK.getDefaultState());
-        cavesChunkGeneratorConfig.method_28004(Blocks.LAVA.getDefaultState());
+        cavesChunkGeneratorConfig.setDefaultBlock(Blocks.NETHERRACK.getDefaultState());
+        cavesChunkGeneratorConfig.setDefaultFluid(Blocks.LAVA.getDefaultState());
         return new CavesChunkGenerator(multiNoiseBiomeSource, l, cavesChunkGeneratorConfig);
     }
 
@@ -335,7 +335,7 @@ public class class_5285 {
     @Environment(EnvType.CLIENT)
     public class_5285 method_28024(boolean bl, OptionalLong optionalLong) {
         long l = optionalLong.orElse(this.field_24526);
-        ChunkGenerator chunkGenerator = optionalLong.isPresent() ? this.field_24531.method_27997(optionalLong.getAsLong()) : this.field_24531;
+        ChunkGenerator chunkGenerator = optionalLong.isPresent() ? this.field_24531.create(optionalLong.getAsLong()) : this.field_24531;
         class_5285 lvt3;
         if (this.method_28033()) {
             lvt3 = new class_5285(l, false, false, this.field_24529, this.field_24530, chunkGenerator);
@@ -360,19 +360,19 @@ public class class_5285 {
             switch (enum_) {
                 case field_24537:
                     CavesChunkGeneratorConfig cavesChunkGeneratorConfig = new CavesChunkGeneratorConfig(new ChunkGeneratorConfig());
-                    cavesChunkGeneratorConfig.method_28003(blockState);
-                    cavesChunkGeneratorConfig.method_28004(blockState2);
+                    cavesChunkGeneratorConfig.setDefaultBlock(blockState);
+                    cavesChunkGeneratorConfig.setDefaultFluid(blockState2);
                     return new CavesChunkGenerator(biomeSource, l, cavesChunkGeneratorConfig);
                 case field_24538:
                     class_5284 lvt11 = new class_5284(new ChunkGeneratorConfig());
-                    lvt11.method_28003(blockState);
-                    lvt11.method_28004(blockState2);
+                    lvt11.setDefaultBlock(blockState);
+                    lvt11.setDefaultFluid(blockState2);
                     return new FloatingIslandsChunkGenerator(biomeSource, l, lvt11);
                 case field_24536:
                 default:
                     OverworldChunkGeneratorConfig overworldChunkGeneratorConfig = new OverworldChunkGeneratorConfig();
-                    overworldChunkGeneratorConfig.method_28003(blockState);
-                    overworldChunkGeneratorConfig.method_28004(blockState2);
+                    overworldChunkGeneratorConfig.setDefaultBlock(blockState);
+                    overworldChunkGeneratorConfig.setDefaultFluid(blockState2);
                     return new OverworldChunkGenerator(biomeSource, l, overworldChunkGeneratorConfig);
             }
         } else {
@@ -382,7 +382,7 @@ public class class_5285 {
             }
 
             if (lvt0 == class_5285.class_5287.field_24547) {
-                return DebugChunkGenerator.field_24509;
+                return DebugChunkGenerator.generator;
             }
 
             boolean bl = lvt0 == class_5285.class_5287.field_24549;

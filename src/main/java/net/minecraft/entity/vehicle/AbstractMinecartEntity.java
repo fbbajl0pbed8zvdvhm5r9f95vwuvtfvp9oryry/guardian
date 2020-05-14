@@ -190,7 +190,7 @@ public abstract class AbstractMinecartEntity extends Entity {
             }
         }
 
-        double e = this.getBoundingBox().y2;
+        double e = this.getBoundingBox().maxY;
         mutable.set(blockPos.getX(), e, blockPos.getZ());
 
         for (EntityPose entityPose2 : immutableList) {

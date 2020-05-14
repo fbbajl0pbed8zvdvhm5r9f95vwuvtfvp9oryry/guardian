@@ -16,13 +16,13 @@ public enum TutorialStep {
     private final String name;
     private final Function<TutorialManager, ? extends TutorialStepHandler> handlerFactory;
 
-    <T extends TutorialStepHandler> TutorialStep(String string, Function<TutorialManager, T> function) {
-        this.name = string;
-        this.handlerFactory = function;
+    <T extends TutorialStepHandler> TutorialStep(String name, Function<TutorialManager, T> factory) {
+        this.name = name;
+        this.handlerFactory = factory;
     }
 
-    public TutorialStepHandler createHandler(TutorialManager tutorialManager) {
-        return this.handlerFactory.apply(tutorialManager);
+    public TutorialStepHandler createHandler(TutorialManager manager) {
+        return this.handlerFactory.apply(manager);
     }
 
     public String getName() {

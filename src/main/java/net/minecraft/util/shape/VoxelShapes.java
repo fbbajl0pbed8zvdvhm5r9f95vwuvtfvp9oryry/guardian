@@ -54,9 +54,9 @@ public final class VoxelShapes {
     }
 
     public static VoxelShape cuboid(Box box) {
-        int i = findRequiredBitResolution(box.x1, box.x2);
-        int j = findRequiredBitResolution(box.y1, box.y2);
-        int k = findRequiredBitResolution(box.z1, box.z2);
+        int i = findRequiredBitResolution(box.minX, box.maxX);
+        int j = findRequiredBitResolution(box.minY, box.maxY);
+        int k = findRequiredBitResolution(box.minZ, box.maxZ);
         if (i >= 0 && j >= 0 && k >= 0) {
             if (i == 0 && j == 0 && k == 0) {
                 return box.contains(0.5, 0.5, 0.5) ? fullCube() : empty();
@@ -65,12 +65,12 @@ public final class VoxelShapes {
             int l = 1 << i;
             int m = 1 << j;
             int n = 1 << k;
-            int o = (int)Math.round(box.x1 * l);
-            int p = (int)Math.round(box.x2 * l);
-            int q = (int)Math.round(box.y1 * m);
-            int r = (int)Math.round(box.y2 * m);
-            int s = (int)Math.round(box.z1 * n);
-            int t = (int)Math.round(box.z2 * n);
+            int o = (int)Math.round(box.minX * l);
+            int p = (int)Math.round(box.maxX * l);
+            int q = (int)Math.round(box.minY * m);
+            int r = (int)Math.round(box.maxY * m);
+            int s = (int)Math.round(box.minZ * n);
+            int t = (int)Math.round(box.maxZ * n);
             BitSetVoxelSet bitSetVoxelSet = new BitSetVoxelSet(l, m, n, o, q, s, p, r, t);
 
             for (long u = o; u < p; u++) {
@@ -83,7 +83,7 @@ public final class VoxelShapes {
 
             return new SimpleVoxelShape(bitSetVoxelSet);
         } else {
-            return new ArrayVoxelShape(FULL_CUBE.voxels, new double[]{box.x1, box.x2}, new double[]{box.y1, box.y2}, new double[]{box.z1, box.z2});
+            return new ArrayVoxelShape(FULL_CUBE.voxels, new double[]{box.minX, box.maxX}, new double[]{box.minY, box.maxY}, new double[]{box.minZ, box.maxZ});
         }
     }
 
