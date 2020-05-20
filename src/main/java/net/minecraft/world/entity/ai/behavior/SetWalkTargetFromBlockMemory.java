@@ -55,7 +55,7 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
                 int i = 0;
                 int j = 1000;
 
-                while (i < 1000 && (vec3 == null || this.tooFar(serverLevel, villager, GlobalPos.of(villager.dimension, new BlockPos(vec3))))) {
+                while (i < 1000 && (vec3 == null || this.tooFar(serverLevel, villager, GlobalPos.of(serverLevel.dimension(), new BlockPos(vec3))))) {
                     vec3 = RandomPos.getPosTowards(villager, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()));
                     i++;
                 }
@@ -78,11 +78,11 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
     }
 
     private boolean tooFar(ServerLevel serverLevel, Villager villager, GlobalPos globalPos) {
-        return globalPos.dimension() != serverLevel.dimensionType() || globalPos.pos().distManhattan(villager.blockPosition()) > this.tooFarDistance;
+        return globalPos.dimension() != serverLevel.dimension() || globalPos.pos().distManhattan(villager.blockPosition()) > this.tooFarDistance;
     }
 
     private boolean closeEnough(ServerLevel serverLevel, Villager villager, GlobalPos globalPos) {
-        return globalPos.dimension() == serverLevel.dimensionType() && globalPos.pos().distManhattan(villager.blockPosition()) <= this.closeEnoughDist;
+        return globalPos.dimension() == serverLevel.dimension() && globalPos.pos().distManhattan(villager.blockPosition()) <= this.closeEnoughDist;
     }
 }
 

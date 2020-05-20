@@ -159,7 +159,7 @@ public class OptionsKeyLwjgl3Fix extends DataFix {
                 } else {
                     return Pair.of(entry.getKey(), entry.getValue());
                 }
-            }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).orElse(dynamic))
+            }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).result().orElse(dynamic))
         );
     }
 }

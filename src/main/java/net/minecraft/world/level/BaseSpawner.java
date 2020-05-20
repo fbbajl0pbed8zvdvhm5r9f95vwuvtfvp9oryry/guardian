@@ -50,7 +50,12 @@ public abstract class BaseSpawner {
         } catch (ResourceLocationException resourceLocationException) {
             BlockPos blockPos = this.getPos();
             LOGGER.warn(
-                "Invalid entity id '{}' at spawner {}:[{},{},{}]", string, this.getLevel().dimensionType(), blockPos.getX(), blockPos.getY(), blockPos.getZ()
+                "Invalid entity id '{}' at spawner {}:[{},{},{}]",
+                string,
+                this.getLevel().dimension().location(),
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ()
             );
             return null;
         }

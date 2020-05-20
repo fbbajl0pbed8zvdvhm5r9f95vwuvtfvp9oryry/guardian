@@ -18,6 +18,7 @@ public class GossipUUIDFix extends NamedEntityFix {
                 "Gossips",
                 dynamicx -> DataFixUtils.orElse(
                     dynamicx.asStreamOpt()
+                        .result()
                         .map(stream -> stream.map(dynamicxx -> AbstractUUIDFix.replaceUUIDLeastMost(dynamicxx, "Target", "Target").orElse(dynamicxx)))
                         .map(dynamicx::createList),
                     dynamicx

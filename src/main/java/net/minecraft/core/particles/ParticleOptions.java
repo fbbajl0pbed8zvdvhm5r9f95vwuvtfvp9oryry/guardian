@@ -11,6 +11,7 @@ public interface ParticleOptions {
 
     String writeToString();
 
+    @Deprecated
     interface Deserializer<T extends ParticleOptions> {
         T fromCommand(ParticleType<T> particleType, StringReader stringReader) throws CommandSyntaxException;
 

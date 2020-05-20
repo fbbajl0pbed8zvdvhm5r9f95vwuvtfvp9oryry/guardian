@@ -5,10 +5,10 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -147,10 +147,10 @@ public class StatsCounterFix extends DataFix {
             typed -> {
                 Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
                 Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
-                Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues();
+                Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues().result();
                 if (optional.isPresent()) {
                     for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
-                        if (entry.getValue().asNumber().isPresent()) {
+                        if (entry.getValue().asNumber().result().isPresent()) {
                             String string = entry.getKey().asString("");
                             if (!SKIP.contains(string)) {
                                 String string2;
@@ -193,8 +193,9 @@ public class StatsCounterFix extends DataFix {
                 }
 
                 return type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map)))
-                    .getSecond()
-                    .orElseThrow(() -> new IllegalStateException("Could not parse new stats object."));
+                    .result()
+                    .orElseThrow(() -> new IllegalStateException("Could not parse new stats object."))
+                    .getFirst();
             }
         );
     }

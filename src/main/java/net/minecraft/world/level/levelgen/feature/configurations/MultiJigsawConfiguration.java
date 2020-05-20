@@ -1,29 +1,24 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
+import net.minecraft.resources.ResourceLocation;
 
 public class MultiJigsawConfiguration implements FeatureConfiguration {
+    public static final Codec<MultiJigsawConfiguration> CODEC = JigsawConfiguration.CODEC
+        .listOf()
+        .xmap(MultiJigsawConfiguration::new, multiJigsawConfiguration -> multiJigsawConfiguration.configurations);
     private final List<JigsawConfiguration> configurations;
 
     public MultiJigsawConfiguration(Map<String, Integer> map) {
-        this.configurations = map.entrySet().stream().map(entry -> new JigsawConfiguration(entry.getKey(), entry.getValue())).collect(Collectors.toList());
+        this(map.entrySet().stream().map(entry -> new JigsawConfiguration(new ResourceLocation(entry.getKey()), entry.getValue())).collect(Collectors.toList()));
     }
 
-    @Override
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic<>(
-            dynamicOps, dynamicOps.createList(this.configurations.stream().map(jigsawConfiguration -> jigsawConfiguration.serialize(dynamicOps).getValue()))
-        );
-    }
-
-    public static <T> MultiJigsawConfiguration deserialize(Dynamic<T> dynamic) {
-        List<JigsawConfiguration> list = dynamic.asList(JigsawConfiguration::deserialize);
-        return new MultiJigsawConfiguration(list.stream().collect(Collectors.toMap(JigsawConfiguration::getStartPool, JigsawConfiguration::getSize)));
+    private MultiJigsawConfiguration(List<JigsawConfiguration> list) {
+        this.configurations = list;
     }
 
     public JigsawConfiguration getRandomPool(Random random) {
