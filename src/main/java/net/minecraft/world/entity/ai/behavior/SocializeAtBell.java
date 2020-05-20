@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -36,7 +35,7 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
         Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.MEETING_POINT);
         return serverLevel.getRandom().nextInt(100) == 0
             && optional.isPresent()
-            && Objects.equals(serverLevel.dimensionType(), optional.get().dimension())
+            && serverLevel.dimension() == optional.get().dimension()
             && optional.get().pos().closerThan(livingEntity.position(), 4.0)
             && brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
                 .get()

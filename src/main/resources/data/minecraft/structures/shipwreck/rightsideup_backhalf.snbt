@@ -5030,7 +5030,7 @@
         },
         {
             nbt: {
-                Items: [],
+                Items: [L;],
                 Lock: "",
                 id: "minecraft:chest"
             },
@@ -5072,7 +5072,7 @@
         },
         {
             nbt: {
-                Items: [],
+                Items: [L;],
                 Lock: "",
                 id: "minecraft:chest"
             },

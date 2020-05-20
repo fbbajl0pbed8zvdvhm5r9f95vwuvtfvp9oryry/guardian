@@ -1,16 +1,9 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 
 public class NoneFeatureConfiguration implements FeatureConfiguration {
-    @Override
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic<>(dynamicOps, dynamicOps.emptyMap());
-    }
-
-    public static <T> NoneFeatureConfiguration deserialize(Dynamic<T> dynamic) {
-        return NONE;
-    }
+    public static final Codec<NoneFeatureConfiguration> CODEC = Codec.unit(() -> NoneFeatureConfiguration.INSTANCE);
+    public static final NoneFeatureConfiguration INSTANCE = new NoneFeatureConfiguration();
 }
 

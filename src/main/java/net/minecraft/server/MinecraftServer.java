@@ -1,12 +1,14 @@
 package net.minecraft.server;
 
 import com.google.common.base.Splitter;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.buffer.Unpooled;
@@ -32,10 +34,12 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -52,7 +56,7 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -60,9 +64,10 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.bossevents.CustomBossEvents;
-import net.minecraft.server.level.DerivedServerLevel;
+import net.minecraft.server.level.PlayerRespawnLogic;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -94,13 +99,16 @@ import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.SingleTickProfiler;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
-import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Snooper;
 import net.minecraft.world.SnooperPopulator;
+import net.minecraft.world.entity.ai.village.VillageSiege;
+import net.minecraft.world.entity.npc.CatSpawner;
+import net.minecraft.world.entity.npc.WanderingTraderSpawner;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -110,9 +118,12 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.border.BorderChangeListener;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.dimension.Dimension;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.PatrolSpawner;
+import net.minecraft.world.level.levelgen.PhantomSpawner;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -120,6 +131,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.saveddata.SaveDataDirtyRunnable;
 import net.minecraft.world.level.storage.CommandStorage;
+import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -156,7 +168,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final DataFixer fixerUpper;
     private String localIp;
     private int port = -1;
-    private final Map<DimensionType, ServerLevel> levels = Maps.newIdentityHashMap();
+    protected final RegistryAccess.RegistryHolder registryHolder = new RegistryAccess.RegistryHolder();
+    private final Map<ResourceKey<DimensionType>, ServerLevel> levels = Maps.newLinkedHashMap();
     private PlayerList playerList;
     private volatile boolean running = true;
     private boolean stopped;
@@ -259,9 +272,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     protected abstract boolean initServer() throws IOException;
 
-    public static void ensureLevelConversion(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, boolean bl, boolean bl2, BooleanSupplier booleanSupplier
-    ) {
+    public static void convertFromRegionFormatIfNeeded(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
         if (levelStorageAccess.requiresConversion()) {
             LOGGER.info("Converting map!");
             levelStorageAccess.convertLevel(new ProgressListener() {
@@ -294,38 +305,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 }
             });
         }
-
-        if (bl) {
-            LOGGER.info("Forcing world upgrade!");
-            WorldData worldData = levelStorageAccess.getDataTag();
-            if (worldData != null) {
-                WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldData, bl2);
-                Component component = null;
-
-                while (!worldUpgrader.isFinished()) {
-                    Component component2 = worldUpgrader.getStatus();
-                    if (component != component2) {
-                        component = component2;
-                        LOGGER.info(worldUpgrader.getStatus().getString());
-                    }
-
-                    int i = worldUpgrader.getTotalChunks();
-                    if (i > 0) {
-                        int j = worldUpgrader.getConverted() + worldUpgrader.getSkipped();
-                        LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)j / i * 100.0F), j, i);
-                    }
-
-                    if (!booleanSupplier.getAsBoolean()) {
-                        worldUpgrader.cancel();
-                    } else {
-                        try {
-                            Thread.sleep(1000L);
-                        } catch (InterruptedException var11) {
-                        }
-                    }
-                }
-            }
-        }
     }
 
     protected void loadLevel() {
@@ -347,18 +326,34 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         boolean bl = worldGenSettings.isDebug();
         long l = worldGenSettings.seed();
         long m = BiomeManager.obfuscateSeed(l);
-        ServerLevel serverLevel = new ServerLevel(
-            this, this.executor, this.storageSource, serverLevelData, DimensionType.OVERWORLD, chunkProgressListener, worldGenSettings.overworld(), bl, m
+        List<CustomSpawner> list = ImmutableList.of(
+            new PhantomSpawner(), new PatrolSpawner(), new CatSpawner(), new VillageSiege(), new WanderingTraderSpawner(serverLevelData)
         );
-        this.levels.put(DimensionType.OVERWORLD, serverLevel);
+        LinkedHashMap<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = worldGenSettings.dimensions();
+        Pair<DimensionType, ChunkGenerator> pair = linkedHashMap.get(DimensionType.OVERWORLD_LOCATION);
+        ChunkGenerator chunkGenerator;
+        DimensionType dimensionType;
+        if (pair == null) {
+            dimensionType = DimensionType.defaultOverworld();
+            chunkGenerator = WorldGenSettings.makeDefaultOverworld(new Random().nextLong());
+        } else {
+            dimensionType = pair.getFirst();
+            chunkGenerator = pair.getSecond();
+        }
+
+        this.registryHolder.registerDimension(DimensionType.OVERWORLD_LOCATION, dimensionType);
+        ServerLevel serverLevel = new ServerLevel(
+            this, this.executor, this.storageSource, serverLevelData, dimensionType, chunkProgressListener, chunkGenerator, bl, m, list, true
+        );
+        this.levels.put(DimensionType.OVERWORLD_LOCATION, serverLevel);
         DimensionDataStorage dimensionDataStorage = serverLevel.getDataStorage();
         this.readScoreboard(dimensionDataStorage);
         this.commandStorage = new CommandStorage(dimensionDataStorage);
-        serverLevel.getWorldBorder().applySettings(serverLevelData.getWorldBorder());
-        ServerLevel serverLevel2 = this.getLevel(DimensionType.OVERWORLD);
+        WorldBorder worldBorder = serverLevel.getWorldBorder();
+        worldBorder.applySettings(serverLevelData.getWorldBorder());
         if (!serverLevelData.isInitialized()) {
             try {
-                setInitialSpawn(serverLevel2, serverLevel2.getDimension(), serverLevelData, worldGenSettings.generateBonusChest(), bl);
+                setInitialSpawn(serverLevel, serverLevelData, worldGenSettings.generateBonusChest(), bl, true);
                 serverLevelData.setInitialized(true);
                 if (bl) {
                     this.setupDebugLevel(this.worldData);
@@ -367,8 +362,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception initializing level");
 
                 try {
-                    serverLevel2.fillReportDetails(crashReport);
-                } catch (Throwable var15) {
+                    serverLevel.fillReportDetails(crashReport);
+                } catch (Throwable var24) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -377,37 +372,40 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             serverLevelData.setInitialized(true);
         }
 
-        this.getPlayerList().setLevel(serverLevel2);
+        this.getPlayerList().setLevel(serverLevel);
         if (this.worldData.getCustomBossEvents() != null) {
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents());
         }
 
-        for (Entry<DimensionType, ChunkGenerator> entry : worldGenSettings.generators().entrySet()) {
-            DimensionType dimensionType = entry.getKey();
-            if (dimensionType != DimensionType.OVERWORLD) {
-                this.levels
-                    .put(
-                        dimensionType,
-                        new DerivedServerLevel(
-                            serverLevel2,
-                            this.worldData.overworldData(),
-                            this,
-                            this.executor,
-                            this.storageSource,
-                            dimensionType,
-                            chunkProgressListener,
-                            entry.getValue(),
-                            bl,
-                            m
-                        )
-                    );
+        for (Entry<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> entry : linkedHashMap.entrySet()) {
+            ResourceKey<DimensionType> resourceKey = entry.getKey();
+            if (resourceKey != DimensionType.OVERWORLD_LOCATION) {
+                DimensionType dimensionType3 = entry.getValue().getFirst();
+                this.registryHolder.registerDimension(resourceKey, dimensionType3);
+                ChunkGenerator chunkGenerator3 = entry.getValue().getSecond();
+                DerivedLevelData derivedLevelData = new DerivedLevelData(dimensionType3, this.worldData, serverLevelData);
+                ServerLevel serverLevel2 = new ServerLevel(
+                    this,
+                    this.executor,
+                    this.storageSource,
+                    derivedLevelData,
+                    dimensionType3,
+                    chunkProgressListener,
+                    chunkGenerator3,
+                    bl,
+                    m,
+                    ImmutableList.of(),
+                    false
+                );
+                worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
+                this.levels.put(resourceKey, serverLevel2);
             }
         }
     }
 
-    private static void setInitialSpawn(ServerLevel serverLevel, Dimension dimension, ServerLevelData serverLevelData, boolean bl, boolean bl2) {
+    private static void setInitialSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean bl, boolean bl2, boolean bl3) {
         ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
-        if (!dimension.mayRespawn()) {
+        if (!bl3) {
             serverLevelData.setSpawn(BlockPos.ZERO.above(chunkGenerator.getSpawnHeight()));
         } else if (bl2) {
             serverLevelData.setSpawn(BlockPos.ZERO.above());
@@ -421,11 +419,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 LOGGER.warn("Unable to find spawn biome");
             }
 
-            boolean bl3 = false;
+            boolean bl4 = false;
 
             for (Block block : BlockTags.VALID_SPAWN.getValues()) {
                 if (biomeSource.getSurfaceBlocks().contains(block.defaultBlockState())) {
-                    bl3 = true;
+                    bl4 = true;
                     break;
                 }
             }
@@ -439,7 +437,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             for (int n = 0; n < 1024; n++) {
                 if (i > -16 && i <= 16 && j > -16 && j <= 16) {
-                    BlockPos blockPos2 = dimension.getSpawnPosInChunk(serverLevel.getSeed(), new ChunkPos(chunkPos.x + i, chunkPos.z + j), bl3);
+                    BlockPos blockPos2 = PlayerRespawnLogic.getSpawnPosInChunk(serverLevel, new ChunkPos(chunkPos.x + i, chunkPos.z + j), bl4);
                     if (blockPos2 != null) {
                         serverLevelData.setSpawn(blockPos2);
                         break;
@@ -502,8 +500,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void prepareLevels(ChunkProgressListener chunkProgressListener) {
-        ServerLevel serverLevel = this.getLevel(DimensionType.OVERWORLD);
-        LOGGER.info("Preparing start region for dimension " + DimensionType.getName(serverLevel.dimensionType()));
+        ServerLevel serverLevel = this.getLevel(DimensionType.OVERWORLD_LOCATION);
+        LOGGER.info("Preparing start region for dimension {}", serverLevel.dimension().location());
         BlockPos blockPos = serverLevel.getSharedSpawnPos();
         chunkProgressListener.updateSpawnPos(new ChunkPos(blockPos));
         ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
@@ -519,10 +517,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.nextTickTime = Util.getMillis() + 10L;
         this.waitUntilNextTick();
 
-        for (DimensionType dimensionType : DimensionType.getAllTypes()) {
-            ForcedChunksSavedData forcedChunksSavedData = this.getLevel(dimensionType).getDataStorage().get(ForcedChunksSavedData::new, "chunks");
+        for (ServerLevel serverLevel2 : this.levels.values()) {
+            ForcedChunksSavedData forcedChunksSavedData = serverLevel2.getDataStorage().get(ForcedChunksSavedData::new, "chunks");
             if (forcedChunksSavedData != null) {
-                ServerLevel serverLevel2 = this.getLevel(dimensionType);
                 LongIterator longIterator = forcedChunksSavedData.getChunks().iterator();
 
                 while (longIterator.hasNext()) {
@@ -572,14 +569,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
         for (ServerLevel serverLevel : this.getAllLevels()) {
             if (!bl) {
-                LOGGER.info("Saving chunks for level '{}'/{}", serverLevel, DimensionType.getName(serverLevel.dimensionType()));
+                LOGGER.info("Saving chunks for level '{}'/{}", serverLevel, serverLevel.dimension().location());
             }
 
             serverLevel.save(null, bl2, serverLevel.noSave && !bl3);
             bl4 = true;
         }
 
-        ServerLevel serverLevel2 = this.getLevel(DimensionType.OVERWORLD);
+        ServerLevel serverLevel2 = this.getLevel(DimensionType.OVERWORLD_LOCATION);
         ServerLevelData serverLevelData = this.worldData.overworldData();
         serverLevelData.setWorldBorder(serverLevel2.getWorldBorder().createSettings());
         this.worldData.setCustomBossEvents(this.getCustomBossEvents().save());
@@ -869,8 +866,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.profiler.popPush("levels");
 
         for (ServerLevel serverLevel : this.getAllLevels()) {
-            if (serverLevel.dimensionType() == DimensionType.OVERWORLD || this.isNetherEnabled()) {
-                this.profiler.push(() -> serverLevel + " " + Registry.DIMENSION_TYPE.getKey(serverLevel.dimensionType()));
+            if (serverLevel.dimensionType().isOverworld() || this.isNetherEnabled()) {
+                this.profiler.push(() -> serverLevel + " " + serverLevel.dimension().location());
                 if (this.tickCount % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerList
@@ -878,7 +875,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                             new ClientboundSetTimePacket(
                                 serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
                             ),
-                            serverLevel.dimensionType()
+                            serverLevel.dimension()
                         );
                     this.profiler.pop();
                 }
@@ -940,8 +937,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return !this.serverThread.isAlive();
     }
 
-    public ServerLevel getLevel(DimensionType dimensionType) {
-        return this.levels.get(dimensionType);
+    public ServerLevel getLevel(ResourceKey<DimensionType> resourceKey) {
+        return this.levels.get(resourceKey);
     }
 
     public Iterable<ServerLevel> getAllLevels() {
@@ -1002,7 +999,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public abstract Optional<String> getModdedStatus();
 
     @Override
-    public void sendMessage(Component component) {
+    public void sendMessage(Component component, UUID uUID) {
         LOGGER.info(component.getString());
     }
 
@@ -1105,7 +1102,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
         for (ServerLevel serverLevel : this.getAllLevels()) {
             if (serverLevel != null) {
-                snooper.setDynamicData("world[" + i + "][dimension]", serverLevel.dimensionType());
+                snooper.setDynamicData("world[" + i + "][dimension]", serverLevel.dimension().location());
                 snooper.setDynamicData("world[" + i + "][mode]", this.worldData.getGameType());
                 snooper.setDynamicData("world[" + i + "][difficulty]", serverLevel.getDifficulty());
                 snooper.setDynamicData("world[" + i + "][hardcore]", this.worldData.isHardcore());
@@ -1382,9 +1379,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public CommandSourceStack createCommandSourceStack() {
         return new CommandSourceStack(
             this,
-            this.getLevel(DimensionType.OVERWORLD) == null ? Vec3.ZERO : Vec3.atLowerCornerOf(this.getLevel(DimensionType.OVERWORLD).getSharedSpawnPos()),
+            this.getLevel(DimensionType.OVERWORLD_LOCATION) == null
+                ? Vec3.ZERO
+                : Vec3.atLowerCornerOf(this.getLevel(DimensionType.OVERWORLD_LOCATION).getSharedSpawnPos()),
             Vec2.ZERO,
-            this.getLevel(DimensionType.OVERWORLD),
+            this.getLevel(DimensionType.OVERWORLD_LOCATION),
             4,
             "Server",
             new TextComponent("Server"),
@@ -1432,7 +1431,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public GameRules getGameRules() {
-        return this.getLevel(DimensionType.OVERWORLD).getGameRules();
+        return this.getLevel(DimensionType.OVERWORLD_LOCATION).getGameRules();
     }
 
     public CustomBossEvents getCustomBossEvents() {
@@ -1486,8 +1485,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void saveDebugReport(Path path) throws IOException {
         Path path2 = path.resolve("levels");
 
-        for (Entry<DimensionType, ServerLevel> entry : this.levels.entrySet()) {
-            ResourceLocation resourceLocation = DimensionType.getName(entry.getKey());
+        for (Entry<ResourceKey<DimensionType>, ServerLevel> entry : this.levels.entrySet()) {
+            ResourceLocation resourceLocation = entry.getKey().location();
             Path path3 = path2.resolve(resourceLocation.getNamespace()).resolve(resourceLocation.getPath());
             Files.createDirectories(path3);
             entry.getValue().saveDebugReport(path3);
@@ -1609,6 +1608,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public WorldData getWorldData() {
         return this.worldData;
+    }
+
+    public RegistryAccess registryAccess() {
+        return this.registryHolder;
     }
 }
 

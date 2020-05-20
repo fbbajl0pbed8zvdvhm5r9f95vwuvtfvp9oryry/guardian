@@ -191,7 +191,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         }
 
-        this.setPlayerList(new DedicatedPlayerList(this, this.playerDataStorage));
+        this.setPlayerList(new DedicatedPlayerList(this, this.registryHolder, this.playerDataStorage));
         long l = Util.getNanos();
         this.setMaxBuildHeight(dedicatedServerProperties.maxBuildHeight);
         SkullBlockEntity.setProfileCache(this.getProfileCache());
@@ -412,7 +412,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public boolean isUnderSpawnProtection(ServerLevel serverLevel, BlockPos blockPos, Player player) {
-        if (serverLevel.dimensionType() != DimensionType.OVERWORLD) {
+        if (serverLevel.dimension() != DimensionType.OVERWORLD_LOCATION) {
             return false;
         }
 

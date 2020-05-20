@@ -925,9 +925,9 @@
         {pos: [10, 8, 8], state: "minecraft:air"},
         {pos: [10, 8, 9], state: "minecraft:air"},
         {pos: [0, 2, 7], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [2, 2, 2], state: "minecraft:barrel{facing:up,open:false}", nbt: {Items: [], id: "minecraft:barrel"}},
-        {pos: [9, 2, 7], state: "minecraft:barrel{facing:up,open:false}", nbt: {Items: [], id: "minecraft:barrel"}},
-        {pos: [4, 3, 6], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [], LootTable: "minecraft:chests/village/village_fisher", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [2, 2, 2], state: "minecraft:barrel{facing:up,open:false}", nbt: {Items: [L;], id: "minecraft:barrel"}},
+        {pos: [9, 2, 7], state: "minecraft:barrel{facing:up,open:false}", nbt: {Items: [L;], id: "minecraft:barrel"}},
+        {pos: [4, 3, 6], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [L;], LootTable: "minecraft:chests/village/village_fisher", LootTableSeed: 0L, id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

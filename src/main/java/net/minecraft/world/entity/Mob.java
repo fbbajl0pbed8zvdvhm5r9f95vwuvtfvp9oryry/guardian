@@ -53,6 +53,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -570,6 +571,10 @@ public abstract class Mob extends LivingEntity {
                 : this.canReplaceEqualItem(itemStack, itemStack2);
         } else {
             if (itemStack.getItem() instanceof BowItem && itemStack2.getItem() instanceof BowItem) {
+                return this.canReplaceEqualItem(itemStack, itemStack2);
+            }
+
+            if (itemStack.getItem() instanceof CrossbowItem && itemStack2.getItem() instanceof CrossbowItem) {
                 return this.canReplaceEqualItem(itemStack, itemStack2);
             }
 

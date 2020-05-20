@@ -150,7 +150,7 @@
         {pos: [4, 3, 3], state: "minecraft:air"},
         {pos: [4, 3, 4], state: "minecraft:air"},
         {pos: [4, 3, 5], state: "minecraft:air"},
-        {pos: [1, 1, 3], state: "minecraft:furnace{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", id: "minecraft:furnace"}},
+        {pos: [1, 1, 3], state: "minecraft:furnace{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [L;], Lock: "", id: "minecraft:furnace"}},
         {pos: [5, 1, 4], state: "minecraft:red_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [5, 1, 5], state: "minecraft:red_bed{part:head,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}}
     ],
