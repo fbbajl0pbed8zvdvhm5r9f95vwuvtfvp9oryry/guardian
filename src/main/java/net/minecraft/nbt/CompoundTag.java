@@ -3,6 +3,9 @@ package net.minecraft.nbt;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -26,41 +29,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class CompoundTag implements Tag {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final Pattern SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
-    public static final TagType<CompoundTag> TYPE = new TagType<CompoundTag>() {
-        public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBits(384L);
-            if (i > 512) {
-                throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
-            } else {
-                Map<String, Tag> map = Maps.newHashMap();
-
-                byte b;
-                while((b = CompoundTag.readNamedTagType(dataInput, nbtAccounter)) != 0) {
-                    String string = CompoundTag.readNamedTagName(dataInput, nbtAccounter);
-                    nbtAccounter.accountBits((long)(224 + 16 * string.length()));
-                    Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, i + 1, nbtAccounter);
-                    if (map.put(string, tag) != null) {
-                        nbtAccounter.accountBits(288L);
-                    }
-                }
-
-                return new CompoundTag(map);
-            }
-        }
-
-        public String getName() {
-            return "COMPOUND";
-        }
-
-        public String getPrettyName() {
-            return "TAG_Compound";
-        }
-    };
+    public static final Codec<CompoundTag> CODEC;
+    private static final Logger LOGGER;
+    private static final Pattern SIMPLE_VALUE;
+    public static final TagType<CompoundTag> TYPE;
     private final Map<String, Tag> tags;
 
-    private CompoundTag(Map<String, Tag> map) {
+    protected CompoundTag(Map<String, Tag> map) {
         this.tags = map;
     }
 
@@ -489,6 +464,51 @@ public class CompoundTag implements Tag {
             mutableComponent.append("}");
             return mutableComponent;
         }
+    }
+
+    protected Map<String, Tag> entries() {
+        return Collections.unmodifiableMap(this.tags);
+    }
+
+    static {
+        CODEC = Codec.PASSTHROUGH.comapFlatMap((dynamic) -> {
+            Tag tag = (Tag)dynamic.convert(NbtOps.INSTANCE).getValue();
+            return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error("Not a compound tag: " + tag);
+        }, (compoundTag) -> {
+            return new Dynamic(NbtOps.INSTANCE, compoundTag);
+        });
+        LOGGER = LogManager.getLogger();
+        SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
+        TYPE = new TagType<CompoundTag>() {
+            public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+                nbtAccounter.accountBits(384L);
+                if (i > 512) {
+                    throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
+                } else {
+                    Map<String, Tag> map = Maps.newHashMap();
+
+                    byte b;
+                    while((b = CompoundTag.readNamedTagType(dataInput, nbtAccounter)) != 0) {
+                        String string = CompoundTag.readNamedTagName(dataInput, nbtAccounter);
+                        nbtAccounter.accountBits((long)(224 + 16 * string.length()));
+                        Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, i + 1, nbtAccounter);
+                        if (map.put(string, tag) != null) {
+                            nbtAccounter.accountBits(288L);
+                        }
+                    }
+
+                    return new CompoundTag(map);
+                }
+            }
+
+            public String getName() {
+                return "COMPOUND";
+            }
+
+            public String getPrettyName() {
+                return "TAG_Compound";
+            }
+        };
     }
 }
 

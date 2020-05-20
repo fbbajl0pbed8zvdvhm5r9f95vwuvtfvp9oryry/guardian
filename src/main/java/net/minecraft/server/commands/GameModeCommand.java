@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -43,7 +44,7 @@ public class GameModeCommand {
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamemode.success.self", new Object[]{component}), true);
         } else {
             if (commandSourceStack.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
-                serverPlayer.sendMessage(new TranslatableComponent("gameMode.changed", new Object[]{component}));
+                serverPlayer.sendMessage(new TranslatableComponent("gameMode.changed", new Object[]{component}), Util.NIL_UUID);
             }
 
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamemode.success.other", new Object[]{serverPlayer.getDisplayName(), component}), true);

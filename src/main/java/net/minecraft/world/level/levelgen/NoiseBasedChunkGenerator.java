@@ -1,31 +1,40 @@
 package net.minecraft.world.level.levelgen;
 
+import com.mojang.datafixers.kinds.App;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
 import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
@@ -35,15 +44,34 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinNoise;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.minecraft.world.level.levelgen.synth.SurfaceNoise;
 
-public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings> extends ChunkGenerator {
+public final class NoiseBasedChunkGenerator extends ChunkGenerator {
+    public static final Codec<NoiseBasedChunkGenerator> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(BiomeSource.CODEC.fieldOf("biome_source").forGetter((noiseBasedChunkGenerator) -> {
+            return noiseBasedChunkGenerator.biomeSource;
+        }), Codec.LONG.fieldOf("seed").stable().forGetter((noiseBasedChunkGenerator) -> {
+            return noiseBasedChunkGenerator.seed;
+        }), NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter((noiseBasedChunkGenerator) -> {
+            return noiseBasedChunkGenerator.settings;
+        })).apply(instance, (App)instance.stable(NoiseBasedChunkGenerator::new));
+    });
     private static final float[] BEARD_KERNEL = (float[])Util.make(new float[13824], (fs) -> {
         for(int i = 0; i < 24; ++i) {
             for(int j = 0; j < 24; ++j) {
                 for(int k = 0; k < 24; ++k) {
                     fs[i * 24 * 24 + j * 24 + k] = (float)computeContribution(j - 12, k - 12, i - 12);
                 }
+            }
+        }
+
+    });
+    private static final float[] BIOME_WEIGHTS = (float[])Util.make(new float[25], (fs) -> {
+        for(int i = -2; i <= 2; ++i) {
+            for(int j = -2; j <= 2; ++j) {
+                float f = 10.0F / Mth.sqrt((float)(i * i + j * j) + 0.2F);
+                fs[i + 2 + (j + 2) * 5] = f;
             }
         }
 
@@ -59,33 +87,67 @@ public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings>
     private final PerlinNoise maxLimitPerlinNoise;
     private final PerlinNoise mainPerlinNoise;
     private final SurfaceNoise surfaceNoise;
+    private final PerlinNoise depthNoise;
+    @Nullable
+    private final SimplexNoise islandNoise;
     protected final BlockState defaultBlock;
     protected final BlockState defaultFluid;
-    private final int bedrockFloorPosition;
-    private final int bedrockRoofPosition;
+    private final long seed;
+    protected final NoiseGeneratorSettings settings;
+    private final int height;
 
-    public NoiseBasedChunkGenerator(BiomeSource biomeSource, long l, T noiseGeneratorSettings, int i, int j, int k, boolean bl) {
-        super(biomeSource, noiseGeneratorSettings.structureSettings());
-        this.chunkHeight = j;
-        this.chunkWidth = i;
+    public NoiseBasedChunkGenerator(BiomeSource biomeSource, long l, NoiseGeneratorSettings noiseGeneratorSettings) {
+        this(biomeSource, biomeSource, l, noiseGeneratorSettings);
+    }
+
+    private NoiseBasedChunkGenerator(BiomeSource biomeSource, BiomeSource biomeSource2, long l, NoiseGeneratorSettings noiseGeneratorSettings) {
+        super(biomeSource, biomeSource2, noiseGeneratorSettings.structureSettings(), l);
+        this.seed = l;
+        this.settings = noiseGeneratorSettings;
+        NoiseSettings noiseSettings = noiseGeneratorSettings.noiseSettings();
+        this.height = noiseSettings.height();
+        this.chunkHeight = noiseSettings.noiseSizeVertical() * 4;
+        this.chunkWidth = noiseSettings.noiseSizeHorizontal() * 4;
         this.defaultBlock = noiseGeneratorSettings.getDefaultBlock();
         this.defaultFluid = noiseGeneratorSettings.getDefaultFluid();
         this.chunkCountX = 16 / this.chunkWidth;
-        this.chunkCountY = k / this.chunkHeight;
+        this.chunkCountY = noiseSettings.height() / this.chunkHeight;
         this.chunkCountZ = 16 / this.chunkWidth;
         this.random = new WorldgenRandom(l);
         this.minLimitPerlinNoise = new PerlinNoise(this.random, IntStream.rangeClosed(-15, 0));
         this.maxLimitPerlinNoise = new PerlinNoise(this.random, IntStream.rangeClosed(-15, 0));
         this.mainPerlinNoise = new PerlinNoise(this.random, IntStream.rangeClosed(-7, 0));
-        this.surfaceNoise = (SurfaceNoise)(bl ? new PerlinSimplexNoise(this.random, IntStream.rangeClosed(-3, 0)) : new PerlinNoise(this.random, IntStream.rangeClosed(-3, 0)));
-        this.bedrockFloorPosition = noiseGeneratorSettings.getBedrockFloorPosition();
-        this.bedrockRoofPosition = noiseGeneratorSettings.getBedrockRoofPosition();
+        this.surfaceNoise = (SurfaceNoise)(noiseSettings.useSimplexSurfaceNoise() ? new PerlinSimplexNoise(this.random, IntStream.rangeClosed(-3, 0)) : new PerlinNoise(this.random, IntStream.rangeClosed(-3, 0)));
+        this.random.consumeCount(2620);
+        this.depthNoise = new PerlinNoise(this.random, IntStream.rangeClosed(-15, 0));
+        if (noiseSettings.islandNoiseOverride()) {
+            WorldgenRandom worldgenRandom = new WorldgenRandom(l);
+            worldgenRandom.consumeCount(17292);
+            this.islandNoise = new SimplexNoise(worldgenRandom);
+        } else {
+            this.islandNoise = null;
+        }
+
+    }
+
+    protected Codec<? extends ChunkGenerator> codec() {
+        return CODEC;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChunkGenerator withSeed(long l) {
+        return new NoiseBasedChunkGenerator(this.biomeSource.withSeed(l), l, this.settings);
+    }
+
+    public boolean stable(long l, NoiseGeneratorSettings.Preset preset) {
+        return this.seed == l && this.settings.stable(preset);
     }
 
     private double sampleAndClampNoise(int i, int j, int k, double d, double e, double f, double g) {
         double h = 0.0;
         double l = 0.0;
         double m = 0.0;
+        boolean bl = true;
         double n = 1.0;
 
         for(int o = 0; o < 16; ++o) {
@@ -116,43 +178,116 @@ public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings>
         return Mth.clampedLerp(h / 512.0, l / 512.0, (m / 10.0 + 1.0) / 2.0);
     }
 
-    protected double[] makeAndFillNoiseColumn(int i, int j) {
+    private double[] makeAndFillNoiseColumn(int i, int j) {
         double[] ds = new double[this.chunkCountY + 1];
         this.fillNoiseColumn(ds, i, j);
         return ds;
     }
 
-    protected void fillNoiseColumn(double[] ds, int i, int j, double d, double e, double f, double g, int k, int l) {
-        double[] es = this.getDepthAndScale(i, j);
-        double h = es[0];
-        double m = es[1];
-        double n = this.getTopSlideStart();
-        double o = this.getBottomSlideStart();
+    private void fillNoiseColumn(double[] ds, int i, int j) {
+        NoiseSettings noiseSettings = this.settings.noiseSettings();
+        double cb;
+        double db;
+        double ib;
+        double jb;
+        if (this.islandNoise != null) {
+            cb = (double)(TheEndBiomeSource.getHeightValue(this.islandNoise, i, j) - 8.0F);
+            if (cb > 0.0) {
+                db = 0.25;
+            } else {
+                db = 1.0;
+            }
+        } else {
+            float g = 0.0F;
+            float h = 0.0F;
+            float k = 0.0F;
+            int l = true;
+            int m = this.getSeaLevel();
+            float n = this.biomeSource.getNoiseBiome(i, m, j).getDepth();
 
-        for(int p = 0; p < this.getNoiseSizeY(); ++p) {
-            double q = this.sampleAndClampNoise(i, p, j, d, e, f, g);
-            q -= this.getYOffset(h, m, p);
-            if ((double)p > n) {
-                q = Mth.clampedLerp(q, (double)l, ((double)p - n) / (double)k);
-            } else if ((double)p < o) {
-                q = Mth.clampedLerp(q, -30.0, (o - (double)p) / (o - 1.0));
+            for(int o = -2; o <= 2; ++o) {
+                for(int p = -2; p <= 2; ++p) {
+                    Biome biome = this.biomeSource.getNoiseBiome(i + o, m, j + p);
+                    float q = biome.getDepth();
+                    float r = biome.getScale();
+                    float u;
+                    float v;
+                    if (noiseSettings.isAmplified() && q > 0.0F) {
+                        u = 1.0F + q * 2.0F;
+                        v = 1.0F + r * 4.0F;
+                    } else {
+                        u = q;
+                        v = r;
+                    }
+
+                    float w = q > n ? 0.5F : 1.0F;
+                    float x = w * BIOME_WEIGHTS[o + 2 + (p + 2) * 5] / (u + 2.0F);
+                    g += v * x;
+                    h += u * x;
+                    k += x;
+                }
             }
 
-            ds[p] = q;
+            float y = h / k;
+            float z = g / k;
+            ib = (double)(y * 0.5F - 0.125F);
+            jb = (double)(z * 0.9F + 0.1F);
+            cb = ib * 0.265625;
+            db = 96.0 / jb;
+        }
+
+        double eb = 684.412 * noiseSettings.noiseSamplingSettings().xzScale();
+        double fb = 684.412 * noiseSettings.noiseSamplingSettings().yScale();
+        double gb = eb / noiseSettings.noiseSamplingSettings().xzFactor();
+        double hb = fb / noiseSettings.noiseSamplingSettings().yFactor();
+        ib = (double)noiseSettings.topSlideSettings().target();
+        jb = (double)noiseSettings.topSlideSettings().size();
+        double kb = (double)noiseSettings.topSlideSettings().offset();
+        double lb = (double)noiseSettings.bottomSlideSettings().target();
+        double mb = (double)noiseSettings.bottomSlideSettings().size();
+        double nb = (double)noiseSettings.bottomSlideSettings().offset();
+        double ob = noiseSettings.randomDensityOffset() ? this.getRandomDensity(i, j) : 0.0;
+        double pb = noiseSettings.densityFactor();
+        double qb = noiseSettings.densityOffset();
+
+        for(int rb = 0; rb <= this.chunkCountY; ++rb) {
+            double sb = this.sampleAndClampNoise(i, rb, j, eb, fb, gb, hb);
+            double tb = 1.0 - (double)rb * 2.0 / (double)this.chunkCountY + ob;
+            double ub = tb * pb + qb;
+            double vb = (ub + cb) * db;
+            if (vb > 0.0) {
+                sb += vb * 4.0;
+            } else {
+                sb += vb;
+            }
+
+            double xb;
+            if (jb > 0.0) {
+                xb = ((double)(this.chunkCountY - rb) - kb) / jb;
+                sb = Mth.clampedLerp(ib, sb, xb);
+            }
+
+            if (mb > 0.0) {
+                xb = ((double)rb - nb) / mb;
+                sb = Mth.clampedLerp(lb, sb, xb);
+            }
+
+            ds[rb] = sb;
         }
 
     }
 
-    protected abstract double[] getDepthAndScale(int var1, int var2);
+    private double getRandomDensity(int i, int j) {
+        double d = this.depthNoise.getValue((double)(i * 200), 10.0, (double)(j * 200), 1.0, 0.0, true);
+        double f;
+        if (d < 0.0) {
+            f = -d * 0.3;
+        } else {
+            f = d;
+        }
 
-    protected abstract double getYOffset(double var1, double var3, int var5);
-
-    protected double getTopSlideStart() {
-        return (double)(this.getNoiseSizeY() - 4);
-    }
-
-    protected double getBottomSlideStart() {
-        return 0.0;
+        double g = f * 24.575625 - 2.0;
+        return g < 0.0 ? g * 0.009486607142857142 : Math.min(g, 1.0) * 0.006640625;
     }
 
     public int getBaseHeight(int i, int j, Heightmap.Types types) {
@@ -215,12 +350,6 @@ public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings>
         return blockState3;
     }
 
-    protected abstract void fillNoiseColumn(double[] var1, int var2, int var3);
-
-    public int getNoiseSizeY() {
-        return this.chunkCountY + 1;
-    }
-
     public void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
         int i = chunkPos.x;
@@ -246,35 +375,40 @@ public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings>
         this.setBedrock(chunkAccess, worldgenRandom);
     }
 
-    protected void setBedrock(ChunkAccess chunkAccess, Random random) {
+    private void setBedrock(ChunkAccess chunkAccess, Random random) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int i = chunkAccess.getPos().getMinBlockX();
         int j = chunkAccess.getPos().getMinBlockZ();
-        int k = this.bedrockFloorPosition;
-        int l = this.bedrockRoofPosition;
-        Iterator var8 = BlockPos.betweenClosed(i, 0, j, i + 15, 0, j + 15).iterator();
+        int k = this.settings.getBedrockFloorPosition();
+        int l = this.height - 1 - this.settings.getBedrockRoofPosition();
+        int m = true;
+        boolean bl = l + 4 >= 0 && l < this.height;
+        boolean bl2 = k + 4 >= 0 && k < this.height;
+        if (bl || bl2) {
+            Iterator var11 = BlockPos.betweenClosed(i, 0, j, i + 15, 0, j + 15).iterator();
 
-        while(true) {
-            BlockPos blockPos;
-            int n;
-            do {
-                if (!var8.hasNext()) {
-                    return;
-                }
+            while(true) {
+                BlockPos blockPos;
+                int o;
+                do {
+                    if (!var11.hasNext()) {
+                        return;
+                    }
 
-                blockPos = (BlockPos)var8.next();
-                if (l > 0) {
-                    for(n = l; n >= l - 4; --n) {
-                        if (n >= l - random.nextInt(5)) {
-                            chunkAccess.setBlockState(mutableBlockPos.set(blockPos.getX(), n, blockPos.getZ()), Blocks.BEDROCK.defaultBlockState(), false);
+                    blockPos = (BlockPos)var11.next();
+                    if (bl) {
+                        for(o = 0; o < 5; ++o) {
+                            if (o <= random.nextInt(5)) {
+                                chunkAccess.setBlockState(mutableBlockPos.set(blockPos.getX(), l - o, blockPos.getZ()), Blocks.BEDROCK.defaultBlockState(), false);
+                            }
                         }
                     }
-                }
-            } while(k >= 256);
+                } while(!bl2);
 
-            for(n = k + 4; n >= k; --n) {
-                if (n <= k + random.nextInt(5)) {
-                    chunkAccess.setBlockState(mutableBlockPos.set(blockPos.getX(), n, blockPos.getZ()), Blocks.BEDROCK.defaultBlockState(), false);
+                for(o = 4; o >= 0; --o) {
+                    if (o <= random.nextInt(5)) {
+                        chunkAccess.setBlockState(mutableBlockPos.set(blockPos.getX(), k + o, blockPos.getZ()), Blocks.BEDROCK.defaultBlockState(), false);
+                    }
                 }
             }
         }
@@ -288,7 +422,7 @@ public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings>
         int j = chunkPos.z;
         int k = i << 4;
         int l = j << 4;
-        Iterator var11 = Feature.NOISE_AFFECTING_FEATURES.iterator();
+        Iterator var11 = StructureFeature.NOISE_AFFECTING_FEATURES.iterator();
 
         while(var11.hasNext()) {
             StructureFeature<?> structureFeature = (StructureFeature)var11.next();
@@ -466,6 +600,53 @@ public abstract class NoiseBasedChunkGenerator<T extends NoiseGeneratorSettings>
         double g = Math.pow(Math.E, -(f / 16.0 + d / 16.0));
         double h = -e * Mth.fastInvSqrt(f / 2.0 + d / 2.0) / 2.0;
         return h * g;
+    }
+
+    public int getGenDepth() {
+        return this.height;
+    }
+
+    public int getSeaLevel() {
+        return this.settings.seaLevel();
+    }
+
+    public List<Biome.SpawnerData> getMobsAt(Biome biome, StructureFeatureManager structureFeatureManager, MobCategory mobCategory, BlockPos blockPos) {
+        if (structureFeatureManager.getStructureAt(blockPos, true, StructureFeature.SWAMP_HUT).isValid()) {
+            if (mobCategory == MobCategory.MONSTER) {
+                return StructureFeature.SWAMP_HUT.getSpecialEnemies();
+            }
+
+            if (mobCategory == MobCategory.CREATURE) {
+                return StructureFeature.SWAMP_HUT.getSpecialAnimals();
+            }
+        }
+
+        if (mobCategory == MobCategory.MONSTER) {
+            if (structureFeatureManager.getStructureAt(blockPos, false, StructureFeature.PILLAGER_OUTPOST).isValid()) {
+                return StructureFeature.PILLAGER_OUTPOST.getSpecialEnemies();
+            }
+
+            if (structureFeatureManager.getStructureAt(blockPos, false, StructureFeature.OCEAN_MONUMENT).isValid()) {
+                return StructureFeature.OCEAN_MONUMENT.getSpecialEnemies();
+            }
+
+            if (structureFeatureManager.getStructureAt(blockPos, true, StructureFeature.NETHER_BRIDGE).isValid()) {
+                return StructureFeature.NETHER_BRIDGE.getSpecialEnemies();
+            }
+        }
+
+        return super.getMobsAt(biome, structureFeatureManager, mobCategory, blockPos);
+    }
+
+    public void spawnOriginalMobs(WorldGenRegion worldGenRegion) {
+        if (!this.settings.disableMobGeneration()) {
+            int i = worldGenRegion.getCenterX();
+            int j = worldGenRegion.getCenterZ();
+            Biome biome = worldGenRegion.getBiome((new ChunkPos(i, j)).getWorldPosition());
+            WorldgenRandom worldgenRandom = new WorldgenRandom();
+            worldgenRandom.setDecorationSeed(worldGenRegion.getSeed(), i << 4, j << 4);
+            NaturalSpawner.spawnMobsForChunkGeneration(worldGenRegion, biome, i, j, worldgenRandom);
+        }
     }
 
     static {

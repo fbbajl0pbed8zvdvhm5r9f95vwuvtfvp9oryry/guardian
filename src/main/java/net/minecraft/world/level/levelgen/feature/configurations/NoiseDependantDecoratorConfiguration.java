@@ -1,10 +1,19 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class NoiseDependantDecoratorConfiguration implements DecoratorConfiguration {
+    public static final Codec<NoiseDependantDecoratorConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.DOUBLE.fieldOf("noise_level").forGetter((noiseDependantDecoratorConfiguration) -> {
+            return noiseDependantDecoratorConfiguration.noiseLevel;
+        }), Codec.INT.fieldOf("below_noise").forGetter((noiseDependantDecoratorConfiguration) -> {
+            return noiseDependantDecoratorConfiguration.belowNoise;
+        }), Codec.INT.fieldOf("above_noise").forGetter((noiseDependantDecoratorConfiguration) -> {
+            return noiseDependantDecoratorConfiguration.aboveNoise;
+        })).apply(instance, (Function3)(NoiseDependantDecoratorConfiguration::new));
+    });
     public final double noiseLevel;
     public final int belowNoise;
     public final int aboveNoise;
@@ -13,17 +22,6 @@ public class NoiseDependantDecoratorConfiguration implements DecoratorConfigurat
         this.noiseLevel = d;
         this.belowNoise = i;
         this.aboveNoise = j;
-    }
-
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("noise_level"), dynamicOps.createDouble(this.noiseLevel), dynamicOps.createString("below_noise"), dynamicOps.createInt(this.belowNoise), dynamicOps.createString("above_noise"), dynamicOps.createInt(this.aboveNoise))));
-    }
-
-    public static NoiseDependantDecoratorConfiguration deserialize(Dynamic<?> dynamic) {
-        double d = dynamic.get("noise_level").asDouble(0.0);
-        int i = dynamic.get("below_noise").asInt(0);
-        int j = dynamic.get("above_noise").asInt(0);
-        return new NoiseDependantDecoratorConfiguration(d, i, j);
     }
 }
 

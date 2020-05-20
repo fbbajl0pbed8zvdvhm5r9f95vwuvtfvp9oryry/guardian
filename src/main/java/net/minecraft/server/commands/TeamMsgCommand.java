@@ -43,9 +43,9 @@ public class TeamMsgCommand {
             while(var6.hasNext()) {
                 ServerPlayer serverPlayer = (ServerPlayer)var6.next();
                 if (serverPlayer == entity) {
-                    serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.sent", new Object[]{component2, commandSourceStack.getDisplayName(), component}));
+                    serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.sent", new Object[]{component2, commandSourceStack.getDisplayName(), component}), entity.getUUID());
                 } else if (serverPlayer.getTeam() == playerTeam) {
-                    serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.text", new Object[]{component2, commandSourceStack.getDisplayName(), component}));
+                    serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.text", new Object[]{component2, commandSourceStack.getDisplayName(), component}), entity.getUUID());
                 }
             }
 

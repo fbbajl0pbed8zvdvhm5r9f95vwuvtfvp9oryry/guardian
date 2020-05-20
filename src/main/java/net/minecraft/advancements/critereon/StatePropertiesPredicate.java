@@ -46,7 +46,7 @@ public class StatePropertiesPredicate {
         this.properties = ImmutableList.copyOf((Collection)list);
     }
 
-    public <S extends StateHolder<S>> boolean matches(StateDefinition<?, S> stateDefinition, S stateHolder) {
+    public <S extends StateHolder<?, S>> boolean matches(StateDefinition<?, S> stateDefinition, S stateHolder) {
         Iterator var3 = this.properties.iterator();
 
         PropertyMatcher propertyMatcher;
@@ -151,7 +151,7 @@ public class StatePropertiesPredicate {
             this.maxValue = string3;
         }
 
-        protected <T extends Comparable<T>> boolean match(StateHolder<?> stateHolder, Property<T> property) {
+        protected <T extends Comparable<T>> boolean match(StateHolder<?, ?> stateHolder, Property<T> property) {
             T comparable = stateHolder.getValue(property);
             Optional optional2;
             if (this.minValue != null) {
@@ -193,7 +193,7 @@ public class StatePropertiesPredicate {
             this.value = string2;
         }
 
-        protected <T extends Comparable<T>> boolean match(StateHolder<?> stateHolder, Property<T> property) {
+        protected <T extends Comparable<T>> boolean match(StateHolder<?, ?> stateHolder, Property<T> property) {
             T comparable = stateHolder.getValue(property);
             Optional<T> optional = property.getValue(this.value);
             return optional.isPresent() && comparable.compareTo(optional.get()) == 0;
@@ -211,12 +211,12 @@ public class StatePropertiesPredicate {
             this.name = string;
         }
 
-        public <S extends StateHolder<S>> boolean match(StateDefinition<?, S> stateDefinition, S stateHolder) {
+        public <S extends StateHolder<?, S>> boolean match(StateDefinition<?, S> stateDefinition, S stateHolder) {
             Property<?> property = stateDefinition.getProperty(this.name);
             return property == null ? false : this.match(stateHolder, property);
         }
 
-        protected abstract <T extends Comparable<T>> boolean match(StateHolder<?> var1, Property<T> var2);
+        protected abstract <T extends Comparable<T>> boolean match(StateHolder<?, ?> var1, Property<T> var2);
 
         public abstract JsonElement toJson();
 

@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 public class JungleTreeGrower extends AbstractMegaTreeGrower {
     @Nullable
     protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean bl) {
-        return (new TreeFeature(TreeConfiguration::deserialize)).configured(BiomeDefaultFeatures.JUNGLE_TREE_NOVINE_CONFIG);
+        return (new TreeFeature(TreeConfiguration.CODEC)).configured(BiomeDefaultFeatures.JUNGLE_TREE_NOVINE_CONFIG);
     }
 
     @Nullable

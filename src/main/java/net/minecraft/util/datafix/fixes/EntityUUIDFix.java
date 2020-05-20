@@ -3,9 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.Optional;
 import java.util.Set;
@@ -101,7 +101,7 @@ public class EntityUUIDFix extends AbstractUUIDFix {
     }
 
     private static Dynamic<?> updateFox(Dynamic<?> dynamic) {
-        Optional<Dynamic<?>> optional = dynamic.get("TrustedUUIDs").map((dynamic2) -> {
+        Optional<Dynamic<?>> optional = dynamic.get("TrustedUUIDs").result().map((dynamic2) -> {
             return dynamic.createList(dynamic2.asStream().map((dynamicx) -> {
                 return (Dynamic)createUUIDFromML(dynamicx).orElseGet(() -> {
                     LOGGER.warn("Trusted contained invalid data.");
@@ -147,7 +147,7 @@ public class EntityUUIDFix extends AbstractUUIDFix {
     }
 
     private static Dynamic<?> updateProjectile(Dynamic<?> dynamic) {
-        return (Dynamic)DataFixUtils.orElse(dynamic.get("OwnerUUID").map((dynamic2) -> {
+        return (Dynamic)DataFixUtils.orElse(dynamic.get("OwnerUUID").result().map((dynamic2) -> {
             return dynamic.remove("OwnerUUID").set("Owner", dynamic2);
         }), dynamic);
     }

@@ -1,43 +1,34 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.OptionalDynamic;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class WeightedList<U> {
-    protected final List<WeightedList<U>.WeightedEntry<? extends U>> entries;
+    protected final List<WeightedEntry<U>> entries;
     private final Random random;
 
-    public WeightedList(Random random) {
-        this.entries = Lists.newArrayList();
-        this.random = random;
-    }
-
     public WeightedList() {
-        this(new Random());
+        this(Lists.newArrayList());
     }
 
-    public <T> WeightedList(Dynamic<T> dynamic, Function<Dynamic<T>, U> function) {
-        this();
-        dynamic.asStream().forEach((dynamicx) -> {
-            dynamicx.get("data").map((dynamic2) -> {
-                U object = function.apply(dynamic2);
-                int i = dynamicx.get("weight").asInt(1);
-                return this.add(object, i);
-            });
+    private WeightedList(List<WeightedEntry<U>> list) {
+        this.random = new Random();
+        this.entries = list;
+    }
+
+    public static <U> Codec<WeightedList<U>> codec(Codec<U> codec) {
+        return WeightedList.WeightedEntry.codec(codec).listOf().xmap(WeightedList::new, (weightedList) -> {
+            return weightedList.entries;
         });
-    }
-
-    public <T> T serialize(DynamicOps<T> dynamicOps, Function<U, Dynamic<T>> function) {
-        return dynamicOps.createList(this.streamEntries().map((weightedEntry) -> {
-            return dynamicOps.createMap(ImmutableMap.builder().put(dynamicOps.createString("data"), ((Dynamic)function.apply(weightedEntry.getData())).getValue()).put(dynamicOps.createString("weight"), dynamicOps.createInt(weightedEntry.getWeight())).build());
-        }));
     }
 
     public WeightedList<U> add(U object, int i) {
@@ -59,12 +50,12 @@ public class WeightedList<U> {
         return this;
     }
 
-    public Stream<? extends U> stream() {
-        return this.entries.stream().map(WeightedEntry::getData);
+    public boolean isEmpty() {
+        return this.entries.isEmpty();
     }
 
-    public Stream<WeightedList<U>.WeightedEntry<? extends U>> streamEntries() {
-        return this.entries.stream();
+    public Stream<U> stream() {
+        return this.entries.stream().map(WeightedEntry::getData);
     }
 
     public U getOne(Random random) {
@@ -75,7 +66,7 @@ public class WeightedList<U> {
         return "WeightedList[" + this.entries + "]";
     }
 
-    public class WeightedEntry<T> {
+    public static class WeightedEntry<T> {
         private final T data;
         private final int weight;
         private double randWeight;
@@ -97,12 +88,28 @@ public class WeightedList<U> {
             return this.data;
         }
 
-        public int getWeight() {
-            return this.weight;
-        }
-
         public String toString() {
             return "" + this.weight + ":" + this.data;
+        }
+
+        public static <E> Codec<WeightedEntry<E>> codec(final Codec<E> codec) {
+            return new Codec<WeightedEntry<E>>() {
+                public <T> DataResult<Pair<WeightedEntry<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
+                    Dynamic<T> dynamic = new Dynamic(dynamicOps, object);
+                    OptionalDynamic var10000 = dynamic.get("data");
+                    Codec var10001 = codec;
+                    var10001.getClass();
+                    return var10000.flatMap(var10001::parse).map((objectx) -> {
+                        return new WeightedEntry(objectx, dynamic.get("weight").asInt(1));
+                    }).map((weightedEntry) -> {
+                        return Pair.of(weightedEntry, dynamicOps.empty());
+                    });
+                }
+
+                public <T> DataResult<T> encode(WeightedEntry<E> weightedEntry, DynamicOps<T> dynamicOps, T object) {
+                    return dynamicOps.mapBuilder().add("weight", dynamicOps.createInt(weightedEntry.weight)).add("data", codec.encodeStart(dynamicOps, weightedEntry.data)).build(object);
+                }
+            };
         }
     }
 }

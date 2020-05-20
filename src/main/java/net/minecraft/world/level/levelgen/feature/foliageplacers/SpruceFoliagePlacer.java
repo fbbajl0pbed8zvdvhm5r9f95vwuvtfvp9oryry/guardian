@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function6;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -10,17 +10,24 @@ import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class SpruceFoliagePlacer extends FoliagePlacer {
+    public static final Codec<SpruceFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
+        return foliagePlacerParts(instance).and(instance.group(Codec.INT.fieldOf("trunk_height").forGetter((spruceFoliagePlacer) -> {
+            return spruceFoliagePlacer.trunkHeight;
+        }), Codec.INT.fieldOf("trunk_height_random").forGetter((spruceFoliagePlacer) -> {
+            return spruceFoliagePlacer.trunkHeightRandom;
+        }))).apply(instance, (Function6)(SpruceFoliagePlacer::new));
+    });
     private final int trunkHeight;
     private final int trunkHeightRandom;
 
     public SpruceFoliagePlacer(int i, int j, int k, int l, int m, int n) {
-        super(i, j, k, l, FoliagePlacerType.SPRUCE_FOLIAGE_PLACER);
+        super(i, j, k, l);
         this.trunkHeight = m;
         this.trunkHeightRandom = n;
     }
 
-    public <T> SpruceFoliagePlacer(Dynamic<T> dynamic) {
-        this(dynamic.get("radius").asInt(0), dynamic.get("radius_random").asInt(0), dynamic.get("offset").asInt(0), dynamic.get("offset_random").asInt(0), dynamic.get("trunk_height").asInt(0), dynamic.get("trunk_height_random").asInt(0));
+    protected FoliagePlacerType<?> type() {
+        return FoliagePlacerType.SPRUCE_FOLIAGE_PLACER;
     }
 
     protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l) {
@@ -48,12 +55,6 @@ public class SpruceFoliagePlacer extends FoliagePlacer {
 
     protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
         return i == l && k == l && l > 0;
-    }
-
-    public <T> T serialize(DynamicOps<T> dynamicOps) {
-        ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("trunk_height"), dynamicOps.createInt(this.trunkHeight)).put(dynamicOps.createString("trunk_height_random"), dynamicOps.createInt(this.trunkHeightRandom));
-        return dynamicOps.merge(super.serialize(dynamicOps), dynamicOps.createMap(builder.build()));
     }
 }
 

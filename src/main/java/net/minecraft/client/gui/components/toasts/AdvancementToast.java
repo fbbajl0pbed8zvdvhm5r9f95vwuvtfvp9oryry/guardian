@@ -28,7 +28,7 @@ public class AdvancementToast implements Toast {
         toastComponent.getMinecraft().getTextureManager().bind(TEXTURE);
         RenderSystem.color3f(1.0F, 1.0F, 1.0F);
         DisplayInfo displayInfo = this.advancement.getDisplay();
-        toastComponent.blit(poseStack, 0, 0, 0, 0, 160, 32);
+        toastComponent.blit(poseStack, 0, 0, 0, 0, this.width(), this.height());
         if (displayInfo != null) {
             List<Component> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getFrame() == FrameType.CHALLENGE ? 16746751 : 16776960;
@@ -44,9 +44,10 @@ public class AdvancementToast implements Toast {
                     toastComponent.getMinecraft().font.draw(poseStack, I18n.get("advancements.toast." + displayInfo.getFrame().getName()), 30.0F, 11.0F, i | m);
                 } else {
                     m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
+                    int var10000 = this.height() / 2;
                     int var10001 = list.size();
                     toastComponent.getMinecraft().font.getClass();
-                    int n = 16 - var10001 * 9 / 2;
+                    int n = var10000 - var10001 * 9 / 2;
 
                     for(Iterator var12 = list.iterator(); var12.hasNext(); n += 9) {
                         Component component = (Component)var12.next();

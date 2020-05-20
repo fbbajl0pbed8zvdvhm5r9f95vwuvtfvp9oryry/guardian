@@ -174,7 +174,7 @@ public class ChunkStatus {
         STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
                 if (serverLevel.getServer().getWorldData().worldGenSettings().generateFeatures()) {
-                    chunkGenerator.createStructures(serverLevel.structureFeatureManager(), serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, chunkGenerator, structureManager, serverLevel.getSeed());
+                    chunkGenerator.createStructures(serverLevel.structureFeatureManager(), chunkAccess, structureManager, serverLevel.getSeed());
                 }
 
                 if (chunkAccess instanceof ProtoChunk) {
@@ -197,10 +197,10 @@ public class ChunkStatus {
             chunkGenerator.buildSurfaceAndBedrock(new WorldGenRegion(serverLevel, list), chunkAccess);
         });
         CARVERS = registerSimple("carvers", SURFACE, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.applyCarvers(serverLevel.getSeed(), serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, GenerationStep.Carving.AIR);
+            chunkGenerator.applyCarvers(serverLevel.getSeed(), serverLevel.getBiomeManager(), chunkAccess, GenerationStep.Carving.AIR);
         });
         LIQUID_CARVERS = registerSimple("liquid_carvers", CARVERS, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.applyCarvers(serverLevel.getSeed(), serverLevel.getBiomeManager().withDifferentSource(chunkGenerator.getBiomeSource()), chunkAccess, GenerationStep.Carving.LIQUID);
+            chunkGenerator.applyCarvers(serverLevel.getSeed(), serverLevel.getBiomeManager(), chunkAccess, GenerationStep.Carving.LIQUID);
         });
         FEATURES = register("features", LIQUID_CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
             ProtoChunk protoChunk = (ProtoChunk)chunkAccess;

@@ -2,10 +2,10 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
-import java.util.Optional;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 
 public class BlockEntityBannerColorFix extends NamedEntityFix {
     public BlockEntityBannerColorFix(Schema schema, boolean bl) {
@@ -17,7 +17,7 @@ public class BlockEntityBannerColorFix extends NamedEntityFix {
             return dynamicx.createInt(15 - dynamicx.asInt(0));
         });
         dynamic = dynamic.update("Patterns", (dynamicx) -> {
-            Optional var10000 = dynamicx.asStreamOpt().map((stream) -> {
+            DataResult var10000 = dynamicx.asStreamOpt().map((stream) -> {
                 return stream.map((dynamic) -> {
                     return dynamic.update("Color", (dynamicx) -> {
                         return dynamicx.createInt(15 - dynamicx.asInt(0));
@@ -25,7 +25,7 @@ public class BlockEntityBannerColorFix extends NamedEntityFix {
                 });
             });
             dynamicx.getClass();
-            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList), dynamicx);
+            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList).result(), dynamicx);
         });
         return dynamic;
     }

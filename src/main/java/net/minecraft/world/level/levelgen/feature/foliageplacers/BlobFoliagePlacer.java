@@ -1,8 +1,10 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.Products;
+import com.mojang.datafixers.kinds.App;
+import com.mojang.datafixers.util.Function5;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -10,10 +12,19 @@ import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class BlobFoliagePlacer extends FoliagePlacer {
+    public static final Codec<BlobFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
+        return blobParts(instance).apply(instance, (Function5)(BlobFoliagePlacer::new));
+    });
     protected final int height;
 
+    protected static <P extends BlobFoliagePlacer> Products.P5<RecordCodecBuilder.Mu<P>, Integer, Integer, Integer, Integer, Integer> blobParts(RecordCodecBuilder.Instance<P> instance) {
+        return foliagePlacerParts(instance).and((App)Codec.INT.fieldOf("height").forGetter((blobFoliagePlacer) -> {
+            return blobFoliagePlacer.height;
+        }));
+    }
+
     protected BlobFoliagePlacer(int i, int j, int k, int l, int m, FoliagePlacerType<?> foliagePlacerType) {
-        super(i, j, k, l, foliagePlacerType);
+        super(i, j, k, l);
         this.height = m;
     }
 
@@ -21,8 +32,8 @@ public class BlobFoliagePlacer extends FoliagePlacer {
         this(i, j, k, l, m, FoliagePlacerType.BLOB_FOLIAGE_PLACER);
     }
 
-    public <T> BlobFoliagePlacer(Dynamic<T> dynamic) {
-        this(dynamic.get("radius").asInt(0), dynamic.get("radius_random").asInt(0), dynamic.get("offset").asInt(0), dynamic.get("offset_random").asInt(0), dynamic.get("height").asInt(0));
+    protected FoliagePlacerType<?> type() {
+        return FoliagePlacerType.BLOB_FOLIAGE_PLACER;
     }
 
     protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l) {
@@ -39,12 +50,6 @@ public class BlobFoliagePlacer extends FoliagePlacer {
 
     protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
         return i == l && k == l && (random.nextInt(2) == 0 || j == 0);
-    }
-
-    public <T> T serialize(DynamicOps<T> dynamicOps) {
-        ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("height"), dynamicOps.createInt(this.height));
-        return dynamicOps.merge(super.serialize(dynamicOps), dynamicOps.createMap(builder.build()));
     }
 }
 

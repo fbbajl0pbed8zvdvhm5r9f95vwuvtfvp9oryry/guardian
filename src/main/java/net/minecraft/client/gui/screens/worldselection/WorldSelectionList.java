@@ -202,20 +202,26 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                 int p = n - k;
                 boolean bl2 = p < 32;
                 int q = bl2 ? 32 : 0;
-                MutableComponent component3;
+                MutableComponent component4;
                 if (this.summary.isLocked()) {
                     GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                     if (bl2) {
-                        component3 = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
-                        this.screen.setToolTip(this.minecraft.font.split(component3, 175));
+                        component4 = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
+                        this.screen.setToolTip(this.minecraft.font.split(component4, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
                     GuiComponent.blit(poseStack, k, j, 32.0F, (float)q, 32, 32, 256, 256);
                     if (this.summary.isOldCustomizedWorld()) {
                         GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                         if (bl2) {
-                            component3 = (new TranslatableComponent("selectWorld.tooltip.unsupported", new Object[]{this.summary.getWorldVersionName()})).withStyle(ChatFormatting.RED);
-                            this.screen.setToolTip(this.minecraft.font.split(component3, 175));
+                            component4 = (new TranslatableComponent("selectWorld.tooltip.unsupported", new Object[]{this.summary.getWorldVersionName()})).withStyle(ChatFormatting.RED);
+                            this.screen.setToolTip(this.minecraft.font.split(component4, 175));
+                        }
+                    } else if (this.summary.experimental()) {
+                        GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
+                        if (bl2) {
+                            component4 = (new TranslatableComponent("selectWorld.tooltip.experimental")).withStyle(ChatFormatting.RED);
+                            this.screen.setToolTip(this.minecraft.font.split(component4, 175));
                         }
                     } else if (this.summary.askToOpenWorld()) {
                         GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
@@ -256,7 +262,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
         public void joinWorld() {
             if (!this.summary.isLocked()) {
-                if (!this.summary.shouldBackup() && !this.summary.isOldCustomizedWorld()) {
+                if (!this.summary.shouldBackup() && !this.summary.isOldCustomizedWorld() && !this.summary.experimental()) {
                     if (this.summary.askToOpenWorld()) {
                         this.minecraft.setScreen(new ConfirmScreen((bl) -> {
                             if (bl) {
@@ -277,11 +283,17 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                         this.loadWorld();
                     }
                 } else {
-                    Component component = new TranslatableComponent("selectWorld.backupQuestion");
-                    Component component2 = new TranslatableComponent("selectWorld.backupWarning", new Object[]{this.summary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName()});
+                    TranslatableComponent component3;
+                    TranslatableComponent component6;
                     if (this.summary.isOldCustomizedWorld()) {
-                        component = new TranslatableComponent("selectWorld.backupQuestion.customized");
-                        component2 = new TranslatableComponent("selectWorld.backupWarning.customized");
+                        component3 = new TranslatableComponent("selectWorld.backupQuestion.customized");
+                        component6 = new TranslatableComponent("selectWorld.backupWarning.customized");
+                    } else if (this.summary.experimental()) {
+                        component3 = new TranslatableComponent("selectWorld.backupQuestion.experimental");
+                        component6 = new TranslatableComponent("selectWorld.backupWarning.experimental");
+                    } else {
+                        component3 = new TranslatableComponent("selectWorld.backupQuestion");
+                        component6 = new TranslatableComponent("selectWorld.backupWarning", new Object[]{this.summary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName()});
                     }
 
                     this.minecraft.setScreen(new BackupConfirmScreen(this.screen, (bl, bl2) -> {
@@ -318,7 +330,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                         }
 
                         this.loadWorld();
-                    }, component, component2, false));
+                    }, component3, component6, false));
                 }
 
             }

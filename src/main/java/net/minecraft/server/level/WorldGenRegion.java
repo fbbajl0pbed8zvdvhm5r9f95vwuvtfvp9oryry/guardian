@@ -33,7 +33,6 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.dimension.Dimension;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -54,7 +53,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final long seed;
     private final LevelData levelData;
     private final Random random;
-    private final Dimension dimension;
+    private final DimensionType dimensionType;
     private final TickList<Block> blockTicks = new WorldGenTickList((blockPos) -> {
         return this.getChunk(blockPos).getBlockTicks();
     });
@@ -79,7 +78,7 @@ public class WorldGenRegion implements WorldGenLevel {
             this.seed = serverLevel.getSeed();
             this.levelData = serverLevel.getLevelData();
             this.random = serverLevel.getRandom();
-            this.dimension = serverLevel.getDimension();
+            this.dimensionType = serverLevel.dimensionType();
             this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed), serverLevel.dimensionType().getBiomeZoomer());
             this.firstPos = ((ChunkAccess)list.get(0)).getPos();
             this.lastPos = ((ChunkAccess)list.get(list.size() - 1)).getPos();
@@ -319,12 +318,8 @@ public class WorldGenRegion implements WorldGenLevel {
     public void levelEvent(@Nullable Player player, int i, BlockPos blockPos, int j) {
     }
 
-    public Dimension getDimension() {
-        return this.dimension;
-    }
-
     public DimensionType dimensionType() {
-        return this.dimension.getType();
+        return this.dimensionType;
     }
 
     public boolean isStateAtPosition(BlockPos blockPos, Predicate<BlockState> predicate) {

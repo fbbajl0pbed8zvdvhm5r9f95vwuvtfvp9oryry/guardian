@@ -5,7 +5,9 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -24,11 +26,12 @@ public class MsgCommand {
     }
 
     private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component) {
-        Iterator var3 = collection.iterator();
+        UUID uUID = commandSourceStack.getEntity() == null ? Util.NIL_UUID : commandSourceStack.getEntity().getUUID();
+        Iterator var4 = collection.iterator();
 
-        while(var3.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-            serverPlayer.sendMessage((new TranslatableComponent("commands.message.display.incoming", new Object[]{commandSourceStack.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            serverPlayer.sendMessage((new TranslatableComponent("commands.message.display.incoming", new Object[]{commandSourceStack.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), uUID);
             commandSourceStack.sendSuccess((new TranslatableComponent("commands.message.display.outgoing", new Object[]{serverPlayer.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), false);
         }
 

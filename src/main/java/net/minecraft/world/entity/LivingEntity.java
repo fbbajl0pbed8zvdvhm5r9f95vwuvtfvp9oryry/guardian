@@ -2,8 +2,10 @@ package net.minecraft.world.entity;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import java.util.Collection;
 import java.util.ConcurrentModificationException;
 import java.util.Iterator;
@@ -104,6 +106,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.logging.log4j.Logger;
 
 public abstract class LivingEntity extends Entity {
     private static final UUID SPEED_MODIFIER_SPRINTING_UUID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
@@ -207,15 +210,20 @@ public abstract class LivingEntity extends Entity {
         this.yRot = (float)(Math.random() * 6.2831854820251465);
         this.yHeadRot = this.yRot;
         this.maxUpStep = 0.6F;
-        this.brain = this.makeBrain(new Dynamic(NbtOps.INSTANCE, new CompoundTag()));
+        NbtOps nbtOps = NbtOps.INSTANCE;
+        this.brain = this.makeBrain(new Dynamic(nbtOps, nbtOps.createMap((Map)ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
     }
 
     public Brain<?> getBrain() {
         return this.brain;
     }
 
+    protected Brain.Provider<?> brainProvider() {
+        return Brain.provider(ImmutableList.of(), ImmutableList.of());
+    }
+
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return new Brain(ImmutableList.of(), ImmutableList.of(), dynamic);
+        return this.brainProvider().makeBrain(dynamic);
     }
 
     public void kill() {
@@ -557,7 +565,12 @@ public abstract class LivingEntity extends Entity {
             compoundTag.putInt("SleepingY", blockPos.getY());
             compoundTag.putInt("SleepingZ", blockPos.getZ());
         });
-        compoundTag.put("Brain", (Tag)this.brain.serialize(NbtOps.INSTANCE));
+        DataResult<Tag> dataResult = this.brain.serializeStart(NbtOps.INSTANCE);
+        Logger var10001 = LOGGER;
+        var10001.getClass();
+        dataResult.resultOrPartial(var10001::error).ifPresent((tag) -> {
+            compoundTag.put("Brain", tag);
+        });
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {

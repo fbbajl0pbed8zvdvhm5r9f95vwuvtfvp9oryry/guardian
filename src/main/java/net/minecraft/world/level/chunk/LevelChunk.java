@@ -68,7 +68,7 @@ public class LevelChunk implements ChunkAccess {
     private final UpgradeData upgradeData;
     private final Map<BlockPos, BlockEntity> blockEntities;
     private final ClassInstanceMultiMap<Entity>[] entitySections;
-    private final Map<String, StructureStart> structureStarts;
+    private final Map<String, StructureStart<?>> structureStarts;
     private final Map<String, LongSet> structuresRefences;
     private final ShortList[] postProcessing;
     private TickList<Block> blockTicks;
@@ -689,19 +689,19 @@ public class LevelChunk implements ChunkAccess {
     }
 
     @Nullable
-    public StructureStart getStartForFeature(String string) {
+    public StructureStart<?> getStartForFeature(String string) {
         return (StructureStart)this.structureStarts.get(string);
     }
 
-    public void setStartForFeature(String string, StructureStart structureStart) {
+    public void setStartForFeature(String string, StructureStart<?> structureStart) {
         this.structureStarts.put(string, structureStart);
     }
 
-    public Map<String, StructureStart> getAllStarts() {
+    public Map<String, StructureStart<?>> getAllStarts() {
         return this.structureStarts;
     }
 
-    public void setAllStarts(Map<String, StructureStart> map) {
+    public void setAllStarts(Map<String, StructureStart<?>> map) {
         this.structureStarts.clear();
         this.structureStarts.putAll(map);
     }

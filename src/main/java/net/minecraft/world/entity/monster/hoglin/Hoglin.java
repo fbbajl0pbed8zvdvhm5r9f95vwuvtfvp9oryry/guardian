@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.monster.hoglin;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.Dynamic;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -46,7 +46,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
 public class Hoglin extends Animal implements Enemy, HoglinBase {
@@ -104,8 +103,12 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         }
     }
 
+    protected Brain.Provider<Hoglin> brainProvider() {
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+    }
+
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return HoglinAi.makeBrain(dynamic);
+        return HoglinAi.makeBrain(this.brainProvider().makeBrain(dynamic));
     }
 
     public Brain<Hoglin> getBrain() {
@@ -271,7 +274,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     public boolean isConverting() {
-        return this.level.dimensionType() != DimensionType.NETHER && !this.isImmuneToZombification() && !this.isNoAi();
+        return !this.level.dimensionType().isNether() && !this.isImmuneToZombification() && !this.isNoAi();
     }
 
     private void setCannotBeHunted(boolean bl) {

@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -14,6 +13,9 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlackstoneReplaceProcessor extends StructureProcessor {
+    public static final Codec<BlackstoneReplaceProcessor> CODEC = Codec.unit(() -> {
+        return INSTANCE;
+    });
     public static final BlackstoneReplaceProcessor INSTANCE = new BlackstoneReplaceProcessor();
     private final Map<Block, Block> replacements = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
         hashMap.put(Blocks.COBBLESTONE, Blocks.BLACKSTONE);
@@ -41,6 +43,9 @@ public class BlackstoneReplaceProcessor extends StructureProcessor {
         hashMap.put(Blocks.IRON_BARS, Blocks.CHAIN);
     });
 
+    private BlackstoneReplaceProcessor() {
+    }
+
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPos, BlockPos blockPos2, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlaceSettings) {
         Block block = (Block)this.replacements.get(structureBlockInfo2.state.getBlock());
         if (block == null) {
@@ -64,12 +69,8 @@ public class BlackstoneReplaceProcessor extends StructureProcessor {
         }
     }
 
-    protected StructureProcessorType getType() {
+    protected StructureProcessorType<?> getType() {
         return StructureProcessorType.BLACKSTONE_REPLACE;
-    }
-
-    protected <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.emptyMap());
     }
 }
 

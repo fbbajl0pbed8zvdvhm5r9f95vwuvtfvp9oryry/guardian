@@ -1,7 +1,8 @@
 package net.minecraft.world.level.biome;
 
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -9,13 +10,19 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 
 public class FixedBiomeSource extends BiomeSource {
+    public static final Codec<FixedBiomeSource> CODEC;
     private final Biome biome;
 
     public FixedBiomeSource(Biome biome) {
-        super(ImmutableSet.of(biome));
+        super(ImmutableList.of(biome));
         this.biome = biome;
+    }
+
+    protected Codec<? extends BiomeSource> codec() {
+        return CODEC;
     }
 
     @Environment(EnvType.CLIENT)
@@ -38,6 +45,12 @@ public class FixedBiomeSource extends BiomeSource {
 
     public Set<Biome> getBiomesWithin(int i, int j, int k, int l) {
         return Sets.newHashSet((Object[])(this.biome));
+    }
+
+    static {
+        CODEC = Registry.BIOME.fieldOf("biome").xmap(FixedBiomeSource::new, (fixedBiomeSource) -> {
+            return fixedBiomeSource.biome;
+        }).stable().codec();
     }
 }
 

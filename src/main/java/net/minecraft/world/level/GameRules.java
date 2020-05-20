@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.serialization.DynamicLike;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Map;
@@ -74,13 +75,17 @@ public class GameRules {
         }
     }
 
+    public GameRules(DynamicLike<?> dynamicLike) {
+        this();
+        this.loadFromTag(dynamicLike);
+    }
+
     public GameRules() {
         this.rules = (Map)GAME_RULE_TYPES.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
             return ((Type)entry.getValue()).createRule();
         }));
     }
 
-    @Environment(EnvType.CLIENT)
     private GameRules(Map<Key<?>, Value<?>> map) {
         this.rules = map;
     }
@@ -97,13 +102,16 @@ public class GameRules {
         return compoundTag;
     }
 
-    public void loadFromTag(CompoundTag compoundTag) {
+    private void loadFromTag(DynamicLike<?> dynamicLike) {
         this.rules.forEach((key, value) -> {
-            if (compoundTag.contains(key.id)) {
-                value.deserialize(compoundTag.getString(key.id));
-            }
-
+            dynamicLike.get(key.id).asString().result().ifPresent(value::deserialize);
         });
+    }
+
+    public GameRules copy() {
+        return new GameRules((Map)this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
+            return ((Value)entry.getValue()).copy();
+        })));
     }
 
     public static void visitGameRuleTypes(GameRuleTypeVisitor gameRuleTypeVisitor) {
@@ -112,24 +120,19 @@ public class GameRules {
         });
     }
 
-    @Environment(EnvType.CLIENT)
-    public GameRules copy() {
-        return new GameRules((Map)this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
-            return ((Value)entry.getValue()).copy();
-        })));
-    }
-
     private static <T extends Value<T>> void callVisitorCap(GameRuleTypeVisitor gameRuleTypeVisitor, Key<?> key, Type<?> type) {
         gameRuleTypeVisitor.visit(key, type);
         type.callVisitor(gameRuleTypeVisitor, key);
     }
 
+    @Environment(EnvType.CLIENT)
     public void assignFrom(GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
         gameRules.rules.keySet().forEach((key) -> {
             this.assignCap(key, gameRules, minecraftServer);
         });
     }
 
+    @Environment(EnvType.CLIENT)
     private <T extends Value<T>> void assignCap(Key<T> key, GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
         T value = gameRules.getRule(key);
         this.getRule(key).setFrom(value, minecraftServer);
@@ -242,11 +245,11 @@ public class GameRules {
             return this;
         }
 
-        @Environment(EnvType.CLIENT)
         protected BooleanValue copy() {
             return new BooleanValue(this.type, this.value);
         }
 
+        @Environment(EnvType.CLIENT)
         public void setFrom(BooleanValue booleanValue, @Nullable MinecraftServer minecraftServer) {
             this.value = booleanValue.value;
             this.onChanged(minecraftServer);
@@ -318,14 +321,14 @@ public class GameRules {
             return this;
         }
 
-        public void setFrom(IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
-            this.value = integerValue.value;
-            this.onChanged(minecraftServer);
+        protected IntegerValue copy() {
+            return new IntegerValue(this.type, this.value);
         }
 
         @Environment(EnvType.CLIENT)
-        protected IntegerValue copy() {
-            return new IntegerValue(this.type, this.value);
+        public void setFrom(IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
+            this.value = integerValue.value;
+            this.onChanged(minecraftServer);
         }
     }
 
@@ -362,9 +365,9 @@ public class GameRules {
 
         protected abstract T getSelf();
 
-        @Environment(EnvType.CLIENT)
         protected abstract T copy();
 
+        @Environment(EnvType.CLIENT)
         public abstract void setFrom(T var1, @Nullable MinecraftServer var2);
     }
 

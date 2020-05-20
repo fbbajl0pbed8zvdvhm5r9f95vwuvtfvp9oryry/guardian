@@ -2,6 +2,8 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
@@ -15,49 +17,49 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
     }
 
     public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
-        DimensionType dimensionType = jsonObject.has("from") ? DimensionType.getByName(new ResourceLocation(GsonHelper.getAsString(jsonObject, "from"))) : null;
-        DimensionType dimensionType2 = jsonObject.has("to") ? DimensionType.getByName(new ResourceLocation(GsonHelper.getAsString(jsonObject, "to"))) : null;
-        return new TriggerInstance(composite, dimensionType, dimensionType2);
+        ResourceKey<DimensionType> resourceKey = jsonObject.has("from") ? ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation(GsonHelper.getAsString(jsonObject, "from"))) : null;
+        ResourceKey<DimensionType> resourceKey2 = jsonObject.has("to") ? ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation(GsonHelper.getAsString(jsonObject, "to"))) : null;
+        return new TriggerInstance(composite, resourceKey, resourceKey2);
     }
 
-    public void trigger(ServerPlayer serverPlayer, DimensionType dimensionType, DimensionType dimensionType2) {
+    public void trigger(ServerPlayer serverPlayer, ResourceKey<DimensionType> resourceKey, ResourceKey<DimensionType> resourceKey2) {
         this.trigger(serverPlayer, (triggerInstance) -> {
-            return triggerInstance.matches(dimensionType, dimensionType2);
+            return triggerInstance.matches(resourceKey, resourceKey2);
         });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         @Nullable
-        private final DimensionType from;
+        private final ResourceKey<DimensionType> from;
         @Nullable
-        private final DimensionType to;
+        private final ResourceKey<DimensionType> to;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable DimensionType dimensionType, @Nullable DimensionType dimensionType2) {
+        public TriggerInstance(EntityPredicate.Composite composite, @Nullable ResourceKey<DimensionType> resourceKey, @Nullable ResourceKey<DimensionType> resourceKey2) {
             super(ChangeDimensionTrigger.ID, composite);
-            this.from = dimensionType;
-            this.to = dimensionType2;
+            this.from = resourceKey;
+            this.to = resourceKey2;
         }
 
-        public static TriggerInstance changedDimensionTo(DimensionType dimensionType) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, (DimensionType)null, dimensionType);
+        public static TriggerInstance changedDimensionTo(ResourceKey<DimensionType> resourceKey) {
+            return new TriggerInstance(EntityPredicate.Composite.ANY, (ResourceKey)null, resourceKey);
         }
 
-        public boolean matches(DimensionType dimensionType, DimensionType dimensionType2) {
-            if (this.from != null && this.from != dimensionType) {
+        public boolean matches(ResourceKey<DimensionType> resourceKey, ResourceKey<DimensionType> resourceKey2) {
+            if (this.from != null && this.from != resourceKey) {
                 return false;
             } else {
-                return this.to == null || this.to == dimensionType2;
+                return this.to == null || this.to == resourceKey2;
             }
         }
 
         public JsonObject serializeToJson(SerializationContext serializationContext) {
             JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.from != null) {
-                jsonObject.addProperty("from", DimensionType.getName(this.from).toString());
+                jsonObject.addProperty("from", this.from.location().toString());
             }
 
             if (this.to != null) {
-                jsonObject.addProperty("to", DimensionType.getName(this.to).toString());
+                jsonObject.addProperty("to", this.to.location().toString());
             }
 
             return jsonObject;

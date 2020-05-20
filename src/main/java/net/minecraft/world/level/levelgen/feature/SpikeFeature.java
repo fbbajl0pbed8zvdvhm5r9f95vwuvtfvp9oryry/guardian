@@ -3,16 +3,15 @@ package net.minecraft.world.level.levelgen.feature;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function5;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -32,8 +31,8 @@ import net.minecraft.world.phys.AABB;
 public class SpikeFeature extends Feature<SpikeConfiguration> {
     private static final LoadingCache<Long, List<EndSpike>> SPIKE_CACHE;
 
-    public SpikeFeature(Function<Dynamic<?>, ? extends SpikeConfiguration> function) {
-        super(function);
+    public SpikeFeature(Codec<SpikeConfiguration> codec) {
+        super(codec);
     }
 
     public static List<EndSpike> getSpikesForLevel(WorldGenLevel worldGenLevel) {
@@ -135,6 +134,19 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
     }
 
     public static class EndSpike {
+        public static final Codec<EndSpike> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(Codec.INT.fieldOf("centerX").withDefault((int)0).forGetter((endSpike) -> {
+                return endSpike.centerX;
+            }), Codec.INT.fieldOf("centerZ").withDefault((int)0).forGetter((endSpike) -> {
+                return endSpike.centerZ;
+            }), Codec.INT.fieldOf("radius").withDefault((int)0).forGetter((endSpike) -> {
+                return endSpike.radius;
+            }), Codec.INT.fieldOf("height").withDefault((int)0).forGetter((endSpike) -> {
+                return endSpike.height;
+            }), Codec.BOOL.fieldOf("guarded").withDefault((Object)false).forGetter((endSpike) -> {
+                return endSpike.guarded;
+            })).apply(instance, (Function5)(EndSpike::new));
+        });
         private final int centerX;
         private final int centerZ;
         private final int radius;
@@ -177,20 +189,6 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
         public AABB getTopBoundingBox() {
             return this.topBoundingBox;
-        }
-
-        public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-            ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
-            builder.put(dynamicOps.createString("centerX"), dynamicOps.createInt(this.centerX));
-            builder.put(dynamicOps.createString("centerZ"), dynamicOps.createInt(this.centerZ));
-            builder.put(dynamicOps.createString("radius"), dynamicOps.createInt(this.radius));
-            builder.put(dynamicOps.createString("height"), dynamicOps.createInt(this.height));
-            builder.put(dynamicOps.createString("guarded"), dynamicOps.createBoolean(this.guarded));
-            return new Dynamic(dynamicOps, dynamicOps.createMap(builder.build()));
-        }
-
-        public static <T> EndSpike deserialize(Dynamic<T> dynamic) {
-            return new EndSpike(dynamic.get("centerX").asInt(0), dynamic.get("centerZ").asInt(0), dynamic.get("radius").asInt(0), dynamic.get("height").asInt(0), dynamic.get("guarded").asBoolean(false));
         }
     }
 }

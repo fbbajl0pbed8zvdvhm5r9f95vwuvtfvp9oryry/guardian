@@ -1,25 +1,39 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function9;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSize;
-import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSizeType;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
-import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
-import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
-import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 
 public class TreeConfiguration implements FeatureConfiguration {
+    public static final Codec<TreeConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter((treeConfiguration) -> {
+            return treeConfiguration.trunkProvider;
+        }), BlockStateProvider.CODEC.fieldOf("leaves_provider").forGetter((treeConfiguration) -> {
+            return treeConfiguration.leavesProvider;
+        }), FoliagePlacer.CODEC.fieldOf("foliage_placer").forGetter((treeConfiguration) -> {
+            return treeConfiguration.foliagePlacer;
+        }), TrunkPlacer.CODEC.fieldOf("trunk_placer").forGetter((treeConfiguration) -> {
+            return treeConfiguration.trunkPlacer;
+        }), FeatureSize.CODEC.fieldOf("minimum_size").forGetter((treeConfiguration) -> {
+            return treeConfiguration.minimumSize;
+        }), TreeDecorator.CODEC.listOf().fieldOf("decorators").forGetter((treeConfiguration) -> {
+            return treeConfiguration.decorators;
+        }), Codec.INT.fieldOf("max_water_depth").withDefault((int)0).forGetter((treeConfiguration) -> {
+            return treeConfiguration.maxWaterDepth;
+        }), Codec.BOOL.fieldOf("ignore_vines").withDefault((Object)false).forGetter((treeConfiguration) -> {
+            return treeConfiguration.ignoreVines;
+        }), Heightmap.Types.CODEC.fieldOf("heightmap").forGetter((treeConfiguration) -> {
+            return treeConfiguration.heightmap;
+        })).apply(instance, (Function9)(TreeConfiguration::new));
+    });
     public final BlockStateProvider trunkProvider;
     public final BlockStateProvider leavesProvider;
     public final List<TreeDecorator> decorators;
@@ -49,25 +63,6 @@ public class TreeConfiguration implements FeatureConfiguration {
 
     public TreeConfiguration withDecorators(List<TreeDecorator> list) {
         return new TreeConfiguration(this.trunkProvider, this.leavesProvider, this.foliagePlacer, this.trunkPlacer, this.minimumSize, list, this.maxWaterDepth, this.ignoreVines, this.heightmap);
-    }
-
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("trunk_provider"), this.trunkProvider.serialize(dynamicOps)).put(dynamicOps.createString("leaves_provider"), this.leavesProvider.serialize(dynamicOps)).put(dynamicOps.createString("decorators"), dynamicOps.createList(this.decorators.stream().map((treeDecorator) -> {
-            return treeDecorator.serialize(dynamicOps);
-        }))).put(dynamicOps.createString("foliage_placer"), this.foliagePlacer.serialize(dynamicOps)).put(dynamicOps.createString("trunk_placer"), this.trunkPlacer.serialize(dynamicOps)).put(dynamicOps.createString("minimum_size"), this.minimumSize.serialize(dynamicOps)).put(dynamicOps.createString("max_water_depth"), dynamicOps.createInt(this.maxWaterDepth)).put(dynamicOps.createString("ignore_vines"), dynamicOps.createBoolean(this.ignoreVines)).put(dynamicOps.createString("heightmap"), dynamicOps.createString(this.heightmap.getSerializationKey()));
-        return new Dynamic(dynamicOps, dynamicOps.createMap(builder.build()));
-    }
-
-    public static <T> TreeConfiguration deserialize(Dynamic<T> dynamic) {
-        BlockStateProviderType<?> blockStateProviderType = (BlockStateProviderType)Registry.BLOCKSTATE_PROVIDER_TYPES.get(new ResourceLocation((String)dynamic.get("trunk_provider").get("type").asString().orElseThrow(RuntimeException::new)));
-        BlockStateProviderType<?> blockStateProviderType2 = (BlockStateProviderType)Registry.BLOCKSTATE_PROVIDER_TYPES.get(new ResourceLocation((String)dynamic.get("leaves_provider").get("type").asString().orElseThrow(RuntimeException::new)));
-        FoliagePlacerType<?> foliagePlacerType = (FoliagePlacerType)Registry.FOLIAGE_PLACER_TYPES.get(new ResourceLocation((String)dynamic.get("foliage_placer").get("type").asString().orElseThrow(RuntimeException::new)));
-        TrunkPlacerType<?> trunkPlacerType = (TrunkPlacerType)Registry.TRUNK_PLACER_TYPES.get(new ResourceLocation((String)dynamic.get("trunk_placer").get("type").asString().orElseThrow(RuntimeException::new)));
-        FeatureSizeType<?> featureSizeType = (FeatureSizeType)Registry.FEATURE_SIZE_TYPES.get(new ResourceLocation((String)dynamic.get("minimum_size").get("type").asString().orElseThrow(RuntimeException::new)));
-        return new TreeConfiguration(blockStateProviderType.deserialize(dynamic.get("trunk_provider").orElseEmptyMap()), blockStateProviderType2.deserialize(dynamic.get("leaves_provider").orElseEmptyMap()), foliagePlacerType.deserialize(dynamic.get("foliage_placer").orElseEmptyMap()), trunkPlacerType.deserialize(dynamic.get("trunk_placer").orElseEmptyMap()), featureSizeType.deserialize(dynamic.get("minimum_size").orElseEmptyMap()), dynamic.get("decorators").asList((dynamicx) -> {
-            return ((TreeDecoratorType)Registry.TREE_DECORATOR_TYPES.get(new ResourceLocation((String)dynamicx.get("type").asString().orElseThrow(RuntimeException::new)))).deserialize(dynamicx);
-        }), dynamic.get("max_water_depth").asInt(0), dynamic.get("ignore_vines").asBoolean(false), Heightmap.Types.getFromKey(dynamic.get("heightmap").asString("")));
     }
 
     public static class TreeConfigurationBuilder {

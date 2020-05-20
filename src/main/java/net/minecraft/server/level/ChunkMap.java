@@ -122,7 +122,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private int viewDistance;
 
     public ChunkMap(ServerLevel serverLevel, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, StructureManager structureManager, Executor executor, BlockableEventLoop<Runnable> blockableEventLoop, LightChunkGetter lightChunkGetter, ChunkGenerator chunkGenerator, ChunkProgressListener chunkProgressListener, Supplier<DimensionDataStorage> supplier, int i, boolean bl) {
-        super(new File(levelStorageAccess.getDimensionPath(serverLevel.dimensionType()), "region"), dataFixer, bl);
+        super(new File(levelStorageAccess.getDimensionPath(serverLevel.dimension()), "region"), dataFixer, bl);
         this.visibleChunkMap = this.updatingChunkMap.clone();
         this.pendingUnloads = new Long2ObjectLinkedOpenHashMap();
         this.entitiesInLevel = new LongOpenHashSet();
@@ -133,7 +133,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.chunkTypeCache = new Long2ByteOpenHashMap();
         this.unloadQueue = Queues.newConcurrentLinkedQueue();
         this.structureManager = structureManager;
-        this.storageFolder = levelStorageAccess.getDimensionPath(serverLevel.dimensionType());
+        this.storageFolder = levelStorageAccess.getDimensionPath(serverLevel.dimension());
         this.level = serverLevel;
         this.generator = chunkGenerator;
         this.mainThreadExecutor = blockableEventLoop;

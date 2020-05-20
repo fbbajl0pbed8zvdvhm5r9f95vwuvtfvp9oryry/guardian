@@ -6,7 +6,6 @@ import com.google.common.collect.Lists;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
@@ -14,6 +13,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -30,9 +30,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.LongStream;
 import javax.annotation.Nullable;
-import net.minecraft.util.BitStorage;
+import net.minecraft.util.datafix.PackedBitStorage;
 
 public class LeavesFix extends DataFix {
     private static final int[][] DIRECTIONS = new int[][]{{-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}};
@@ -146,7 +145,7 @@ public class LeavesFix extends DataFix {
                     });
                     if (is[0] != 0) {
                         typed2 = typed2.update(DSL.remainderFinder(), (dynamic) -> {
-                            Dynamic<?> dynamic2 = (Dynamic)DataFixUtils.orElse(dynamic.get("UpgradeData").get(), dynamic.emptyMap());
+                            Dynamic<?> dynamic2 = (Dynamic)DataFixUtils.orElse(dynamic.get("UpgradeData").result(), dynamic.emptyMap());
                             return dynamic.set("UpgradeData", dynamic2.set("Sides", dynamic.createByte((byte)(dynamic2.get("Sides").asByte((byte)0) | is[0]))));
                         });
                     }
@@ -272,13 +271,13 @@ public class LeavesFix extends DataFix {
 
             n = this.stateToIdMap.get(l);
             if (1 << this.storage.getBits() <= n) {
-                BitStorage bitStorage = new BitStorage(this.storage.getBits() + 1, 4096);
+                PackedBitStorage packedBitStorage = new PackedBitStorage(this.storage.getBits() + 1, 4096);
 
                 for(int o = 0; o < 4096; ++o) {
-                    bitStorage.set(o, this.storage.get(o));
+                    packedBitStorage.set(o, this.storage.get(o));
                 }
 
-                this.storage = bitStorage;
+                this.storage = packedBitStorage;
             }
 
             this.storage.set(i, n);
@@ -291,7 +290,7 @@ public class LeavesFix extends DataFix {
         protected final java.util.List<Dynamic<?>> palette;
         protected final int index;
         @Nullable
-        protected BitStorage storage;
+        protected PackedBitStorage storage;
 
         public Section(Typed<?> typed, Schema schema) {
             this.blockStateType = DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType());
@@ -313,9 +312,9 @@ public class LeavesFix extends DataFix {
             if (this.skippable()) {
                 this.storage = null;
             } else {
-                long[] ls = ((LongStream)dynamic.get("BlockStates").asLongStreamOpt().get()).toArray();
+                long[] ls = dynamic.get("BlockStates").asLongStream().toArray();
                 int i = Math.max(4, DataFixUtils.ceillog2(this.palette.size()));
-                this.storage = new BitStorage(i, 4096, ls);
+                this.storage = new PackedBitStorage(i, 4096, ls);
             }
 
         }

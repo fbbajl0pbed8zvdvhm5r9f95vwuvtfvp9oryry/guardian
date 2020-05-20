@@ -1,6 +1,8 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -8,12 +10,16 @@ import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class AcaciaFoliagePlacer extends FoliagePlacer {
+    public static final Codec<AcaciaFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
+        return foliagePlacerParts(instance).apply(instance, (Function4)(AcaciaFoliagePlacer::new));
+    });
+
     public AcaciaFoliagePlacer(int i, int j, int k, int l) {
-        super(i, j, k, l, FoliagePlacerType.ACACIA_FOLIAGE_PLACER);
+        super(i, j, k, l);
     }
 
-    public <T> AcaciaFoliagePlacer(Dynamic<T> dynamic) {
-        this(dynamic.get("radius").asInt(0), dynamic.get("radius_random").asInt(0), dynamic.get("offset").asInt(0), dynamic.get("offset_random").asInt(0));
+    protected FoliagePlacerType<?> type() {
+        return FoliagePlacerType.ACACIA_FOLIAGE_PLACER;
     }
 
     protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l) {

@@ -103,7 +103,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         }, 100);
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
-        this.worldGenSettings = WorldGenSettings.read(properties);
+        this.worldGenSettings = WorldGenSettings.create(properties);
     }
 
     public static DedicatedServerProperties fromFile(Path path) {

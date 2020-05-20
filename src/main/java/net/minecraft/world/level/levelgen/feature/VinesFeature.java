@@ -1,8 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.Codec;
 import java.util.Random;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -16,8 +15,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public class VinesFeature extends Feature<NoneFeatureConfiguration> {
     private static final Direction[] DIRECTIONS = Direction.values();
 
-    public VinesFeature(Function<Dynamic<?>, ? extends NoneFeatureConfiguration> function) {
-        super(function);
+    public VinesFeature(Codec<NoneFeatureConfiguration> codec) {
+        super(codec);
     }
 
     public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {

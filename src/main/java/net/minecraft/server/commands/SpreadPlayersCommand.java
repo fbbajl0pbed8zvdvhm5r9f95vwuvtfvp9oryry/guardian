@@ -5,7 +5,9 @@ import com.google.common.collect.Sets;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic4CommandExceptionType;
 import java.util.Collection;
@@ -19,6 +21,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Vec2Argument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -41,21 +44,23 @@ public class SpreadPlayersCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("spreadplayers").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.argument("center", Vec2Argument.vec2()).then(Commands.argument("spreadDistance", FloatArgumentType.floatArg(0.0F)).then(Commands.argument("maxRange", FloatArgumentType.floatArg(1.0F)).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
-            return spreadPlayers((CommandSourceStack)commandContext.getSource(), Vec2Argument.getVec2(commandContext, "center"), FloatArgumentType.getFloat(commandContext, "spreadDistance"), FloatArgumentType.getFloat(commandContext, "maxRange"), BoolArgumentType.getBool(commandContext, "respectTeams"), EntityArgument.getEntities(commandContext, "targets"));
-        })))))));
+        })).then(Commands.argument("center", Vec2Argument.vec2()).then(Commands.argument("spreadDistance", FloatArgumentType.floatArg(0.0F)).then(((RequiredArgumentBuilder)Commands.argument("maxRange", FloatArgumentType.floatArg(1.0F)).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
+            return spreadPlayers((CommandSourceStack)commandContext.getSource(), Vec2Argument.getVec2(commandContext, "center"), FloatArgumentType.getFloat(commandContext, "spreadDistance"), FloatArgumentType.getFloat(commandContext, "maxRange"), 256, BoolArgumentType.getBool(commandContext, "respectTeams"), EntityArgument.getEntities(commandContext, "targets"));
+        })))).then(Commands.literal("under").then(Commands.argument("maxHeight", IntegerArgumentType.integer()).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
+            return spreadPlayers((CommandSourceStack)commandContext.getSource(), Vec2Argument.getVec2(commandContext, "center"), FloatArgumentType.getFloat(commandContext, "spreadDistance"), FloatArgumentType.getFloat(commandContext, "maxRange"), IntegerArgumentType.getInteger(commandContext, "maxHeight"), BoolArgumentType.getBool(commandContext, "respectTeams"), EntityArgument.getEntities(commandContext, "targets"));
+        })))))))));
     }
 
-    private static int spreadPlayers(CommandSourceStack commandSourceStack, Vec2 vec2, float f, float g, boolean bl, Collection<? extends Entity> collection) throws CommandSyntaxException {
+    private static int spreadPlayers(CommandSourceStack commandSourceStack, Vec2 vec2, float f, float g, int i, boolean bl, Collection<? extends Entity> collection) throws CommandSyntaxException {
         Random random = new Random();
         double d = (double)(vec2.x - g);
         double e = (double)(vec2.y - g);
         double h = (double)(vec2.x + g);
-        double i = (double)(vec2.y + g);
-        Position[] positions = createInitialPositions(random, bl ? getNumberOfTeams(collection) : collection.size(), d, e, h, i);
-        spreadPositions(vec2, (double)f, commandSourceStack.getLevel(), random, d, e, h, i, positions, bl);
-        double j = setPlayerPositions(collection, commandSourceStack.getLevel(), positions, bl);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.spreadplayers.success." + (bl ? "teams" : "entities"), new Object[]{positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", j)}), true);
+        double j = (double)(vec2.y + g);
+        Position[] positions = createInitialPositions(random, bl ? getNumberOfTeams(collection) : collection.size(), d, e, h, j);
+        spreadPositions(vec2, (double)f, commandSourceStack.getLevel(), random, d, e, h, j, i, positions, bl);
+        double k = setPlayerPositions(collection, commandSourceStack.getLevel(), positions, i, bl);
+        commandSourceStack.sendSuccess(new TranslatableComponent("commands.spreadplayers.success." + (bl ? "teams" : "entities"), new Object[]{positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", k)}), true);
         return positions.length;
     }
 
@@ -75,40 +80,40 @@ public class SpreadPlayersCommand {
         return set.size();
     }
 
-    private static void spreadPositions(Vec2 vec2, double d, ServerLevel serverLevel, Random random, double e, double f, double g, double h, Position[] positions, boolean bl) throws CommandSyntaxException {
+    private static void spreadPositions(Vec2 vec2, double d, ServerLevel serverLevel, Random random, double e, double f, double g, double h, int i, Position[] positions, boolean bl) throws CommandSyntaxException {
         boolean bl2 = true;
-        double i = 3.4028234663852886E38;
+        double j = 3.4028234663852886E38;
 
-        int j;
-        for(j = 0; j < 10000 && bl2; ++j) {
+        int k;
+        for(k = 0; k < 10000 && bl2; ++k) {
             bl2 = false;
-            i = 3.4028234663852886E38;
+            j = 3.4028234663852886E38;
 
-            int l;
+            int m;
             Position position4;
-            for(int k = 0; k < positions.length; ++k) {
-                Position position = positions[k];
-                l = 0;
+            for(int l = 0; l < positions.length; ++l) {
+                Position position = positions[l];
+                m = 0;
                 position4 = new Position();
 
-                for(int m = 0; m < positions.length; ++m) {
-                    if (k != m) {
-                        Position position3 = positions[m];
-                        double n = position.dist(position3);
-                        i = Math.min(n, i);
-                        if (n < d) {
-                            ++l;
+                for(int n = 0; n < positions.length; ++n) {
+                    if (l != n) {
+                        Position position3 = positions[n];
+                        double o = position.dist(position3);
+                        j = Math.min(o, j);
+                        if (o < d) {
+                            ++m;
                             position4.x = position4.x + (position3.x - position.x);
                             position4.z = position4.z + (position3.z - position.z);
                         }
                     }
                 }
 
-                if (l > 0) {
-                    position4.x = position4.x / (double)l;
-                    position4.z = position4.z / (double)l;
-                    double o = (double)position4.getLength();
-                    if (o > 0.0) {
+                if (m > 0) {
+                    position4.x = position4.x / (double)m;
+                    position4.z = position4.z / (double)m;
+                    double p = (double)position4.getLength();
+                    if (p > 0.0) {
                         position4.normalize();
                         position.moveAway(position4);
                     } else {
@@ -124,12 +129,12 @@ public class SpreadPlayersCommand {
             }
 
             if (!bl2) {
-                Position[] var27 = positions;
-                int var28 = positions.length;
+                Position[] var28 = positions;
+                int var29 = positions.length;
 
-                for(l = 0; l < var28; ++l) {
-                    position4 = var27[l];
-                    if (!position4.isSafe(serverLevel)) {
+                for(m = 0; m < var29; ++m) {
+                    position4 = var28[m];
+                    if (!position4.isSafe(serverLevel, i)) {
                         position4.randomize(random, e, f, g, h);
                         bl2 = true;
                     }
@@ -137,46 +142,46 @@ public class SpreadPlayersCommand {
             }
         }
 
-        if (i == 3.4028234663852886E38) {
-            i = 0.0;
+        if (j == 3.4028234663852886E38) {
+            j = 0.0;
         }
 
-        if (j >= 10000) {
+        if (k >= 10000) {
             if (bl) {
-                throw ERROR_FAILED_TO_SPREAD_TEAMS.create(positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", i));
+                throw ERROR_FAILED_TO_SPREAD_TEAMS.create(positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", j));
             } else {
-                throw ERROR_FAILED_TO_SPREAD_ENTITIES.create(positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", i));
+                throw ERROR_FAILED_TO_SPREAD_ENTITIES.create(positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", j));
             }
         }
     }
 
-    private static double setPlayerPositions(Collection<? extends Entity> collection, ServerLevel serverLevel, Position[] positions, boolean bl) {
+    private static double setPlayerPositions(Collection<? extends Entity> collection, ServerLevel serverLevel, Position[] positions, int i, boolean bl) {
         double d = 0.0;
-        int i = 0;
+        int j = 0;
         Map<Team, Position> map = Maps.newHashMap();
 
         double e;
-        for(Iterator var8 = collection.iterator(); var8.hasNext(); d += e) {
-            Entity entity = (Entity)var8.next();
+        for(Iterator var9 = collection.iterator(); var9.hasNext(); d += e) {
+            Entity entity = (Entity)var9.next();
             Position position2;
             if (bl) {
                 Team team = entity instanceof Player ? entity.getTeam() : null;
                 if (!map.containsKey(team)) {
-                    map.put(team, positions[i++]);
+                    map.put(team, positions[j++]);
                 }
 
                 position2 = (Position)map.get(team);
             } else {
-                position2 = positions[i++];
+                position2 = positions[j++];
             }
 
-            entity.teleportToWithTicket((double)((float)Mth.floor(position2.x) + 0.5F), (double)position2.getSpawnY(serverLevel), (double)Mth.floor(position2.z) + 0.5);
+            entity.teleportToWithTicket((double)((float)Mth.floor(position2.x) + 0.5F), (double)position2.getSpawnY(serverLevel, i), (double)Mth.floor(position2.z) + 0.5);
             e = Double.MAX_VALUE;
-            Position[] var13 = positions;
-            int var14 = positions.length;
+            Position[] var14 = positions;
+            int var15 = positions.length;
 
-            for(int var15 = 0; var15 < var14; ++var15) {
-                Position position3 = var13[var15];
+            for(int var16 = 0; var16 < var15; ++var16) {
+                Position position3 = var14[var16];
                 if (position2 != position3) {
                     double f = position2.dist(position3);
                     e = Math.min(f, e);
@@ -250,35 +255,30 @@ public class SpreadPlayersCommand {
             return bl;
         }
 
-        public int getSpawnY(BlockGetter blockGetter) {
-            BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
+        public int getSpawnY(BlockGetter blockGetter, int i) {
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.x, (double)(i + 1), this.z);
+            boolean bl = blockGetter.getBlockState(mutableBlockPos).isAir();
+            mutableBlockPos.move(Direction.DOWN);
 
-            do {
-                if (blockPos.getY() <= 0) {
-                    return 257;
+            boolean bl3;
+            for(boolean bl2 = blockGetter.getBlockState(mutableBlockPos).isAir(); mutableBlockPos.getY() > 0; bl2 = bl3) {
+                mutableBlockPos.move(Direction.DOWN);
+                bl3 = blockGetter.getBlockState(mutableBlockPos).isAir();
+                if (!bl3 && bl2 && bl) {
+                    return mutableBlockPos.getY() + 1;
                 }
 
-                blockPos = blockPos.below();
-            } while(blockGetter.getBlockState(blockPos).isAir());
+                bl = bl2;
+            }
 
-            return blockPos.getY() + 1;
+            return i + 1;
         }
 
-        public boolean isSafe(BlockGetter blockGetter) {
-            BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
-
-            BlockState blockState;
-            do {
-                if (blockPos.getY() <= 0) {
-                    return false;
-                }
-
-                blockPos = blockPos.below();
-                blockState = blockGetter.getBlockState(blockPos);
-            } while(blockState.isAir());
-
+        public boolean isSafe(BlockGetter blockGetter, int i) {
+            BlockPos blockPos = new BlockPos(this.x, (double)(this.getSpawnY(blockGetter, i) - 1), this.z);
+            BlockState blockState = blockGetter.getBlockState(blockPos);
             Material material = blockState.getMaterial();
-            return !material.isLiquid() && material != Material.FIRE;
+            return blockPos.getY() < i && !material.isLiquid() && material != Material.FIRE;
         }
 
         public void randomize(Random random, double d, double e, double f, double g) {

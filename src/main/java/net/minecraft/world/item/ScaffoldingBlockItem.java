@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.ChatType;
@@ -43,7 +44,7 @@ public class ScaffoldingBlockItem extends BlockItem {
                     Player player = blockPlaceContext.getPlayer();
                     int j = level.getMaxBuildHeight();
                     if (player instanceof ServerPlayer && mutableBlockPos.getY() >= j) {
-                        ClientboundChatPacket clientboundChatPacket = new ClientboundChatPacket((new TranslatableComponent("build.tooHigh", new Object[]{j})).withStyle(ChatFormatting.RED), ChatType.GAME_INFO);
+                        ClientboundChatPacket clientboundChatPacket = new ClientboundChatPacket((new TranslatableComponent("build.tooHigh", new Object[]{j})).withStyle(ChatFormatting.RED), ChatType.GAME_INFO, Util.NIL_UUID);
                         ((ServerPlayer)player).connection.send(clientboundChatPacket);
                     }
                     break;

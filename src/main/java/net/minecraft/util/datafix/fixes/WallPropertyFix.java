@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,14 +29,14 @@ public class WallPropertyFix extends DataFix {
 
     private static <T> Dynamic<T> fixWallProperty(Dynamic<T> dynamic, String string) {
         return dynamic.update(string, (dynamicx) -> {
-            Optional var10000 = dynamicx.asString().map(WallPropertyFix::mapProperty);
+            Optional var10000 = dynamicx.asString().result().map(WallPropertyFix::mapProperty);
             dynamicx.getClass();
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createString), dynamicx);
         });
     }
 
     private static <T> Dynamic<T> upgradeBlockStateTag(Dynamic<T> dynamic) {
-        Optional var10000 = dynamic.get("Name").asString();
+        Optional var10000 = dynamic.get("Name").asString().result();
         Set var10001 = WALL_BLOCKS;
         var10001.getClass();
         boolean bl = var10000.filter(var10001::contains).isPresent();

@@ -148,6 +148,11 @@ public class Horse extends AbstractHorse {
         return SoundEvents.HORSE_DEATH;
     }
 
+    @Nullable
+    protected SoundEvent getEatingSound() {
+        return SoundEvents.HORSE_EAT;
+    }
+
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         super.getHurtSound(damageSource);
         return SoundEvents.HORSE_HURT;

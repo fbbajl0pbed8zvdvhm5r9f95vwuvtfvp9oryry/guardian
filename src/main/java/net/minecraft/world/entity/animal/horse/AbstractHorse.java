@@ -220,7 +220,10 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     private void eating() {
         this.openMouth();
         if (!this.isSilent()) {
-            this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.HORSE_EAT, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            SoundEvent soundEvent = this.getEatingSound();
+            if (soundEvent != null) {
+                this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            }
         }
 
     }
@@ -293,6 +296,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     public double getCustomJump() {
         return this.getAttributeValue(Attributes.JUMP_STRENGTH);
+    }
+
+    @Nullable
+    protected SoundEvent getEatingSound() {
+        return null;
     }
 
     @Nullable

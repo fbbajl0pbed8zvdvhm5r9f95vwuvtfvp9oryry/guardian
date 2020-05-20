@@ -1,14 +1,27 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function5;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 
 public class AxisAlignedLinearPosTest extends PosRuleTest {
+    public static final Codec<AxisAlignedLinearPosTest> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.FLOAT.fieldOf("min_chance").withDefault((Object)0.0F).forGetter((axisAlignedLinearPosTest) -> {
+            return axisAlignedLinearPosTest.minChance;
+        }), Codec.FLOAT.fieldOf("max_chance").withDefault((Object)0.0F).forGetter((axisAlignedLinearPosTest) -> {
+            return axisAlignedLinearPosTest.maxChance;
+        }), Codec.INT.fieldOf("min_dist").withDefault((int)0).forGetter((axisAlignedLinearPosTest) -> {
+            return axisAlignedLinearPosTest.minDist;
+        }), Codec.INT.fieldOf("max_dist").withDefault((int)0).forGetter((axisAlignedLinearPosTest) -> {
+            return axisAlignedLinearPosTest.maxDist;
+        }), Direction.Axis.CODEC.fieldOf("axis").withDefault((Object)Direction.Axis.Y).forGetter((axisAlignedLinearPosTest) -> {
+            return axisAlignedLinearPosTest.axis;
+        })).apply(instance, (Function5)(AxisAlignedLinearPosTest::new));
+    });
     private final float minChance;
     private final float maxChance;
     private final int minDist;
@@ -27,10 +40,6 @@ public class AxisAlignedLinearPosTest extends PosRuleTest {
         }
     }
 
-    public <T> AxisAlignedLinearPosTest(Dynamic<T> dynamic) {
-        this(dynamic.get("min_chance").asFloat(0.0F), dynamic.get("max_chance").asFloat(0.0F), dynamic.get("min_dist").asInt(0), dynamic.get("max_dist").asInt(0), Direction.Axis.byName(dynamic.get("axis").asString("y")));
-    }
-
     public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, Random random) {
         Direction direction = Direction.get(Direction.AxisDirection.POSITIVE, this.axis);
         float f = (float)Math.abs((blockPos2.getX() - blockPos3.getX()) * direction.getStepX());
@@ -41,12 +50,8 @@ public class AxisAlignedLinearPosTest extends PosRuleTest {
         return (double)j <= Mth.clampedLerp((double)this.minChance, (double)this.maxChance, Mth.inverseLerp((double)i, (double)this.minDist, (double)this.maxDist));
     }
 
-    protected PosRuleTestType getType() {
+    protected PosRuleTestType<?> getType() {
         return PosRuleTestType.AXIS_ALIGNED_LINEAR_POS_TEST;
-    }
-
-    protected <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("min_chance"), dynamicOps.createFloat(this.minChance), dynamicOps.createString("max_chance"), dynamicOps.createFloat(this.maxChance), dynamicOps.createString("min_dist"), dynamicOps.createFloat((float)this.minDist), dynamicOps.createString("max_dist"), dynamicOps.createFloat((float)this.maxDist), dynamicOps.createString("axis"), dynamicOps.createString(this.axis.getName()))));
     }
 }
 

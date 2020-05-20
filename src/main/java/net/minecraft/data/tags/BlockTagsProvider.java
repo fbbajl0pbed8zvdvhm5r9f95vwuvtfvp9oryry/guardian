@@ -91,7 +91,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.STRIDER_WARM_BLOCKS).add((Object)Blocks.LAVA);
         this.tag(BlockTags.CAMPFIRES).add((Object[])(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE));
         this.tag(BlockTags.GUARDED_BY_PIGLINS).add((Object[])(Blocks.GOLD_BLOCK, Blocks.BARREL, Blocks.CHEST, Blocks.ENDER_CHEST, Blocks.GILDED_BLACKSTONE, Blocks.TRAPPED_CHEST)).addTag(BlockTags.SHULKER_BOXES).addTag(BlockTags.GOLD_ORES);
-        this.tag(BlockTags.PREVENT_MOB_SPAWNING_INSIDE).addTag(BlockTags.RAILS).add((Object[])(Blocks.WITHER_ROSE, Blocks.SWEET_BERRY_BUSH));
+        this.tag(BlockTags.PREVENT_MOB_SPAWNING_INSIDE).addTag(BlockTags.RAILS).add((Object)Blocks.SWEET_BERRY_BUSH);
     }
 
     protected Path getPath(ResourceLocation resourceLocation) {

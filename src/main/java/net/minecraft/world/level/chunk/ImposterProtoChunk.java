@@ -5,6 +5,7 @@ import java.util.BitSet;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -92,18 +93,18 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Nullable
-    public StructureStart getStartForFeature(String string) {
+    public StructureStart<?> getStartForFeature(String string) {
         return this.wrapped.getStartForFeature(string);
     }
 
-    public void setStartForFeature(String string, StructureStart structureStart) {
+    public void setStartForFeature(String string, StructureStart<?> structureStart) {
     }
 
-    public Map<String, StructureStart> getAllStarts() {
+    public Map<String, StructureStart<?>> getAllStarts() {
         return this.wrapped.getAllStarts();
     }
 
-    public void setAllStarts(Map<String, StructureStart> map) {
+    public void setAllStarts(Map<String, StructureStart<?>> map) {
     }
 
     public LongSet getReferencesForFeature(String string) {
@@ -174,7 +175,11 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     public BitSet getCarvingMask(GenerationStep.Carving carving) {
-        return this.wrapped.getCarvingMask(carving);
+        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+    }
+
+    public BitSet getOrCreateCarvingMask(GenerationStep.Carving carving) {
+        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
     }
 
     public LevelChunk getWrapped() {

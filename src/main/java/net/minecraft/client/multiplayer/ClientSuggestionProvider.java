@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -107,6 +108,10 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
         } else {
             return SharedSuggestionProvider.super.getAbsoluteCoordinates();
         }
+    }
+
+    public RegistryAccess registryAccess() {
+        return this.connection.registryAccess();
     }
 
     public void completeCustomSuggestions(int i, Suggestions suggestions) {

@@ -1,24 +1,28 @@
 package net.minecraft.world.level.levelgen.feature.featuresize;
 
-import com.mojang.datafixers.Dynamic;
-import java.util.function.Function;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
 
 public class FeatureSizeType<P extends FeatureSize> {
-    public static final FeatureSizeType<TwoLayersFeatureSize> TWO_LAYERS_FEATURE_SIZE = register("two_layers_feature_size", TwoLayersFeatureSize::new);
-    public static final FeatureSizeType<ThreeLayersFeatureSize> THREE_LAYERS_FEATURE_SIZE = register("three_layers_feature_size", ThreeLayersFeatureSize::new);
-    private final Function<Dynamic<?>, P> deserializer;
+    public static final FeatureSizeType<TwoLayersFeatureSize> TWO_LAYERS_FEATURE_SIZE;
+    public static final FeatureSizeType<ThreeLayersFeatureSize> THREE_LAYERS_FEATURE_SIZE;
+    private final Codec<P> codec;
 
-    private static <P extends FeatureSize> FeatureSizeType<P> register(String string, Function<Dynamic<?>, P> function) {
-        return (FeatureSizeType)Registry.register(Registry.FEATURE_SIZE_TYPES, (String)string, new FeatureSizeType(function));
+    private static <P extends FeatureSize> FeatureSizeType<P> register(String string, Codec<P> codec) {
+        return (FeatureSizeType)Registry.register(Registry.FEATURE_SIZE_TYPES, (String)string, new FeatureSizeType(codec));
     }
 
-    private FeatureSizeType(Function<Dynamic<?>, P> function) {
-        this.deserializer = function;
+    private FeatureSizeType(Codec<P> codec) {
+        this.codec = codec;
     }
 
-    public P deserialize(Dynamic<?> dynamic) {
-        return (FeatureSize)this.deserializer.apply(dynamic);
+    public Codec<P> codec() {
+        return this.codec;
+    }
+
+    static {
+        TWO_LAYERS_FEATURE_SIZE = register("two_layers_feature_size", TwoLayersFeatureSize.CODEC);
+        THREE_LAYERS_FEATURE_SIZE = register("three_layers_feature_size", ThreeLayersFeatureSize.CODEC);
     }
 }
 

@@ -2,9 +2,9 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class GossipUUIDFix extends NamedEntityFix {
@@ -15,7 +15,7 @@ public class GossipUUIDFix extends NamedEntityFix {
     protected Typed<?> fix(Typed<?> typed) {
         return typed.update(DSL.remainderFinder(), (dynamic) -> {
             return dynamic.update("Gossips", (dynamicx) -> {
-                Optional var10000 = dynamicx.asStreamOpt().map((stream) -> {
+                Optional var10000 = dynamicx.asStreamOpt().result().map((stream) -> {
                     return stream.map((dynamic) -> {
                         return (Dynamic)AbstractUUIDFix.replaceUUIDLeastMost(dynamic, "Target", "Target").orElse(dynamic);
                     });

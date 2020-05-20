@@ -1,10 +1,12 @@
 package net.minecraft.sounds;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 
 public class SoundEvent {
+    public static final Codec<SoundEvent> CODEC;
     private final ResourceLocation location;
 
     public SoundEvent(ResourceLocation resourceLocation) {
@@ -14,6 +16,12 @@ public class SoundEvent {
     @Environment(EnvType.CLIENT)
     public ResourceLocation getLocation() {
         return this.location;
+    }
+
+    static {
+        CODEC = ResourceLocation.CODEC.xmap(SoundEvent::new, (soundEvent) -> {
+            return soundEvent.location;
+        });
     }
 }
 

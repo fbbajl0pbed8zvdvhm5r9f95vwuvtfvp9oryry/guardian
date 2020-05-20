@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.chat;
 
 import com.mojang.text2speech.Narrator;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -22,20 +23,22 @@ public class NarratorChatListener implements ChatListener {
     public static final NarratorChatListener INSTANCE;
     private final Narrator narrator = Narrator.getNarrator();
 
-    public void handle(ChatType chatType, Component component) {
-        NarratorStatus narratorStatus = getStatus();
-        if (narratorStatus != NarratorStatus.OFF && this.narrator.active()) {
-            if (narratorStatus == NarratorStatus.ALL || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
-                Object component3;
-                if (component instanceof TranslatableComponent && "chat.type.text".equals(((TranslatableComponent)component).getKey())) {
-                    component3 = new TranslatableComponent("chat.type.text.narrate", ((TranslatableComponent)component).getArgs());
-                } else {
-                    component3 = component;
+    public void handle(ChatType chatType, Component component, UUID uUID) {
+        if (!Minecraft.getInstance().isBlocked(uUID)) {
+            NarratorStatus narratorStatus = getStatus();
+            if (narratorStatus != NarratorStatus.OFF && this.narrator.active()) {
+                if (narratorStatus == NarratorStatus.ALL || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
+                    Object component3;
+                    if (component instanceof TranslatableComponent && "chat.type.text".equals(((TranslatableComponent)component).getKey())) {
+                        component3 = new TranslatableComponent("chat.type.text.narrate", ((TranslatableComponent)component).getArgs());
+                    } else {
+                        component3 = component;
+                    }
+
+                    this.doSay(chatType.shouldInterrupt(), ((Component)component3).getString());
                 }
 
-                this.doSay(chatType.shouldInterrupt(), ((Component)component3).getString());
             }
-
         }
     }
 

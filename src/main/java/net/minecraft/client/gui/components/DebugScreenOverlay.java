@@ -57,7 +57,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
@@ -206,7 +205,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add(string8);
             }
 
-            list.add(DimensionType.getName(this.minecraft.level.dimensionType()).toString() + " FC: " + Integer.toString(((LongSet)longSet).size()));
+            list.add(this.minecraft.level.dimension().location() + " FC: " + ((LongSet)longSet).size());
             list.add("");
             list.add(String.format(Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCameraEntity().getX(), this.minecraft.getCameraEntity().getY(), this.minecraft.getCameraEntity().getZ()));
             list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
@@ -310,7 +309,7 @@ public class DebugScreenOverlay extends GuiComponent {
     @Nullable
     private ServerLevel getServerLevel() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.dimensionType()) : null;
+        return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.dimension()) : null;
     }
 
     @Nullable
@@ -321,7 +320,7 @@ public class DebugScreenOverlay extends GuiComponent {
 
     private Level getLevel() {
         return (Level)DataFixUtils.orElse(Optional.ofNullable(this.minecraft.getSingleplayerServer()).map((integratedServer) -> {
-            return integratedServer.getLevel(this.minecraft.level.dimensionType());
+            return integratedServer.getLevel(this.minecraft.level.dimension());
         }), this.minecraft.level);
     }
 

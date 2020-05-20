@@ -15,7 +15,7 @@ public class V1451_4 extends NamespacedSchema {
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
         super.registerTypes(schema, map, map2);
         schema.registerType(false, References.BLOCK_NAME, () -> {
-            return DSL.constType(DSL.namespacedString());
+            return DSL.constType(namespacedString());
         });
     }
 }

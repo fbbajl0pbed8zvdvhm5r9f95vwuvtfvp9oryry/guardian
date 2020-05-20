@@ -2,13 +2,13 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List;
+import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import net.minecraft.util.Mth;
 
@@ -34,7 +34,7 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
         return this.fixTypeEverywhereTyped("Villager level and xp rebuild", this.getInputSchema().getType(References.ENTITY), (typed) -> {
             return typed.updateTyped(opticFinder, type, (typedx) -> {
                 Dynamic<?> dynamic = (Dynamic)typedx.get(DSL.remainderFinder());
-                int i = ((Number)dynamic.get("VillagerData").get("level").asNumber().orElse(0)).intValue();
+                int i = dynamic.get("VillagerData").get("level").asInt(0);
                 Typed<?> typed2 = typedx;
                 if (i == 0 || i == 1) {
                     int j = (Integer)typedx.getOptionalTyped(opticFinder2).flatMap((typed) -> {
@@ -48,7 +48,7 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
                     }
                 }
 
-                Optional<Number> optional = dynamic.get("Xp").asNumber();
+                Optional<Number> optional = dynamic.get("Xp").asNumber().result();
                 if (!optional.isPresent()) {
                     typed2 = addXpFromLevel(typed2, i);
                 }

@@ -2,10 +2,10 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -28,7 +28,7 @@ public class OptionsKeyTranslationFix extends DataFix {
 
                         return Pair.of(entry.getKey(), entry.getValue());
                     }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)));
-                }).orElse(dynamic);
+                }).result().orElse(dynamic);
             });
         });
     }

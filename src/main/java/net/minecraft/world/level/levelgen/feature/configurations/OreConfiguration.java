@@ -1,17 +1,27 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockPredicate;
 
 public class OreConfiguration implements FeatureConfiguration {
+    public static final Codec<OreConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(OreConfiguration.Predicates.CODEC.fieldOf("target").forGetter((oreConfiguration) -> {
+            return oreConfiguration.target;
+        }), BlockState.CODEC.fieldOf("state").forGetter((oreConfiguration) -> {
+            return oreConfiguration.state;
+        }), Codec.INT.fieldOf("size").withDefault((int)0).forGetter((oreConfiguration) -> {
+            return oreConfiguration.size;
+        })).apply(instance, (Function3)(OreConfiguration::new));
+    });
     public final Predicates target;
     public final int size;
     public final BlockState state;
@@ -22,18 +32,7 @@ public class OreConfiguration implements FeatureConfiguration {
         this.target = predicates;
     }
 
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("size"), dynamicOps.createInt(this.size), dynamicOps.createString("target"), dynamicOps.createString(this.target.getName()), dynamicOps.createString("state"), BlockState.serialize(dynamicOps, this.state).getValue())));
-    }
-
-    public static OreConfiguration deserialize(Dynamic<?> dynamic) {
-        int i = dynamic.get("size").asInt(0);
-        Predicates predicates = OreConfiguration.Predicates.byName(dynamic.get("target").asString(""));
-        BlockState blockState = (BlockState)dynamic.get("state").map(BlockState::deserialize).orElse(Blocks.AIR.defaultBlockState());
-        return new OreConfiguration(predicates, blockState, i);
-    }
-
-    public static enum Predicates {
+    public static enum Predicates implements StringRepresentable {
         NATURAL_STONE("natural_stone", (blockState) -> {
             if (blockState == null) {
                 return false;
@@ -41,8 +40,16 @@ public class OreConfiguration implements FeatureConfiguration {
                 return blockState.is(Blocks.STONE) || blockState.is(Blocks.GRANITE) || blockState.is(Blocks.DIORITE) || blockState.is(Blocks.ANDESITE);
             }
         }),
-        NETHERRACK("netherrack", new BlockPredicate(Blocks.NETHERRACK));
+        NETHERRACK("netherrack", new BlockPredicate(Blocks.NETHERRACK)),
+        NETHER_ORE_REPLACEABLES("nether_ore_replaceables", (blockState) -> {
+            if (blockState == null) {
+                return false;
+            } else {
+                return blockState.is(Blocks.NETHERRACK) || blockState.is(Blocks.BASALT) || blockState.is(Blocks.BLACKSTONE);
+            }
+        });
 
+        public static final Codec<Predicates> CODEC = StringRepresentable.fromEnum(Predicates::values, Predicates::byName);
         private static final Map<String, Predicates> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Predicates::getName, (predicates) -> {
             return predicates;
         }));
@@ -64,6 +71,10 @@ public class OreConfiguration implements FeatureConfiguration {
 
         public Predicate<BlockState> getPredicate() {
             return this.predicate;
+        }
+
+        public String getSerializedName() {
+            return this.name;
         }
     }
 }

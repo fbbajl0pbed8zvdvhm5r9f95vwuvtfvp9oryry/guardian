@@ -8,6 +8,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.TaggedChoice;
 import com.mojang.datafixers.util.Pair;
 import java.util.Objects;
+import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public abstract class SimplestEntityRenameFix extends DataFix {
     private final String name;
@@ -20,7 +21,7 @@ public abstract class SimplestEntityRenameFix extends DataFix {
     public TypeRewriteRule makeRule() {
         TaggedChoice.TaggedChoiceType<String> taggedChoiceType = this.getInputSchema().findChoiceType(References.ENTITY);
         TaggedChoice.TaggedChoiceType<String> taggedChoiceType2 = this.getOutputSchema().findChoiceType(References.ENTITY);
-        Type<Pair<String, String>> type = DSL.named(References.ENTITY_NAME.typeName(), DSL.namespacedString());
+        Type<Pair<String, String>> type = DSL.named(References.ENTITY_NAME.typeName(), NamespacedSchema.namespacedString());
         if (!Objects.equals(this.getOutputSchema().getType(References.ENTITY_NAME), type)) {
             throw new IllegalStateException("Entity name type is not what was expected.");
         } else {

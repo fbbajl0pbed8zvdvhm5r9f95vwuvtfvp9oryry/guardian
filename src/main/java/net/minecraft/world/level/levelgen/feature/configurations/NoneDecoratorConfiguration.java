@@ -1,15 +1,11 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 
 public class NoneDecoratorConfiguration implements DecoratorConfiguration {
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.emptyMap());
-    }
-
-    public static NoneDecoratorConfiguration deserialize(Dynamic<?> dynamic) {
-        return new NoneDecoratorConfiguration();
-    }
+    public static final Codec<NoneDecoratorConfiguration> CODEC = Codec.unit(() -> {
+        return INSTANCE;
+    });
+    public static final NoneDecoratorConfiguration INSTANCE = new NoneDecoratorConfiguration();
 }
 

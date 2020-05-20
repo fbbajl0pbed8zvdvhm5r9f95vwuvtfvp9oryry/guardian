@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.feature.trunkplacers;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.Products;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -21,17 +21,28 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public abstract class TrunkPlacer {
-    private final int baseHeight;
-    private final int heightRandA;
-    private final int heightRandB;
-    protected final TrunkPlacerType<?> type;
+    public static final Codec<TrunkPlacer> CODEC;
+    protected final int baseHeight;
+    protected final int heightRandA;
+    protected final int heightRandB;
 
-    public TrunkPlacer(int i, int j, int k, TrunkPlacerType<?> trunkPlacerType) {
+    protected static <P extends TrunkPlacer> Products.P3<RecordCodecBuilder.Mu<P>, Integer, Integer, Integer> trunkPlacerParts(RecordCodecBuilder.Instance<P> instance) {
+        return instance.group(Codec.INT.fieldOf("base_height").forGetter((trunkPlacer) -> {
+            return trunkPlacer.baseHeight;
+        }), Codec.INT.fieldOf("height_rand_a").forGetter((trunkPlacer) -> {
+            return trunkPlacer.heightRandA;
+        }), Codec.INT.fieldOf("height_rand_b").forGetter((trunkPlacer) -> {
+            return trunkPlacer.heightRandB;
+        }));
+    }
+
+    public TrunkPlacer(int i, int j, int k) {
         this.baseHeight = i;
         this.heightRandA = j;
         this.heightRandB = k;
-        this.type = trunkPlacerType;
     }
+
+    protected abstract TrunkPlacerType<?> type();
 
     public abstract List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedRW var1, Random var2, int var3, BlockPos var4, Set<BlockPos> var5, BoundingBox var6, TreeConfiguration var7);
 
@@ -75,10 +86,8 @@ public abstract class TrunkPlacer {
 
     }
 
-    public <T> T serialize(DynamicOps<T> dynamicOps) {
-        ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("type"), dynamicOps.createString(Registry.TRUNK_PLACER_TYPES.getKey(this.type).toString())).put(dynamicOps.createString("base_height"), dynamicOps.createInt(this.baseHeight)).put(dynamicOps.createString("height_rand_a"), dynamicOps.createInt(this.heightRandA)).put(dynamicOps.createString("height_rand_b"), dynamicOps.createInt(this.heightRandB));
-        return (new Dynamic(dynamicOps, dynamicOps.createMap(builder.build()))).getValue();
+    static {
+        CODEC = Registry.TRUNK_PLACER_TYPES.dispatch(TrunkPlacer::type, TrunkPlacerType::codec);
     }
 }
 

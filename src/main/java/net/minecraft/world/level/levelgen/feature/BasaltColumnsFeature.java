@@ -1,10 +1,9 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Random;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,8 +19,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureCo
 public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     private static final ImmutableList<Block> CANNOT_PLACE_ON;
 
-    public BasaltColumnsFeature(Function<Dynamic<?>, ? extends ColumnFeatureConfiguration> function) {
-        super(function);
+    public BasaltColumnsFeature(Codec<ColumnFeatureConfiguration> codec) {
+        super(codec);
     }
 
     public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ColumnFeatureConfiguration columnFeatureConfiguration) {

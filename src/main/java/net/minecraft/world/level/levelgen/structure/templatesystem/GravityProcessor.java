@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -10,16 +10,19 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class GravityProcessor extends StructureProcessor {
+    public static final Codec<GravityProcessor> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Heightmap.Types.CODEC.fieldOf("heightmap").withDefault((Object)Heightmap.Types.WORLD_SURFACE_WG).forGetter((gravityProcessor) -> {
+            return gravityProcessor.heightmap;
+        }), Codec.INT.fieldOf("offset").withDefault((int)0).forGetter((gravityProcessor) -> {
+            return gravityProcessor.offset;
+        })).apply(instance, (BiFunction)(GravityProcessor::new));
+    });
     private final Heightmap.Types heightmap;
     private final int offset;
 
     public GravityProcessor(Heightmap.Types types, int i) {
         this.heightmap = types;
         this.offset = i;
-    }
-
-    public GravityProcessor(Dynamic<?> dynamic) {
-        this(Heightmap.Types.getFromKey(dynamic.get("heightmap").asString(Heightmap.Types.WORLD_SURFACE_WG.getSerializationKey())), dynamic.get("offset").asInt(0));
     }
 
     @Nullable
@@ -42,12 +45,8 @@ public class GravityProcessor extends StructureProcessor {
         return new StructureTemplate.StructureBlockInfo(new BlockPos(structureBlockInfo2.pos.getX(), i + j, structureBlockInfo2.pos.getZ()), structureBlockInfo2.state, structureBlockInfo2.nbt);
     }
 
-    protected StructureProcessorType getType() {
+    protected StructureProcessorType<?> getType() {
         return StructureProcessorType.GRAVITY;
-    }
-
-    protected <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("heightmap"), dynamicOps.createString(this.heightmap.getSerializationKey()), dynamicOps.createString("offset"), dynamicOps.createInt(this.offset))));
     }
 }
 

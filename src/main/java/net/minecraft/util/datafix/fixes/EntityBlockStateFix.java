@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
@@ -12,9 +11,11 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.datafixers.util.Unit;
+import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EntityBlockStateFix extends DataFix {
     private static final Map<String, Integer> MAP = (Map)DataFixUtils.make(Maps.newHashMap(), (hashMap) -> {
@@ -292,7 +293,7 @@ public class EntityBlockStateFix extends DataFix {
         Function<Typed<?>, Typed<?>> function2 = (typed) -> {
             return this.updateBlockToBlockState(typed, "inTile", "inData", "inBlockState");
         };
-        Type<Pair<Either<Pair<String, Either<Integer, String>>, Unit>, Dynamic<?>>> type = DSL.and(DSL.optional((Type)DSL.field("inTile", DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString())))), DSL.remainderType());
+        Type<Pair<Either<Pair<String, Either<Integer, String>>, Unit>, Dynamic<?>>> type = DSL.and(DSL.optional((Type)DSL.field("inTile", DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), NamespacedSchema.namespacedString())))), DSL.remainderType());
         Function<Typed<?>, Typed<?>> function3 = (typed) -> {
             return typed.update(type.finder(), DSL.remainderType(), Pair::getSecond);
         };
@@ -323,7 +324,7 @@ public class EntityBlockStateFix extends DataFix {
     }
 
     private Typed<?> updateFallingBlock(Typed<?> typed) {
-        Type<Either<Pair<String, Either<Integer, String>>, Unit>> type = DSL.optional((Type)DSL.field("Block", DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString()))));
+        Type<Either<Pair<String, Either<Integer, String>>, Unit>> type = DSL.optional((Type)DSL.field("Block", DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), NamespacedSchema.namespacedString()))));
         Type<Either<Pair<String, Dynamic<?>>, Unit>> type2 = DSL.optional((Type)DSL.field("BlockState", DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType())));
         Dynamic<?> dynamic = (Dynamic)typed.get(DSL.remainderFinder());
         return typed.update(type.finder(), type2, (either) -> {
@@ -332,7 +333,7 @@ public class EntityBlockStateFix extends DataFix {
                     return integer;
                 }, EntityBlockStateFix::getBlockId);
             }, (unit) -> {
-                Optional<Number> optional = dynamic.get("TileID").asNumber();
+                Optional<Number> optional = dynamic.get("TileID").asNumber().result();
                 return (Integer)optional.map(Number::intValue).orElseGet(() -> {
                     return dynamic.get("Tile").asByte((byte)0) & 255;
                 });
@@ -343,7 +344,7 @@ public class EntityBlockStateFix extends DataFix {
     }
 
     private Typed<?> updateBlockToBlockState(Typed<?> typed, String string, String string2, String string3) {
-        Type<Pair<String, Either<Integer, String>>> type = DSL.field(string, DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), DSL.namespacedString())));
+        Type<Pair<String, Either<Integer, String>>> type = DSL.field(string, DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), NamespacedSchema.namespacedString())));
         Type<Pair<String, Dynamic<?>>> type2 = DSL.field(string3, DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType()));
         Dynamic<?> dynamic = (Dynamic)typed.getOrCreate(DSL.remainderFinder());
         return typed.update(type.finder(), type2, (pair) -> {

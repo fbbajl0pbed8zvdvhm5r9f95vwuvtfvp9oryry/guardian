@@ -136,7 +136,7 @@ public class GameTestRunner {
         serverLevel.getPlayers((serverPlayer) -> {
             return true;
         }).forEach((serverPlayer) -> {
-            serverPlayer.sendMessage((new TextComponent(string)).withStyle(chatFormatting));
+            serverPlayer.sendMessage((new TextComponent(string)).withStyle(chatFormatting), Util.NIL_UUID);
         });
     }
 

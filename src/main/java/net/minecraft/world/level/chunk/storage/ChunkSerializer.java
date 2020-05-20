@@ -48,7 +48,7 @@ import net.minecraft.world.level.chunk.ProtoTickList;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.structure.StructureFeatureIO;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -301,11 +301,11 @@ public class ChunkSerializer {
         }
 
         ListTag listTag2 = new ListTag();
-        Iterator var20 = chunkAccess.getBlockEntitiesPos().iterator();
+        Iterator var21 = chunkAccess.getBlockEntitiesPos().iterator();
 
         CompoundTag compoundTag6;
-        while(var20.hasNext()) {
-            BlockPos blockPos = (BlockPos)var20.next();
+        while(var21.hasNext()) {
+            BlockPos blockPos = (BlockPos)var21.next();
             compoundTag6 = chunkAccess.getBlockEntityNbtForSaving(blockPos);
             if (compoundTag6 != null) {
                 listTag2.add(compoundTag6);
@@ -319,10 +319,10 @@ public class ChunkSerializer {
             levelChunk.setLastSaveHadEntities(false);
 
             for(int k = 0; k < levelChunk.getEntitySections().length; ++k) {
-                Iterator var28 = levelChunk.getEntitySections()[k].iterator();
+                Iterator var29 = levelChunk.getEntitySections()[k].iterator();
 
-                while(var28.hasNext()) {
-                    Entity entity = (Entity)var28.next();
+                while(var29.hasNext()) {
+                    Entity entity = (Entity)var29.next();
                     CompoundTag compoundTag5 = new CompoundTag();
                     if (entity.save(compoundTag5)) {
                         levelChunk.setLastSaveHadEntities(true);
@@ -335,12 +335,15 @@ public class ChunkSerializer {
             listTag3.addAll(protoChunk.getEntities());
             compoundTag2.put("Lights", packOffsets(protoChunk.getPackedLights()));
             compoundTag6 = new CompoundTag();
-            GenerationStep.Carving[] var29 = GenerationStep.Carving.values();
-            int var31 = var29.length;
+            GenerationStep.Carving[] var30 = GenerationStep.Carving.values();
+            int var32 = var30.length;
 
-            for(int var33 = 0; var33 < var31; ++var33) {
-                GenerationStep.Carving carving = var29[var33];
-                compoundTag6.putByteArray(carving.toString(), chunkAccess.getCarvingMask(carving).toByteArray());
+            for(int var34 = 0; var34 < var32; ++var34) {
+                GenerationStep.Carving carving = var30[var34];
+                BitSet bitSet = protoChunk.getCarvingMask(carving);
+                if (bitSet != null) {
+                    compoundTag6.putByteArray(carving.toString(), bitSet.toByteArray());
+                }
             }
 
             compoundTag2.put("CarvingMasks", compoundTag6);
@@ -367,10 +370,10 @@ public class ChunkSerializer {
 
         compoundTag2.put("PostProcessing", packOffsets(chunkAccess.getPostProcessing()));
         compoundTag7 = new CompoundTag();
-        Iterator var32 = chunkAccess.getHeightmaps().iterator();
+        Iterator var33 = chunkAccess.getHeightmaps().iterator();
 
-        while(var32.hasNext()) {
-            Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var32.next();
+        while(var33.hasNext()) {
+            Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var33.next();
             if (chunkAccess.getStatus().heightmapsAfter().contains(entry.getKey())) {
                 compoundTag7.put(((Heightmap.Types)entry.getKey()).getSerializationKey(), new LongArrayTag(((Heightmap)entry.getValue()).getRawData()));
             }
@@ -423,13 +426,13 @@ public class ChunkSerializer {
 
     }
 
-    private static CompoundTag packStructureData(ChunkPos chunkPos, Map<String, StructureStart> map, Map<String, LongSet> map2) {
+    private static CompoundTag packStructureData(ChunkPos chunkPos, Map<String, StructureStart<?>> map, Map<String, LongSet> map2) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
         Iterator var5 = map.entrySet().iterator();
 
         while(var5.hasNext()) {
-            Map.Entry<String, StructureStart> entry = (Map.Entry)var5.next();
+            Map.Entry<String, StructureStart<?>> entry = (Map.Entry)var5.next();
             compoundTag2.put((String)entry.getKey(), ((StructureStart)entry.getValue()).createTag(chunkPos.x, chunkPos.z));
         }
 
@@ -446,14 +449,14 @@ public class ChunkSerializer {
         return compoundTag;
     }
 
-    private static Map<String, StructureStart> unpackStructureStart(StructureManager structureManager, CompoundTag compoundTag, long l) {
-        Map<String, StructureStart> map = Maps.newHashMap();
+    private static Map<String, StructureStart<?>> unpackStructureStart(StructureManager structureManager, CompoundTag compoundTag, long l) {
+        Map<String, StructureStart<?>> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("Starts");
         Iterator var6 = compoundTag2.getAllKeys().iterator();
 
         while(var6.hasNext()) {
             String string = (String)var6.next();
-            map.put(string, StructureFeatureIO.loadStaticStart(structureManager, compoundTag2.getCompound(string), l));
+            map.put(string, StructureFeature.loadStaticStart(structureManager, compoundTag2.getCompound(string), l));
         }
 
         return map;

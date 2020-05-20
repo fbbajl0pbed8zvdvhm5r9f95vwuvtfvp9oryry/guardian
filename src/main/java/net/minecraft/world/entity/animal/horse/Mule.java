@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.horse;
 
+import javax.annotation.Nullable;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,9 +18,19 @@ public class Mule extends AbstractChestedHorse {
         return SoundEvents.MULE_AMBIENT;
     }
 
+    protected SoundEvent getAngrySound() {
+        super.getAngrySound();
+        return SoundEvents.MULE_ANGRY;
+    }
+
     protected SoundEvent getDeathSound() {
         super.getDeathSound();
         return SoundEvents.MULE_DEATH;
+    }
+
+    @Nullable
+    protected SoundEvent getEatingSound() {
+        return SoundEvents.MULE_EAT;
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -22,7 +23,10 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public class DebugLevelSource extends ChunkGenerator {
-    public static final ChunkGenerator INSTANCE = new DebugLevelSource();
+    public static final DebugLevelSource INSTANCE = new DebugLevelSource();
+    public static final Codec<DebugLevelSource> CODEC = Codec.unit(() -> {
+        return INSTANCE;
+    }).stable();
     private static final List<BlockState> ALL_BLOCKS;
     private static final int GRID_WIDTH;
     private static final int GRID_HEIGHT;
@@ -30,7 +34,11 @@ public class DebugLevelSource extends ChunkGenerator {
     protected static final BlockState BARRIER;
 
     private DebugLevelSource() {
-        super(new FixedBiomeSource(Biomes.PLAINS), new ChunkGeneratorSettings());
+        super(new FixedBiomeSource(Biomes.PLAINS), new StructureSettings(false));
+    }
+
+    protected Codec<? extends ChunkGenerator> codec() {
+        return CODEC;
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,13 +1,16 @@
 package net.minecraft.world.level.levelgen.carver;
 
+import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 public class ConfiguredWorldCarver<WC extends CarverConfiguration> {
+    public static final Codec<ConfiguredWorldCarver<?>> CODEC;
     public final WorldCarver<WC> worldCarver;
     public final WC config;
 
@@ -22,6 +25,12 @@ public class ConfiguredWorldCarver<WC extends CarverConfiguration> {
 
     public boolean carve(ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, int i, int j, int k, int l, int m, BitSet bitSet) {
         return this.worldCarver.carve(chunkAccess, function, random, i, j, k, l, m, bitSet, this.config);
+    }
+
+    static {
+        CODEC = Registry.CARVER.dispatch("name", (configuredWorldCarver) -> {
+            return configuredWorldCarver.worldCarver;
+        }, WorldCarver::configuredCodec);
     }
 }
 

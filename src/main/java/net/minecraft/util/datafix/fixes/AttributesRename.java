@@ -4,12 +4,12 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.Optional;
 
@@ -29,7 +29,7 @@ public class AttributesRename extends DataFix {
     }
 
     private static Dynamic<?> fixName(Dynamic<?> dynamic) {
-        Optional var10000 = dynamic.asString().map((string) -> {
+        Optional var10000 = dynamic.asString().result().map((string) -> {
             return (String)RENAMES.getOrDefault(string, string);
         });
         dynamic.getClass();
@@ -39,7 +39,7 @@ public class AttributesRename extends DataFix {
     private static Typed<?> fixItemStackTag(Typed<?> typed) {
         return typed.update(DSL.remainderFinder(), (dynamic) -> {
             return dynamic.update("AttributeModifiers", (dynamicx) -> {
-                Optional var10000 = dynamicx.asStreamOpt().map((stream) -> {
+                Optional var10000 = dynamicx.asStreamOpt().result().map((stream) -> {
                     return stream.map((dynamic) -> {
                         return dynamic.update("AttributeName", AttributesRename::fixName);
                     });
@@ -53,7 +53,7 @@ public class AttributesRename extends DataFix {
     private static Typed<?> fixEntity(Typed<?> typed) {
         return typed.update(DSL.remainderFinder(), (dynamic) -> {
             return dynamic.update("Attributes", (dynamicx) -> {
-                Optional var10000 = dynamicx.asStreamOpt().map((stream) -> {
+                Optional var10000 = dynamicx.asStreamOpt().result().map((stream) -> {
                     return stream.map((dynamic) -> {
                         return dynamic.update("Name", AttributesRename::fixName);
                     });

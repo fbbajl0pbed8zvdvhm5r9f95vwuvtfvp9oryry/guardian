@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
 import java.util.Collection;
@@ -51,7 +52,7 @@ public class ProtoChunk implements ChunkAccess {
     private final List<CompoundTag> entities;
     private final List<BlockPos> lights;
     private final ShortList[] postProcessing;
-    private final Map<String, StructureStart> structureStarts;
+    private final Map<String, StructureStart<?>> structureStarts;
     private final Map<String, LongSet> structuresRefences;
     private final UpgradeData upgradeData;
     private final ProtoTickList<Block> blockTicks;
@@ -79,7 +80,7 @@ public class ProtoChunk implements ChunkAccess {
         this.postProcessing = new ShortList[16];
         this.structureStarts = Maps.newHashMap();
         this.structuresRefences = Maps.newHashMap();
-        this.carvingMasks = Maps.newHashMap();
+        this.carvingMasks = new Object2ObjectArrayMap();
         this.chunkPos = chunkPos;
         this.upgradeData = upgradeData;
         this.blockTicks = protoTickList;
@@ -304,20 +305,20 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Nullable
-    public StructureStart getStartForFeature(String string) {
+    public StructureStart<?> getStartForFeature(String string) {
         return (StructureStart)this.structureStarts.get(string);
     }
 
-    public void setStartForFeature(String string, StructureStart structureStart) {
+    public void setStartForFeature(String string, StructureStart<?> structureStart) {
         this.structureStarts.put(string, structureStart);
         this.isDirty = true;
     }
 
-    public Map<String, StructureStart> getAllStarts() {
+    public Map<String, StructureStart<?>> getAllStarts() {
         return Collections.unmodifiableMap(this.structureStarts);
     }
 
-    public void setAllStarts(Map<String, StructureStart> map) {
+    public void setAllStarts(Map<String, StructureStart<?>> map) {
         this.structureStarts.clear();
         this.structureStarts.putAll(map);
         this.isDirty = true;
@@ -421,7 +422,12 @@ public class ProtoChunk implements ChunkAccess {
         this.blockEntityNbts.remove(blockPos);
     }
 
+    @Nullable
     public BitSet getCarvingMask(GenerationStep.Carving carving) {
+        return (BitSet)this.carvingMasks.get(carving);
+    }
+
+    public BitSet getOrCreateCarvingMask(GenerationStep.Carving carving) {
         return (BitSet)this.carvingMasks.computeIfAbsent(carving, (carvingx) -> {
             return new BitSet(65536);
         });

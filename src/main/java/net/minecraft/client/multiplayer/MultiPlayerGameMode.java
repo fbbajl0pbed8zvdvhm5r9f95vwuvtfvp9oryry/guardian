@@ -308,7 +308,7 @@ public class MultiPlayerGameMode {
                 int i = itemStack.getCount();
                 InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.use(level, player, interactionHand);
                 ItemStack itemStack2 = (ItemStack)interactionResultHolder.getObject();
-                if (itemStack2 != itemStack || itemStack2.getCount() != i) {
+                if (itemStack2 != itemStack) {
                     player.setItemInHand(interactionHand, itemStack2);
                 }
 

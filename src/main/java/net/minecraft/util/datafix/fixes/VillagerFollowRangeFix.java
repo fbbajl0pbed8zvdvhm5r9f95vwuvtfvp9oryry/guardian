@@ -1,9 +1,9 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 
 public class VillagerFollowRangeFix extends NamedEntityFix {
     public VillagerFollowRangeFix(Schema schema) {
@@ -17,7 +17,7 @@ public class VillagerFollowRangeFix extends NamedEntityFix {
     private static Dynamic<?> fixValue(Dynamic<?> dynamic) {
         return dynamic.update("Attributes", (dynamic2) -> {
             return dynamic.createList(dynamic2.asStream().map((dynamicx) -> {
-                return ((String)dynamicx.get("Name").asString().orElse("")).equals("generic.follow_range") && ((Number)dynamicx.get("Base").asNumber().orElse(0)).doubleValue() == 16.0 ? dynamicx.set("Base", dynamicx.createDouble(48.0)) : dynamicx;
+                return dynamicx.get("Name").asString("").equals("generic.follow_range") && dynamicx.get("Base").asDouble(0.0) == 16.0 ? dynamicx.set("Base", dynamicx.createDouble(48.0)) : dynamicx;
             }));
         });
     }

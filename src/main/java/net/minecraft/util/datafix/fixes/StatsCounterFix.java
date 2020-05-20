@@ -5,11 +5,12 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
@@ -33,7 +34,7 @@ public class StatsCounterFix extends DataFix {
         return this.fixTypeEverywhereTyped("StatsCounterFix", this.getInputSchema().getType(References.STATS), type, (typed) -> {
             Dynamic<?> dynamic = (Dynamic)typed.get(DSL.remainderFinder());
             Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
-            Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues();
+            Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues().result();
             if (optional.isPresent()) {
                 Iterator var6 = ((Map)optional.get()).entrySet().iterator();
 
@@ -46,13 +47,13 @@ public class StatsCounterFix extends DataFix {
                         do {
                             do {
                                 if (!var6.hasNext()) {
-                                    return (Typed)((Optional)type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).getSecond()).orElseThrow(() -> {
+                                    return (Typed)((Pair)type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).result().orElseThrow(() -> {
                                         return new IllegalStateException("Could not parse new stats object.");
-                                    });
+                                    })).getFirst();
                                 }
 
                                 entry = (Map.Entry)var6.next();
-                            } while(!((Dynamic)entry.getValue()).asNumber().isPresent());
+                            } while(!((Dynamic)entry.getValue()).asNumber().result().isPresent());
 
                             string = ((Dynamic)entry.getKey()).asString("");
                         } while(SKIP.contains(string));
@@ -97,9 +98,9 @@ public class StatsCounterFix extends DataFix {
                     map.put(dynamic2, dynamic3.set(string13, (Dynamic)entry.getValue()));
                 }
             } else {
-                return (Typed)((Optional)type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).getSecond()).orElseThrow(() -> {
+                return (Typed)((Pair)type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).result().orElseThrow(() -> {
                     return new IllegalStateException("Could not parse new stats object.");
-                });
+                })).getFirst();
             }
         });
     }

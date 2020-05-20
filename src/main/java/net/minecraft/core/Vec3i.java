@@ -1,14 +1,18 @@
 package net.minecraft.core;
 
 import com.google.common.base.MoreObjects;
+import com.mojang.serialization.Codec;
+import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
 @Immutable
 public class Vec3i implements Comparable<Vec3i> {
-    public static final Vec3i ZERO = new Vec3i(0, 0, 0);
+    public static final Codec<Vec3i> CODEC;
+    public static final Vec3i ZERO;
     private int x;
     private int y;
     private int z;
@@ -130,6 +134,17 @@ public class Vec3i implements Comparable<Vec3i> {
     @Environment(EnvType.CLIENT)
     public String toShortString() {
         return "" + this.getX() + ", " + this.getY() + ", " + this.getZ();
+    }
+
+    static {
+        CODEC = Codec.INT_STREAM.comapFlatMap((intStream) -> {
+            return Util.fixedSize(intStream, 3).map((is) -> {
+                return new Vec3i(is[0], is[1], is[2]);
+            });
+        }, (vec3i) -> {
+            return IntStream.of(new int[]{vec3i.getX(), vec3i.getY(), vec3i.getZ()});
+        });
+        ZERO = new Vec3i(0, 0, 0);
     }
 }
 

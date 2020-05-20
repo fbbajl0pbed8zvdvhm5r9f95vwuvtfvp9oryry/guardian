@@ -1,6 +1,12 @@
 package net.minecraft.core;
 
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Keyable;
+import com.mojang.serialization.Lifecycle;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -8,12 +14,10 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -42,11 +46,12 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSourceType;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
@@ -61,7 +66,6 @@ import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElemen
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
-import net.minecraft.world.level.levelgen.structure.StructureFeatureIO;
 import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
@@ -72,161 +76,193 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class Registry<T> implements IdMap<T> {
+public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
     private static final Map<ResourceLocation, Supplier<?>> LOADERS = Maps.newLinkedHashMap();
-    public static final WritableRegistry<WritableRegistry<?>> REGISTRY = new MappedRegistry();
-    public static final Registry<SoundEvent> SOUND_EVENT = registerSimple("sound_event", () -> {
-        return SoundEvents.ITEM_PICKUP;
-    });
-    public static final DefaultedRegistry<Fluid> FLUID = registerDefaulted("fluid", "empty", () -> {
-        return Fluids.EMPTY;
-    });
-    public static final Registry<MobEffect> MOB_EFFECT = registerSimple("mob_effect", () -> {
-        return MobEffects.LUCK;
-    });
-    public static final DefaultedRegistry<Block> BLOCK = registerDefaulted("block", "air", () -> {
-        return Blocks.AIR;
-    });
-    public static final Registry<Enchantment> ENCHANTMENT = registerSimple("enchantment", () -> {
-        return Enchantments.BLOCK_FORTUNE;
-    });
-    public static final DefaultedRegistry<EntityType<?>> ENTITY_TYPE = registerDefaulted("entity_type", "pig", () -> {
-        return EntityType.PIG;
-    });
-    public static final DefaultedRegistry<Item> ITEM = registerDefaulted("item", "air", () -> {
-        return Items.AIR;
-    });
-    public static final DefaultedRegistry<Potion> POTION = registerDefaulted("potion", "empty", () -> {
-        return Potions.EMPTY;
-    });
-    public static final Registry<WorldCarver<?>> CARVER = registerSimple("carver", () -> {
-        return WorldCarver.CAVE;
-    });
-    public static final Registry<SurfaceBuilder<?>> SURFACE_BUILDER = registerSimple("surface_builder", () -> {
-        return SurfaceBuilder.DEFAULT;
-    });
-    public static final Registry<Feature<?>> FEATURE = registerSimple("feature", () -> {
-        return Feature.ORE;
-    });
-    public static final Registry<FeatureDecorator<?>> DECORATOR = registerSimple("decorator", () -> {
-        return FeatureDecorator.NOPE;
-    });
-    public static final Registry<Biome> BIOME = registerSimple("biome", () -> {
-        return Biomes.DEFAULT;
-    });
-    public static final Registry<BlockStateProviderType<?>> BLOCKSTATE_PROVIDER_TYPES = registerSimple("block_state_provider_type", () -> {
-        return BlockStateProviderType.SIMPLE_STATE_PROVIDER;
-    });
-    public static final Registry<BlockPlacerType<?>> BLOCK_PLACER_TYPES = registerSimple("block_placer_type", () -> {
-        return BlockPlacerType.SIMPLE_BLOCK_PLACER;
-    });
-    public static final Registry<FoliagePlacerType<?>> FOLIAGE_PLACER_TYPES = registerSimple("foliage_placer_type", () -> {
-        return FoliagePlacerType.BLOB_FOLIAGE_PLACER;
-    });
-    public static final Registry<TrunkPlacerType<?>> TRUNK_PLACER_TYPES = registerSimple("trunk_placer_type", () -> {
-        return TrunkPlacerType.STRAIGHT_TRUNK_PLACER;
-    });
-    public static final Registry<TreeDecoratorType<?>> TREE_DECORATOR_TYPES = registerSimple("tree_decorator_type", () -> {
-        return TreeDecoratorType.LEAVE_VINE;
-    });
-    public static final Registry<FeatureSizeType<?>> FEATURE_SIZE_TYPES = registerSimple("feature_size_type", () -> {
-        return FeatureSizeType.TWO_LAYERS_FEATURE_SIZE;
-    });
-    public static final Registry<ParticleType<? extends ParticleOptions>> PARTICLE_TYPE = registerSimple("particle_type", () -> {
-        return ParticleTypes.BLOCK;
-    });
-    public static final Registry<BiomeSourceType> BIOME_SOURCE_TYPE = registerSimple("biome_source_type", () -> {
-        return BiomeSourceType.VANILLA_LAYERED;
-    });
-    public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE = registerSimple("block_entity_type", () -> {
-        return BlockEntityType.FURNACE;
-    });
-    public static final Registry<DimensionType> DIMENSION_TYPE = registerSimple("dimension_type", () -> {
-        return DimensionType.OVERWORLD;
-    });
-    public static final DefaultedRegistry<Motive> MOTIVE = registerDefaulted("motive", "kebab", () -> {
-        return Motive.KEBAB;
-    });
-    public static final Registry<ResourceLocation> CUSTOM_STAT = registerSimple("custom_stat", () -> {
-        return Stats.JUMP;
-    });
-    public static final DefaultedRegistry<ChunkStatus> CHUNK_STATUS = registerDefaulted("chunk_status", "empty", () -> {
-        return ChunkStatus.EMPTY;
-    });
-    public static final Registry<StructureFeature<?>> STRUCTURE_FEATURE = registerSimple("structure_feature", () -> {
-        return StructureFeatureIO.MINESHAFT;
-    });
-    public static final Registry<StructurePieceType> STRUCTURE_PIECE = registerSimple("structure_piece", () -> {
-        return StructurePieceType.MINE_SHAFT_ROOM;
-    });
-    public static final Registry<RuleTestType> RULE_TEST = registerSimple("rule_test", () -> {
-        return RuleTestType.ALWAYS_TRUE_TEST;
-    });
-    public static final Registry<PosRuleTestType> POS_RULE_TEST = registerSimple("pos_rule_test", () -> {
-        return PosRuleTestType.ALWAYS_TRUE_TEST;
-    });
-    public static final Registry<StructureProcessorType> STRUCTURE_PROCESSOR = registerSimple("structure_processor", () -> {
-        return StructureProcessorType.BLOCK_IGNORE;
-    });
-    public static final Registry<StructurePoolElementType> STRUCTURE_POOL_ELEMENT = registerSimple("structure_pool_element", () -> {
-        return StructurePoolElementType.EMPTY;
-    });
-    public static final Registry<MenuType<?>> MENU = registerSimple("menu", () -> {
-        return MenuType.ANVIL;
-    });
-    public static final Registry<RecipeType<?>> RECIPE_TYPE = registerSimple("recipe_type", () -> {
-        return RecipeType.CRAFTING;
-    });
-    public static final Registry<RecipeSerializer<?>> RECIPE_SERIALIZER = registerSimple("recipe_serializer", () -> {
-        return RecipeSerializer.SHAPELESS_RECIPE;
-    });
-    public static final Registry<Attribute> ATTRIBUTES = registerSimple("attributes", () -> {
-        return Attributes.LUCK;
-    });
-    public static final Registry<StatType<?>> STAT_TYPE = registerSimple("stat_type", () -> {
-        return Stats.ITEM_USED;
-    });
-    public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE = registerDefaulted("villager_type", "plains", () -> {
-        return VillagerType.PLAINS;
-    });
-    public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION = registerDefaulted("villager_profession", "none", () -> {
-        return VillagerProfession.NONE;
-    });
-    public static final DefaultedRegistry<PoiType> POINT_OF_INTEREST_TYPE = registerDefaulted("point_of_interest_type", "unemployed", () -> {
-        return PoiType.UNEMPLOYED;
-    });
-    public static final DefaultedRegistry<MemoryModuleType<?>> MEMORY_MODULE_TYPE = registerDefaulted("memory_module_type", "dummy", () -> {
-        return MemoryModuleType.DUMMY;
-    });
-    public static final DefaultedRegistry<SensorType<?>> SENSOR_TYPE = registerDefaulted("sensor_type", "dummy", () -> {
-        return SensorType.DUMMY;
-    });
-    public static final Registry<Schedule> SCHEDULE = registerSimple("schedule", () -> {
-        return Schedule.EMPTY;
-    });
-    public static final Registry<Activity> ACTIVITY = registerSimple("activity", () -> {
-        return Activity.IDLE;
-    });
+    public static final ResourceLocation ROOT_REGISTRY_NAME = new ResourceLocation("root");
+    protected static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(createRegistryKey("root"), Lifecycle.experimental());
+    public static final Registry<? extends Registry<?>> REGISTRY;
+    public static final ResourceKey<Registry<SoundEvent>> SOUND_EVENT_REGISTRY;
+    public static final ResourceKey<Registry<Fluid>> FLUID_REGISTRY;
+    public static final ResourceKey<Registry<MobEffect>> MOB_EFFECT_REGISTRY;
+    public static final ResourceKey<Registry<Block>> BLOCK_REGISTRY;
+    public static final ResourceKey<Registry<Enchantment>> ENCHANTMENT_REGISTRY;
+    public static final ResourceKey<Registry<EntityType<?>>> ENTITY_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<Item>> ITEM_REGISTRY;
+    public static final ResourceKey<Registry<Potion>> POTION_REGISTRY;
+    public static final ResourceKey<Registry<WorldCarver<?>>> CARVER_REGISTRY;
+    public static final ResourceKey<Registry<SurfaceBuilder<?>>> SURFACE_BUILDER_REGISTRY;
+    public static final ResourceKey<Registry<Feature<?>>> FEATURE_REGISTRY;
+    public static final ResourceKey<Registry<FeatureDecorator<?>>> DECORATOR_REGISTRY;
+    public static final ResourceKey<Registry<Biome>> BIOME_REGISTRY;
+    public static final ResourceKey<Registry<BlockStateProviderType<?>>> BLOCK_STATE_PROVIDER_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<BlockPlacerType<?>>> BLOCK_PLACER_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<TrunkPlacerType<?>>> TRUNK_PLACER_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<TreeDecoratorType<?>>> TREE_DECORATOR_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<FeatureSizeType<?>>> FEATURE_SIZE_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<ParticleType<?>>> PARTICLE_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<Codec<? extends BiomeSource>>> BIOME_SOURCE_REGISTRY;
+    public static final ResourceKey<Registry<Codec<? extends ChunkGenerator>>> CHUNK_GENERATOR_REGISTRY;
+    public static final ResourceKey<Registry<BlockEntityType<?>>> BLOCK_ENTITY_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<Motive>> MOTIVE_REGISTRY;
+    public static final ResourceKey<Registry<ResourceLocation>> CUSTOM_STAT_REGISTRY;
+    public static final ResourceKey<Registry<ChunkStatus>> CHUNK_STATUS_REGISTRY;
+    public static final ResourceKey<Registry<StructureFeature<?>>> STRUCTURE_FEATURE_REGISTRY;
+    public static final ResourceKey<Registry<StructurePieceType>> STRUCTURE_PIECE_REGISTRY;
+    public static final ResourceKey<Registry<RuleTestType<?>>> RULE_TEST_REGISTRY;
+    public static final ResourceKey<Registry<PosRuleTestType<?>>> POS_RULE_TEST_REGISTRY;
+    public static final ResourceKey<Registry<StructureProcessorType<?>>> STRUCTURE_PROCESSOR_REGISTRY;
+    public static final ResourceKey<Registry<StructurePoolElementType<?>>> STRUCTURE_POOL_ELEMENT_REGISTRY;
+    public static final ResourceKey<Registry<MenuType<?>>> MENU_REGISTRY;
+    public static final ResourceKey<Registry<RecipeType<?>>> RECIPE_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<RecipeSerializer<?>>> RECIPE_SERIALIZER_REGISTRY;
+    public static final ResourceKey<Registry<Attribute>> ATTRIBUTES_REGISTRY;
+    public static final ResourceKey<Registry<StatType<?>>> STAT_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<VillagerType>> VILLAGER_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<VillagerProfession>> VILLAGER_PROFESSION_REGISTRY;
+    public static final ResourceKey<Registry<PoiType>> POINT_OF_INTEREST_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<MemoryModuleType<?>>> MEMORY_MODULE_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<SensorType<?>>> SENSOR_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<Schedule>> SCHEDULE_REGISTRY;
+    public static final ResourceKey<Registry<Activity>> ACTIVITY_REGISTRY;
+    public static final ResourceKey<Registry<DimensionType>> DIMENSION_TYPE_REGISTRY;
+    public static final Registry<SoundEvent> SOUND_EVENT;
+    public static final DefaultedRegistry<Fluid> FLUID;
+    public static final Registry<MobEffect> MOB_EFFECT;
+    public static final DefaultedRegistry<Block> BLOCK;
+    public static final Registry<Enchantment> ENCHANTMENT;
+    public static final DefaultedRegistry<EntityType<?>> ENTITY_TYPE;
+    public static final DefaultedRegistry<Item> ITEM;
+    public static final DefaultedRegistry<Potion> POTION;
+    public static final Registry<WorldCarver<?>> CARVER;
+    public static final Registry<SurfaceBuilder<?>> SURFACE_BUILDER;
+    public static final Registry<Feature<?>> FEATURE;
+    public static final Registry<FeatureDecorator<?>> DECORATOR;
+    public static final Registry<Biome> BIOME;
+    public static final Registry<BlockStateProviderType<?>> BLOCKSTATE_PROVIDER_TYPES;
+    public static final Registry<BlockPlacerType<?>> BLOCK_PLACER_TYPES;
+    public static final Registry<FoliagePlacerType<?>> FOLIAGE_PLACER_TYPES;
+    public static final Registry<TrunkPlacerType<?>> TRUNK_PLACER_TYPES;
+    public static final Registry<TreeDecoratorType<?>> TREE_DECORATOR_TYPES;
+    public static final Registry<FeatureSizeType<?>> FEATURE_SIZE_TYPES;
+    public static final Registry<ParticleType<?>> PARTICLE_TYPE;
+    public static final Registry<Codec<? extends BiomeSource>> BIOME_SOURCE;
+    public static final Registry<Codec<? extends ChunkGenerator>> CHUNK_GENERATOR;
+    public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE;
+    public static final DefaultedRegistry<Motive> MOTIVE;
+    public static final Registry<ResourceLocation> CUSTOM_STAT;
+    public static final DefaultedRegistry<ChunkStatus> CHUNK_STATUS;
+    public static final Registry<StructureFeature<?>> STRUCTURE_FEATURE;
+    public static final Registry<StructurePieceType> STRUCTURE_PIECE;
+    public static final Registry<RuleTestType<?>> RULE_TEST;
+    public static final Registry<PosRuleTestType<?>> POS_RULE_TEST;
+    public static final Registry<StructureProcessorType<?>> STRUCTURE_PROCESSOR;
+    public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT;
+    public static final Registry<MenuType<?>> MENU;
+    public static final Registry<RecipeType<?>> RECIPE_TYPE;
+    public static final Registry<RecipeSerializer<?>> RECIPE_SERIALIZER;
+    public static final Registry<Attribute> ATTRIBUTES;
+    public static final Registry<StatType<?>> STAT_TYPE;
+    public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE;
+    public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION;
+    public static final DefaultedRegistry<PoiType> POINT_OF_INTEREST_TYPE;
+    public static final DefaultedRegistry<MemoryModuleType<?>> MEMORY_MODULE_TYPE;
+    public static final DefaultedRegistry<SensorType<?>> SENSOR_TYPE;
+    public static final Registry<Schedule> SCHEDULE;
+    public static final Registry<Activity> ACTIVITY;
+    private final ResourceKey<Registry<T>> key;
+    private final Lifecycle lifecycle;
 
-    private static <T> Registry<T> registerSimple(String string, Supplier<T> supplier) {
-        return internalRegister(string, new MappedRegistry(), supplier);
+    private static <T> ResourceKey<Registry<T>> createRegistryKey(String string) {
+        return ResourceKey.createRegistryKey(new ResourceLocation(string));
     }
 
-    private static <T> DefaultedRegistry<T> registerDefaulted(String string, String string2, Supplier<T> supplier) {
-        return (DefaultedRegistry)internalRegister(string, new DefaultedRegistry(string2), supplier);
+    private static <T extends WritableRegistry<?>> void checkRegistry(WritableRegistry<T> writableRegistry) {
+        writableRegistry.forEach((writableRegistry2) -> {
+            if (writableRegistry2.keySet().isEmpty()) {
+                LOGGER.error((String)"Registry '{}' was empty after loading", (Object)writableRegistry.getKey(writableRegistry2));
+                if (SharedConstants.IS_RUNNING_IN_IDE) {
+                    throw new IllegalStateException("Registry: '" + writableRegistry.getKey(writableRegistry2) + "' is empty, not allowed, fix me!");
+                }
+            }
+
+            if (writableRegistry2 instanceof DefaultedRegistry) {
+                ResourceLocation resourceLocation = ((DefaultedRegistry)writableRegistry2).getDefaultKey();
+                Validate.notNull(writableRegistry2.get(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
+            }
+
+        });
     }
 
-    private static <T, R extends WritableRegistry<T>> R internalRegister(String string, R writableRegistry, Supplier<T> supplier) {
-        ResourceLocation resourceLocation = new ResourceLocation(string);
+    private static <T> Registry<T> registerSimple(ResourceKey<Registry<T>> resourceKey, Supplier<T> supplier) {
+        return registerSimple(resourceKey, Lifecycle.experimental(), supplier);
+    }
+
+    private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<Registry<T>> resourceKey, String string, Supplier<T> supplier) {
+        return registerDefaulted(resourceKey, string, Lifecycle.experimental(), supplier);
+    }
+
+    private static <T> Registry<T> registerSimple(ResourceKey<Registry<T>> resourceKey, Lifecycle lifecycle, Supplier<T> supplier) {
+        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle), supplier);
+    }
+
+    private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<Registry<T>> resourceKey, String string, Lifecycle lifecycle, Supplier<T> supplier) {
+        return (DefaultedRegistry)internalRegister(resourceKey, new DefaultedRegistry(string, resourceKey, lifecycle), supplier);
+    }
+
+    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<Registry<T>> resourceKey, R writableRegistry, Supplier<T> supplier) {
+        ResourceLocation resourceLocation = resourceKey.location();
         LOADERS.put(resourceLocation, supplier);
-        return (WritableRegistry)REGISTRY.register(resourceLocation, writableRegistry);
+        WritableRegistry<R> writableRegistry2 = WRITABLE_REGISTRY;
+        return (WritableRegistry)writableRegistry2.register(resourceKey, writableRegistry);
+    }
+
+    protected Registry(ResourceKey<Registry<T>> resourceKey, Lifecycle lifecycle) {
+        this.key = resourceKey;
+        this.lifecycle = lifecycle;
+    }
+
+    public <U> DataResult<Pair<T, U>> decode(DynamicOps<U> dynamicOps, U object) {
+        return dynamicOps.compressMaps() ? dynamicOps.getNumberValue(object).flatMap((number) -> {
+            int i = number.intValue();
+            if (!this.containsId(i)) {
+                return DataResult.error("Unknown registry id: " + number);
+            } else {
+                T object = this.byId(i);
+                return DataResult.success(object, this.lifecycle);
+            }
+        }).map((objectx) -> {
+            return Pair.of(objectx, dynamicOps.empty());
+        }) : ResourceLocation.CODEC.decode(dynamicOps, object).addLifecycle(this.lifecycle).flatMap((pair) -> {
+            return !this.containsKey((ResourceLocation)pair.getFirst()) ? DataResult.error("Unknown registry key: " + pair.getFirst()) : DataResult.success(pair.mapFirst(this::get), this.lifecycle);
+        });
+    }
+
+    public <U> DataResult<U> encode(T object, DynamicOps<U> dynamicOps, U object2) {
+        ResourceLocation resourceLocation = this.getKey(object);
+        if (resourceLocation == null) {
+            return DataResult.error("Unknown registry element " + object);
+        } else {
+            return dynamicOps.compressMaps() ? dynamicOps.mergeToPrimitive(object2, dynamicOps.createInt(this.getId(object))).setLifecycle(this.lifecycle) : dynamicOps.mergeToPrimitive(object2, dynamicOps.createString(resourceLocation.toString())).setLifecycle(this.lifecycle);
+        }
+    }
+
+    public <U> Stream<U> keys(DynamicOps<U> dynamicOps) {
+        return this.keySet().stream().map((resourceLocation) -> {
+            return dynamicOps.createString(resourceLocation.toString());
+        });
     }
 
     @Nullable
     public abstract ResourceLocation getKey(T var1);
 
+    public abstract ResourceKey<T> getResourceKey(T var1);
+
     public abstract int getId(@Nullable T var1);
+
+    @Nullable
+    public abstract T get(@Nullable ResourceKey<T> var1);
 
     @Nullable
     public abstract T get(@Nullable ResourceLocation var1);
@@ -239,42 +275,210 @@ public abstract class Registry<T> implements IdMap<T> {
         return StreamSupport.stream(this.spliterator(), false);
     }
 
-    @Environment(EnvType.CLIENT)
     public abstract boolean containsKey(ResourceLocation var1);
+
+    public abstract boolean containsKey(ResourceKey<T> var1);
+
+    public abstract boolean containsId(int var1);
 
     public static <T> T register(Registry<? super T> registry, String string, T object) {
         return register(registry, new ResourceLocation(string), object);
     }
 
-    public static <T> T register(Registry<? super T> registry, ResourceLocation resourceLocation, T object) {
-        return ((WritableRegistry)registry).register(resourceLocation, object);
+    public static <V, T extends V> T register(Registry<V> registry, ResourceLocation resourceLocation, T object) {
+        return ((WritableRegistry)registry).register(ResourceKey.create(registry.key, resourceLocation), object);
     }
 
-    public static <T> T registerMapping(Registry<? super T> registry, int i, String string, T object) {
-        return ((WritableRegistry)registry).registerMapping(i, new ResourceLocation(string), object);
+    public static <V, T extends V> T registerMapping(Registry<V> registry, int i, String string, T object) {
+        return ((WritableRegistry)registry).registerMapping(i, ResourceKey.create(registry.key, new ResourceLocation(string)), object);
     }
 
     static {
-        LOADERS.entrySet().forEach((entry) -> {
-            if (((Supplier)entry.getValue()).get() == null) {
-                LOGGER.error("Unable to bootstrap registry '{}'", entry.getKey());
+        REGISTRY = WRITABLE_REGISTRY;
+        SOUND_EVENT_REGISTRY = createRegistryKey("sound_event");
+        FLUID_REGISTRY = createRegistryKey("fluid");
+        MOB_EFFECT_REGISTRY = createRegistryKey("mob_effect");
+        BLOCK_REGISTRY = createRegistryKey("block");
+        ENCHANTMENT_REGISTRY = createRegistryKey("enchantment");
+        ENTITY_TYPE_REGISTRY = createRegistryKey("entity_type");
+        ITEM_REGISTRY = createRegistryKey("item");
+        POTION_REGISTRY = createRegistryKey("potion");
+        CARVER_REGISTRY = createRegistryKey("carver");
+        SURFACE_BUILDER_REGISTRY = createRegistryKey("surface_builder");
+        FEATURE_REGISTRY = createRegistryKey("feature");
+        DECORATOR_REGISTRY = createRegistryKey("decorator");
+        BIOME_REGISTRY = createRegistryKey("biome");
+        BLOCK_STATE_PROVIDER_TYPE_REGISTRY = createRegistryKey("block_state_provider_type");
+        BLOCK_PLACER_TYPE_REGISTRY = createRegistryKey("block_placer_type");
+        FOLIAGE_PLACER_TYPE_REGISTRY = createRegistryKey("foliage_placer_type");
+        TRUNK_PLACER_TYPE_REGISTRY = createRegistryKey("trunk_placer_type");
+        TREE_DECORATOR_TYPE_REGISTRY = createRegistryKey("tree_decorator_type");
+        FEATURE_SIZE_TYPE_REGISTRY = createRegistryKey("feature_size_type");
+        PARTICLE_TYPE_REGISTRY = createRegistryKey("particle_type");
+        BIOME_SOURCE_REGISTRY = createRegistryKey("biome_source");
+        CHUNK_GENERATOR_REGISTRY = createRegistryKey("chunk_generator");
+        BLOCK_ENTITY_TYPE_REGISTRY = createRegistryKey("block_entity_type");
+        MOTIVE_REGISTRY = createRegistryKey("motive");
+        CUSTOM_STAT_REGISTRY = createRegistryKey("custom_stat");
+        CHUNK_STATUS_REGISTRY = createRegistryKey("chunk_status");
+        STRUCTURE_FEATURE_REGISTRY = createRegistryKey("structure_feature");
+        STRUCTURE_PIECE_REGISTRY = createRegistryKey("structure_piece");
+        RULE_TEST_REGISTRY = createRegistryKey("rule_test");
+        POS_RULE_TEST_REGISTRY = createRegistryKey("pos_rule_test");
+        STRUCTURE_PROCESSOR_REGISTRY = createRegistryKey("structure_processor");
+        STRUCTURE_POOL_ELEMENT_REGISTRY = createRegistryKey("structure_pool_element");
+        MENU_REGISTRY = createRegistryKey("menu");
+        RECIPE_TYPE_REGISTRY = createRegistryKey("recipe_type");
+        RECIPE_SERIALIZER_REGISTRY = createRegistryKey("recipe_serializer");
+        ATTRIBUTES_REGISTRY = createRegistryKey("attributes");
+        STAT_TYPE_REGISTRY = createRegistryKey("stat_type");
+        VILLAGER_TYPE_REGISTRY = createRegistryKey("villager_type");
+        VILLAGER_PROFESSION_REGISTRY = createRegistryKey("villager_profession");
+        POINT_OF_INTEREST_TYPE_REGISTRY = createRegistryKey("point_of_interest_type");
+        MEMORY_MODULE_TYPE_REGISTRY = createRegistryKey("memory_module_type");
+        SENSOR_TYPE_REGISTRY = createRegistryKey("sensor_type");
+        SCHEDULE_REGISTRY = createRegistryKey("schedule");
+        ACTIVITY_REGISTRY = createRegistryKey("activity");
+        DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
+        SOUND_EVENT = registerSimple(SOUND_EVENT_REGISTRY, () -> {
+            return SoundEvents.ITEM_PICKUP;
+        });
+        FLUID = registerDefaulted(FLUID_REGISTRY, "empty", () -> {
+            return Fluids.EMPTY;
+        });
+        MOB_EFFECT = registerSimple(MOB_EFFECT_REGISTRY, () -> {
+            return MobEffects.LUCK;
+        });
+        BLOCK = registerDefaulted(BLOCK_REGISTRY, "air", () -> {
+            return Blocks.AIR;
+        });
+        ENCHANTMENT = registerSimple(ENCHANTMENT_REGISTRY, () -> {
+            return Enchantments.BLOCK_FORTUNE;
+        });
+        ENTITY_TYPE = registerDefaulted(ENTITY_TYPE_REGISTRY, "pig", () -> {
+            return EntityType.PIG;
+        });
+        ITEM = registerDefaulted(ITEM_REGISTRY, "air", () -> {
+            return Items.AIR;
+        });
+        POTION = registerDefaulted(POTION_REGISTRY, "empty", () -> {
+            return Potions.EMPTY;
+        });
+        CARVER = registerSimple(CARVER_REGISTRY, () -> {
+            return WorldCarver.CAVE;
+        });
+        SURFACE_BUILDER = registerSimple(SURFACE_BUILDER_REGISTRY, () -> {
+            return SurfaceBuilder.DEFAULT;
+        });
+        FEATURE = registerSimple(FEATURE_REGISTRY, () -> {
+            return Feature.ORE;
+        });
+        DECORATOR = registerSimple(DECORATOR_REGISTRY, () -> {
+            return FeatureDecorator.NOPE;
+        });
+        BIOME = registerSimple(BIOME_REGISTRY, () -> {
+            return Biomes.DEFAULT;
+        });
+        BLOCKSTATE_PROVIDER_TYPES = registerSimple(BLOCK_STATE_PROVIDER_TYPE_REGISTRY, () -> {
+            return BlockStateProviderType.SIMPLE_STATE_PROVIDER;
+        });
+        BLOCK_PLACER_TYPES = registerSimple(BLOCK_PLACER_TYPE_REGISTRY, () -> {
+            return BlockPlacerType.SIMPLE_BLOCK_PLACER;
+        });
+        FOLIAGE_PLACER_TYPES = registerSimple(FOLIAGE_PLACER_TYPE_REGISTRY, () -> {
+            return FoliagePlacerType.BLOB_FOLIAGE_PLACER;
+        });
+        TRUNK_PLACER_TYPES = registerSimple(TRUNK_PLACER_TYPE_REGISTRY, () -> {
+            return TrunkPlacerType.STRAIGHT_TRUNK_PLACER;
+        });
+        TREE_DECORATOR_TYPES = registerSimple(TREE_DECORATOR_TYPE_REGISTRY, () -> {
+            return TreeDecoratorType.LEAVE_VINE;
+        });
+        FEATURE_SIZE_TYPES = registerSimple(FEATURE_SIZE_TYPE_REGISTRY, () -> {
+            return FeatureSizeType.TWO_LAYERS_FEATURE_SIZE;
+        });
+        PARTICLE_TYPE = registerSimple(PARTICLE_TYPE_REGISTRY, () -> {
+            return ParticleTypes.BLOCK;
+        });
+        BIOME_SOURCE = registerSimple(BIOME_SOURCE_REGISTRY, Lifecycle.stable(), () -> {
+            return BiomeSource.CODEC;
+        });
+        CHUNK_GENERATOR = registerSimple(CHUNK_GENERATOR_REGISTRY, Lifecycle.stable(), () -> {
+            return ChunkGenerator.CODEC;
+        });
+        BLOCK_ENTITY_TYPE = registerSimple(BLOCK_ENTITY_TYPE_REGISTRY, () -> {
+            return BlockEntityType.FURNACE;
+        });
+        MOTIVE = registerDefaulted(MOTIVE_REGISTRY, "kebab", () -> {
+            return Motive.KEBAB;
+        });
+        CUSTOM_STAT = registerSimple(CUSTOM_STAT_REGISTRY, () -> {
+            return Stats.JUMP;
+        });
+        CHUNK_STATUS = registerDefaulted(CHUNK_STATUS_REGISTRY, "empty", () -> {
+            return ChunkStatus.EMPTY;
+        });
+        STRUCTURE_FEATURE = registerSimple(STRUCTURE_FEATURE_REGISTRY, () -> {
+            return StructureFeature.MINESHAFT;
+        });
+        STRUCTURE_PIECE = registerSimple(STRUCTURE_PIECE_REGISTRY, () -> {
+            return StructurePieceType.MINE_SHAFT_ROOM;
+        });
+        RULE_TEST = registerSimple(RULE_TEST_REGISTRY, () -> {
+            return RuleTestType.ALWAYS_TRUE_TEST;
+        });
+        POS_RULE_TEST = registerSimple(POS_RULE_TEST_REGISTRY, () -> {
+            return PosRuleTestType.ALWAYS_TRUE_TEST;
+        });
+        STRUCTURE_PROCESSOR = registerSimple(STRUCTURE_PROCESSOR_REGISTRY, () -> {
+            return StructureProcessorType.BLOCK_IGNORE;
+        });
+        STRUCTURE_POOL_ELEMENT = registerSimple(STRUCTURE_POOL_ELEMENT_REGISTRY, () -> {
+            return StructurePoolElementType.EMPTY;
+        });
+        MENU = registerSimple(MENU_REGISTRY, () -> {
+            return MenuType.ANVIL;
+        });
+        RECIPE_TYPE = registerSimple(RECIPE_TYPE_REGISTRY, () -> {
+            return RecipeType.CRAFTING;
+        });
+        RECIPE_SERIALIZER = registerSimple(RECIPE_SERIALIZER_REGISTRY, () -> {
+            return RecipeSerializer.SHAPELESS_RECIPE;
+        });
+        ATTRIBUTES = registerSimple(ATTRIBUTES_REGISTRY, () -> {
+            return Attributes.LUCK;
+        });
+        STAT_TYPE = registerSimple(STAT_TYPE_REGISTRY, () -> {
+            return Stats.ITEM_USED;
+        });
+        VILLAGER_TYPE = registerDefaulted(VILLAGER_TYPE_REGISTRY, "plains", () -> {
+            return VillagerType.PLAINS;
+        });
+        VILLAGER_PROFESSION = registerDefaulted(VILLAGER_PROFESSION_REGISTRY, "none", () -> {
+            return VillagerProfession.NONE;
+        });
+        POINT_OF_INTEREST_TYPE = registerDefaulted(POINT_OF_INTEREST_TYPE_REGISTRY, "unemployed", () -> {
+            return PoiType.UNEMPLOYED;
+        });
+        MEMORY_MODULE_TYPE = registerDefaulted(MEMORY_MODULE_TYPE_REGISTRY, "dummy", () -> {
+            return MemoryModuleType.DUMMY;
+        });
+        SENSOR_TYPE = registerDefaulted(SENSOR_TYPE_REGISTRY, "dummy", () -> {
+            return SensorType.DUMMY;
+        });
+        SCHEDULE = registerSimple(SCHEDULE_REGISTRY, () -> {
+            return Schedule.EMPTY;
+        });
+        ACTIVITY = registerSimple(ACTIVITY_REGISTRY, () -> {
+            return Activity.IDLE;
+        });
+        LOADERS.forEach((resourceLocation, supplier) -> {
+            if (supplier.get() == null) {
+                LOGGER.error((String)"Unable to bootstrap registry '{}'", (Object)resourceLocation);
             }
 
         });
-        REGISTRY.forEach((writableRegistry) -> {
-            if (writableRegistry.isEmpty()) {
-                LOGGER.error((String)"Registry '{}' was empty after loading", (Object)REGISTRY.getKey(writableRegistry));
-                if (SharedConstants.IS_RUNNING_IN_IDE) {
-                    throw new IllegalStateException("Registry: '" + REGISTRY.getKey(writableRegistry) + "' is empty, not allowed, fix me!");
-                }
-            }
-
-            if (writableRegistry instanceof DefaultedRegistry) {
-                ResourceLocation resourceLocation = ((DefaultedRegistry)writableRegistry).getDefaultKey();
-                Validate.notNull(writableRegistry.get(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
-            }
-
-        });
+        checkRegistry(WRITABLE_REGISTRY);
     }
 }
 

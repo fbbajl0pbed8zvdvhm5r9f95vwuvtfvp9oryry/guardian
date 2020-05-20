@@ -1,15 +1,12 @@
 package net.minecraft.world.level.levelgen.feature.treedecorators;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
@@ -18,15 +15,15 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class CocoaDecorator extends TreeDecorator {
+    public static final Codec<CocoaDecorator> CODEC;
     private final float probability;
 
     public CocoaDecorator(float f) {
-        super(TreeDecoratorType.COCOA);
         this.probability = f;
     }
 
-    public <T> CocoaDecorator(Dynamic<T> dynamic) {
-        this(dynamic.get("probability").asFloat(0.0F));
+    protected TreeDecoratorType<?> type() {
+        return TreeDecoratorType.COCOA;
     }
 
     public void place(LevelAccessor levelAccessor, Random random, List<BlockPos> list, List<BlockPos> list2, Set<BlockPos> set, BoundingBox boundingBox) {
@@ -53,8 +50,10 @@ public class CocoaDecorator extends TreeDecorator {
         }
     }
 
-    public <T> T serialize(DynamicOps<T> dynamicOps) {
-        return (new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("type"), dynamicOps.createString(Registry.TREE_DECORATOR_TYPES.getKey(this.type).toString()), dynamicOps.createString("probability"), dynamicOps.createFloat(this.probability))))).getValue();
+    static {
+        CODEC = Codec.FLOAT.fieldOf("probability").xmap(CocoaDecorator::new, (cocoaDecorator) -> {
+            return cocoaDecorator.probability;
+        }).codec();
     }
 }
 

@@ -32,9 +32,9 @@ public class McRegionUpgrader {
         List<File> list = Lists.newArrayList();
         List<File> list2 = Lists.newArrayList();
         List<File> list3 = Lists.newArrayList();
-        File file = levelStorageAccess.getDimensionPath(DimensionType.OVERWORLD);
-        File file2 = levelStorageAccess.getDimensionPath(DimensionType.NETHER);
-        File file3 = levelStorageAccess.getDimensionPath(DimensionType.THE_END);
+        File file = levelStorageAccess.getDimensionPath(DimensionType.OVERWORLD_LOCATION);
+        File file2 = levelStorageAccess.getDimensionPath(DimensionType.NETHER_LOCATION);
+        File file3 = levelStorageAccess.getDimensionPath(DimensionType.END_LOCATION);
         LOGGER.info("Scanning folders...");
         addRegionFiles(file, list);
         if (file2.exists()) {
@@ -53,7 +53,7 @@ public class McRegionUpgrader {
         if (worldData != null && worldData.worldGenSettings().isFlatWorld()) {
             biomeSource2 = new FixedBiomeSource(Biomes.PLAINS);
         } else {
-            biomeSource2 = new OverworldBiomeSource(l, false, 4);
+            biomeSource2 = new OverworldBiomeSource(l, false, false);
         }
 
         convertRegions(new File(file, "region"), list, (BiomeSource)biomeSource2, 0, i, progressListener);

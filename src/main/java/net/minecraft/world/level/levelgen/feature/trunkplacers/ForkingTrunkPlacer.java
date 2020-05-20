@@ -1,7 +1,9 @@
 package net.minecraft.world.level.levelgen.feature.trunkplacers;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -13,12 +15,16 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class ForkingTrunkPlacer extends TrunkPlacer {
+    public static final Codec<ForkingTrunkPlacer> CODEC = RecordCodecBuilder.create((instance) -> {
+        return trunkPlacerParts(instance).apply(instance, (Function3)(ForkingTrunkPlacer::new));
+    });
+
     public ForkingTrunkPlacer(int i, int j, int k) {
-        super(i, j, k, TrunkPlacerType.FORKING_TRUNK_PLACER);
+        super(i, j, k);
     }
 
-    public <T> ForkingTrunkPlacer(Dynamic<T> dynamic) {
-        this(dynamic.get("base_height").asInt(0), dynamic.get("height_rand_a").asInt(0), dynamic.get("height_rand_b").asInt(0));
+    protected TrunkPlacerType<?> type() {
+        return TrunkPlacerType.FORKING_TRUNK_PLACER;
     }
 
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedRW levelSimulatedRW, Random random, int i, BlockPos blockPos, Set<BlockPos> set, BoundingBox boundingBox, TreeConfiguration treeConfiguration) {

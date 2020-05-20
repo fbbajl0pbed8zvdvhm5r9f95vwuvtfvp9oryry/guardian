@@ -1,17 +1,15 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.util.Deserializer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,8 +20,11 @@ import net.minecraft.world.level.levelgen.feature.structures.EmptyPoolElement;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
 import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class PoolElementStructurePiece extends StructurePiece {
+    private static final Logger LOGGER = LogManager.getLogger();
     protected final StructurePoolElement element;
     protected BlockPos position;
     private final int groundLevelDelta;
@@ -46,7 +47,10 @@ public abstract class PoolElementStructurePiece extends StructurePiece {
         this.structureManager = structureManager;
         this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
         this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
-        this.element = (StructurePoolElement)Deserializer.deserialize(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("pool_element")), Registry.STRUCTURE_POOL_ELEMENT, "element_type", EmptyPoolElement.INSTANCE);
+        DataResult var10001 = StructurePoolElement.CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("pool_element"));
+        Logger var10002 = LOGGER;
+        var10002.getClass();
+        this.element = (StructurePoolElement)var10001.resultOrPartial(var10002::error).orElse(EmptyPoolElement.INSTANCE);
         this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
         this.boundingBox = this.element.getBoundingBox(structureManager, this.position, this.rotation);
         ListTag listTag = compoundTag.getList("junctions", 10);
@@ -61,7 +65,12 @@ public abstract class PoolElementStructurePiece extends StructurePiece {
         compoundTag.putInt("PosY", this.position.getY());
         compoundTag.putInt("PosZ", this.position.getZ());
         compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
-        compoundTag.put("pool_element", (Tag)this.element.serialize(NbtOps.INSTANCE).getValue());
+        DataResult var10000 = StructurePoolElement.CODEC.encodeStart(NbtOps.INSTANCE, this.element);
+        Logger var10001 = LOGGER;
+        var10001.getClass();
+        var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+            compoundTag.put("pool_element", tag);
+        });
         compoundTag.putString("rotation", this.rotation.name());
         ListTag listTag = new ListTag();
         Iterator var3 = this.junctions.iterator();

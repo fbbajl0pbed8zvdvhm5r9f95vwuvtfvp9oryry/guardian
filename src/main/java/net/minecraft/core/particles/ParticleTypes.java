@@ -1,5 +1,7 @@
 package net.minecraft.core.particles;
 
+import com.mojang.serialization.Codec;
+import java.util.function.Function;
 import net.minecraft.core.Registry;
 
 public class ParticleTypes {
@@ -75,17 +77,22 @@ public class ParticleTypes {
     public static final SimpleParticleType LANDING_OBSIDIAN_TEAR;
     public static final SimpleParticleType REVERSE_PORTAL;
     public static final SimpleParticleType WHITE_ASH;
+    public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
         return (SimpleParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new SimpleParticleType(bl));
     }
 
-    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer) {
-        return (ParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new ParticleType(false, deserializer));
+    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer, final Function<ParticleType<T>, Codec<T>> function) {
+        return (ParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new ParticleType<T>(false, deserializer) {
+            public Codec<T> codec() {
+                return (Codec)function.apply(this);
+            }
+        });
     }
 
     static {
-        BLOCK = register("block", BlockParticleOption.DESERIALIZER);
+        BLOCK = register("block", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         BUBBLE = register("bubble", false);
         CLOUD = register("cloud", false);
         CRIT = register("crit", false);
@@ -96,7 +103,9 @@ public class ParticleTypes {
         LANDING_LAVA = register("landing_lava", false);
         DRIPPING_WATER = register("dripping_water", false);
         FALLING_WATER = register("falling_water", false);
-        DUST = register("dust", DustParticleOptions.DESERIALIZER);
+        DUST = register("dust", DustParticleOptions.DESERIALIZER, (particleType) -> {
+            return DustParticleOptions.CODEC;
+        });
         EFFECT = register("effect", false);
         ELDER_GUARDIAN = register("elder_guardian", true);
         ENCHANTED_HIT = register("enchanted_hit", false);
@@ -105,7 +114,7 @@ public class ParticleTypes {
         ENTITY_EFFECT = register("entity_effect", false);
         EXPLOSION_EMITTER = register("explosion_emitter", true);
         EXPLOSION = register("explosion", true);
-        FALLING_DUST = register("falling_dust", BlockParticleOption.DESERIALIZER);
+        FALLING_DUST = register("falling_dust", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         FIREWORK = register("firework", false);
         FISHING = register("fishing", false);
         FLAME = register("flame", false);
@@ -116,7 +125,7 @@ public class ParticleTypes {
         COMPOSTER = register("composter", false);
         HEART = register("heart", false);
         INSTANT_EFFECT = register("instant_effect", false);
-        ITEM = register("item", ItemParticleOption.DESERIALIZER);
+        ITEM = register("item", ItemParticleOption.DESERIALIZER, ItemParticleOption::codec);
         ITEM_SLIME = register("item_slime", false);
         ITEM_SNOWBALL = register("item_snowball", false);
         LARGE_SMOKE = register("large_smoke", false);
@@ -154,6 +163,7 @@ public class ParticleTypes {
         LANDING_OBSIDIAN_TEAR = register("landing_obsidian_tear", false);
         REVERSE_PORTAL = register("reverse_portal", false);
         WHITE_ASH = register("white_ash", false);
+        CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }
 

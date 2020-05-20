@@ -16,6 +16,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -1156,12 +1157,12 @@ public class Gui extends GuiComponent {
         }
     }
 
-    public void handleChat(ChatType chatType, Component component) {
-        Iterator var3 = ((List)this.chatListeners.get(chatType)).iterator();
+    public void handleChat(ChatType chatType, Component component, UUID uUID) {
+        Iterator var4 = ((List)this.chatListeners.get(chatType)).iterator();
 
-        while(var3.hasNext()) {
-            ChatListener chatListener = (ChatListener)var3.next();
-            chatListener.handle(chatType, component);
+        while(var4.hasNext()) {
+            ChatListener chatListener = (ChatListener)var4.next();
+            chatListener.handle(chatType, component, uUID);
         }
 
     }

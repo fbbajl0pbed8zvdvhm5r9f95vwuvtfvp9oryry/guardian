@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen.feature.structures;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import java.util.Map;
 
 public class JigsawJunction {
     private final int sourceX;
@@ -34,7 +35,7 @@ public class JigsawJunction {
     public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
         ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
         builder.put(dynamicOps.createString("source_x"), dynamicOps.createInt(this.sourceX)).put(dynamicOps.createString("source_ground_y"), dynamicOps.createInt(this.sourceGroundY)).put(dynamicOps.createString("source_z"), dynamicOps.createInt(this.sourceZ)).put(dynamicOps.createString("delta_y"), dynamicOps.createInt(this.deltaY)).put(dynamicOps.createString("dest_proj"), dynamicOps.createString(this.destProjection.getName()));
-        return new Dynamic(dynamicOps, dynamicOps.createMap(builder.build()));
+        return new Dynamic(dynamicOps, dynamicOps.createMap((Map)builder.build()));
     }
 
     public static <T> JigsawJunction deserialize(Dynamic<T> dynamic) {

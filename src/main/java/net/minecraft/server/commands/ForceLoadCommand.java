@@ -13,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -50,42 +51,42 @@ public class ForceLoadCommand {
 
     private static int queryForceLoad(CommandSourceStack commandSourceStack, ColumnPos columnPos) throws CommandSyntaxException {
         ChunkPos chunkPos = new ChunkPos(columnPos.x >> 4, columnPos.z >> 4);
-        DimensionType dimensionType = commandSourceStack.getLevel().dimensionType();
-        boolean bl = commandSourceStack.getServer().getLevel(dimensionType).getForcedChunks().contains(chunkPos.toLong());
+        ResourceKey<DimensionType> resourceKey = commandSourceStack.getLevel().dimension();
+        boolean bl = commandSourceStack.getServer().getLevel(resourceKey).getForcedChunks().contains(chunkPos.toLong());
         if (bl) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.query.success", new Object[]{chunkPos, dimensionType}), false);
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.query.success", new Object[]{chunkPos, resourceKey.location()}), false);
             return 1;
         } else {
-            throw ERROR_NOT_TICKING.create(chunkPos, dimensionType);
+            throw ERROR_NOT_TICKING.create(chunkPos, resourceKey.location());
         }
     }
 
     private static int listForceLoad(CommandSourceStack commandSourceStack) {
-        DimensionType dimensionType = commandSourceStack.getLevel().dimensionType();
-        LongSet longSet = commandSourceStack.getServer().getLevel(dimensionType).getForcedChunks();
+        ResourceKey<DimensionType> resourceKey = commandSourceStack.getLevel().dimension();
+        LongSet longSet = commandSourceStack.getServer().getLevel(resourceKey).getForcedChunks();
         int i = longSet.size();
         if (i > 0) {
             String string = Joiner.on(", ").join(longSet.stream().sorted().map(ChunkPos::new).map(ChunkPos::toString).iterator());
             if (i == 1) {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.list.single", new Object[]{dimensionType, string}), false);
+                commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.list.single", new Object[]{resourceKey.location(), string}), false);
             } else {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.list.multiple", new Object[]{i, dimensionType, string}), false);
+                commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.list.multiple", new Object[]{i, resourceKey.location(), string}), false);
             }
         } else {
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.forceload.added.none", new Object[]{dimensionType}));
+            commandSourceStack.sendFailure(new TranslatableComponent("commands.forceload.added.none", new Object[]{resourceKey.location()}));
         }
 
         return i;
     }
 
     private static int removeAll(CommandSourceStack commandSourceStack) {
-        DimensionType dimensionType = commandSourceStack.getLevel().dimensionType();
-        ServerLevel serverLevel = commandSourceStack.getServer().getLevel(dimensionType);
+        ResourceKey<DimensionType> resourceKey = commandSourceStack.getLevel().dimension();
+        ServerLevel serverLevel = commandSourceStack.getServer().getLevel(resourceKey);
         LongSet longSet = serverLevel.getForcedChunks();
         longSet.forEach((l) -> {
             serverLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
         });
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.removed.all", new Object[]{dimensionType}), true);
+        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.removed.all", new Object[]{resourceKey.location()}), true);
         return 0;
     }
 
@@ -103,8 +104,8 @@ public class ForceLoadCommand {
             if (q > 256L) {
                 throw ERROR_TOO_MANY_CHUNKS.create(256, q);
             } else {
-                DimensionType dimensionType = commandSourceStack.getLevel().dimensionType();
-                ServerLevel serverLevel = commandSourceStack.getServer().getLevel(dimensionType);
+                ResourceKey<DimensionType> resourceKey = commandSourceStack.getLevel().dimension();
+                ServerLevel serverLevel = commandSourceStack.getServer().getLevel(resourceKey);
                 ChunkPos chunkPos = null;
                 int r = 0;
 
@@ -124,11 +125,11 @@ public class ForceLoadCommand {
                     throw (bl ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
                 } else {
                     if (r == 1) {
-                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload." + (bl ? "added" : "removed") + ".single", new Object[]{chunkPos, dimensionType}), true);
+                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload." + (bl ? "added" : "removed") + ".single", new Object[]{chunkPos, resourceKey.location()}), true);
                     } else {
                         ChunkPos chunkPos2 = new ChunkPos(m, n);
                         ChunkPos chunkPos3 = new ChunkPos(o, p);
-                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload." + (bl ? "added" : "removed") + ".multiple", new Object[]{r, dimensionType, chunkPos2, chunkPos3}), true);
+                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload." + (bl ? "added" : "removed") + ".multiple", new Object[]{r, resourceKey.location(), chunkPos2, chunkPos3}), true);
                     }
 
                     return r;

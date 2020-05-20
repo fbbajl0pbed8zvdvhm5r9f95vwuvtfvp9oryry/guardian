@@ -1,10 +1,21 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class ChanceRangeDecoratorConfiguration implements DecoratorConfiguration {
+    public static final Codec<ChanceRangeDecoratorConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.FLOAT.fieldOf("chance").forGetter((chanceRangeDecoratorConfiguration) -> {
+            return chanceRangeDecoratorConfiguration.chance;
+        }), Codec.INT.fieldOf("bottom_offset").withDefault((int)0).forGetter((chanceRangeDecoratorConfiguration) -> {
+            return chanceRangeDecoratorConfiguration.bottomOffset;
+        }), Codec.INT.fieldOf("top_offset").withDefault((int)0).forGetter((chanceRangeDecoratorConfiguration) -> {
+            return chanceRangeDecoratorConfiguration.topOffset;
+        }), Codec.INT.fieldOf("top").withDefault((int)0).forGetter((chanceRangeDecoratorConfiguration) -> {
+            return chanceRangeDecoratorConfiguration.top;
+        })).apply(instance, (Function4)(ChanceRangeDecoratorConfiguration::new));
+    });
     public final float chance;
     public final int bottomOffset;
     public final int topOffset;
@@ -15,18 +26,6 @@ public class ChanceRangeDecoratorConfiguration implements DecoratorConfiguration
         this.bottomOffset = i;
         this.topOffset = j;
         this.top = k;
-    }
-
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("chance"), dynamicOps.createFloat(this.chance), dynamicOps.createString("bottom_offset"), dynamicOps.createInt(this.bottomOffset), dynamicOps.createString("top_offset"), dynamicOps.createInt(this.topOffset), dynamicOps.createString("top"), dynamicOps.createInt(this.top))));
-    }
-
-    public static ChanceRangeDecoratorConfiguration deserialize(Dynamic<?> dynamic) {
-        float f = dynamic.get("chance").asFloat(0.0F);
-        int i = dynamic.get("bottom_offset").asInt(0);
-        int j = dynamic.get("top_offset").asInt(0);
-        int k = dynamic.get("top").asInt(0);
-        return new ChanceRangeDecoratorConfiguration(f, i, j, k);
     }
 }
 

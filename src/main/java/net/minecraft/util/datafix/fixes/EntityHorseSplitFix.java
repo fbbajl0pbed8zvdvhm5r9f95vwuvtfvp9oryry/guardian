@@ -1,13 +1,13 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import java.util.Objects;
-import java.util.Optional;
 
 public class EntityHorseSplitFix extends EntityRenameFix {
     public EntityHorseSplitFix(Schema schema, boolean bl) {
@@ -39,9 +39,11 @@ public class EntityHorseSplitFix extends EntityRenameFix {
 
             dynamic.remove("Type");
             Type<?> type = (Type)this.getOutputSchema().findChoiceType(References.ENTITY).types().get(string6);
-            return Pair.of(string6, ((Optional)type.readTyped(typed.write()).getSecond()).orElseThrow(() -> {
+            DataResult var10001 = typed.write();
+            type.getClass();
+            return Pair.of(string6, ((Pair)var10001.flatMap(type::readTyped).result().orElseThrow(() -> {
                 return new IllegalStateException("Could not parse the new horse");
-            }));
+            })).getFirst());
         } else {
             return Pair.of(string, typed);
         }

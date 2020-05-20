@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.horse;
 
+import javax.annotation.Nullable;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,9 +19,19 @@ public class Donkey extends AbstractChestedHorse {
         return SoundEvents.DONKEY_AMBIENT;
     }
 
+    protected SoundEvent getAngrySound() {
+        super.getAngrySound();
+        return SoundEvents.DONKEY_ANGRY;
+    }
+
     protected SoundEvent getDeathSound() {
         super.getDeathSound();
         return SoundEvents.DONKEY_DEATH;
+    }
+
+    @Nullable
+    protected SoundEvent getEatingSound() {
+        return SoundEvents.DONKEY_EAT;
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {

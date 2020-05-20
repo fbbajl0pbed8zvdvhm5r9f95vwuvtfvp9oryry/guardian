@@ -14,9 +14,5 @@ public interface WritableLevelData extends LevelData {
         this.setYSpawn(blockPos.getY());
         this.setZSpawn(blockPos.getZ());
     }
-
-    void setGameTime(long var1);
-
-    void setDayTime(long var1);
 }
 

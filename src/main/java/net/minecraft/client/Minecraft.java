@@ -201,7 +201,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.dimension.end.TheEndDimension;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
@@ -253,6 +252,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public final FrameTimer frameTimer = new FrameTimer();
     private final boolean is64bit;
     private final boolean demo;
+    private final boolean allowsMultiplayer;
+    private final boolean allowsChat;
     private final ReloadableResourceManager resourceManager;
     private final ClientPackSource clientPackSource;
     private final PackRepository<UnopenedResourcePack> resourcePackRepository;
@@ -350,11 +351,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         LOGGER.info((String)"Setting user: {}", (Object)this.user.getName());
         LOGGER.debug((String)"(Session ID is {})", (Object)this.user.getSessionId());
         this.demo = gameConfig.game.demo;
+        this.allowsMultiplayer = !gameConfig.game.disableMultiplayer;
+        this.allowsChat = !gameConfig.game.disableChat;
         this.is64bit = checkIs64Bit();
         this.singleplayerServer = null;
         String string2;
         int j;
-        if (gameConfig.server.hostname != null) {
+        if (this.allowsMultiplayer && gameConfig.server.hostname != null) {
             string2 = gameConfig.server.hostname;
             j = gameConfig.server.port;
         } else {
@@ -793,6 +796,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public LevelStorageSource getLevelSource() {
         return this.levelSource;
+    }
+
+    private void openChatScreen(String string) {
+        if (!this.isLocalServer() && !this.allowsChat()) {
+            if (this.player != null) {
+                this.player.sendMessage((new TranslatableComponent("chat.cannotSend")).withStyle(ChatFormatting.RED), Util.NIL_UUID);
+            }
+        } else {
+            this.setScreen(new ChatScreen(string));
+        }
+
     }
 
     public void setScreen(@Nullable Screen screen) {
@@ -1538,11 +1552,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         boolean bl3 = this.options.chatVisibility != ChatVisiblity.HIDDEN;
         if (bl3) {
             while(this.options.keyChat.consumeClick()) {
-                this.setScreen(new ChatScreen(""));
+                this.openChatScreen("");
             }
 
             if (this.screen == null && this.overlay == null && this.options.keyCommand.consumeClick()) {
-                this.setScreen(new ChatScreen("/"));
+                this.openChatScreen("/");
             }
         }
 
@@ -1599,6 +1613,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return;
         }
 
+        MinecraftServer.convertFromRegionFormatIfNeeded(levelStorageAccess2);
         WorldData worldData = levelStorageAccess2.getDataTag();
         String string3;
         if (worldData == null) {
@@ -1607,7 +1622,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
 
             worldData = new PrimaryLevelData(levelSettings);
-            string3 = levelSettings.getLevelName();
+            string3 = levelSettings.levelName();
             levelStorageAccess2.saveDataTag((WorldData)worldData);
         } else {
             string3 = ((WorldData)worldData).getLevelName();
@@ -1748,6 +1763,22 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.particleEngine.setLevel(clientLevel);
         BlockEntityRenderDispatcher.instance.setLevel(clientLevel);
         this.updateTitle();
+    }
+
+    public boolean allowsMultiplayer() {
+        return this.allowsMultiplayer;
+    }
+
+    public boolean isBlocked(UUID uUID) {
+        if (this.allowsChat()) {
+            return false;
+        } else {
+            return (this.player == null || !uUID.equals(this.player.getUUID())) && !uUID.equals(Util.NIL_UUID);
+        }
+    }
+
+    public boolean allowsChat() {
+        return this.allowsChat;
     }
 
     public final boolean isDemo() {
@@ -2096,7 +2127,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (this.screen instanceof WinScreen) {
             return Musics.CREDITS;
         } else if (this.player != null) {
-            if (this.player.level.getDimension() instanceof TheEndDimension) {
+            if (this.player.level.dimensionType().isEnd()) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? Musics.END_BOSS : Musics.END;
             } else {
                 Biome.BiomeCategory biomeCategory = this.player.level.getBiome(this.player.blockPosition()).getBiomeCategory();

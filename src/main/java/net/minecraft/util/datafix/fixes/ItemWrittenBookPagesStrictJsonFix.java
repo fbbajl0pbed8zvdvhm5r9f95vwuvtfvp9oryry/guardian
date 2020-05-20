@@ -4,12 +4,12 @@ import com.google.gson.JsonParseException;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
-import java.util.Optional;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.GsonHelper;
@@ -22,9 +22,9 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {
         return dynamic.update("pages", (dynamic2) -> {
-            Optional var10000 = dynamic2.asStreamOpt().map((stream) -> {
+            DataResult var10000 = dynamic2.asStreamOpt().map((stream) -> {
                 return stream.map((dynamic) -> {
-                    if (!dynamic.asString().isPresent()) {
+                    if (!dynamic.asString().result().isPresent()) {
                         return dynamic;
                     } else {
                         String string = dynamic.asString("");
@@ -68,7 +68,7 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
                 });
             });
             dynamic.getClass();
-            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createList), dynamic.emptyList());
+            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createList).result(), dynamic.emptyList());
         });
     }
 

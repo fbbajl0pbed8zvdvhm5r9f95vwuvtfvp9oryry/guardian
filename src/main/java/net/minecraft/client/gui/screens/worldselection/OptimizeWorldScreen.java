@@ -1,11 +1,12 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
-import java.util.Iterator;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -16,6 +17,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -24,10 +26,10 @@ import net.minecraft.world.level.storage.WorldData;
 
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
-    private static final Object2IntMap<DimensionType> DIMENSION_COLORS = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
-        object2IntOpenCustomHashMap.put(DimensionType.OVERWORLD, -13408734);
-        object2IntOpenCustomHashMap.put(DimensionType.NETHER, -10075085);
-        object2IntOpenCustomHashMap.put(DimensionType.THE_END, -8943531);
+    private static final Object2IntMap<ResourceKey<DimensionType>> DIMENSION_COLORS = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
+        object2IntOpenCustomHashMap.put(DimensionType.OVERWORLD_LOCATION, -13408734);
+        object2IntOpenCustomHashMap.put(DimensionType.NETHER_LOCATION, -10075085);
+        object2IntOpenCustomHashMap.put(DimensionType.END_LOCATION, -8943531);
         object2IntOpenCustomHashMap.defaultReturnValue(-2236963);
     });
     private final BooleanConsumer callback;
@@ -93,10 +95,10 @@ public class OptimizeWorldScreen extends Screen {
             int o = 0;
 
             int p;
-            for(Iterator var10 = DimensionType.getAllTypes().iterator(); var10.hasNext(); o += p) {
-                DimensionType dimensionType = (DimensionType)var10.next();
-                p = Mth.floor(this.upgrader.dimensionProgress(dimensionType) * (float)(l - k));
-                fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(dimensionType));
+            for(UnmodifiableIterator var10 = this.upgrader.dimensionTypes().entrySet().iterator(); var10.hasNext(); o += p) {
+                Map.Entry<ResourceKey<DimensionType>, DimensionType> entry = (Map.Entry)var10.next();
+                p = Mth.floor(this.upgrader.dimensionProgress((DimensionType)entry.getValue()) * (float)(l - k));
+                fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(entry.getKey()));
             }
 
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();

@@ -1,11 +1,13 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 
 public class PosAlwaysTrueTest extends PosRuleTest {
+    public static final Codec<PosAlwaysTrueTest> CODEC = Codec.unit(() -> {
+        return INSTANCE;
+    });
     public static final PosAlwaysTrueTest INSTANCE = new PosAlwaysTrueTest();
 
     private PosAlwaysTrueTest() {
@@ -15,12 +17,8 @@ public class PosAlwaysTrueTest extends PosRuleTest {
         return true;
     }
 
-    protected PosRuleTestType getType() {
+    protected PosRuleTestType<?> getType() {
         return PosRuleTestType.ALWAYS_TRUE_TEST;
-    }
-
-    protected <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.emptyMap());
     }
 }
 

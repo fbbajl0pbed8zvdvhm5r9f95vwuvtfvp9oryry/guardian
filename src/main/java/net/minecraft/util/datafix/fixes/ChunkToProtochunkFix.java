@@ -2,12 +2,16 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Dynamic;
+import it.unimi.dsi.fastutil.shorts.ShortArrayList;
+import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
@@ -31,14 +35,18 @@ public class ChunkToProtochunkFix extends DataFix {
         OpticFinder<?> opticFinder2 = DSL.fieldFinder("TileTicks", type5);
         return TypeRewriteRule.seq(this.fixTypeEverywhereTyped("ChunkToProtoChunkFix", type, this.getOutputSchema().getType(References.CHUNK), (typed) -> {
             return typed.updateTyped(opticFinder, type4, (typedx) -> {
-                Optional<? extends Stream<? extends Dynamic<?>>> optional = typedx.getOptionalTyped(opticFinder2).map(Typed::write).flatMap(Dynamic::asStreamOpt);
+                Optional<? extends Stream<? extends Dynamic<?>>> optional = typedx.getOptionalTyped(opticFinder2).flatMap((typed) -> {
+                    return typed.write().result();
+                }).flatMap((dynamicx) -> {
+                    return dynamicx.asStreamOpt().result();
+                });
                 Dynamic<?> dynamic = (Dynamic)typedx.get(DSL.remainderFinder());
-                boolean bl = dynamic.get("TerrainPopulated").asBoolean(false) && (!dynamic.get("LightPopulated").asNumber().isPresent() || dynamic.get("LightPopulated").asBoolean(false));
+                boolean bl = dynamic.get("TerrainPopulated").asBoolean(false) && (!dynamic.get("LightPopulated").asNumber().result().isPresent() || dynamic.get("LightPopulated").asBoolean(false));
                 dynamic = dynamic.set("Status", dynamic.createString(bl ? "mobs_spawned" : "empty"));
                 dynamic = dynamic.set("hasLegacyStructureData", dynamic.createBoolean(true));
                 Dynamic dynamic4;
                 if (bl) {
-                    Optional<ByteBuffer> optional2 = dynamic.get("Biomes").asByteBufferOpt();
+                    Optional<ByteBuffer> optional2 = dynamic.get("Biomes").asByteBufferOpt().result();
                     if (optional2.isPresent()) {
                         ByteBuffer byteBuffer = (ByteBuffer)optional2.get();
                         int[] is = new int[256];
@@ -52,28 +60,32 @@ public class ChunkToProtochunkFix extends DataFix {
                         dynamic = dynamic.set("Biomes", dynamic.createIntList(Arrays.stream(is)));
                     }
 
-                    List<Dynamic<?>> list = (List)IntStream.range(0, 16).mapToObj((ix) -> {
-                        return dynamic.createList(Stream.empty());
+                    List<ShortList> list = (List)IntStream.range(0, 16).mapToObj((ix) -> {
+                        return new ShortArrayList();
                     }).collect(Collectors.toList());
                     if (optional.isPresent()) {
-                        ((Stream)optional.get()).forEach((dynamic2) -> {
-                            int i = dynamic2.get("x").asInt(0);
-                            int j = dynamic2.get("y").asInt(0);
-                            int k = dynamic2.get("z").asInt(0);
+                        ((Stream)optional.get()).forEach((dynamicx) -> {
+                            int i = dynamicx.get("x").asInt(0);
+                            int j = dynamicx.get("y").asInt(0);
+                            int k = dynamicx.get("z").asInt(0);
                             short s = packOffsetCoordinates(i, j, k);
-                            list.set(j >> 4, ((Dynamic)list.get(j >> 4)).merge(dynamic.createShort(s)));
+                            ((ShortList)list.get(j >> 4)).add(s);
                         });
-                        dynamic = dynamic.set("ToBeTicked", dynamic.createList(list.stream()));
+                        dynamic = dynamic.set("ToBeTicked", dynamic.createList(list.stream().map((shortList) -> {
+                            Stream var10001 = shortList.stream();
+                            dynamic.getClass();
+                            return dynamic.createList(var10001.map(dynamic::createShort));
+                        })));
                     }
 
-                    dynamic4 = typedx.set(DSL.remainderFinder(), (Object)dynamic).write();
+                    dynamic4 = (Dynamic)DataFixUtils.orElse(typedx.set(DSL.remainderFinder(), (Object)dynamic).write().result(), dynamic);
                 } else {
                     dynamic4 = dynamic;
                 }
 
-                return (Typed)((Optional)type4.readTyped(dynamic4).getSecond()).orElseThrow(() -> {
+                return (Typed)((Pair)type4.readTyped(dynamic4).result().orElseThrow(() -> {
                     return new IllegalStateException("Could not read the new chunk");
-                });
+                })).getFirst();
             });
         }), this.writeAndRead("Structure biome inject", this.getInputSchema().getType(References.STRUCTURE_FEATURE), this.getOutputSchema().getType(References.STRUCTURE_FEATURE)));
     }

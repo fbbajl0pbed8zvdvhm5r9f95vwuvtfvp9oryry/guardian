@@ -1,10 +1,21 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class ColumnFeatureConfiguration implements FeatureConfiguration {
+    public static final Codec<ColumnFeatureConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.INT.fieldOf("minimum_reach").forGetter((columnFeatureConfiguration) -> {
+            return columnFeatureConfiguration.minimumReach;
+        }), Codec.INT.fieldOf("maximum_reach").forGetter((columnFeatureConfiguration) -> {
+            return columnFeatureConfiguration.maximumReach;
+        }), Codec.INT.fieldOf("minimum_height").forGetter((columnFeatureConfiguration) -> {
+            return columnFeatureConfiguration.minimumHeight;
+        }), Codec.INT.fieldOf("maximum_height").forGetter((columnFeatureConfiguration) -> {
+            return columnFeatureConfiguration.maximumHeight;
+        })).apply(instance, (Function4)(ColumnFeatureConfiguration::new));
+    });
     public final int minimumReach;
     public final int maximumReach;
     public final int minimumHeight;
@@ -15,18 +26,6 @@ public class ColumnFeatureConfiguration implements FeatureConfiguration {
         this.maximumReach = j;
         this.minimumHeight = k;
         this.maximumHeight = l;
-    }
-
-    public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("minimum_reach"), dynamicOps.createInt(this.minimumReach), dynamicOps.createString("maximum_reach"), dynamicOps.createInt(this.maximumReach), dynamicOps.createString("minimum_height"), dynamicOps.createInt(this.minimumHeight), dynamicOps.createString("maximum_height"), dynamicOps.createInt(this.maximumHeight))));
-    }
-
-    public static <T> ColumnFeatureConfiguration deserialize(Dynamic<T> dynamic) {
-        int i = dynamic.get("minimum_reach").asInt(0);
-        int j = dynamic.get("maximum_reach").asInt(0);
-        int k = dynamic.get("minimum_height").asInt(1);
-        int l = dynamic.get("maximum_height").asInt(1);
-        return new ColumnFeatureConfiguration(i, j, k, l);
     }
 
     public static class Builder {

@@ -33,6 +33,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -100,7 +101,7 @@ public class ClientLevel extends Level {
         this.clientLevelData = clientLevelData;
         this.connection = clientPacketListener;
         this.levelRenderer = levelRenderer;
-        this.effects = DimensionSpecialEffects.forType(dimensionType);
+        this.effects = DimensionSpecialEffects.forType(clientPacketListener.registryAccess().dimensionTypes().getResourceKey(dimensionType));
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8));
         this.updateSkyBrightness();
         this.prepareWeather();
@@ -116,6 +117,29 @@ public class ClientLevel extends Level {
         this.getProfiler().push("blocks");
         this.chunkSource.tick(booleanSupplier);
         this.getProfiler().pop();
+    }
+
+    private void tickTime() {
+        this.setGameTime(this.levelData.getGameTime() + 1L);
+        if (this.levelData.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
+            this.setDayTime(this.levelData.getDayTime() + 1L);
+        }
+
+    }
+
+    public void setGameTime(long l) {
+        this.clientLevelData.setGameTime(l);
+    }
+
+    public void setDayTime(long l) {
+        if (l < 0L) {
+            l = -l;
+            ((GameRules.BooleanValue)this.getGameRules().getRule(GameRules.RULE_DAYLIGHT)).set(false, (MinecraftServer)null);
+        } else {
+            ((GameRules.BooleanValue)this.getGameRules().getRule(GameRules.RULE_DAYLIGHT)).set(true, (MinecraftServer)null);
+        }
+
+        this.clientLevelData.setDayTime(l);
     }
 
     public Iterable<Entity> entitiesForRendering() {
@@ -380,7 +404,7 @@ public class ClientLevel extends Level {
         if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
             this.getBiome(mutableBlockPos).getAmbientParticle().ifPresent((ambientParticleSettings) -> {
                 if (ambientParticleSettings.canSpawn(this.random)) {
-                    this.addParticle(ambientParticleSettings.getParticleType(), (double)((float)mutableBlockPos.getX() + this.random.nextFloat()), (double)((float)mutableBlockPos.getY() + this.random.nextFloat()), (double)((float)mutableBlockPos.getZ() + this.random.nextFloat()), ambientParticleSettings.getXVelocity(this.random), ambientParticleSettings.getYVelocity(this.random), ambientParticleSettings.getZVelocity(this.random));
+                    this.addParticle(ambientParticleSettings.getOptions(), (double)((float)mutableBlockPos.getX() + this.random.nextFloat()), (double)((float)mutableBlockPos.getY() + this.random.nextFloat()), (double)((float)mutableBlockPos.getZ() + this.random.nextFloat()), 0.0, 0.0, 0.0);
                 }
 
             });
@@ -493,17 +517,6 @@ public class ClientLevel extends Level {
         this.scoreboard = scoreboard;
     }
 
-    public void setDayTime(long l) {
-        if (l < 0L) {
-            l = -l;
-            ((GameRules.BooleanValue)this.getGameRules().getRule(GameRules.RULE_DAYLIGHT)).set(false, (MinecraftServer)null);
-        } else {
-            ((GameRules.BooleanValue)this.getGameRules().getRule(GameRules.RULE_DAYLIGHT)).set(true, (MinecraftServer)null);
-        }
-
-        super.setDayTime(l);
-    }
-
     public TickList<Block> getBlockTicks() {
         return EmptyTickList.empty();
     }
@@ -535,6 +548,10 @@ public class ClientLevel extends Level {
 
     public TagManager getTagManager() {
         return this.connection.getTags();
+    }
+
+    public RegistryAccess registryAccess() {
+        return this.connection.registryAccess();
     }
 
     public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
@@ -701,7 +718,7 @@ public class ClientLevel extends Level {
     }
 
     public float getShade(Direction direction, boolean bl) {
-        boolean bl2 = this.dimensionType() == DimensionType.NETHER;
+        boolean bl2 = this.dimensionType().isNether();
         if (!bl) {
             return bl2 ? 0.9F : 1.0F;
         } else {

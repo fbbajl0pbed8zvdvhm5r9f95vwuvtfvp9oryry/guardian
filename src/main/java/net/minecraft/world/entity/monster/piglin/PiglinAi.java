@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
 import java.util.Iterator;
@@ -10,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SerializableBoolean;
 import net.minecraft.core.SerializableUUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
@@ -24,7 +22,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BackUpIfTooClose;
-import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.CopyMemoryWithExpiry;
 import net.minecraft.world.entity.ai.behavior.CrossbowAttack;
@@ -73,15 +70,13 @@ import net.minecraft.world.phys.Vec3;
 
 public class PiglinAi {
     protected static final Item BARTERING_ITEM;
-    private static final IntRange RANDOM_STROLL_INTERVAL_WHEN_ADMIRING;
     private static final IntRange TIME_BETWEEN_HUNTS;
     private static final IntRange RIDE_START_INTERVAL;
     private static final IntRange RIDE_DURATION;
     private static final IntRange RETREAT_DURATION;
-    private static final Set FOOD_ITEMS;
+    private static final Set<Item> FOOD_ITEMS;
 
-    protected static Brain<?> makeBrain(Piglin piglin, Dynamic<?> dynamic) {
-        Brain<Piglin> brain = new Brain(Piglin.MEMORY_TYPES, Piglin.SENSOR_TYPES, dynamic);
+    protected static Brain<?> makeBrain(Piglin piglin, Brain<Piglin> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initAdmireItemActivity(brain);
@@ -97,7 +92,7 @@ public class PiglinAi {
 
     protected static void initMemories(Piglin piglin) {
         int i = TIME_BETWEEN_HUNTS.randomValue(piglin.level.random);
-        piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, SerializableBoolean.of(true), (long)i);
+        piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, true, (long)i);
     }
 
     private static void initCoreActivity(Brain<Piglin> brain) {
@@ -119,7 +114,7 @@ public class PiglinAi {
     }
 
     private static void initAdmireItemActivity(Brain<Piglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.ADMIRE_ITEM, 10, ImmutableList.of(new GoToWantedItem(PiglinAi::isNotHoldingLovedItemInOffHand, 1.0F, true, 9), new RunIf(PiglinAi::isHoldingItemInOffHand, admireHeldItem()), new StopAdmiringIfItemTooFarAway(9)), MemoryModuleType.ADMIRING_ITEM);
+        brain.addActivityAndRemoveMemoryWhenStopped(Activity.ADMIRE_ITEM, 10, ImmutableList.of(new GoToWantedItem(PiglinAi::isNotHoldingLovedItemInOffHand, 1.0F, true, 9), new StopAdmiringIfItemTooFarAway(9)), MemoryModuleType.ADMIRING_ITEM);
     }
 
     private static void initRetreatActivity(Brain<Piglin> brain) {
@@ -136,10 +131,6 @@ public class PiglinAi {
 
     private static RunOne<Piglin> createIdleMovementBehaviors() {
         return new RunOne(ImmutableList.of(Pair.of(new RandomStroll(0.6F), 2), Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2), Pair.of(new RunIf(PiglinAi::doesntSeeAnyPlayerHoldingLovedItem, new SetWalkTargetFromLookTarget(0.6F, 3)), 2), Pair.of(new DoNothing(30, 60), 1)));
-    }
-
-    private static Behavior<Piglin> admireHeldItem() {
-        return new RunSometimes(new RandomStroll(0.3F, 1, 0), RANDOM_STROLL_INTERVAL_WHEN_ADMIRING);
     }
 
     private static SetWalkTargetAwayFrom<BlockPos> avoidRepellent() {
@@ -160,7 +151,7 @@ public class PiglinAi {
         }
 
         piglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
-        if (!brain.hasMemoryValue(MemoryModuleType.RIDE_TARGET)) {
+        if (!brain.hasMemoryValue(MemoryModuleType.RIDE_TARGET) && (piglin.getVehicle() instanceof Hoglin || piglin.getVehicle() instanceof Piglin)) {
             piglin.stopRiding();
         }
 
@@ -210,11 +201,12 @@ public class PiglinAi {
         piglin.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         boolean bl2;
         if (piglin.isAdult()) {
-            if (bl && isBarterCurrency(itemStack.getItem())) {
+            bl2 = isBarterCurrency(itemStack.getItem());
+            if (bl && bl2) {
                 throwItems(piglin, getBarterResponseItems(piglin));
-            } else {
-                bl2 = piglin.equipItemIfPossible(itemStack);
-                if (!bl2) {
+            } else if (!bl2) {
+                boolean bl3 = piglin.equipItemIfPossible(itemStack);
+                if (!bl3) {
                     putInInventory(piglin, itemStack);
                 }
             }
@@ -378,7 +370,7 @@ public class PiglinAi {
             brain.eraseMemory(MemoryModuleType.CELEBRATE_LOCATION);
             brain.eraseMemory(MemoryModuleType.ADMIRING_ITEM);
             if (livingEntity instanceof Player) {
-                brain.setMemoryWithExpiry(MemoryModuleType.ADMIRING_DISABLED, SerializableBoolean.of(true), 400L);
+                brain.setMemoryWithExpiry(MemoryModuleType.ADMIRING_DISABLED, true, 400L);
             }
 
             if (piglin.isBaby()) {
@@ -543,7 +535,7 @@ public class PiglinAi {
     }
 
     protected static void dontKillAnyMoreHoglinsForAWhile(Piglin piglin) {
-        piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, SerializableBoolean.of(true), (long)TIME_BETWEEN_HUNTS.randomValue(piglin.level.random));
+        piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, true, (long)TIME_BETWEEN_HUNTS.randomValue(piglin.level.random));
     }
 
     private static boolean seesPlayerHoldingWantedItem(Piglin piglin) {
@@ -572,7 +564,7 @@ public class PiglinAi {
     }
 
     private static void admireGoldItem(LivingEntity livingEntity) {
-        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.ADMIRING_ITEM, SerializableBoolean.of(true), 120L);
+        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.ADMIRING_ITEM, true, 120L);
     }
 
     private static boolean isAdmiringItem(Piglin piglin) {
@@ -629,7 +621,6 @@ public class PiglinAi {
 
     static {
         BARTERING_ITEM = Items.GOLD_INGOT;
-        RANDOM_STROLL_INTERVAL_WHEN_ADMIRING = IntRange.of(10, 20);
         TIME_BETWEEN_HUNTS = TimeUtil.rangeOfSeconds(30, 120);
         RIDE_START_INTERVAL = TimeUtil.rangeOfSeconds(10, 40);
         RIDE_DURATION = TimeUtil.rangeOfSeconds(10, 30);

@@ -1,11 +1,13 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -48,18 +50,18 @@ public class EditWorldScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        Button button = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 24 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.resetIcon"), (buttonx) -> {
+        Button button = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 0 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.resetIcon"), (buttonx) -> {
             FileUtils.deleteQuietly(this.levelAccess.getIconFile());
             buttonx.active = false;
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 48 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.openFolder"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 24 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.openFolder"), (buttonx) -> {
             Util.getPlatform().openFile(this.levelAccess.getLevelPath(LevelResource.ROOT).toFile());
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backup"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 48 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backup"), (buttonx) -> {
             boolean bl = makeBackupAndShowToast(this.levelAccess);
             this.callback.accept(!bl);
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backupFolder"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backupFolder"), (buttonx) -> {
             LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
             Path path = levelStorageSource.getBackupPath();
 
@@ -71,7 +73,7 @@ public class EditWorldScreen extends Screen {
 
             Util.getPlatform().openFile(path.toFile());
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.optimize"), (buttonx) -> {
+        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.optimize"), (buttonx) -> {
             this.minecraft.setScreen(new BackupConfirmScreen(this, (bl, bl2) -> {
                 if (bl) {
                     makeBackupAndShowToast(this.levelAccess);
@@ -79,6 +81,15 @@ public class EditWorldScreen extends Screen {
 
                 this.minecraft.setScreen(OptimizeWorldScreen.create(this.callback, this.minecraft.getFixerUpper(), this.levelAccess, bl2));
             }, new TranslatableComponent("optimizeWorld.confirm.title"), new TranslatableComponent("optimizeWorld.confirm.description"), true));
+        }));
+        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
+            DataResult<String> dataResult = this.levelAccess.exportWorldGenSettings();
+            Component component = new TextComponent((String)dataResult.get().map(Function.identity(), DataResult.PartialResult::message));
+            Component component2 = new TranslatableComponent(dataResult.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
+            dataResult.error().ifPresent((partialResult) -> {
+                LOGGER.error((String)"Error exporting world settings: {}", (Object)partialResult);
+            });
+            this.minecraft.getToasts().addToast(SystemToast.multiline(SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component2, component));
         }));
         this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, new TranslatableComponent("selectWorld.edit.save"), (buttonx) -> {
             this.onRename();
@@ -89,7 +100,7 @@ public class EditWorldScreen extends Screen {
         button.active = this.levelAccess.getIconFile().isFile();
         WorldData worldData = this.levelAccess.getDataTag();
         String string = worldData == null ? "" : worldData.getLevelName();
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 53, 200, 20, new TranslatableComponent("selectWorld.enterName"));
+        this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 38, 200, 20, new TranslatableComponent("selectWorld.enterName"));
         this.nameEdit.setValue(string);
         this.nameEdit.setResponder((stringx) -> {
             this.renameButton.active = !stringx.trim().isEmpty();
@@ -150,8 +161,8 @@ public class EditWorldScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
-        this.drawString(poseStack, this.font, I18n.get("selectWorld.enterName"), this.width / 2 - 100, 40, 10526880);
+        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
+        this.drawString(poseStack, this.font, I18n.get("selectWorld.enterName"), this.width / 2 - 100, 24, 10526880);
         this.nameEdit.render(poseStack, i, j, f);
         super.render(poseStack, i, j, f);
     }

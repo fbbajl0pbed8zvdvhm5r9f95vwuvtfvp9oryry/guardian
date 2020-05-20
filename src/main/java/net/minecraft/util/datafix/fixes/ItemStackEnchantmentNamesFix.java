@@ -3,11 +3,12 @@ package net.minecraft.util.datafix.fixes;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Optional;
@@ -65,25 +66,25 @@ public class ItemStackEnchantmentNamesFix extends DataFix {
     }
 
     private Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional var10000 = dynamic.get("ench").asStreamOpt().map((stream) -> {
+        DataResult var10000 = dynamic.get("ench").asStreamOpt().map((stream) -> {
             return stream.map((dynamic) -> {
                 return dynamic.set("id", dynamic.createString((String)MAP.getOrDefault(dynamic.get("id").asInt(0), "null")));
             });
         });
         dynamic.getClass();
-        Optional<Dynamic<?>> optional = var10000.map(dynamic::createList);
+        Optional<? extends Dynamic<?>> optional = var10000.map(dynamic::createList).result();
         if (optional.isPresent()) {
             dynamic = dynamic.remove("ench").set("Enchantments", (Dynamic)optional.get());
         }
 
         return dynamic.update("StoredEnchantments", (dynamicx) -> {
-            Optional var10000 = dynamicx.asStreamOpt().map((stream) -> {
+            DataResult var10000 = dynamicx.asStreamOpt().map((stream) -> {
                 return stream.map((dynamic) -> {
                     return dynamic.set("id", dynamic.createString((String)MAP.getOrDefault(dynamic.get("id").asInt(0), "null")));
                 });
             });
             dynamicx.getClass();
-            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList), dynamicx);
+            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList).result(), dynamicx);
         });
     }
 }

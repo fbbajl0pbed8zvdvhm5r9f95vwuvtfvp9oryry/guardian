@@ -693,7 +693,7 @@
         {pos: [7, 2, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:smooth_sandstone", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/desert/zombie/villagers", target: "minecraft:bottom"}},
         {pos: [6, 3, 3], state: "minecraft:lime_bed{part:head,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [7, 3, 3], state: "minecraft:lime_bed{part:foot,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [8, 3, 3], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [], LootTable: "minecraft:chests/village/village_desert_house", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [8, 3, 3], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [L;], LootTable: "minecraft:chests/village/village_desert_house", LootTableSeed: 0L, id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

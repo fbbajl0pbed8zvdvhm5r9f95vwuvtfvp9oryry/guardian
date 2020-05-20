@@ -1,11 +1,11 @@
 package net.minecraft.world.level.levelgen.feature.structures;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
@@ -25,6 +25,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class FeaturePoolElement extends StructurePoolElement {
+    public static final Codec<FeaturePoolElement> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ConfiguredFeature.CODEC.fieldOf("feature").forGetter((featurePoolElement) -> {
+            return featurePoolElement.feature;
+        }), projectionCodec()).apply(instance, (BiFunction)(FeaturePoolElement::new));
+    });
     private final ConfiguredFeature<?, ?> feature;
     private final CompoundTag defaultJigsawNBT;
 
@@ -36,12 +41,6 @@ public class FeaturePoolElement extends StructurePoolElement {
     private FeaturePoolElement(ConfiguredFeature<?, ?> configuredFeature, StructureTemplatePool.Projection projection) {
         super(projection);
         this.feature = configuredFeature;
-        this.defaultJigsawNBT = this.fillDefaultJigsawNBT();
-    }
-
-    public <T> FeaturePoolElement(Dynamic<T> dynamic) {
-        super(dynamic);
-        this.feature = ConfiguredFeature.deserialize(dynamic.get("feature").orElseEmptyMap());
         this.defaultJigsawNBT = this.fillDefaultJigsawNBT();
     }
 
@@ -74,11 +73,7 @@ public class FeaturePoolElement extends StructurePoolElement {
         return this.feature.place(worldGenLevel, structureFeatureManager, chunkGenerator, random, blockPos);
     }
 
-    public <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("feature"), this.feature.serialize(dynamicOps).getValue())));
-    }
-
-    public StructurePoolElementType getType() {
+    public StructurePoolElementType<?> getType() {
         return StructurePoolElementType.FEATURE;
     }
 

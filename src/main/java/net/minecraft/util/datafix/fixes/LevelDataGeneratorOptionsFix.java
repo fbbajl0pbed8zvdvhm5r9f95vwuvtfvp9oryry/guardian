@@ -6,14 +6,14 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
-import com.mojang.datafixers.types.DynamicOps;
-import com.mojang.datafixers.types.JsonOps;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -109,20 +109,21 @@ public class LevelDataGeneratorOptionsFix extends DataFix {
     protected TypeRewriteRule makeRule() {
         Type<?> type = this.getOutputSchema().getType(References.LEVEL);
         return this.fixTypeEverywhereTyped("LevelDataGeneratorOptionsFix", this.getInputSchema().getType(References.LEVEL), type, (typed) -> {
-            Dynamic<?> dynamic = typed.write();
-            Optional<String> optional = dynamic.get("generatorOptions").asString();
-            Dynamic dynamic5;
-            if ("flat".equalsIgnoreCase(dynamic.get("generatorName").asString(""))) {
-                String string = (String)optional.orElse("");
-                dynamic5 = dynamic.set("generatorOptions", convert(string, dynamic.getOps()));
-            } else if ("buffet".equalsIgnoreCase(dynamic.get("generatorName").asString("")) && optional.isPresent()) {
-                Dynamic<JsonElement> dynamic3 = new Dynamic(JsonOps.INSTANCE, GsonHelper.parse((String)optional.get(), true));
-                dynamic5 = dynamic.set("generatorOptions", dynamic3.convert(dynamic.getOps()));
-            } else {
-                dynamic5 = dynamic;
-            }
+            return (Typed)typed.write().flatMap((dynamic) -> {
+                Optional<String> optional = dynamic.get("generatorOptions").asString().result();
+                Dynamic dynamic5;
+                if ("flat".equalsIgnoreCase(dynamic.get("generatorName").asString(""))) {
+                    String string = (String)optional.orElse("");
+                    dynamic5 = dynamic.set("generatorOptions", convert(string, dynamic.getOps()));
+                } else if ("buffet".equalsIgnoreCase(dynamic.get("generatorName").asString("")) && optional.isPresent()) {
+                    Dynamic<JsonElement> dynamic3 = new Dynamic(JsonOps.INSTANCE, GsonHelper.parse((String)optional.get(), true));
+                    dynamic5 = dynamic.set("generatorOptions", dynamic3.convert(dynamic.getOps()));
+                } else {
+                    dynamic5 = dynamic;
+                }
 
-            return (Typed)((Optional)type.readTyped(dynamic5).getSecond()).orElseThrow(() -> {
+                return type.readTyped(dynamic5);
+            }).map(Pair::getFirst).result().orElseThrow(() -> {
                 return new IllegalStateException("Could not read new level type.");
             });
         });
@@ -178,14 +179,14 @@ public class LevelDataGeneratorOptionsFix extends DataFix {
         }
 
         T object = dynamicOps.createList(((List)list2).stream().map((pair) -> {
-            return dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("height"), dynamicOps.createInt((Integer)pair.getFirst()), dynamicOps.createString("block"), dynamicOps.createString((String)pair.getSecond())));
+            return dynamicOps.createMap((Map)ImmutableMap.of(dynamicOps.createString("height"), dynamicOps.createInt((Integer)pair.getFirst()), dynamicOps.createString("block"), dynamicOps.createString((String)pair.getSecond())));
         }));
         T object2 = dynamicOps.createMap((Map)map.entrySet().stream().map((entry) -> {
             return Pair.of(dynamicOps.createString(((String)entry.getKey()).toLowerCase(Locale.ROOT)), dynamicOps.createMap((Map)((Map)entry.getValue()).entrySet().stream().map((entryx) -> {
                 return Pair.of(dynamicOps.createString((String)entryx.getKey()), dynamicOps.createString((String)entryx.getValue()));
             }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond))));
         }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)));
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("layers"), object, dynamicOps.createString("biome"), dynamicOps.createString(string2), dynamicOps.createString("structures"), object2)));
+        return new Dynamic(dynamicOps, dynamicOps.createMap((Map)ImmutableMap.of(dynamicOps.createString("layers"), object, dynamicOps.createString("biome"), dynamicOps.createString(string2), dynamicOps.createString("structures"), object2)));
     }
 
     @Nullable

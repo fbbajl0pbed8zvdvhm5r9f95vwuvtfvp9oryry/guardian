@@ -3,11 +3,12 @@ package net.minecraft.util.datafix.fixes;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -45,12 +46,12 @@ public abstract class PoiTypeRename extends DataFix {
         return dynamic.asStreamOpt().map((stream) -> {
             return dynamic.createList(stream.map((dynamicx) -> {
                 return dynamicx.update("type", (dynamic) -> {
-                    Optional var10000 = dynamic.asString().map(this::rename);
+                    DataResult var10000 = dynamic.asString().map(this::rename);
                     dynamic.getClass();
-                    return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString), dynamic);
+                    return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString).result(), dynamic);
                 });
             }));
-        });
+        }).result();
     }
 
     protected abstract String rename(String var1);

@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.datafixers.kinds.App;
+import com.mojang.datafixers.util.Function5;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -10,15 +11,20 @@ import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class MegaJungleFoliagePlacer extends FoliagePlacer {
+    public static final Codec<MegaJungleFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
+        return foliagePlacerParts(instance).and((App)Codec.INT.fieldOf("height").forGetter((megaJungleFoliagePlacer) -> {
+            return megaJungleFoliagePlacer.height;
+        })).apply(instance, (Function5)(MegaJungleFoliagePlacer::new));
+    });
     protected final int height;
 
     public MegaJungleFoliagePlacer(int i, int j, int k, int l, int m) {
-        super(i, j, k, l, FoliagePlacerType.MEGA_JUNGLE_FOLIAGE_PLACER);
+        super(i, j, k, l);
         this.height = m;
     }
 
-    public <T> MegaJungleFoliagePlacer(Dynamic<T> dynamic) {
-        this(dynamic.get("radius").asInt(0), dynamic.get("radius_random").asInt(0), dynamic.get("offset").asInt(0), dynamic.get("offset_random").asInt(0), dynamic.get("height").asInt(0));
+    protected FoliagePlacerType<?> type() {
+        return FoliagePlacerType.MEGA_JUNGLE_FOLIAGE_PLACER;
     }
 
     protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l) {
@@ -41,12 +47,6 @@ public class MegaJungleFoliagePlacer extends FoliagePlacer {
         } else {
             return i * i + k * k > l * l;
         }
-    }
-
-    public <T> T serialize(DynamicOps<T> dynamicOps) {
-        ImmutableMap.Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("height"), dynamicOps.createInt(this.height));
-        return dynamicOps.merge(super.serialize(dynamicOps), dynamicOps.createMap(builder.build()));
     }
 }
 

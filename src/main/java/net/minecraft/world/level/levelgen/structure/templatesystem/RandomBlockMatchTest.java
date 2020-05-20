@@ -1,15 +1,21 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
+import java.util.function.BiFunction;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RandomBlockMatchTest extends RuleTest {
+    public static final Codec<RandomBlockMatchTest> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Registry.BLOCK.fieldOf("block").forGetter((randomBlockMatchTest) -> {
+            return randomBlockMatchTest.block;
+        }), Codec.FLOAT.fieldOf("probability").forGetter((randomBlockMatchTest) -> {
+            return randomBlockMatchTest.probability;
+        })).apply(instance, (BiFunction)(RandomBlockMatchTest::new));
+    });
     private final Block block;
     private final float probability;
 
@@ -18,20 +24,12 @@ public class RandomBlockMatchTest extends RuleTest {
         this.probability = f;
     }
 
-    public <T> RandomBlockMatchTest(Dynamic<T> dynamic) {
-        this((Block)Registry.BLOCK.get(new ResourceLocation(dynamic.get("block").asString(""))), dynamic.get("probability").asFloat(1.0F));
-    }
-
     public boolean test(BlockState blockState, Random random) {
         return blockState.is(this.block) && random.nextFloat() < this.probability;
     }
 
-    protected RuleTestType getType() {
+    protected RuleTestType<?> getType() {
         return RuleTestType.RANDOM_BLOCK_TEST;
-    }
-
-    protected <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.createMap(ImmutableMap.of(dynamicOps.createString("block"), dynamicOps.createString(Registry.BLOCK.getKey(this.block).toString()), dynamicOps.createString("probability"), dynamicOps.createFloat(this.probability))));
     }
 }
 

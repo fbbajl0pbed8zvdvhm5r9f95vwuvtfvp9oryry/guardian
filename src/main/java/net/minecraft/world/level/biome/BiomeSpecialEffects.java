@@ -1,5 +1,8 @@
 package net.minecraft.world.level.biome;
 
+import com.mojang.datafixers.util.Function8;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
@@ -8,6 +11,25 @@ import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 
 public class BiomeSpecialEffects {
+    public static final Codec<BiomeSpecialEffects> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.INT.fieldOf("fog_color").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.fogColor;
+        }), Codec.INT.fieldOf("water_color").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.waterColor;
+        }), Codec.INT.fieldOf("water_fog_color").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.waterFogColor;
+        }), AmbientParticleSettings.CODEC.optionalFieldOf("particle").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.ambientParticleSettings;
+        }), SoundEvent.CODEC.optionalFieldOf("ambient_sound").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.ambientLoopSoundEvent;
+        }), AmbientMoodSettings.CODEC.optionalFieldOf("mood_sound").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.ambientMoodSettings;
+        }), AmbientAdditionsSettings.CODEC.optionalFieldOf("additions_sound").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.ambientAdditionsSettings;
+        }), Music.CODEC.optionalFieldOf("music").forGetter((biomeSpecialEffects) -> {
+            return biomeSpecialEffects.backgroundMusic;
+        })).apply(instance, (Function8)(BiomeSpecialEffects::new));
+    });
     private final int fogColor;
     private final int waterColor;
     private final int waterFogColor;

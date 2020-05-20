@@ -15,7 +15,7 @@ public class EntityStringUuidFix extends DataFix {
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped("EntityStringUuidFix", this.getInputSchema().getType(References.ENTITY), (typed) -> {
             return typed.update(DSL.remainderFinder(), (dynamic) -> {
-                Optional<String> optional = dynamic.get("UUID").asString();
+                Optional<String> optional = dynamic.get("UUID").asString().result();
                 if (optional.isPresent()) {
                     UUID uUID = UUID.fromString((String)optional.get());
                     return dynamic.remove("UUID").set("UUIDMost", dynamic.createLong(uUID.getMostSignificantBits())).set("UUIDLeast", dynamic.createLong(uUID.getLeastSignificantBits()));

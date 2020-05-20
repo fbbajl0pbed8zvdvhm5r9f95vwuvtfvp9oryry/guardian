@@ -21,7 +21,7 @@ public class ChunkBiomeFix extends DataFix {
         return this.fixTypeEverywhereTyped("Leaves fix", type, (typed) -> {
             return typed.updateTyped(opticFinder, (typedx) -> {
                 return typedx.update(DSL.remainderFinder(), (dynamic) -> {
-                    Optional<IntStream> optional = dynamic.get("Biomes").asIntStreamOpt();
+                    Optional<IntStream> optional = dynamic.get("Biomes").asIntStreamOpt().result();
                     if (!optional.isPresent()) {
                         return dynamic;
                     } else {

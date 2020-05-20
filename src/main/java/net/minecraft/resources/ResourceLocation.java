@@ -10,6 +10,8 @@ import com.google.gson.JsonSerializer;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import java.lang.reflect.Type;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,7 +22,8 @@ import net.minecraft.util.GsonHelper;
 import org.apache.commons.lang3.StringUtils;
 
 public class ResourceLocation implements Comparable<ResourceLocation> {
-    private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(new TranslatableComponent("argument.id.invalid"));
+    public static final Codec<ResourceLocation> CODEC;
+    private static final SimpleCommandExceptionType ERROR_INVALID;
     protected final String namespace;
     protected final String path;
 
@@ -66,6 +69,14 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         }
 
         return strings;
+    }
+
+    private static DataResult<ResourceLocation> read(String string) {
+        try {
+            return DataResult.success(new ResourceLocation(string));
+        } catch (ResourceLocationException var2) {
+            return DataResult.error("Not a valid resource location: " + string + " " + var2.getMessage());
+        }
     }
 
     public String getPath() {
@@ -126,21 +137,42 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     }
 
     private static boolean isValidPath(String string) {
-        return string.chars().allMatch((i) -> {
-            return i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 47 || i == 46;
-        });
+        for(int i = 0; i < string.length(); ++i) {
+            if (!validPathChar(string.charAt(i))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static boolean isValidNamespace(String string) {
-        return string.chars().allMatch((i) -> {
-            return i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46;
-        });
+        for(int i = 0; i < string.length(); ++i) {
+            if (!validNamespaceChar(string.charAt(i))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean validPathChar(char c) {
+        return c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '/' || c == '.';
+    }
+
+    private static boolean validNamespaceChar(char c) {
+        return c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
     }
 
     @Environment(EnvType.CLIENT)
     public static boolean isValidResourceLocation(String string) {
         String[] strings = decompose(string, ':');
         return isValidNamespace(StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0]) && isValidPath(strings[1]);
+    }
+
+    static {
+        CODEC = Codec.STRING.comapFlatMap(ResourceLocation::read, ResourceLocation::toString).stable();
+        ERROR_INVALID = new SimpleCommandExceptionType(new TranslatableComponent("argument.id.invalid"));
     }
 
     public static class Serializer implements JsonDeserializer<ResourceLocation>, JsonSerializer<ResourceLocation> {

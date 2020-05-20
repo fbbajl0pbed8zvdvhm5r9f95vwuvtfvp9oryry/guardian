@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
 import java.util.Set;
@@ -23,29 +23,37 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public abstract class WorldCarver<C extends CarverConfiguration> {
-    public static final WorldCarver<ProbabilityFeatureConfiguration> CAVE = register("cave", new CaveWorldCarver(ProbabilityFeatureConfiguration::deserialize, 256));
-    public static final WorldCarver<ProbabilityFeatureConfiguration> NETHER_CAVE = register("nether_cave", new NetherWorldCarver(ProbabilityFeatureConfiguration::deserialize));
-    public static final WorldCarver<ProbabilityFeatureConfiguration> CANYON = register("canyon", new CanyonWorldCarver(ProbabilityFeatureConfiguration::deserialize));
-    public static final WorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CANYON = register("underwater_canyon", new UnderwaterCanyonWorldCarver(ProbabilityFeatureConfiguration::deserialize));
-    public static final WorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveWorldCarver(ProbabilityFeatureConfiguration::deserialize));
+    public static final WorldCarver<ProbabilityFeatureConfiguration> CAVE;
+    public static final WorldCarver<ProbabilityFeatureConfiguration> NETHER_CAVE;
+    public static final WorldCarver<ProbabilityFeatureConfiguration> CANYON;
+    public static final WorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CANYON;
+    public static final WorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CAVE;
     protected static final BlockState AIR;
     protected static final BlockState CAVE_AIR;
     protected static final FluidState WATER;
     protected static final FluidState LAVA;
     protected Set<Block> replaceableBlocks;
     protected Set<Fluid> liquids;
-    private final Function<Dynamic<?>, ? extends C> configurationFactory;
+    private final Codec<ConfiguredWorldCarver<C>> configuredCodec;
     protected final int genHeight;
 
     private static <C extends CarverConfiguration, F extends WorldCarver<C>> F register(String string, F worldCarver) {
         return (WorldCarver)Registry.register(Registry.CARVER, (String)string, worldCarver);
     }
 
-    public WorldCarver(Function<Dynamic<?>, ? extends C> function, int i) {
+    public WorldCarver(Codec<C> codec, int i) {
         this.replaceableBlocks = ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRASS_BLOCK, Blocks.TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA, Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.MYCELIUM, Blocks.SNOW, Blocks.PACKED_ICE);
         this.liquids = ImmutableSet.of(Fluids.WATER);
-        this.configurationFactory = function;
         this.genHeight = i;
+        this.configuredCodec = codec.fieldOf("config").xmap((carverConfiguration) -> {
+            return new ConfiguredWorldCarver(this, carverConfiguration);
+        }, (configuredWorldCarver) -> {
+            return configuredWorldCarver.config;
+        }).codec();
+    }
+
+    public Codec<ConfiguredWorldCarver<C>> configuredCodec() {
+        return this.configuredCodec;
     }
 
     public int getRange() {
@@ -180,6 +188,11 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     protected abstract boolean skip(double var1, double var3, double var5, int var7);
 
     static {
+        CAVE = register("cave", new CaveWorldCarver(ProbabilityFeatureConfiguration.CODEC, 256));
+        NETHER_CAVE = register("nether_cave", new NetherWorldCarver(ProbabilityFeatureConfiguration.CODEC));
+        CANYON = register("canyon", new CanyonWorldCarver(ProbabilityFeatureConfiguration.CODEC));
+        UNDERWATER_CANYON = register("underwater_canyon", new UnderwaterCanyonWorldCarver(ProbabilityFeatureConfiguration.CODEC));
+        UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveWorldCarver(ProbabilityFeatureConfiguration.CODEC));
         AIR = Blocks.AIR.defaultBlockState();
         CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
         WATER = Fluids.WATER.defaultFluidState();

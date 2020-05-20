@@ -3,13 +3,14 @@ package net.minecraft.world.level.timers;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.google.common.primitives.UnsignedLong;
+import com.mojang.serialization.Dynamic;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -19,7 +20,7 @@ import org.apache.logging.log4j.Logger;
 public class TimerQueue<T> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final TimerCallbacks<T> callbacksRegistry;
-    private final Queue<Event<T>> queue = new PriorityQueue(createComparator());
+    private final Queue<Event<T>> queue;
     private UnsignedLong sequentialId;
     private final Table<String, Long, Event<T>> events;
 
@@ -31,7 +32,22 @@ public class TimerQueue<T> {
         });
     }
 
+    public TimerQueue(TimerCallbacks<T> timerCallbacks, Stream<Dynamic<Tag>> stream) {
+        this(timerCallbacks);
+        this.queue.clear();
+        this.events.clear();
+        this.sequentialId = UnsignedLong.ZERO;
+        stream.forEach((dynamic) -> {
+            if (!(dynamic.getValue() instanceof CompoundTag)) {
+                LOGGER.warn((String)"Invalid format of events: {}", (Object)dynamic);
+            } else {
+                this.loadEvent((CompoundTag)dynamic.getValue());
+            }
+        });
+    }
+
     public TimerQueue(TimerCallbacks<T> timerCallbacks) {
+        this.queue = new PriorityQueue(createComparator());
         this.sequentialId = UnsignedLong.ZERO;
         this.events = HashBasedTable.create();
         this.callbacksRegistry = timerCallbacks;
@@ -81,25 +97,6 @@ public class TimerQueue<T> {
             this.schedule(string, l, timerCallback);
         }
 
-    }
-
-    public void load(ListTag listTag) {
-        this.queue.clear();
-        this.events.clear();
-        this.sequentialId = UnsignedLong.ZERO;
-        if (!listTag.isEmpty()) {
-            if (listTag.getElementType() != 10) {
-                LOGGER.warn("Invalid format of events: " + listTag);
-            } else {
-                Iterator var2 = listTag.iterator();
-
-                while(var2.hasNext()) {
-                    Tag tag = (Tag)var2.next();
-                    this.loadEvent((CompoundTag)tag);
-                }
-
-            }
-        }
     }
 
     private CompoundTag storeEvent(Event<T> event) {

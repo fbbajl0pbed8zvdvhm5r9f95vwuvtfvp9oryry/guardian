@@ -1,7 +1,9 @@
 package net.minecraft.world.level.levelgen.feature.trunkplacers;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.Dynamic;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -14,16 +16,16 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class DarkOakTrunkPlacer extends TrunkPlacer {
+    public static final Codec<DarkOakTrunkPlacer> CODEC = RecordCodecBuilder.create((instance) -> {
+        return trunkPlacerParts(instance).apply(instance, (Function3)(DarkOakTrunkPlacer::new));
+    });
+
     public DarkOakTrunkPlacer(int i, int j, int k) {
-        this(i, j, k, TrunkPlacerType.DARK_OAK_TRUNK_PLACER);
+        super(i, j, k);
     }
 
-    public DarkOakTrunkPlacer(int i, int j, int k, TrunkPlacerType<? extends DarkOakTrunkPlacer> trunkPlacerType) {
-        super(i, j, k, trunkPlacerType);
-    }
-
-    public <T> DarkOakTrunkPlacer(Dynamic<T> dynamic) {
-        this(dynamic.get("base_height").asInt(0), dynamic.get("height_rand_a").asInt(0), dynamic.get("height_rand_b").asInt(0));
+    protected TrunkPlacerType<?> type() {
+        return TrunkPlacerType.DARK_OAK_TRUNK_PLACER;
     }
 
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedRW levelSimulatedRW, Random random, int i, BlockPos blockPos, Set<BlockPos> set, BoundingBox boundingBox, TreeConfiguration treeConfiguration) {

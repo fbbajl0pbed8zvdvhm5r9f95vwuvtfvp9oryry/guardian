@@ -588,12 +588,12 @@ public class ModelBakery {
         BlockModel blockModel;
         try {
             String string = resourceLocation.getPath();
-            if ("builtin/generated".equals(string)) {
-                blockModel = GENERATION_MARKER;
-                return blockModel;
-            }
+            if (!"builtin/generated".equals(string)) {
+                if ("builtin/entity".equals(string)) {
+                    blockModel = BLOCK_ENTITY_MARKER;
+                    return blockModel;
+                }
 
-            if (!"builtin/entity".equals(string)) {
                 if (string.startsWith("builtin/")) {
                     String string2 = string.substring("builtin/".length());
                     String string3 = (String)BUILTIN_MODELS.get(string2);
@@ -613,7 +613,7 @@ public class ModelBakery {
                 return var11;
             }
 
-            blockModel = BLOCK_ENTITY_MARKER;
+            blockModel = GENERATION_MARKER;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
@@ -690,7 +690,7 @@ public class ModelBakery {
         BLOCK_ENTITY_MARKER = (BlockModel)Util.make(BlockModel.fromString("{\"gui_light\": \"side\"}"), (blockModel) -> {
             blockModel.name = "block entity marker";
         });
-        ITEM_FRAME_FAKE_DEFINITION = (new StateDefinition.Builder(Blocks.AIR)).add(BooleanProperty.create("map")).create(BlockState::new);
+        ITEM_FRAME_FAKE_DEFINITION = (new StateDefinition.Builder(Blocks.AIR)).add(BooleanProperty.create("map")).create(Block::defaultBlockState, BlockState::new);
         ITEM_MODEL_GENERATOR = new ItemModelGenerator();
         STATIC_DEFINITIONS = ImmutableMap.of(new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION);
     }

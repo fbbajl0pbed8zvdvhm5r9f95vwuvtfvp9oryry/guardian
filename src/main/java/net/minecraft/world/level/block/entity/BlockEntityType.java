@@ -1,16 +1,14 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.types.Type;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -64,21 +62,11 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     private static <T extends BlockEntity> BlockEntityType<T> register(String string, Builder<T> builder) {
-        Type<?> type = null;
-
-        try {
-            type = DataFixers.getDataFixer().getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getWorldVersion())).getChoiceType(References.BLOCK_ENTITY, string);
-        } catch (IllegalArgumentException var4) {
-            LOGGER.error((String)"No data fixer registered for block entity {}", (Object)string);
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                throw var4;
-            }
-        }
-
         if (builder.validBlocks.isEmpty()) {
             LOGGER.warn((String)"Block entity type {} requires at least one valid block to be defined!", (Object)string);
         }
 
+        Type<?> type = Util.fetchChoiceType(References.BLOCK_ENTITY, string);
         return (BlockEntityType)Registry.register(Registry.BLOCK_ENTITY_TYPE, (String)string, builder.build(type));
     }
 

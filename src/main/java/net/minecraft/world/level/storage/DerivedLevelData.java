@@ -3,7 +3,6 @@ package net.minecraft.world.level.storage;
 import java.util.UUID;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -143,14 +142,6 @@ public class DerivedLevelData implements ServerLevelData {
 
     public TimerQueue<MinecraftServer> getScheduledEvents() {
         return this.wrapped.getScheduledEvents();
-    }
-
-    public void setDimensionData(CompoundTag compoundTag) {
-        this.worldData.setDimensionData(this.dimensionType, compoundTag);
-    }
-
-    public CompoundTag getDimensionData() {
-        return this.worldData.getDimensionData(this.dimensionType);
     }
 
     public int getWanderingTraderSpawnDelay() {

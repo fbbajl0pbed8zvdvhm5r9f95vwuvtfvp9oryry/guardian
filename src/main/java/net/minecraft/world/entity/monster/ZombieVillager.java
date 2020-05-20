@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -43,6 +44,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import org.apache.logging.log4j.Logger;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final EntityDataAccessor<Boolean> DATA_CONVERTING_ID;
@@ -66,7 +68,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.put("VillagerData", (Tag)this.getVillagerData().serialize(NbtOps.INSTANCE));
+        DataResult var10000 = VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, this.getVillagerData());
+        Logger var10001 = LOGGER;
+        var10001.getClass();
+        var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+            compoundTag.put("VillagerData", tag);
+        });
         if (this.tradeOffers != null) {
             compoundTag.put("Offers", this.tradeOffers);
         }
@@ -86,7 +93,10 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         if (compoundTag.contains("VillagerData", 10)) {
-            this.setVillagerData(new VillagerData(new Dynamic(NbtOps.INSTANCE, compoundTag.get("VillagerData"))));
+            DataResult<VillagerData> dataResult = VillagerData.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("VillagerData")));
+            Logger var10001 = LOGGER;
+            var10001.getClass();
+            dataResult.resultOrPartial(var10001::error).ifPresent(this::setVillagerData);
         }
 
         if (compoundTag.contains("Offers", 10)) {

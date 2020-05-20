@@ -15,12 +15,13 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
-public class PhantomSpawner {
+public class PhantomSpawner implements CustomSpawner {
     private int nextTick;
 
     public int tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
@@ -75,7 +76,7 @@ public class PhantomSpawner {
                             blockPos2 = blockPos.above(20 + random.nextInt(15)).east(-10 + random.nextInt(21)).south(-10 + random.nextInt(21));
                             blockState = serverLevel.getBlockState(blockPos2);
                             fluidState = serverLevel.getFluidState(blockPos2);
-                        } while(!NaturalSpawner.isValidEmptySpawnBlock(serverLevel, blockPos2, blockState, fluidState));
+                        } while(!NaturalSpawner.isValidEmptySpawnBlock(serverLevel, blockPos2, blockState, fluidState, EntityType.PHANTOM));
 
                         SpawnGroupData spawnGroupData = null;
                         int l = 1 + random.nextInt(difficultyInstance.getDifficulty().getId() + 1);

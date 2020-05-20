@@ -1,9 +1,8 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.mojang.datafixers.Dynamic;
+import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Random;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -20,8 +19,8 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
     private final BlockState sandstone;
     private final BlockState water;
 
-    public DesertWellFeature(Function<Dynamic<?>, ? extends NoneFeatureConfiguration> function) {
-        super(function);
+    public DesertWellFeature(Codec<NoneFeatureConfiguration> codec) {
+        super(codec);
         this.sandSlab = Blocks.SANDSTONE_SLAB.defaultBlockState();
         this.sandstone = Blocks.SANDSTONE.defaultBlockState();
         this.water = Blocks.WATER.defaultBlockState();

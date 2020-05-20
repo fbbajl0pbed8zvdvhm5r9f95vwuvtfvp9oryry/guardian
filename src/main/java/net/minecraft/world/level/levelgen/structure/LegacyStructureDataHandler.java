@@ -17,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
@@ -99,15 +98,15 @@ public class LegacyStructureDataHandler {
                     }
 
                     string = (String)var6.next();
-                    structureFeature = (StructureFeature)Feature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT));
+                    structureFeature = (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT));
                 } while(compoundTag4.contains(string, 12));
             } while(structureFeature == null);
 
-            int i = structureFeature.getLookupRange();
+            int i = true;
             LongList longList = new LongArrayList();
 
-            for(int j = chunkPos.x - i; j <= chunkPos.x + i; ++j) {
-                for(int k = chunkPos.z - i; k <= chunkPos.z + i; ++k) {
+            for(int j = chunkPos.x - 8; j <= chunkPos.x + 8; ++j) {
+                for(int k = chunkPos.z - 8; k <= chunkPos.z + 8; ++k) {
                     if (this.hasLegacyStart(j, k, string)) {
                         longList.add(ChunkPos.asLong(j, k));
                     }
@@ -234,14 +233,14 @@ public class LegacyStructureDataHandler {
     }
 
     public static LegacyStructureDataHandler getLegacyStructureHandler(DimensionType dimensionType, @Nullable DimensionDataStorage dimensionDataStorage) {
-        if (dimensionType == DimensionType.OVERWORLD) {
+        if (dimensionType.isOverworld()) {
             return new LegacyStructureDataHandler(dimensionDataStorage, ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"), ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"));
         } else {
             ImmutableList list2;
-            if (dimensionType == DimensionType.NETHER) {
+            if (dimensionType.isNether()) {
                 list2 = ImmutableList.of("Fortress");
                 return new LegacyStructureDataHandler(dimensionDataStorage, list2, list2);
-            } else if (dimensionType == DimensionType.THE_END) {
+            } else if (dimensionType.isEnd()) {
                 list2 = ImmutableList.of("EndCity");
                 return new LegacyStructureDataHandler(dimensionDataStorage, list2, list2);
             } else {

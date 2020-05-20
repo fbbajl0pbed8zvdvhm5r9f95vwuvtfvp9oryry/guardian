@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen.feature.structures;
 
-import com.mojang.datafixers.Dynamic;
-import com.mojang.datafixers.types.DynamicOps;
+import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -15,6 +14,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class EmptyPoolElement extends StructurePoolElement {
+    public static final Codec<EmptyPoolElement> CODEC = Codec.unit(() -> {
+        return INSTANCE;
+    });
     public static final EmptyPoolElement INSTANCE = new EmptyPoolElement();
 
     private EmptyPoolElement() {
@@ -33,12 +35,8 @@ public class EmptyPoolElement extends StructurePoolElement {
         return true;
     }
 
-    public StructurePoolElementType getType() {
+    public StructurePoolElementType<?> getType() {
         return StructurePoolElementType.EMPTY;
-    }
-
-    public <T> Dynamic<T> getDynamic(DynamicOps<T> dynamicOps) {
-        return new Dynamic(dynamicOps, dynamicOps.emptyMap());
     }
 
     public String toString() {

@@ -1,5 +1,6 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.OpticFinder;
@@ -20,7 +21,7 @@ public class MapIdFix extends DataFix {
         return this.fixTypeEverywhereTyped("Map id fix", type, (typed) -> {
             Optional<? extends Typed<?>> optional = typed.getOptionalTyped(opticFinder);
             return optional.isPresent() ? typed : typed.update(DSL.remainderFinder(), (dynamic) -> {
-                return dynamic.emptyMap().merge(dynamic.createString("data"), dynamic);
+                return dynamic.createMap(ImmutableMap.of(dynamic.createString("data"), dynamic));
             });
         });
     }

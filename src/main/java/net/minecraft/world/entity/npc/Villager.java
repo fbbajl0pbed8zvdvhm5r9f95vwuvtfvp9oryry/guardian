@@ -3,8 +3,9 @@ package net.minecraft.world.entity.npc;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Iterator;
 import java.util.List;
@@ -82,6 +83,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
+import org.apache.logging.log4j.Logger;
 
 public class Villager extends AbstractVillager implements ReputationEventHandler, VillagerDataHolder {
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA;
@@ -114,15 +116,18 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         this.getNavigation().setCanFloat(true);
         this.setCanPickUpLoot(true);
         this.setVillagerData(this.getVillagerData().setType(villagerType).setProfession(VillagerProfession.NONE));
-        this.brain = this.makeBrain(new Dynamic(NbtOps.INSTANCE, new CompoundTag()));
     }
 
     public Brain<Villager> getBrain() {
         return super.getBrain();
     }
 
+    protected Brain.Provider<Villager> brainProvider() {
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+    }
+
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<Villager> brain = new Brain(MEMORY_TYPES, SENSOR_TYPES, dynamic);
+        Brain<Villager> brain = this.brainProvider().makeBrain(dynamic);
         this.registerBrainGoals(brain);
         return brain;
     }
@@ -401,7 +406,12 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.put("VillagerData", (Tag)this.getVillagerData().serialize(NbtOps.INSTANCE));
+        DataResult var10000 = VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, this.getVillagerData());
+        Logger var10001 = LOGGER;
+        var10001.getClass();
+        var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+            compoundTag.put("VillagerData", tag);
+        });
         compoundTag.putByte("FoodLevel", this.foodLevel);
         compoundTag.put("Gossips", (Tag)this.gossips.store(NbtOps.INSTANCE).getValue());
         compoundTag.putInt("Xp", this.villagerXp);
@@ -413,7 +423,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         if (compoundTag.contains("VillagerData", 10)) {
-            this.setVillagerData(new VillagerData(new Dynamic(NbtOps.INSTANCE, compoundTag.get("VillagerData"))));
+            DataResult<VillagerData> dataResult = VillagerData.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("VillagerData")));
+            Logger var10001 = LOGGER;
+            var10001.getClass();
+            dataResult.resultOrPartial(var10001::error).ifPresent(this::setVillagerData);
         }
 
         if (compoundTag.contains("Offers", 10)) {

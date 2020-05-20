@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockInput;
@@ -286,7 +287,7 @@ public class TestCommand {
         serverLevel.getPlayers((serverPlayer) -> {
             return true;
         }).forEach((serverPlayer) -> {
-            serverPlayer.sendMessage(new TextComponent(chatFormatting + string));
+            serverPlayer.sendMessage(new TextComponent(chatFormatting + string), Util.NIL_UUID);
         });
     }
 
