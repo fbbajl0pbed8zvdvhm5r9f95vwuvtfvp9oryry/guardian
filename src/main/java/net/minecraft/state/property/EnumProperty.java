@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.util.StringIdentifiable;
 
-public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends AbstractProperty<T> {
+public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Property<T> {
     private final ImmutableSet<T> values;
     private final Map<String, T> byName = Maps.newHashMap();
 
@@ -45,11 +45,11 @@ public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Abstra
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (obj instanceof EnumProperty && super.equals(obj)) {
-            EnumProperty<?> enumProperty = (EnumProperty<?>)obj;
+        } else if (object instanceof EnumProperty && super.equals(object)) {
+            EnumProperty<?> enumProperty = (EnumProperty<?>)object;
             return this.values.equals(enumProperty.values) && this.byName.equals(enumProperty.byName);
         } else {
             return false;

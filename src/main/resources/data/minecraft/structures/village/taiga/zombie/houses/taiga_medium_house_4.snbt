@@ -563,7 +563,7 @@
         {pos: [8, 6, 8], state: "minecraft:air"},
         {pos: [2, 1, 2], state: "minecraft:purple_bed{part:head,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 1, 2], state: "minecraft:purple_bed{part:foot,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [4, 1, 4], state: "minecraft:furnace{lit:false,facing:south}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsed: {}, id: "minecraft:furnace"}},
+        {pos: [4, 1, 4], state: "minecraft:furnace{lit:false,facing:south}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [L;], Lock: "", RecipesUsed: {}, id: "minecraft:furnace"}},
         {pos: [5, 1, 2], state: "minecraft:purple_bed{part:foot,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [5, 1, 8], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
         {pos: [6, 1, 2], state: "minecraft:purple_bed{part:head,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},

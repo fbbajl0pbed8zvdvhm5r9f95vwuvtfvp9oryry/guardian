@@ -101,7 +101,7 @@ public class ToastManager extends DrawableHelper {
             }
 
             RenderSystem.pushMatrix();
-            RenderSystem.translatef(x - 160.0F * this.getDissapearProgress(l), y * 32, 800 + y);
+            RenderSystem.translatef(x - this.instance.method_29049() * this.getDissapearProgress(l), y * this.instance.method_29050(), 800 + y);
             Toast.Visibility visibility = this.instance.draw(matrices, ToastManager.this, l - this.field_2242);
             RenderSystem.popMatrix();
             if (visibility != this.visibility) {

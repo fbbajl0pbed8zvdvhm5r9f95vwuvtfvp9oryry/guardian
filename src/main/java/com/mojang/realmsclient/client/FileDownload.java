@@ -20,10 +20,10 @@ import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_5218;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -316,7 +316,7 @@ public class FileDownload {
 
             try (LevelStorage.Session session3 = storage.createSession(string2)) {
                 session3.save(string2.trim());
-                Path path3 = session3.getDirectory(class_5218.field_24184);
+                Path path3 = session3.getDirectory(WorldSavePath.LEVEL_DAT);
                 readNbtFile(path3.toFile());
             } catch (IOException iOException3) {
                 LOGGER.error("Failed to rename unpacked realms level {}", string2, iOException3);

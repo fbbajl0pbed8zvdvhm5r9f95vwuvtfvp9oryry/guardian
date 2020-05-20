@@ -4478,7 +4478,7 @@
         },
         {
             nbt: {
-                Items: [],
+                Items: [L;],
                 Lock: "",
                 id: "minecraft:chest"
             },

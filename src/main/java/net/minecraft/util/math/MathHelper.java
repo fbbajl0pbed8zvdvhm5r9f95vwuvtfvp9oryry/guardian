@@ -269,11 +269,6 @@ public class MathHelper {
         return NumberUtils.toInt(string, fallback);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int parseInt(String string, int fallback, int minimum) {
-        return Math.max(minimum, parseInt(string, fallback));
-    }
-
     public static boolean isPowerOfTwo(int i) {
         return i != 0 && (i & i - 1) == 0;
     }
@@ -287,8 +282,21 @@ public class MathHelper {
         return log2DeBruijn(i) - (isPowerOfTwo(i) ? 0 : 1);
     }
 
-    public static float fractionalPart(float value) {
-        return value - floor(value);
+    public static int method_28139(int i, int j) {
+        if (j == 0) {
+            return 0;
+        }
+
+        if (i == 0) {
+            return j;
+        }
+
+        if (i < 0) {
+            j *= -1;
+        }
+
+        int k = i % j;
+        return k == 0 ? i : i + j - k;
     }
 
     @Environment(EnvType.CLIENT)
@@ -301,6 +309,10 @@ public class MathHelper {
         int i = r;
         i = (i << 8) + g;
         return (i << 8) + b;
+    }
+
+    public static float fractionalPart(float value) {
+        return value - floor(value);
     }
 
     public static double fractionalPart(double value) {
@@ -389,14 +401,6 @@ public class MathHelper {
         return n;
     }
 
-    public static double fastInverseSqrt(double x) {
-        double d = 0.5 * x;
-        long l = Double.doubleToRawLongBits(x);
-        l = 6910469410427058090L - (l >> 1);
-        x = Double.longBitsToDouble(l);
-        return x * (1.5 - d * x * x);
-    }
-
     @Environment(EnvType.CLIENT)
     public static float fastInverseSqrt(float x) {
         float f = 0.5F * x;
@@ -406,13 +410,12 @@ public class MathHelper {
         return x * (1.5F - f * x * x);
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float fastInverseCbrt(float x) {
-        int i = Float.floatToIntBits(x);
-        i = 1419967116 - i / 3;
-        float f = Float.intBitsToFloat(i);
-        f = 0.6666667F * f + 1.0F / (3.0F * f * f * x);
-        return 0.6666667F * f + 1.0F / (3.0F * f * f * x);
+    public static double fastInverseSqrt(double x) {
+        double d = 0.5 * x;
+        long l = Double.doubleToRawLongBits(x);
+        l = 6910469410427058090L - (l >> 1);
+        x = Double.longBitsToDouble(l);
+        return x * (1.5 - d * x * x);
     }
 
     public static int hsvToRgb(float hue, float saturation, float value) {
@@ -463,6 +466,15 @@ public class MathHelper {
         int gb = clamp((int)(l * 255.0F), 0, 255);
         int hb = clamp((int)(m * 255.0F), 0, 255);
         return fb << 16 | gb << 8 | hb;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float fastInverseCbrt(float x) {
+        int i = Float.floatToIntBits(x);
+        i = 1419967116 - i / 3;
+        float f = Float.intBitsToFloat(i);
+        f = 0.6666667F * f + 1.0F / (3.0F * f * f * x);
+        return 0.6666667F * f + 1.0F / (3.0F * f * f * x);
     }
 
     public static int idealHash(int i) {
@@ -555,6 +567,11 @@ public class MathHelper {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static float lerpAngleDegrees(float delta, float start, float end) {
+        return start + delta * wrapDegrees(end - start);
+    }
+
     @Deprecated
     public static float lerpAngle(float start, float end, float delta) {
         float f = end - start;
@@ -570,9 +587,8 @@ public class MathHelper {
         return start + delta * f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float lerpAngleDegrees(float delta, float start, float end) {
-        return start + delta * wrapDegrees(end - start);
+    public static float square(float n) {
+        return n * n;
     }
 
     @Deprecated
@@ -592,10 +608,6 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static float method_24504(float f, float g) {
         return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
-    }
-
-    public static float square(float n) {
-        return n * n;
     }
 
     static {

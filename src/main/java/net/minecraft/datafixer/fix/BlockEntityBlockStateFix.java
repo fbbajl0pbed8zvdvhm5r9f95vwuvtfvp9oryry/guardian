@@ -1,11 +1,11 @@
 package net.minecraft.datafixer.fix;
 
 import com.mojang.datafixers.DSL;
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.datafixer.TypeReferences;
 
 public class BlockEntityBlockStateFix extends ChoiceFix {
@@ -28,7 +28,7 @@ public class BlockEntityBlockStateFix extends ChoiceFix {
         return typed.set(DSL.remainderFinder(), dynamic)
             .set(
                 opticFinder,
-                type2.readTyped(dynamic2).getSecond().orElseThrow(() -> new IllegalStateException("Could not parse newly created block state tag."))
+                type2.readTyped(dynamic2).result().orElseThrow(() -> new IllegalStateException("Could not parse newly created block state tag.")).getFirst()
             );
     }
 }

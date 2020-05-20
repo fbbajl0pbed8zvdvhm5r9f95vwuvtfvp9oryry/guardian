@@ -66,7 +66,7 @@ public class TimeCommand {
 
     public static int executeSet(ServerCommandSource source, int time) {
         for (ServerWorld serverWorld : source.getMinecraftServer().getWorlds()) {
-            serverWorld.setTimeOfDay(time);
+            serverWorld.method_29199(time);
         }
 
         source.sendFeedback(new TranslatableText("commands.time.set", time), true);
@@ -75,7 +75,7 @@ public class TimeCommand {
 
     public static int executeAdd(ServerCommandSource source, int time) {
         for (ServerWorld serverWorld : source.getMinecraftServer().getWorlds()) {
-            serverWorld.setTimeOfDay(serverWorld.getTimeOfDay() + time);
+            serverWorld.method_29199(serverWorld.getTimeOfDay() + time);
         }
 
         int i = getDayTime(source.getWorld());

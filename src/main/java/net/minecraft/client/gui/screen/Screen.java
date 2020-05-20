@@ -21,6 +21,7 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormats;
@@ -125,8 +126,6 @@ public abstract class Screen extends AbstractParentElement implements TickableEl
 
     public void renderTooltip(MatrixStack matrices, List<Text> lines, int x, int y) {
         if (!lines.isEmpty()) {
-            RenderSystem.disableRescaleNormal();
-            RenderSystem.disableDepthTest();
             int i = 0;
 
             for (Text text : lines) {
@@ -152,31 +151,45 @@ public abstract class Screen extends AbstractParentElement implements TickableEl
                 l = this.height - n - 6;
             }
 
-            this.setZOffset(300);
+            matrices.push();
             this.itemRenderer.zOffset = 300.0F;
             int o = -267386864;
-            this.fillGradient(matrices, k - 3, l - 4, k + m + 3, l - 3, -267386864, -267386864);
-            this.fillGradient(matrices, k - 3, l + n + 3, k + m + 3, l + n + 4, -267386864, -267386864);
-            this.fillGradient(matrices, k - 3, l - 3, k + m + 3, l + n + 3, -267386864, -267386864);
-            this.fillGradient(matrices, k - 4, l - 3, k - 3, l + n + 3, -267386864, -267386864);
-            this.fillGradient(matrices, k + m + 3, l - 3, k + m + 4, l + n + 3, -267386864, -267386864);
             int p = 1347420415;
             int q = 1344798847;
-            this.fillGradient(matrices, k - 3, l - 3 + 1, k - 3 + 1, l + n + 3 - 1, 1347420415, 1344798847);
-            this.fillGradient(matrices, k + m + 2, l - 3 + 1, k + m + 3, l + n + 3 - 1, 1347420415, 1344798847);
-            this.fillGradient(matrices, k - 3, l - 3, k + m + 3, l - 3 + 1, 1347420415, 1347420415);
-            this.fillGradient(matrices, k - 3, l + n + 2, k + m + 3, l + n + 3, 1344798847, 1344798847);
+            int r = 300;
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
+            bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+            Matrix4f matrix4f = matrices.peek().getModel();
+            fillGradient(matrix4f, bufferBuilder, k - 3, l - 4, k + m + 3, l - 3, 300, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, k - 3, l + n + 3, k + m + 3, l + n + 4, 300, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, k - 3, l - 3, k + m + 3, l + n + 3, 300, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, k - 4, l - 3, k - 3, l + n + 3, 300, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, k + m + 3, l - 3, k + m + 4, l + n + 3, 300, -267386864, -267386864);
+            fillGradient(matrix4f, bufferBuilder, k - 3, l - 3 + 1, k - 3 + 1, l + n + 3 - 1, 300, 1347420415, 1344798847);
+            fillGradient(matrix4f, bufferBuilder, k + m + 2, l - 3 + 1, k + m + 3, l + n + 3 - 1, 300, 1347420415, 1344798847);
+            fillGradient(matrix4f, bufferBuilder, k - 3, l - 3, k + m + 3, l - 3 + 1, 300, 1347420415, 1347420415);
+            fillGradient(matrix4f, bufferBuilder, k - 3, l + n + 2, k + m + 3, l + n + 3, 300, 1344798847, 1344798847);
+            RenderSystem.enableDepthTest();
+            RenderSystem.disableTexture();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.shadeModel(7425);
+            bufferBuilder.end();
+            BufferRenderer.draw(bufferBuilder);
+            RenderSystem.shadeModel(7424);
+            RenderSystem.disableBlend();
+            RenderSystem.enableTexture();
             VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
             matrices.translate(0.0, 0.0, this.itemRenderer.zOffset);
-            Matrix4f matrix4f = matrices.peek().getModel();
 
-            for (int r = 0; r < lines.size(); r++) {
-                Text text2 = lines.get(r);
+            for (int s = 0; s < lines.size(); s++) {
+                Text text2 = lines.get(s);
                 if (text2 != null) {
                     this.textRenderer.draw(text2, k, l, -1, true, matrix4f, immediate, false, 0, 15728880);
                 }
 
-                if (r == 0) {
+                if (s == 0) {
                     l += 2;
                 }
 
@@ -184,10 +197,8 @@ public abstract class Screen extends AbstractParentElement implements TickableEl
             }
 
             immediate.draw();
-            this.setZOffset(0);
+            matrices.pop();
             this.itemRenderer.zOffset = 0.0F;
-            RenderSystem.enableDepthTest();
-            RenderSystem.enableRescaleNormal();
         }
     }
 

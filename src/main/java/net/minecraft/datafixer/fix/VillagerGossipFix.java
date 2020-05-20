@@ -19,6 +19,7 @@ public class VillagerGossipFix extends ChoiceFix {
                 "Gossips",
                 dynamicx -> DataFixUtils.orElse(
                     dynamicx.asStreamOpt()
+                        .result()
                         .map(stream -> stream.map(dynamicxx -> AbstractUuidFix.updateRegularMostLeast(dynamicxx, "Target", "Target").orElse(dynamicxx)))
                         .map(dynamicx::createList),
                     dynamicx

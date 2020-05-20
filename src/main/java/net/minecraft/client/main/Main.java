@@ -43,6 +43,8 @@ public class Main {
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");
+        optionParser.accepts("disableMultiplayer");
+        optionParser.accepts("disableChat");
         optionParser.accepts("fullscreen");
         optionParser.accepts("checkGlErrors");
         OptionSpec<String> optionSpec = optionParser.accepts("server").withRequiredArg();
@@ -79,7 +81,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, getOption(optionSet, optionSpec7)));
-            } catch (Exception var68) {
+            } catch (Exception var70) {
             }
         }
 
@@ -100,6 +102,8 @@ public class Main {
         OptionalInt optionalInt2 = toOptional(getOption(optionSet, optionSpec17));
         boolean bl = optionSet.has("fullscreen");
         boolean bl2 = optionSet.has("demo");
+        boolean bl3 = optionSet.has("disableMultiplayer");
+        boolean bl4 = optionSet.has("disableChat");
         String string4 = getOption(optionSet, optionSpec13);
         Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
         PropertyMap propertyMap = JsonHelper.deserialize(gson, getOption(optionSet, optionSpec18), PropertyMap.class);
@@ -120,7 +124,7 @@ public class Main {
             new RunArgs.Network(session, propertyMap, propertyMap2, proxy),
             new WindowSettings(i, j, optionalInt, optionalInt2, bl),
             new RunArgs.Directories(file, file3, file2, string7),
-            new RunArgs.Game(bl2, string4, string5),
+            new RunArgs.Game(bl2, string4, string5, bl3, bl4),
             new RunArgs.AutoConnect(string8, integer)
         );
         Thread thread = new Thread("Client Shutdown Thread") {

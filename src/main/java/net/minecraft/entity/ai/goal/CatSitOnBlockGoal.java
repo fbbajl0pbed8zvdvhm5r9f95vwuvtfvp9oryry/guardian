@@ -55,7 +55,7 @@ public class CatSitOnBlockGoal extends MoveToTargetPosGoal {
                     ? true
                     : blockState.method_27851(
                         BlockTags.BEDS,
-                        abstractBlockState -> abstractBlockState.method_27850(BedBlock.PART).map(bedPart -> bedPart != BedPart.HEAD).orElse(true)
+                        abstractBlockState -> abstractBlockState.method_28500(BedBlock.PART).map(bedPart -> bedPart != BedPart.HEAD).orElse(true)
                     );
             }
         }

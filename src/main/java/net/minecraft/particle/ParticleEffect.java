@@ -11,6 +11,7 @@ public interface ParticleEffect {
 
     String asString();
 
+    @Deprecated
     interface Factory<T extends ParticleEffect> {
         T read(ParticleType<T> type, StringReader reader) throws CommandSyntaxException;
 

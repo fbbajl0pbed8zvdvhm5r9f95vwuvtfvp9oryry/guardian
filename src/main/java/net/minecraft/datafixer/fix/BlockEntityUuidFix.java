@@ -1,8 +1,8 @@
 package net.minecraft.datafixer.fix;
 
-import com.mojang.datafixers.Dynamic;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.datafixer.TypeReferences;
 
 public class BlockEntityUuidFix extends AbstractUuidFix {
@@ -18,16 +18,17 @@ public class BlockEntityUuidFix extends AbstractUuidFix {
         });
     }
 
-    private Dynamic<?> updateSkull(Dynamic<?> root) {
-        return root.get("Owner")
+    private Dynamic<?> updateSkull(Dynamic<?> dynamic) {
+        return dynamic.get("Owner")
             .get()
-            .map(dynamic -> updateStringUuid((Dynamic<?>)dynamic, "Id", "Id").orElse((Dynamic<?>)dynamic))
-            .map(dynamic2 -> root.remove("Owner").set("SkullOwner", (Dynamic<?>)dynamic2))
-            .orElse(root);
+            .map(dynamicx -> updateStringUuid(dynamicx, "Id", "Id").orElse(dynamicx))
+            .map(dynamic2 -> dynamic.remove("Owner").set("SkullOwner", (Dynamic<?>)dynamic2))
+            .result()
+            .orElse(dynamic);
     }
 
-    private Dynamic<?> updateConduit(Dynamic<?> root) {
-        return updateCompoundUuid(root, "target_uuid", "Target").orElse(root);
+    private Dynamic<?> updateConduit(Dynamic<?> dynamic) {
+        return updateCompoundUuid(dynamic, "target_uuid", "Target").orElse(dynamic);
     }
 }
 

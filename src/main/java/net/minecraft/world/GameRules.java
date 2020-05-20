@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.serialization.DynamicLike;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -142,11 +143,15 @@ public class GameRules {
         }
     }
 
+    public GameRules(DynamicLike<?> dynamicLike) {
+        this();
+        this.load(dynamicLike);
+    }
+
     public GameRules() {
         this.rules = RULE_TYPES.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, e -> e.getValue().createRule()));
     }
 
-    @Environment(EnvType.CLIENT)
     private GameRules(Map<GameRules.RuleKey<?>, GameRules.Rule<?>> rules) {
         this.rules = rules;
     }
@@ -161,21 +166,16 @@ public class GameRules {
         return compoundTag;
     }
 
-    public void load(CompoundTag nbt) {
-        this.rules.forEach((key, rule) -> {
-            if (nbt.contains(key.name)) {
-                rule.deserialize(nbt.getString(key.name));
-            }
-        });
+    private void load(DynamicLike<?> dynamicLike) {
+        this.rules.forEach((key, rule) -> dynamicLike.get(key.name).asString().result().ifPresent(rule::deserialize));
+    }
+
+    public GameRules copy() {
+        return new GameRules(this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().copy())));
     }
 
     public static void forEachType(GameRules.RuleTypeConsumer action) {
         RULE_TYPES.forEach((key, type) -> accept(action, (GameRules.RuleKey<?>)key, (GameRules.RuleType<?>)type));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public GameRules copy() {
-        return new GameRules(this.rules.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().copy())));
     }
 
     private static <T extends GameRules.Rule<T>> void accept(GameRules.RuleTypeConsumer consumer, GameRules.RuleKey<?> key, GameRules.RuleType<?> type) {
@@ -185,10 +185,12 @@ public class GameRules {
         ruleType.method_27336(consumer, ruleKey);
     }
 
+    @Environment(EnvType.CLIENT)
     public void setAllValues(GameRules gameRules, @Nullable MinecraftServer server) {
         gameRules.rules.keySet().forEach(ruleKey -> this.setValue((GameRules.RuleKey<?>)ruleKey, gameRules, server));
     }
 
+    @Environment(EnvType.CLIENT)
     private <T extends GameRules.Rule<T>> void setValue(GameRules.RuleKey<T> key, GameRules gameRules, @Nullable MinecraftServer server) {
         T rule = gameRules.get(key);
         this.<T>get(key).setValue(rule, server);
@@ -253,11 +255,11 @@ public class GameRules {
             return this;
         }
 
-        @Environment(EnvType.CLIENT)
         protected GameRules.BooleanRule copy() {
             return new GameRules.BooleanRule(this.type, this.value);
         }
 
+        @Environment(EnvType.CLIENT)
         public void setValue(GameRules.BooleanRule booleanRule, @Nullable MinecraftServer minecraftServer) {
             this.value = booleanRule.value;
             this.changed(minecraftServer);
@@ -335,14 +337,14 @@ public class GameRules {
             return this;
         }
 
-        public void setValue(GameRules.IntRule intRule, @Nullable MinecraftServer minecraftServer) {
-            this.value = intRule.value;
-            this.changed(minecraftServer);
+        protected GameRules.IntRule copy() {
+            return new GameRules.IntRule(this.type, this.value);
         }
 
         @Environment(EnvType.CLIENT)
-        protected GameRules.IntRule copy() {
-            return new GameRules.IntRule(this.type, this.value);
+        public void setValue(GameRules.IntRule intRule, @Nullable MinecraftServer minecraftServer) {
+            this.value = intRule.value;
+            this.changed(minecraftServer);
         }
     }
 
@@ -379,9 +381,9 @@ public class GameRules {
 
         protected abstract T getThis();
 
-        @Environment(EnvType.CLIENT)
         protected abstract T copy();
 
+        @Environment(EnvType.CLIENT)
         public abstract void setValue(T rule, @Nullable MinecraftServer server);
     }
 

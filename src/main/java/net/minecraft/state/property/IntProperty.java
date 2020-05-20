@@ -6,7 +6,7 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 
-public class IntProperty extends AbstractProperty<Integer> {
+public class IntProperty extends Property<Integer> {
     private final ImmutableSet<Integer> values;
 
     protected IntProperty(String name, int min, int max) {
@@ -34,11 +34,11 @@ public class IntProperty extends AbstractProperty<Integer> {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (obj instanceof IntProperty && super.equals(obj)) {
-            IntProperty intProperty = (IntProperty)obj;
+        } else if (object instanceof IntProperty && super.equals(object)) {
+            IntProperty intProperty = (IntProperty)object;
             return this.values.equals(intProperty.values);
         } else {
             return false;
