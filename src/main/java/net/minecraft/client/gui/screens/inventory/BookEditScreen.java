@@ -542,7 +542,6 @@ public class BookEditScreen extends Screen {
             return BookEditScreen.DisplayCache.EMPTY;
         }
 
-        String string2 = this.font.isBidirectional() ? this.font.bidirectionalShaping(string) : string;
         int i = this.pageEdit.getCursorPos();
         int j = this.pageEdit.getSelectionPos();
         IntList intList = new IntArrayList();
@@ -550,24 +549,24 @@ public class BookEditScreen extends Screen {
         MutableInt mutableInt = new MutableInt();
         MutableBoolean mutableBoolean = new MutableBoolean();
         StringSplitter stringSplitter = this.font.getSplitter();
-        stringSplitter.splitLines(string2, 114, Style.EMPTY, true, (style, ix, jx) -> {
+        stringSplitter.splitLines(string, 114, Style.EMPTY, true, (style, ix, jx) -> {
             int k = mutableInt.getAndIncrement();
-            String string2x = string2.substring(ix, jx);
+            String string2x = string.substring(ix, jx);
             mutableBoolean.setValue(string2x.endsWith("\n"));
-            String string3x = StringUtils.stripEnd(string2x, " \n");
+            String string3 = StringUtils.stripEnd(string2x, " \n");
             int l = k * 9;
             BookEditScreen.Pos2i pos2i = this.convertLocalToScreen(new BookEditScreen.Pos2i(0, l));
             intList.add(ix);
-            list.add(new BookEditScreen.LineInfo(style, string3x, pos2i.x, pos2i.y));
+            list.add(new BookEditScreen.LineInfo(style, string3, pos2i.x, pos2i.y));
         });
         int[] is = intList.toIntArray();
-        boolean bl = i == string2.length();
+        boolean bl = i == string.length();
         BookEditScreen.Pos2i pos2i;
         if (bl && mutableBoolean.isTrue()) {
             pos2i = new BookEditScreen.Pos2i(0, list.size() * 9);
         } else {
             int k = findLineFromPos(is, i);
-            int l = this.font.width(string2.substring(is[k], i));
+            int l = this.font.width(string.substring(is[k], i));
             pos2i = new BookEditScreen.Pos2i(l, k * 9);
         }
 
@@ -580,23 +579,23 @@ public class BookEditScreen extends Screen {
             if (o == p) {
                 int q = o * 9;
                 int r = is[o];
-                list2.add(this.createPartialLineSelection(string2, stringSplitter, m, n, q, r));
+                list2.add(this.createPartialLineSelection(string, stringSplitter, m, n, q, r));
             } else {
-                int s = o + 1 > is.length ? string2.length() : is[o + 1];
-                list2.add(this.createPartialLineSelection(string2, stringSplitter, m, s, o * 9, is[o]));
+                int s = o + 1 > is.length ? string.length() : is[o + 1];
+                list2.add(this.createPartialLineSelection(string, stringSplitter, m, s, o * 9, is[o]));
 
                 for (int t = o + 1; t < p; t++) {
                     int u = t * 9;
-                    String string3 = string2.substring(is[t], is[t + 1]);
-                    int v = (int)stringSplitter.stringWidth(string3);
+                    String string2 = string.substring(is[t], is[t + 1]);
+                    int v = (int)stringSplitter.stringWidth(string2);
                     list2.add(this.createSelection(new BookEditScreen.Pos2i(0, u), new BookEditScreen.Pos2i(v, u + 9)));
                 }
 
-                list2.add(this.createPartialLineSelection(string2, stringSplitter, is[p], n, p * 9, is[p]));
+                list2.add(this.createPartialLineSelection(string, stringSplitter, is[p], n, p * 9, is[p]));
             }
         }
 
-        return new BookEditScreen.DisplayCache(string2, pos2i, bl, is, list.toArray(new BookEditScreen.LineInfo[0]), list2.toArray(new Rect2i[0]));
+        return new BookEditScreen.DisplayCache(string, pos2i, bl, is, list.toArray(new BookEditScreen.LineInfo[0]), list2.toArray(new Rect2i[0]));
     }
 
     private static int findLineFromPos(int[] is, int i) {

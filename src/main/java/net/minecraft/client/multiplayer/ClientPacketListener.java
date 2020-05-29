@@ -2,6 +2,7 @@ package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import io.netty.buffer.Unpooled;
@@ -11,11 +12,14 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
@@ -267,9 +271,9 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
@@ -321,6 +325,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private CommandDispatcher<SharedSuggestionProvider> commands = new CommandDispatcher<>();
     private final RecipeManager recipeManager = new RecipeManager();
     private final UUID id = UUID.randomUUID();
+    private Set<ResourceKey<Level>> levels;
     private RegistryAccess registryAccess = RegistryAccess.builtin();
 
     public ClientPacketListener(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
@@ -355,8 +360,13 @@ public class ClientPacketListener implements ClientGamePacketListener {
             EntityTypeTags.resetToEmpty();
         }
 
+        ArrayList<ResourceKey<Level>> arrayList = Lists.newArrayList(clientboundLoginPacket.levels());
+        Collections.shuffle(arrayList);
+        this.levels = Sets.newLinkedHashSet(arrayList);
         this.registryAccess = clientboundLoginPacket.registryAccess();
-        DimensionType dimensionType = this.registryAccess.dimensionTypes().get(clientboundLoginPacket.getDimension());
+        ResourceKey<DimensionType> resourceKey = clientboundLoginPacket.getDimensionType();
+        ResourceKey<Level> resourceKey2 = clientboundLoginPacket.getDimension();
+        DimensionType dimensionType = this.registryAccess.dimensionTypes().get(resourceKey);
         this.serverChunkRadius = clientboundLoginPacket.getChunkRadius();
         boolean bl = clientboundLoginPacket.isDebug();
         boolean bl2 = clientboundLoginPacket.isFlat();
@@ -365,6 +375,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.level = new ClientLevel(
             this,
             clientLevelData,
+            resourceKey2,
+            resourceKey,
             dimensionType,
             this.serverChunkRadius,
             this.minecraft::getProfiler,
@@ -726,6 +738,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
             player.zOld = m;
         }
 
+        if (player.tickCount > 0 && player.getVehicle() != null) {
+            player.removeVehicle();
+        }
+
         player.setPosRaw(e, i, m);
         player.xo = e;
         player.yo = i;
@@ -1064,12 +1080,13 @@ public class ClientPacketListener implements ClientGamePacketListener {
     @Override
     public void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundRespawnPacket, this, this.minecraft);
-        ResourceKey<DimensionType> resourceKey = ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, clientboundRespawnPacket.getDimension());
+        ResourceKey<DimensionType> resourceKey = clientboundRespawnPacket.getDimensionType();
+        ResourceKey<Level> resourceKey2 = clientboundRespawnPacket.getDimension();
         DimensionType dimensionType = this.registryAccess.dimensionTypes().get(resourceKey);
         LocalPlayer localPlayer = this.minecraft.player;
         int i = localPlayer.getId();
         this.started = false;
-        if (resourceKey != localPlayer.level.dimension()) {
+        if (resourceKey2 != localPlayer.level.dimension()) {
             Scoreboard scoreboard = this.level.getScoreboard();
             boolean bl = clientboundRespawnPacket.isDebug();
             boolean bl2 = clientboundRespawnPacket.isFlat();
@@ -1078,6 +1095,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
             this.level = new ClientLevel(
                 this,
                 clientLevelData,
+                resourceKey2,
+                resourceKey,
                 dimensionType,
                 this.serverChunkRadius,
                 this.minecraft::getProfiler,
@@ -1093,7 +1112,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.level.removeAllPendingEntityRemovals();
         String string = localPlayer.getServerBrand();
         this.minecraft.cameraEntity = null;
-        LocalPlayer localPlayer2 = this.minecraft.gameMode.createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook());
+        LocalPlayer localPlayer2 = this.minecraft
+            .gameMode
+            .createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.isShiftKeyDown(), localPlayer.isSprinting());
         localPlayer2.setId(i);
         this.minecraft.player = localPlayer2;
         this.minecraft.cameraEntity = localPlayer2;
@@ -1571,11 +1592,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, this.minecraft);
         this.tags = clientboundUpdateTagsPacket.getTags();
         if (!this.connection.isMemoryConnection()) {
-            BlockTags.reset(this.tags.getBlocks());
-            ItemTags.reset(this.tags.getItems());
-            FluidTags.reset(this.tags.getFluids());
-            EntityTypeTags.reset(this.tags.getEntityTypes());
-            Blocks.rebuildCache();
+            this.tags.bindToGlobal();
         }
 
         this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS).refresh();
@@ -2072,69 +2089,76 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 int lb = friendlyByteBuf.readInt();
 
                 for (int mb = 0; mb < lb; mb++) {
+                    BlockPos blockPos8 = friendlyByteBuf.readBlockPos();
+                    brainDump.potentialPois.add(blockPos8);
+                }
+
+                int nb = friendlyByteBuf.readInt();
+
+                for (int ob = 0; ob < nb; ob++) {
                     String string9 = friendlyByteBuf.readUtf();
                     brainDump.gossips.add(string9);
                 }
 
                 this.minecraft.debugRenderer.brainDebugRenderer.addOrUpdateBrainDump(brainDump);
             } else if (ClientboundCustomPayloadPacket.DEBUG_BEE.equals(resourceLocation)) {
-                double nb = friendlyByteBuf.readDouble();
-                double ob = friendlyByteBuf.readDouble();
                 double pb = friendlyByteBuf.readDouble();
-                Position position2 = new PositionImpl(nb, ob, pb);
+                double qb = friendlyByteBuf.readDouble();
+                double rb = friendlyByteBuf.readDouble();
+                Position position2 = new PositionImpl(pb, qb, rb);
                 UUID uUID2 = friendlyByteBuf.readUUID();
-                int qb = friendlyByteBuf.readInt();
+                int sb = friendlyByteBuf.readInt();
                 boolean bl4 = friendlyByteBuf.readBoolean();
-                BlockPos blockPos8 = null;
-                if (bl4) {
-                    blockPos8 = friendlyByteBuf.readBlockPos();
-                }
-
-                boolean bl5 = friendlyByteBuf.readBoolean();
                 BlockPos blockPos9 = null;
-                if (bl5) {
+                if (bl4) {
                     blockPos9 = friendlyByteBuf.readBlockPos();
                 }
 
-                int rb = friendlyByteBuf.readInt();
+                boolean bl5 = friendlyByteBuf.readBoolean();
+                BlockPos blockPos10 = null;
+                if (bl5) {
+                    blockPos10 = friendlyByteBuf.readBlockPos();
+                }
+
+                int tb = friendlyByteBuf.readInt();
                 boolean bl6 = friendlyByteBuf.readBoolean();
                 Path path4 = null;
                 if (bl6) {
                     path4 = Path.createFromStream(friendlyByteBuf);
                 }
 
-                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, qb, position2, path4, blockPos8, blockPos9, rb);
-                int sb = friendlyByteBuf.readInt();
+                BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, sb, position2, path4, blockPos9, blockPos10, tb);
+                int ub = friendlyByteBuf.readInt();
 
-                for (int tb = 0; tb < sb; tb++) {
+                for (int vb = 0; vb < ub; vb++) {
                     String string10 = friendlyByteBuf.readUtf();
                     beeInfo.goals.add(string10);
                 }
 
-                int ub = friendlyByteBuf.readInt();
+                int wb = friendlyByteBuf.readInt();
 
-                for (int vb = 0; vb < ub; vb++) {
-                    BlockPos blockPos10 = friendlyByteBuf.readBlockPos();
-                    beeInfo.blacklistedHives.add(blockPos10);
+                for (int xb = 0; xb < wb; xb++) {
+                    BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
+                    beeInfo.blacklistedHives.add(blockPos11);
                 }
 
                 this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateBeeInfo(beeInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_HIVE.equals(resourceLocation)) {
-                BlockPos blockPos11 = friendlyByteBuf.readBlockPos();
+                BlockPos blockPos12 = friendlyByteBuf.readBlockPos();
                 String string11 = friendlyByteBuf.readUtf();
-                int wb = friendlyByteBuf.readInt();
-                int xb = friendlyByteBuf.readInt();
+                int yb = friendlyByteBuf.readInt();
+                int zb = friendlyByteBuf.readInt();
                 boolean bl7 = friendlyByteBuf.readBoolean();
-                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos11, string11, wb, xb, bl7, this.level.getGameTime());
+                BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos12, string11, yb, zb, bl7, this.level.getGameTime());
                 this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                 this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
             } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(resourceLocation)) {
-                BlockPos blockPos12 = friendlyByteBuf.readBlockPos();
-                int yb = friendlyByteBuf.readInt();
+                BlockPos blockPos13 = friendlyByteBuf.readBlockPos();
+                int ac = friendlyByteBuf.readInt();
                 String string12 = friendlyByteBuf.readUtf();
-                int zb = friendlyByteBuf.readInt();
-                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string12, zb);
+                int bc = friendlyByteBuf.readInt();
+                this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos13, ac, string12, bc);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", resourceLocation);
             }
@@ -2448,6 +2472,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public UUID getId() {
         return this.id;
+    }
+
+    public Set<ResourceKey<Level>> levels() {
+        return this.levels;
     }
 
     public RegistryAccess registryAccess() {

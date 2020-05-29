@@ -67,8 +67,7 @@ public class HoneyBottleItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        player.startUsingItem(interactionHand);
-        return InteractionResultHolder.success(player.getItemInHand(interactionHand));
+        return ItemUtils.useDrink(level, player, interactionHand);
     }
 }
 

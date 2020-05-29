@@ -319,7 +319,10 @@ public class Fox extends Animal {
             this.setAge(-24000);
         }
 
-        this.setTargetGoals();
+        if (levelAccessor instanceof ServerLevel) {
+            this.setTargetGoals();
+        }
+
         this.populateDefaultEquipmentSlots(difficultyInstance);
         return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
@@ -405,7 +408,9 @@ public class Fox extends Animal {
         this.setFoxType(Fox.Type.byName(compoundTag.getString("Type")));
         this.setSitting(compoundTag.getBoolean("Sitting"));
         this.setIsCrouching(compoundTag.getBoolean("Crouching"));
-        this.setTargetGoals();
+        if (this.level instanceof ServerLevel) {
+            this.setTargetGoals();
+        }
     }
 
     public boolean isSitting() {

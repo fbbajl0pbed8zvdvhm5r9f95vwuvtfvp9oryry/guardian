@@ -20,9 +20,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import org.apache.commons.io.IOUtils;
@@ -39,7 +38,7 @@ public class WinScreen extends Screen {
     private final boolean poem;
     private final Runnable onFinished;
     private float time;
-    private List<Component> lines;
+    private List<FormattedText> lines;
     private IntSet centeredLines;
     private int totalScrollLength;
     private float scrollSpeed = 0.5F;
@@ -100,13 +99,13 @@ public class WinScreen extends Screen {
                         }
 
                         this.lines.addAll(this.minecraft.font.getSplitter().splitLines(string, 274, Style.EMPTY));
-                        this.lines.add(TextComponent.EMPTY);
+                        this.lines.add(FormattedText.EMPTY);
                     }
 
                     inputStream.close();
 
                     for (int k = 0; k < 8; k++) {
-                        this.lines.add(TextComponent.EMPTY);
+                        this.lines.add(FormattedText.EMPTY);
                     }
                 }
 
@@ -125,15 +124,15 @@ public class WinScreen extends Screen {
                         bl = false;
                     }
 
-                    for (Component component : this.minecraft.font.getSplitter().splitLines(string4, 274, Style.EMPTY)) {
+                    for (FormattedText formattedText : this.minecraft.font.getSplitter().splitLines(string4, 274, Style.EMPTY)) {
                         if (bl) {
                             this.centeredLines.add(this.lines.size());
                         }
 
-                        this.lines.add(component);
+                        this.lines.add(formattedText);
                     }
 
-                    this.lines.add(TextComponent.EMPTY);
+                    this.lines.add(FormattedText.EMPTY);
                 }
 
                 inputStream2.close();
@@ -188,8 +187,12 @@ public class WinScreen extends Screen {
         this.minecraft.getTextureManager().bind(LOGO_LOCATION);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableAlphaTest();
-        this.blit(poseStack, l, m, 0, 0, 155, 44);
-        this.blit(poseStack, l + 155, m, 0, 45, 155, 44);
+        RenderSystem.enableBlend();
+        this.blitOutlineBlack(l, m, (integer, integer2) -> {
+            this.blit(poseStack, integer + 0, integer2, 0, 0, 155, 44);
+            this.blit(poseStack, integer + 155, integer2, 0, 45, 155, 44);
+        });
+        RenderSystem.disableBlend();
         this.minecraft.getTextureManager().bind(EDITION_LOCATION);
         blit(poseStack, l + 88, m + 37, 0.0F, 0.0F, 98, 14, 128, 16);
         RenderSystem.disableAlphaTest();
@@ -204,12 +207,12 @@ public class WinScreen extends Screen {
             }
 
             if (n + g + 12.0F + 8.0F > 0.0F && n + g < this.height) {
-                Component component = this.lines.get(o);
+                FormattedText formattedText = this.lines.get(o);
                 if (this.centeredLines.contains(o)) {
-                    this.font.drawShadow(poseStack, component, l + (274 - this.font.width(component)) / 2, n, 16777215);
+                    this.font.drawShadow(poseStack, formattedText, l + (274 - this.font.width(formattedText)) / 2, n, 16777215);
                 } else {
                     this.font.random.setSeed((long)((float)(o * 4238972211L) + this.time / 4.0F));
-                    this.font.drawShadow(poseStack, component, l, n, 16777215);
+                    this.font.drawShadow(poseStack, formattedText, l, n, 16777215);
                 }
             }
 

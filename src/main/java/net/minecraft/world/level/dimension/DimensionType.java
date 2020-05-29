@@ -17,7 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Map.Entry;
@@ -28,6 +27,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeZoomer;
 import net.minecraft.world.level.biome.FuzzyOffsetBiomeZoomer;
 import net.minecraft.world.level.biome.FuzzyOffsetConstantColumnBiomeZoomer;
@@ -62,20 +62,9 @@ public class DimensionType {
     public static final ResourceKey<DimensionType> OVERWORLD_LOCATION = ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation("overworld"));
     public static final ResourceKey<DimensionType> NETHER_LOCATION = ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation("the_nether"));
     public static final ResourceKey<DimensionType> END_LOCATION = ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation("the_end"));
-    private static final LinkedHashSet<ResourceKey<DimensionType>> BUILTIN_ORDER = Sets.newLinkedHashSet(
-        ImmutableList.of(OVERWORLD_LOCATION, NETHER_LOCATION, END_LOCATION)
-    );
-    private static final DimensionType DEFAULT_OVERWORLD = new DimensionType(
-        "", OptionalLong.empty(), true, false, false, true, false, false, FuzzyOffsetConstantColumnBiomeZoomer.INSTANCE, Optional.of(OVERWORLD_LOCATION), 0.0F
-    );
-    private static final DimensionType DEFAULT_NETHER = new DimensionType(
-        "_nether", OptionalLong.of(18000L), false, true, true, false, true, false, FuzzyOffsetBiomeZoomer.INSTANCE, Optional.of(NETHER_LOCATION), 0.1F
-    );
-    private static final DimensionType DEFAULT_END = new DimensionType(
-        "_end", OptionalLong.of(6000L), false, false, false, false, false, true, FuzzyOffsetBiomeZoomer.INSTANCE, Optional.of(END_LOCATION), 0.0F
-    );
+    private static final LinkedHashSet<ResourceKey<Level>> BUILTIN_ORDER = Sets.newLinkedHashSet(ImmutableList.of(Level.OVERWORLD, Level.NETHER, Level.END));
     private static final Map<ResourceKey<DimensionType>, DimensionType> BUILTIN = ImmutableMap.of(
-        OVERWORLD_LOCATION, DEFAULT_OVERWORLD, NETHER_LOCATION, DEFAULT_NETHER, END_LOCATION, DEFAULT_END
+        OVERWORLD_LOCATION, makeDefaultOverworld(), NETHER_LOCATION, makeDefaultNether(), END_LOCATION, makeDefaultEnd()
     );
     private static final Codec<DimensionType> BUILTIN_CODEC = RESOURCE_KEY_CODEC.<DimensionType>flatXmap(
             resourceKey -> Optional.ofNullable(BUILTIN.get(resourceKey))
@@ -103,6 +92,34 @@ public class DimensionType {
     private final Optional<ResourceKey<DimensionType>> builtinKey;
     private final float ambientLight;
     private final transient float[] brightnessRamp;
+
+    public static DimensionType makeDefaultOverworld() {
+        return new DimensionType(
+            "",
+            OptionalLong.empty(),
+            true,
+            false,
+            false,
+            true,
+            false,
+            false,
+            FuzzyOffsetConstantColumnBiomeZoomer.INSTANCE,
+            Optional.of(OVERWORLD_LOCATION),
+            0.0F
+        );
+    }
+
+    private static DimensionType makeDefaultNether() {
+        return new DimensionType(
+            "_nether", OptionalLong.of(18000L), false, true, true, false, true, false, FuzzyOffsetBiomeZoomer.INSTANCE, Optional.of(NETHER_LOCATION), 0.1F
+        );
+    }
+
+    private static DimensionType makeDefaultEnd() {
+        return new DimensionType(
+            "_end", OptionalLong.of(6000L), false, false, false, false, false, true, FuzzyOffsetBiomeZoomer.INSTANCE, Optional.of(END_LOCATION), 0.0F
+        );
+    }
 
     protected DimensionType(OptionalLong optionalLong, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, float f) {
         this("", optionalLong, bl, bl2, bl3, bl4, bl5, false, FuzzyOffsetBiomeZoomer.INSTANCE, Optional.empty(), f);
@@ -148,24 +165,22 @@ public class DimensionType {
     }
 
     @Deprecated
-    public static DataResult<ResourceKey<DimensionType>> parseLegacy(Dynamic<?> dynamic) {
+    public static DataResult<ResourceKey<Level>> parseLegacy(Dynamic<?> dynamic) {
         DataResult<Number> dataResult = dynamic.asNumber();
         if (dataResult.result().equals(Optional.of(-1))) {
-            return DataResult.success(NETHER_LOCATION);
+            return DataResult.success(Level.NETHER);
         } else if (dataResult.result().equals(Optional.of(0))) {
-            return DataResult.success(OVERWORLD_LOCATION);
+            return DataResult.success(Level.OVERWORLD);
         } else {
-            return dataResult.result().equals(Optional.of(1))
-                ? DataResult.success(END_LOCATION)
-                : ResourceLocation.CODEC.xmap(ResourceKey.elementKey(Registry.DIMENSION_TYPE_REGISTRY), ResourceKey::location).parse(dynamic);
+            return dataResult.result().equals(Optional.of(1)) ? DataResult.success(Level.END) : Level.RESOURCE_KEY_CODEC.parse(dynamic);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static RegistryAccess.RegistryHolder registerBuiltin(RegistryAccess.RegistryHolder registryHolder) {
-        registryHolder.registerDimension(OVERWORLD_LOCATION, DEFAULT_OVERWORLD);
-        registryHolder.registerDimension(NETHER_LOCATION, DEFAULT_NETHER);
-        registryHolder.registerDimension(END_LOCATION, DEFAULT_END);
+        registryHolder.registerDimension(OVERWORLD_LOCATION, makeDefaultOverworld());
+        registryHolder.registerDimension(NETHER_LOCATION, makeDefaultNether());
+        registryHolder.registerDimension(END_LOCATION, makeDefaultEnd());
         return registryHolder;
     }
 
@@ -177,31 +192,27 @@ public class DimensionType {
         return new NoiseBasedChunkGenerator(MultiNoiseBiomeSource.Preset.NETHER.biomeSource(l), l, NoiseGeneratorSettings.Preset.NETHER.settings());
     }
 
-    public static LinkedHashMap<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> defaultDimensions(long l) {
-        LinkedHashMap<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = Maps.newLinkedHashMap();
-        linkedHashMap.put(NETHER_LOCATION, Pair.of(DEFAULT_NETHER, defaultNetherGenerator(l)));
-        linkedHashMap.put(END_LOCATION, Pair.of(DEFAULT_END, defaultEndGenerator(l)));
+    public static LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> defaultDimensions(long l) {
+        LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = Maps.newLinkedHashMap();
+        linkedHashMap.put(Level.NETHER, Pair.of(makeDefaultNether(), defaultNetherGenerator(l)));
+        linkedHashMap.put(Level.END, Pair.of(makeDefaultEnd(), defaultEndGenerator(l)));
         return linkedHashMap;
     }
 
-    public static DimensionType defaultOverworld() {
-        return DEFAULT_OVERWORLD;
-    }
-
-    public static boolean stable(long l, LinkedHashMap<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> linkedHashMap) {
-        List<Entry<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>>> list = Lists.newArrayList(linkedHashMap.entrySet());
+    public static boolean stable(long l, LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap) {
+        List<Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>>> list = Lists.newArrayList(linkedHashMap.entrySet());
         if (list.size() != 3) {
             return false;
         }
 
-        Entry<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> entry = list.get(0);
-        Entry<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> entry2 = list.get(1);
-        Entry<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> entry3 = list.get(2);
-        if (entry.getKey() != OVERWORLD_LOCATION || entry2.getKey() != NETHER_LOCATION || entry3.getKey() != END_LOCATION) {
+        Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> entry = list.get(0);
+        Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> entry2 = list.get(1);
+        Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> entry3 = list.get(2);
+        if (entry.getKey() != Level.OVERWORLD || entry2.getKey() != Level.NETHER || entry3.getKey() != Level.END) {
             return false;
         }
 
-        if (entry.getValue().getFirst() != DEFAULT_OVERWORLD || entry2.getValue().getFirst() != DEFAULT_NETHER || entry3.getValue().getFirst() != DEFAULT_END) {
+        if (!entry.getValue().getFirst().isOverworld() || !entry2.getValue().getFirst().isNether() || !entry3.getValue().getFirst().isEnd()) {
             return false;
         }
 
@@ -240,13 +251,13 @@ public class DimensionType {
         return this.fileSuffix;
     }
 
-    public static File getStorageFolder(ResourceKey<?> resourceKey, File file) {
-        if (Objects.equals(resourceKey, OVERWORLD_LOCATION)) {
+    public static File getStorageFolder(ResourceKey<Level> resourceKey, File file) {
+        if (resourceKey == Level.OVERWORLD) {
             return file;
-        } else if (Objects.equals(resourceKey, END_LOCATION)) {
+        } else if (resourceKey == Level.END) {
             return new File(file, "DIM1");
         } else {
-            return Objects.equals(resourceKey, NETHER_LOCATION)
+            return resourceKey == Level.NETHER
                 ? new File(file, "DIM-1")
                 : new File(file, "dimensions/" + resourceKey.location().getNamespace() + "/" + resourceKey.location().getPath());
         }
@@ -295,30 +306,30 @@ public class DimensionType {
     }
 
     public boolean isOverworld() {
-        return this == DEFAULT_OVERWORLD;
+        return this.builtinKey.equals(Optional.of(OVERWORLD_LOCATION));
     }
 
     public boolean isNether() {
-        return this == DEFAULT_NETHER;
+        return this.builtinKey.equals(Optional.of(NETHER_LOCATION));
     }
 
     public boolean isEnd() {
-        return this == DEFAULT_END;
+        return this.builtinKey.equals(Optional.of(END_LOCATION));
     }
 
-    public static LinkedHashMap<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> sortMap(
-        Map<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> map
+    public static LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> sortMap(
+        Map<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> map
     ) {
-        LinkedHashMap<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = Maps.newLinkedHashMap();
+        LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = Maps.newLinkedHashMap();
 
-        for (ResourceKey<DimensionType> resourceKey : BUILTIN_ORDER) {
+        for (ResourceKey<Level> resourceKey : BUILTIN_ORDER) {
             Pair<DimensionType, ChunkGenerator> pair = map.get(resourceKey);
             if (pair != null) {
                 linkedHashMap.put(resourceKey, pair);
             }
         }
 
-        for (Entry<ResourceKey<DimensionType>, Pair<DimensionType, ChunkGenerator>> entry : map.entrySet()) {
+        for (Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> entry : map.entrySet()) {
             if (!BUILTIN_ORDER.contains(entry.getKey())) {
                 linkedHashMap.put(entry.getKey(), entry.getValue());
             }

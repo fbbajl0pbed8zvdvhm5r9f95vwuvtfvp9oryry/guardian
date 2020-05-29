@@ -99,7 +99,7 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
         }
 
         player.openMenu(blockState.getMenuProvider(level, blockPos));
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 
     @Nullable

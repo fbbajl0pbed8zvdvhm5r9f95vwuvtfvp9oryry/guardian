@@ -99,7 +99,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
 
         this.press(blockState, level, blockPos);
         this.playSound(player, level, blockPos, true);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public void press(BlockState blockState, Level level, BlockPos blockPos) {

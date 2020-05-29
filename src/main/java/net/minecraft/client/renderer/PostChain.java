@@ -143,15 +143,29 @@ public class PostChain implements AutoCloseable {
                     JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonElement2, "auxtarget");
                     String string4 = GsonHelper.getAsString(jsonObject2, "name");
                     String string5 = GsonHelper.getAsString(jsonObject2, "id");
-                    RenderTarget renderTarget3 = this.getRenderTarget(string5);
+                    boolean bl;
+                    String string6;
+                    if (string5.endsWith(":depth")) {
+                        bl = true;
+                        string6 = string5.substring(0, string5.lastIndexOf(58));
+                    } else {
+                        bl = false;
+                        string6 = string5;
+                    }
+
+                    RenderTarget renderTarget3 = this.getRenderTarget(string6);
                     if (renderTarget3 == null) {
-                        ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string5 + ".png");
+                        if (bl) {
+                            throw new ChainedJsonException("Render target '" + string6 + "' can't be used as depth buffer");
+                        }
+
+                        ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string6 + ".png");
                         Resource resource = null;
 
                         try {
                             resource = this.resourceManager.getResource(resourceLocation);
                         } catch (FileNotFoundException fileNotFoundException) {
-                            throw new ChainedJsonException("Render target or texture '" + string5 + "' does not exist");
+                            throw new ChainedJsonException("Render target or texture '" + string6 + "' does not exist");
                         } finally {
                             IOUtils.closeQuietly(resource);
                         }
@@ -160,8 +174,8 @@ public class PostChain implements AutoCloseable {
                         AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
                         int j = GsonHelper.getAsInt(jsonObject2, "width");
                         int k = GsonHelper.getAsInt(jsonObject2, "height");
-                        boolean bl = GsonHelper.getAsBoolean(jsonObject2, "bilinear");
-                        if (bl) {
+                        boolean bl3 = GsonHelper.getAsBoolean(jsonObject2, "bilinear");
+                        if (bl3) {
                             RenderSystem.texParameter(3553, 10241, 9729);
                             RenderSystem.texParameter(3553, 10240, 9729);
                         } else {
@@ -170,6 +184,8 @@ public class PostChain implements AutoCloseable {
                         }
 
                         postPass.addAuxAsset(string4, abstractTexture.getId(), j, k);
+                    } else if (bl) {
+                        postPass.addAuxAsset(string4, renderTarget3.depthBufferId, renderTarget3.width, renderTarget3.height);
                     } else {
                         postPass.addAuxAsset(string4, renderTarget3, renderTarget3.width, renderTarget3.height);
                     }

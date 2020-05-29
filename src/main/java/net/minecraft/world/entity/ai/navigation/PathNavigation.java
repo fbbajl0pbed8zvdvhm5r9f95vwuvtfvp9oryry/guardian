@@ -219,10 +219,11 @@ public abstract class PathNavigation {
         Vec3 vec3 = this.getTempMobPos();
         this.maxDistanceToWaypoint = this.mob.getBbWidth() > 0.75F ? this.mob.getBbWidth() / 2.0F : 0.75F - this.mob.getBbWidth() / 2.0F;
         Vec3i vec3i = this.path.currentPos();
-        boolean bl = Math.abs(this.mob.getX() - (vec3i.getX() + 0.5F)) < this.maxDistanceToWaypoint
-            && Math.abs(this.mob.getZ() - (vec3i.getZ() + 0.5F)) < this.maxDistanceToWaypoint
-            && Math.abs(this.mob.getY() - vec3i.getY()) < 1.0;
-        if (bl || this.shouldTargetNextNodeInDirection(vec3)) {
+        double d = Math.abs(this.mob.getX() - (vec3i.getX() + 0.5F));
+        double e = Math.abs(this.mob.getY() - vec3i.getY());
+        double f = Math.abs(this.mob.getZ() - (vec3i.getZ() + 0.5F));
+        boolean bl = d < this.maxDistanceToWaypoint && f < this.maxDistanceToWaypoint && e < 1.0;
+        if (bl || this.mob.canCutCorner(this.path.currentNode().type) && this.shouldTargetNextNodeInDirection(vec3)) {
             this.path.setIndex(this.path.getIndex() + 1);
         }
 

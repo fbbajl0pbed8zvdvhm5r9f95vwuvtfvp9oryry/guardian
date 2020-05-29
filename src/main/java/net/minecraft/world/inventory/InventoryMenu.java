@@ -210,5 +210,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public int getSize() {
         return 5;
     }
+
+    public CraftingContainer getCraftSlots() {
+        return this.craftSlots;
+    }
 }
 

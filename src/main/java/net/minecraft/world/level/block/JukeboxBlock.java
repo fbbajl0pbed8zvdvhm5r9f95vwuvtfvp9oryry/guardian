@@ -36,7 +36,7 @@ public class JukeboxBlock extends BaseEntityBlock {
             this.dropRecording(level, blockPos);
             blockState = blockState.setValue(HAS_RECORD, false);
             level.setBlock(blockPos, blockState, 2);
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             return InteractionResult.PASS;
         }
