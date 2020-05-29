@@ -92,7 +92,7 @@ public class GrindstoneScreenHandler extends ScreenHandler {
                     Enchantment enchantment = entry.getKey();
                     Integer integer = entry.getValue();
                     if (!enchantment.isCursed()) {
-                        i += enchantment.getMinimumPower(integer);
+                        i += enchantment.getMinPower(integer);
                     }
                 }
 

@@ -52,7 +52,7 @@ public abstract class MobSpawnerLogic {
             LOGGER.warn(
                 "Invalid entity id '{}' at spawner {}:[{},{},{}]",
                 string,
-                this.getWorld().method_27983().getValue(),
+                this.getWorld().getRegistryKey().getValue(),
                 blockPos.getX(),
                 blockPos.getY(),
                 blockPos.getZ()

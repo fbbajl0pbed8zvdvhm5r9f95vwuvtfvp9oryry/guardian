@@ -283,9 +283,9 @@ public class PistonBlock extends FacingBlock {
         }
 
         List<BlockPos> list3 = pistonHandler.getBrokenBlocks();
-        int j = list.size() + list3.size();
-        BlockState[] blockStates = new BlockState[j];
+        BlockState[] blockStates = new BlockState[list.size() + list3.size()];
         Direction direction = retract ? dir : dir.getOpposite();
+        int j = 0;
 
         for (int k = list3.size() - 1; k >= 0; k--) {
             BlockPos blockPos3 = list3.get(k);
@@ -293,7 +293,7 @@ public class PistonBlock extends FacingBlock {
             BlockEntity blockEntity = blockState2.getBlock().hasBlockEntity() ? world.getBlockEntity(blockPos3) : null;
             dropStacks(blockState2, world, blockPos3, blockEntity);
             world.setBlockState(blockPos3, Blocks.AIR.getDefaultState(), 18);
-            blockStates[--j] = blockState2;
+            blockStates[j++] = blockState2;
         }
 
         for (int l = list.size() - 1; l >= 0; l--) {
@@ -303,7 +303,7 @@ public class PistonBlock extends FacingBlock {
             map.remove(blockPos4);
             world.setBlockState(blockPos4, Blocks.MOVING_PISTON.getDefaultState().with(FACING, dir), 68);
             world.setBlockEntity(blockPos4, PistonExtensionBlock.createBlockEntityPiston(list2.get(l), dir, retract, false));
-            blockStates[--j] = blockState3;
+            blockStates[j++] = blockState3;
         }
 
         if (retract) {
@@ -331,6 +331,8 @@ public class PistonBlock extends FacingBlock {
             blockState6.updateNeighbors(world, blockPos6, 2);
             blockState6.prepare(world, blockPos6, 2);
         }
+
+        j = 0;
 
         for (int m = list3.size() - 1; m >= 0; m--) {
             BlockState blockState8 = blockStates[j++];

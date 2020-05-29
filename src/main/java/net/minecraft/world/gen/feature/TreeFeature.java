@@ -103,7 +103,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         if (!config.skipFluidCheck) {
             int m = world.getTopPosition(Heightmap.Type.OCEAN_FLOOR, pos).getY();
             int n = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, pos).getY();
-            if (n - m > config.baseHeight) {
+            if (n - m > config.maxWaterDepth) {
                 return false;
             }
 
@@ -130,11 +130,11 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         }
 
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        OptionalInt optionalInt = config.featureSize.getMinClippedHeight();
+        OptionalInt optionalInt = config.minimumSize.getMinClippedHeight();
         int r = i;
 
         for (int s = 0; s <= i + 1; s++) {
-            int t = config.featureSize.method_27378(i, s);
+            int t = config.minimumSize.method_27378(i, s);
 
             for (int u = -t; u <= t; u++) {
                 for (int v = -t; v <= t; v++) {
@@ -153,7 +153,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
 
         int w = r;
         List<FoliagePlacer.TreeNode> list = config.trunkPlacer.generate(world, random, w, blockPos, logPositions, box, config);
-        list.forEach(treeNode -> config.foliagePlacer.generate(world, random, config, w, treeNode, j, l, leavesPositions));
+        list.forEach(treeNode -> config.foliagePlacer.generate(world, random, config, w, treeNode, j, l, leavesPositions, box));
         return true;
     }
 

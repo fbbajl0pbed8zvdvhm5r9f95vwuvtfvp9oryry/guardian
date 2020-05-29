@@ -92,7 +92,7 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Waterloggabl
         }
 
         this.playToggleSound(player, world, pos, state.get(OPEN));
-        return ActionResult.SUCCESS;
+        return ActionResult.method_29236(world.isClient);
     }
 
     protected void playToggleSound(@Nullable PlayerEntity player, World world, BlockPos pos, boolean open) {

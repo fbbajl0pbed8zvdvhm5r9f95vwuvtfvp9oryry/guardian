@@ -1,21 +1,16 @@
 package net.minecraft.world;
 
 import com.google.common.collect.Streams;
-import java.util.Spliterators.AbstractSpliterator;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
+import net.minecraft.class_5329;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.CuboidBlockIterator;
-import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.border.WorldBorder;
@@ -63,75 +58,8 @@ public interface CollisionView extends BlockView {
         return Streams.concat(this.getBlockCollisions(entity, box), this.getEntityCollisions(entity, box, predicate));
     }
 
-    default Stream<VoxelShape> getBlockCollisions(@Nullable final Entity entity, final Box box) {
-        int i = MathHelper.floor(box.minX - 1.0E-7) - 1;
-        int j = MathHelper.floor(box.maxX + 1.0E-7) + 1;
-        int k = MathHelper.floor(box.minY - 1.0E-7) - 1;
-        int l = MathHelper.floor(box.maxY + 1.0E-7) + 1;
-        int m = MathHelper.floor(box.minZ - 1.0E-7) - 1;
-        int n = MathHelper.floor(box.maxZ + 1.0E-7) + 1;
-        final ShapeContext shapeContext = entity == null ? ShapeContext.absent() : ShapeContext.of(entity);
-        final CuboidBlockIterator cuboidBlockIterator = new CuboidBlockIterator(i, k, m, j, l, n);
-        final BlockPos.Mutable mutable = new BlockPos.Mutable();
-        final VoxelShape voxelShape = VoxelShapes.cuboid(box);
-        return StreamSupport.stream(new AbstractSpliterator<VoxelShape>(Long.MAX_VALUE, 1280) {
-            boolean field_19296 = entity == null;
-
-            @Override
-            public boolean tryAdvance(Consumer<? super VoxelShape> consumer) {
-                if (!this.field_19296) {
-                    this.field_19296 = true;
-                    WorldBorder worldBorder = CollisionView.this.getWorldBorder();
-                    boolean bl = CollisionView.method_27087(worldBorder, entity.getBoundingBox().contract(1.0E-7));
-                    boolean bl2 = bl && !CollisionView.method_27087(worldBorder, entity.getBoundingBox().expand(1.0E-7));
-                    if (bl2) {
-                        consumer.accept(worldBorder.asVoxelShape());
-                        return true;
-                    }
-                }
-
-                while (cuboidBlockIterator.step()) {
-                    int ix = cuboidBlockIterator.getX();
-                    int jx = cuboidBlockIterator.getY();
-                    int kx = cuboidBlockIterator.getZ();
-                    int lx = cuboidBlockIterator.getEdgeCoordinatesCount();
-                    if (lx != 3) {
-                        int mx = ix >> 4;
-                        int nx = kx >> 4;
-                        BlockView blockView = CollisionView.this.getExistingChunk(mx, nx);
-                        if (blockView != null) {
-                            mutable.set(ix, jx, kx);
-                            BlockState blockState = blockView.getBlockState(mutable);
-                            if ((lx != 1 || blockState.exceedsCube()) && (lx != 2 || blockState.isOf(Blocks.MOVING_PISTON))) {
-                                VoxelShape voxelShapex = blockState.getCollisionShape(CollisionView.this, mutable, shapeContext);
-                                if (voxelShapex == VoxelShapes.fullCube()) {
-                                    if (box.intersects(ix, jx, kx, ix + 1.0, jx + 1.0, kx + 1.0)) {
-                                        consumer.accept(voxelShapex.offset(ix, jx, kx));
-                                        return true;
-                                    }
-                                } else {
-                                    VoxelShape voxelShape2 = voxelShapex.offset(ix, jx, kx);
-                                    if (VoxelShapes.matchesAnywhere(voxelShape2, voxelShape, BooleanBiFunction.AND)) {
-                                        consumer.accept(voxelShape2);
-                                        return true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return false;
-            }
-        }, false);
-    }
-
-    static boolean method_27087(WorldBorder worldBorder, Box box) {
-        double d = MathHelper.floor(worldBorder.getBoundWest());
-        double e = MathHelper.floor(worldBorder.getBoundNorth());
-        double f = MathHelper.ceil(worldBorder.getBoundEast());
-        double g = MathHelper.ceil(worldBorder.getBoundSouth());
-        return box.minX > d && box.minX < f && box.minZ > e && box.minZ < g && box.maxX > d && box.maxX < f && box.maxZ > e && box.maxZ < g;
+    default Stream<VoxelShape> getBlockCollisions(@Nullable Entity entity, Box box) {
+        return StreamSupport.stream(new class_5329(this, entity, box), false);
     }
 }
 

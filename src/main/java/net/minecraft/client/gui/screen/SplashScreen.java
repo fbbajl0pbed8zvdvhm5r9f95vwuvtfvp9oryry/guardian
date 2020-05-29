@@ -78,25 +78,28 @@ public class SplashScreen extends Overlay {
             h = 1.0F;
         }
 
-        int p = (this.client.getWindow().getScaledWidth() - 322) / 2;
-        int q = (this.client.getWindow().getScaledHeight() + 161) / 4;
+        int p = (int)(this.client.getWindow().getScaledWidth() * 0.5);
+        int q = (int)(this.client.getWindow().getScaledHeight() * 0.5);
+        double d = Math.min(this.client.getWindow().getScaledWidth() * 0.75, this.client.getWindow().getScaledHeight()) * 0.25;
+        int r = (int)(d * 0.5);
+        double e = d * 4.0;
+        int s = (int)(e * 0.5);
         this.client.getTextureManager().bindTexture(LOGO);
         RenderSystem.enableBlend();
         RenderSystem.blendEquation(32774);
         RenderSystem.blendFunc(770, 1);
         RenderSystem.alphaFunc(516, 0.0F);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, h);
-        float r = 0.0625F;
-        drawTexture(matrices, p, q, 161, 80, -0.0625F, 0.0F, 161, 80, 161, 161);
-        drawTexture(matrices, p + 161, q, 161, 80, 0.0625F, 80.5F, 161, 80, 161, 161);
+        drawTexture(matrices, p - s, q - r, s, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        drawTexture(matrices, p, q - r, s, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
         RenderSystem.defaultBlendFunc();
         RenderSystem.defaultAlphaFunc();
         RenderSystem.disableBlend();
-        float s = this.reloadMonitor.getProgress();
-        this.progress = MathHelper.clamp(this.progress * 0.95F + s * 0.050000012F, 0.0F, 1.0F);
+        int t = (int)(this.client.getWindow().getScaledHeight() * 0.8325);
+        float u = this.reloadMonitor.getProgress();
+        this.progress = MathHelper.clamp(this.progress * 0.95F + u * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {
-            int t = j * 648 / 801;
-            this.renderProgressBar(matrices, i / 2 - 161, t, i / 2 + 161, t + 12, 1.0F - MathHelper.clamp(f, 0.0F, 1.0F));
+            this.renderProgressBar(matrices, i / 2 - s, t - 5, i / 2 + s, t + 5, 1.0F - MathHelper.clamp(f, 0.0F, 1.0F));
         }
 
         if (f >= 2.0F) {
@@ -122,8 +125,10 @@ public class SplashScreen extends Overlay {
         int m = MathHelper.ceil((k - i - 2) * this.progress);
         int n = Math.round(f * 255.0F);
         int o = BackgroundHelper.ColorMixer.getArgb(n, 255, 255, 255);
-        fill(matrixStack, i, j, k, l, o);
-        fill(matrixStack, i + 1, j + 1, k - 1, l - 1, field_25042 | n << 24);
+        fill(matrixStack, i, j, k, j + 1, o);
+        fill(matrixStack, i, l, k, l - 1, o);
+        fill(matrixStack, i, j, i + 1, l, o);
+        fill(matrixStack, k, j, k - 1, l, o);
         fill(matrixStack, i + 2, j + 2, i + m, l - 2, o);
     }
 

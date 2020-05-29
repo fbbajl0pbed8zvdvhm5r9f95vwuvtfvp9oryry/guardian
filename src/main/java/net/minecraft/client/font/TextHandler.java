@@ -8,11 +8,10 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5225$class_5345;
+import net.minecraft.class_5348;
 import net.minecraft.client.util.TextCollector;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Style;
-import net.minecraft.text.Text;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
 
@@ -43,9 +42,9 @@ public class TextHandler {
     /**
      * Returns the width of a text.
      */
-    public float getWidth(Text text) {
+    public float getWidth(class_5348 lvt1) {
         MutableFloat mutableFloat = new MutableFloat();
-        TextVisitFactory.visitFormatted(text, Style.EMPTY, (i, style, j) -> {
+        TextVisitFactory.visitFormatted(lvt1, Style.EMPTY, (i, style, j) -> {
             mutableFloat.add(this.widthRetriever.getWidth(j, style));
             return true;
         });
@@ -108,45 +107,41 @@ public class TextHandler {
      * 
      * @return the trimmed text
      * 
-     * @param text the text
      * @param maxWidth the max width of the trimmed text
      */
     @Nullable
-    public Text trimToWidth(Text text, int maxWidth) {
+    public Style trimToWidth(class_5348 lvt1, int maxWidth) {
         TextHandler.WidthLimitingVisitor widthLimitingVisitor = new TextHandler.WidthLimitingVisitor(maxWidth);
-        return text.<Text>visit(
-                (style, string) -> !TextVisitFactory.visitFormatted(string, style, widthLimitingVisitor)
-                    ? Optional.of(new LiteralText(string).setStyle(style))
-                    : Optional.empty(),
-                Style.EMPTY
+        return lvt1.<Style>visit(
+                (style, string) -> TextVisitFactory.visitFormatted(string, style, widthLimitingVisitor) ? Optional.empty() : Optional.of(style), Style.EMPTY
             )
             .orElse(null);
     }
 
-    public MutableText trimToWidth(Text text, int width, Style style) {
+    public class_5348 trimToWidth(class_5348 lvt1, int width, Style style) {
         final TextHandler.WidthLimitingVisitor widthLimitingVisitor = new TextHandler.WidthLimitingVisitor(width);
-        return text.visit(new Text.StyledVisitor<MutableText>() {
+        return lvt1.visit(new class_5348.StyledVisitor<class_5348>() {
             private final TextCollector collector = new TextCollector();
 
             @Override
-            public Optional<MutableText> accept(Style style, String asString) {
+            public Optional<class_5348> accept(Style style, String asString) {
                 widthLimitingVisitor.resetLength();
                 if (!TextVisitFactory.visitFormatted(asString, style, widthLimitingVisitor)) {
                     String string = asString.substring(0, widthLimitingVisitor.getLength());
                     if (!string.isEmpty()) {
-                        this.collector.add(new LiteralText(string).fillStyle(style));
+                        this.collector.add(class_5348.method_29431(string, style));
                     }
 
                     return Optional.of(this.collector.getCombined());
                 } else {
                     if (!asString.isEmpty()) {
-                        this.collector.add(new LiteralText(asString).fillStyle(style));
+                        this.collector.add(class_5348.method_29431(asString, style));
                     }
 
                     return Optional.empty();
                 }
             }
-        }, style).orElseGet(text::shallowCopy);
+        }, style).orElse(lvt1);
     }
 
     public static int moveCursorByWords(String text, int offset, int cursor, boolean consumeSpaceOrBreak) {
@@ -212,18 +207,18 @@ public class TextHandler {
         }
     }
 
-    public List<Text> wrapLines(String text, int maxWidth, Style style) {
-        List<Text> list = Lists.newArrayList();
-        this.wrapLines(text, maxWidth, style, false, (stylex, i, j) -> list.add(new LiteralText(text.substring(i, j)).setStyle(stylex)));
+    public List<class_5348> wrapLines(String text, int maxWidth, Style style) {
+        List<class_5348> list = Lists.newArrayList();
+        this.wrapLines(text, maxWidth, style, false, (stylex, i, j) -> list.add(class_5348.method_29431(text.substring(i, j), stylex)));
         return list;
     }
 
-    public List<Text> wrapLines(Text text, int maxWidth, Style style) {
-        List<Text> list = Lists.newArrayList();
-        List<TextHandler.FormattedString> list2 = Lists.newArrayList();
-        text.visit((stylex, string) -> {
+    public List<class_5348> wrapLines(class_5348 lvt1, int maxWidth, Style style) {
+        List<class_5348> list = Lists.newArrayList();
+        List<class_5225$class_5345> list2 = Lists.newArrayList();
+        lvt1.visit((stylex, string) -> {
             if (!string.isEmpty()) {
-                list2.add(new TextHandler.FormattedString(string, stylex));
+                list2.add(new class_5225$class_5345(string, stylex));
             }
 
             return Optional.empty();
@@ -236,8 +231,10 @@ public class TextHandler {
             bl = false;
             TextHandler.LineBreakingVisitor lineBreakingVisitor = new TextHandler.LineBreakingVisitor(maxWidth);
 
-            for (TextHandler.FormattedString formattedString : lineWrappingCollector.parts) {
-                boolean bl3 = TextVisitFactory.visitFormatted(formattedString.text, 0, formattedString.style, style, lineBreakingVisitor);
+            for (class_5225$class_5345 lvt11 : lineWrappingCollector.parts) {
+                boolean bl3 = TextVisitFactory.visitFormatted(
+                    class_5225$class_5345.method_29340(lvt11), 0, class_5225$class_5345.method_29341(lvt11), style, lineBreakingVisitor
+                );
                 if (!bl3) {
                     int i = lineBreakingVisitor.getEndingIndex();
                     Style style2 = lineBreakingVisitor.getEndingStyle();
@@ -250,33 +247,18 @@ public class TextHandler {
                     break;
                 }
 
-                lineBreakingVisitor.offset(formattedString.text.length());
+                lineBreakingVisitor.offset(class_5225$class_5345.method_29340(lvt11).length());
             }
         }
 
-        Text text2 = lineWrappingCollector.collectRemainers();
-        if (text2 != null) {
-            list.add(text2);
+        class_5348 lvt9 = lineWrappingCollector.collectRemainers();
+        if (lvt9 != null) {
+            list.add(lvt9);
         } else if (bl2) {
-            list.add(new LiteralText("").fillStyle(style));
+            list.add(class_5348.field_25310);
         }
 
         return list;
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class FormattedString {
-        private final String text;
-        private final Style style;
-
-        public FormattedString(String text, Style style) {
-            this.text = text;
-            this.style = style;
-        }
-
-        public MutableText getText() {
-            return new LiteralText(this.text).setStyle(this.style);
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -342,37 +324,37 @@ public class TextHandler {
 
     @Environment(EnvType.CLIENT)
     static class LineWrappingCollector {
-        private final List<TextHandler.FormattedString> parts;
+        private final List<class_5225$class_5345> parts;
         private String joined;
 
-        public LineWrappingCollector(List<TextHandler.FormattedString> parts) {
+        public LineWrappingCollector(List<class_5225$class_5345> parts) {
             this.parts = parts;
-            this.joined = parts.stream().map(formattedString -> formattedString.text).collect(Collectors.joining());
+            this.joined = parts.stream().map(lvt0 -> class_5225$class_5345.method_29340(lvt0)).collect(Collectors.joining());
         }
 
         public char charAt(int index) {
             return this.joined.charAt(index);
         }
 
-        public Text collectLine(int lineLength, int skippedLength, Style style) {
+        public class_5348 collectLine(int lineLength, int skippedLength, Style style) {
             TextCollector textCollector = new TextCollector();
-            ListIterator<TextHandler.FormattedString> listIterator = this.parts.listIterator();
+            ListIterator<class_5225$class_5345> listIterator = this.parts.listIterator();
             int i = lineLength;
             boolean bl = false;
 
             while (listIterator.hasNext()) {
-                TextHandler.FormattedString formattedString = listIterator.next();
-                String string = formattedString.text;
+                class_5225$class_5345 lvt8 = listIterator.next();
+                String string = class_5225$class_5345.method_29340(lvt8);
                 int j = string.length();
                 if (!bl) {
                     if (i > j) {
-                        textCollector.add(formattedString.getText());
+                        textCollector.add(lvt8);
                         listIterator.remove();
                         i -= j;
                     } else {
                         String string2 = string.substring(0, i);
                         if (!string2.isEmpty()) {
-                            textCollector.add(new LiteralText(string2).setStyle(formattedString.style));
+                            textCollector.add(class_5348.method_29431(string2, class_5225$class_5345.method_29341(lvt8)));
                         }
 
                         i += skippedLength;
@@ -386,7 +368,7 @@ public class TextHandler {
                         if (string3.isEmpty()) {
                             listIterator.remove();
                         } else {
-                            listIterator.set(new TextHandler.FormattedString(string3, style));
+                            listIterator.set(new class_5225$class_5345(string3, style));
                         }
                         break;
                     }
@@ -401,9 +383,9 @@ public class TextHandler {
         }
 
         @Nullable
-        public Text collectRemainers() {
+        public class_5348 collectRemainers() {
             TextCollector textCollector = new TextCollector();
-            this.parts.forEach(formattedString -> textCollector.add(formattedString.getText()));
+            this.parts.forEach(textCollector::add);
             this.parts.clear();
             return textCollector.getRawCombined();
         }

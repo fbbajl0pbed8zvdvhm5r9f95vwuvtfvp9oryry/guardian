@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5348;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -101,30 +102,30 @@ public class PlayerListHud extends DrawableHelper {
         int t = i / 2 - (s * o + (o - 1) * 5) / 2;
         int u = 10;
         int v = s * o + (o - 1) * 5;
-        List<Text> list2 = null;
+        List<class_5348> list2 = null;
         if (this.header != null) {
             list2 = this.client.textRenderer.wrapLines(this.header, i - 50);
 
-            for (Text text : list2) {
-                v = Math.max(v, this.client.textRenderer.getWidth(text));
+            for (class_5348 lvt20 : list2) {
+                v = Math.max(v, this.client.textRenderer.getWidth(lvt20));
             }
         }
 
-        List<Text> list3 = null;
+        List<class_5348> list3 = null;
         if (this.footer != null) {
             list3 = this.client.textRenderer.wrapLines(this.footer, i - 50);
 
-            for (Text text2 : list3) {
-                v = Math.max(v, this.client.textRenderer.getWidth(text2));
+            for (class_5348 lvt21 : list3) {
+                v = Math.max(v, this.client.textRenderer.getWidth(lvt21));
             }
         }
 
         if (list2 != null) {
             fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
-            for (Text text3 : list2) {
-                int w = this.client.textRenderer.getWidth(text3);
-                this.client.textRenderer.drawWithShadow(matrixStack, text3, i / 2 - w / 2, u, -1);
+            for (class_5348 lvt21 : list2) {
+                int w = this.client.textRenderer.getWidth(lvt21);
+                this.client.textRenderer.drawWithShadow(matrixStack, lvt21, i / 2 - w / 2, u, -1);
                 u += 9;
             }
 
@@ -186,9 +187,9 @@ public class PlayerListHud extends DrawableHelper {
             u += n * 9 + 1;
             fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
-            for (Text text4 : list3) {
-                int jb = this.client.textRenderer.getWidth(text4);
-                this.client.textRenderer.drawWithShadow(matrixStack, text4, i / 2 - jb / 2, u, -1);
+            for (class_5348 lvt22 : list3) {
+                int jb = this.client.textRenderer.getWidth(lvt22);
+                this.client.textRenderer.drawWithShadow(matrixStack, lvt22, i / 2 - jb / 2, u, -1);
                 u += 9;
             }
         }

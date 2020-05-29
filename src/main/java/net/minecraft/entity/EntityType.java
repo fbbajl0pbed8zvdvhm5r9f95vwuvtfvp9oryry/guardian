@@ -748,6 +748,11 @@ public class EntityType<T extends Entity> {
         return this.name;
     }
 
+    @Override
+    public String toString() {
+        return this.getTranslationKey();
+    }
+
     public Identifier getLootTableId() {
         if (this.lootTableId == null) {
             Identifier identifier = Registry.ENTITY_TYPE.getId(this);

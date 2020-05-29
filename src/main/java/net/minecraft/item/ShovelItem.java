@@ -82,6 +82,7 @@ public class ShovelItem extends MiningToolItem {
                 world.syncWorldEvent(null, 1009, blockPos, 0);
             }
 
+            CampfireBlock.extinguish(world, blockPos, blockState);
             blockState3 = blockState.with(CampfireBlock.LIT, false);
         }
 
@@ -93,7 +94,7 @@ public class ShovelItem extends MiningToolItem {
                 }
             }
 
-            return ActionResult.SUCCESS;
+            return ActionResult.method_29236(world.isClient);
         } else {
             return ActionResult.PASS;
         }

@@ -330,6 +330,7 @@ public class RedstoneWireBlock extends Block {
     @Override
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
         if (!oldState.isOf(state.getBlock()) && !world.isClient) {
+            world.setBlockState(pos, this.method_27840(world, this.getDefaultState(), pos), 2);
             this.update(world, pos, state);
 
             for (Direction direction : Direction.Type.VERTICAL) {
@@ -514,6 +515,10 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (!player.abilities.allowModifyWorld) {
+            return ActionResult.PASS;
+        }
+
         if (isFullyConnected(state) || isNotConnected(state)) {
             BlockState blockState = isFullyConnected(state) ? this.dotShape : this.getDefaultState();
             blockState = blockState.with(POWER, state.get(POWER));

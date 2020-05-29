@@ -12,6 +12,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5348;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
@@ -254,7 +255,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             boolean bl2 = this.server.protocolVersion < SharedConstants.getGameVersion().getProtocolVersion();
             boolean bl3 = bl || bl2;
             this.client.textRenderer.draw(matrices, this.server.name, x + 32 + 3, y + 1, 16777215);
-            List<Text> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
+            List<class_5348> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
 
             for (int i = 0; i < Math.min(list.size(), 2); i++) {
                 this.client.textRenderer.draw(matrices, list.get(i), x + 32 + 3, y + 12 + 9 * i, 8421504);

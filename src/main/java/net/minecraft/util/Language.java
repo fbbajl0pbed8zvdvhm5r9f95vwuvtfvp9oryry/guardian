@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
-import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -11,32 +12,60 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class Language {
+public abstract class Language {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Pattern TOKEN_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
-    private static final Language INSTANCE = new Language();
-    private final Map<String, String> translations = Maps.newHashMap();
-    private long timeLoaded;
+    private static final Gson field_25307 = new Gson();
+    private static final Pattern TOKEN_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d.]*[df]");
+    private static volatile Language INSTANCE = method_29429();
 
-    public Language() {
+    private static Language method_29429() {
+        Builder<String, String> builder = ImmutableMap.builder();
+        BiConsumer<String, String> biConsumer = builder::put;
+
         try (InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json")) {
-            JsonElement jsonElement = new Gson().fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonElement.class);
-            JsonObject jsonObject = JsonHelper.asObject(jsonElement, "strings");
-
-            for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                String string = TOKEN_PATTERN.matcher(JsonHelper.asString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
-                this.translations.put(entry.getKey(), string);
-            }
-
-            this.timeLoaded = Util.getMeasuringTimeMs();
+            method_29425(inputStream, biConsumer);
         } catch (IOException | JsonParseException exception) {
             LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", exception);
+        }
+
+        final Map<String, String> map = builder.build();
+        return new Language() {
+            @Override
+            public String get(String string) {
+                return map.getOrDefault(string, string);
+            }
+
+            @Override
+            public boolean hasTranslation(String key) {
+                return map.containsKey(key);
+            }
+
+            @Environment(EnvType.CLIENT)
+            @Override
+            public boolean method_29428() {
+                return false;
+            }
+
+            @Override
+            public String method_29426(String string, boolean bl) {
+                return string;
+            }
+        };
+    }
+
+    public static void method_29425(InputStream inputStream, BiConsumer<String, String> biConsumer) {
+        JsonObject jsonObject = field_25307.fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonObject.class);
+
+        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+            String string = TOKEN_PATTERN.matcher(JsonHelper.asString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
+            biConsumer.accept(entry.getKey(), string);
         }
     }
 
@@ -45,27 +74,17 @@ public class Language {
     }
 
     @Environment(EnvType.CLIENT)
-    public static synchronized void load(Map<String, String> map) {
-        INSTANCE.translations.clear();
-        INSTANCE.translations.putAll(map);
-        INSTANCE.timeLoaded = Util.getMeasuringTimeMs();
+    public static void method_29427(Language language) {
+        INSTANCE = language;
     }
 
-    public synchronized String translate(String key) {
-        return this.getTranslation(key);
-    }
+    public abstract String get(String string);
 
-    private String getTranslation(String key) {
-        String string = this.translations.get(key);
-        return string == null ? key : string;
-    }
+    public abstract boolean hasTranslation(String key);
 
-    public synchronized boolean hasTranslation(String key) {
-        return this.translations.containsKey(key);
-    }
+    @Environment(EnvType.CLIENT)
+    public abstract boolean method_29428();
 
-    public long getTimeLoaded() {
-        return this.timeLoaded;
-    }
+    public abstract String method_29426(String string, boolean bl);
 }
 

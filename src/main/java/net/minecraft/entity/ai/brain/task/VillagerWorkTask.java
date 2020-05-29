@@ -29,7 +29,7 @@ public class VillagerWorkTask extends Task<VillagerEntity> {
 
         this.lastCheckedTime = serverWorld.getTime();
         GlobalPos globalPos = villagerEntity.getBrain().getOptionalMemory(MemoryModuleType.JOB_SITE).get();
-        return globalPos.getDimension() == serverWorld.method_27983() && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
+        return globalPos.getDimension() == serverWorld.getRegistryKey() && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
     }
 
     protected void run(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
@@ -54,7 +54,7 @@ public class VillagerWorkTask extends Task<VillagerEntity> {
         }
 
         GlobalPos globalPos = optional.get();
-        return globalPos.getDimension() == serverWorld.method_27983() && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
+        return globalPos.getDimension() == serverWorld.getRegistryKey() && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
     }
 }
 

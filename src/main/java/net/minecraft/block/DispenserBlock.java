@@ -69,7 +69,7 @@ public class DispenserBlock extends BlockWithEntity {
             }
         }
 
-        return ActionResult.SUCCESS;
+        return ActionResult.CONSUME;
     }
 
     protected void dispense(World world, BlockPos pos) {

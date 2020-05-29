@@ -74,14 +74,14 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                 for (int w = 3; w >= -1; w--) {
                     for (int x = p; x <= q; x++) {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
+                        BlockState blockState = serverWorldAccess.getBlockState(blockPos3);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (!serverWorldAccess.getBlockState(blockPos3).isOf(Blocks.CHEST)) {
+                            if (!blockState.isOf(Blocks.CHEST) && !blockState.isOf(Blocks.SPAWNER)) {
                                 serverWorldAccess.setBlockState(blockPos3, AIR, 2);
                             }
                         } else if (blockPos3.getY() >= 0 && !serverWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                             serverWorldAccess.setBlockState(blockPos3, AIR, 2);
-                        } else if (serverWorldAccess.getBlockState(blockPos3).getMaterial().isSolid()
-                            && !serverWorldAccess.getBlockState(blockPos3).isOf(Blocks.CHEST)) {
+                        } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {
                             if (w == -1 && random.nextInt(4) != 0) {
                                 serverWorldAccess.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
                             } else {

@@ -446,7 +446,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
             }
         }
 
-        if (this.getHealth() < this.getMaximumHealth() && f > 0.0F) {
+        if (this.getHealth() < this.getMaxHealth() && f > 0.0F) {
             this.heal(f);
             bl = true;
         }
@@ -732,16 +732,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
                     this.setInAir(false);
                 }
 
-                this.lastLimbDistance = this.limbDistance;
-                double k = this.getX() - this.prevX;
-                double l = this.getZ() - this.prevZ;
-                float m = MathHelper.sqrt(k * k + l * l) * 4.0F;
-                if (m > 1.0F) {
-                    m = 1.0F;
-                }
-
-                this.limbDistance = this.limbDistance + (m - this.limbDistance) * 0.4F;
-                this.limbAngle = this.limbAngle + this.limbDistance;
+                this.method_29242(this, false);
             } else {
                 this.flyingSpeed = 0.02F;
                 super.travel(movementInput);
@@ -804,7 +795,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
     }
 
     protected boolean canBreed() {
-        return !this.hasPassengers() && !this.hasVehicle() && this.isTame() && !this.isBaby() && this.getHealth() >= this.getMaximumHealth() && this.isInLove();
+        return !this.hasPassengers() && !this.hasVehicle() && this.isTame() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
     }
 
     @Nullable

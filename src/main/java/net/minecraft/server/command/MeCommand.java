@@ -28,7 +28,7 @@ public class MeCommand {
                                     commandContext.getSource()
                                         .getMinecraftServer()
                                         .getPlayerManager()
-                                        .broadcastChatMessage(translatableText, MessageType.SYSTEM, Util.field_25140);
+                                        .broadcastChatMessage(translatableText, MessageType.SYSTEM, Util.NIL_UUID);
                                 }
 
                                 return 1;

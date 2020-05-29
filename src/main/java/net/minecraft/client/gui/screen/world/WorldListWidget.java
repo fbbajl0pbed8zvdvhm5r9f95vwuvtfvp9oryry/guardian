@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5348;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
@@ -218,22 +219,22 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 if (this.level.isLocked()) {
                     DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);
                     if (bl) {
-                        Text text2 = new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
-                        this.screen.setTooltip(this.client.textRenderer.wrapLines(text2, 175));
+                        class_5348 lvt17 = new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
+                        this.screen.setTooltip(this.client.textRenderer.wrapLines(lvt17, 175));
                     }
                 } else if (this.level.isDifferentVersion()) {
                     DrawableHelper.drawTexture(matrices, x, y, 32.0F, j, 32, 32, 256, 256);
                     if (this.level.method_29020()) {
                         DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);
                         if (bl) {
-                            Text text3 = new TranslatableText("selectWorld.tooltip.unsupported", this.level.getVersion()).formatted(Formatting.RED);
-                            this.screen.setTooltip(this.client.textRenderer.wrapLines(text3, 175));
+                            class_5348 lvt17 = new TranslatableText("selectWorld.tooltip.unsupported", this.level.getVersion()).formatted(Formatting.RED);
+                            this.screen.setTooltip(this.client.textRenderer.wrapLines(lvt17, 175));
                         }
                     } else if (this.level.isLegacyCustomizedWorld()) {
                         DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);
                         if (bl) {
-                            Text text4 = new TranslatableText("selectWorld.tooltip.experimental").formatted(Formatting.RED);
-                            this.screen.setTooltip(this.client.textRenderer.wrapLines(text4, 175));
+                            Text text2 = new TranslatableText("selectWorld.tooltip.experimental").formatted(Formatting.RED);
+                            this.screen.setTooltip(this.client.textRenderer.wrapLines(text2, 175));
                         }
                     } else if (this.level.isFutureLevel()) {
                         DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);

@@ -158,6 +158,10 @@ public abstract class MobEntity extends LivingEntity {
         this.pathfindingPenalties.put(nodeType, penalty);
     }
 
+    public boolean method_29244(PathNodeType pathNodeType) {
+        return pathNodeType != PathNodeType.DANGER_FIRE && pathNodeType != PathNodeType.DANGER_CACTUS && pathNodeType != PathNodeType.DANGER_OTHER;
+    }
+
     protected BodyControl createBodyControl() {
         return new BodyControl(this);
     }
@@ -786,7 +790,7 @@ public abstract class MobEntity extends LivingEntity {
             return 3;
         }
 
-        int i = (int)(this.getHealth() - this.getMaximumHealth() * 0.33F);
+        int i = (int)(this.getHealth() - this.getMaxHealth() * 0.33F);
         i -= (3 - this.world.getDifficulty().getId()) * 4;
         if (i < 0) {
             i = 0;
@@ -1108,6 +1112,42 @@ public abstract class MobEntity extends LivingEntity {
         return this.positionTargetRange != -1.0F;
     }
 
+    @Nullable
+    protected <T extends MobEntity> T method_29243(EntityType<T> entityType) {
+        if (this.removed) {
+            return null;
+        }
+
+        T mobEntity = (T)entityType.create(this.world);
+        mobEntity.copyPositionAndRotation(this);
+        mobEntity.setCanPickUpLoot(this.canPickUpLoot());
+        mobEntity.setBaby(this.isBaby());
+        mobEntity.setAiDisabled(this.isAiDisabled());
+        if (this.hasCustomName()) {
+            mobEntity.setCustomName(this.getCustomName());
+            mobEntity.setCustomNameVisible(this.isCustomNameVisible());
+        }
+
+        if (this.isPersistent()) {
+            mobEntity.setPersistent();
+        }
+
+        mobEntity.setInvulnerable(this.isInvulnerable());
+
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+            ItemStack itemStack = this.getEquippedStack(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                mobEntity.equipStack(equipmentSlot, itemStack.copy());
+                mobEntity.setEquipmentDropChance(equipmentSlot, this.getDropChance(equipmentSlot));
+                itemStack.setCount(0);
+            }
+        }
+
+        this.world.spawnEntity(mobEntity);
+        this.remove();
+        return mobEntity;
+    }
+
     protected void updateLeash() {
         if (this.leashTag != null) {
             this.deserializeLeashTag();
@@ -1173,6 +1213,12 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setHoldingEntityId(int id) {
+        this.holdingEntityId = id;
+        this.detachLeash(false, false);
+    }
+
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         boolean bl = super.startRiding(entity, force);
@@ -1181,12 +1227,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setHoldingEntityId(int id) {
-        this.holdingEntityId = id;
-        this.detachLeash(false, false);
     }
 
     private void deserializeLeashTag() {

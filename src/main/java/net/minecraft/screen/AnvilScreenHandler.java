@@ -164,8 +164,8 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
                                 bl3 = true;
                             } else {
                                 bl2 = true;
-                                if (u > enchantment.getMaximumLevel()) {
-                                    u = enchantment.getMaximumLevel();
+                                if (u > enchantment.getMaxLevel()) {
+                                    u = enchantment.getMaxLevel();
                                 }
 
                                 map.put(enchantment, u);

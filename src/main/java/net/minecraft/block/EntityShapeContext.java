@@ -58,7 +58,7 @@ public class EntityShapeContext implements ShapeContext {
 
     @Override
     public boolean isAbove(VoxelShape shape, BlockPos pos, boolean defaultValue) {
-        return this.minY > pos.getY() + shape.getMaximum(Direction.Axis.Y) - 1.0E-5F;
+        return this.minY > pos.getY() + shape.getMax(Direction.Axis.Y) - 1.0E-5F;
     }
 }
 

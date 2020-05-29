@@ -360,7 +360,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
 
         if (super.damage(source, amount)) {
-            if (this.getHealth() < this.getMaximumHealth() * 0.5 && this.random.nextInt(4) == 0) {
+            if (this.getHealth() < this.getMaxHealth() * 0.5 && this.random.nextInt(4) == 0) {
                 this.tryTeleport();
             }
 

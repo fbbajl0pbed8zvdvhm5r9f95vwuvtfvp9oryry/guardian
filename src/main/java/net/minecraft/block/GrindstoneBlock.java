@@ -155,7 +155,7 @@ public class GrindstoneBlock extends WallMountedBlock {
 
         player.openHandledScreen(state.createScreenHandlerFactory(world, pos));
         player.incrementStat(Stats.INTERACT_WITH_GRINDSTONE);
-        return ActionResult.SUCCESS;
+        return ActionResult.CONSUME;
     }
 
     @Override

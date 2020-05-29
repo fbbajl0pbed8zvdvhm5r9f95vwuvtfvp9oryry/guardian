@@ -13,7 +13,10 @@ import java.util.Iterator;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.Int2ObjectBiMap;
@@ -63,14 +66,10 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
         return this.entriesById.inverse().get(entry);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public RegistryKey<T> getKey(T value) {
-        RegistryKey<T> registryKey = this.entriesByKey.inverse().get(value);
-        if (registryKey == null) {
-            throw new IllegalStateException("Unregistered registry element: " + value + " in " + this);
-        } else {
-            return registryKey;
-        }
+    public Optional<RegistryKey<T>> getKey(T value) {
+        return Optional.ofNullable(this.entriesByKey.inverse().get(value));
     }
 
     @Override
@@ -80,14 +79,15 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
 
     @Nullable
     @Override
-    public T get(@Nullable RegistryKey<T> registryKey) {
-        return this.entriesByKey.get(registryKey);
+    public T get(int index) {
+        return this.indexedEntries.get(index);
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     @Override
-    public T get(int index) {
-        return this.indexedEntries.get(index);
+    public T get(@Nullable RegistryKey<T> registryKey) {
+        return this.entriesByKey.get(registryKey);
     }
 
     @Override
@@ -131,11 +131,6 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
     }
 
     @Override
-    public boolean containsKey(RegistryKey<T> registryKey) {
-        return this.entriesByKey.containsKey(registryKey);
-    }
-
-    @Override
     public boolean containsId(int id) {
         return this.indexedEntries.containsId(id);
     }
@@ -157,8 +152,8 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
             }, simpleRegistry -> {
                 Builder<Pair<RegistryKey<T>, T>> builder = ImmutableList.builder();
 
-                for (T object : simpleRegistry) {
-                    builder.add(Pair.of(simpleRegistry.getKey(object), object));
+                for (Entry<RegistryKey<T>, T> entry : simpleRegistry.entriesByKey.entrySet()) {
+                    builder.add(Pair.of(entry.getKey(), entry.getValue()));
                 }
 
                 return builder.build();

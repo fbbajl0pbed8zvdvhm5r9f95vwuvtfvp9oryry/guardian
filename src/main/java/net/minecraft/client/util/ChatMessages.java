@@ -5,35 +5,36 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5348;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
-import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
 public class ChatMessages {
+    private static final class_5348 field_25263 = class_5348.method_29430(" ");
+
     private static String getRenderedChatMessage(String message) {
         return MinecraftClient.getInstance().options.chatColors ? message : Formatting.strip(message);
     }
 
-    public static List<Text> breakRenderedChatMessageLines(Text text, int width, TextRenderer textRenderer) {
+    public static List<class_5348> breakRenderedChatMessageLines(class_5348 lvt0, int width, TextRenderer textRenderer) {
         TextCollector textCollector = new TextCollector();
-        text.visit((style, string) -> {
-            textCollector.add(new LiteralText(getRenderedChatMessage(string)).setStyle(style));
+        lvt0.visit((style, string) -> {
+            textCollector.add(class_5348.method_29431(getRenderedChatMessage(string), style));
             return Optional.empty();
         }, Style.EMPTY);
-        List<Text> list = textRenderer.getTextHandler().wrapLines(textCollector.getCombined(), width, Style.EMPTY);
+        List<class_5348> list = textRenderer.getTextHandler().wrapLines(textCollector.getCombined(), width, Style.EMPTY);
         if (list.isEmpty()) {
-            return Lists.newArrayList(LiteralText.EMPTY);
+            return Lists.newArrayList(class_5348.field_25310);
         }
 
-        List<Text> list2 = Lists.newArrayList();
+        List<class_5348> list2 = Lists.newArrayList();
         list2.add(list.get(0));
 
         for (int i = 1; i < list.size(); i++) {
-            list2.add(new LiteralText(" ").append(list.get(i)));
+            list2.add(class_5348.method_29433(field_25263, list.get(i)));
         }
 
         return list2;

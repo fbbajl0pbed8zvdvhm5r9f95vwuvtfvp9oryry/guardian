@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5348;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -151,14 +152,16 @@ public abstract class ResourcePackListWidget extends AlwaysSelectedEntryListWidg
 
             int k = this.client.textRenderer.getWidth(text);
             if (k > 157) {
-                Text text3 = this.client.textRenderer.trimToWidth(text, 157 - this.client.textRenderer.getWidth("...")).append("...");
-                this.client.textRenderer.drawWithShadow(matrices, text3, x + 32 + 2, y + 1, 16777215);
+                class_5348 lvt15 = class_5348.method_29433(
+                    this.client.textRenderer.trimToWidth(text, 157 - this.client.textRenderer.getWidth("...")), class_5348.method_29430("...")
+                );
+                this.client.textRenderer.drawWithShadow(matrices, lvt15, x + 32 + 2, y + 1, 16777215);
             } else {
                 this.client.textRenderer.drawWithShadow(matrices, text, x + 32 + 2, y + 1, 16777215);
             }
 
             this.client.textRenderer.drawWithShadow(matrices, text, x + 32 + 2, y + 1, 16777215);
-            List<Text> list = this.client.textRenderer.wrapLines(text2, 157);
+            List<class_5348> list = this.client.textRenderer.wrapLines(text2, 157);
 
             for (int l = 0; l < 2 && l < list.size(); l++) {
                 this.client.textRenderer.drawWithShadow(matrices, list.get(l), x + 32 + 2, y + 12 + 10 * l, 8421504);

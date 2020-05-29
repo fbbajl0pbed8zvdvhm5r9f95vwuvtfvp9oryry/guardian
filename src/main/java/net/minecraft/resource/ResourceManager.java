@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
@@ -21,5 +22,8 @@ public interface ResourceManager {
     boolean containsResource(Identifier id);
 
     Collection<Identifier> findResources(String resourceType, Predicate<String> pathPredicate);
+
+    @Environment(EnvType.CLIENT)
+    Stream<ResourcePack> method_29213();
 }
 

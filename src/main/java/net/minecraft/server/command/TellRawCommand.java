@@ -28,7 +28,7 @@ public class TellRawCommand {
                                                     serverPlayerEntity,
                                                     0
                                                 ),
-                                                Util.field_25140
+                                                Util.NIL_UUID
                                             );
                                             i++;
                                         }

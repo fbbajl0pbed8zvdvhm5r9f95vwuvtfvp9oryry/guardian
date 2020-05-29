@@ -1,17 +1,23 @@
 package net.minecraft;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.Function;
 
 public class class_5314 {
-    public static final Codec<class_5314> field_24917 = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.INT.fieldOf("spacing").forGetter(lvt0 -> lvt0.field_24918),
-                Codec.INT.fieldOf("separation").forGetter(lvt0 -> lvt0.field_24919),
-                Codec.INT.fieldOf("salt").forGetter(lvt0 -> lvt0.field_24920)
-            )
-            .apply(instance, class_5314::new)
-    );
+    public static final Codec<class_5314> CODEC = RecordCodecBuilder.<class_5314>create(
+            instance -> instance.group(
+                    class_5324.method_29229(0, 4096).fieldOf("spacing").forGetter(lvt0 -> lvt0.field_24918),
+                    class_5324.method_29229(0, 4096).fieldOf("separation").forGetter(lvt0 -> lvt0.field_24919),
+                    class_5324.method_29229(0, Integer.MAX_VALUE).fieldOf("salt").forGetter(lvt0 -> lvt0.field_24920)
+                )
+                .apply(instance, class_5314::new)
+        )
+        .comapFlatMap(
+            lvt0 -> lvt0.field_24918 <= lvt0.field_24919 ? DataResult.error("Spacing has to be smaller than separation") : DataResult.success((class_5314)lvt0),
+            Function.identity()
+        );
     private final int field_24918;
     private final int field_24919;
     private final int field_24920;

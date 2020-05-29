@@ -68,7 +68,7 @@ public class BucketItem extends Item {
                         Criteria.FILLED_BUCKET.trigger((ServerPlayerEntity)user, new ItemStack(fluid.getBucketItem()));
                     }
 
-                    return TypedActionResult.success(itemStack2);
+                    return TypedActionResult.method_29237(itemStack2, world.isClient());
                 }
             }
 
@@ -83,7 +83,7 @@ public class BucketItem extends Item {
                 }
 
                 user.incrementStat(Stats.USED.getOrCreateStat(this));
-                return TypedActionResult.success(this.getEmptiedStack(itemStack, user));
+                return TypedActionResult.method_29237(this.getEmptiedStack(itemStack, user), world.isClient());
             } else {
                 return TypedActionResult.fail(itemStack);
             }

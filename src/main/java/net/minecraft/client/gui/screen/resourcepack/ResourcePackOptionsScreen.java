@@ -39,20 +39,21 @@ public class ResourcePackOptionsScreen extends GameOptionsScreen {
                 buttonWidget -> Util.getOperatingSystem().open(this.client.getResourcePackDir())
             )
         );
+        ResourcePackManager<ClientResourcePackProfile> resourcePackManager = this.client.getResourcePackManager();
         this.addButton(new ButtonWidget(this.width / 2 + 4, this.height - 48, 150, 20, ScreenTexts.DONE, buttonWidget -> {
             if (this.dirty) {
-                List<ClientResourcePackProfile> listx = Lists.newArrayList();
+                List<String> listx = Lists.newArrayList();
 
                 for (ResourcePackListWidget.ResourcePackEntry resourcePackEntry : this.enabledPacks.children()) {
-                    listx.add(resourcePackEntry.getPack());
+                    listx.add(resourcePackEntry.getPack().getName());
                 }
 
                 Collections.reverse(listx);
-                this.client.getResourcePackManager().setEnabledProfiles(listx);
+                resourcePackManager.setEnabledProfiles(listx);
                 this.gameOptions.resourcePacks.clear();
                 this.gameOptions.incompatibleResourcePacks.clear();
 
-                for (ClientResourcePackProfile clientResourcePackProfile : listx) {
+                for (ClientResourcePackProfile clientResourcePackProfile : resourcePackManager.getEnabledProfiles()) {
                     if (!clientResourcePackProfile.isPinned()) {
                         this.gameOptions.resourcePacks.add(clientResourcePackProfile.getName());
                         if (!clientResourcePackProfile.getCompatibility().isCompatible()) {
@@ -90,7 +91,6 @@ public class ResourcePackOptionsScreen extends GameOptionsScreen {
         if (!this.dirty) {
             this.availablePacks.children().clear();
             this.enabledPacks.children().clear();
-            ResourcePackManager<ClientResourcePackProfile> resourcePackManager = this.client.getResourcePackManager();
             resourcePackManager.scanPacks();
             List<ClientResourcePackProfile> list = Lists.newArrayList(resourcePackManager.getProfiles());
             list.removeAll(resourcePackManager.getEnabledProfiles());

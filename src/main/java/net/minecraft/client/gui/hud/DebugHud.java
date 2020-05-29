@@ -238,7 +238,7 @@ public class DebugHud extends DrawableHelper {
             list.add(string8);
         }
 
-        list.add(this.client.world.method_27983().getValue() + " FC: " + longSet.size());
+        list.add(this.client.world.getRegistryKey().getValue() + " FC: " + longSet.size());
         list.add("");
         list.add(
             String.format(
@@ -376,7 +376,7 @@ public class DebugHud extends DrawableHelper {
     @Nullable
     private ServerWorld getServerWorld() {
         IntegratedServer integratedServer = this.client.getServer();
-        return integratedServer != null ? integratedServer.getWorld(this.client.world.method_27983()) : null;
+        return integratedServer != null ? integratedServer.getWorld(this.client.world.getRegistryKey()) : null;
     }
 
     @Nullable
@@ -387,7 +387,7 @@ public class DebugHud extends DrawableHelper {
 
     private World getWorld() {
         return DataFixUtils.orElse(
-            Optional.ofNullable(this.client.getServer()).map(integratedServer -> integratedServer.getWorld(this.client.world.method_27983())),
+            Optional.ofNullable(this.client.getServer()).map(integratedServer -> integratedServer.getWorld(this.client.world.getRegistryKey())),
             this.client.world
         );
     }

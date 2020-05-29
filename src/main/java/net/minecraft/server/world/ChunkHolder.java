@@ -55,13 +55,13 @@ public class ChunkHolder {
     private final short[] blockUpdatePositions = new short[64];
     private int blockUpdateCount;
     private int sectionsNeedingUpdateMask;
-    private int lightSentWithBlocksBits;
     private int blockLightUpdateBits;
     private int skyLightUpdateBits;
     private final LightingProvider lightingProvider;
     private final ChunkHolder.LevelUpdateListener levelUpdateListener;
     private final ChunkHolder.PlayersWatchingChunkProvider playersWatchingChunkProvider;
     private boolean ticking;
+    private boolean field_25344;
 
     public ChunkHolder(
         ChunkPos pos,
@@ -142,20 +142,23 @@ public class ChunkHolder {
         return this.future;
     }
 
-    public void markForBlockUpdate(int x, int y, int z) {
+    public void markForBlockUpdate(ServerChunkManager serverChunkManager, int i, int j, int k) {
         WorldChunk worldChunk = this.getWorldChunk();
         if (worldChunk != null) {
-            this.sectionsNeedingUpdateMask |= 1 << (y >> 4);
+            this.sectionsNeedingUpdateMask |= 1 << (j >> 4);
             if (this.blockUpdateCount < 64) {
-                short s = (short)(x << 12 | z << 8 | y);
+                short s = (short)(i << 12 | k << 8 | j);
 
-                for (int i = 0; i < this.blockUpdateCount; i++) {
-                    if (this.blockUpdatePositions[i] == s) {
+                for (int l = 0; l < this.blockUpdateCount; l++) {
+                    if (this.blockUpdatePositions[l] == s) {
                         return;
                     }
                 }
 
                 this.blockUpdatePositions[this.blockUpdateCount++] = s;
+                if (this.blockUpdateCount == 64) {
+                    serverChunkManager.method_29482(this.pos.x, this.pos.z);
+                }
             }
         }
     }
@@ -175,36 +178,17 @@ public class ChunkHolder {
     public void flushUpdates(WorldChunk worldChunk) {
         if (this.blockUpdateCount != 0 || this.skyLightUpdateBits != 0 || this.blockLightUpdateBits != 0) {
             World world = worldChunk.getWorld();
-            if (this.blockUpdateCount == 64) {
-                this.lightSentWithBlocksBits = -1;
-            }
-
-            if (this.skyLightUpdateBits != 0 || this.blockLightUpdateBits != 0) {
+            if ((this.field_25344 || this.blockUpdateCount == 64) && (this.skyLightUpdateBits != 0 || this.blockLightUpdateBits != 0)) {
                 this.sendPacketToPlayersWatching(
-                    new LightUpdateS2CPacket(
-                        worldChunk.getPos(),
-                        this.lightingProvider,
-                        this.skyLightUpdateBits & ~this.lightSentWithBlocksBits,
-                        this.blockLightUpdateBits & ~this.lightSentWithBlocksBits
-                    ),
-                    true
+                    new LightUpdateS2CPacket(worldChunk.getPos(), this.lightingProvider, this.skyLightUpdateBits, this.blockLightUpdateBits), false
                 );
-                int i = this.skyLightUpdateBits & this.lightSentWithBlocksBits;
-                int j = this.blockLightUpdateBits & this.lightSentWithBlocksBits;
-                if (i != 0 || j != 0) {
-                    this.sendPacketToPlayersWatching(new LightUpdateS2CPacket(worldChunk.getPos(), this.lightingProvider, i, j), false);
-                }
-
-                this.skyLightUpdateBits = 0;
-                this.blockLightUpdateBits = 0;
-                this.lightSentWithBlocksBits = this.lightSentWithBlocksBits & ~(this.skyLightUpdateBits & this.blockLightUpdateBits);
             }
 
             if (this.blockUpdateCount == 1) {
-                int k = (this.blockUpdatePositions[0] >> 12 & 15) + this.pos.x * 16;
-                int l = this.blockUpdatePositions[0] & 255;
-                int m = (this.blockUpdatePositions[0] >> 8 & 15) + this.pos.z * 16;
-                BlockPos blockPos = new BlockPos(k, l, m);
+                int i = (this.blockUpdatePositions[0] >> 12 & 15) + this.pos.x * 16;
+                int j = this.blockUpdatePositions[0] & 255;
+                int k = (this.blockUpdatePositions[0] >> 8 & 15) + this.pos.z * 16;
+                BlockPos blockPos = new BlockPos(i, j, k);
                 this.sendPacketToPlayersWatching(new BlockUpdateS2CPacket(world, blockPos), false);
                 if (world.getBlockState(blockPos).getBlock().hasBlockEntity()) {
                     this.sendBlockEntityUpdatePacket(world, blockPos);
@@ -214,11 +198,11 @@ public class ChunkHolder {
             } else if (this.blockUpdateCount != 0) {
                 this.sendPacketToPlayersWatching(new ChunkDeltaUpdateS2CPacket(this.blockUpdateCount, this.blockUpdatePositions, worldChunk), false);
 
-                for (int n = 0; n < this.blockUpdateCount; n++) {
-                    int o = (this.blockUpdatePositions[n] >> 12 & 15) + this.pos.x * 16;
-                    int p = this.blockUpdatePositions[n] & 255;
-                    int q = (this.blockUpdatePositions[n] >> 8 & 15) + this.pos.z * 16;
-                    BlockPos blockPos2 = new BlockPos(o, p, q);
+                for (int l = 0; l < this.blockUpdateCount; l++) {
+                    int m = (this.blockUpdatePositions[l] >> 12 & 15) + this.pos.x * 16;
+                    int n = this.blockUpdatePositions[l] & 255;
+                    int o = (this.blockUpdatePositions[l] >> 8 & 15) + this.pos.z * 16;
+                    BlockPos blockPos2 = new BlockPos(m, n, o);
                     if (world.getBlockState(blockPos2).getBlock().hasBlockEntity()) {
                         this.sendBlockEntityUpdatePacket(world, blockPos2);
                     }
@@ -227,6 +211,9 @@ public class ChunkHolder {
 
             this.blockUpdateCount = 0;
             this.sectionsNeedingUpdateMask = 0;
+            this.field_25344 = false;
+            this.skyLightUpdateBits = 0;
+            this.blockLightUpdateBits = 0;
         }
     }
 
@@ -394,6 +381,10 @@ public class ChunkHolder {
         }
 
         this.updateFuture(CompletableFuture.completedFuture(Either.left(readOnlyChunk.getWrappedChunk())));
+    }
+
+    public void method_29481() {
+        this.field_25344 = true;
     }
 
     public enum LevelType {

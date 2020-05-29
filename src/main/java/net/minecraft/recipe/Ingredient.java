@@ -23,8 +23,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
+import net.minecraft.tag.TagContainers;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.registry.Registry;
@@ -175,7 +175,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         if (json.has("tag")) {
             Identifier identifier2 = new Identifier(JsonHelper.getString(json, "tag"));
-            Tag<Item> tag = ItemTags.getContainer().get(identifier2);
+            Tag<Item> tag = TagContainers.instance().items().get(identifier2);
             if (tag == null) {
                 throw new JsonSyntaxException("Unknown item tag '" + identifier2 + "'");
             } else {
@@ -233,7 +233,7 @@ public final class Ingredient implements Predicate<ItemStack> {
         @Override
         public JsonObject toJson() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", ItemTags.getContainer().checkId(this.tag).toString());
+            jsonObject.addProperty("tag", TagContainers.instance().items().checkId(this.tag).toString());
             return jsonObject;
         }
     }

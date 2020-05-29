@@ -250,7 +250,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     public static Optional<Vec3d> canWakeUpAt(EntityType<?> type, WorldView world, BlockPos pos) {
         VoxelShape voxelShape = world.getBlockState(pos).getCollisionShape(world, pos);
-        if (voxelShape.getMaximum(Direction.Axis.Y) > 0.4375) {
+        if (voxelShape.getMax(Direction.Axis.Y) > 0.4375) {
             return Optional.empty();
         }
 
@@ -265,7 +265,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             return Optional.empty();
         }
 
-        double d = mutable.getY() + voxelShape2.getMaximum(Direction.Axis.Y) + 2.0E-7;
+        double d = mutable.getY() + voxelShape2.getMax(Direction.Axis.Y) + 2.0E-7;
         if (pos.getY() - d > 2.0) {
             return Optional.empty();
         }

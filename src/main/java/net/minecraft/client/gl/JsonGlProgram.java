@@ -7,6 +7,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -286,21 +288,22 @@ public class JsonGlProgram implements GlProgram, AutoCloseable {
 
     private void finalizeUniformsAndSamplers() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        int i = 0;
+        IntList intList = new IntArrayList();
 
-        for (int j = 0; i < this.samplerNames.size(); j++) {
+        for (int i = 0; i < this.samplerNames.size(); i++) {
             String string = this.samplerNames.get(i);
-            int k = GlUniform.getUniformLocation(this.programRef, string);
-            if (k == -1) {
-                LOGGER.warn("Shader {}could not find sampler named {} in the specified shader program.", this.name, string);
+            int j = GlUniform.getUniformLocation(this.programRef, string);
+            if (j == -1) {
+                LOGGER.warn("Shader {} could not find sampler named {} in the specified shader program.", this.name, string);
                 this.samplerBinds.remove(string);
-                this.samplerNames.remove(j);
-                j--;
+                intList.add(i);
             } else {
-                this.samplerShaderLocs.add(k);
+                this.samplerShaderLocs.add(j);
             }
+        }
 
-            i++;
+        for (int k = intList.size() - 1; k >= 0; k--) {
+            this.samplerNames.remove(intList.getInt(k));
         }
 
         for (GlUniform glUniform : this.uniformData) {

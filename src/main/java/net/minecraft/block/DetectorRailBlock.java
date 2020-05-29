@@ -83,7 +83,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
             this.updateNearbyRails(world, pos, blockState, true);
             world.updateNeighborsAlways(pos, this);
             world.updateNeighborsAlways(pos.down(), this);
-            world.checkBlockRerender(pos, state, blockState);
+            world.scheduleBlockRerenderIfNeeded(pos, state, blockState);
         }
 
         if (!bl2 && bl) {
@@ -92,7 +92,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
             this.updateNearbyRails(world, pos, blockState2, false);
             world.updateNeighborsAlways(pos, this);
             world.updateNeighborsAlways(pos.down(), this);
-            world.checkBlockRerender(pos, state, blockState2);
+            world.scheduleBlockRerenderIfNeeded(pos, state, blockState2);
         }
 
         if (bl2) {

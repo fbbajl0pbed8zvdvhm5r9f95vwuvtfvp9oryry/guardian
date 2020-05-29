@@ -38,7 +38,7 @@ public abstract class AbstractFurnaceBlock extends BlockWithEntity {
         }
 
         this.openScreen(world, pos, player);
-        return ActionResult.SUCCESS;
+        return ActionResult.CONSUME;
     }
 
     protected abstract void openScreen(World world, BlockPos pos, PlayerEntity player);

@@ -170,43 +170,17 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
-    public int clearItem(Predicate<ItemStack> itemPredicate, int amount) {
-        int i = 0;
-
-        for (int j = 0; j < this.size(); j++) {
-            ItemStack itemStack = this.getStack(j);
-            if (!itemStack.isEmpty() && itemPredicate.test(itemStack)) {
-                int k = amount <= 0 ? itemStack.getCount() : Math.min(amount - i, itemStack.getCount());
-                i += k;
-                if (amount != 0) {
-                    itemStack.decrement(k);
-                    if (itemStack.isEmpty()) {
-                        this.setStack(j, ItemStack.EMPTY);
-                    }
-
-                    if (amount > 0 && i >= amount) {
-                        return i;
-                    }
-                }
-            }
+    public int method_29280(Predicate<ItemStack> predicate, int i, Inventory inventory) {
+        int j = 0;
+        boolean bl = i == 0;
+        j += Inventories.method_29234(this, predicate, i - j, bl);
+        j += Inventories.method_29234(inventory, predicate, i - j, bl);
+        j += Inventories.method_29235(this.cursorStack, predicate, i - j, bl);
+        if (this.cursorStack.isEmpty()) {
+            this.cursorStack = ItemStack.EMPTY;
         }
 
-        if (!this.cursorStack.isEmpty() && itemPredicate.test(this.cursorStack)) {
-            int l = amount <= 0 ? this.cursorStack.getCount() : Math.min(amount - i, this.cursorStack.getCount());
-            i += l;
-            if (amount != 0) {
-                this.cursorStack.decrement(l);
-                if (this.cursorStack.isEmpty()) {
-                    this.cursorStack = ItemStack.EMPTY;
-                }
-
-                if (amount > 0 && i >= amount) {
-                    return i;
-                }
-            }
-        }
-
-        return i;
+        return j;
     }
 
     private int addStack(ItemStack stack) {
@@ -525,15 +499,6 @@ public class PlayerInventory implements Inventory, Nameable {
         return new TranslatableText("container.inventory");
     }
 
-    public boolean isUsingEffectiveTool(BlockState state) {
-        return this.getStack(this.selectedSlot).isEffectiveOn(state);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmorStack(int slot) {
-        return this.armor.get(slot);
-    }
-
     public void damageArmor(DamageSource damageSource, float f) {
         if (!(f <= 0.0F)) {
             f /= 4.0F;
@@ -553,6 +518,11 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmorStack(int slot) {
+        return this.armor.get(slot);
+    }
+
     public void dropAll() {
         for (List<ItemStack> list : this.combinedInventory) {
             for (int i = 0; i < list.size(); i++) {
@@ -570,13 +540,13 @@ public class PlayerInventory implements Inventory, Nameable {
         this.changeCount++;
     }
 
-    public void setCursorStack(ItemStack stack) {
-        this.cursorStack = stack;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getChangeCount() {
         return this.changeCount;
+    }
+
+    public void setCursorStack(ItemStack stack) {
+        this.cursorStack = stack;
     }
 
     public ItemStack getCursorStack() {
@@ -600,14 +570,6 @@ public class PlayerInventory implements Inventory, Nameable {
         return false;
     }
 
-    public void clone(PlayerInventory other) {
-        for (int i = 0; i < this.size(); i++) {
-            this.setStack(i, other.getStack(i));
-        }
-
-        this.selectedSlot = other.selectedSlot;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean contains(Tag<Item> tag) {
         for (List<ItemStack> list : this.combinedInventory) {
@@ -619,6 +581,14 @@ public class PlayerInventory implements Inventory, Nameable {
         }
 
         return false;
+    }
+
+    public void clone(PlayerInventory other) {
+        for (int i = 0; i < this.size(); i++) {
+            this.setStack(i, other.getStack(i));
+        }
+
+        this.selectedSlot = other.selectedSlot;
     }
 
     @Override

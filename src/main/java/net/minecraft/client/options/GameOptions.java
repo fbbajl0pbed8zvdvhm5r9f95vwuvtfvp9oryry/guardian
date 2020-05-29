@@ -717,8 +717,7 @@ public class GameOptions {
     }
 
     public void addResourcePackProfilesToManager(ResourcePackManager<ClientResourcePackProfile> manager) {
-        manager.scanPacks();
-        Set<ClientResourcePackProfile> set = Sets.newLinkedHashSet();
+        Set<String> set = Sets.newLinkedHashSet();
         Iterator<String> iterator = this.resourcePacks.iterator();
 
         while (iterator.hasNext()) {
@@ -738,7 +737,7 @@ public class GameOptions {
                 LOGGER.info("Removed resource pack {} from incompatibility list because it's now compatible", string);
                 this.incompatibleResourcePacks.remove(string);
             } else {
-                set.add(clientResourcePackProfile);
+                set.add(clientResourcePackProfile.getName());
             }
         }
 

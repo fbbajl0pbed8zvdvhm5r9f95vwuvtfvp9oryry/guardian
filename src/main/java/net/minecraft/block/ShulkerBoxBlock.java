@@ -74,7 +74,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
         }
 
         if (player.isSpectator()) {
-            return ActionResult.SUCCESS;
+            return ActionResult.CONSUME;
         }
 
         BlockEntity blockEntity = world.getBlockEntity(pos);
@@ -94,7 +94,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
                 PiglinBrain.onGoldBlockBroken(player);
             }
 
-            return ActionResult.SUCCESS;
+            return ActionResult.CONSUME;
         } else {
             return ActionResult.PASS;
         }

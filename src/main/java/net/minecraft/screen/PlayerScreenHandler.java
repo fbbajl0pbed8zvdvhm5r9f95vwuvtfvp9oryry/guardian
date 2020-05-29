@@ -220,5 +220,9 @@ public class PlayerScreenHandler extends AbstractRecipeScreenHandler<CraftingInv
     public int getCraftingSlotCount() {
         return 5;
     }
+
+    public CraftingInventory method_29281() {
+        return this.craftingInput;
+    }
 }
 
