@@ -16,15 +16,14 @@ import net.minecraft.locale.Language;
 import net.minecraft.world.entity.Entity;
 
 public class TranslatableComponent extends BaseComponent implements ContextAwareComponent {
-    private static final Language DEFAULT_LANGUAGE = new Language();
     private static final Object[] NO_ARGS = new Object[0];
-    private static final Language LANGUAGE = Language.getInstance();
-    private static final TextComponent TEXT_PERCENT = new TextComponent("%");
-    private static final TextComponent TEXT_NULL = new TextComponent("null");
+    private static final FormattedText TEXT_PERCENT = FormattedText.of("%");
+    private static final FormattedText TEXT_NULL = FormattedText.of("null");
     private final String key;
     private final Object[] args;
-    private long decomposedLanguageTime = -1L;
-    private final List<Component> decomposedParts = Lists.newArrayList();
+    @Nullable
+    private Language decomposedWith;
+    private final List<FormattedText> decomposedParts = Lists.newArrayList();
     private static final Pattern FORMAT_PATTERN = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
     public TranslatableComponent(String string) {
@@ -37,24 +36,24 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
         this.args = objects;
     }
 
-    private synchronized void decompose() {
-        long l = LANGUAGE.getLastUpdateTime();
-        if (l != this.decomposedLanguageTime) {
-            this.decomposedLanguageTime = l;
+    private void decompose() {
+        Language language = Language.getInstance();
+        if (language != this.decomposedWith) {
+            this.decomposedWith = language;
             this.decomposedParts.clear();
-            String string = LANGUAGE.getElement(this.key);
+            String string = language.getOrDefault(this.key);
 
             try {
-                this.decomposeTemplate(string);
-            } catch (TranslatableFormatException var5) {
+                this.decomposeTemplate(language.reorder(string, true), language);
+            } catch (TranslatableFormatException var4) {
                 this.decomposedParts.clear();
-                this.decomposedParts.add(new TextComponent(string));
+                this.decomposedParts.add(FormattedText.of(string));
             }
 
         }
     }
 
-    private void decomposeTemplate(String string) {
+    private void decomposeTemplate(String string, Language language) {
         Matcher matcher = FORMAT_PATTERN.matcher(string);
 
         try {
@@ -72,7 +71,7 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
                         throw new IllegalArgumentException();
                     }
 
-                    this.decomposedParts.add(new TextComponent(string3));
+                    this.decomposedParts.add(FormattedText.of(string3));
                 }
 
                 string3 = matcher.group(2);
@@ -87,7 +86,7 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
                     String string5 = matcher.group(1);
                     int m = string5 != null ? Integer.parseInt(string5) - 1 : i++;
                     if (m < this.args.length) {
-                        this.decomposedParts.add(this.getComponent(m));
+                        this.decomposedParts.add(this.getArgument(m, language));
                     }
                 }
             }
@@ -98,27 +97,24 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
                     throw new IllegalArgumentException();
                 }
 
-                this.decomposedParts.add(new TextComponent(string6));
+                this.decomposedParts.add(FormattedText.of(string6));
             }
 
-        } catch (IllegalArgumentException var11) {
-            throw new TranslatableFormatException(this, var11);
+        } catch (IllegalArgumentException var12) {
+            throw new TranslatableFormatException(this, var12);
         }
     }
 
-    private Component getComponent(int i) {
+    private FormattedText getArgument(int i, Language language) {
         if (i >= this.args.length) {
             throw new TranslatableFormatException(this, i);
         } else {
             Object object = this.args[i];
-            Object component2;
             if (object instanceof Component) {
-                component2 = (Component)object;
+                return (Component)object;
             } else {
-                component2 = object == null ? TEXT_NULL : new TextComponent(object.toString());
+                return object == null ? TEXT_NULL : FormattedText.of(language.reorder(object.toString(), false));
             }
-
-            return (Component)component2;
         }
     }
 
@@ -127,7 +123,7 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
     }
 
     @Environment(EnvType.CLIENT)
-    public <T> Optional<T> visitSelf(Component.StyledContentConsumer<T> styledContentConsumer, Style style) {
+    public <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         this.decompose();
         Iterator var3 = this.decomposedParts.iterator();
 
@@ -137,14 +133,14 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
                 return Optional.empty();
             }
 
-            Component component = (Component)var3.next();
-            optional = component.visit(styledContentConsumer, style);
+            FormattedText formattedText = (FormattedText)var3.next();
+            optional = formattedText.visit(styledContentConsumer, style);
         } while(!optional.isPresent());
 
         return optional;
     }
 
-    public <T> Optional<T> visitSelf(Component.ContentConsumer<T> contentConsumer) {
+    public <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> contentConsumer) {
         this.decompose();
         Iterator var2 = this.decomposedParts.iterator();
 
@@ -154,8 +150,8 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
                 return Optional.empty();
             }
 
-            Component component = (Component)var2.next();
-            optional = component.visit(contentConsumer);
+            FormattedText formattedText = (FormattedText)var2.next();
+            optional = formattedText.visit(contentConsumer);
         } while(!optional.isPresent());
 
         return optional;

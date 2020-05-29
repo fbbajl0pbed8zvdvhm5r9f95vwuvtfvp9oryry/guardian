@@ -28,11 +28,8 @@ import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LowerCaseEnumTypeAdapterFactory;
-import net.minecraft.util.Unit;
 
-public interface Component extends Message {
-    Optional<Unit> STOP_ITERATION = Optional.of(Unit.INSTANCE);
-
+public interface Component extends Message, FormattedText {
     Style getStyle();
 
     String getContents();
@@ -67,7 +64,7 @@ public interface Component extends Message {
     MutableComponent mutableCopy();
 
     @Environment(EnvType.CLIENT)
-    default <T> Optional<T> visit(StyledContentConsumer<T> styledContentConsumer, Style style) {
+    default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         Style style2 = this.getStyle().applyTo(style);
         Optional<T> optional = this.visitSelf(styledContentConsumer, style2);
         if (optional.isPresent()) {
@@ -89,7 +86,7 @@ public interface Component extends Message {
         }
     }
 
-    default <T> Optional<T> visit(ContentConsumer<T> contentConsumer) {
+    default <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
         Optional<T> optional = this.visitSelf(contentConsumer);
         if (optional.isPresent()) {
             return optional;
@@ -110,12 +107,12 @@ public interface Component extends Message {
         }
     }
 
-    default <T> Optional<T> visitSelf(ContentConsumer<T> contentConsumer) {
+    default <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> contentConsumer) {
         return contentConsumer.accept(this.getContents());
     }
 
     @Environment(EnvType.CLIENT)
-    default <T> Optional<T> visitSelf(StyledContentConsumer<T> styledContentConsumer, Style style) {
+    default <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         return styledContentConsumer.accept(style, this.getContents());
     }
 
@@ -381,15 +378,6 @@ public interface Component extends Message {
                 throw new IllegalStateException("Couldn't read position of JsonReader", var2);
             }
         }
-    }
-
-    public interface ContentConsumer<T> {
-        Optional<T> accept(String var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface StyledContentConsumer<T> {
-        Optional<T> accept(Style var1, String var2);
     }
 }
 

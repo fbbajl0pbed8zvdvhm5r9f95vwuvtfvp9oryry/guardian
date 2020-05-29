@@ -17,9 +17,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.Level;
 
-public class DimensionTypeArgument implements ArgumentType<ResourceLocation> {
+public class DimensionArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES;
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE;
 
@@ -28,21 +28,21 @@ public class DimensionTypeArgument implements ArgumentType<ResourceLocation> {
     }
 
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider ? SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider)commandContext.getSource()).registryAccess().dimensionTypes().keySet().stream(), suggestionsBuilder) : Suggestions.empty();
+        return commandContext.getSource() instanceof SharedSuggestionProvider ? SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider)commandContext.getSource()).levels().stream().map(ResourceKey::location), suggestionsBuilder) : Suggestions.empty();
     }
 
     public Collection<String> getExamples() {
         return EXAMPLES;
     }
 
-    public static DimensionTypeArgument dimension() {
-        return new DimensionTypeArgument();
+    public static DimensionArgument dimension() {
+        return new DimensionArgument();
     }
 
-    public static ResourceKey<DimensionType> getDimension(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static ResourceKey<Level> getDimension(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         ResourceLocation resourceLocation = (ResourceLocation)commandContext.getArgument(string, ResourceLocation.class);
-        ResourceKey<DimensionType> resourceKey = ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, resourceLocation);
-        if (!((CommandSourceStack)commandContext.getSource()).getServer().registryAccess().dimensionTypes().containsKey(resourceKey)) {
+        ResourceKey<Level> resourceKey = ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocation);
+        if (((CommandSourceStack)commandContext.getSource()).getServer().getLevel(resourceKey) == null) {
             throw ERROR_INVALID_VALUE.create(resourceLocation);
         } else {
             return resourceKey;
@@ -50,7 +50,7 @@ public class DimensionTypeArgument implements ArgumentType<ResourceLocation> {
     }
 
     static {
-        EXAMPLES = (Collection)Stream.of(DimensionType.OVERWORLD_LOCATION, DimensionType.NETHER_LOCATION).map((resourceKey) -> {
+        EXAMPLES = (Collection)Stream.of(Level.OVERWORLD, Level.NETHER).map((resourceKey) -> {
             return resourceKey.location().toString();
         }).collect(Collectors.toList());
         ERROR_INVALID_VALUE = new DynamicCommandExceptionType((object) -> {

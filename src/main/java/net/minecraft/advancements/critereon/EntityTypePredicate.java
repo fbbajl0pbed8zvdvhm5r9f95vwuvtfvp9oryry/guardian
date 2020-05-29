@@ -8,7 +8,7 @@ import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.SerializationTags;
 import net.minecraft.tags.Tag;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
@@ -35,7 +35,7 @@ public abstract class EntityTypePredicate {
             ResourceLocation resourceLocation2;
             if (string.startsWith("#")) {
                 resourceLocation2 = new ResourceLocation(string.substring(1));
-                return new TagPredicate(EntityTypeTags.getAllTags().getTagOrEmpty(resourceLocation2));
+                return new TagPredicate(SerializationTags.getInstance().getEntityTypes().getTagOrEmpty(resourceLocation2));
             } else {
                 resourceLocation2 = new ResourceLocation(string);
                 EntityType<?> entityType = (EntityType)Registry.ENTITY_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
@@ -68,7 +68,7 @@ public abstract class EntityTypePredicate {
         }
 
         public JsonElement serializeToJson() {
-            return new JsonPrimitive("#" + EntityTypeTags.getAllTags().getIdOrThrow(this.tag));
+            return new JsonPrimitive("#" + SerializationTags.getInstance().getEntityTypes().getIdOrThrow(this.tag));
         }
     }
 

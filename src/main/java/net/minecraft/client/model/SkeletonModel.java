@@ -71,14 +71,7 @@ public class SkeletonModel<T extends Mob & RangedAttackMob> extends HumanoidMode
             var10000.xRot -= k * 1.2F - l * 0.4F;
             var10000 = this.leftArm;
             var10000.xRot -= k * 1.2F - l * 0.4F;
-            var10000 = this.rightArm;
-            var10000.zRot += Mth.cos(h * 0.09F) * 0.05F + 0.05F;
-            var10000 = this.leftArm;
-            var10000.zRot -= Mth.cos(h * 0.09F) * 0.05F + 0.05F;
-            var10000 = this.rightArm;
-            var10000.xRot += Mth.sin(h * 0.067F) * 0.05F;
-            var10000 = this.leftArm;
-            var10000.xRot -= Mth.sin(h * 0.067F) * 0.05F;
+            AnimationUtils.bobArms(this.rightArm, this.leftArm, h);
         }
 
     }

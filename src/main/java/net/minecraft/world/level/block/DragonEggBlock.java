@@ -28,7 +28,7 @@ public class DragonEggBlock extends FallingBlock {
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         this.teleport(blockState, level, blockPos);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {

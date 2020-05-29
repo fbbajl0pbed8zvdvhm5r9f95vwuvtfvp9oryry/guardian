@@ -1832,11 +1832,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void travel(Vec3 vec3) {
-        double d;
-        float j;
-        double e;
         if (this.isEffectiveAi() || this.isControlledByLocalInstance()) {
-            d = 0.08;
+            double d = 0.08;
             boolean bl = this.getDeltaMovement().y <= 0.0;
             if (bl && this.hasEffect(MobEffects.SLOW_FALLING)) {
                 d = 0.01;
@@ -1844,6 +1841,8 @@ public abstract class LivingEntity extends Entity {
             }
 
             FluidState fluidState = this.level.getFluidState(this.blockPosition());
+            float j;
+            double e;
             if (this.isInWater() && (!(this instanceof Player) || !((Player)this).abilities.flying) && !this.canStandOnFluid(fluidState.getType())) {
                 e = this.getY();
                 j = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
@@ -1959,17 +1958,21 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
-        this.animationSpeedOld = this.animationSpeed;
-        d = this.getX() - this.xo;
-        double x = this.getZ() - this.zo;
-        e = this instanceof FlyingAnimal ? this.getY() - this.yo : 0.0;
-        j = Mth.sqrt(d * d + e * e + x * x) * 4.0F;
-        if (j > 1.0F) {
-            j = 1.0F;
+        this.calculateEntityAnimation(this, this instanceof FlyingAnimal);
+    }
+
+    public void calculateEntityAnimation(LivingEntity livingEntity, boolean bl) {
+        livingEntity.animationSpeedOld = livingEntity.animationSpeed;
+        double d = livingEntity.getX() - livingEntity.xo;
+        double e = bl ? livingEntity.getY() - livingEntity.yo : 0.0;
+        double f = livingEntity.getZ() - livingEntity.zo;
+        float g = Mth.sqrt(d * d + e * e + f * f) * 4.0F;
+        if (g > 1.0F) {
+            g = 1.0F;
         }
 
-        this.animationSpeed += (j - this.animationSpeed) * 0.4F;
-        this.animationPosition += this.animationSpeed;
+        livingEntity.animationSpeed += (g - livingEntity.animationSpeed) * 0.4F;
+        livingEntity.animationPosition += livingEntity.animationSpeed;
     }
 
     public Vec3 handleRelativeFrictionAndCalculateMovement(Vec3 vec3, float f) {
@@ -2283,10 +2286,11 @@ public abstract class LivingEntity extends Entity {
         if (this.jumping) {
             double k = this.getFluidHeight(FluidTags.WATER);
             boolean bl = this.isInWater() && k > 0.0;
-            if (!bl || this.onGround && !(k > 0.4)) {
+            double l = this.getFluidJumpThreshold();
+            if (!bl || this.onGround && !(k > l)) {
                 if (this.isInLava()) {
                     this.jumpInLiquid(FluidTags.LAVA);
-                } else if ((this.onGround || bl && k <= 0.4) && this.noJumpDelay == 0) {
+                } else if ((this.onGround || bl && k <= l) && this.noJumpDelay == 0) {
                     this.jumpFromGround();
                     this.noJumpDelay = 10;
                 }
@@ -2427,6 +2431,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.lerpX = d;
@@ -2441,10 +2449,6 @@ public abstract class LivingEntity extends Entity {
     public void lerpHeadTo(float f, int i) {
         this.lyHeadRot = (double)f;
         this.lerpHeadSteps = i;
-    }
-
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
     }
 
     public void take(Entity entity, int i) {
@@ -2464,6 +2468,10 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.yHeadRot : Mth.lerp(f, this.yHeadRotO, this.yHeadRot);
     }
 
+    public boolean isEffectiveAi() {
+        return !this.level.isClientSide;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAttackAnim(float f) {
         float g = this.attackAnim - this.oAttackAnim;
@@ -2472,10 +2480,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.oAttackAnim + g * f;
-    }
-
-    public boolean isEffectiveAi() {
-        return !this.level.isClientSide;
     }
 
     public boolean isPickable() {
@@ -2721,11 +2725,6 @@ public abstract class LivingEntity extends Entity {
         return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFallFlyingTicks() {
-        return this.fallFlyTicks;
-    }
-
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
         double g = this.getX();
         double h = this.getY();
@@ -2772,6 +2771,11 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFallFlyingTicks() {
+        return this.fallFlyTicks;
+    }
+
     public boolean isAffectedByPotions() {
         return true;
     }
@@ -2780,12 +2784,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    public boolean canTakeItem(ItemStack itemStack) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
+    }
+
+    public boolean canTakeItem(ItemStack itemStack) {
+        return false;
     }
 
     public Packet<?> getAddEntityPacket() {
@@ -2868,15 +2872,15 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPos();
     }
 
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getBedOrientation() {
         BlockPos blockPos = (BlockPos)this.getSleepingPos().orElse((Object)null);
         return blockPos != null ? BedBlock.getBedOrientation(this.level, blockPos) : null;
-    }
-
-    public boolean isInWall() {
-        return !this.isSleeping() && super.isInWall();
     }
 
     protected final float getEyeHeight(Pose pose, EntityDimensions entityDimensions) {

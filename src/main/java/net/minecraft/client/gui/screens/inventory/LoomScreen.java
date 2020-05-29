@@ -55,16 +55,12 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         this.startIndex = 1;
         this.flag = BannerRenderer.makeFlag();
         loomMenu.registerUpdateListener(this::containerChanged);
+        this.titleLabelY -= 2;
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         super.render(poseStack, i, j, f);
         this.renderTooltip(poseStack, i, j);
-    }
-
-    protected void renderLabels(PoseStack poseStack, int i, int j) {
-        this.font.draw(poseStack, this.title, 8.0F, 4.0F, 4210752);
-        this.font.draw(poseStack, this.inventory.getDisplayName(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
     }
 
     protected void renderBg(PoseStack poseStack, float f, int i, int j) {

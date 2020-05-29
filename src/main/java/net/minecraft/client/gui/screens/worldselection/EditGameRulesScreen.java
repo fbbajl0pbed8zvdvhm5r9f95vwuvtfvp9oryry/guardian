@@ -24,6 +24,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -37,7 +38,7 @@ public class EditGameRulesScreen extends Screen {
     private final Set<RuleEntry> invalidEntries = Sets.newHashSet();
     private Button doneButton;
     @Nullable
-    private List<Component> tooltip;
+    private List<FormattedText> tooltip;
     private final GameRules gameRules;
 
     public EditGameRulesScreen(GameRules gameRules, Consumer<Optional<GameRules>> consumer) {
@@ -78,7 +79,7 @@ public class EditGameRulesScreen extends Screen {
 
     }
 
-    private void setTooltip(@Nullable List<Component> list) {
+    private void setTooltip(@Nullable List<FormattedText> list) {
         this.tooltip = list;
     }
 
@@ -124,7 +125,7 @@ public class EditGameRulesScreen extends Screen {
                     ImmutableList list2;
                     String string4;
                     if (I18n.exists(string2)) {
-                        ImmutableList.Builder<Component> builder = ImmutableList.builder().add((Object)component2);
+                        ImmutableList.Builder<FormattedText> builder = ImmutableList.builder().add((Object)component2);
                         Component component4 = new TranslatableComponent(string2);
                         EditGameRulesScreen.this.font.split(component4, 150).forEach(builder::add);
                         list2 = builder.add((Object)component3).build();
@@ -165,7 +166,7 @@ public class EditGameRulesScreen extends Screen {
         private final EditBox input;
         private final List<? extends GuiEventListener> children;
 
-        public IntegerRuleEntry(Component component, List<Component> list, String string, GameRules.IntegerValue integerValue) {
+        public IntegerRuleEntry(Component component, List<FormattedText> list, String string, GameRules.IntegerValue integerValue) {
             super(list);
             this.label = component;
             this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 42, 20, component.mutableCopy().append("\n").append(string).append("\n"));
@@ -184,7 +185,7 @@ public class EditGameRulesScreen extends Screen {
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            EditGameRulesScreen.this.minecraft.font.draw(poseStack, this.label, (float)k, (float)(j + 5), 16777215);
+            EditGameRulesScreen.this.minecraft.font.draw(poseStack, (FormattedText)this.label, (float)k, (float)(j + 5), 16777215);
             this.input.x = k + l - 44;
             this.input.y = j;
             this.input.render(poseStack, n, o, f);
@@ -198,7 +199,7 @@ public class EditGameRulesScreen extends Screen {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface EntryFactory<T extends GameRules.Value<T>> {
-        RuleEntry create(Component var1, List<Component> var2, String var3, T var4);
+        RuleEntry create(Component var1, List<FormattedText> var2, String var3, T var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -206,7 +207,7 @@ public class EditGameRulesScreen extends Screen {
         private final Button checkbox;
         private final List<? extends GuiEventListener> children;
 
-        public BooleanRuleEntry(Component component, List<Component> list, final String string, GameRules.BooleanValue booleanValue) {
+        public BooleanRuleEntry(Component component, List<FormattedText> list, final String string, GameRules.BooleanValue booleanValue) {
             super(list);
             this.checkbox = new Button(10, 5, 220, 20, this.getMessage(component, booleanValue.get()), (button) -> {
                 boolean bl = !booleanValue.get();
@@ -256,9 +257,9 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public abstract class RuleEntry extends ContainerObjectSelectionList.Entry<RuleEntry> {
         @Nullable
-        private final List<Component> tooltip;
+        private final List<FormattedText> tooltip;
 
-        public RuleEntry(List<Component> list) {
+        public RuleEntry(List<FormattedText> list) {
             this.tooltip = list;
         }
     }

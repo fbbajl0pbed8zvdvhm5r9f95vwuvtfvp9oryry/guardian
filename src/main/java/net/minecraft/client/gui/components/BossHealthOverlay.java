@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.BossEvent;
@@ -38,10 +39,10 @@ public class BossHealthOverlay extends GuiComponent {
                 this.minecraft.getTextureManager().bind(GUI_BARS_LOCATION);
                 this.drawBar(poseStack, k, j, lerpingBossEvent);
                 Component component = lerpingBossEvent.getName();
-                int m = this.minecraft.font.width(component);
+                int m = this.minecraft.font.width((FormattedText)component);
                 int n = i / 2 - m / 2;
                 int o = j - 9;
-                this.minecraft.font.drawShadow(poseStack, component, (float)n, (float)o, 16777215);
+                this.minecraft.font.drawShadow(poseStack, (FormattedText)component, (float)n, (float)o, 16777215);
                 this.minecraft.font.getClass();
                 j += 10 + 9;
                 if (j >= this.minecraft.getWindow().getGuiScaledHeight() / 3) {

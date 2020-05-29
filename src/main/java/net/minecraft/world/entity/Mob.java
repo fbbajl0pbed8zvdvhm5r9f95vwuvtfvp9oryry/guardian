@@ -160,6 +160,10 @@ public abstract class Mob extends LivingEntity {
         this.pathfindingMalus.put(blockPathTypes, f);
     }
 
+    public boolean canCutCorner(BlockPathTypes blockPathTypes) {
+        return blockPathTypes != BlockPathTypes.DANGER_FIRE && blockPathTypes != BlockPathTypes.DANGER_CACTUS && blockPathTypes != BlockPathTypes.DANGER_OTHER;
+    }
+
     protected BodyRotationControl createBodyControl() {
         return new BodyRotationControl(this);
     }
@@ -1115,6 +1119,45 @@ public abstract class Mob extends LivingEntity {
         return this.restrictRadius != -1.0F;
     }
 
+    @Nullable
+    protected <T extends Mob> T convertTo(EntityType<T> entityType) {
+        if (this.removed) {
+            return null;
+        } else {
+            T mob = (Mob)entityType.create(this.level);
+            mob.copyPosition(this);
+            mob.setCanPickUpLoot(this.canPickUpLoot());
+            mob.setBaby(this.isBaby());
+            mob.setNoAi(this.isNoAi());
+            if (this.hasCustomName()) {
+                mob.setCustomName(this.getCustomName());
+                mob.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
+            if (this.isPersistenceRequired()) {
+                mob.setPersistenceRequired();
+            }
+
+            mob.setInvulnerable(this.isInvulnerable());
+            EquipmentSlot[] var3 = EquipmentSlot.values();
+            int var4 = var3.length;
+
+            for(int var5 = 0; var5 < var4; ++var5) {
+                EquipmentSlot equipmentSlot = var3[var5];
+                ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+                if (!itemStack.isEmpty()) {
+                    mob.setItemSlot(equipmentSlot, itemStack.copy());
+                    mob.setDropChance(equipmentSlot, this.getEquipmentDropChance(equipmentSlot));
+                    itemStack.setCount(0);
+                }
+            }
+
+            this.level.addFreshEntity(mob);
+            this.remove();
+            return mob;
+        }
+    }
+
     protected void tickLeash() {
         if (this.leashInfoTag != null) {
             this.restoreLeashFromSave();
@@ -1183,6 +1226,12 @@ public abstract class Mob extends LivingEntity {
 
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
+    }
+
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
@@ -1190,12 +1239,6 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {

@@ -387,6 +387,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 if (!var6.hasNext()) {
                     RenderSystem.popMatrix();
                     RenderSystem.depthMask(true);
+                    RenderSystem.depthFunc(515);
                     RenderSystem.disableBlend();
                     RenderSystem.defaultAlphaFunc();
                     lightTexture.turnOffLightLayer();

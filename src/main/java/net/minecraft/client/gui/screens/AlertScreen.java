@@ -10,12 +10,13 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
 public class AlertScreen extends Screen {
     private final Runnable callback;
     protected final Component text;
-    private final List<Component> lines;
+    private final List<FormattedText> lines;
     protected final Component okButton;
     private int delayTicker;
 
@@ -46,8 +47,8 @@ public class AlertScreen extends Screen {
         int k = 90;
 
         for(Iterator var6 = this.lines.iterator(); var6.hasNext(); k += 9) {
-            Component component = (Component)var6.next();
-            this.drawCenteredString(poseStack, this.font, component, this.width / 2, k, 16777215);
+            FormattedText formattedText = (FormattedText)var6.next();
+            this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
             this.font.getClass();
         }
 

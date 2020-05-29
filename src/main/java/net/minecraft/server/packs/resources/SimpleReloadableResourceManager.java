@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -30,15 +31,16 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     private final List<PreparableReloadListener> listeners = Lists.newArrayList();
     private final List<PreparableReloadListener> recentlyRegistered = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();
+    private final List<Pack> packs = Lists.newArrayList();
     private final PackType type;
-    private final Thread mainThread;
 
-    public SimpleReloadableResourceManager(PackType packType, Thread thread) {
+    public SimpleReloadableResourceManager(PackType packType) {
         this.type = packType;
-        this.mainThread = thread;
     }
 
     public void add(Pack pack) {
+        this.packs.add(pack);
+
         FallbackResourceManager fallbackResourceManager;
         for(Iterator var2 = pack.getNamespaces(this.type).iterator(); var2.hasNext(); fallbackResourceManager.add(pack)) {
             String string = (String)var2.next();
@@ -98,11 +100,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     private void clear() {
         this.namespacedPacks.clear();
         this.namespaces.clear();
-    }
-
-    public CompletableFuture<Unit> reload(Executor executor, Executor executor2, List<Pack> list, CompletableFuture<Unit> completableFuture) {
-        ReloadInstance reloadInstance = this.createFullReload(executor, executor2, completableFuture, list);
-        return reloadInstance.done();
+        this.packs.clear();
     }
 
     public void registerReloadListener(PreparableReloadListener preparableReloadListener) {
@@ -139,6 +137,11 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         }
 
         return this.createReload(executor, executor2, this.listeners, completableFuture);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Stream<Pack> listPacks() {
+        return this.packs.stream();
     }
 
     static class FailingReloadInstance implements ReloadInstance {

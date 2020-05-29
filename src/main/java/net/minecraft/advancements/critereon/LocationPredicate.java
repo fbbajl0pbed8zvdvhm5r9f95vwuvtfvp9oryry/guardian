@@ -13,9 +13,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,14 +31,14 @@ public class LocationPredicate {
     @Nullable
     private final StructureFeature<?> feature;
     @Nullable
-    private final ResourceKey<DimensionType> dimension;
+    private final ResourceKey<Level> dimension;
     @Nullable
     private final Boolean smokey;
     private final LightPredicate light;
     private final BlockPredicate block;
     private final FluidPredicate fluid;
 
-    public LocationPredicate(MinMaxBounds.Floats floats, MinMaxBounds.Floats floats2, MinMaxBounds.Floats floats3, @Nullable Biome biome, @Nullable StructureFeature<?> structureFeature, @Nullable ResourceKey<DimensionType> resourceKey, @Nullable Boolean boolean_, LightPredicate lightPredicate, BlockPredicate blockPredicate, FluidPredicate fluidPredicate) {
+    public LocationPredicate(MinMaxBounds.Floats floats, MinMaxBounds.Floats floats2, MinMaxBounds.Floats floats3, @Nullable Biome biome, @Nullable StructureFeature<?> structureFeature, @Nullable ResourceKey<Level> resourceKey, @Nullable Boolean boolean_, LightPredicate lightPredicate, BlockPredicate blockPredicate, FluidPredicate fluidPredicate) {
         this.x = floats;
         this.y = floats2;
         this.z = floats3;
@@ -55,7 +55,7 @@ public class LocationPredicate {
         return new LocationPredicate(MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, biome, (StructureFeature)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
-    public static LocationPredicate inDimension(ResourceKey<DimensionType> resourceKey) {
+    public static LocationPredicate inDimension(ResourceKey<Level> resourceKey) {
         return new LocationPredicate(MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, MinMaxBounds.Floats.ANY, (Biome)null, (StructureFeature)null, resourceKey, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
@@ -109,7 +109,7 @@ public class LocationPredicate {
             }
 
             if (this.dimension != null) {
-                DataResult var10000 = DimensionType.RESOURCE_KEY_CODEC.encodeStart(JsonOps.INSTANCE, this.dimension);
+                DataResult var10000 = Level.RESOURCE_KEY_CODEC.encodeStart(JsonOps.INSTANCE, this.dimension);
                 Logger var10001 = LOGGER;
                 var10001.getClass();
                 var10000.resultOrPartial(var10001::error).ifPresent((jsonElement) -> {
@@ -149,13 +149,13 @@ public class LocationPredicate {
                 Logger var10001 = LOGGER;
                 var10001.getClass();
                 var13 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
-                    return ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, resourceLocationx);
+                    return ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocationx);
                 }).orElse((Object)null);
             } else {
                 var13 = null;
             }
 
-            ResourceKey<DimensionType> resourceKey = var13;
+            ResourceKey<Level> resourceKey = var13;
             StructureFeature<?> structureFeature = jsonObject.has("feature") ? (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(GsonHelper.getAsString(jsonObject, "feature")) : null;
             Biome biome = null;
             if (jsonObject.has("biome")) {
@@ -188,7 +188,7 @@ public class LocationPredicate {
         @Nullable
         private StructureFeature<?> feature;
         @Nullable
-        private ResourceKey<DimensionType> dimension;
+        private ResourceKey<Level> dimension;
         @Nullable
         private Boolean smokey;
         private LightPredicate light;

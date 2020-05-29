@@ -5,7 +5,6 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +20,10 @@ public class LootItemRandomChanceWithLootingCondition implements LootItemConditi
     private LootItemRandomChanceWithLootingCondition(float f, float g) {
         this.percent = f;
         this.lootingMultiplier = g;
+    }
+
+    public LootItemConditionType getType() {
+        return LootItemConditions.RANDOM_CHANCE_WITH_LOOTING;
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
@@ -43,11 +46,7 @@ public class LootItemRandomChanceWithLootingCondition implements LootItemConditi
         };
     }
 
-    public static class Serializer extends LootItemCondition.Serializer<LootItemRandomChanceWithLootingCondition> {
-        protected Serializer() {
-            super(new ResourceLocation("random_chance_with_looting"), LootItemRandomChanceWithLootingCondition.class);
-        }
-
+    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LootItemRandomChanceWithLootingCondition> {
         public void serialize(JsonObject jsonObject, LootItemRandomChanceWithLootingCondition lootItemRandomChanceWithLootingCondition, JsonSerializationContext jsonSerializationContext) {
             jsonObject.addProperty("chance", (Number)lootItemRandomChanceWithLootingCondition.percent);
             jsonObject.addProperty("looting_multiplier", (Number)lootItemRandomChanceWithLootingCondition.lootingMultiplier);

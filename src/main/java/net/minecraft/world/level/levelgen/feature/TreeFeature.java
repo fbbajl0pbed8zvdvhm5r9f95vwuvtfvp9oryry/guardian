@@ -140,7 +140,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
 
                 List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(levelSimulatedRW, random, r, blockPos3, set, boundingBox, treeConfiguration);
                 list.forEach((foliageAttachment) -> {
-                    treeConfiguration.foliagePlacer.createFoliage(levelSimulatedRW, random, treeConfiguration, r, foliageAttachment, j, l, set2);
+                    treeConfiguration.foliagePlacer.createFoliage(levelSimulatedRW, random, treeConfiguration, r, foliageAttachment, j, l, set2, boundingBox);
                 });
                 return true;
             }

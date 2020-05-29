@@ -7,6 +7,10 @@ public class SequentialEntry extends CompositeEntryBase {
         super(lootPoolEntryContainers, lootItemConditions);
     }
 
+    public LootPoolEntryType getType() {
+        return LootPoolEntries.SEQUENCE;
+    }
+
     protected ComposableEntryContainer compose(ComposableEntryContainer[] composableEntryContainers) {
         switch (composableEntryContainers.length) {
             case 0:

@@ -24,7 +24,7 @@ public class ShearsItem extends Item {
         return !blockState.is(BlockTags.LEAVES) && !blockState.is(Blocks.COBWEB) && !blockState.is(Blocks.GRASS) && !blockState.is(Blocks.FERN) && !blockState.is(Blocks.DEAD_BUSH) && !blockState.is(Blocks.VINE) && !blockState.is(Blocks.TRIPWIRE) && !blockState.is(BlockTags.WOOL) ? super.mineBlock(itemStack, level, blockState, blockPos, livingEntity) : true;
     }
 
-    public boolean canDestroySpecial(BlockState blockState) {
+    public boolean isCorrectToolForDrops(BlockState blockState) {
         return blockState.is(Blocks.COBWEB) || blockState.is(Blocks.REDSTONE_WIRE) || blockState.is(Blocks.TRIPWIRE);
     }
 

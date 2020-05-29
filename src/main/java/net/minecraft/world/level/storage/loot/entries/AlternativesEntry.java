@@ -11,6 +11,10 @@ public class AlternativesEntry extends CompositeEntryBase {
         super(lootPoolEntryContainers, lootItemConditions);
     }
 
+    public LootPoolEntryType getType() {
+        return LootPoolEntries.ALTERNATIVES;
+    }
+
     protected ComposableEntryContainer compose(ComposableEntryContainer[] composableEntryContainers) {
         switch (composableEntryContainers.length) {
             case 0:

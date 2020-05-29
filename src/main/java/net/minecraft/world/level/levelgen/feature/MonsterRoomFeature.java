@@ -73,13 +73,14 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                 for(w = 3; w >= -1; --w) {
                     for(x = p; x <= q; ++x) {
                         blockPos3 = blockPos.offset(v, w, x);
+                        BlockState blockState = worldGenLevel.getBlockState(blockPos3);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (!worldGenLevel.getBlockState(blockPos3).is(Blocks.CHEST)) {
+                            if (!blockState.is(Blocks.CHEST) && !blockState.is(Blocks.SPAWNER)) {
                                 worldGenLevel.setBlock(blockPos3, AIR, 2);
                             }
                         } else if (blockPos3.getY() >= 0 && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
                             worldGenLevel.setBlock(blockPos3, AIR, 2);
-                        } else if (worldGenLevel.getBlockState(blockPos3).getMaterial().isSolid() && !worldGenLevel.getBlockState(blockPos3).is(Blocks.CHEST)) {
+                        } else if (blockState.getMaterial().isSolid() && !blockState.is(Blocks.CHEST)) {
                             if (w == -1 && random.nextInt(4) != 0) {
                                 worldGenLevel.setBlock(blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
                             } else {

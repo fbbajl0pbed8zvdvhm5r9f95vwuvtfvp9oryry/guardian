@@ -71,6 +71,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.border.BorderChangeListener;
@@ -138,12 +139,12 @@ public abstract class PlayerList {
             DataResult var10000 = DimensionType.parseLegacy(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Dimension")));
             Logger var10001 = LOGGER;
             var10001.getClass();
-            var22 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(DimensionType.OVERWORLD_LOCATION);
+            var22 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
         } else {
-            var22 = DimensionType.OVERWORLD_LOCATION;
+            var22 = Level.OVERWORLD;
         }
 
-        ResourceKey<DimensionType> resourceKey = var22;
+        ResourceKey<Level> resourceKey = var22;
         ServerLevel serverLevel = this.server.getLevel(resourceKey);
         serverPlayer.setLevel(serverLevel);
         serverPlayer.gameMode.setLevel((ServerLevel)serverPlayer.level);
@@ -159,7 +160,7 @@ public abstract class PlayerList {
         GameRules gameRules = serverLevel.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), serverPlayer.gameMode.getGameModeForPlayer(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), levelData.isHardcore(), this.registryHolder, serverLevel.dimension().location(), this.getMaxPlayers(), this.viewDistance, bl2, !bl, serverLevel.isDebug(), serverLevel.isFlat()));
+        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), serverPlayer.gameMode.getGameModeForPlayer(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), levelData.isHardcore(), this.server.levelKeys(), this.registryHolder, serverLevel.dimensionTypeKey(), serverLevel.dimension(), this.getMaxPlayers(), this.viewDistance, bl2, !bl, serverLevel.isDebug(), serverLevel.isFlat()));
         serverGamePacketListenerImpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.abilities));
@@ -419,14 +420,15 @@ public abstract class PlayerList {
             serverPlayer3.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.duplicate_login"));
         }
 
+        ServerLevel serverLevel = this.server.getLevel(Level.OVERWORLD);
         Object serverPlayerGameMode2;
         if (this.server.isDemo()) {
-            serverPlayerGameMode2 = new DemoMode(this.server.getLevel(DimensionType.OVERWORLD_LOCATION));
+            serverPlayerGameMode2 = new DemoMode(serverLevel);
         } else {
-            serverPlayerGameMode2 = new ServerPlayerGameMode(this.server.getLevel(DimensionType.OVERWORLD_LOCATION));
+            serverPlayerGameMode2 = new ServerPlayerGameMode(serverLevel);
         }
 
-        return new ServerPlayer(this.server, this.server.getLevel(DimensionType.OVERWORLD_LOCATION), gameProfile, (ServerPlayerGameMode)serverPlayerGameMode2);
+        return new ServerPlayer(this.server, serverLevel, gameProfile, (ServerPlayerGameMode)serverPlayerGameMode2);
     }
 
     public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl) {
@@ -441,7 +443,7 @@ public abstract class PlayerList {
             optional2 = Optional.empty();
         }
 
-        ResourceKey<DimensionType> resourceKey = optional2.isPresent() ? serverPlayer.getRespawnDimension() : DimensionType.OVERWORLD_LOCATION;
+        ResourceKey<Level> resourceKey = optional2.isPresent() ? serverPlayer.getRespawnDimension() : Level.OVERWORLD;
         ServerLevel serverLevel = this.server.getLevel(resourceKey);
         Object serverPlayerGameMode2;
         if (this.server.isDemo()) {
@@ -478,7 +480,7 @@ public abstract class PlayerList {
         }
 
         LevelData levelData = serverPlayer2.level.getLevelData();
-        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level.dimension().location(), BiomeManager.obfuscateSeed(serverPlayer2.getLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.getLevel().isDebug(), serverPlayer2.getLevel().isFlat(), bl));
+        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level.dimensionTypeKey(), serverPlayer2.level.dimension(), BiomeManager.obfuscateSeed(serverPlayer2.getLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.getLevel().isDebug(), serverPlayer2.getLevel().isFlat(), bl));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.yRot, serverPlayer2.xRot);
         serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
@@ -518,7 +520,7 @@ public abstract class PlayerList {
 
     }
 
-    public void broadcastAll(Packet<?> packet, ResourceKey<DimensionType> resourceKey) {
+    public void broadcastAll(Packet<?> packet, ResourceKey<Level> resourceKey) {
         for(int i = 0; i < this.players.size(); ++i) {
             ServerPlayer serverPlayer = (ServerPlayer)this.players.get(i);
             if (serverPlayer.level.dimension() == resourceKey) {
@@ -637,7 +639,7 @@ public abstract class PlayerList {
         return serverPlayer;
     }
 
-    public void broadcast(@Nullable Player player, double d, double e, double f, double g, ResourceKey<DimensionType> resourceKey, Packet<?> packet) {
+    public void broadcast(@Nullable Player player, double d, double e, double f, double g, ResourceKey<Level> resourceKey, Packet<?> packet) {
         for(int i = 0; i < this.players.size(); ++i) {
             ServerPlayer serverPlayer = (ServerPlayer)this.players.get(i);
             if (serverPlayer != player && serverPlayer.level.dimension() == resourceKey) {
@@ -679,7 +681,7 @@ public abstract class PlayerList {
     }
 
     public void sendLevelInfo(ServerPlayer serverPlayer, ServerLevel serverLevel) {
-        WorldBorder worldBorder = this.server.getLevel(DimensionType.OVERWORLD_LOCATION).getWorldBorder();
+        WorldBorder worldBorder = this.server.getLevel(Level.OVERWORLD).getWorldBorder();
         serverPlayer.connection.send(new ClientboundSetBorderPacket(worldBorder, ClientboundSetBorderPacket.Type.INITIALIZE));
         serverPlayer.connection.send(new ClientboundSetTimePacket(serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)));
         serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos()));
@@ -797,7 +799,7 @@ public abstract class PlayerList {
         if (playerAdvancements == null) {
             File file = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).toFile();
             File file2 = new File(file, uUID + ".json");
-            playerAdvancements = new PlayerAdvancements(this.server, file2, serverPlayer);
+            playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), file2, serverPlayer);
             this.advancements.put(uUID, playerAdvancements);
         }
 
@@ -837,7 +839,7 @@ public abstract class PlayerList {
 
         while(var1.hasNext()) {
             PlayerAdvancements playerAdvancements = (PlayerAdvancements)var1.next();
-            playerAdvancements.reload();
+            playerAdvancements.reload(this.server.getAdvancements());
         }
 
         this.broadcastAll(new ClientboundUpdateTagsPacket(this.server.getTags()));

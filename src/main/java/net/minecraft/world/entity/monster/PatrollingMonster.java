@@ -56,7 +56,7 @@ public abstract class PatrollingMonster extends Monster {
         this.patrolling = compoundTag.getBoolean("Patrolling");
     }
 
-    public double getRidingHeight() {
+    public double getMyRidingOffset() {
         return -0.45;
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.LightLayer;
@@ -89,10 +90,10 @@ public abstract class EntityRenderer<T extends Entity> {
             float g = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
             int k = (int)(g * 255.0F) << 24;
             Font font = this.getFont();
-            float h = (float)(-font.width(component) / 2);
-            font.drawInBatch(component, h, (float)j, 553648127, false, matrix4f, multiBufferSource, bl, k, i);
+            float h = (float)(-font.width((FormattedText)component) / 2);
+            font.drawInBatch((FormattedText)component, h, (float)j, 553648127, false, matrix4f, multiBufferSource, bl, k, i);
             if (bl) {
-                font.drawInBatch((Component)component, h, (float)j, -1, false, matrix4f, multiBufferSource, false, 0, i);
+                font.drawInBatch((FormattedText)component, h, (float)j, -1, false, matrix4f, multiBufferSource, false, 0, i);
             }
 
             poseStack.popPose();

@@ -823,9 +823,8 @@ public class Options {
         return this.useNativeTransport;
     }
 
-    public void loadResourcePacks(PackRepository<UnopenedResourcePack> packRepository) {
-        packRepository.reload();
-        Set<UnopenedResourcePack> set = Sets.newLinkedHashSet();
+    public void loadSelectedResourcePacks(PackRepository<UnopenedResourcePack> packRepository) {
+        Set<String> set = Sets.newLinkedHashSet();
         Iterator<String> iterator = this.resourcePacks.iterator();
 
         while(true) {
@@ -846,7 +845,7 @@ public class Options {
                     LOGGER.info((String)"Removed resource pack {} from incompatibility list because it's now compatible", (Object)string);
                     this.incompatibleResourcePacks.remove(string);
                 } else {
-                    set.add(unopenedResourcePack);
+                    set.add(unopenedResourcePack.getId());
                 }
             }
 

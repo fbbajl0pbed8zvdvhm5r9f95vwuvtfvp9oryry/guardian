@@ -3,7 +3,6 @@ package net.minecraft.world.level.storage.loot;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -31,16 +30,16 @@ public class LootTables extends SimpleJsonResourceReloadListener {
         return (LootTable)this.tables.getOrDefault(resourceLocation, LootTable.EMPTY);
     }
 
-    protected void apply(Map<ResourceLocation, JsonObject> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<ResourceLocation, JsonElement> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         ImmutableMap.Builder<ResourceLocation, LootTable> builder = ImmutableMap.builder();
-        JsonObject jsonObject = (JsonObject)map.remove(BuiltInLootTables.EMPTY);
-        if (jsonObject != null) {
+        JsonElement jsonElement = (JsonElement)map.remove(BuiltInLootTables.EMPTY);
+        if (jsonElement != null) {
             LOGGER.warn((String)"Datapack tried to redefine {} loot table, ignoring", (Object)BuiltInLootTables.EMPTY);
         }
 
-        map.forEach((resourceLocation, jsonObjectx) -> {
+        map.forEach((resourceLocation, jsonElementx) -> {
             try {
-                LootTable lootTable = (LootTable)GSON.fromJson((JsonElement)jsonObjectx, (Class)LootTable.class);
+                LootTable lootTable = (LootTable)GSON.fromJson(jsonElementx, LootTable.class);
                 builder.put(resourceLocation, lootTable);
             } catch (Exception var4) {
                 LOGGER.error((String)"Couldn't parse loot table {}", (Object)resourceLocation, (Object)var4);

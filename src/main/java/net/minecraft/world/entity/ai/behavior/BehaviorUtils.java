@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -140,6 +141,16 @@ public class BehaviorUtils {
         return optional.map(SerializableUUID::value).map((uUID) -> {
             return (LivingEntity)((ServerLevel)livingEntity.level).getEntity(uUID);
         });
+    }
+
+    public static Stream<Villager> getNearbyVillagersWithCondition(Villager villager, Predicate<Villager> predicate) {
+        return (Stream)villager.getBrain().getMemory(MemoryModuleType.LIVING_ENTITIES).map((list) -> {
+            return list.stream().filter((livingEntity) -> {
+                return livingEntity instanceof Villager && livingEntity != villager;
+            }).map((livingEntity) -> {
+                return (Villager)livingEntity;
+            }).filter(LivingEntity::isAlive).filter(predicate);
+        }).orElseGet(Stream::empty);
     }
 }
 

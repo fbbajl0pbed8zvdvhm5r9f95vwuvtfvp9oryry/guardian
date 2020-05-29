@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -18,6 +17,10 @@ public class AlternativeLootItemCondition implements LootItemCondition {
     private AlternativeLootItemCondition(LootItemCondition[] lootItemConditions) {
         this.terms = lootItemConditions;
         this.composedPredicate = LootItemConditions.orConditions(lootItemConditions);
+    }
+
+    public LootItemConditionType getType() {
+        return LootItemConditions.ALTERNATIVE;
     }
 
     public final boolean test(LootContext lootContext) {
@@ -37,11 +40,7 @@ public class AlternativeLootItemCondition implements LootItemCondition {
         return new Builder(builders);
     }
 
-    public static class Serializer extends LootItemCondition.Serializer<AlternativeLootItemCondition> {
-        public Serializer() {
-            super(new ResourceLocation("alternative"), AlternativeLootItemCondition.class);
-        }
-
+    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<AlternativeLootItemCondition> {
         public void serialize(JsonObject jsonObject, AlternativeLootItemCondition alternativeLootItemCondition, JsonSerializationContext jsonSerializationContext) {
             jsonObject.add("terms", jsonSerializationContext.serialize(alternativeLootItemCondition.terms));
         }

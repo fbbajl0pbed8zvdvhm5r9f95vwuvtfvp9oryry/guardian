@@ -152,15 +152,29 @@ public class PostChain implements AutoCloseable {
                         JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonElement2, "auxtarget");
                         String string4 = GsonHelper.getAsString(jsonObject2, "name");
                         String string5 = GsonHelper.getAsString(jsonObject2, "id");
-                        RenderTarget renderTarget3 = this.getRenderTarget(string5);
+                        boolean bl2;
+                        String string7;
+                        if (string5.endsWith(":depth")) {
+                            bl2 = true;
+                            string7 = string5.substring(0, string5.lastIndexOf(58));
+                        } else {
+                            bl2 = false;
+                            string7 = string5;
+                        }
+
+                        RenderTarget renderTarget3 = this.getRenderTarget(string7);
                         if (renderTarget3 == null) {
-                            ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string5 + ".png");
+                            if (bl2) {
+                                throw new ChainedJsonException("Render target '" + string7 + "' can't be used as depth buffer");
+                            }
+
+                            ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string7 + ".png");
                             Resource resource = null;
 
                             try {
                                 resource = this.resourceManager.getResource(resourceLocation);
-                            } catch (FileNotFoundException var29) {
-                                throw new ChainedJsonException("Render target or texture '" + string5 + "' does not exist");
+                            } catch (FileNotFoundException var31) {
+                                throw new ChainedJsonException("Render target or texture '" + string7 + "' does not exist");
                             } finally {
                                 IOUtils.closeQuietly((Closeable)resource);
                             }
@@ -169,8 +183,8 @@ public class PostChain implements AutoCloseable {
                             AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
                             int j = GsonHelper.getAsInt(jsonObject2, "width");
                             int k = GsonHelper.getAsInt(jsonObject2, "height");
-                            boolean var23 = GsonHelper.getAsBoolean(jsonObject2, "bilinear");
-                            if (var23) {
+                            boolean var25 = GsonHelper.getAsBoolean(jsonObject2, "bilinear");
+                            if (var25) {
                                 RenderSystem.texParameter(3553, 10241, 9729);
                                 RenderSystem.texParameter(3553, 10240, 9729);
                             } else {
@@ -179,11 +193,13 @@ public class PostChain implements AutoCloseable {
                             }
 
                             postPass.addAuxAsset(string4, abstractTexture.getId(), j, k);
+                        } else if (bl2) {
+                            postPass.addAuxAsset(string4, renderTarget3.depthBufferId, renderTarget3.width, renderTarget3.height);
                         } else {
                             postPass.addAuxAsset(string4, renderTarget3, renderTarget3.width, renderTarget3.height);
                         }
-                    } catch (Exception var31) {
-                        ChainedJsonException chainedJsonException = ChainedJsonException.forException(var31);
+                    } catch (Exception var33) {
+                        ChainedJsonException chainedJsonException = ChainedJsonException.forException(var33);
                         chainedJsonException.prependJsonKey("auxtargets[" + i + "]");
                         throw chainedJsonException;
                     }
@@ -194,13 +210,13 @@ public class PostChain implements AutoCloseable {
             if (jsonArray2 != null) {
                 int l = 0;
 
-                for(Iterator var34 = jsonArray2.iterator(); var34.hasNext(); ++l) {
-                    JsonElement jsonElement3 = (JsonElement)var34.next();
+                for(Iterator var36 = jsonArray2.iterator(); var36.hasNext(); ++l) {
+                    JsonElement jsonElement3 = (JsonElement)var36.next();
 
                     try {
                         this.parseUniformNode(jsonElement3);
-                    } catch (Exception var28) {
-                        ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(var28);
+                    } catch (Exception var30) {
+                        ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(var30);
                         chainedJsonException2.prependJsonKey("uniforms[" + l + "]");
                         throw chainedJsonException2;
                     }

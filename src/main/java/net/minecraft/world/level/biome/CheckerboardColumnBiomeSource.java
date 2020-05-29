@@ -9,12 +9,13 @@ import java.util.function.BiFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
+import net.minecraft.util.Codecs;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final Codec<CheckerboardColumnBiomeSource> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Registry.BIOME.listOf().fieldOf("biomes").forGetter((checkerboardColumnBiomeSource) -> {
             return checkerboardColumnBiomeSource.allowedBiomes;
-        }), Codec.INT.fieldOf("scale").withDefault((int)2).forGetter((checkerboardColumnBiomeSource) -> {
+        }), Codecs.intRange(0, 62).fieldOf("scale").withDefault((int)2).forGetter((checkerboardColumnBiomeSource) -> {
             return checkerboardColumnBiomeSource.size;
         })).apply(instance, (BiFunction)(CheckerboardColumnBiomeSource::new));
     });

@@ -47,6 +47,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.NarrationHelper;
@@ -771,7 +772,7 @@ public class RealmsMainScreen extends RealmsScreen {
         int k = this.popupX0();
         int l = this.popupY0();
         Component component = new TranslatableComponent("mco.selectServer.popup");
-        List<Component> list = this.font.split(component, 100);
+        List<FormattedText> list = this.font.split(component, 100);
         if (!this.showingPopup) {
             this.carouselIndex = 0;
             this.carouselTick = 0;
@@ -819,10 +820,10 @@ public class RealmsMainScreen extends RealmsScreen {
         Iterator var11 = list.iterator();
 
         while(var11.hasNext()) {
-            Component component2 = (Component)var11.next();
+            FormattedText formattedText = (FormattedText)var11.next();
             ++o;
             int p = l + 10 * o - 3;
-            this.font.draw(poseStack, component2, (float)(this.width / 2 + 52), (float)p, 5000268);
+            this.font.draw(poseStack, formattedText, (float)(this.width / 2 + 52), (float)p, 5000268);
         }
 
     }
@@ -1014,7 +1015,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
             while(var7.hasNext()) {
                 Component component = (Component)var7.next();
-                int m = this.font.width(component);
+                int m = this.font.width((FormattedText)component);
                 if (m > l) {
                     l = m;
                 }
@@ -1030,7 +1031,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 Component component2 = (Component)var14.next();
                 int p = o - (k == 0 ? 3 : 0) + k;
                 this.fillGradient(poseStack, n - 3, p, n + l + 3, o + 8 + 3 + k, -1073741824, -1073741824);
-                this.font.drawShadow(poseStack, component2, (float)n, (float)(o + k), 16777215);
+                this.font.drawShadow(poseStack, (FormattedText)component2, (float)n, (float)(o + k), 16777215);
             }
 
         }

@@ -38,6 +38,7 @@ public class Sheets {
     private static final RenderType CHEST_SHEET_TYPE;
     private static final RenderType SOLID_BLOCK_SHEET;
     private static final RenderType CUTOUT_BLOCK_SHEET;
+    private static final RenderType TRANSLUCENT_ITEM_CULL_BLOCK_SHEET;
     private static final RenderType TRANSLUCENT_CULL_BLOCK_SHEET;
     public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION;
     public static final List<Material> SHULKER_TEXTURE_LOCATION;
@@ -84,6 +85,10 @@ public class Sheets {
 
     public static RenderType cutoutBlockSheet() {
         return CUTOUT_BLOCK_SHEET;
+    }
+
+    public static RenderType translucentItemSheet() {
+        return TRANSLUCENT_ITEM_CULL_BLOCK_SHEET;
     }
 
     public static RenderType translucentCullBlockSheet() {
@@ -163,6 +168,7 @@ public class Sheets {
         CHEST_SHEET_TYPE = RenderType.entityCutout(CHEST_SHEET);
         SOLID_BLOCK_SHEET = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
         CUTOUT_BLOCK_SHEET = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
+        TRANSLUCENT_ITEM_CULL_BLOCK_SHEET = RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
         TRANSLUCENT_CULL_BLOCK_SHEET = RenderType.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
         DEFAULT_SHULKER_TEXTURE_LOCATION = new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker"));
         SHULKER_TEXTURE_LOCATION = (List)Stream.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black").map((string) -> {

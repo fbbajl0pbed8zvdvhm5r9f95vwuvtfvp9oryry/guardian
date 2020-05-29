@@ -6,7 +6,6 @@ import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
-import java.util.Map;
 import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -262,11 +261,10 @@ public abstract class ChunkGenerator {
         for(int n = j - 8; n <= j + 8; ++n) {
             for(int o = k - 8; o <= k + 8; ++o) {
                 long p = ChunkPos.asLong(n, o);
-                Iterator var14 = levelAccessor.getChunk(n, o).getAllStarts().entrySet().iterator();
+                Iterator var14 = levelAccessor.getChunk(n, o).getAllStarts().values().iterator();
 
                 while(var14.hasNext()) {
-                    Map.Entry<String, StructureStart<?>> entry = (Map.Entry)var14.next();
-                    StructureStart<?> structureStart = (StructureStart)entry.getValue();
+                    StructureStart<?> structureStart = (StructureStart)var14.next();
                     if (structureStart != StructureStart.INVALID_START && structureStart.getBoundingBox().intersects(l, m, l + 15, m + 15)) {
                         structureFeatureManager.addReferenceForFeature(sectionPos, structureStart.getFeature(), p, chunkAccess);
                         DebugPackets.sendStructurePacket(levelAccessor, structureStart);

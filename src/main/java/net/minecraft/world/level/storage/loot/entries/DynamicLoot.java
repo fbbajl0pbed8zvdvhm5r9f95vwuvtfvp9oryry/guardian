@@ -12,12 +12,15 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class DynamicLoot extends LootPoolSingletonContainer {
-    public static final ResourceLocation TYPE = new ResourceLocation("dynamic");
     private final ResourceLocation name;
 
     private DynamicLoot(ResourceLocation resourceLocation, int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions) {
         super(i, j, lootItemConditions, lootItemFunctions);
         this.name = resourceLocation;
+    }
+
+    public LootPoolEntryType getType() {
+        return LootPoolEntries.DYNAMIC;
     }
 
     public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
@@ -31,12 +34,8 @@ public class DynamicLoot extends LootPoolSingletonContainer {
     }
 
     public static class Serializer extends LootPoolSingletonContainer.Serializer<DynamicLoot> {
-        public Serializer() {
-            super(new ResourceLocation("dynamic"), DynamicLoot.class);
-        }
-
-        public void serialize(JsonObject jsonObject, DynamicLoot dynamicLoot, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootPoolSingletonContainer)dynamicLoot, jsonSerializationContext);
+        public void serializeCustom(JsonObject jsonObject, DynamicLoot dynamicLoot, JsonSerializationContext jsonSerializationContext) {
+            super.serializeCustom(jsonObject, (LootPoolSingletonContainer)dynamicLoot, jsonSerializationContext);
             jsonObject.addProperty("name", dynamicLoot.name.toString());
         }
 

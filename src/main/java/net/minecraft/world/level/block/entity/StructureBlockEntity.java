@@ -191,6 +191,7 @@ public class StructureBlockEntity extends BlockEntity {
         this.author = livingEntity.getName().getString();
     }
 
+    @Environment(EnvType.CLIENT)
     public BlockPos getStructurePos() {
         return this.structurePos;
     }
@@ -207,22 +208,21 @@ public class StructureBlockEntity extends BlockEntity {
         this.structureSize = blockPos;
     }
 
+    public void setMirror(Mirror mirror) {
+        this.mirror = mirror;
+    }
+
     @Environment(EnvType.CLIENT)
     public Mirror getMirror() {
         return this.mirror;
     }
 
-    public void setMirror(Mirror mirror) {
-        this.mirror = mirror;
+    public Rotation getRotation() {
+        return this.rotation;
     }
 
     public void setRotation(Rotation rotation) {
         this.rotation = rotation;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Rotation getRotation() {
-        return this.rotation;
     }
 
     @Environment(EnvType.CLIENT)
@@ -464,7 +464,7 @@ public class StructureBlockEntity extends BlockEntity {
             }
 
             BlockPos blockPos3 = blockPos.offset(this.structurePos);
-            structureTemplate.placeInWorldChunk(this.level, blockPos3, structurePlaceSettings);
+            structureTemplate.placeInWorldChunk(this.level, blockPos3, structurePlaceSettings, createRandom(this.seed));
             return true;
         }
     }

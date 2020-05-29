@@ -9,13 +9,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
     private final Component reason;
     @Nullable
-    private List<Component> lines;
+    private List<FormattedText> lines;
     private final Screen parent;
     private int textHeight;
 
@@ -53,8 +54,8 @@ public class DisconnectedScreen extends Screen {
         int k = this.height / 2 - this.textHeight / 2;
         if (this.lines != null) {
             for(Iterator var6 = this.lines.iterator(); var6.hasNext(); k += 9) {
-                Component component = (Component)var6.next();
-                this.drawCenteredString(poseStack, this.font, component, this.width / 2, k, 16777215);
+                FormattedText formattedText = (FormattedText)var6.next();
+                this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
                 this.font.getClass();
             }
         }

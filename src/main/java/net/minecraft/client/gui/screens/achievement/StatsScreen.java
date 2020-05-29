@@ -26,6 +26,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
@@ -399,11 +400,11 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             if (component != null) {
                 int k = i + 12;
                 int l = j - 12;
-                int m = StatsScreen.this.font.width(component);
+                int m = StatsScreen.this.font.width((FormattedText)component);
                 this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
                 RenderSystem.pushMatrix();
                 RenderSystem.translatef(0.0F, 0.0F, 400.0F);
-                StatsScreen.this.font.drawShadow(poseStack, (Component)component, (float)k, (float)l, -1);
+                StatsScreen.this.font.drawShadow(poseStack, (FormattedText)component, (float)k, (float)l, -1);
                 RenderSystem.popMatrix();
             }
         }

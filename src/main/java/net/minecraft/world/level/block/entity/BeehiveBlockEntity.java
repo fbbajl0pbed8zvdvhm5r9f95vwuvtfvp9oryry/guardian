@@ -93,7 +93,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
     private List<Entity> releaseAllOccupants(BlockState blockState, BeeReleaseStatus beeReleaseStatus) {
         List<Entity> list = Lists.newArrayList();
         this.stored.removeIf((beeData) -> {
-            return this.releaseOccupant(blockState, beeData.entityData, list, beeReleaseStatus);
+            return this.releaseOccupant(blockState, beeData, list, beeReleaseStatus);
         });
         return list;
     }
@@ -141,11 +141,12 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         }
     }
 
-    private boolean releaseOccupant(BlockState blockState, CompoundTag compoundTag, @Nullable List<Entity> list, BeeReleaseStatus beeReleaseStatus) {
-        BlockPos blockPos = this.getBlockPos();
+    private boolean releaseOccupant(BlockState blockState, BeeData beeData, @Nullable List<Entity> list, BeeReleaseStatus beeReleaseStatus) {
         if ((this.level.isNight() || this.level.isRaining()) && beeReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
             return false;
         } else {
+            BlockPos blockPos = this.getBlockPos();
+            CompoundTag compoundTag = beeData.entityData;
             compoundTag.remove("Passengers");
             compoundTag.remove("Leash");
             compoundTag.remove("UUID");
@@ -159,12 +160,6 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                     return entityx;
                 });
                 if (entity != null) {
-                    float f = entity.getBbWidth();
-                    double d = bl ? 0.0 : 0.55 + (double)(f / 2.0F);
-                    double e = (double)blockPos.getX() + 0.5 + d * (double)direction.getStepX();
-                    double g = (double)blockPos.getY() + 0.5 - (double)(entity.getBbHeight() / 2.0F);
-                    double h = (double)blockPos.getZ() + 0.5 + d * (double)direction.getStepZ();
-                    entity.moveTo(e, g, h, entity.yRot, entity.xRot);
                     if (!entity.getType().is(EntityTypeTags.BEEHIVE_INHABITORS)) {
                         return false;
                     } else {
@@ -174,10 +169,11 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                                 bee.setSavedFlowerPos(this.savedFlowerPos);
                             }
 
+                            int i;
                             if (beeReleaseStatus == BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED) {
                                 bee.dropOffNectar();
                                 if (blockState.getBlock().is((Tag)BlockTags.BEEHIVES)) {
-                                    int i = getHoneyLevel(blockState);
+                                    i = getHoneyLevel(blockState);
                                     if (i < 5) {
                                         int j = this.level.random.nextInt(100) == 0 ? 2 : 1;
                                         if (i + j > 5) {
@@ -189,14 +185,23 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                                 }
                             }
 
+                            i = beeData.ticksInHive;
+                            bee.ageUp(i);
+                            bee.setInLoveTime(Math.max(0, bee.getInLoveTime() - i));
                             bee.resetTicksWithoutNectarSinceExitingHive();
                             if (list != null) {
                                 list.add(bee);
                             }
+
+                            float f = entity.getBbWidth();
+                            double d = bl ? 0.0 : 0.55 + (double)(f / 2.0F);
+                            double e = (double)blockPos.getX() + 0.5 + d * (double)direction.getStepX();
+                            double g = (double)blockPos.getY() + 0.5 - (double)(entity.getBbHeight() / 2.0F);
+                            double h = (double)blockPos.getZ() + 0.5 + d * (double)direction.getStepZ();
+                            entity.moveTo(e, g, h, entity.yRot, entity.xRot);
                         }
 
-                        BlockPos blockPos3 = this.getBlockPos();
-                        this.level.playSound((Player)null, (double)blockPos3.getX(), (double)blockPos3.getY(), (double)blockPos3.getZ(), SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        this.level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         return this.level.addFreshEntity(entity);
                     }
                 } else {
@@ -217,9 +222,8 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         while(iterator.hasNext()) {
             BeeData beeData = (BeeData)iterator.next();
             if (beeData.ticksInHive > beeData.minOccupationTicks) {
-                CompoundTag compoundTag = beeData.entityData;
-                BeeReleaseStatus beeReleaseStatus = compoundTag.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
-                if (this.releaseOccupant(blockState, compoundTag, (List)null, beeReleaseStatus)) {
+                BeeReleaseStatus beeReleaseStatus = beeData.entityData.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
+                if (this.releaseOccupant(blockState, beeData, (List)null, beeReleaseStatus)) {
                     iterator.remove();
                 }
             } else {

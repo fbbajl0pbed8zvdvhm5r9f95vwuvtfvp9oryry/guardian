@@ -29,6 +29,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsObjectSelectionList;
@@ -272,7 +273,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int o;
             int p;
             for(o = 0; o < components.length; ++o) {
-                int l = this.font.width(components[o]);
+                int l = this.font.width((FormattedText)components[o]);
                 p = this.width / 2 - l / 2;
                 int n = row(-1 + o);
                 if (i >= p && i <= p + l && j >= n) {
@@ -295,7 +296,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                     }
                 }
 
-                this.drawCenteredString(poseStack, this.font, (Component)component, this.width / 2, row(-1 + o), p);
+                this.drawCenteredString(poseStack, this.font, (FormattedText)component, this.width / 2, row(-1 + o), p);
             }
         }
 

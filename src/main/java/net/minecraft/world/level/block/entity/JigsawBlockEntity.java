@@ -127,7 +127,7 @@ public class JigsawBlockEntity extends BlockEntity {
         return this.save(new CompoundTag());
     }
 
-    public void generate(ServerLevel serverLevel, int i) {
+    public void generate(ServerLevel serverLevel, int i, boolean bl) {
         ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
         StructureManager structureManager = serverLevel.getStructureManager();
         StructureFeatureManager structureFeatureManager = serverLevel.structureFeatureManager();
@@ -139,11 +139,11 @@ public class JigsawBlockEntity extends BlockEntity {
         StructurePoolElement structurePoolElement = new SinglePoolElement(structureTemplate, ImmutableList.of(), StructureTemplatePool.Projection.RIGID);
         RuntimePiece runtimePiece = new RuntimePiece(structureManager, structurePoolElement, blockPos, 1, Rotation.NONE, new BoundingBox(blockPos, blockPos));
         JigsawPlacement.addPieces(runtimePiece, i, RuntimePiece::new, chunkGenerator, structureManager, list, random);
-        Iterator var12 = list.iterator();
+        Iterator var13 = list.iterator();
 
-        while(var12.hasNext()) {
-            PoolElementStructurePiece poolElementStructurePiece = (PoolElementStructurePiece)var12.next();
-            poolElementStructurePiece.place(serverLevel, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, true);
+        while(var13.hasNext()) {
+            PoolElementStructurePiece poolElementStructurePiece = (PoolElementStructurePiece)var13.next();
+            poolElementStructurePiece.place(serverLevel, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, bl);
         }
 
     }

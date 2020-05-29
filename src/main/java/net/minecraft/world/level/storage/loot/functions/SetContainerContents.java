@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +25,10 @@ public class SetContainerContents extends LootItemConditionalFunction {
     private SetContainerContents(LootItemCondition[] lootItemConditions, List<LootPoolEntryContainer> list) {
         super(lootItemConditions);
         this.entries = ImmutableList.copyOf((Collection)list);
+    }
+
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.SET_CONTENTS;
     }
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
@@ -61,10 +64,6 @@ public class SetContainerContents extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
-        protected Serializer() {
-            super(new ResourceLocation("set_contents"), SetContainerContents.class);
-        }
-
         public void serialize(JsonObject jsonObject, SetContainerContents setContainerContents, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setContainerContents, jsonSerializationContext);
             jsonObject.add("entries", jsonSerializationContext.serialize(setContainerContents.entries));

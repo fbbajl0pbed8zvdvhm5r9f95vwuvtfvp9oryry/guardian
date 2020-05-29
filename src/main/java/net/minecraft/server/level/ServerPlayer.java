@@ -21,7 +21,6 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -108,6 +107,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -151,14 +151,14 @@ public class ServerPlayer extends Player implements ContainerListener {
     private Entity camera;
     private boolean isChangingDimension;
     private boolean seenCredits;
-    private final ServerRecipeBook recipeBook;
+    private final ServerRecipeBook recipeBook = new ServerRecipeBook();
     private Vec3 levitationStartPos;
     private int levitationStartTime;
     private boolean disconnected;
     @Nullable
     private Vec3 enteredNetherPosition;
     private SectionPos lastSectionPos = SectionPos.of(0, 0, 0);
-    private ResourceKey<DimensionType> respawnDimension;
+    private ResourceKey<Level> respawnDimension;
     private BlockPos respawnPosition;
     private boolean respawnForced;
     private int containerCounter;
@@ -168,11 +168,10 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ServerPlayerGameMode serverPlayerGameMode) {
         super(serverLevel, serverLevel.getSharedSpawnPos(), gameProfile);
-        this.respawnDimension = DimensionType.OVERWORLD_LOCATION;
+        this.respawnDimension = Level.OVERWORLD;
         serverPlayerGameMode.player = this;
         this.gameMode = serverPlayerGameMode;
         this.server = minecraftServer;
-        this.recipeBook = new ServerRecipeBook(minecraftServer.getRecipeManager());
         this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
         this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
         this.maxUpStep = 1.0F;
@@ -241,7 +240,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
         this.seenCredits = compoundTag.getBoolean("seenCredits");
         if (compoundTag.contains("recipeBook", 10)) {
-            this.recipeBook.fromNbt(compoundTag.getCompound("recipeBook"));
+            this.recipeBook.fromNbt(compoundTag.getCompound("recipeBook"), this.server.getRecipeManager());
         }
 
         if (this.isSleeping()) {
@@ -252,10 +251,10 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.respawnPosition = new BlockPos(compoundTag.getInt("SpawnX"), compoundTag.getInt("SpawnY"), compoundTag.getInt("SpawnZ"));
             this.respawnForced = compoundTag.getBoolean("SpawnForced");
             if (compoundTag.contains("SpawnDimension")) {
-                DataResult var10001 = DimensionType.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("SpawnDimension"));
+                DataResult var10001 = Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("SpawnDimension"));
                 Logger var10002 = LOGGER;
                 var10002.getClass();
-                this.respawnDimension = (ResourceKey)var10001.resultOrPartial(var10002::error).orElse(DimensionType.OVERWORLD_LOCATION);
+                this.respawnDimension = (ResourceKey)var10001.resultOrPartial(var10002::error).orElse(Level.OVERWORLD);
             }
         }
 
@@ -589,10 +588,10 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     @Nullable
-    public Entity changeDimension(ResourceKey<DimensionType> resourceKey) {
+    public Entity changeDimension(ResourceKey<Level> resourceKey) {
         this.isChangingDimension = true;
-        ResourceKey<DimensionType> resourceKey2 = this.level.dimension();
-        if (resourceKey2 == DimensionType.END_LOCATION && resourceKey == DimensionType.OVERWORLD_LOCATION) {
+        ResourceKey<Level> resourceKey2 = this.level.dimension();
+        if (resourceKey2 == Level.END && resourceKey == Level.OVERWORLD) {
             this.unRide();
             this.getLevel().removePlayerImmediately(this);
             if (!this.wonGame) {
@@ -606,7 +605,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             ServerLevel serverLevel = this.server.getLevel(resourceKey2);
             ServerLevel serverLevel2 = this.server.getLevel(resourceKey);
             LevelData levelData = serverLevel2.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(resourceKey.location(), BiomeManager.obfuscateSeed(serverLevel2.getSeed()), this.gameMode.getGameModeForPlayer(), serverLevel2.isDebug(), serverLevel2.isFlat(), true));
+            this.connection.send(new ClientboundRespawnPacket(serverLevel2.dimensionTypeKey(), resourceKey, BiomeManager.obfuscateSeed(serverLevel2.getSeed()), this.gameMode.getGameModeForPlayer(), serverLevel2.isDebug(), serverLevel2.isFlat(), true));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             PlayerList playerList = this.server.getPlayerList();
             playerList.sendPlayerPermissionLevel(this);
@@ -619,7 +618,8 @@ public class ServerPlayer extends Player implements ContainerListener {
             float h = this.yRot;
             float i = h;
             serverLevel.getProfiler().push("moving");
-            if (resourceKey2 == DimensionType.OVERWORLD_LOCATION && resourceKey == DimensionType.END_LOCATION) {
+            double j;
+            if (resourceKey2 == Level.OVERWORLD && resourceKey == Level.END) {
                 BlockPos blockPos = ServerLevel.END_SPAWN_POINT;
                 d = (double)blockPos.getX();
                 e = (double)blockPos.getY();
@@ -627,14 +627,13 @@ public class ServerPlayer extends Player implements ContainerListener {
                 h = 90.0F;
                 g = 0.0F;
             } else {
-                if (resourceKey2 == DimensionType.OVERWORLD_LOCATION && resourceKey == DimensionType.NETHER_LOCATION) {
+                if (resourceKey2 == Level.OVERWORLD && resourceKey == Level.NETHER) {
                     this.enteredNetherPosition = this.position();
                 }
 
-                Registry<DimensionType> registry = this.server.registryAccess().dimensionTypes();
-                DimensionType dimensionType = (DimensionType)registry.get(resourceKey2);
-                DimensionType dimensionType2 = (DimensionType)registry.get(resourceKey);
-                double j = 8.0;
+                DimensionType dimensionType = serverLevel.dimensionType();
+                DimensionType dimensionType2 = serverLevel2.dimensionType();
+                j = 8.0;
                 if (!dimensionType.shrunk() && dimensionType2.shrunk()) {
                     d /= 8.0;
                     f /= 8.0;
@@ -648,13 +647,13 @@ public class ServerPlayer extends Player implements ContainerListener {
             serverLevel.getProfiler().pop();
             serverLevel.getProfiler().push("placing");
             double k = Math.min(-2.9999872E7, serverLevel2.getWorldBorder().getMinX() + 16.0);
-            double l = Math.min(-2.9999872E7, serverLevel2.getWorldBorder().getMinZ() + 16.0);
+            j = Math.min(-2.9999872E7, serverLevel2.getWorldBorder().getMinZ() + 16.0);
             double m = Math.min(2.9999872E7, serverLevel2.getWorldBorder().getMaxX() - 16.0);
             double n = Math.min(2.9999872E7, serverLevel2.getWorldBorder().getMaxZ() - 16.0);
             d = Mth.clamp(d, k, m);
-            f = Mth.clamp(f, l, n);
+            f = Mth.clamp(f, j, n);
             this.moveTo(d, e, f, h, g);
-            if (resourceKey == DimensionType.END_LOCATION) {
+            if (resourceKey == Level.END) {
                 int o = Mth.floor(this.getX());
                 int p = Mth.floor(this.getY()) - 1;
                 int q = Mth.floor(this.getZ());
@@ -675,10 +674,10 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.connection.send(new ClientboundPlayerAbilitiesPacket(this.abilities));
             playerList.sendLevelInfo(this, serverLevel2);
             playerList.sendAllPlayerInfo(this);
-            Iterator var30 = this.getActiveEffects().iterator();
+            Iterator var27 = this.getActiveEffects().iterator();
 
-            while(var30.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var30.next();
+            while(var27.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var27.next();
                 this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
             }
 
@@ -693,14 +692,14 @@ public class ServerPlayer extends Player implements ContainerListener {
     private void triggerDimensionChangeTriggers(ServerLevel serverLevel) {
         DimensionType dimensionType = serverLevel.dimensionType();
         DimensionType dimensionType2 = this.level.dimensionType();
-        ResourceKey<DimensionType> resourceKey = serverLevel.dimension();
-        ResourceKey<DimensionType> resourceKey2 = this.level.dimension();
+        ResourceKey<Level> resourceKey = serverLevel.dimension();
+        ResourceKey<Level> resourceKey2 = this.level.dimension();
         CriteriaTriggers.CHANGED_DIMENSION.trigger(this, resourceKey, resourceKey2);
         if (dimensionType.isNether() && dimensionType2.isOverworld() && this.enteredNetherPosition != null) {
             CriteriaTriggers.NETHER_TRAVEL.trigger(this, this.enteredNetherPosition);
         }
 
-        if (resourceKey2 != DimensionType.NETHER_LOCATION) {
+        if (resourceKey2 != Level.NETHER) {
             this.enteredNetherPosition = null;
         }
 
@@ -1110,7 +1109,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.connection.teleport(d, e, f, this.yRot, this.xRot);
     }
 
-    public void forceMove(double d, double e, double f) {
+    public void moveTo(double d, double e, double f) {
         this.connection.teleport(d, e, f, this.yRot, this.xRot);
         this.connection.resetPosition();
     }
@@ -1298,7 +1297,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         } else {
             ServerLevel serverLevel2 = this.getLevel();
             LevelData levelData = serverLevel.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(serverLevel.dimension().location(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), this.gameMode.getGameModeForPlayer(), serverLevel.isDebug(), serverLevel.isFlat(), true));
+            this.connection.send(new ClientboundRespawnPacket(serverLevel.dimensionTypeKey(), serverLevel.dimension(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), this.gameMode.getGameModeForPlayer(), serverLevel.isDebug(), serverLevel.isFlat(), true));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             this.server.getPlayerList().sendPlayerPermissionLevel(this);
             serverLevel2.removePlayerImmediately(this);
@@ -1320,7 +1319,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         return this.respawnPosition;
     }
 
-    public ResourceKey<DimensionType> getRespawnDimension() {
+    public ResourceKey<Level> getRespawnDimension() {
         return this.respawnDimension;
     }
 
@@ -1328,7 +1327,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         return this.respawnForced;
     }
 
-    public void setRespawnPosition(ResourceKey<DimensionType> resourceKey, BlockPos blockPos, boolean bl, boolean bl2) {
+    public void setRespawnPosition(ResourceKey<Level> resourceKey, BlockPos blockPos, boolean bl, boolean bl2) {
         if (blockPos != null) {
             boolean bl3 = blockPos.equals(this.respawnPosition) && resourceKey.equals(this.respawnDimension);
             if (bl2 && !bl3) {
@@ -1340,7 +1339,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.respawnForced = bl;
         } else {
             this.respawnPosition = null;
-            this.respawnDimension = DimensionType.OVERWORLD_LOCATION;
+            this.respawnDimension = Level.OVERWORLD;
             this.respawnForced = false;
         }
 

@@ -10,7 +10,6 @@ import com.google.gson.JsonSerializationContext;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -26,6 +25,10 @@ public class EntityHasScoreCondition implements LootItemCondition {
     private EntityHasScoreCondition(Map<String, RandomValueBounds> map, LootContext.EntityTarget entityTarget) {
         this.scores = ImmutableMap.copyOf(map);
         this.entityTarget = entityTarget;
+    }
+
+    public LootItemConditionType getType() {
+        return LootItemConditions.ENTITY_SCORES;
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
@@ -63,11 +66,7 @@ public class EntityHasScoreCondition implements LootItemCondition {
         }
     }
 
-    public static class Serializer extends LootItemCondition.Serializer<EntityHasScoreCondition> {
-        protected Serializer() {
-            super(new ResourceLocation("entity_scores"), EntityHasScoreCondition.class);
-        }
-
+    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<EntityHasScoreCondition> {
         public void serialize(JsonObject jsonObject, EntityHasScoreCondition entityHasScoreCondition, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject2 = new JsonObject();
             Iterator var5 = entityHasScoreCondition.scores.entrySet().iterator();

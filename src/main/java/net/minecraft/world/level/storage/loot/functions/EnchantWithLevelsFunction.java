@@ -4,7 +4,6 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.Random;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -23,6 +22,10 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         this.treasure = bl;
     }
 
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.ENCHANT_WITH_LEVELS;
+    }
+
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         Random random = lootContext.getRandom();
         return EnchantmentHelper.enchantItem(random, itemStack, this.levels.getInt(random), this.treasure);
@@ -33,10 +36,6 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantWithLevelsFunction> {
-        public Serializer() {
-            super(new ResourceLocation("enchant_with_levels"), EnchantWithLevelsFunction.class);
-        }
-
         public void serialize(JsonObject jsonObject, EnchantWithLevelsFunction enchantWithLevelsFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)enchantWithLevelsFunction, jsonSerializationContext);
             jsonObject.add("levels", RandomIntGenerators.serialize(enchantWithLevelsFunction.levels, jsonSerializationContext));

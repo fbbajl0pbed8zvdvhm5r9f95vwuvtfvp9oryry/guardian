@@ -305,6 +305,10 @@ public class EnderMan extends Monster {
         this.entityData.set(DATA_STARED_AT, true);
     }
 
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.getCarriedBlock() != null;
+    }
+
     static {
         SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.15000000596046448, AttributeModifier.Operation.ADDITION);
         DATA_CARRY_STATE = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BLOCK_STATE);

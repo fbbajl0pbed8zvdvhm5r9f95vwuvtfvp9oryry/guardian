@@ -37,6 +37,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 
@@ -389,7 +390,7 @@ public class CommandSuggestions {
             if (bl5) {
                 Message message = ((Suggestion)this.suggestions.getList().get(this.current)).getTooltip();
                 if (message != null) {
-                    CommandSuggestions.this.screen.renderTooltip(poseStack, ComponentUtils.fromMessage(message), i, j);
+                    CommandSuggestions.this.screen.renderTooltip(poseStack, (FormattedText)ComponentUtils.fromMessage(message), i, j);
                 }
             }
 

@@ -80,8 +80,7 @@ public class PotionItem extends Item {
     }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        player.startUsingItem(interactionHand);
-        return InteractionResultHolder.success(player.getItemInHand(interactionHand));
+        return ItemUtils.useDrink(level, player, interactionHand);
     }
 
     public String getDescriptionId(ItemStack itemStack) {

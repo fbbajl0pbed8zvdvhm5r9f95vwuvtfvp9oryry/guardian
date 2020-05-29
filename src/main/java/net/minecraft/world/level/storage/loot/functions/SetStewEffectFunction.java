@@ -32,6 +32,10 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         this.effectDurationMap = ImmutableMap.copyOf(map);
     }
 
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.SET_STEW_EFFECT;
+    }
+
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         if (itemStack.getItem() == Items.SUSPICIOUS_STEW && !this.effectDurationMap.isEmpty()) {
             Random random = lootContext.getRandom();
@@ -55,10 +59,6 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetStewEffectFunction> {
-        public Serializer() {
-            super(new ResourceLocation("set_stew_effect"), SetStewEffectFunction.class);
-        }
-
         public void serialize(JsonObject jsonObject, SetStewEffectFunction setStewEffectFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setStewEffectFunction, jsonSerializationContext);
             if (!setStewEffectFunction.effectDurationMap.isEmpty()) {

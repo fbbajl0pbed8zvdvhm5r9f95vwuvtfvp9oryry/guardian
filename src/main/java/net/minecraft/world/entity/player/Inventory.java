@@ -168,41 +168,14 @@ public class Inventory implements Container, Nameable {
 
     }
 
-    public int clearInventory(Predicate<ItemStack> predicate, int i) {
+    public int clearOrCountMatchingItems(Predicate<ItemStack> predicate, int i, Container container) {
         int j = 0;
-
-        int k;
-        for(k = 0; k < this.getContainerSize(); ++k) {
-            ItemStack itemStack = this.getItem(k);
-            if (!itemStack.isEmpty() && predicate.test(itemStack)) {
-                int l = i <= 0 ? itemStack.getCount() : Math.min(i - j, itemStack.getCount());
-                j += l;
-                if (i != 0) {
-                    itemStack.shrink(l);
-                    if (itemStack.isEmpty()) {
-                        this.setItem(k, ItemStack.EMPTY);
-                    }
-
-                    if (i > 0 && j >= i) {
-                        return j;
-                    }
-                }
-            }
-        }
-
-        if (!this.carried.isEmpty() && predicate.test(this.carried)) {
-            k = i <= 0 ? this.carried.getCount() : Math.min(i - j, this.carried.getCount());
-            j += k;
-            if (i != 0) {
-                this.carried.shrink(k);
-                if (this.carried.isEmpty()) {
-                    this.carried = ItemStack.EMPTY;
-                }
-
-                if (i > 0 && j >= i) {
-                    return j;
-                }
-            }
+        boolean bl = i == 0;
+        j += ContainerHelper.clearOrCountMatchingItems((Container)this, predicate, i - j, bl);
+        j += ContainerHelper.clearOrCountMatchingItems(container, predicate, i - j, bl);
+        j += ContainerHelper.clearOrCountMatchingItems(this.carried, predicate, i - j, bl);
+        if (this.carried.isEmpty()) {
+            this.carried = ItemStack.EMPTY;
         }
 
         return j;
@@ -548,15 +521,6 @@ public class Inventory implements Container, Nameable {
         return new TranslatableComponent("container.inventory");
     }
 
-    public boolean canDestroy(BlockState blockState) {
-        return this.getItem(this.selected).canDestroySpecial(blockState);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return (ItemStack)this.armor.get(i);
-    }
-
     public void hurtArmor(DamageSource damageSource, float f) {
         if (!(f <= 0.0F)) {
             f /= 4.0F;
@@ -574,6 +538,11 @@ public class Inventory implements Container, Nameable {
             }
 
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return (ItemStack)this.armor.get(i);
     }
 
     public void dropAll() {
@@ -597,13 +566,13 @@ public class Inventory implements Container, Nameable {
         ++this.timesChanged;
     }
 
-    public void setCarried(ItemStack itemStack) {
-        this.carried = itemStack;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getTimesChanged() {
         return this.timesChanged;
+    }
+
+    public void setCarried(ItemStack itemStack) {
+        this.carried = itemStack;
     }
 
     public ItemStack getCarried() {
@@ -636,14 +605,6 @@ public class Inventory implements Container, Nameable {
         return false;
     }
 
-    public void replaceWith(Inventory inventory) {
-        for(int i = 0; i < this.getContainerSize(); ++i) {
-            this.setItem(i, inventory.getItem(i));
-        }
-
-        this.selected = inventory.selected;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean contains(Tag<Item> tag) {
         Iterator var2 = this.compartments.iterator();
@@ -661,6 +622,14 @@ public class Inventory implements Container, Nameable {
         }
 
         return false;
+    }
+
+    public void replaceWith(Inventory inventory) {
+        for(int i = 0; i < this.getContainerSize(); ++i) {
+            this.setItem(i, inventory.getItem(i));
+        }
+
+        this.selected = inventory.selected;
     }
 
     public void clearContent() {

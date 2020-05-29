@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -103,7 +104,7 @@ public class CreateFlatWorldScreen extends Screen {
         this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
         int k = this.width / 2 - 92 - 16;
         this.drawString(poseStack, this.font, this.columnType, k, 32, 16777215);
-        this.drawString(poseStack, this.font, this.columnHeight, k + 2 + 213 - this.font.width(this.columnHeight), 32, 16777215);
+        this.drawString(poseStack, this.font, this.columnHeight, k + 2 + 213 - this.font.width((FormattedText)this.columnHeight), 32, 16777215);
         super.render(poseStack, i, j, f);
     }
 
@@ -177,7 +178,7 @@ public class CreateFlatWorldScreen extends Screen {
 
                 ItemStack itemStack = new ItemStack(item);
                 this.blitSlot(poseStack, k, j, itemStack);
-                CreateFlatWorldScreen.this.font.draw(poseStack, item.getName(itemStack), (float)(k + 18 + 5), (float)(j + 3), 16777215);
+                CreateFlatWorldScreen.this.font.draw(poseStack, (FormattedText)item.getName(itemStack), (float)(k + 18 + 5), (float)(j + 3), 16777215);
                 String string3;
                 if (i == 0) {
                     string3 = I18n.get("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());

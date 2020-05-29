@@ -7,6 +7,10 @@ public class EntryGroup extends CompositeEntryBase {
         super(lootPoolEntryContainers, lootItemConditions);
     }
 
+    public LootPoolEntryType getType() {
+        return LootPoolEntries.GROUP;
+    }
+
     protected ComposableEntryContainer compose(ComposableEntryContainer[] composableEntryContainers) {
         switch (composableEntryContainers.length) {
             case 0:

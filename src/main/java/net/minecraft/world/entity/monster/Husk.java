@@ -60,7 +60,7 @@ public class Husk extends Zombie {
     }
 
     protected void doUnderWaterConversion() {
-        this.convertTo(EntityType.ZOMBIE);
+        this.convertToZombieType(EntityType.ZOMBIE);
         if (!this.isSilent()) {
             this.level.levelEvent((Player)null, 1041, this.blockPosition(), 0);
         }

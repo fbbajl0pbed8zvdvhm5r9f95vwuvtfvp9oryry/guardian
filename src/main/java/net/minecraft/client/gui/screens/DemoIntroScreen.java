@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 
@@ -44,13 +44,13 @@ public class DemoIntroScreen extends Screen {
         this.renderBackground(poseStack);
         int k = (this.width - 248) / 2 + 10;
         int l = (this.height - 166) / 2 + 8;
-        this.font.draw(poseStack, this.title, (float)k, (float)l, 2039583);
+        this.font.draw(poseStack, (FormattedText)this.title, (float)k, (float)l, 2039583);
         l += 12;
         Options options = this.minecraft.options;
-        this.font.draw(poseStack, (Component)(new TranslatableComponent("demo.help.movementShort", new Object[]{options.keyUp.getTranslatedKeyMessage(), options.keyLeft.getTranslatedKeyMessage(), options.keyDown.getTranslatedKeyMessage(), options.keyRight.getTranslatedKeyMessage()})), (float)k, (float)l, 5197647);
-        this.font.draw(poseStack, (Component)(new TranslatableComponent("demo.help.movementMouse")), (float)k, (float)(l + 12), 5197647);
-        this.font.draw(poseStack, (Component)(new TranslatableComponent("demo.help.jump", new Object[]{options.keyJump.getTranslatedKeyMessage()})), (float)k, (float)(l + 24), 5197647);
-        this.font.draw(poseStack, (Component)(new TranslatableComponent("demo.help.inventory", new Object[]{options.keyInventory.getTranslatedKeyMessage()})), (float)k, (float)(l + 36), 5197647);
+        this.font.draw(poseStack, (FormattedText)(new TranslatableComponent("demo.help.movementShort", new Object[]{options.keyUp.getTranslatedKeyMessage(), options.keyLeft.getTranslatedKeyMessage(), options.keyDown.getTranslatedKeyMessage(), options.keyRight.getTranslatedKeyMessage()})), (float)k, (float)l, 5197647);
+        this.font.draw(poseStack, (FormattedText)(new TranslatableComponent("demo.help.movementMouse")), (float)k, (float)(l + 12), 5197647);
+        this.font.draw(poseStack, (FormattedText)(new TranslatableComponent("demo.help.jump", new Object[]{options.keyJump.getTranslatedKeyMessage()})), (float)k, (float)(l + 24), 5197647);
+        this.font.draw(poseStack, (FormattedText)(new TranslatableComponent("demo.help.inventory", new Object[]{options.keyInventory.getTranslatedKeyMessage()})), (float)k, (float)(l + 36), 5197647);
         this.font.drawWordWrap(new TranslatableComponent("demo.help.fullWrapped"), k, l + 68, 218, 2039583);
         super.render(poseStack, i, j, f);
     }

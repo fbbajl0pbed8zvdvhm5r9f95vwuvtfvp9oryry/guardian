@@ -22,7 +22,7 @@ public class WeightedList<U> {
 
     private WeightedList(List<WeightedEntry<U>> list) {
         this.random = new Random();
-        this.entries = list;
+        this.entries = Lists.newArrayList((Iterable)list);
     }
 
     public static <U> Codec<WeightedList<U>> codec(Codec<U> codec) {

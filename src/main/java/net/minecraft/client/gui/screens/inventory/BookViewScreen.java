@@ -19,8 +19,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -36,14 +36,14 @@ public class BookViewScreen extends Screen {
             return 0;
         }
 
-        public Component getPageRaw(int i) {
-            return TextComponent.EMPTY;
+        public FormattedText getPageRaw(int i) {
+            return FormattedText.EMPTY;
         }
     };
     public static final ResourceLocation BOOK_LOCATION = new ResourceLocation("textures/gui/book.png");
     private BookAccess bookAccess;
     private int currentPage;
-    private List<Component> cachedPageComponents;
+    private List<FormattedText> cachedPageComponents;
     private int cachedPage;
     private PageButton forwardButton;
     private PageButton backButton;
@@ -162,8 +162,8 @@ public class BookViewScreen extends Screen {
         this.blit(poseStack, k, 2, 0, 0, 192, 192);
         String string = I18n.get("book.pageIndicator", this.currentPage + 1, Math.max(this.getNumPages(), 1));
         if (this.cachedPage != this.currentPage) {
-            Component component = this.bookAccess.getPage(this.currentPage);
-            this.cachedPageComponents = this.font.getSplitter().splitLines((Component)component, 114, Style.EMPTY);
+            FormattedText formattedText = this.bookAccess.getPage(this.currentPage);
+            this.cachedPageComponents = this.font.getSplitter().splitLines((FormattedText)formattedText, 114, Style.EMPTY);
         }
 
         this.cachedPage = this.currentPage;
@@ -173,16 +173,16 @@ public class BookViewScreen extends Screen {
         int n = Math.min(128 / 9, this.cachedPageComponents.size());
 
         for(int o = 0; o < n; ++o) {
-            Component component2 = (Component)this.cachedPageComponents.get(o);
+            FormattedText formattedText2 = (FormattedText)this.cachedPageComponents.get(o);
             Font var10000 = this.font;
             float var10003 = (float)(k + 36);
             this.font.getClass();
-            var10000.draw(poseStack, (Component)component2, var10003, (float)(32 + o * 9), 0);
+            var10000.draw(poseStack, (FormattedText)formattedText2, var10003, (float)(32 + o * 9), 0);
         }
 
-        Component component3 = this.getClickedComponentAt((double)i, (double)j);
-        if (component3 != null) {
-            this.renderComponentHoverEffect(poseStack, component3, i, j);
+        Style style = this.getClickedComponentStyleAt((double)i, (double)j);
+        if (style != null) {
+            this.renderComponentHoverEffect(poseStack, style, i, j);
         }
 
         super.render(poseStack, i, j, f);
@@ -194,8 +194,8 @@ public class BookViewScreen extends Screen {
 
     public boolean mouseClicked(double d, double e, int i) {
         if (i == 0) {
-            Component component = this.getClickedComponentAt(d, e);
-            if (component != null && this.handleComponentClicked(component)) {
+            Style style = this.getClickedComponentStyleAt(d, e);
+            if (style != null && this.handleComponentClicked(style)) {
                 return true;
             }
         }
@@ -203,8 +203,8 @@ public class BookViewScreen extends Screen {
         return super.mouseClicked(d, e, i);
     }
 
-    public boolean handleComponentClicked(Component component) {
-        ClickEvent clickEvent = component.getStyle().getClickEvent();
+    public boolean handleComponentClicked(Style style) {
+        ClickEvent clickEvent = style.getClickEvent();
         if (clickEvent == null) {
             return false;
         } else if (clickEvent.getAction() == ClickEvent.Action.CHANGE_PAGE) {
@@ -217,7 +217,7 @@ public class BookViewScreen extends Screen {
                 return false;
             }
         } else {
-            boolean bl = super.handleComponentClicked(component);
+            boolean bl = super.handleComponentClicked(style);
             if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 this.minecraft.setScreen((Screen)null);
             }
@@ -227,7 +227,7 @@ public class BookViewScreen extends Screen {
     }
 
     @Nullable
-    public Component getClickedComponentAt(double d, double e) {
+    public Style getClickedComponentStyleAt(double d, double e) {
         if (this.cachedPageComponents == null) {
             return null;
         } else {
@@ -242,8 +242,8 @@ public class BookViewScreen extends Screen {
                         this.minecraft.font.getClass();
                         int l = j / 9;
                         if (l >= 0 && l < this.cachedPageComponents.size()) {
-                            Component component = (Component)this.cachedPageComponents.get(l);
-                            return this.minecraft.font.getSplitter().componentAtWidth(component, i);
+                            FormattedText formattedText = (FormattedText)this.cachedPageComponents.get(l);
+                            return this.minecraft.font.getSplitter().componentStyleAtWidth(formattedText, i);
                         }
 
                         return null;
@@ -285,8 +285,8 @@ public class BookViewScreen extends Screen {
             return this.pages.size();
         }
 
-        public Component getPageRaw(int i) {
-            return new TextComponent((String)this.pages.get(i));
+        public FormattedText getPageRaw(int i) {
+            return FormattedText.of((String)this.pages.get(i));
         }
     }
 
@@ -307,18 +307,18 @@ public class BookViewScreen extends Screen {
             return this.pages.size();
         }
 
-        public Component getPageRaw(int i) {
+        public FormattedText getPageRaw(int i) {
             String string = (String)this.pages.get(i);
 
             try {
-                Component component = Component.Serializer.fromJson(string);
-                if (component != null) {
-                    return component;
+                FormattedText formattedText = Component.Serializer.fromJson(string);
+                if (formattedText != null) {
+                    return formattedText;
                 }
             } catch (Exception var4) {
             }
 
-            return new TextComponent(string);
+            return FormattedText.of(string);
         }
     }
 
@@ -326,10 +326,10 @@ public class BookViewScreen extends Screen {
     public interface BookAccess {
         int getPageCount();
 
-        Component getPageRaw(int var1);
+        FormattedText getPageRaw(int var1);
 
-        default Component getPage(int i) {
-            return i >= 0 && i < this.getPageCount() ? this.getPageRaw(i) : TextComponent.EMPTY;
+        default FormattedText getPage(int i) {
+            return i >= 0 && i < this.getPageCount() ? this.getPageRaw(i) : FormattedText.EMPTY;
         }
 
         static BookAccess fromItem(ItemStack itemStack) {

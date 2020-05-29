@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +30,10 @@ public class SetNameFunction extends LootItemConditionalFunction {
         super(lootItemConditions);
         this.name = component;
         this.resolutionContext = entityTarget;
+    }
+
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.SET_NAME;
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
@@ -67,10 +70,6 @@ public class SetNameFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNameFunction> {
-        public Serializer() {
-            super(new ResourceLocation("set_name"), SetNameFunction.class);
-        }
-
         public void serialize(JsonObject jsonObject, SetNameFunction setNameFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setNameFunction, jsonSerializationContext);
             if (setNameFunction.name != null) {

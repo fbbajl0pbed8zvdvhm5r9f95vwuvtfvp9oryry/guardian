@@ -30,7 +30,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 
 public class ItemEntity extends Entity {
@@ -58,6 +57,16 @@ public class ItemEntity extends Entity {
     public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack) {
         this(level, d, e, f);
         this.setItem(itemStack);
+    }
+
+    @Environment(EnvType.CLIENT)
+    private ItemEntity(ItemEntity itemEntity) {
+        super(itemEntity.getType(), itemEntity.level);
+        this.health = 5;
+        this.setItem(itemEntity.getItem().copy());
+        this.copyPosition(itemEntity);
+        this.age = itemEntity.age;
+        this.bobOffs = itemEntity.bobOffs;
     }
 
     protected boolean isMovementNoisy() {
@@ -316,7 +325,7 @@ public class ItemEntity extends Entity {
     }
 
     @Nullable
-    public Entity changeDimension(ResourceKey<DimensionType> resourceKey) {
+    public Entity changeDimension(ResourceKey<Level> resourceKey) {
         Entity entity = super.changeDimension(resourceKey);
         if (!this.level.isClientSide && entity instanceof ItemEntity) {
             ((ItemEntity)entity).mergeWithNeighbours();
@@ -359,13 +368,13 @@ public class ItemEntity extends Entity {
         this.thrower = uUID;
     }
 
+    public void setDefaultPickUpDelay() {
+        this.pickupDelay = 10;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getAge() {
         return this.age;
-    }
-
-    public void setDefaultPickUpDelay() {
-        this.pickupDelay = 10;
     }
 
     public void setNoPickUpDelay() {
@@ -393,13 +402,18 @@ public class ItemEntity extends Entity {
         this.age = 5999;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getSpin(float f) {
+        return ((float)this.getAge() + f) / 20.0F + this.bobOffs;
+    }
+
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public float getSpin(float f) {
-        return ((float)this.getAge() + f) / 20.0F + this.bobOffs;
+    public ItemEntity copy() {
+        return new ItemEntity(this);
     }
 
     static {

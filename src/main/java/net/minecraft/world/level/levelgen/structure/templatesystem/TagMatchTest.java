@@ -2,15 +2,13 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.SerializationTags;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TagMatchTest extends RuleTest {
-    public static final Codec<TagMatchTest> CODEC = Tag.codec(BlockTags::getAllTags).fieldOf("tag").xmap(TagMatchTest::new, (tagMatchTest) -> {
-        return tagMatchTest.tag;
-    }).codec();
+    public static final Codec<TagMatchTest> CODEC;
     private final Tag<Block> tag;
 
     public TagMatchTest(Tag<Block> tag) {
@@ -23,6 +21,14 @@ public class TagMatchTest extends RuleTest {
 
     protected RuleTestType<?> getType() {
         return RuleTestType.TAG_TEST;
+    }
+
+    static {
+        SerializationTags var10000 = SerializationTags.getInstance();
+        var10000.getClass();
+        CODEC = Tag.codec(var10000::getBlocks).fieldOf("tag").xmap(TagMatchTest::new, (tagMatchTest) -> {
+            return tagMatchTest.tag;
+        }).codec();
     }
 }
 

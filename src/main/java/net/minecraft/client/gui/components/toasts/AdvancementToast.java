@@ -11,7 +11,7 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.FrameType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
@@ -30,11 +30,11 @@ public class AdvancementToast implements Toast {
         DisplayInfo displayInfo = this.advancement.getDisplay();
         toastComponent.blit(poseStack, 0, 0, 0, 0, this.width(), this.height());
         if (displayInfo != null) {
-            List<Component> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
+            List<FormattedText> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getFrame() == FrameType.CHALLENGE ? 16746751 : 16776960;
             if (list.size() == 1) {
                 toastComponent.getMinecraft().font.draw(poseStack, I18n.get("advancements.toast." + displayInfo.getFrame().getName()), 30.0F, 7.0F, i | -16777216);
-                toastComponent.getMinecraft().font.draw(poseStack, (Component)((Component)list.get(0)), 30.0F, 18.0F, -1);
+                toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)((FormattedText)list.get(0)), 30.0F, 18.0F, -1);
             } else {
                 int j = true;
                 float f = 300.0F;
@@ -50,8 +50,8 @@ public class AdvancementToast implements Toast {
                     int n = var10000 - var10001 * 9 / 2;
 
                     for(Iterator var12 = list.iterator(); var12.hasNext(); n += 9) {
-                        Component component = (Component)var12.next();
-                        toastComponent.getMinecraft().font.draw(poseStack, component, 30.0F, (float)n, 16777215 | m);
+                        FormattedText formattedText = (FormattedText)var12.next();
+                        toastComponent.getMinecraft().font.draw(poseStack, formattedText, 30.0F, (float)n, 16777215 | m);
                         toastComponent.getMinecraft().font.getClass();
                     }
                 }

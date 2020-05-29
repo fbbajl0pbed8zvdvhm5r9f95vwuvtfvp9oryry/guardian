@@ -12,6 +12,7 @@ import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraft.client.gui.spectator.SpectatorMenuListener;
 import net.minecraft.client.gui.spectator.categories.SpectatorPage;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -90,7 +91,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
             RenderSystem.popMatrix();
             if (k > 3 && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[i].getTranslatedKeyMessage();
-                this.minecraft.font.drawShadow(poseStack, component, (float)(j + 19 - 2 - this.minecraft.font.width(component)), f + 6.0F + 3.0F, 16777215 + (k << 24));
+                this.minecraft.font.drawShadow(poseStack, (FormattedText)component, (float)(j + 19 - 2 - this.minecraft.font.width((FormattedText)component)), f + 6.0F + 3.0F, 16777215 + (k << 24));
             }
         }
 
@@ -102,12 +103,12 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
             SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
             Component component = spectatorMenuItem == SpectatorMenu.EMPTY_SLOT ? this.menu.getSelectedCategory().getPrompt() : spectatorMenuItem.getName();
             if (component != null) {
-                int j = (this.minecraft.getWindow().getGuiScaledWidth() - this.minecraft.font.width(component)) / 2;
+                int j = (this.minecraft.getWindow().getGuiScaledWidth() - this.minecraft.font.width((FormattedText)component)) / 2;
                 int k = this.minecraft.getWindow().getGuiScaledHeight() - 35;
                 RenderSystem.pushMatrix();
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
-                this.minecraft.font.drawShadow(poseStack, component, (float)j, (float)k, 16777215 + (i << 24));
+                this.minecraft.font.drawShadow(poseStack, (FormattedText)component, (float)j, (float)k, 16777215 + (i << 24));
                 RenderSystem.disableBlend();
                 RenderSystem.popMatrix();
             }

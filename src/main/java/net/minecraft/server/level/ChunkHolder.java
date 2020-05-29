@@ -50,13 +50,13 @@ public class ChunkHolder {
     private final short[] changedBlocks;
     private int changes;
     private int changedSectionFilter;
-    private int sectionsToForceSendLightFor;
     private int blockChangedLightSectionFilter;
     private int skyChangedLightSectionFilter;
     private final LevelLightEngine lightEngine;
     private final LevelChangeListener onLevelChange;
     private final PlayerProvider playerProvider;
     private boolean wasAccessibleSinceLastSave;
+    private boolean forceSendLight;
 
     public ChunkHolder(ChunkPos chunkPos, int i, LevelLightEngine levelLightEngine, LevelChangeListener levelChangeListener, PlayerProvider playerProvider) {
         this.futures = new AtomicReferenceArray(CHUNK_STATUSES.size());
@@ -137,7 +137,7 @@ public class ChunkHolder {
         return this.chunkToSave;
     }
 
-    public void blockChanged(int i, int j, int k) {
+    public void blockChanged(ServerChunkCache serverChunkCache, int i, int j, int k) {
         LevelChunk levelChunk = this.getTickingChunk();
         if (levelChunk != null) {
             this.changedSectionFilter |= 1 << (j >> 4);
@@ -151,6 +151,9 @@ public class ChunkHolder {
                 }
 
                 this.changedBlocks[this.changes++] = s;
+                if (this.changes == 64) {
+                    serverChunkCache.notifyNeighborsOfLightChange(this.pos.x, this.pos.z);
+                }
             }
 
         }
@@ -172,31 +175,18 @@ public class ChunkHolder {
     public void broadcastChanges(LevelChunk levelChunk) {
         if (this.changes != 0 || this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0) {
             Level level = levelChunk.getLevel();
-            if (this.changes == 64) {
-                this.sectionsToForceSendLightFor = -1;
+            if ((this.forceSendLight || this.changes == 64) && (this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0)) {
+                this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter), false);
             }
 
+            int l;
+            int m;
             int n;
-            int o;
-            if (this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0) {
-                this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter & ~this.sectionsToForceSendLightFor, this.blockChangedLightSectionFilter & ~this.sectionsToForceSendLightFor), true);
-                n = this.skyChangedLightSectionFilter & this.sectionsToForceSendLightFor;
-                o = this.blockChangedLightSectionFilter & this.sectionsToForceSendLightFor;
-                if (n != 0 || o != 0) {
-                    this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, n, o), false);
-                }
-
-                this.skyChangedLightSectionFilter = 0;
-                this.blockChangedLightSectionFilter = 0;
-                this.sectionsToForceSendLightFor &= ~(this.skyChangedLightSectionFilter & this.blockChangedLightSectionFilter);
-            }
-
-            int p;
             if (this.changes == 1) {
-                n = (this.changedBlocks[0] >> 12 & 15) + this.pos.x * 16;
-                o = this.changedBlocks[0] & 255;
-                p = (this.changedBlocks[0] >> 8 & 15) + this.pos.z * 16;
-                BlockPos blockPos = new BlockPos(n, o, p);
+                l = (this.changedBlocks[0] >> 12 & 15) + this.pos.x * 16;
+                m = this.changedBlocks[0] & 255;
+                n = (this.changedBlocks[0] >> 8 & 15) + this.pos.z * 16;
+                BlockPos blockPos = new BlockPos(l, m, n);
                 this.broadcast(new ClientboundBlockUpdatePacket(level, blockPos), false);
                 if (level.getBlockState(blockPos).getBlock().isEntityBlock()) {
                     this.broadcastBlockEntity(level, blockPos);
@@ -206,11 +196,11 @@ public class ChunkHolder {
             } else if (this.changes != 0) {
                 this.broadcast(new ClientboundChunkBlocksUpdatePacket(this.changes, this.changedBlocks, levelChunk), false);
 
-                for(n = 0; n < this.changes; ++n) {
-                    o = (this.changedBlocks[n] >> 12 & 15) + this.pos.x * 16;
-                    p = this.changedBlocks[n] & 255;
-                    int q = (this.changedBlocks[n] >> 8 & 15) + this.pos.z * 16;
-                    BlockPos blockPos2 = new BlockPos(o, p, q);
+                for(l = 0; l < this.changes; ++l) {
+                    m = (this.changedBlocks[l] >> 12 & 15) + this.pos.x * 16;
+                    n = this.changedBlocks[l] & 255;
+                    int o = (this.changedBlocks[l] >> 8 & 15) + this.pos.z * 16;
+                    BlockPos blockPos2 = new BlockPos(m, n, o);
                     if (level.getBlockState(blockPos2).getBlock().isEntityBlock()) {
                         this.broadcastBlockEntity(level, blockPos2);
                     }
@@ -219,6 +209,9 @@ public class ChunkHolder {
 
             this.changes = 0;
             this.changedSectionFilter = 0;
+            this.forceSendLight = false;
+            this.skyChangedLightSectionFilter = 0;
+            this.blockChangedLightSectionFilter = 0;
         }
     }
 
@@ -396,6 +389,10 @@ public class ChunkHolder {
         }
 
         this.updateChunkToSave(CompletableFuture.completedFuture(Either.left(imposterProtoChunk.getWrapped())));
+    }
+
+    public void forceSendLight() {
+        this.forceSendLight = true;
     }
 
     static {

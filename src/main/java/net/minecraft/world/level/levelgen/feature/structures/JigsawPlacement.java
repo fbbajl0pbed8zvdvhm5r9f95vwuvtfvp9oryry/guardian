@@ -6,7 +6,6 @@ import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.apache.commons.lang3.mutable.MutableObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -62,7 +62,7 @@ public class JigsawPlacement {
             int o = true;
             AABB aABB = new AABB((double)(j - 80), (double)(m - 80), (double)(k - 80), (double)(j + 80 + 1), (double)(m + 80 + 1), (double)(k + 80 + 1));
             Placer placer = new Placer(i, pieceFactory, chunkGenerator, structureManager, list, random);
-            placer.placing.addLast(new PieceState(poolElementStructurePiece, new AtomicReference(Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST)), m + 80, 0));
+            placer.placing.addLast(new PieceState(poolElementStructurePiece, new MutableObject(Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST)), m + 80, 0));
 
             while(!placer.placing.isEmpty()) {
                 PieceState pieceState = (PieceState)placer.placing.removeFirst();
@@ -75,7 +75,7 @@ public class JigsawPlacement {
     public static void addPieces(PoolElementStructurePiece poolElementStructurePiece, int i, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, List<? super PoolElementStructurePiece> list, Random random) {
         bootstrap();
         Placer placer = new Placer(i, pieceFactory, chunkGenerator, structureManager, list, random);
-        placer.placing.addLast(new PieceState(poolElementStructurePiece, new AtomicReference(Shapes.INFINITY), 0, 0));
+        placer.placing.addLast(new PieceState(poolElementStructurePiece, new MutableObject(Shapes.INFINITY), 0, 0));
 
         while(!placer.placing.isEmpty()) {
             PieceState pieceState = (PieceState)placer.placing.removeFirst();
@@ -111,13 +111,13 @@ public class JigsawPlacement {
             this.random = random;
         }
 
-        private void tryPlacingChildren(PoolElementStructurePiece poolElementStructurePiece, AtomicReference<VoxelShape> atomicReference, int i, int j, boolean bl) {
+        private void tryPlacingChildren(PoolElementStructurePiece poolElementStructurePiece, MutableObject<VoxelShape> mutableObject, int i, int j, boolean bl) {
             StructurePoolElement structurePoolElement = poolElementStructurePiece.getElement();
             BlockPos blockPos = poolElementStructurePiece.getPosition();
             Rotation rotation = poolElementStructurePiece.getRotation();
             StructureTemplatePool.Projection projection = structurePoolElement.getProjection();
             boolean bl2 = projection == StructureTemplatePool.Projection.RIGID;
-            AtomicReference<VoxelShape> atomicReference2 = new AtomicReference();
+            MutableObject<VoxelShape> mutableObject2 = new MutableObject();
             BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
             int k = boundingBox.y0;
             Iterator var14 = structurePoolElement.getShuffledJigsawBlocks(this.structureManager, blockPos, rotation, this.random).iterator();
@@ -136,16 +136,16 @@ public class JigsawPlacement {
                         StructureTemplatePool structureTemplatePool2 = JigsawPlacement.POOLS.getPool(structureTemplatePool.getFallback());
                         if (structureTemplatePool != StructureTemplatePool.INVALID && (structureTemplatePool.size() != 0 || structureTemplatePool == StructureTemplatePool.EMPTY)) {
                             boolean bl3 = boundingBox.isInside(blockPos3);
-                            AtomicReference atomicReference4;
+                            MutableObject mutableObject4;
                             int o;
                             if (bl3) {
-                                atomicReference4 = atomicReference2;
+                                mutableObject4 = mutableObject2;
                                 o = k;
-                                if (atomicReference2.get() == null) {
-                                    atomicReference2.set(Shapes.create(AABB.of(boundingBox)));
+                                if (mutableObject2.getValue() == null) {
+                                    mutableObject2.setValue(Shapes.create(AABB.of(boundingBox)));
                                 }
                             } else {
-                                atomicReference4 = atomicReference;
+                                mutableObject4 = mutableObject;
                                 o = i;
                             }
 
@@ -231,9 +231,9 @@ public class JigsawPlacement {
                                             y = Math.max(q + 1, boundingBox4.y1 - boundingBox4.y0);
                                             boundingBox4.y1 = boundingBox4.y0 + y;
                                         }
-                                    } while(Shapes.joinIsNotEmpty((VoxelShape)atomicReference4.get(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND));
+                                    } while(Shapes.joinIsNotEmpty((VoxelShape)mutableObject4.getValue(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND));
 
-                                    atomicReference4.set(Shapes.joinUnoptimized((VoxelShape)atomicReference4.get(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST));
+                                    mutableObject4.setValue(Shapes.joinUnoptimized((VoxelShape)mutableObject4.getValue(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST));
                                     y = poolElementStructurePiece.getGroundLevelDelta();
                                     int ab;
                                     if (bl4) {
@@ -260,7 +260,7 @@ public class JigsawPlacement {
                                     poolElementStructurePiece2.addJunction(new JigsawJunction(blockPos2.getX(), db - s + ab, blockPos2.getZ(), -t, projection));
                                     this.pieces.add(poolElementStructurePiece2);
                                     if (j + 1 <= this.maxDepth) {
-                                        this.placing.addLast(new PieceState(poolElementStructurePiece2, atomicReference4, o, j + 1));
+                                        this.placing.addLast(new PieceState(poolElementStructurePiece2, mutableObject4, o, j + 1));
                                     }
                                     continue label89;
                                 }
@@ -278,13 +278,13 @@ public class JigsawPlacement {
 
     static final class PieceState {
         private final PoolElementStructurePiece piece;
-        private final AtomicReference<VoxelShape> free;
+        private final MutableObject<VoxelShape> free;
         private final int boundsTop;
         private final int depth;
 
-        private PieceState(PoolElementStructurePiece poolElementStructurePiece, AtomicReference<VoxelShape> atomicReference, int i, int j) {
+        private PieceState(PoolElementStructurePiece poolElementStructurePiece, MutableObject<VoxelShape> mutableObject, int i, int j) {
             this.piece = poolElementStructurePiece;
-            this.free = atomicReference;
+            this.free = mutableObject;
             this.boundsTop = i;
             this.depth = j;
         }

@@ -2,7 +2,7 @@ package net.minecraft.server.packs.resources;
 
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -18,7 +18,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class SimpleJsonResourceReloadListener extends SimplePreparableReloadListener<Map<ResourceLocation, JsonObject>> {
+public abstract class SimpleJsonResourceReloadListener extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int PATH_SUFFIX_LENGTH = ".json".length();
     private final Gson gson;
@@ -29,8 +29,8 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
         this.directory = string;
     }
 
-    protected Map<ResourceLocation, JsonObject> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Map<ResourceLocation, JsonObject> map = Maps.newHashMap();
+    protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        Map<ResourceLocation, JsonElement> map = Maps.newHashMap();
         int i = this.directory.length() + 1;
         Iterator var5 = resourceManager.listResources(this.directory, (stringx) -> {
             return stringx.endsWith(".json");
@@ -54,10 +54,10 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
                         Throwable var14 = null;
 
                         try {
-                            JsonObject jsonObject = (JsonObject)GsonHelper.fromJson(this.gson, (Reader)reader, (Class)JsonObject.class);
-                            if (jsonObject != null) {
-                                JsonObject jsonObject2 = (JsonObject)map.put(resourceLocation2, jsonObject);
-                                if (jsonObject2 != null) {
+                            JsonElement jsonElement = (JsonElement)GsonHelper.fromJson(this.gson, (Reader)reader, (Class)JsonElement.class);
+                            if (jsonElement != null) {
+                                JsonElement jsonElement2 = (JsonElement)map.put(resourceLocation2, jsonElement);
+                                if (jsonElement2 != null) {
                                     throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
                                 }
                             } else {

@@ -667,18 +667,17 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                     g = 0.0F;
                 }
 
-                double k;
-                double l;
                 if (this.playerJumpPendingScale > 0.0F && !this.isJumping() && this.onGround) {
-                    k = this.getCustomJump() * (double)this.playerJumpPendingScale * (double)this.getBlockJumpFactor();
+                    double d = this.getCustomJump() * (double)this.playerJumpPendingScale * (double)this.getBlockJumpFactor();
+                    double h;
                     if (this.hasEffect(MobEffects.JUMP)) {
-                        l = k + (double)((float)(this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.1F);
+                        h = d + (double)((float)(this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.1F);
                     } else {
-                        l = k;
+                        h = d;
                     }
 
                     Vec3 vec32 = this.getDeltaMovement();
-                    this.setDeltaMovement(vec32.x, l, vec32.z);
+                    this.setDeltaMovement(vec32.x, h, vec32.z);
                     this.setIsJumping(true);
                     this.hasImpulse = true;
                     if (g > 0.0F) {
@@ -704,16 +703,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                     this.setIsJumping(false);
                 }
 
-                this.animationSpeedOld = this.animationSpeed;
-                k = this.getX() - this.xo;
-                l = this.getZ() - this.zo;
-                float m = Mth.sqrt(k * k + l * l) * 4.0F;
-                if (m > 1.0F) {
-                    m = 1.0F;
-                }
-
-                this.animationSpeed += (m - this.animationSpeed) * 0.4F;
-                this.animationPosition += this.animationSpeed;
+                this.calculateEntityAnimation(this, false);
             } else {
                 this.flyingSpeed = 0.02F;
                 super.travel(vec3);
@@ -853,7 +843,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             float g = Mth.cos(this.yBodyRot * 0.017453292F);
             float h = 0.7F * this.standAnimO;
             float i = 0.15F * this.standAnimO;
-            entity.setPos(this.getX() + (double)(h * f), this.getY() + this.getRideHeight() + entity.getRidingHeight() + (double)i, this.getZ() - (double)(h * g));
+            entity.setPos(this.getX() + (double)(h * f), this.getY() + this.getPassengersRidingOffset() + entity.getMyRidingOffset() + (double)i, this.getZ() - (double)(h * g));
             if (entity instanceof LivingEntity) {
                 ((LivingEntity)entity).yBodyRot = this.yBodyRot;
             }

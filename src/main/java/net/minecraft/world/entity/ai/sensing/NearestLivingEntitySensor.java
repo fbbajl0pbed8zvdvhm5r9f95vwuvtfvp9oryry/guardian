@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 
 public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
-    private static final TargetingConditions TARGETING = (new TargetingConditions()).range(16.0).allowSameTeam().allowNonAttackable().allowUnseeable();
+    private static final TargetingConditions TARGETING = (new TargetingConditions()).range(16.0).allowSameTeam().allowNonAttackable();
 
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
         List<LivingEntity> list = serverLevel.getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(16.0, 16.0, 16.0), (livingEntity2) -> {
@@ -23,12 +22,9 @@ public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
         list.sort(Comparator.comparingDouble(livingEntity::distanceToSqr));
         Brain<?> brain = livingEntity.getBrain();
         brain.setMemory(MemoryModuleType.LIVING_ENTITIES, (Object)list);
-        MemoryModuleType var10001 = MemoryModuleType.VISIBLE_LIVING_ENTITIES;
-        Stream var10002 = list.stream().filter((livingEntity2) -> {
+        brain.setMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES, list.stream().filter((livingEntity2) -> {
             return TARGETING.test(livingEntity, livingEntity2);
-        });
-        livingEntity.getClass();
-        brain.setMemory(var10001, var10002.filter(livingEntity::canSee).collect(Collectors.toList()));
+        }).collect(Collectors.toList()));
     }
 
     public Set<MemoryModuleType<?>> requires() {

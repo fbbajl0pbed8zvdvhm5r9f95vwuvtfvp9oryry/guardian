@@ -113,7 +113,7 @@ public class Ravager extends Raider {
         return 45;
     }
 
-    public double getRideHeight() {
+    public double getPassengersRidingOffset() {
         return 2.1;
     }
 

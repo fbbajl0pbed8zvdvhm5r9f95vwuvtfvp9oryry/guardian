@@ -51,7 +51,7 @@ public class KnowledgeBookItem extends Item {
                 player.awardStat(Stats.ITEM_USED.get(this));
             }
 
-            return InteractionResultHolder.success(itemStack);
+            return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
         } else {
             LOGGER.error((String)"Tag not valid: {}", (Object)compoundTag);
             return InteractionResultHolder.fail(itemStack);

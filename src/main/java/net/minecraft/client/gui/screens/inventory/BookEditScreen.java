@@ -33,6 +33,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -414,7 +415,7 @@ public class BookEditScreen extends Screen {
 
             for(o = 0; o < var17; ++o) {
                 LineInfo lineInfo = var16[o];
-                this.font.draw(poseStack, lineInfo.asComponent, (float)lineInfo.x, (float)lineInfo.y, -16777216);
+                this.font.draw(poseStack, (FormattedText)lineInfo.asComponent, (float)lineInfo.x, (float)lineInfo.y, -16777216);
             }
 
             this.renderHighlight(displayCache.selection);
@@ -553,7 +554,6 @@ public class BookEditScreen extends Screen {
         if (string.isEmpty()) {
             return BookEditScreen.DisplayCache.EMPTY;
         } else {
-            String string2 = this.font.isBidirectional() ? this.font.bidirectionalShaping(string) : string;
             int i = this.pageEdit.getCursorPos();
             int j = this.pageEdit.getSelectionPos();
             IntList intList = new IntArrayList();
@@ -561,11 +561,11 @@ public class BookEditScreen extends Screen {
             MutableInt mutableInt = new MutableInt();
             MutableBoolean mutableBoolean = new MutableBoolean();
             StringSplitter stringSplitter = this.font.getSplitter();
-            stringSplitter.splitLines(string2, 114, Style.EMPTY, true, (style, ix, jx) -> {
+            stringSplitter.splitLines(string, 114, Style.EMPTY, true, (style, ix, jx) -> {
                 int k = mutableInt.getAndIncrement();
-                String string2x = string2.substring(ix, jx);
-                mutableBoolean.setValue(string2x.endsWith("\n"));
-                String string3 = StringUtils.stripEnd(string2x, " \n");
+                String string2 = string.substring(ix, jx);
+                mutableBoolean.setValue(string2.endsWith("\n"));
+                String string3 = StringUtils.stripEnd(string2, " \n");
                 this.font.getClass();
                 int l = k * 9;
                 Pos2i pos2i = this.convertLocalToScreen(new Pos2i(0, l));
@@ -573,7 +573,7 @@ public class BookEditScreen extends Screen {
                 list.add(new LineInfo(style, string3, pos2i.x, pos2i.y));
             });
             int[] is = intList.toIntArray();
-            boolean bl = i == string2.length();
+            boolean bl = i == string.length();
             Pos2i pos2i2;
             int m;
             if (bl && mutableBoolean.isTrue()) {
@@ -582,7 +582,7 @@ public class BookEditScreen extends Screen {
                 pos2i2 = new Pos2i(0, var10003 * 9);
             } else {
                 int k = findLineFromPos(is, i);
-                m = this.font.width(string2.substring(is[k], i));
+                m = this.font.width(string.substring(is[k], i));
                 this.font.getClass();
                 pos2i2 = new Pos2i(m, k * 9);
             }
@@ -599,17 +599,17 @@ public class BookEditScreen extends Screen {
                     this.font.getClass();
                     q = o * 9;
                     t = is[o];
-                    list2.add(this.createPartialLineSelection(string2, stringSplitter, m, n, q, t));
+                    list2.add(this.createPartialLineSelection(string, stringSplitter, m, n, q, t));
                 } else {
-                    q = o + 1 > is.length ? string2.length() : is[o + 1];
+                    q = o + 1 > is.length ? string.length() : is[o + 1];
                     this.font.getClass();
-                    list2.add(this.createPartialLineSelection(string2, stringSplitter, m, q, o * 9, is[o]));
+                    list2.add(this.createPartialLineSelection(string, stringSplitter, m, q, o * 9, is[o]));
 
                     for(t = o + 1; t < p; ++t) {
                         this.font.getClass();
                         int u = t * 9;
-                        String string3 = string2.substring(is[t], is[t + 1]);
-                        int v = (int)stringSplitter.stringWidth(string3);
+                        String string2 = string.substring(is[t], is[t + 1]);
+                        int v = (int)stringSplitter.stringWidth(string2);
                         Pos2i var10002 = new Pos2i(0, u);
                         this.font.getClass();
                         list2.add(this.createSelection(var10002, new Pos2i(v, u + 9)));
@@ -617,11 +617,11 @@ public class BookEditScreen extends Screen {
 
                     int var10004 = is[p];
                     this.font.getClass();
-                    list2.add(this.createPartialLineSelection(string2, stringSplitter, var10004, n, p * 9, is[p]));
+                    list2.add(this.createPartialLineSelection(string, stringSplitter, var10004, n, p * 9, is[p]));
                 }
             }
 
-            return new DisplayCache(string2, pos2i2, bl, is, (LineInfo[])list.toArray(new LineInfo[0]), (Rect2i[])list2.toArray(new Rect2i[0]));
+            return new DisplayCache(string, pos2i2, bl, is, (LineInfo[])list.toArray(new LineInfo[0]), (Rect2i[])list2.toArray(new Rect2i[0]));
         }
     }
 

@@ -34,7 +34,9 @@ public abstract class RenderStateShard {
     protected static final TransparencyStateShard LIGHTNING_TRANSPARENCY = new TransparencyStateShard("lightning_transparency", () -> {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
     }, () -> {
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
     });
@@ -54,8 +56,16 @@ public abstract class RenderStateShard {
     });
     protected static final TransparencyStateShard TRANSLUCENT_TRANSPARENCY = new TransparencyStateShard("translucent_transparency", () -> {
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
     }, () -> {
+        RenderSystem.disableBlend();
+    });
+    protected static final TransparencyStateShard ITEM_TRANSPARENCY = new TransparencyStateShard("item_transparency", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        Minecraft.getInstance().levelRenderer.getItemEntityTarget().bindWrite(false);
+    }, () -> {
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         RenderSystem.disableBlend();
     });
     protected static final AlphaStateShard NO_ALPHA = new AlphaStateShard(0.0F);
@@ -92,6 +102,10 @@ public abstract class RenderStateShard {
     protected static final FogStateShard BLACK_FOG;
     protected static final OutputStateShard MAIN_TARGET;
     protected static final OutputStateShard OUTLINE_TARGET;
+    protected static final OutputStateShard TRANSLUCENT_TARGET;
+    protected static final OutputStateShard PARTICLES_TARGET;
+    protected static final OutputStateShard WEATHER_TARGET;
+    protected static final OutputStateShard CLOUDS_TARGET;
     protected static final LineStateShard DEFAULT_LINE;
 
     public RenderStateShard(String string, Runnable runnable, Runnable runnable2) {
@@ -215,6 +229,26 @@ public abstract class RenderStateShard {
         });
         OUTLINE_TARGET = new OutputStateShard("outline_target", () -> {
             Minecraft.getInstance().levelRenderer.entityTarget().bindWrite(false);
+        }, () -> {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        });
+        TRANSLUCENT_TARGET = new OutputStateShard("translucent_target", () -> {
+            Minecraft.getInstance().levelRenderer.getTranslucentTarget().bindWrite(false);
+        }, () -> {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        });
+        PARTICLES_TARGET = new OutputStateShard("particles_target", () -> {
+            Minecraft.getInstance().levelRenderer.getParticlesTarget().bindWrite(false);
+        }, () -> {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        });
+        WEATHER_TARGET = new OutputStateShard("weather_target", () -> {
+            Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+        }, () -> {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        });
+        CLOUDS_TARGET = new OutputStateShard("clouds_target", () -> {
+            Minecraft.getInstance().levelRenderer.getCloudsTarget().bindWrite(false);
         }, () -> {
             Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         });

@@ -36,7 +36,7 @@ public class FlintAndSteelItem extends Item {
                 });
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(levelAccessor.isClientSide());
         } else {
             BlockPos blockPos2 = blockPos.relative(useOnContext.getClickedFace());
             if (canUse(levelAccessor.getBlockState(blockPos2), levelAccessor, blockPos2)) {
@@ -51,7 +51,7 @@ public class FlintAndSteelItem extends Item {
                     });
                 }
 
-                return InteractionResult.SUCCESS;
+                return InteractionResult.sidedSuccess(levelAccessor.isClientSide());
             } else {
                 return InteractionResult.FAIL;
             }

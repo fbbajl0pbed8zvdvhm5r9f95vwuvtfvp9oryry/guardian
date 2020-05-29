@@ -47,7 +47,7 @@ public class Silverfish extends Monster {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, true));
     }
 
-    public double getRidingHeight() {
+    public double getMyRidingOffset() {
         return 0.1;
     }
 

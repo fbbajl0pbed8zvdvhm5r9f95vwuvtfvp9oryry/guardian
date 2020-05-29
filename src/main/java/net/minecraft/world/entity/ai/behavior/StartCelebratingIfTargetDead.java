@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
-import net.minecraft.core.BlockPos;
+import java.util.function.BiPredicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -9,10 +9,12 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 public class StartCelebratingIfTargetDead extends Behavior<LivingEntity> {
     private final int celebrateDuration;
+    private final BiPredicate<LivingEntity, LivingEntity> dancePredicate;
 
-    public StartCelebratingIfTargetDead(int i) {
-        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED, MemoryModuleType.CELEBRATE_LOCATION, MemoryStatus.VALUE_ABSENT));
+    public StartCelebratingIfTargetDead(int i, BiPredicate<LivingEntity, LivingEntity> biPredicate) {
+        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED, MemoryModuleType.CELEBRATE_LOCATION, MemoryStatus.VALUE_ABSENT, MemoryModuleType.DANCING, MemoryStatus.REGISTERED));
         this.celebrateDuration = i;
+        this.dancePredicate = biPredicate;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
@@ -20,10 +22,14 @@ public class StartCelebratingIfTargetDead extends Behavior<LivingEntity> {
     }
 
     protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        BlockPos blockPos = this.getAttackTarget(livingEntity).blockPosition();
+        LivingEntity livingEntity2 = this.getAttackTarget(livingEntity);
+        if (this.dancePredicate.test(livingEntity, livingEntity2)) {
+            livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.DANCING, true, (long)this.celebrateDuration);
+        }
+
+        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.CELEBRATE_LOCATION, livingEntity2.blockPosition(), (long)this.celebrateDuration);
         livingEntity.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
         livingEntity.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
-        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.CELEBRATE_LOCATION, blockPos, (long)this.celebrateDuration);
     }
 
     private LivingEntity getAttackTarget(LivingEntity livingEntity) {

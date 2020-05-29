@@ -23,6 +23,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.NarrationHelper;
@@ -163,7 +164,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     }
 
     private void drawDots(PoseStack poseStack) {
-        int i = this.font.width(this.status);
+        int i = this.font.width((FormattedText)this.status);
         if (this.animTick % 10 == 0) {
             ++this.dotIndex;
         }

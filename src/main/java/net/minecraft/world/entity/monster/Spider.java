@@ -61,7 +61,7 @@ public class Spider extends Monster {
         this.targetSelector.addGoal(3, new SpiderTargetGoal(this, IronGolem.class));
     }
 
-    public double getRideHeight() {
+    public double getPassengersRidingOffset() {
         return (double)(this.getBbHeight() * 0.5F);
     }
 

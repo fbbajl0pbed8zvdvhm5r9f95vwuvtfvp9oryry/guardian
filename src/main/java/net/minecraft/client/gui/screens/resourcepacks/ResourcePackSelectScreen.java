@@ -35,24 +35,25 @@ public class ResourcePackSelectScreen extends OptionsSubScreen {
         this.addButton(new Button(this.width / 2 - 154, this.height - 48, 150, 20, new TranslatableComponent("resourcePack.openFolder"), (button) -> {
             Util.getPlatform().openFile(this.minecraft.getResourcePackDirectory());
         }));
+        PackRepository<UnopenedResourcePack> packRepository = this.minecraft.getResourcePackRepository();
         this.addButton(new Button(this.width / 2 + 4, this.height - 48, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             if (this.changed) {
-                List<UnopenedResourcePack> list = Lists.newArrayList();
-                Iterator var3 = this.selectedResourcePackList.children().iterator();
+                List<String> list = Lists.newArrayList();
+                Iterator var4 = this.selectedResourcePackList.children().iterator();
 
-                while(var3.hasNext()) {
-                    ResourcePackList.ResourcePackEntry resourcePackEntry = (ResourcePackList.ResourcePackEntry)var3.next();
-                    list.add(resourcePackEntry.getResourcePack());
+                while(var4.hasNext()) {
+                    ResourcePackList.ResourcePackEntry resourcePackEntry = (ResourcePackList.ResourcePackEntry)var4.next();
+                    list.add(resourcePackEntry.getResourcePack().getId());
                 }
 
                 Collections.reverse(list);
-                this.minecraft.getResourcePackRepository().setSelected(list);
+                packRepository.setSelected(list);
                 this.options.resourcePacks.clear();
                 this.options.incompatibleResourcePacks.clear();
-                var3 = list.iterator();
+                var4 = packRepository.getSelectedPacks().iterator();
 
-                while(var3.hasNext()) {
-                    UnopenedResourcePack unopenedResourcePack = (UnopenedResourcePack)var3.next();
+                while(var4.hasNext()) {
+                    UnopenedResourcePack unopenedResourcePack = (UnopenedResourcePack)var4.next();
                     if (!unopenedResourcePack.isFixedPosition()) {
                         this.options.resourcePacks.add(unopenedResourcePack.getId());
                         if (!unopenedResourcePack.getCompatibility().isCompatible()) {
@@ -91,10 +92,9 @@ public class ResourcePackSelectScreen extends OptionsSubScreen {
         if (!this.changed) {
             this.availableResourcePackList.children().clear();
             this.selectedResourcePackList.children().clear();
-            PackRepository<UnopenedResourcePack> packRepository = this.minecraft.getResourcePackRepository();
             packRepository.reload();
-            List<UnopenedResourcePack> list = Lists.newArrayList((Iterable)packRepository.getAvailable());
-            list.removeAll(packRepository.getSelected());
+            List<UnopenedResourcePack> list = Lists.newArrayList((Iterable)packRepository.getAvailablePacks());
+            list.removeAll(packRepository.getSelectedPacks());
             Iterator var5 = list.iterator();
 
             UnopenedResourcePack unopenedResourcePack2;
@@ -103,7 +103,7 @@ public class ResourcePackSelectScreen extends OptionsSubScreen {
                 this.availableResourcePackList.addResourcePackEntry(new ResourcePackList.ResourcePackEntry(this.availableResourcePackList, this, unopenedResourcePack2));
             }
 
-            var5 = Lists.reverse(Lists.newArrayList((Iterable)packRepository.getSelected())).iterator();
+            var5 = Lists.reverse(Lists.newArrayList((Iterable)packRepository.getSelectedPacks())).iterator();
 
             while(var5.hasNext()) {
                 unopenedResourcePack2 = (UnopenedResourcePack)var5.next();

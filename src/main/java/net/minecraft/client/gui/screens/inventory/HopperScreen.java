@@ -17,17 +17,13 @@ public class HopperScreen extends AbstractContainerScreen<HopperMenu> {
         super(hopperMenu, inventory, component);
         this.passEvents = false;
         this.imageHeight = 133;
+        this.inventoryLabelY = this.imageHeight - 94;
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
         super.render(poseStack, i, j, f);
         this.renderTooltip(poseStack, i, j);
-    }
-
-    protected void renderLabels(PoseStack poseStack, int i, int j) {
-        this.font.draw(poseStack, this.title, 8.0F, 6.0F, 4210752);
-        this.font.draw(poseStack, this.inventory.getDisplayName(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
     }
 
     protected void renderBg(PoseStack poseStack, float f, int i, int j) {

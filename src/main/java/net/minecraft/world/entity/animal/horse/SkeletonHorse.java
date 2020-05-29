@@ -94,8 +94,8 @@ public class SkeletonHorse extends AbstractHorse {
         return MobType.UNDEAD;
     }
 
-    public double getRideHeight() {
-        return super.getRideHeight() - 0.1875;
+    public double getPassengersRidingOffset() {
+        return super.getPassengersRidingOffset() - 0.1875;
     }
 
     public void aiStep() {

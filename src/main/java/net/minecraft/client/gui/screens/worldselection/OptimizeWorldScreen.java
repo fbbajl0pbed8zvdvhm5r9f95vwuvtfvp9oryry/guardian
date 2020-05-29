@@ -6,7 +6,6 @@ import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -20,16 +19,16 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
-import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
-    private static final Object2IntMap<ResourceKey<DimensionType>> DIMENSION_COLORS = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
-        object2IntOpenCustomHashMap.put(DimensionType.OVERWORLD_LOCATION, -13408734);
-        object2IntOpenCustomHashMap.put(DimensionType.NETHER_LOCATION, -10075085);
-        object2IntOpenCustomHashMap.put(DimensionType.END_LOCATION, -8943531);
+    private static final Object2IntMap<ResourceKey<Level>> DIMENSION_COLORS = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
+        object2IntOpenCustomHashMap.put(Level.OVERWORLD, -13408734);
+        object2IntOpenCustomHashMap.put(Level.NETHER, -10075085);
+        object2IntOpenCustomHashMap.put(Level.END, -8943531);
         object2IntOpenCustomHashMap.defaultReturnValue(-2236963);
     });
     private final BooleanConsumer callback;
@@ -95,10 +94,10 @@ public class OptimizeWorldScreen extends Screen {
             int o = 0;
 
             int p;
-            for(UnmodifiableIterator var10 = this.upgrader.dimensionTypes().entrySet().iterator(); var10.hasNext(); o += p) {
-                Map.Entry<ResourceKey<DimensionType>, DimensionType> entry = (Map.Entry)var10.next();
-                p = Mth.floor(this.upgrader.dimensionProgress((DimensionType)entry.getValue()) * (float)(l - k));
-                fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(entry.getKey()));
+            for(UnmodifiableIterator var10 = this.upgrader.dimensionTypes().iterator(); var10.hasNext(); o += p) {
+                ResourceKey<Level> resourceKey = (ResourceKey)var10.next();
+                p = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (float)(l - k));
+                fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(resourceKey));
             }
 
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();

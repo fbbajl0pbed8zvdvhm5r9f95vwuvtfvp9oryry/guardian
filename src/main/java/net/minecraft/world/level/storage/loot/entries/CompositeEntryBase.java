@@ -4,7 +4,6 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -38,29 +37,17 @@ public abstract class CompositeEntryBase extends LootPoolEntryContainer {
         return !this.canRun(lootContext) ? false : this.composedChildren.expand(lootContext, consumer);
     }
 
-    public static <T extends CompositeEntryBase> Serializer<T> createSerializer(ResourceLocation resourceLocation, Class<T> class_, final CompositeEntryConstructor<T> compositeEntryConstructor) {
-        return new Serializer<T>(resourceLocation, class_) {
-            protected T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
+    public static <T extends CompositeEntryBase> LootPoolEntryContainer.Serializer<T> createSerializer(final CompositeEntryConstructor<T> compositeEntryConstructor) {
+        return new LootPoolEntryContainer.Serializer<T>() {
+            public void serializeCustom(JsonObject jsonObject, T compositeEntryBase, JsonSerializationContext jsonSerializationContext) {
+                jsonObject.add("children", jsonSerializationContext.serialize(compositeEntryBase.children));
+            }
+
+            public final T deserializeCustom(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+                LootPoolEntryContainer[] lootPoolEntryContainers = (LootPoolEntryContainer[])GsonHelper.getAsObject(jsonObject, "children", jsonDeserializationContext, LootPoolEntryContainer[].class);
                 return compositeEntryConstructor.create(lootPoolEntryContainers, lootItemConditions);
             }
         };
-    }
-
-    public abstract static class Serializer<T extends CompositeEntryBase> extends LootPoolEntryContainer.Serializer<T> {
-        public Serializer(ResourceLocation resourceLocation, Class<T> class_) {
-            super(resourceLocation, class_);
-        }
-
-        public void serialize(JsonObject jsonObject, T compositeEntryBase, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.add("children", jsonSerializationContext.serialize(compositeEntryBase.children));
-        }
-
-        public final T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            LootPoolEntryContainer[] lootPoolEntryContainers = (LootPoolEntryContainer[])GsonHelper.getAsObject(jsonObject, "children", jsonDeserializationContext, LootPoolEntryContainer[].class);
-            return this.deserialize(jsonObject, jsonDeserializationContext, lootPoolEntryContainers, lootItemConditions);
-        }
-
-        protected abstract T deserialize(JsonObject var1, JsonDeserializationContext var2, LootPoolEntryContainer[] var3, LootItemCondition[] var4);
     }
 
     @FunctionalInterface

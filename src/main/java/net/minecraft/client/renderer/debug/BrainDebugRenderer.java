@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.debug;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -140,10 +141,19 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     private void renderPoiInfo(PoiInfo poiInfo) {
         int i = 0;
-        if (this.getTicketHolderNames(poiInfo).size() < 4) {
-            renderTextOverPoi("" + this.getTicketHolderNames(poiInfo), poiInfo, i, -256);
+        Set<String> set = this.getTicketHolderNames(poiInfo);
+        if (set.size() < 4) {
+            renderTextOverPoi("Owners: " + set, poiInfo, i, -256);
         } else {
-            renderTextOverPoi("" + this.getTicketHolderNames(poiInfo).size() + " ticket holders", poiInfo, i, -256);
+            renderTextOverPoi("" + set.size() + " ticket holders", poiInfo, i, -256);
+        }
+
+        ++i;
+        Set<String> set2 = this.getPotentialTicketHolderNames(poiInfo);
+        if (set2.size() < 4) {
+            renderTextOverPoi("Candidates: " + set2, poiInfo, i, -23296);
+        } else {
+            renderTextOverPoi("" + set2.size() + " potential owners", poiInfo, i, -23296);
         }
 
         ++i;
@@ -254,6 +264,10 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return (Set)this.getTicketHolders(poiInfo.pos).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
     }
 
+    private Set<String> getPotentialTicketHolderNames(PoiInfo poiInfo) {
+        return (Set)this.getPotentialTicketHolders(poiInfo.pos).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
+    }
+
     private boolean isMobSelected(BrainDump brainDump) {
         return Objects.equals(this.lastLookedAtUuid, brainDump.uuid);
     }
@@ -271,13 +285,19 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }).map(BrainDump::getUuid).collect(Collectors.toSet());
     }
 
+    private Collection<UUID> getPotentialTicketHolders(BlockPos blockPos) {
+        return (Collection)this.brainDumpsPerEntity.values().stream().filter((brainDump) -> {
+            return brainDump.hasPotentialPoi(blockPos);
+        }).map(BrainDump::getUuid).collect(Collectors.toSet());
+    }
+
     private Map<BlockPos, List<String>> getGhostPois() {
         Map<BlockPos, List<String>> map = Maps.newHashMap();
         Iterator var2 = this.brainDumpsPerEntity.values().iterator();
 
         while(var2.hasNext()) {
             BrainDump brainDump = (BrainDump)var2.next();
-            Iterator var4 = brainDump.pois.iterator();
+            Iterator var4 = Iterables.concat(brainDump.pois, brainDump.potentialPois).iterator();
 
             while(var4.hasNext()) {
                 BlockPos blockPos = (BlockPos)var4.next();
@@ -320,6 +340,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final List<String> memories = Lists.newArrayList();
         public final List<String> gossips = Lists.newArrayList();
         public final Set<BlockPos> pois = Sets.newHashSet();
+        public final Set<BlockPos> potentialPois = Sets.newHashSet();
 
         public BrainDump(UUID uUID, int i, String string, String string2, int j, float f, float g, Position position, String string3, @Nullable Path path, boolean bl) {
             this.uuid = uUID;
@@ -339,6 +360,10 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             Stream var10000 = this.pois.stream();
             blockPos.getClass();
             return var10000.anyMatch(blockPos::equals);
+        }
+
+        private boolean hasPotentialPoi(BlockPos blockPos) {
+            return this.potentialPois.contains(blockPos);
         }
 
         public UUID getUuid() {

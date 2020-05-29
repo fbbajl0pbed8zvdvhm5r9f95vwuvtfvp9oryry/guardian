@@ -22,7 +22,7 @@ public class NetherFossilFeature extends StructureFeature<NoneFeatureConfigurati
         return FeatureStart::new;
     }
 
-    public static class FeatureStart extends StructureStart<NoneFeatureConfiguration> {
+    public static class FeatureStart extends BeardedStructureStart<NoneFeatureConfiguration> {
         public FeatureStart(StructureFeature<NoneFeatureConfiguration> structureFeature, int i, int j, BoundingBox boundingBox, int k, long l) {
             super(structureFeature, i, j, boundingBox, k, l);
         }

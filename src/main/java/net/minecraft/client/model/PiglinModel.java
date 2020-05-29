@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.piglin.Piglin;
@@ -42,10 +43,21 @@ public class PiglinModel<T extends Mob> extends PlayerModel<T> {
         float m = 0.08F + g * 0.4F;
         this.earRight.zRot = -0.5235988F - Mth.cos(l * 1.2F) * m;
         this.earLeft.zRot = 0.5235988F + Mth.cos(l) * m;
-        if (mob instanceof Piglin) {
+        if (mob.getType() == EntityType.PIGLIN) {
             Piglin piglin = (Piglin)mob;
             Piglin.PiglinArmPose piglinArmPose = piglin.getArmPose();
-            if (piglinArmPose == Piglin.PiglinArmPose.CROSSBOW_HOLD) {
+            if (piglinArmPose == Piglin.PiglinArmPose.DANCING) {
+                float n = h / 60.0F;
+                this.earLeft.zRot = 0.5235988F + 0.017453292F * Mth.sin(n * 30.0F) * 10.0F;
+                this.earRight.zRot = -0.5235988F - 0.017453292F * Mth.cos(n * 30.0F) * 10.0F;
+                this.head.x = Mth.sin(n * 10.0F);
+                this.head.y = Mth.sin(n * 40.0F);
+                this.rightArm.zRot = 0.017453292F * (70.0F + Mth.cos(n * 40.0F) * 10.0F);
+                this.leftArm.zRot = this.rightArm.zRot * -1.0F;
+                this.body.y = Mth.sin(n * 40.0F) * 0.35F;
+            } else if (piglinArmPose == Piglin.PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON && this.attackTime == 0.0F) {
+                this.holdWeaponHigh(mob);
+            } else if (piglinArmPose == Piglin.PiglinArmPose.CROSSBOW_HOLD) {
                 AnimationUtils.animateCrossbowHold(this.rightArm, this.leftArm, this.head, !mob.isLeftHanded());
             } else if (piglinArmPose == Piglin.PiglinArmPose.CROSSBOW_CHARGE) {
                 AnimationUtils.animateCrossbowCharge(this.rightArm, this.leftArm, mob, !mob.isLeftHanded());
@@ -60,6 +72,25 @@ public class PiglinModel<T extends Mob> extends PlayerModel<T> {
                     this.leftArm.xRot = -0.9F;
                 }
             }
+        } else if (mob.getType() == EntityType.ZOMBIFIED_PIGLIN) {
+            AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, mob.isAggressive(), this.attackTime, h);
+        }
+
+    }
+
+    protected void setupAttackAnimation(T mob, float f) {
+        if (this.attackTime > 0.0F && mob instanceof Piglin && ((Piglin)mob).getArmPose() == Piglin.PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON) {
+            AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, mob, this.attackTime, f);
+        } else {
+            super.setupAttackAnimation(mob, f);
+        }
+    }
+
+    private void holdWeaponHigh(T mob) {
+        if (mob.isLeftHanded()) {
+            this.leftArm.xRot = -1.8F;
+        } else {
+            this.rightArm.xRot = -1.8F;
         }
 
     }

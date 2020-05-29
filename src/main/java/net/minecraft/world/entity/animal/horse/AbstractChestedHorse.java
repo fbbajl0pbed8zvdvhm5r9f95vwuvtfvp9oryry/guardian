@@ -50,8 +50,8 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
         return this.hasChest() ? 17 : super.getInventorySize();
     }
 
-    public double getRideHeight() {
-        return super.getRideHeight() - 0.25;
+    public double getPassengersRidingOffset() {
+        return super.getPassengersRidingOffset() - 0.25;
     }
 
     protected void dropEquipment() {

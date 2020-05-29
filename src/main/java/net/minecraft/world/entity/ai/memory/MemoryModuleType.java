@@ -26,6 +26,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Void> DUMMY = register("dummy");
     public static final MemoryModuleType<GlobalPos> HOME;
     public static final MemoryModuleType<GlobalPos> JOB_SITE;
+    public static final MemoryModuleType<GlobalPos> POTENTIAL_JOB_SITE;
     public static final MemoryModuleType<GlobalPos> MEETING_POINT;
     public static final MemoryModuleType<List<GlobalPos>> SECONDARY_JOB_SITE;
     public static final MemoryModuleType<List<LivingEntity>> LIVING_ENTITIES;
@@ -62,6 +63,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> ADMIRING_DISABLED;
     public static final MemoryModuleType<Boolean> HUNTED_RECENTLY;
     public static final MemoryModuleType<BlockPos> CELEBRATE_LOCATION;
+    public static final MemoryModuleType<Boolean> DANCING;
     public static final MemoryModuleType<WitherSkeleton> NEAREST_VISIBLE_WITHER_SKELETON;
     public static final MemoryModuleType<Hoglin> NEAREST_VISIBLE_HUNTABLE_HOGLIN;
     public static final MemoryModuleType<Hoglin> NEAREST_VISIBLE_BABY_HOGLIN;
@@ -103,6 +105,7 @@ public class MemoryModuleType<U> {
     static {
         HOME = register("home", GlobalPos.CODEC);
         JOB_SITE = register("job_site", GlobalPos.CODEC);
+        POTENTIAL_JOB_SITE = register("potential_job_site", GlobalPos.CODEC);
         MEETING_POINT = register("meeting_point", GlobalPos.CODEC);
         SECONDARY_JOB_SITE = register("secondary_job_site");
         LIVING_ENTITIES = register("mobs");
@@ -139,6 +142,7 @@ public class MemoryModuleType<U> {
         ADMIRING_DISABLED = register("admiring_disabled", Codec.BOOL);
         HUNTED_RECENTLY = register("hunted_recently", Codec.BOOL);
         CELEBRATE_LOCATION = register("celebrate_location");
+        DANCING = register("dancing");
         NEAREST_VISIBLE_WITHER_SKELETON = register("nearest_visible_wither_skeleton");
         NEAREST_VISIBLE_HUNTABLE_HOGLIN = register("nearest_visible_huntable_hoglin");
         NEAREST_VISIBLE_BABY_HOGLIN = register("nearest_visible_baby_hoglin");

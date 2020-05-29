@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -90,9 +91,9 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public Optional<BlockPos> findClosest(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
-        return this.getInRange(predicate, blockPos, i, occupancy).map(PoiRecord::getPos).sorted(Comparator.comparingDouble((blockPos2) -> {
+        return this.getInRange(predicate, blockPos, i, occupancy).map(PoiRecord::getPos).min(Comparator.comparingDouble((blockPos2) -> {
             return blockPos2.distSqr(blockPos);
-        })).findFirst();
+        }));
     }
 
     public Optional<BlockPos> take(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i) {
@@ -172,9 +173,9 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     private static boolean mayHavePoi(LevelChunkSection levelChunkSection) {
-        Stream var10000 = PoiType.allPoiStates();
-        levelChunkSection.getClass();
-        return var10000.anyMatch(levelChunkSection::maybeHas);
+        Set var10001 = PoiType.ALL_STATES;
+        var10001.getClass();
+        return levelChunkSection.maybeHas(var10001::contains);
     }
 
     private void updateFromSection(LevelChunkSection levelChunkSection, SectionPos sectionPos, BiConsumer<BlockPos, PoiType> biConsumer) {

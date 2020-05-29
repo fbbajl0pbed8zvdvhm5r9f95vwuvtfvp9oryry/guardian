@@ -95,7 +95,7 @@ public class TntBlock extends Block {
                 }
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
 

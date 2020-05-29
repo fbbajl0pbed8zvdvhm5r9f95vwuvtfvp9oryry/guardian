@@ -2,18 +2,23 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.Function;
+import net.minecraft.util.Codecs;
 
 public class StructureFeatureConfiguration {
     public static final Codec<StructureFeatureConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("spacing").forGetter((structureFeatureConfiguration) -> {
+        return instance.group(Codecs.intRange(0, 4096).fieldOf("spacing").forGetter((structureFeatureConfiguration) -> {
             return structureFeatureConfiguration.spacing;
-        }), Codec.INT.fieldOf("separation").forGetter((structureFeatureConfiguration) -> {
+        }), Codecs.intRange(0, 4096).fieldOf("separation").forGetter((structureFeatureConfiguration) -> {
             return structureFeatureConfiguration.separation;
-        }), Codec.INT.fieldOf("salt").forGetter((structureFeatureConfiguration) -> {
+        }), Codecs.intRange(0, Integer.MAX_VALUE).fieldOf("salt").forGetter((structureFeatureConfiguration) -> {
             return structureFeatureConfiguration.salt;
         })).apply(instance, (Function3)(StructureFeatureConfiguration::new));
-    });
+    }).comapFlatMap((structureFeatureConfiguration) -> {
+        return structureFeatureConfiguration.spacing <= structureFeatureConfiguration.separation ? DataResult.error("Spacing has to be smaller than separation") : DataResult.success(structureFeatureConfiguration);
+    }, Function.identity());
     private final int spacing;
     private final int separation;
     private final int salt;

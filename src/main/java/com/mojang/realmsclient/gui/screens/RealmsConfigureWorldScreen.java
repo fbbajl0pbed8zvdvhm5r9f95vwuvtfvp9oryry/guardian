@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -310,13 +311,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     protected void renderMousehoverTooltip(PoseStack poseStack, Component component, int i, int j) {
         int k = i + 12;
         int l = j - 12;
-        int m = this.font.width(component);
+        int m = this.font.width((FormattedText)component);
         if (k + m + 3 > this.rightX) {
             k = k - m - 20;
         }
 
         this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-        this.font.drawShadow(poseStack, component, (float)k, (float)l, 16777215);
+        this.font.drawShadow(poseStack, (FormattedText)component, (float)k, (float)l, 16777215);
     }
 
     private void drawServerStatus(PoseStack poseStack, int i, int j, int k, int l) {

@@ -95,7 +95,7 @@ public class Endermite extends Monster {
         super.setYBodyRot(f);
     }
 
-    public double getRidingHeight() {
+    public double getMyRidingOffset() {
         return 0.1;
     }
 

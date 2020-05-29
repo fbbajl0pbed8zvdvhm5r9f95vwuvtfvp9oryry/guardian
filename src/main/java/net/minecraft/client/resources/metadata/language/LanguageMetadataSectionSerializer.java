@@ -9,14 +9,14 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resources.language.Language;
+import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class LanguageMetadataSectionSerializer implements MetadataSectionSerializer<LanguageMetadataSection> {
     public LanguageMetadataSection fromJson(JsonObject jsonObject) {
-        Set<Language> set = Sets.newHashSet();
+        Set<LanguageInfo> set = Sets.newHashSet();
         Iterator var3 = jsonObject.entrySet().iterator();
 
         String string;
@@ -45,7 +45,7 @@ public class LanguageMetadataSectionSerializer implements MetadataSectionSeriali
             if (string3.isEmpty()) {
                 throw new JsonParseException("Invalid language->'" + string + "'->name: empty value");
             }
-        } while(set.add(new Language(string, string2, string3, bl)));
+        } while(set.add(new LanguageInfo(string, string2, string3, bl)));
 
         throw new JsonParseException("Duplicate language->'" + string + "' defined");
     }

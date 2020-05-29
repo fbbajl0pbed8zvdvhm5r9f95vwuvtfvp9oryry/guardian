@@ -14,7 +14,7 @@ public class PickaxeItem extends DiggerItem {
         super((float)i, f, tier, DIGGABLES, properties);
     }
 
-    public boolean canDestroySpecial(BlockState blockState) {
+    public boolean isCorrectToolForDrops(BlockState blockState) {
         int i = this.getTier().getLevel();
         if (!blockState.is(Blocks.OBSIDIAN) && !blockState.is(Blocks.CRYING_OBSIDIAN) && !blockState.is(Blocks.NETHERITE_BLOCK) && !blockState.is(Blocks.RESPAWN_ANCHOR) && !blockState.is(Blocks.ANCIENT_DEBRIS)) {
             if (!blockState.is(Blocks.DIAMOND_BLOCK) && !blockState.is(Blocks.DIAMOND_ORE) && !blockState.is(Blocks.EMERALD_ORE) && !blockState.is(Blocks.EMERALD_BLOCK) && !blockState.is(Blocks.GOLD_BLOCK) && !blockState.is(Blocks.GOLD_ORE) && !blockState.is(Blocks.REDSTONE_ORE)) {

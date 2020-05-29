@@ -15,6 +15,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -98,7 +100,7 @@ public class ChatComponent extends GuiComponent {
                     fill(poseStack, -2, 0, l + 4, 9, x << 24);
                     RenderSystem.enableBlend();
                     poseStack.translate(0.0, 0.0, 50.0);
-                    this.minecraft.font.drawShadow(poseStack, (Component)(new TranslatableComponent("chat.queue", new Object[]{this.chatQueue.size()})), 0.0F, 1.0F, 16777215 + (n << 24));
+                    this.minecraft.font.drawShadow(poseStack, (FormattedText)(new TranslatableComponent("chat.queue", new Object[]{this.chatQueue.size()})), 0.0F, 1.0F, 16777215 + (n << 24));
                     poseStack.popPose();
                     RenderSystem.disableAlphaTest();
                     RenderSystem.disableBlend();
@@ -156,18 +158,18 @@ public class ChatComponent extends GuiComponent {
         LOGGER.info((String)"[CHAT] {}", (Object)component.getString().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n"));
     }
 
-    private void addMessage(Component component, int i, int j, boolean bl) {
+    private void addMessage(FormattedText formattedText, int i, int j, boolean bl) {
         if (i != 0) {
             this.removeById(i);
         }
 
         int k = Mth.floor((double)this.getWidth() / this.getScale());
-        List<Component> list = ComponentRenderUtils.wrapComponents(component, k, this.minecraft.font);
+        List<FormattedText> list = ComponentRenderUtils.wrapComponents(formattedText, k, this.minecraft.font);
         boolean bl2 = this.isChatFocused();
 
-        Component component2;
-        for(Iterator var8 = list.iterator(); var8.hasNext(); this.trimmedMessages.add(0, new GuiMessage(j, component2, i))) {
-            component2 = (Component)var8.next();
+        FormattedText formattedText2;
+        for(Iterator var8 = list.iterator(); var8.hasNext(); this.trimmedMessages.add(0, new GuiMessage(j, formattedText2, i))) {
+            formattedText2 = (FormattedText)var8.next();
             if (bl2 && this.chatScrollbarPos > 0) {
                 this.newMessageSinceScroll = true;
                 this.scrollChat(1.0);
@@ -179,7 +181,7 @@ public class ChatComponent extends GuiComponent {
         }
 
         if (!bl) {
-            this.allMessages.add(0, new GuiMessage(j, component, i));
+            this.allMessages.add(0, new GuiMessage(j, formattedText, i));
 
             while(this.allMessages.size() > 100) {
                 this.allMessages.remove(this.allMessages.size() - 1);
@@ -246,7 +248,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     @Nullable
-    public Component getClickedComponentAt(double d, double e) {
+    public Style getClickedComponentStyleAt(double d, double e) {
         if (this.isChatFocused() && !this.minecraft.options.hideGui && !this.isChatHidden()) {
             double f = d - 2.0;
             double g = (double)this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
@@ -261,7 +263,7 @@ public class ChatComponent extends GuiComponent {
                         int j = (int)(g / 9.0 + (double)this.chatScrollbarPos);
                         if (j >= 0 && j < this.trimmedMessages.size()) {
                             GuiMessage guiMessage = (GuiMessage)this.trimmedMessages.get(j);
-                            return this.minecraft.font.getSplitter().componentAtWidth(guiMessage.getMessage(), (int)f);
+                            return this.minecraft.font.getSplitter().componentStyleAtWidth(guiMessage.getMessage(), (int)f);
                         }
                     }
                 }

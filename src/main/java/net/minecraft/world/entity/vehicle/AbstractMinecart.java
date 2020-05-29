@@ -123,7 +123,7 @@ public abstract class AbstractMinecart extends Entity {
         return true;
     }
 
-    public double getRideHeight() {
+    public double getPassengersRidingOffset() {
         return 0.0;
     }
 

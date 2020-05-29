@@ -14,6 +14,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,7 +55,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 if (subtitle2.getTime() + 3000L <= Util.getMillis()) {
                     iterator.remove();
                 } else {
-                    j = Math.max(j, this.minecraft.font.width(subtitle2.getText()));
+                    j = Math.max(j, this.minecraft.font.width((FormattedText)subtitle2.getText()));
                 }
             }
 
@@ -73,7 +74,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 int m = 9;
                 int n = m / 2;
                 float f = 1.0F;
-                int o = this.minecraft.font.width(component);
+                int o = this.minecraft.font.width((FormattedText)component);
                 int p = Mth.floor(Mth.clampedLerp(255.0, 75.0, (double)((float)(Util.getMillis() - subtitle2.getTime()) / 3000.0F)));
                 int q = p << 16 | p << 8 | p;
                 RenderSystem.pushMatrix();
@@ -89,7 +90,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                     }
                 }
 
-                this.minecraft.font.draw(poseStack, component, (float)(-o / 2), (float)(-n), q + -16777216);
+                this.minecraft.font.draw(poseStack, (FormattedText)component, (float)(-o / 2), (float)(-n), q + -16777216);
                 RenderSystem.popMatrix();
             }
 

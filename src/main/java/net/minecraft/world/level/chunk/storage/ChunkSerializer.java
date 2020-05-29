@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.EnumSet;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -426,14 +427,14 @@ public class ChunkSerializer {
 
     }
 
-    private static CompoundTag packStructureData(ChunkPos chunkPos, Map<String, StructureStart<?>> map, Map<String, LongSet> map2) {
+    private static CompoundTag packStructureData(ChunkPos chunkPos, Map<StructureFeature<?>, StructureStart<?>> map, Map<StructureFeature<?>, LongSet> map2) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
         Iterator var5 = map.entrySet().iterator();
 
         while(var5.hasNext()) {
-            Map.Entry<String, StructureStart<?>> entry = (Map.Entry)var5.next();
-            compoundTag2.put((String)entry.getKey(), ((StructureStart)entry.getValue()).createTag(chunkPos.x, chunkPos.z));
+            Map.Entry<StructureFeature<?>, StructureStart<?>> entry = (Map.Entry)var5.next();
+            compoundTag2.put(((StructureFeature)entry.getKey()).getFeatureName(), ((StructureStart)entry.getValue()).createTag(chunkPos.x, chunkPos.z));
         }
 
         compoundTag.put("Starts", compoundTag2);
@@ -441,35 +442,35 @@ public class ChunkSerializer {
         Iterator var9 = map2.entrySet().iterator();
 
         while(var9.hasNext()) {
-            Map.Entry<String, LongSet> entry2 = (Map.Entry)var9.next();
-            compoundTag3.put((String)entry2.getKey(), new LongArrayTag((LongSet)entry2.getValue()));
+            Map.Entry<StructureFeature<?>, LongSet> entry2 = (Map.Entry)var9.next();
+            compoundTag3.put(((StructureFeature)entry2.getKey()).getFeatureName(), new LongArrayTag((LongSet)entry2.getValue()));
         }
 
         compoundTag.put("References", compoundTag3);
         return compoundTag;
     }
 
-    private static Map<String, StructureStart<?>> unpackStructureStart(StructureManager structureManager, CompoundTag compoundTag, long l) {
-        Map<String, StructureStart<?>> map = Maps.newHashMap();
+    private static Map<StructureFeature<?>, StructureStart<?>> unpackStructureStart(StructureManager structureManager, CompoundTag compoundTag, long l) {
+        Map<StructureFeature<?>, StructureStart<?>> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("Starts");
         Iterator var6 = compoundTag2.getAllKeys().iterator();
 
         while(var6.hasNext()) {
             String string = (String)var6.next();
-            map.put(string, StructureFeature.loadStaticStart(structureManager, compoundTag2.getCompound(string), l));
+            map.put(StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)), StructureFeature.loadStaticStart(structureManager, compoundTag2.getCompound(string), l));
         }
 
         return map;
     }
 
-    private static Map<String, LongSet> unpackStructureReferences(ChunkPos chunkPos, CompoundTag compoundTag) {
-        Map<String, LongSet> map = Maps.newHashMap();
+    private static Map<StructureFeature<?>, LongSet> unpackStructureReferences(ChunkPos chunkPos, CompoundTag compoundTag) {
+        Map<StructureFeature<?>, LongSet> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("References");
         Iterator var4 = compoundTag2.getAllKeys().iterator();
 
         while(var4.hasNext()) {
             String string = (String)var4.next();
-            map.put(string, new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
+            map.put(StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)), new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
                 ChunkPos chunkPos2 = new ChunkPos(l);
                 if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
                     LOGGER.warn((String)"Found invalid structure reference [ {} @ {} ] for chunk {}.", (Object)string, chunkPos2, chunkPos);

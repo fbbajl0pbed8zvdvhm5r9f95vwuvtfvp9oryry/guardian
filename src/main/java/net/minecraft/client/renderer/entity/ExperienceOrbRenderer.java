@@ -71,7 +71,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
     }
 
     static {
-        RENDER_TYPE = RenderType.entityTranslucent(EXPERIENCE_ORB_LOCATION);
+        RENDER_TYPE = RenderType.itemEntityTranslucentCull(EXPERIENCE_ORB_LOCATION);
     }
 }
 

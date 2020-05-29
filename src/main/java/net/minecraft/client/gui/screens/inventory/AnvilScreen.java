@@ -25,6 +25,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
 
     public AnvilScreen(AnvilMenu anvilMenu, Inventory inventory, Component component) {
         super(anvilMenu, inventory, component, ANVIL_LOCATION);
+        this.titleLabelX = 60;
     }
 
     protected void subInit() {
@@ -76,8 +77,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
 
     protected void renderLabels(PoseStack poseStack, int i, int j) {
         RenderSystem.disableBlend();
-        this.font.draw(poseStack, this.title, 60.0F, 6.0F, 4210752);
-        this.font.draw(poseStack, this.inventory.getDisplayName(), 8.0F, (float)(this.imageHeight - 96 + 2), 4210752);
+        super.renderLabels(poseStack, i, j);
         int k = ((AnvilMenu)this.menu).getCost();
         if (k > 0) {
             int l = 8453920;

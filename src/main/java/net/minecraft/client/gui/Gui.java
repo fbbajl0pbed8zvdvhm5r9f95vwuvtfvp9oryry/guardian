@@ -46,6 +46,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -263,9 +264,9 @@ public class Gui extends GuiComponent {
                     }
 
                     u = r << 24 & -16777216;
-                    v = font.width(this.overlayMessageString);
+                    v = font.width((FormattedText)this.overlayMessageString);
                     this.drawBackdrop(poseStack, font, -4, v, 16777215 | u);
-                    font.draw(poseStack, this.overlayMessageString, (float)(-v / 2), -4.0F, t | u);
+                    font.draw(poseStack, (FormattedText)this.overlayMessageString, (float)(-v / 2), -4.0F, t | u);
                     RenderSystem.disableBlend();
                     RenderSystem.popMatrix();
                 }
@@ -295,16 +296,16 @@ public class Gui extends GuiComponent {
                     RenderSystem.pushMatrix();
                     RenderSystem.scalef(4.0F, 4.0F, 4.0F);
                     t = r << 24 & -16777216;
-                    u = font.width(this.title);
+                    u = font.width((FormattedText)this.title);
                     this.drawBackdrop(poseStack, font, -10, u, 16777215 | t);
-                    font.drawShadow(poseStack, this.title, (float)(-u / 2), -10.0F, 16777215 | t);
+                    font.drawShadow(poseStack, (FormattedText)this.title, (float)(-u / 2), -10.0F, 16777215 | t);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
-                        v = font.width(this.subtitle);
+                        v = font.width((FormattedText)this.subtitle);
                         this.drawBackdrop(poseStack, font, 5, v, 16777215 | t);
-                        font.drawShadow(poseStack, this.subtitle, (float)(-v / 2), 5.0F, 16777215 | t);
+                        font.drawShadow(poseStack, (FormattedText)this.subtitle, (float)(-v / 2), 5.0F, 16777215 | t);
                         RenderSystem.popMatrix();
                     }
 
@@ -598,7 +599,7 @@ public class Gui extends GuiComponent {
                 mutableComponent.withStyle(ChatFormatting.ITALIC);
             }
 
-            int i = this.getFont().width((Component)mutableComponent);
+            int i = this.getFont().width((FormattedText)mutableComponent);
             int j = (this.screenWidth - i) / 2;
             int k = this.screenHeight - 59;
             if (!this.minecraft.gameMode.canHurtPlayer()) {
@@ -619,7 +620,7 @@ public class Gui extends GuiComponent {
                 int var10003 = j + i + 2;
                 this.getFont().getClass();
                 fill(poseStack, var10001, var10002, var10003, k + 9 + 2, this.minecraft.options.getBackgroundColor(0));
-                this.getFont().drawShadow(poseStack, (Component)mutableComponent, (float)j, (float)k, 16777215 + (l << 24));
+                this.getFont().drawShadow(poseStack, (FormattedText)mutableComponent, (float)j, (float)k, 16777215 + (l << 24));
                 RenderSystem.disableBlend();
                 RenderSystem.popMatrix();
             }
@@ -657,13 +658,13 @@ public class Gui extends GuiComponent {
 
         List<Pair<Score, Component>> list2 = Lists.newArrayListWithCapacity(((Collection)collection).size());
         Component component = objective.getDisplayName();
-        int i = this.getFont().width(component);
+        int i = this.getFont().width((FormattedText)component);
         int j = i;
         int k = this.getFont().width(": ");
 
         Score score;
         MutableComponent component2;
-        for(Iterator var11 = ((Collection)collection).iterator(); var11.hasNext(); j = Math.max(j, this.getFont().width((Component)component2) + k + this.getFont().width(Integer.toString(score.getScore())))) {
+        for(Iterator var11 = ((Collection)collection).iterator(); var11.hasNext(); j = Math.max(j, this.getFont().width((FormattedText)component2) + k + this.getFont().width(Integer.toString(score.getScore())))) {
             score = (Score)var11.next();
             PlayerTeam playerTeam = scoreboard.getPlayersTeam(score.getOwner());
             component2 = PlayerTeam.formatNameForTeam(playerTeam, new TextComponent(score.getOwner()));
@@ -693,7 +694,7 @@ public class Gui extends GuiComponent {
             int var10001 = o - 2;
             this.getFont().getClass();
             fill(poseStack, var10001, t, u, t + 9, q);
-            this.getFont().draw(poseStack, (Component)component3, (float)o, (float)t, -1);
+            this.getFont().draw(poseStack, (FormattedText)component3, (float)o, (float)t, -1);
             this.getFont().draw(poseStack, (String)string, (float)(u - this.getFont().width(string)), (float)t, -1);
             if (p == ((Collection)collection).size()) {
                 var10001 = o - 2;
@@ -703,7 +704,7 @@ public class Gui extends GuiComponent {
                 Font var31 = this.getFont();
                 float var10003 = (float)(o + j / 2 - i / 2);
                 this.getFont().getClass();
-                var31.draw(poseStack, (Component)component, var10003, (float)(t - 9), -1);
+                var31.draw(poseStack, (FormattedText)component, var10003, (float)(t - 9), -1);
             }
         }
 

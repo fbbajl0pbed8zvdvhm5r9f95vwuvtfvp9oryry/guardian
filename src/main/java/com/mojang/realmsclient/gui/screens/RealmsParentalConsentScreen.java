@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsScreen;
@@ -27,9 +28,9 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
         NarrationHelper.now(I18n.get("mco.account.privacyinfo"));
         Component component = new TranslatableComponent("mco.account.update");
         Component component2 = CommonComponents.GUI_BACK;
-        int i = Math.max(this.font.width((Component)component), this.font.width(component2)) + 30;
+        int i = Math.max(this.font.width((FormattedText)component), this.font.width((FormattedText)component2)) + 30;
         Component component3 = new TranslatableComponent("mco.account.privacy.info");
-        int j = (int)((double)this.font.width((Component)component3) * 1.2);
+        int j = (int)((double)this.font.width((FormattedText)component3) * 1.2);
         this.addButton(new Button(this.width / 2 - j / 2, row(11), j, 20, component3, (button) -> {
             Util.getPlatform().openUri("https://minecraft.net/privacy/gdpr/");
         }));
@@ -43,12 +44,12 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        List<Component> list = this.minecraft.font.split(new TranslatableComponent("mco.account.privacyinfo"), (int)Math.round((double)this.width * 0.9));
+        List<FormattedText> list = this.minecraft.font.split(new TranslatableComponent("mco.account.privacyinfo"), (int)Math.round((double)this.width * 0.9));
         int k = 15;
 
         for(Iterator var7 = list.iterator(); var7.hasNext(); k += 15) {
-            Component component = (Component)var7.next();
-            this.drawCenteredString(poseStack, this.font, component, this.width / 2, k, 16777215);
+            FormattedText formattedText = (FormattedText)var7.next();
+            this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
         }
 
         super.render(poseStack, i, j, f);

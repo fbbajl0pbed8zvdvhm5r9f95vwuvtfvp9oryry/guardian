@@ -40,7 +40,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -48,7 +47,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -62,6 +60,7 @@ import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
@@ -145,6 +144,7 @@ import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerResources;
 import net.minecraft.server.level.progress.ProcessorChunkProgressListener;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.server.packs.Pack;
@@ -152,6 +152,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.UnopenedPack;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -201,6 +202,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
@@ -342,9 +344,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.versionType = gameConfig.game.versionType;
         this.profileProperties = gameConfig.user.profileProperties;
         this.clientPackSource = new ClientPackSource(new File(this.gameDirectory, "server-resource-packs"), gameConfig.location.getAssetIndex());
-        this.resourcePackRepository = new PackRepository(Minecraft::createClientPackAdapter);
-        this.resourcePackRepository.addSource(this.clientPackSource);
-        this.resourcePackRepository.addSource(new FolderRepositorySource(this.resourcePackDirectory));
+        this.resourcePackRepository = new PackRepository(Minecraft::createClientPackAdapter, new RepositorySource[]{this.clientPackSource, new FolderRepositorySource(this.resourcePackDirectory)});
         this.proxy = gameConfig.user.proxy;
         this.minecraftSessionService = (new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString())).createMinecraftSessionService();
         this.user = gameConfig.user.user;
@@ -365,8 +365,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             j = 0;
         }
 
-        Bootstrap.bootStrap();
-        Bootstrap.validate();
         KeybindComponent.setKeyResolver(KeyMapping::createNameSupplier);
         this.fixerUpper = DataFixers.getDataFixer();
         this.toast = new ToastComponent(this);
@@ -374,7 +372,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.gameThread = Thread.currentThread();
         this.options = new Options(this, this.gameDirectory);
         this.hotbarManager = new HotbarManager(this.gameDirectory, this.fixerUpper);
-        this.startTimerHackThread();
         LOGGER.info((String)"Backend library: {}", (Object)RenderSystem.getBackendDescription());
         DisplayData displayData2;
         if (this.options.overrideHeight > 0 && this.options.overrideWidth > 0) {
@@ -404,9 +401,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         RenderSystem.initRenderer(this.options.glDebugVerbosity, false);
         this.mainRenderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true, ON_OSX);
         this.mainRenderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES, this.gameThread);
-        this.options.loadResourcePacks(this.resourcePackRepository);
+        this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
         this.resourcePackRepository.reload();
+        this.options.loadSelectedResourcePacks(this.resourcePackRepository);
         this.languageManager = new LanguageManager(this.options.languageCode);
         this.resourceManager.registerReloadListener(this.languageManager);
         this.textureManager = new TextureManager(this.resourceManager);
@@ -469,10 +466,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         LoadingOverlay.registerTextures(this);
-        List<Pack> list = (List)this.resourcePackRepository.getSelected().stream().map(UnopenedPack::open).collect(Collectors.toList());
+        List<Pack> list = this.resourcePackRepository.openAllSelected();
         this.setOverlay(new LoadingOverlay(this, this.resourceManager.createFullReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list), (optional) -> {
             Util.ifElse(optional, this::rollbackResourcePacks, () -> {
-                this.languageManager.reload(list);
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
                     this.selfTest();
                 }
@@ -515,7 +511,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void rollbackResourcePacks(Throwable throwable) {
-        if (this.resourcePackRepository.getSelected().size() > 1) {
+        if (this.resourcePackRepository.getSelectedIds().size() > 1) {
             TextComponent component2;
             if (throwable instanceof SimpleReloadableResourceManager.ResourcePackLoadingFailure) {
                 component2 = new TextComponent(((SimpleReloadableResourceManager.ResourcePackLoadingFailure)throwable).getPack().getName());
@@ -586,7 +582,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     void selectMainFont(boolean bl) {
         this.fontManager.setRenames(bl ? ImmutableMap.of(DEFAULT_FONT, UNIFORM_FONT) : ImmutableMap.of());
-        this.font.setBidirectional(this.languageManager.isBidirectional());
     }
 
     private void createSearchTrees() {
@@ -665,23 +660,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.versionType;
     }
 
-    private void startTimerHackThread() {
-        Thread thread = new Thread("Timer hack thread") {
-            public void run() {
-                while(Minecraft.this.running) {
-                    try {
-                        Thread.sleep(2147483647L);
-                    } catch (InterruptedException var2) {
-                    }
-                }
-
-            }
-        };
-        thread.setDaemon(true);
-        thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
-        thread.start();
-    }
-
     public void delayCrash(CrashReport crashReport) {
         this.delayedCrash = crashReport;
     }
@@ -717,10 +695,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 return completableFuture;
             } else {
                 this.resourcePackRepository.reload();
-                List<Pack> list = (List)this.resourcePackRepository.getSelected().stream().map(UnopenedPack::open).collect(Collectors.toList());
+                List<Pack> list = this.resourcePackRepository.openAllSelected();
                 this.setOverlay(new LoadingOverlay(this, this.resourceManager.createFullReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list), (optional) -> {
                     Util.ifElse(optional, this::rollbackResourcePacks, () -> {
-                        this.languageManager.reload(list);
                         this.levelRenderer.allChanged();
                         completableFuture.complete((Object)null);
                     });
@@ -1601,13 +1578,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public void selectLevel(String string, @Nullable LevelSettings levelSettings) {
+        this.selectLevel(string, levelSettings, false);
+    }
+
+    public void selectLevel(String string, @Nullable LevelSettings levelSettings, boolean bl) {
         this.clearLevel();
 
         LevelStorageSource.LevelStorageAccess levelStorageAccess2;
         try {
             levelStorageAccess2 = this.levelSource.createAccess(string);
-        } catch (IOException var12) {
-            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var12);
+        } catch (IOException var18) {
+            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var18);
             SystemToast.onWorldAccessFailure(this, string);
             this.setScreen((Screen)null);
             return;
@@ -1629,6 +1610,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.progressListener.set((Object)null);
+        PackRepository<UnopenedPack> packRepository = MinecraftServer.createPackRepository(levelStorageAccess2.getLevelPath(LevelResource.DATAPACK_DIR), (WorldData)worldData, bl);
+        CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), true, 2, Util.backgroundExecutor(), this);
+        this.managedBlock(completableFuture::isDone);
+
+        ServerResources serverResources2;
+        try {
+            serverResources2 = (ServerResources)completableFuture.get();
+            serverResources2.updateGlobals();
+        } catch (Exception var17) {
+            LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load", (Throwable)var17);
+            this.setScreen(new DatapackLoadFailureScreen(string, levelSettings));
+
+            try {
+                levelStorageAccess2.close();
+                packRepository.close();
+            } catch (IOException var14) {
+                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var17);
+            }
+
+            return;
+        }
 
         try {
             YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
@@ -1638,7 +1640,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             SkullBlockEntity.setProfileCache(gameProfileCache);
             SkullBlockEntity.setSessionService(minecraftSessionService);
             GameProfileCache.setUsesAuthentication(false);
-            this.singleplayerServer = new IntegratedServer(this, levelStorageAccess2, (WorldData)worldData, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
+            this.singleplayerServer = new IntegratedServer(this, levelStorageAccess2, packRepository, serverResources2, (WorldData)worldData, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
                 StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
                 storingChunkProgressListener.start();
                 this.progressListener.set(storingChunkProgressListener);
@@ -1648,8 +1650,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             });
             this.singleplayerServer.forkAndRun();
             this.isLocalServer = true;
-        } catch (Throwable var11) {
-            CrashReport crashReport = CrashReport.forThrowable(var11, "Starting integrated server");
+        } catch (Throwable var16) {
+            CrashReport crashReport = CrashReport.forThrowable(var16, "Starting integrated server");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Starting integrated server");
             crashReportCategory.setDetail("Level ID", (Object)string);
             crashReportCategory.setDetail("Level Name", (Object)string3);
@@ -1670,7 +1672,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             try {
                 Thread.sleep(16L);
-            } catch (InterruptedException var10) {
+            } catch (InterruptedException var15) {
             }
 
             if (this.delayedCrash != null) {
@@ -1916,8 +1918,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private ItemStack addCustomNbtData(ItemStack itemStack, BlockEntity blockEntity) {
         CompoundTag compoundTag = blockEntity.save(new CompoundTag());
         CompoundTag compoundTag3;
-        if (itemStack.getItem() instanceof PlayerHeadItem && compoundTag.contains("Owner")) {
-            compoundTag3 = compoundTag.getCompound("Owner");
+        if (itemStack.getItem() instanceof PlayerHeadItem && compoundTag.contains("SkullOwner")) {
+            compoundTag3 = compoundTag.getCompound("SkullOwner");
             itemStack.getOrCreateTag().put("SkullOwner", compoundTag3);
             return itemStack;
         } else {
@@ -2013,7 +2015,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         snooper.setDynamicData("subtitles", this.options.showSubtitles);
         snooper.setDynamicData("touch", this.options.touchscreen ? "touch" : "mouse");
         int i = 0;
-        Iterator var4 = this.resourcePackRepository.getSelected().iterator();
+        Iterator var4 = this.resourcePackRepository.getSelectedPacks().iterator();
 
         while(var4.hasNext()) {
             UnopenedResourcePack unopenedResourcePack = (UnopenedResourcePack)var4.next();

@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
@@ -93,32 +94,32 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Nullable
-    public StructureStart<?> getStartForFeature(String string) {
-        return this.wrapped.getStartForFeature(string);
+    public StructureStart<?> getStartForFeature(StructureFeature<?> structureFeature) {
+        return this.wrapped.getStartForFeature(structureFeature);
     }
 
-    public void setStartForFeature(String string, StructureStart<?> structureStart) {
+    public void setStartForFeature(StructureFeature<?> structureFeature, StructureStart<?> structureStart) {
     }
 
-    public Map<String, StructureStart<?>> getAllStarts() {
+    public Map<StructureFeature<?>, StructureStart<?>> getAllStarts() {
         return this.wrapped.getAllStarts();
     }
 
-    public void setAllStarts(Map<String, StructureStart<?>> map) {
+    public void setAllStarts(Map<StructureFeature<?>, StructureStart<?>> map) {
     }
 
-    public LongSet getReferencesForFeature(String string) {
-        return this.wrapped.getReferencesForFeature(string);
+    public LongSet getReferencesForFeature(StructureFeature<?> structureFeature) {
+        return this.wrapped.getReferencesForFeature(structureFeature);
     }
 
-    public void addReferenceForFeature(String string, long l) {
+    public void addReferenceForFeature(StructureFeature<?> structureFeature, long l) {
     }
 
-    public Map<String, LongSet> getAllReferences() {
+    public Map<StructureFeature<?>, LongSet> getAllReferences() {
         return this.wrapped.getAllReferences();
     }
 
-    public void setAllReferences(Map<String, LongSet> map) {
+    public void setAllReferences(Map<StructureFeature<?>, LongSet> map) {
     }
 
     public ChunkBiomeContainer getBiomes() {

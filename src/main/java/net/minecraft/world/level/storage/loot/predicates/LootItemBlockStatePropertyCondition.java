@@ -25,6 +25,10 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
         this.properties = statePropertiesPredicate;
     }
 
+    public LootItemConditionType getType() {
+        return LootItemConditions.BLOCK_STATE_PROPERTY;
+    }
+
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);
     }
@@ -38,11 +42,7 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
         return new Builder(block);
     }
 
-    public static class Serializer extends LootItemCondition.Serializer<LootItemBlockStatePropertyCondition> {
-        protected Serializer() {
-            super(new ResourceLocation("block_state_property"), LootItemBlockStatePropertyCondition.class);
-        }
-
+    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LootItemBlockStatePropertyCondition> {
         public void serialize(JsonObject jsonObject, LootItemBlockStatePropertyCondition lootItemBlockStatePropertyCondition, JsonSerializationContext jsonSerializationContext) {
             jsonObject.addProperty("block", Registry.BLOCK.getKey(lootItemBlockStatePropertyCondition.block).toString());
             jsonObject.add("properties", lootItemBlockStatePropertyCondition.properties.serializeToJson());

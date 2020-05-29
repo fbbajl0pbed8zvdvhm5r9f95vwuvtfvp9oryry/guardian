@@ -23,6 +23,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -326,7 +327,7 @@ public class PresetFlatWorldScreen extends Screen {
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 PresetInfo presetInfo = (PresetInfo)PresetFlatWorldScreen.PRESETS.get(i);
                 this.blitSlot(poseStack, k, j, presetInfo.icon);
-                PresetFlatWorldScreen.this.font.draw(poseStack, presetInfo.name, (float)(k + 18 + 5), (float)(j + 6), 16777215);
+                PresetFlatWorldScreen.this.font.draw(poseStack, (FormattedText)presetInfo.name, (float)(k + 18 + 5), (float)(j + 6), 16777215);
             }
 
             public boolean mouseClicked(double d, double e, int i) {

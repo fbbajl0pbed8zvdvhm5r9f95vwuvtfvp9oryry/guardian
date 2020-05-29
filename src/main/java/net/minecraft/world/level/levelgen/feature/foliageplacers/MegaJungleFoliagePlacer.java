@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class MegaJungleFoliagePlacer extends FoliagePlacer {
     public static final Codec<MegaJungleFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -27,12 +28,12 @@ public class MegaJungleFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.MEGA_JUNGLE_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l) {
+    protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l, BoundingBox boundingBox) {
         int m = foliageAttachment.doubleTrunk() ? j : 1 + random.nextInt(2);
 
         for(int n = l; n >= l - m; --n) {
             int o = k + foliageAttachment.radiusOffset() + 1 - n;
-            this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, foliageAttachment.foliagePos(), o, set, n, foliageAttachment.doubleTrunk());
+            this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, foliageAttachment.foliagePos(), o, set, n, foliageAttachment.doubleTrunk(), boundingBox);
         }
 
     }

@@ -42,6 +42,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -189,7 +190,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             this.minecraft.font.getClass();
             int var10004 = j + 9;
             this.minecraft.font.getClass();
-            var10000.draw(poseStack, component, var10003, (float)(var10004 + 9 + 3), 8421504);
+            var10000.draw(poseStack, (FormattedText)component, var10003, (float)(var10004 + 9 + 3), 8421504);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(this.icon != null ? this.iconLocation : WorldSelectionList.ICON_MISSING);
             RenderSystem.enableBlend();
@@ -202,26 +203,26 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                 int p = n - k;
                 boolean bl2 = p < 32;
                 int q = bl2 ? 32 : 0;
-                MutableComponent component4;
+                MutableComponent component2;
                 if (this.summary.isLocked()) {
                     GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                     if (bl2) {
-                        component4 = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
-                        this.screen.setToolTip(this.minecraft.font.split(component4, 175));
+                        component2 = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
+                        this.screen.setToolTip(this.minecraft.font.split(component2, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
                     GuiComponent.blit(poseStack, k, j, 32.0F, (float)q, 32, 32, 256, 256);
                     if (this.summary.isOldCustomizedWorld()) {
                         GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                         if (bl2) {
-                            component4 = (new TranslatableComponent("selectWorld.tooltip.unsupported", new Object[]{this.summary.getWorldVersionName()})).withStyle(ChatFormatting.RED);
-                            this.screen.setToolTip(this.minecraft.font.split(component4, 175));
+                            component2 = (new TranslatableComponent("selectWorld.tooltip.unsupported", new Object[]{this.summary.getWorldVersionName()})).withStyle(ChatFormatting.RED);
+                            this.screen.setToolTip(this.minecraft.font.split(component2, 175));
                         }
                     } else if (this.summary.experimental()) {
                         GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);
                         if (bl2) {
-                            component4 = (new TranslatableComponent("selectWorld.tooltip.experimental")).withStyle(ChatFormatting.RED);
-                            this.screen.setToolTip(this.minecraft.font.split(component4, 175));
+                            component2 = (new TranslatableComponent("selectWorld.tooltip.experimental")).withStyle(ChatFormatting.RED);
+                            this.screen.setToolTip(this.minecraft.font.split(component2, 175));
                         }
                     } else if (this.summary.askToOpenWorld()) {
                         GuiComponent.blit(poseStack, k, j, 96.0F, (float)q, 32, 32, 256, 256);

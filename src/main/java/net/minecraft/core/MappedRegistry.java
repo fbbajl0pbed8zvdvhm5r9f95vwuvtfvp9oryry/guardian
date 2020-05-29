@@ -9,10 +9,13 @@ import com.mojang.serialization.Lifecycle;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -60,13 +63,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return (ResourceLocation)this.storage.inverse().get(object);
     }
 
-    public ResourceKey<T> getResourceKey(T object) {
-        ResourceKey<T> resourceKey = (ResourceKey)this.keyStorage.inverse().get(object);
-        if (resourceKey == null) {
-            throw new IllegalStateException("Unregistered registry element: " + object + " in " + this);
-        } else {
-            return resourceKey;
-        }
+    @Environment(EnvType.CLIENT)
+    public Optional<ResourceKey<T>> getResourceKey(T object) {
+        return Optional.ofNullable(this.keyStorage.inverse().get(object));
     }
 
     public int getId(@Nullable T object) {
@@ -74,13 +73,14 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     @Nullable
-    public T get(@Nullable ResourceKey<T> resourceKey) {
-        return this.keyStorage.get(resourceKey);
+    public T byId(int i) {
+        return this.map.byId(i);
     }
 
     @Nullable
-    public T byId(int i) {
-        return this.map.byId(i);
+    @Environment(EnvType.CLIENT)
+    public T get(@Nullable ResourceKey<T> resourceKey) {
+        return this.keyStorage.get(resourceKey);
     }
 
     public Iterator<T> iterator() {
@@ -118,10 +118,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.storage.containsKey(resourceLocation);
     }
 
-    public boolean containsKey(ResourceKey<T> resourceKey) {
-        return this.keyStorage.containsKey(resourceKey);
-    }
-
     public boolean containsId(int i) {
         return this.map.contains(i);
     }
@@ -139,11 +135,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
             return mappedRegistry;
         }, (mappedRegistry) -> {
             ImmutableList.Builder<Pair<ResourceKey<T>, T>> builder = ImmutableList.builder();
-            Iterator var2 = mappedRegistry.iterator();
+            Iterator var2 = mappedRegistry.keyStorage.entrySet().iterator();
 
             while(var2.hasNext()) {
-                T object = var2.next();
-                builder.add((Object)Pair.of(mappedRegistry.getResourceKey(object), object));
+                Map.Entry<ResourceKey<T>, T> entry = (Map.Entry)var2.next();
+                builder.add((Object)Pair.of(entry.getKey(), entry.getValue()));
             }
 
             return builder.build();

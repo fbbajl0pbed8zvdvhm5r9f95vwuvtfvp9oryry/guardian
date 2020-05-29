@@ -15,9 +15,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
@@ -74,13 +73,13 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         int r = true;
 
         for(int s = 0; s < 4; ++s) {
-            Component component = signBlockEntity.getRenderMessage(s, (componentx) -> {
-                List<Component> list = font.getSplitter().splitLines((Component)componentx, 90, Style.EMPTY);
-                return list.isEmpty() ? TextComponent.EMPTY : (Component)list.get(0);
+            FormattedText formattedText = signBlockEntity.getRenderMessage(s, (formattedTextx) -> {
+                List<FormattedText> list = font.getSplitter().splitLines((FormattedText)formattedTextx, 90, Style.EMPTY);
+                return list.isEmpty() ? FormattedText.EMPTY : (FormattedText)list.get(0);
             });
-            if (component != null) {
-                float t = (float)(-font.width(component) / 2);
-                font.drawInBatch((Component)component, t, (float)(s * 10 - 20), q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
+            if (formattedText != null) {
+                float t = (float)(-font.width(formattedText) / 2);
+                font.drawInBatch((FormattedText)formattedText, t, (float)(s * 10 - 20), q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
             }
         }
 

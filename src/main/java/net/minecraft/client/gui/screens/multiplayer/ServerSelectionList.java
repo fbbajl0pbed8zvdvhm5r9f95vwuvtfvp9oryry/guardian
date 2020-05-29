@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -171,11 +172,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             boolean bl3 = this.serverData.protocol < SharedConstants.getCurrentVersion().getProtocolVersion();
             boolean bl4 = bl2 || bl3;
             this.minecraft.font.draw(poseStack, this.serverData.name, (float)(k + 32 + 3), (float)(j + 1), 16777215);
-            List<Component> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
+            List<FormattedText> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
 
             for(int p = 0; p < Math.min(list.size(), 2); ++p) {
                 Font var10000 = this.minecraft.font;
-                Component var10002 = (Component)list.get(p);
+                FormattedText var10002 = (FormattedText)list.get(p);
                 float var10003 = (float)(k + 32 + 3);
                 int var10004 = j + 12;
                 this.minecraft.font.getClass();
@@ -183,8 +184,8 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             }
 
             Component component = bl4 ? this.serverData.version.mutableCopy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
-            int q = this.minecraft.font.width((Component)component);
-            this.minecraft.font.draw(poseStack, (Component)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
+            int q = this.minecraft.font.width((FormattedText)component);
+            this.minecraft.font.draw(poseStack, (FormattedText)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
             int r = 0;
             int y;
             List list5;

@@ -39,6 +39,10 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         this.enchantments = ImmutableList.copyOf(collection);
     }
 
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.ENCHANT_RANDOMLY;
+    }
+
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         Random random = lootContext.getRandom();
         Enchantment enchantment2;
@@ -79,10 +83,6 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantRandomlyFunction> {
-        public Serializer() {
-            super(new ResourceLocation("enchant_randomly"), EnchantRandomlyFunction.class);
-        }
-
         public void serialize(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)enchantRandomlyFunction, jsonSerializationContext);
             if (!enchantRandomlyFunction.enchantments.isEmpty()) {

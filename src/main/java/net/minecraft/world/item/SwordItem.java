@@ -62,7 +62,7 @@ public class SwordItem extends TieredItem implements Vanishable {
         return true;
     }
 
-    public boolean canDestroySpecial(BlockState blockState) {
+    public boolean isCorrectToolForDrops(BlockState blockState) {
         return blockState.is(Blocks.COBWEB);
     }
 

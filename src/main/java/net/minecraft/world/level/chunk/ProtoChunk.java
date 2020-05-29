@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
@@ -52,8 +53,8 @@ public class ProtoChunk implements ChunkAccess {
     private final List<CompoundTag> entities;
     private final List<BlockPos> lights;
     private final ShortList[] postProcessing;
-    private final Map<String, StructureStart<?>> structureStarts;
-    private final Map<String, LongSet> structuresRefences;
+    private final Map<StructureFeature<?>, StructureStart<?>> structureStarts;
+    private final Map<StructureFeature<?>, LongSet> structuresRefences;
     private final UpgradeData upgradeData;
     private final ProtoTickList<Block> blockTicks;
     private final ProtoTickList<Fluid> liquidTicks;
@@ -305,43 +306,43 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     @Nullable
-    public StructureStart<?> getStartForFeature(String string) {
-        return (StructureStart)this.structureStarts.get(string);
+    public StructureStart<?> getStartForFeature(StructureFeature<?> structureFeature) {
+        return (StructureStart)this.structureStarts.get(structureFeature);
     }
 
-    public void setStartForFeature(String string, StructureStart<?> structureStart) {
-        this.structureStarts.put(string, structureStart);
+    public void setStartForFeature(StructureFeature<?> structureFeature, StructureStart<?> structureStart) {
+        this.structureStarts.put(structureFeature, structureStart);
         this.isDirty = true;
     }
 
-    public Map<String, StructureStart<?>> getAllStarts() {
+    public Map<StructureFeature<?>, StructureStart<?>> getAllStarts() {
         return Collections.unmodifiableMap(this.structureStarts);
     }
 
-    public void setAllStarts(Map<String, StructureStart<?>> map) {
+    public void setAllStarts(Map<StructureFeature<?>, StructureStart<?>> map) {
         this.structureStarts.clear();
         this.structureStarts.putAll(map);
         this.isDirty = true;
     }
 
-    public LongSet getReferencesForFeature(String string) {
-        return (LongSet)this.structuresRefences.computeIfAbsent(string, (stringx) -> {
+    public LongSet getReferencesForFeature(StructureFeature<?> structureFeature) {
+        return (LongSet)this.structuresRefences.computeIfAbsent(structureFeature, (structureFeaturex) -> {
             return new LongOpenHashSet();
         });
     }
 
-    public void addReferenceForFeature(String string, long l) {
-        ((LongSet)this.structuresRefences.computeIfAbsent(string, (stringx) -> {
+    public void addReferenceForFeature(StructureFeature<?> structureFeature, long l) {
+        ((LongSet)this.structuresRefences.computeIfAbsent(structureFeature, (structureFeaturex) -> {
             return new LongOpenHashSet();
         })).add(l);
         this.isDirty = true;
     }
 
-    public Map<String, LongSet> getAllReferences() {
+    public Map<StructureFeature<?>, LongSet> getAllReferences() {
         return Collections.unmodifiableMap(this.structuresRefences);
     }
 
-    public void setAllReferences(Map<String, LongSet> map) {
+    public void setAllReferences(Map<StructureFeature<?>, LongSet> map) {
         this.structuresRefences.clear();
         this.structuresRefences.putAll(map);
         this.isDirty = true;

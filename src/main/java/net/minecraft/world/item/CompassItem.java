@@ -3,7 +3,6 @@ package net.minecraft.world.item;
 import com.mojang.serialization.DataResult;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
@@ -17,7 +16,6 @@ import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.dimension.DimensionType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -37,8 +35,8 @@ public class CompassItem extends Item implements Vanishable {
         return isLodestoneCompass(itemStack) || super.isFoil(itemStack);
     }
 
-    public static Optional<ResourceKey<DimensionType>> getLodestoneDimension(CompoundTag compoundTag) {
-        return DimensionType.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
+    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
+        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
     }
 
     public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean bl) {
@@ -49,7 +47,7 @@ public class CompassItem extends Item implements Vanishable {
                     return;
                 }
 
-                Optional<ResourceKey<DimensionType>> optional = getLodestoneDimension(compoundTag);
+                Optional<ResourceKey<Level>> optional = getLodestoneDimension(compoundTag);
                 if (optional.isPresent() && optional.get() == level.dimension() && compoundTag.contains("LodestonePos") && !((ServerLevel)level).getPoiManager().existsAtPosition(PoiType.LODESTONE, NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos")))) {
                     compoundTag.remove("LodestonePos");
                 }
@@ -66,7 +64,7 @@ public class CompassItem extends Item implements Vanishable {
             useOnContext.level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
             boolean bl = !useOnContext.player.abilities.instabuild && useOnContext.itemStack.getCount() == 1;
             if (bl) {
-                this.addLodestoneTags(useOnContext.level.registryAccess(), useOnContext.level.dimensionType(), blockPos, useOnContext.itemStack.getOrCreateTag());
+                this.addLodestoneTags(useOnContext.level.dimension(), blockPos, useOnContext.itemStack.getOrCreateTag());
             } else {
                 ItemStack itemStack = new ItemStack(Items.COMPASS, 1);
                 CompoundTag compoundTag = useOnContext.itemStack.hasTag() ? useOnContext.itemStack.getTag().copy() : new CompoundTag();
@@ -75,19 +73,19 @@ public class CompassItem extends Item implements Vanishable {
                     useOnContext.itemStack.shrink(1);
                 }
 
-                this.addLodestoneTags(useOnContext.level.registryAccess(), useOnContext.level.dimensionType(), blockPos, compoundTag);
+                this.addLodestoneTags(useOnContext.level.dimension(), blockPos, compoundTag);
                 if (!useOnContext.player.inventory.add(itemStack)) {
                     useOnContext.player.drop(itemStack, false);
                 }
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.sidedSuccess(useOnContext.level.isClientSide);
         }
     }
 
-    private void addLodestoneTags(RegistryAccess registryAccess, DimensionType dimensionType, BlockPos blockPos, CompoundTag compoundTag) {
+    private void addLodestoneTags(ResourceKey<Level> resourceKey, BlockPos blockPos, CompoundTag compoundTag) {
         compoundTag.put("LodestonePos", NbtUtils.writeBlockPos(blockPos));
-        DataResult var10000 = registryAccess.dimensionTypes().encodeStart(NbtOps.INSTANCE, dimensionType);
+        DataResult var10000 = Level.RESOURCE_KEY_CODEC.encodeStart(NbtOps.INSTANCE, resourceKey);
         Logger var10001 = LOGGER;
         var10001.getClass();
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {

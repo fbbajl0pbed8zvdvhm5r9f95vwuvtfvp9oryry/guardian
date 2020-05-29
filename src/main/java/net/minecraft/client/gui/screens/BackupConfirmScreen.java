@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
@@ -18,7 +19,7 @@ public class BackupConfirmScreen extends Screen {
     protected final Listener listener;
     private final Component description;
     private final boolean promptForCacheErase;
-    private final List<Component> lines = Lists.newArrayList();
+    private final List<FormattedText> lines = Lists.newArrayList();
     private Checkbox eraseCache;
 
     public BackupConfirmScreen(Screen screen, Listener listener, Component component, Component component2, boolean bl) {
@@ -58,8 +59,8 @@ public class BackupConfirmScreen extends Screen {
         int k = 70;
 
         for(Iterator var6 = this.lines.iterator(); var6.hasNext(); k += 9) {
-            Component component = (Component)var6.next();
-            this.drawCenteredString(poseStack, this.font, component, this.width / 2, k, 16777215);
+            FormattedText formattedText = (FormattedText)var6.next();
+            this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
             this.font.getClass();
         }
 

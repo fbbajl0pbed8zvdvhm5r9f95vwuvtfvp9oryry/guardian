@@ -8,6 +8,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class SpruceFoliagePlacer extends FoliagePlacer {
     public static final Codec<SpruceFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -30,14 +31,14 @@ public class SpruceFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.SPRUCE_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l) {
+    protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l, BoundingBox boundingBox) {
         BlockPos blockPos = foliageAttachment.foliagePos();
         int m = random.nextInt(2);
         int n = 1;
         int o = 0;
 
         for(int p = l; p >= -j; --p) {
-            this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, blockPos, m, set, p, foliageAttachment.doubleTrunk());
+            this.placeLeavesRow(levelSimulatedRW, random, treeConfiguration, blockPos, m, set, p, foliageAttachment.doubleTrunk(), boundingBox);
             if (m >= n) {
                 m = o;
                 o = 1;

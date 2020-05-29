@@ -38,6 +38,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -101,6 +102,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private long lastRestockGameTime;
     private int numberOfRestocksToday;
     private long lastRestockCheckDayTime;
+    private boolean assignProfessionWhenSpawned;
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     private static final ImmutableList<SensorType<? extends Sensor<? super Villager>>> SENSOR_TYPES;
     public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<Villager, PoiType>> POI_MEMORIES;
@@ -141,7 +143,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     private void registerBrainGoals(Brain<Villager> brain) {
         VillagerProfession villagerProfession = this.getVillagerData().getProfession();
-        float f = 0.5F;
         if (this.isBaby()) {
             brain.setSchedule(Schedule.VILLAGER_BABY);
             brain.addActivity(Activity.PLAY, VillagerGoalPackages.getPlayPackage(0.5F));
@@ -176,10 +177,18 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.5).add(Attributes.FOLLOW_RANGE, 48.0);
     }
 
+    public boolean assignProfessionWhenSpawned() {
+        return this.assignProfessionWhenSpawned;
+    }
+
     protected void customServerAiStep() {
         this.level.getProfiler().push("villagerBrain");
         this.getBrain().tick((ServerLevel)this.level, this);
         this.level.getProfiler().pop();
+        if (this.assignProfessionWhenSpawned) {
+            this.assignProfessionWhenSpawned = false;
+        }
+
         if (!this.isTrading() && this.updateMerchantTimer > 0) {
             --this.updateMerchantTimer;
             if (this.updateMerchantTimer <= 0) {
@@ -418,6 +427,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         compoundTag.putLong("LastRestock", this.lastRestockGameTime);
         compoundTag.putLong("LastGossipDecay", this.lastGossipDecayTime);
         compoundTag.putInt("RestocksToday", this.numberOfRestocksToday);
+        if (this.assignProfessionWhenSpawned) {
+            compoundTag.putBoolean("AssignProfessionWhenSpawned", true);
+        }
+
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
@@ -451,6 +464,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
 
         this.numberOfRestocksToday = compoundTag.getInt("RestocksToday");
+        if (compoundTag.contains("AssignProfessionWhenSpawned")) {
+            this.assignProfessionWhenSpawned = compoundTag.getBoolean("AssignProfessionWhenSpawned");
+        }
+
     }
 
     public boolean removeWhenFarAway(double d) {
@@ -656,6 +673,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(levelAccessor.getBiome(this.blockPosition()))));
         }
 
+        if (mobSpawnType == MobSpawnType.STRUCTURE) {
+            this.assignProfessionWhenSpawned = true;
+        }
+
         return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
@@ -676,17 +697,27 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public void thunderHit(LightningBolt lightningBolt) {
-        Witch witch = (Witch)EntityType.WITCH.create(this.level);
-        witch.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
-        witch.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
-        witch.setNoAi(this.isNoAi());
-        if (this.hasCustomName()) {
-            witch.setCustomName(this.getCustomName());
-            witch.setCustomNameVisible(this.isCustomNameVisible());
+        if (this.level.getDifficulty() != Difficulty.PEACEFUL) {
+            LOGGER.info((String)"Villager {} was struck by lightning {}.", (Object)this, (Object)lightningBolt);
+            Witch witch = (Witch)EntityType.WITCH.create(this.level);
+            witch.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            witch.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
+            witch.setNoAi(this.isNoAi());
+            if (this.hasCustomName()) {
+                witch.setCustomName(this.getCustomName());
+                witch.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
+            if (this.getVillagerXp() > 0) {
+                witch.setPersistenceRequired();
+            }
+
+            this.level.addFreshEntity(witch);
+            this.remove();
+        } else {
+            super.thunderHit(lightningBolt);
         }
 
-        this.level.addFreshEntity(witch);
-        this.remove();
     }
 
     protected void pickUpItem(ItemEntity itemEntity) {
@@ -880,6 +911,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     public void startSleeping(BlockPos blockPos) {
         super.startSleeping(blockPos);
         this.brain.setMemory(MemoryModuleType.LAST_SLEPT, (Object)SerializableLong.of(this.level.getGameTime()));
+        this.brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+        this.brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
     }
 
     public void stopSleeping() {
@@ -900,12 +933,14 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         DATA_VILLAGER_DATA = SynchedEntityData.defineId(Villager.class, EntityDataSerializers.VILLAGER_DATA);
         FOOD_POINTS = ImmutableMap.of(Items.BREAD, 4, Items.POTATO, 1, Items.CARROT, 1, Items.BEETROOT, 1);
         WANTED_ITEMS = ImmutableSet.of(Items.BREAD, Items.POTATO, Items.CARROT, Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT, Items.BEETROOT_SEEDS);
-        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.MEETING_POINT, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.VISIBLE_VILLAGER_BABIES, MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.WALK_TARGET, MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.BREED_TARGET, MemoryModuleType.PATH, MemoryModuleType.INTERACTABLE_DOORS, MemoryModuleType.OPENED_DOORS, MemoryModuleType.NEAREST_BED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.SECONDARY_JOB_SITE, MemoryModuleType.HIDING_PLACE, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.LAST_SLEPT, MemoryModuleType.LAST_WOKEN, MemoryModuleType.LAST_WORKED_AT_POI, MemoryModuleType.GOLEM_LAST_SEEN_TIME);
+        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.POTENTIAL_JOB_SITE, MemoryModuleType.MEETING_POINT, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.VISIBLE_VILLAGER_BABIES, MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.WALK_TARGET, MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.BREED_TARGET, MemoryModuleType.PATH, MemoryModuleType.INTERACTABLE_DOORS, MemoryModuleType.OPENED_DOORS, MemoryModuleType.NEAREST_BED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.SECONDARY_JOB_SITE, MemoryModuleType.HIDING_PLACE, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.LAST_SLEPT, MemoryModuleType.LAST_WOKEN, MemoryModuleType.LAST_WORKED_AT_POI, MemoryModuleType.GOLEM_LAST_SEEN_TIME);
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.INTERACTABLE_DOORS, SensorType.NEAREST_BED, SensorType.HURT_BY, SensorType.VILLAGER_HOSTILES, SensorType.VILLAGER_BABIES, SensorType.SECONDARY_POIS, SensorType.GOLEM_LAST_SEEN);
         POI_MEMORIES = ImmutableMap.of(MemoryModuleType.HOME, (villager, poiType) -> {
             return poiType == PoiType.HOME;
         }, MemoryModuleType.JOB_SITE, (villager, poiType) -> {
             return villager.getVillagerData().getProfession().getJobPoiType() == poiType;
+        }, MemoryModuleType.POTENTIAL_JOB_SITE, (villager, poiType) -> {
+            return PoiType.ALL_JOBS.test(poiType);
         }, MemoryModuleType.MEETING_POINT, (villager, poiType) -> {
             return poiType == PoiType.MEETING;
         });

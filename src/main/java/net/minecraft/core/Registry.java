@@ -14,6 +14,8 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,6 +47,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
@@ -72,6 +75,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -126,7 +135,11 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<SensorType<?>>> SENSOR_TYPE_REGISTRY;
     public static final ResourceKey<Registry<Schedule>> SCHEDULE_REGISTRY;
     public static final ResourceKey<Registry<Activity>> ACTIVITY_REGISTRY;
+    public static final ResourceKey<Registry<LootPoolEntryType>> LOOT_ENTRY_REGISTRY;
+    public static final ResourceKey<Registry<LootItemFunctionType>> LOOT_FUNCTION_REGISTRY;
+    public static final ResourceKey<Registry<LootItemConditionType>> LOOT_ITEM_REGISTRY;
     public static final ResourceKey<Registry<DimensionType>> DIMENSION_TYPE_REGISTRY;
+    public static final ResourceKey<Registry<Level>> DIMENSION_REGISTRY;
     public static final Registry<SoundEvent> SOUND_EVENT;
     public static final DefaultedRegistry<Fluid> FLUID;
     public static final Registry<MobEffect> MOB_EFFECT;
@@ -171,6 +184,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final DefaultedRegistry<SensorType<?>> SENSOR_TYPE;
     public static final Registry<Schedule> SCHEDULE;
     public static final Registry<Activity> ACTIVITY;
+    public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE;
+    public static final Registry<LootItemFunctionType> LOOT_FUNCTION_TYPE;
+    public static final Registry<LootItemConditionType> LOOT_CONDITION_TYPE;
     private final ResourceKey<Registry<T>> key;
     private final Lifecycle lifecycle;
 
@@ -257,15 +273,17 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     @Nullable
     public abstract ResourceLocation getKey(T var1);
 
-    public abstract ResourceKey<T> getResourceKey(T var1);
+    @Environment(EnvType.CLIENT)
+    public abstract Optional<ResourceKey<T>> getResourceKey(T var1);
 
     public abstract int getId(@Nullable T var1);
 
     @Nullable
-    public abstract T get(@Nullable ResourceKey<T> var1);
+    public abstract T get(@Nullable ResourceLocation var1);
 
     @Nullable
-    public abstract T get(@Nullable ResourceLocation var1);
+    @Environment(EnvType.CLIENT)
+    public abstract T get(@Nullable ResourceKey<T> var1);
 
     public abstract Optional<T> getOptional(@Nullable ResourceLocation var1);
 
@@ -276,8 +294,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     }
 
     public abstract boolean containsKey(ResourceLocation var1);
-
-    public abstract boolean containsKey(ResourceKey<T> var1);
 
     public abstract boolean containsId(int var1);
 
@@ -339,7 +355,11 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         SENSOR_TYPE_REGISTRY = createRegistryKey("sensor_type");
         SCHEDULE_REGISTRY = createRegistryKey("schedule");
         ACTIVITY_REGISTRY = createRegistryKey("activity");
+        LOOT_ENTRY_REGISTRY = createRegistryKey("loot_pool_entry_type");
+        LOOT_FUNCTION_REGISTRY = createRegistryKey("loot_function_type");
+        LOOT_ITEM_REGISTRY = createRegistryKey("loot_condition_type");
         DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
+        DIMENSION_REGISTRY = createRegistryKey("dimension");
         SOUND_EVENT = registerSimple(SOUND_EVENT_REGISTRY, () -> {
             return SoundEvents.ITEM_PICKUP;
         });
@@ -471,6 +491,15 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         });
         ACTIVITY = registerSimple(ACTIVITY_REGISTRY, () -> {
             return Activity.IDLE;
+        });
+        LOOT_POOL_ENTRY_TYPE = registerSimple(LOOT_ENTRY_REGISTRY, () -> {
+            return LootPoolEntries.EMPTY;
+        });
+        LOOT_FUNCTION_TYPE = registerSimple(LOOT_FUNCTION_REGISTRY, () -> {
+            return LootItemFunctions.SET_COUNT;
+        });
+        LOOT_CONDITION_TYPE = registerSimple(LOOT_ITEM_REGISTRY, () -> {
+            return LootItemConditions.INVERTED;
         });
         LOADERS.forEach((resourceLocation, supplier) -> {
             if (supplier.get() == null) {

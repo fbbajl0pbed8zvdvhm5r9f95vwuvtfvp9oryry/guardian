@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -43,7 +44,7 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
             }
 
             Component component = new TranslatableComponent(keyMapping.getName());
-            int i = minecraft.font.width((Component)component);
+            int i = minecraft.font.width((FormattedText)component);
             if (i > this.maxNameWidth) {
                 this.maxNameWidth = i;
             }
@@ -95,7 +96,7 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
             float var10003 = (float)(k + 90 - ControlList.this.maxNameWidth);
             int var10004 = j + m / 2;
             ControlList.this.minecraft.font.getClass();
-            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 / 2), 16777215);
+            var10000.draw(poseStack, (FormattedText)var10002, var10003, (float)(var10004 - 9 / 2), 16777215);
             this.resetButton.x = k + 190;
             this.resetButton.y = j;
             this.resetButton.active = !this.key.isDefault();
@@ -150,7 +151,7 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
 
         public CategoryEntry(Component component) {
             this.name = component;
-            this.width = ControlList.this.minecraft.font.width(this.name);
+            this.width = ControlList.this.minecraft.font.width((FormattedText)this.name);
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -159,7 +160,7 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
             float var10003 = (float)(ControlList.this.minecraft.screen.width / 2 - this.width / 2);
             int var10004 = j + m;
             ControlList.this.minecraft.font.getClass();
-            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
+            var10000.draw(poseStack, (FormattedText)var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
         }
 
         public boolean changeFocus(boolean bl) {

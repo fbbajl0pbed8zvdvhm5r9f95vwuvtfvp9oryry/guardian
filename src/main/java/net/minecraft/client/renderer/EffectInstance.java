@@ -14,6 +14,8 @@ import com.mojang.blaze3d.shaders.Program;
 import com.mojang.blaze3d.shaders.ProgramManager;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -307,31 +309,31 @@ public class EffectInstance implements Effect, AutoCloseable {
 
     private void updateLocations() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        int i = 0;
+        IntList intList = new IntArrayList();
 
-        String string2;
-        int l;
-        for(int j = 0; i < this.samplerNames.size(); ++j) {
-            string2 = (String)this.samplerNames.get(i);
-            l = Uniform.glGetUniformLocation(this.programId, string2);
-            if (l == -1) {
-                LOGGER.warn((String)"Shader {}could not find sampler named {} in the specified shader program.", (Object)this.name, (Object)string2);
-                this.samplerMap.remove(string2);
-                this.samplerNames.remove(j);
-                --j;
+        int k;
+        for(k = 0; k < this.samplerNames.size(); ++k) {
+            String string = (String)this.samplerNames.get(k);
+            int j = Uniform.glGetUniformLocation(this.programId, string);
+            if (j == -1) {
+                LOGGER.warn((String)"Shader {} could not find sampler named {} in the specified shader program.", (Object)this.name, (Object)string);
+                this.samplerMap.remove(string);
+                intList.add(k);
             } else {
-                this.samplerLocations.add(l);
+                this.samplerLocations.add(j);
             }
-
-            ++i;
         }
 
-        Iterator var5 = this.uniforms.iterator();
+        for(k = intList.size() - 1; k >= 0; --k) {
+            this.samplerNames.remove(intList.getInt(k));
+        }
 
-        while(var5.hasNext()) {
-            Uniform uniform = (Uniform)var5.next();
-            string2 = uniform.getName();
-            l = Uniform.glGetUniformLocation(this.programId, string2);
+        Iterator var6 = this.uniforms.iterator();
+
+        while(var6.hasNext()) {
+            Uniform uniform = (Uniform)var6.next();
+            String string2 = uniform.getName();
+            int l = Uniform.glGetUniformLocation(this.programId, string2);
             if (l == -1) {
                 LOGGER.warn((String)"Could not find uniform named {} in the specified shader program.", (Object)string2);
             } else {

@@ -35,6 +35,10 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         this.modifiers = ImmutableList.copyOf((Collection)list);
     }
 
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.SET_ATTRIBUTES;
+    }
+
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         Random random = lootContext.getRandom();
         Iterator var4 = this.modifiers.iterator();
@@ -173,10 +177,6 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetAttributesFunction> {
-        public Serializer() {
-            super(new ResourceLocation("set_attributes"), SetAttributesFunction.class);
-        }
-
         public void serialize(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setAttributesFunction, jsonSerializationContext);
             JsonArray jsonArray = new JsonArray();

@@ -100,37 +100,7 @@ public class IllagerModel<T extends AbstractIllager> extends ListModel<T> implem
 
         AbstractIllager.IllagerArmPose illagerArmPose = abstractIllager.getArmPose();
         if (illagerArmPose == AbstractIllager.IllagerArmPose.ATTACKING) {
-            float k = Mth.sin(this.attackTime * 3.1415927F);
-            float l = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * 3.1415927F);
-            this.rightArm.zRot = 0.0F;
-            this.leftArm.zRot = 0.0F;
-            this.rightArm.yRot = 0.15707964F;
-            this.leftArm.yRot = -0.15707964F;
-            ModelPart var10000;
-            if (abstractIllager.getMainArm() == HumanoidArm.RIGHT) {
-                this.rightArm.xRot = -1.8849558F + Mth.cos(h * 0.09F) * 0.15F;
-                this.leftArm.xRot = -0.0F + Mth.cos(h * 0.19F) * 0.5F;
-                var10000 = this.rightArm;
-                var10000.xRot += k * 2.2F - l * 0.4F;
-                var10000 = this.leftArm;
-                var10000.xRot += k * 1.2F - l * 0.4F;
-            } else {
-                this.rightArm.xRot = -0.0F + Mth.cos(h * 0.19F) * 0.5F;
-                this.leftArm.xRot = -1.8849558F + Mth.cos(h * 0.09F) * 0.15F;
-                var10000 = this.rightArm;
-                var10000.xRot += k * 1.2F - l * 0.4F;
-                var10000 = this.leftArm;
-                var10000.xRot += k * 2.2F - l * 0.4F;
-            }
-
-            var10000 = this.rightArm;
-            var10000.zRot += Mth.cos(h * 0.09F) * 0.05F + 0.05F;
-            var10000 = this.leftArm;
-            var10000.zRot -= Mth.cos(h * 0.09F) * 0.05F + 0.05F;
-            var10000 = this.rightArm;
-            var10000.xRot += Mth.sin(h * 0.067F) * 0.05F;
-            var10000 = this.leftArm;
-            var10000.xRot -= Mth.sin(h * 0.067F) * 0.05F;
+            AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, abstractIllager, this.attackTime, h);
         } else if (illagerArmPose == AbstractIllager.IllagerArmPose.SPELLCASTING) {
             this.rightArm.z = 0.0F;
             this.rightArm.x = -5.0F;

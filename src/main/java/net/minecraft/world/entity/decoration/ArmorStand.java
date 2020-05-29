@@ -543,7 +543,7 @@ public class ArmorStand extends LivingEntity {
         return entityDimensions.height * (this.isBaby() ? 0.5F : 0.9F);
     }
 
-    public double getRidingHeight() {
+    public double getMyRidingOffset() {
         return this.isMarker() ? 0.0 : 0.10000000149011612;
     }
 

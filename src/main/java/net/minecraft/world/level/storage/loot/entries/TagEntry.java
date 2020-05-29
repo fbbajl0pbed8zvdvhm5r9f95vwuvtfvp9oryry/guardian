@@ -7,7 +7,7 @@ import com.google.gson.JsonSerializationContext;
 import java.util.Iterator;
 import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.SerializationTags;
 import net.minecraft.tags.Tag;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
@@ -24,6 +24,10 @@ public class TagEntry extends LootPoolSingletonContainer {
         super(i, j, lootItemConditions, lootItemFunctions);
         this.tag = tag;
         this.expand = bl;
+    }
+
+    public LootPoolEntryType getType() {
+        return LootPoolEntries.TAG;
     }
 
     public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
@@ -62,19 +66,15 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     public static class Serializer extends LootPoolSingletonContainer.Serializer<TagEntry> {
-        public Serializer() {
-            super(new ResourceLocation("tag"), TagEntry.class);
-        }
-
-        public void serialize(JsonObject jsonObject, TagEntry tagEntry, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootPoolSingletonContainer)tagEntry, jsonSerializationContext);
-            jsonObject.addProperty("name", ItemTags.getAllTags().getIdOrThrow(tagEntry.tag).toString());
+        public void serializeCustom(JsonObject jsonObject, TagEntry tagEntry, JsonSerializationContext jsonSerializationContext) {
+            super.serializeCustom(jsonObject, (LootPoolSingletonContainer)tagEntry, jsonSerializationContext);
+            jsonObject.addProperty("name", SerializationTags.getInstance().getItems().getIdOrThrow(tagEntry.tag).toString());
             jsonObject.addProperty("expand", tagEntry.expand);
         }
 
         protected TagEntry deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "name"));
-            Tag<Item> tag = ItemTags.getAllTags().getTag(resourceLocation);
+            Tag<Item> tag = SerializationTags.getInstance().getItems().getTag(resourceLocation);
             if (tag == null) {
                 throw new JsonParseException("Can't find tag: " + resourceLocation);
             } else {

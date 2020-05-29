@@ -3,7 +3,6 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +19,10 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
     private SetItemDamageFunction(LootItemCondition[] lootItemConditions, RandomValueBounds randomValueBounds) {
         super(lootItemConditions);
         this.damage = randomValueBounds;
+    }
+
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.SET_DAMAGE;
     }
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
@@ -40,10 +43,6 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemDamageFunction> {
-        protected Serializer() {
-            super(new ResourceLocation("set_damage"), SetItemDamageFunction.class);
-        }
-
         public void serialize(JsonObject jsonObject, SetItemDamageFunction setItemDamageFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setItemDamageFunction, jsonSerializationContext);
             jsonObject.add("damage", jsonSerializationContext.serialize(setItemDamageFunction.damage));
