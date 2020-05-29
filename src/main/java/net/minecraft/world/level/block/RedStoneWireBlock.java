@@ -327,6 +327,7 @@ public class RedStoneWireBlock extends Block {
     @Override
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState2.is(blockState.getBlock()) && !level.isClientSide) {
+            level.setBlock(blockPos, this.getConnectionState(level, this.defaultBlockState(), blockPos), 2);
             this.updatePowerStrength(level, blockPos, blockState);
 
             for (Direction direction : Direction.Plane.VERTICAL) {
@@ -517,6 +518,10 @@ public class RedStoneWireBlock extends Block {
     public InteractionResult use(
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
+        if (!player.abilities.mayBuild) {
+            return InteractionResult.PASS;
+        }
+
         if (isCross(blockState) || isDot(blockState)) {
             BlockState blockState2 = isCross(blockState) ? this.dotState : this.defaultBlockState();
             blockState2 = blockState2.setValue(POWER, blockState.getValue(POWER));

@@ -77,7 +77,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         }
 
         if (player.isSpectator()) {
-            return InteractionResult.SUCCESS;
+            return InteractionResult.CONSUME;
         }
 
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
@@ -97,7 +97,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
                 PiglinAi.angerNearbyPiglinsThatSee(player);
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.CONSUME;
         } else {
             return InteractionResult.PASS;
         }

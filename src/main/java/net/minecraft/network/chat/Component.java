@@ -27,11 +27,8 @@ import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LowerCaseEnumTypeAdapterFactory;
-import net.minecraft.util.Unit;
 
-public interface Component extends Message {
-    Optional<Unit> STOP_ITERATION = Optional.of(Unit.INSTANCE);
-
+public interface Component extends Message, FormattedText {
     Style getStyle();
 
     String getContents();
@@ -67,7 +64,8 @@ public interface Component extends Message {
     MutableComponent mutableCopy();
 
     @Environment(EnvType.CLIENT)
-    default <T> Optional<T> visit(Component.StyledContentConsumer<T> styledContentConsumer, Style style) {
+    @Override
+    default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         Style style2 = this.getStyle().applyTo(style);
         Optional<T> optional = this.visitSelf(styledContentConsumer, style2);
         if (optional.isPresent()) {
@@ -84,7 +82,8 @@ public interface Component extends Message {
         return Optional.empty();
     }
 
-    default <T> Optional<T> visit(Component.ContentConsumer<T> contentConsumer) {
+    @Override
+    default <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
         Optional<T> optional = this.visitSelf(contentConsumer);
         if (optional.isPresent()) {
             return optional;
@@ -100,17 +99,13 @@ public interface Component extends Message {
         return Optional.empty();
     }
 
-    default <T> Optional<T> visitSelf(Component.ContentConsumer<T> contentConsumer) {
+    default <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> contentConsumer) {
         return contentConsumer.accept(this.getContents());
     }
 
     @Environment(EnvType.CLIENT)
-    default <T> Optional<T> visitSelf(Component.StyledContentConsumer<T> styledContentConsumer, Style style) {
+    default <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         return styledContentConsumer.accept(style, this.getContents());
-    }
-
-    interface ContentConsumer<T> {
-        Optional<T> accept(String string);
     }
 
     class Serializer implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
@@ -366,11 +361,6 @@ public interface Component extends Message {
                 throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    interface StyledContentConsumer<T> {
-        Optional<T> accept(Style style, String string);
     }
 }
 

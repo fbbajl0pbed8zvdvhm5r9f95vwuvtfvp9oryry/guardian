@@ -14,6 +14,8 @@ import com.mojang.blaze3d.shaders.Program;
 import com.mojang.blaze3d.shaders.ProgramManager;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -294,21 +296,22 @@ public class EffectInstance implements Effect, AutoCloseable {
 
     private void updateLocations() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        int i = 0;
+        IntList intList = new IntArrayList();
 
-        for (int j = 0; i < this.samplerNames.size(); j++) {
+        for (int i = 0; i < this.samplerNames.size(); i++) {
             String string = this.samplerNames.get(i);
-            int k = Uniform.glGetUniformLocation(this.programId, string);
-            if (k == -1) {
-                LOGGER.warn("Shader {}could not find sampler named {} in the specified shader program.", this.name, string);
+            int j = Uniform.glGetUniformLocation(this.programId, string);
+            if (j == -1) {
+                LOGGER.warn("Shader {} could not find sampler named {} in the specified shader program.", this.name, string);
                 this.samplerMap.remove(string);
-                this.samplerNames.remove(j);
-                j--;
+                intList.add(i);
             } else {
-                this.samplerLocations.add(k);
+                this.samplerLocations.add(j);
             }
+        }
 
-            i++;
+        for (int k = intList.size() - 1; k >= 0; k--) {
+            this.samplerNames.remove(intList.getInt(k));
         }
 
         for (Uniform uniform : this.uniforms) {

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
@@ -118,15 +119,15 @@ public class DeathScreen extends Screen {
             16777215
         );
         if (this.causeOfDeath != null && j > 85 && j < 85 + 9) {
-            Component component = this.getClickedComponentAt(i);
-            this.renderComponentHoverEffect(poseStack, component, i, j);
+            Style style = this.getClickedComponentStyleAt(i);
+            this.renderComponentHoverEffect(poseStack, style, i, j);
         }
 
         super.render(poseStack, i, j, f);
     }
 
     @Nullable
-    public Component getClickedComponentAt(int i) {
+    private Style getClickedComponentStyleAt(int i) {
         if (this.causeOfDeath == null) {
             return null;
         }
@@ -134,17 +135,15 @@ public class DeathScreen extends Screen {
         int j = this.minecraft.font.width(this.causeOfDeath);
         int k = this.width / 2 - j / 2;
         int l = this.width / 2 + j / 2;
-        return i >= k && i <= l ? this.minecraft.font.getSplitter().componentAtWidth(this.causeOfDeath, i - k) : null;
+        return i >= k && i <= l ? this.minecraft.font.getSplitter().componentStyleAtWidth(this.causeOfDeath, i - k) : null;
     }
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         if (this.causeOfDeath != null && e > 85.0 && e < 85 + 9) {
-            Component component = this.getClickedComponentAt((int)d);
-            if (component != null
-                && component.getStyle().getClickEvent() != null
-                && component.getStyle().getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {
-                this.handleComponentClicked(component);
+            Style style = this.getClickedComponentStyleAt((int)d);
+            if (style != null && style.getClickEvent() != null && style.getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {
+                this.handleComponentClicked(style);
                 return false;
             }
         }

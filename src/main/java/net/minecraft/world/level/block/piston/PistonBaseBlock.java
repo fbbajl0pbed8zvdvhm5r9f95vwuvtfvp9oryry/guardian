@@ -288,9 +288,9 @@ public class PistonBaseBlock extends DirectionalBlock {
         }
 
         List<BlockPos> list3 = pistonStructureResolver.getToDestroy();
-        int j = list.size() + list3.size();
-        BlockState[] blockStates = new BlockState[j];
+        BlockState[] blockStates = new BlockState[list.size() + list3.size()];
         Direction direction2 = bl ? direction : direction.getOpposite();
+        int j = 0;
 
         for (int k = list3.size() - 1; k >= 0; k--) {
             BlockPos blockPos4 = list3.get(k);
@@ -298,7 +298,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             BlockEntity blockEntity = blockState2.getBlock().isEntityBlock() ? level.getBlockEntity(blockPos4) : null;
             dropResources(blockState2, level, blockPos4, blockEntity);
             level.setBlock(blockPos4, Blocks.AIR.defaultBlockState(), 18);
-            blockStates[--j] = blockState2;
+            blockStates[j++] = blockState2;
         }
 
         for (int l = list.size() - 1; l >= 0; l--) {
@@ -308,7 +308,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             map.remove(blockPos5);
             level.setBlock(blockPos5, Blocks.MOVING_PISTON.defaultBlockState().setValue(FACING, direction), 68);
             level.setBlockEntity(blockPos5, MovingPistonBlock.newMovingBlockEntity(list2.get(l), direction, bl, false));
-            blockStates[--j] = blockState3;
+            blockStates[j++] = blockState3;
         }
 
         if (bl) {
@@ -339,6 +339,8 @@ public class PistonBaseBlock extends DirectionalBlock {
             blockState6.updateNeighbourShapes(level, blockPos7, 2);
             blockState6.updateIndirectNeighbourShapes(level, blockPos7, 2);
         }
+
+        j = 0;
 
         for (int m = list3.size() - 1; m >= 0; m--) {
             BlockState blockState8 = blockStates[j++];

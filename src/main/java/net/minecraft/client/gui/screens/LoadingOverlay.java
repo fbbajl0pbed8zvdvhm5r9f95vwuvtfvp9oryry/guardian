@@ -78,25 +78,28 @@ public class LoadingOverlay extends Overlay {
             o = 1.0F;
         }
 
-        int s = (this.minecraft.getWindow().getGuiScaledWidth() - 322) / 2;
-        int t = (this.minecraft.getWindow().getGuiScaledHeight() + 161) / 4;
+        int s = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
+        int t = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
+        double d = Math.min(this.minecraft.getWindow().getGuiScaledWidth() * 0.75, this.minecraft.getWindow().getGuiScaledHeight()) * 0.25;
+        int u = (int)(d * 0.5);
+        double e = d * 4.0;
+        int v = (int)(e * 0.5);
         this.minecraft.getTextureManager().bind(MOJANG_STUDIOS_LOGO_LOCATION);
         RenderSystem.enableBlend();
         RenderSystem.blendEquation(32774);
         RenderSystem.blendFunc(770, 1);
         RenderSystem.alphaFunc(516, 0.0F);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, o);
-        float u = 0.0625F;
-        blit(poseStack, s, t, 161, 80, -0.0625F, 0.0F, 161, 80, 161, 161);
-        blit(poseStack, s + 161, t, 161, 80, 0.0625F, 80.5F, 161, 80, 161, 161);
+        blit(poseStack, s - v, t - u, v, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        blit(poseStack, s, t - u, v, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
         RenderSystem.defaultBlendFunc();
         RenderSystem.defaultAlphaFunc();
         RenderSystem.disableBlend();
-        float v = this.reload.getActualProgress();
-        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + v * 0.050000012F, 0.0F, 1.0F);
+        int w = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
+        float x = this.reload.getActualProgress();
+        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + x * 0.050000012F, 0.0F, 1.0F);
         if (g < 1.0F) {
-            int w = l * 648 / 801;
-            this.drawProgressBar(poseStack, k / 2 - 161, w, k / 2 + 161, w + 12, 1.0F - Mth.clamp(g, 0.0F, 1.0F));
+            this.drawProgressBar(poseStack, k / 2 - v, w - 5, k / 2 + v, w + 5, 1.0F - Mth.clamp(g, 0.0F, 1.0F));
         }
 
         if (g >= 2.0F) {
@@ -122,8 +125,10 @@ public class LoadingOverlay extends Overlay {
         int m = Mth.ceil((k - i - 2) * this.currentProgress);
         int n = Math.round(f * 255.0F);
         int o = FastColor.ARGB32.color(n, 255, 255, 255);
-        fill(poseStack, i, j, k, l, o);
-        fill(poseStack, i + 1, j + 1, k - 1, l - 1, BRAND_BACKGROUND_NO_ALPHA | n << 24);
+        fill(poseStack, i, j, k, j + 1, o);
+        fill(poseStack, i, l, k, l - 1, o);
+        fill(poseStack, i, j, i + 1, l, o);
+        fill(poseStack, k, j, k - 1, l, o);
         fill(poseStack, i + 2, j + 2, i + m, l - 2, o);
     }
 

@@ -40,7 +40,7 @@ public abstract class AbstractFurnaceBlock extends BaseEntityBlock {
         }
 
         this.openContainer(level, blockPos, player);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 
     protected abstract void openContainer(Level level, BlockPos blockPos, Player player);

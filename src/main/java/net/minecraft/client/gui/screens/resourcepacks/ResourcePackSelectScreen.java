@@ -42,20 +42,21 @@ public class ResourcePackSelectScreen extends OptionsSubScreen {
                 button -> Util.getPlatform().openFile(this.minecraft.getResourcePackDirectory())
             )
         );
+        PackRepository<UnopenedResourcePack> packRepository = this.minecraft.getResourcePackRepository();
         this.addButton(new Button(this.width / 2 + 4, this.height - 48, 150, 20, CommonComponents.GUI_DONE, button -> {
             if (this.changed) {
-                List<UnopenedResourcePack> listx = Lists.newArrayList();
+                List<String> listx = Lists.newArrayList();
 
                 for (ResourcePackList.ResourcePackEntry resourcePackEntry : this.selectedResourcePackList.children()) {
-                    listx.add(resourcePackEntry.getResourcePack());
+                    listx.add(resourcePackEntry.getResourcePack().getId());
                 }
 
                 Collections.reverse(listx);
-                this.minecraft.getResourcePackRepository().setSelected(listx);
+                packRepository.setSelected(listx);
                 this.options.resourcePacks.clear();
                 this.options.incompatibleResourcePacks.clear();
 
-                for (UnopenedResourcePack unopenedResourcePack : listx) {
+                for (UnopenedResourcePack unopenedResourcePack : packRepository.getSelectedPacks()) {
                     if (!unopenedResourcePack.isFixedPosition()) {
                         this.options.resourcePacks.add(unopenedResourcePack.getId());
                         if (!unopenedResourcePack.getCompatibility().isCompatible()) {
@@ -93,17 +94,16 @@ public class ResourcePackSelectScreen extends OptionsSubScreen {
         if (!this.changed) {
             this.availableResourcePackList.children().clear();
             this.selectedResourcePackList.children().clear();
-            PackRepository<UnopenedResourcePack> packRepository = this.minecraft.getResourcePackRepository();
             packRepository.reload();
-            List<UnopenedResourcePack> list = Lists.newArrayList(packRepository.getAvailable());
-            list.removeAll(packRepository.getSelected());
+            List<UnopenedResourcePack> list = Lists.newArrayList(packRepository.getAvailablePacks());
+            list.removeAll(packRepository.getSelectedPacks());
 
             for (UnopenedResourcePack unopenedResourcePack : list) {
                 this.availableResourcePackList
                     .addResourcePackEntry(new ResourcePackList.ResourcePackEntry(this.availableResourcePackList, this, unopenedResourcePack));
             }
 
-            for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelected()))) {
+            for (UnopenedResourcePack unopenedResourcePack2 : Lists.reverse(Lists.newArrayList(packRepository.getSelectedPacks()))) {
                 this.selectedResourcePackList
                     .addResourcePackEntry(new ResourcePackList.ResourcePackEntry(this.selectedResourcePackList, this, unopenedResourcePack2));
             }

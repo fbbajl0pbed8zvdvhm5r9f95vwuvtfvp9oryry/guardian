@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
@@ -67,8 +68,8 @@ public class LevelChunk implements ChunkAccess {
     private final UpgradeData upgradeData;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
     private final ClassInstanceMultiMap<Entity>[] entitySections;
-    private final Map<String, StructureStart<?>> structureStarts = Maps.newHashMap();
-    private final Map<String, LongSet> structuresRefences = Maps.newHashMap();
+    private final Map<StructureFeature<?>, StructureStart<?>> structureStarts = Maps.newHashMap();
+    private final Map<StructureFeature<?>, LongSet> structuresRefences = Maps.newHashMap();
     private final ShortList[] postProcessing = new ShortList[16];
     private TickList<Block> blockTicks;
     private TickList<Fluid> liquidTicks;
@@ -656,43 +657,43 @@ public class LevelChunk implements ChunkAccess {
 
     @Nullable
     @Override
-    public StructureStart<?> getStartForFeature(String string) {
-        return this.structureStarts.get(string);
+    public StructureStart<?> getStartForFeature(StructureFeature<?> structureFeature) {
+        return this.structureStarts.get(structureFeature);
     }
 
     @Override
-    public void setStartForFeature(String string, StructureStart<?> structureStart) {
-        this.structureStarts.put(string, structureStart);
+    public void setStartForFeature(StructureFeature<?> structureFeature, StructureStart<?> structureStart) {
+        this.structureStarts.put(structureFeature, structureStart);
     }
 
     @Override
-    public Map<String, StructureStart<?>> getAllStarts() {
+    public Map<StructureFeature<?>, StructureStart<?>> getAllStarts() {
         return this.structureStarts;
     }
 
     @Override
-    public void setAllStarts(Map<String, StructureStart<?>> map) {
+    public void setAllStarts(Map<StructureFeature<?>, StructureStart<?>> map) {
         this.structureStarts.clear();
         this.structureStarts.putAll(map);
     }
 
     @Override
-    public LongSet getReferencesForFeature(String string) {
-        return this.structuresRefences.computeIfAbsent(string, stringx -> new LongOpenHashSet());
+    public LongSet getReferencesForFeature(StructureFeature<?> structureFeature) {
+        return this.structuresRefences.computeIfAbsent(structureFeature, structureFeaturex -> new LongOpenHashSet());
     }
 
     @Override
-    public void addReferenceForFeature(String string, long l) {
-        this.structuresRefences.computeIfAbsent(string, stringx -> new LongOpenHashSet()).add(l);
+    public void addReferenceForFeature(StructureFeature<?> structureFeature, long l) {
+        this.structuresRefences.computeIfAbsent(structureFeature, structureFeaturex -> new LongOpenHashSet()).add(l);
     }
 
     @Override
-    public Map<String, LongSet> getAllReferences() {
+    public Map<StructureFeature<?>, LongSet> getAllReferences() {
         return this.structuresRefences;
     }
 
     @Override
-    public void setAllReferences(Map<String, LongSet> map) {
+    public void setAllReferences(Map<StructureFeature<?>, LongSet> map) {
         this.structuresRefences.clear();
         this.structuresRefences.putAll(map);
     }

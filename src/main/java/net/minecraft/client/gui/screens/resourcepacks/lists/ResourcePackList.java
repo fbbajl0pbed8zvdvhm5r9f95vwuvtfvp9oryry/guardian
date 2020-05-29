@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.resourcepacks.ResourcePackSelectScreen;
 import net.minecraft.client.resources.UnopenedResourcePack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -154,14 +155,16 @@ public abstract class ResourcePackList extends ObjectSelectionList<ResourcePackL
 
             int r = this.minecraft.font.width(component);
             if (r > 157) {
-                Component component3 = this.minecraft.font.substrByWidth(component, 157 - this.minecraft.font.width("...")).append("...");
-                this.minecraft.font.drawShadow(poseStack, component3, k + 32 + 2, j + 1, 16777215);
+                FormattedText formattedText = FormattedText.composite(
+                    this.minecraft.font.substrByWidth(component, 157 - this.minecraft.font.width("...")), FormattedText.of("...")
+                );
+                this.minecraft.font.drawShadow(poseStack, formattedText, k + 32 + 2, j + 1, 16777215);
             } else {
                 this.minecraft.font.drawShadow(poseStack, component, k + 32 + 2, j + 1, 16777215);
             }
 
             this.minecraft.font.drawShadow(poseStack, component, k + 32 + 2, j + 1, 16777215);
-            List<Component> list = this.minecraft.font.split(component2, 157);
+            List<FormattedText> list = this.minecraft.font.split(component2, 157);
 
             for (int s = 0; s < 2 && s < list.size(); s++) {
                 this.minecraft.font.drawShadow(poseStack, list.get(s), k + 32 + 2, j + 12 + 10 * s, 8421504);

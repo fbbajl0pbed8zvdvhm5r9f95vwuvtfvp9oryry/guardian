@@ -12,6 +12,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
+import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import java.io.File;
@@ -45,6 +46,7 @@ import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacke
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.GameRules;
 import org.apache.logging.log4j.LogManager;
@@ -58,7 +60,8 @@ public class PlayerAdvancements {
         .setPrettyPrinting()
         .create();
     private static final TypeToken<Map<ResourceLocation, AdvancementProgress>> TYPE_TOKEN = new TypeToken<Map<ResourceLocation, AdvancementProgress>>() {};
-    private final MinecraftServer server;
+    private final DataFixer dataFixer;
+    private final PlayerList playerList;
     private final File file;
     private final Map<Advancement, AdvancementProgress> advancements = Maps.newLinkedHashMap();
     private final Set<Advancement> visible = Sets.newLinkedHashSet();
@@ -69,11 +72,14 @@ public class PlayerAdvancements {
     private Advancement lastSelectedTab;
     private boolean isFirstPacket = true;
 
-    public PlayerAdvancements(MinecraftServer minecraftServer, File file, ServerPlayer serverPlayer) {
-        this.server = minecraftServer;
+    public PlayerAdvancements(
+        DataFixer dataFixer, PlayerList playerList, ServerAdvancementManager serverAdvancementManager, File file, ServerPlayer serverPlayer
+    ) {
+        this.dataFixer = dataFixer;
+        this.playerList = playerList;
         this.file = file;
         this.player = serverPlayer;
-        this.load();
+        this.load(serverAdvancementManager);
     }
 
     public void setPlayer(ServerPlayer serverPlayer) {
@@ -86,7 +92,7 @@ public class PlayerAdvancements {
         }
     }
 
-    public void reload() {
+    public void reload(ServerAdvancementManager serverAdvancementManager) {
         this.stopListening();
         this.advancements.clear();
         this.visible.clear();
@@ -94,11 +100,11 @@ public class PlayerAdvancements {
         this.progressChanged.clear();
         this.isFirstPacket = true;
         this.lastSelectedTab = null;
-        this.load();
+        this.load(serverAdvancementManager);
     }
 
-    private void registerListeners() {
-        for (Advancement advancement : this.server.getAdvancements().getAllAdvancements()) {
+    private void registerListeners(ServerAdvancementManager serverAdvancementManager) {
+        for (Advancement advancement : serverAdvancementManager.getAllAdvancements()) {
             this.registerListeners(advancement);
         }
     }
@@ -118,8 +124,8 @@ public class PlayerAdvancements {
         }
     }
 
-    private void checkForAutomaticTriggers() {
-        for (Advancement advancement : this.server.getAdvancements().getAllAdvancements()) {
+    private void checkForAutomaticTriggers(ServerAdvancementManager serverAdvancementManager) {
+        for (Advancement advancement : serverAdvancementManager.getAllAdvancements()) {
             if (advancement.getCriteria().isEmpty()) {
                 this.award(advancement, "");
                 advancement.getRewards().grant(this.player);
@@ -127,7 +133,7 @@ public class PlayerAdvancements {
         }
     }
 
-    private void load() {
+    private void load(ServerAdvancementManager serverAdvancementManager) {
         if (this.file.isFile()) {
             try (JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)))) {
                 jsonReader.setLenient(false);
@@ -136,8 +142,7 @@ public class PlayerAdvancements {
                     dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
                 }
 
-                dynamic = this.server
-                    .getFixerUpper()
+                dynamic = this.dataFixer
                     .update(
                         DataFixTypes.ADVANCEMENTS.getType(),
                         dynamic,
@@ -153,7 +158,7 @@ public class PlayerAdvancements {
                 Stream<Entry<ResourceLocation, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
 
                 for (Entry<ResourceLocation, AdvancementProgress> entry : stream.collect(Collectors.toList())) {
-                    Advancement advancement = this.server.getAdvancements().getAdvancement(entry.getKey());
+                    Advancement advancement = serverAdvancementManager.getAdvancement(entry.getKey());
                     if (advancement == null) {
                         LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", entry.getKey(), this.file);
                     } else {
@@ -167,9 +172,9 @@ public class PlayerAdvancements {
             }
         }
 
-        this.checkForAutomaticTriggers();
+        this.checkForAutomaticTriggers(serverAdvancementManager);
         this.ensureAllVisible();
-        this.registerListeners();
+        this.registerListeners(serverAdvancementManager);
     }
 
     public void save() {
@@ -212,8 +217,7 @@ public class PlayerAdvancements {
                 if (advancement.getDisplay() != null
                     && advancement.getDisplay().shouldAnnounceChat()
                     && this.player.level.getGameRules().getBoolean(GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) {
-                    this.server
-                        .getPlayerList()
+                    this.playerList
                         .broadcastMessage(
                             new TranslatableComponent(
                                 "chat.type.advancement." + advancement.getDisplay().getFrame().getName(),
