@@ -1,5 +1,8 @@
 package net.minecraft.server.packs.resources;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -9,7 +12,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.Pack;
+import net.minecraft.server.packs.PackResources;
 
 public interface ResourceManager {
     @Environment(EnvType.CLIENT)
@@ -22,9 +25,53 @@ public interface ResourceManager {
     @Environment(EnvType.CLIENT)
     boolean hasResource(ResourceLocation resourceLocation);
 
+    Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate);
+
     Collection<ResourceLocation> listResources(String string, Predicate<String> predicate);
 
     @Environment(EnvType.CLIENT)
-    Stream<Pack> listPacks();
+    Stream<PackResources> listPacks();
+
+    enum Empty implements ResourceManager {
+        INSTANCE;
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Set<String> getNamespaces() {
+            return ImmutableSet.of();
+        }
+
+        @Override
+        public Resource getResource(ResourceLocation resourceLocation) throws IOException {
+            throw new FileNotFoundException(resourceLocation.toString());
+        }
+
+        @Override
+        public List<Resource> getResources(ResourceLocation resourceLocation) {
+            return ImmutableList.of();
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean hasResource(ResourceLocation resourceLocation) {
+            return false;
+        }
+
+        @Override
+        public Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate) {
+            return ImmutableSet.of();
+        }
+
+        @Override
+        public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
+            return ImmutableSet.of();
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Stream<PackResources> listPacks() {
+            return Stream.of();
+        }
+    }
 }
 

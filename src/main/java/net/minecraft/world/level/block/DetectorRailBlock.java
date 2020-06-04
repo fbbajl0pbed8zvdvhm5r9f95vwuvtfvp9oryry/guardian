@@ -152,9 +152,9 @@ public class DetectorRailBlock extends BaseRailBlock {
     }
 
     private AABB getSearchBB(BlockPos blockPos) {
-        float f = 0.2F;
+        double d = 0.2;
         return new AABB(
-            blockPos.getX() + 0.2F, blockPos.getY(), blockPos.getZ() + 0.2F, blockPos.getX() + 1 - 0.2F, blockPos.getY() + 1 - 0.2F, blockPos.getZ() + 1 - 0.2F
+            blockPos.getX() + 0.2, blockPos.getY(), blockPos.getZ() + 0.2, blockPos.getX() + 1 - 0.2, blockPos.getY() + 1 - 0.2, blockPos.getZ() + 1 - 0.2
         );
     }
 

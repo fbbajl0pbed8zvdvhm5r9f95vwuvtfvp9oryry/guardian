@@ -28,7 +28,6 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.NearestNeighborBiomeZoomer;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -145,12 +144,12 @@ public final class NaturalSpawner {
                     l += serverLevel.random.nextInt(6) - serverLevel.random.nextInt(6);
                     m += serverLevel.random.nextInt(6) - serverLevel.random.nextInt(6);
                     mutableBlockPos.set(l, i, m);
-                    float f = l + 0.5F;
-                    float g = m + 0.5F;
-                    Player player = serverLevel.getNearestPlayer(f, i, g, -1.0, false);
+                    double d = l + 0.5;
+                    double e = m + 0.5;
+                    Player player = serverLevel.getNearestPlayer(d, i, e, -1.0, false);
                     if (player != null) {
-                        double d = player.distanceToSqr(f, i, g);
-                        if (isRightDistanceToPlayerAndSpawnPoint(serverLevel, chunkAccess, mutableBlockPos, d)) {
+                        double f = player.distanceToSqr(d, i, e);
+                        if (isRightDistanceToPlayerAndSpawnPoint(serverLevel, chunkAccess, mutableBlockPos, f)) {
                             if (spawnerData == null) {
                                 spawnerData = getRandomSpawnMobAt(
                                     serverLevel, structureFeatureManager, chunkGenerator, mobCategory, serverLevel.random, mutableBlockPos
@@ -162,15 +161,15 @@ public final class NaturalSpawner {
                                 o = spawnerData.minCount + serverLevel.random.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
                             }
 
-                            if (isValidSpawnPostitionForType(serverLevel, mobCategory, structureFeatureManager, chunkGenerator, spawnerData, mutableBlockPos, d)
+                            if (isValidSpawnPostitionForType(serverLevel, mobCategory, structureFeatureManager, chunkGenerator, spawnerData, mutableBlockPos, f)
                                 && spawnPredicate.test(spawnerData.type, mutableBlockPos, chunkAccess)) {
                                 Mob mob = getMobForSpawn(serverLevel, spawnerData.type);
                                 if (mob == null) {
                                     return;
                                 }
 
-                                mob.moveTo(f, i, g, serverLevel.random.nextFloat() * 360.0F, 0.0F);
-                                if (isValidPositionForMob(serverLevel, mob, d)) {
+                                mob.moveTo(d, i, e, serverLevel.random.nextFloat() * 360.0F, 0.0F);
+                                if (isValidPositionForMob(serverLevel, mob, f)) {
                                     spawnGroupData = mob.finalizeSpawn(
                                         serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, spawnGroupData, null
                                     );
@@ -201,7 +200,7 @@ public final class NaturalSpawner {
             return false;
         }
 
-        if (serverLevel.getSharedSpawnPos().closerThan(new Vec3(mutableBlockPos.getX() + 0.5F, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5F), 24.0)) {
+        if (serverLevel.getSharedSpawnPos().closerThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
             return false;
         }
 
@@ -234,7 +233,7 @@ public final class NaturalSpawner {
             } else {
                 return !SpawnPlacements.checkSpawnRules(entityType, serverLevel, MobSpawnType.NATURAL, mutableBlockPos, serverLevel.random)
                     ? false
-                    : serverLevel.noCollision(entityType.getAABB(mutableBlockPos.getX() + 0.5F, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5F));
+                    : serverLevel.noCollision(entityType.getAABB(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5));
             }
         } else {
             return false;
@@ -305,9 +304,7 @@ public final class NaturalSpawner {
         } else if (!fluidState.isEmpty()) {
             return false;
         } else {
-            return blockState.is(BlockTags.PREVENT_MOB_SPAWNING_INSIDE)
-                ? false
-                : !blockState.is(Blocks.WITHER_ROSE) || entityType == EntityType.WITHER_SKELETON;
+            return blockState.is(BlockTags.PREVENT_MOB_SPAWNING_INSIDE) ? false : !entityType.isBlockDangerous(blockState);
         }
     }
 

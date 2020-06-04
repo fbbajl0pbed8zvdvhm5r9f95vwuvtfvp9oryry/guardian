@@ -59,9 +59,9 @@ public abstract class WaterFluid extends FlowingFluid {
         } else if (random.nextInt(10) == 0) {
             level.addParticle(
                 ParticleTypes.UNDERWATER,
-                (double)blockPos.getX() + random.nextFloat(),
-                (double)blockPos.getY() + random.nextFloat(),
-                (double)blockPos.getZ() + random.nextFloat(),
+                blockPos.getX() + random.nextDouble(),
+                blockPos.getY() + random.nextDouble(),
+                blockPos.getZ() + random.nextDouble(),
                 0.0,
                 0.0,
                 0.0

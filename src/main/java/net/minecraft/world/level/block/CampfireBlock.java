@@ -157,9 +157,9 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (blockState.getValue(LIT)) {
             if (random.nextInt(10) == 0) {
                 level.playLocalSound(
-                    blockPos.getX() + 0.5F,
-                    blockPos.getY() + 0.5F,
-                    blockPos.getZ() + 0.5F,
+                    blockPos.getX() + 0.5,
+                    blockPos.getY() + 0.5,
+                    blockPos.getZ() + 0.5,
                     SoundEvents.CAMPFIRE_CRACKLE,
                     SoundSource.BLOCKS,
                     0.5F + random.nextFloat(),
@@ -172,9 +172,9 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 for (int i = 0; i < random.nextInt(1) + 1; i++) {
                     level.addParticle(
                         ParticleTypes.LAVA,
-                        blockPos.getX() + 0.5F,
-                        blockPos.getY() + 0.5F,
-                        blockPos.getZ() + 0.5F,
+                        blockPos.getX() + 0.5,
+                        blockPos.getY() + 0.5,
+                        blockPos.getZ() + 0.5,
                         random.nextFloat() / 2.0F,
                         5.0E-5,
                         random.nextFloat() / 2.0F

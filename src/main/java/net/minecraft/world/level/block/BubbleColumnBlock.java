@@ -45,9 +45,9 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
                 for (int i = 0; i < 2; i++) {
                     serverLevel.sendParticles(
                         ParticleTypes.SPLASH,
-                        blockPos.getX() + level.random.nextFloat(),
+                        blockPos.getX() + level.random.nextDouble(),
                         blockPos.getY() + 1,
-                        blockPos.getZ() + level.random.nextFloat(),
+                        blockPos.getZ() + level.random.nextDouble(),
                         1,
                         0.0,
                         0.0,
@@ -56,9 +56,9 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
                     );
                     serverLevel.sendParticles(
                         ParticleTypes.BUBBLE,
-                        blockPos.getX() + level.random.nextFloat(),
+                        blockPos.getX() + level.random.nextDouble(),
                         blockPos.getY() + 1,
-                        blockPos.getZ() + level.random.nextFloat(),
+                        blockPos.getZ() + level.random.nextDouble(),
                         1,
                         0.0,
                         0.01,

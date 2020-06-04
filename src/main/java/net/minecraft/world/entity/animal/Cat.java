@@ -20,6 +20,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgableMob;
 import net.minecraft.world.entity.Entity;
@@ -55,7 +56,6 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -384,65 +384,67 @@ public class Cat extends TamableAnimal {
     }
 
     @Override
-    public boolean mobInteract(Player player, InteractionHand interactionHand) {
+    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
-        if (itemStack.getItem() instanceof SpawnEggItem) {
-            return super.mobInteract(player, interactionHand);
-        }
-
         if (this.level.isClientSide) {
-            return this.isTame() && this.isOwnedBy(player) || this.isFood(itemStack);
-        }
-
-        if (this.isTame()) {
-            if (this.isOwnedBy(player)) {
-                if (!(item instanceof DyeItem)) {
-                    if (item.isEdible() && this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                        this.usePlayerItem(player, itemStack);
-                        this.heal(item.getFoodProperties().getNutrition());
-                        return true;
-                    }
-
-                    boolean bl = super.mobInteract(player, interactionHand);
-                    if (!bl || this.isBaby()) {
-                        this.setOrderedToSit(!this.isOrderedToSit());
-                    }
-
-                    return bl;
-                }
-
-                DyeColor dyeColor = ((DyeItem)item).getDyeColor();
-                if (dyeColor != this.getCollarColor()) {
-                    this.setCollarColor(dyeColor);
-                    if (!player.abilities.instabuild) {
-                        itemStack.shrink(1);
-                    }
-
-                    this.setPersistenceRequired();
-                    return true;
-                }
-            }
-        } else if (this.isFood(itemStack)) {
-            this.usePlayerItem(player, itemStack);
-            if (this.random.nextInt(3) == 0) {
-                this.tame(player);
-                this.setOrderedToSit(true);
-                this.level.broadcastEntityEvent(this, (byte)7);
+            if (this.isTame() && this.isOwnedBy(player)) {
+                return InteractionResult.SUCCESS;
             } else {
-                this.level.broadcastEntityEvent(this, (byte)6);
+                return !this.isFood(itemStack) || !(this.getHealth() < this.getMaxHealth()) && this.isTame()
+                    ? InteractionResult.PASS
+                    : InteractionResult.SUCCESS;
+            }
+        } else {
+            if (this.isTame()) {
+                if (this.isOwnedBy(player)) {
+                    if (!(item instanceof DyeItem)) {
+                        if (item.isEdible() && this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
+                            this.usePlayerItem(player, itemStack);
+                            this.heal(item.getFoodProperties().getNutrition());
+                            return InteractionResult.CONSUME;
+                        }
+
+                        InteractionResult interactionResult = super.mobInteract(player, interactionHand);
+                        if (!interactionResult.consumesAction() || this.isBaby()) {
+                            this.setOrderedToSit(!this.isOrderedToSit());
+                        }
+
+                        return interactionResult;
+                    }
+
+                    DyeColor dyeColor = ((DyeItem)item).getDyeColor();
+                    if (dyeColor != this.getCollarColor()) {
+                        this.setCollarColor(dyeColor);
+                        if (!player.abilities.instabuild) {
+                            itemStack.shrink(1);
+                        }
+
+                        this.setPersistenceRequired();
+                        return InteractionResult.CONSUME;
+                    }
+                }
+            } else if (this.isFood(itemStack)) {
+                this.usePlayerItem(player, itemStack);
+                if (this.random.nextInt(3) == 0) {
+                    this.tame(player);
+                    this.setOrderedToSit(true);
+                    this.level.broadcastEntityEvent(this, (byte)7);
+                } else {
+                    this.level.broadcastEntityEvent(this, (byte)6);
+                }
+
+                this.setPersistenceRequired();
+                return InteractionResult.CONSUME;
             }
 
-            this.setPersistenceRequired();
-            return true;
-        }
+            InteractionResult interactionResult2 = super.mobInteract(player, interactionHand);
+            if (interactionResult2.consumesAction()) {
+                this.setPersistenceRequired();
+            }
 
-        boolean bl2 = super.mobInteract(player, interactionHand);
-        if (bl2) {
-            this.setPersistenceRequired();
+            return interactionResult2;
         }
-
-        return bl2;
     }
 
     @Override
@@ -600,9 +602,9 @@ public class Cat extends TamableAnimal {
                     .addFreshEntity(
                         new ItemEntity(
                             this.cat.level,
-                            mutableBlockPos.getX() - Mth.sin(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
+                            (double)mutableBlockPos.getX() - Mth.sin(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
                             mutableBlockPos.getY(),
-                            mutableBlockPos.getZ() + Mth.cos(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
+                            (double)mutableBlockPos.getZ() + Mth.cos(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
                             itemStack
                         )
                     );

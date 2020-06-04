@@ -99,19 +99,24 @@ public class BucketItem extends Item {
 
     private ItemStack createResultItem(ItemStack itemStack, Player player, Item item) {
         if (player.abilities.instabuild) {
+            ItemStack itemStack2 = new ItemStack(item);
+            if (!player.inventory.contains(itemStack2)) {
+                player.inventory.add(itemStack2);
+            }
+
+            return itemStack;
+        } else {
+            itemStack.shrink(1);
+            if (itemStack.isEmpty()) {
+                return new ItemStack(item);
+            }
+
+            if (!player.inventory.add(new ItemStack(item))) {
+                player.drop(new ItemStack(item), false);
+            }
+
             return itemStack;
         }
-
-        itemStack.shrink(1);
-        if (itemStack.isEmpty()) {
-            return new ItemStack(item);
-        }
-
-        if (!player.inventory.add(new ItemStack(item))) {
-            player.drop(new ItemStack(item), false);
-        }
-
-        return itemStack;
     }
 
     public boolean emptyBucket(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {

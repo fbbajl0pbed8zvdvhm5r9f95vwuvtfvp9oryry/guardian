@@ -97,6 +97,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             level.explode(
                 null,
                 DamageSource.badRespawnPointExplosion(),
+                null,
                 blockPos.getX() + 0.5,
                 blockPos.getY() + 0.5,
                 blockPos.getZ() + 0.5,
@@ -292,9 +293,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             return Optional.empty();
         }
 
-        float f = entityType.getWidth() / 2.0F;
         Vec3 vec3 = new Vec3(mutableBlockPos.getX() + 0.5, d, mutableBlockPos.getZ() + 0.5);
-        return levelReader.noCollision(new AABB(vec3.x - f, vec3.y, vec3.z - f, vec3.x + f, vec3.y + entityType.getHeight(), vec3.z + f))
+        AABB aABB = entityType.getAABB(vec3.x, vec3.y, vec3.z);
+        return levelReader.noCollision(aABB) && levelReader.getBlockStates(aABB.expandTowards(0.0, -0.2F, 0.0)).noneMatch(entityType::isBlockDangerous)
             ? Optional.of(vec3)
             : Optional.empty();
     }

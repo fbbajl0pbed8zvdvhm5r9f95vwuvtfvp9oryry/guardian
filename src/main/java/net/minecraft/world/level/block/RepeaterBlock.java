@@ -79,9 +79,9 @@ public class RepeaterBlock extends DiodeBlock {
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         if (blockState.getValue(POWERED)) {
             Direction direction = blockState.getValue(FACING);
-            double d = blockPos.getX() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
-            double e = blockPos.getY() + 0.4F + (random.nextFloat() - 0.5F) * 0.2;
-            double f = blockPos.getZ() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
+            double d = blockPos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
+            double e = blockPos.getY() + 0.4 + (random.nextDouble() - 0.5) * 0.2;
+            double f = blockPos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             float g = -5.0F;
             if (random.nextBoolean()) {
                 g = blockState.getValue(DELAY) * 2 - 1;

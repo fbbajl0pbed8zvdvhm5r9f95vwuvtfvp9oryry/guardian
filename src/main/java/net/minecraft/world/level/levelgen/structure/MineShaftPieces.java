@@ -340,9 +340,7 @@ public class MineShaftPieces {
                     .defaultBlockState()
                     .setValue(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
                 this.placeBlock(levelAccessor, blockState, i, j, k, boundingBox);
-                MinecartChest minecartChest = new MinecartChest(
-                    levelAccessor.getLevel(), blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F
-                );
+                MinecartChest minecartChest = new MinecartChest(levelAccessor.getLevel(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 minecartChest.setLootTable(resourceLocation, random.nextLong());
                 levelAccessor.addFreshEntity(minecartChest);
                 return true;

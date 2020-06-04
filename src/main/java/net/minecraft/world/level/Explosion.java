@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -51,7 +52,8 @@ public class Explosion {
     @Nullable
     private final Entity source;
     private final float radius;
-    private DamageSource damageSource;
+    private final DamageSource damageSource;
+    private final ExplosionDamageCalculator damageCalculator;
     private final List<BlockPos> toBlow = Lists.newArrayList();
     private final Map<Player, Vec3> hitPlayers = Maps.newHashMap();
 
@@ -76,7 +78,23 @@ public class Explosion {
         this.toBlow.addAll(list);
     }
 
+    @Environment(EnvType.CLIENT)
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, Explosion.BlockInteraction blockInteraction) {
+        this(level, entity, null, null, d, e, f, g, bl, blockInteraction);
+    }
+
+    public Explosion(
+        Level level,
+        @Nullable Entity entity,
+        @Nullable DamageSource damageSource,
+        @Nullable ExplosionDamageCalculator explosionDamageCalculator,
+        double d,
+        double e,
+        double f,
+        float g,
+        boolean bl,
+        Explosion.BlockInteraction blockInteraction
+    ) {
         this.level = level;
         this.source = entity;
         this.radius = g;
@@ -85,7 +103,12 @@ public class Explosion {
         this.z = f;
         this.fire = bl;
         this.blockInteraction = blockInteraction;
-        this.damageSource = DamageSource.explosion(this);
+        this.damageSource = damageSource == null ? DamageSource.explosion(this) : damageSource;
+        this.damageCalculator = explosionDamageCalculator == null ? this.makeDamageCalculator(entity) : explosionDamageCalculator;
+    }
+
+    private ExplosionDamageCalculator makeDamageCalculator(@Nullable Entity entity) {
+        return entity == null ? DefaultExplosionDamageCalculator.INSTANCE : new EntityBasedExplosionDamageCalculator(entity);
     }
 
     public static float getSeenPercent(Vec3 vec3, Entity entity) {
@@ -147,16 +170,12 @@ public class Explosion {
                             BlockPos blockPos = new BlockPos(m, n, o);
                             BlockState blockState = this.level.getBlockState(blockPos);
                             FluidState fluidState = this.level.getFluidState(blockPos);
-                            if (!blockState.isAir() || !fluidState.isEmpty()) {
-                                float q = Math.max(blockState.getBlock().getExplosionResistance(), fluidState.getExplosionResistance());
-                                if (this.source != null) {
-                                    q = this.source.getBlockExplosionResistance(this, this.level, blockPos, blockState, fluidState, q);
-                                }
-
-                                h -= (q + 0.3F) * 0.3F;
+                            Optional<Float> optional = this.damageCalculator.getBlockExplosionResistance(this, this.level, blockPos, blockState, fluidState);
+                            if (optional.isPresent()) {
+                                h -= (optional.get() + 0.3F) * 0.3F;
                             }
 
-                            if (h > 0.0F && (this.source == null || this.source.shouldBlockExplode(this, this.level, blockPos, blockState, h))) {
+                            if (h > 0.0F && this.damageCalculator.shouldBlockExplode(this, this.level, blockPos, blockState, h)) {
                                 set.add(blockPos);
                             }
 
@@ -171,42 +190,42 @@ public class Explosion {
         }
 
         this.toBlow.addAll(set);
-        float r = this.radius * 2.0F;
-        int s = Mth.floor(this.x - r - 1.0);
-        int t = Mth.floor(this.x + r + 1.0);
-        int u = Mth.floor(this.y - r - 1.0);
-        int v = Mth.floor(this.y + r + 1.0);
-        int w = Mth.floor(this.z - r - 1.0);
-        int x = Mth.floor(this.z + r + 1.0);
-        List<Entity> list = this.level.getEntities(this.source, new AABB(s, u, w, t, v, x));
+        float q = this.radius * 2.0F;
+        int r = Mth.floor(this.x - q - 1.0);
+        int s = Mth.floor(this.x + q + 1.0);
+        int t = Mth.floor(this.y - q - 1.0);
+        int u = Mth.floor(this.y + q + 1.0);
+        int v = Mth.floor(this.z - q - 1.0);
+        int w = Mth.floor(this.z + q + 1.0);
+        List<Entity> list = this.level.getEntities(this.source, new AABB(r, t, v, s, u, w));
         Vec3 vec3 = new Vec3(this.x, this.y, this.z);
 
-        for (int y = 0; y < list.size(); y++) {
-            Entity entity = list.get(y);
+        for (int x = 0; x < list.size(); x++) {
+            Entity entity = list.get(x);
             if (!entity.ignoreExplosion()) {
-                double z = Mth.sqrt(entity.distanceToSqr(vec3)) / r;
-                if (z <= 1.0) {
-                    double ab = entity.getX() - this.x;
-                    double bb = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
-                    double cb = entity.getZ() - this.z;
-                    double db = Mth.sqrt(ab * ab + bb * bb + cb * cb);
-                    if (db != 0.0) {
-                        ab /= db;
-                        bb /= db;
-                        cb /= db;
-                        double eb = getSeenPercent(vec3, entity);
-                        double fb = (1.0 - z) * eb;
-                        entity.hurt(this.getDamageSource(), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
-                        double gb = fb;
+                double y = Mth.sqrt(entity.distanceToSqr(vec3)) / q;
+                if (y <= 1.0) {
+                    double z = entity.getX() - this.x;
+                    double ab = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
+                    double bb = entity.getZ() - this.z;
+                    double cb = Mth.sqrt(z * z + ab * ab + bb * bb);
+                    if (cb != 0.0) {
+                        z /= cb;
+                        ab /= cb;
+                        bb /= cb;
+                        double db = getSeenPercent(vec3, entity);
+                        double eb = (1.0 - y) * db;
+                        entity.hurt(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
+                        double fb = eb;
                         if (entity instanceof LivingEntity) {
-                            gb = ProtectionEnchantment.getExplosionKnockbackAfterDampener((LivingEntity)entity, fb);
+                            fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener((LivingEntity)entity, eb);
                         }
 
-                        entity.setDeltaMovement(entity.getDeltaMovement().add(ab * gb, bb * gb, cb * gb));
+                        entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
                         if (entity instanceof Player) {
                             Player player = (Player)entity;
                             if (!player.isSpectator() && (!player.isCreative() || !player.abilities.flying)) {
-                                this.hitPlayers.put(player, new Vec3(ab * fb, bb * fb, cb * fb));
+                                this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
                             }
                         }
                     }
@@ -306,10 +325,6 @@ public class Explosion {
 
     public DamageSource getDamageSource() {
         return this.damageSource;
-    }
-
-    public void setDamageSource(DamageSource damageSource) {
-        this.damageSource = damageSource;
     }
 
     public Map<Player, Vec3> getHitPlayers() {

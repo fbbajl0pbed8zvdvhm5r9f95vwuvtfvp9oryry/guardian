@@ -5,10 +5,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,7 +20,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.DefaultExplosionDamageCalculator;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -61,17 +66,7 @@ public class RespawnAnchorBlock extends Block {
 
             if (!canSetSpawn(level)) {
                 if (!level.isClientSide) {
-                    level.removeBlock(blockPos, false);
-                    level.explode(
-                        null,
-                        DamageSource.badRespawnPointExplosion(),
-                        blockPos.getX() + 0.5,
-                        blockPos.getY() + 0.5,
-                        blockPos.getZ() + 0.5,
-                        5.0F,
-                        true,
-                        Explosion.BlockInteraction.DESTROY
-                    );
+                    this.explode(blockState, level, blockPos);
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -107,6 +102,57 @@ public class RespawnAnchorBlock extends Block {
         return blockState.getValue(CHARGE) < 4;
     }
 
+    private static boolean isWaterThatWouldFlow(BlockPos blockPos, Level level) {
+        FluidState fluidState = level.getFluidState(blockPos);
+        if (!fluidState.is(FluidTags.WATER)) {
+            return false;
+        }
+
+        if (fluidState.isSource()) {
+            return true;
+        }
+
+        float f = fluidState.getAmount();
+        if (f < 2.0F) {
+            return false;
+        }
+
+        FluidState fluidState2 = level.getFluidState(blockPos.below());
+        return !fluidState2.is(FluidTags.WATER);
+    }
+
+    private void explode(BlockState blockState, Level level, final BlockPos blockPos) {
+        level.removeBlock(blockPos, false);
+        boolean bl = Direction.Plane.HORIZONTAL.stream().map(blockPos::relative).anyMatch(blockPosx -> isWaterThatWouldFlow(blockPosx, level));
+        final boolean bl2 = bl || level.getFluidState(blockPos.above()).is(FluidTags.WATER);
+        ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
+            @Override
+            public Optional<Float> getBlockExplosionResistance(
+                Explosion explosion, BlockGetter blockGetter, BlockPos blockPosx, BlockState blockStatex, FluidState fluidState
+            ) {
+                return blockPos.equals(blockPos) && bl2
+                    ? Optional.of(Blocks.WATER.getExplosionResistance())
+                    : DefaultExplosionDamageCalculator.INSTANCE.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockStatex, fluidState);
+            }
+
+            @Override
+            public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPosx, BlockState blockStatex, float f) {
+                return DefaultExplosionDamageCalculator.INSTANCE.shouldBlockExplode(explosion, blockGetter, blockPos, blockStatex, f);
+            }
+        };
+        level.explode(
+            null,
+            DamageSource.badRespawnPointExplosion(),
+            explosionDamageCalculator,
+            blockPos.getX() + 0.5,
+            blockPos.getY() + 0.5,
+            blockPos.getZ() + 0.5,
+            5.0F,
+            true,
+            Explosion.BlockInteraction.DESTROY
+        );
+    }
+
     public static boolean canSetSpawn(Level level) {
         return level.dimensionType().isNether();
     }
@@ -135,9 +181,9 @@ public class RespawnAnchorBlock extends Block {
                 );
             }
 
-            double d = blockPos.getX() + 0.5 + (0.5F - random.nextFloat());
+            double d = blockPos.getX() + 0.5 + (0.5 - random.nextDouble());
             double e = blockPos.getY() + 1.0;
-            double f = blockPos.getZ() + 0.5 + (0.5F - random.nextFloat());
+            double f = blockPos.getZ() + 0.5 + (0.5 - random.nextDouble());
             double g = random.nextFloat() * 0.04;
             level.addParticle(ParticleTypes.REVERSE_PORTAL, d, e, f, 0.0, g, 0.0);
         }

@@ -374,7 +374,7 @@ public class FriendlyByteBuf extends ByteBuf {
         float g = this.readFloat();
         float h = this.readFloat();
         boolean bl = this.readBoolean();
-        return new BlockHitResult(new Vec3(blockPos.getX() + f, blockPos.getY() + g, blockPos.getZ() + h), direction, blockPos, bl);
+        return new BlockHitResult(new Vec3((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl);
     }
 
     public void writeBlockHitResult(BlockHitResult blockHitResult) {

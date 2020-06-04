@@ -101,9 +101,9 @@ public class LeavesBlock extends Block {
                 BlockPos blockPos2 = blockPos.below();
                 BlockState blockState2 = level.getBlockState(blockPos2);
                 if (!blockState2.canOcclude() || !blockState2.isFaceSturdy(level, blockPos2, Direction.UP)) {
-                    double d = blockPos.getX() + random.nextFloat();
+                    double d = blockPos.getX() + random.nextDouble();
                     double e = blockPos.getY() - 0.05;
-                    double f = blockPos.getZ() + random.nextFloat();
+                    double f = blockPos.getZ() + random.nextDouble();
                     level.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
                 }
             }
