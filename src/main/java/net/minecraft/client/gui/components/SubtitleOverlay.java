@@ -108,13 +108,13 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 while(var4.hasNext()) {
                     Subtitle subtitle = (Subtitle)var4.next();
                     if (subtitle.getText().equals(component)) {
-                        subtitle.refresh(new Vec3((double)soundInstance.getX(), (double)soundInstance.getY(), (double)soundInstance.getZ()));
+                        subtitle.refresh(new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ()));
                         return;
                     }
                 }
             }
 
-            this.subtitles.add(new Subtitle(component, new Vec3((double)soundInstance.getX(), (double)soundInstance.getY(), (double)soundInstance.getZ())));
+            this.subtitles.add(new Subtitle(component, new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ())));
         }
     }
 

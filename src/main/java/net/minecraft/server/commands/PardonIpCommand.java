@@ -18,7 +18,7 @@ public class PardonIpCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("pardon-ip").requires((commandSourceStack) -> {
-            return commandSourceStack.getServer().getPlayerList().getIpBans().isEnabled() && commandSourceStack.hasPermission(3);
+            return commandSourceStack.hasPermission(3);
         })).then(Commands.argument("target", StringArgumentType.word()).suggests((commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggest(((CommandSourceStack)commandContext.getSource()).getServer().getPlayerList().getIpBans().getUserList(), suggestionsBuilder);
         }).executes((commandContext) -> {

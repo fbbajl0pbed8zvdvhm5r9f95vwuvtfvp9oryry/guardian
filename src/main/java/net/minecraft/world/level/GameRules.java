@@ -63,6 +63,8 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_FIRE_DAMAGE;
     public static final Key<BooleanValue> RULE_DO_PATROL_SPAWNING;
     public static final Key<BooleanValue> RULE_DO_TRADER_SPAWNING;
+    public static final Key<BooleanValue> RULE_FORGIVE_DEAD_PLAYERS;
+    public static final Key<BooleanValue> RULE_UNIVERSAL_ANGER;
     private final Map<Key<?>, Value<?>> rules;
 
     private static <T extends Value<T>> Key<T> register(String string, Category category, Type<T> type) {
@@ -195,6 +197,8 @@ public class GameRules {
         RULE_FIRE_DAMAGE = register("fireDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
         RULE_DO_PATROL_SPAWNING = register("doPatrolSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
         RULE_DO_TRADER_SPAWNING = register("doTraderSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
+        RULE_FORGIVE_DEAD_PLAYERS = register("forgiveDeadPlayers", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
+        RULE_UNIVERSAL_ANGER = register("universalAnger", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
     }
 
     public static class BooleanValue extends Value<BooleanValue> {

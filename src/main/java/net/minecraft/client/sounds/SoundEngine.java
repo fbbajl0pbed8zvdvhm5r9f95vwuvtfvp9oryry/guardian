@@ -204,7 +204,7 @@ public class SoundEngine {
             } else {
                 float f = this.calculateVolume(tickableSoundInstance);
                 float g = this.calculatePitch(tickableSoundInstance);
-                Vec3 vec3 = new Vec3((double)tickableSoundInstance.getX(), (double)tickableSoundInstance.getY(), (double)tickableSoundInstance.getZ());
+                Vec3 vec3 = new Vec3(tickableSoundInstance.getX(), tickableSoundInstance.getY(), tickableSoundInstance.getZ());
                 ChannelAccess.ChannelHandle channelHandle = (ChannelAccess.ChannelHandle)this.instanceToChannel.get(tickableSoundInstance);
                 if (channelHandle != null) {
                     channelHandle.execute((channel) -> {
@@ -315,7 +315,7 @@ public class SoundEngine {
                         if (h == 0.0F && !soundInstance.canStartSilent()) {
                             LOGGER.debug((Marker)MARKER, (String)"Skipped playing sound {}, volume was zero.", (Object)sound.getLocation());
                         } else {
-                            Vec3 vec3 = new Vec3((double)soundInstance.getX(), (double)soundInstance.getY(), (double)soundInstance.getZ());
+                            Vec3 vec3 = new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ());
                             boolean bl3;
                             if (!this.listeners.isEmpty()) {
                                 bl3 = bl || attenuation == SoundInstance.Attenuation.NONE || this.listener.getListenerPosition().distanceToSqr(vec3) < (double)(g * g);

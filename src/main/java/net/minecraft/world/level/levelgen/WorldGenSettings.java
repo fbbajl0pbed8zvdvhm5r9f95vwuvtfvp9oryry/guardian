@@ -1,11 +1,10 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.base.MoreObjects;
-import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.kinds.App;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
@@ -13,7 +12,6 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -24,32 +22,32 @@ import java.util.Random;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.OverworldBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class WorldGenSettings {
     public static final Codec<WorldGenSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.LONG.fieldOf("seed").stable().forGetter(WorldGenSettings::seed), Codec.BOOL.fieldOf("generate_features").withDefault((Object)true).stable().forGetter(WorldGenSettings::generateFeatures), Codec.BOOL.fieldOf("bonus_chest").withDefault((Object)false).stable().forGetter(WorldGenSettings::generateBonusChest), Codec.unboundedMap(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(Registry.DIMENSION_REGISTRY), ResourceKey::location), Codec.mapPair(DimensionType.CODEC.fieldOf("type"), ChunkGenerator.CODEC.fieldOf("generator")).codec()).xmap(DimensionType::sortMap, Function.identity()).fieldOf("dimensions").forGetter(WorldGenSettings::dimensions), Codec.STRING.optionalFieldOf("legacy_custom_options").stable().forGetter((worldGenSettings) -> {
+        return instance.group(Codec.LONG.fieldOf("seed").stable().forGetter(WorldGenSettings::seed), Codec.BOOL.fieldOf("generate_features").withDefault((Object)true).stable().forGetter(WorldGenSettings::generateFeatures), Codec.BOOL.fieldOf("bonus_chest").withDefault((Object)false).stable().forGetter(WorldGenSettings::generateBonusChest), MappedRegistry.dataPackCodec(Registry.LEVEL_STEM_REGISTRY, Lifecycle.stable(), LevelStem.CODEC).xmap(LevelStem::sortMap, Function.identity()).fieldOf("dimensions").forGetter(WorldGenSettings::dimensions), Codec.STRING.optionalFieldOf("legacy_custom_options").stable().forGetter((worldGenSettings) -> {
             return worldGenSettings.legacyCustomOptions;
         })).apply(instance, (App)instance.stable(WorldGenSettings::new));
     }).comapFlatMap(WorldGenSettings::guardExperimental, Function.identity());
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int DEMO_SEED = "North Carolina".hashCode();
     public static final WorldGenSettings DEMO_SETTINGS;
-    public static final WorldGenSettings TEST_SETTINGS;
     private final long seed;
     private final boolean generateFeatures;
     private final boolean generateBonusChest;
-    private final LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> dimensions;
+    private final MappedRegistry<LevelStem> dimensions;
     private final Optional<String> legacyCustomOptions;
 
     private DataResult<WorldGenSettings> guardExperimental() {
@@ -57,18 +55,18 @@ public class WorldGenSettings {
     }
 
     private boolean stable() {
-        return DimensionType.stable(this.seed, this.dimensions);
+        return LevelStem.stable(this.seed, this.dimensions);
     }
 
-    public WorldGenSettings(long l, boolean bl, boolean bl2, LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap) {
-        this(l, bl, bl2, linkedHashMap, Optional.empty());
+    public WorldGenSettings(long l, boolean bl, boolean bl2, MappedRegistry<LevelStem> mappedRegistry) {
+        this(l, bl, bl2, mappedRegistry, Optional.empty());
     }
 
-    private WorldGenSettings(long l, boolean bl, boolean bl2, LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap, Optional<String> optional) {
+    private WorldGenSettings(long l, boolean bl, boolean bl2, MappedRegistry<LevelStem> mappedRegistry, Optional<String> optional) {
         this.seed = l;
         this.generateFeatures = bl;
         this.generateBonusChest = bl2;
-        this.dimensions = linkedHashMap;
+        this.dimensions = mappedRegistry;
         this.legacyCustomOptions = optional;
     }
 
@@ -93,30 +91,42 @@ public class WorldGenSettings {
         return this.generateBonusChest;
     }
 
-    public static LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> withOverworld(LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap, ChunkGenerator chunkGenerator) {
-        LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap2 = Maps.newLinkedHashMap();
-        Pair<DimensionType, ChunkGenerator> pair = (Pair)linkedHashMap.get(DimensionType.OVERWORLD_LOCATION);
-        DimensionType dimensionType = pair == null ? DimensionType.makeDefaultOverworld() : (DimensionType)pair.getFirst();
-        linkedHashMap2.put(Level.OVERWORLD, Pair.of(dimensionType, chunkGenerator));
-        Iterator var5 = linkedHashMap.entrySet().iterator();
+    public static MappedRegistry<LevelStem> withOverworld(MappedRegistry<LevelStem> mappedRegistry, ChunkGenerator chunkGenerator) {
+        MappedRegistry<LevelStem> mappedRegistry2 = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+        LevelStem levelStem = (LevelStem)mappedRegistry.get(LevelStem.OVERWORLD);
+        DimensionType dimensionType = levelStem == null ? DimensionType.defaultOverworld() : levelStem.type();
+        mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(() -> {
+            return dimensionType;
+        }, chunkGenerator));
+        Iterator var5 = mappedRegistry.entrySet().iterator();
 
         while(var5.hasNext()) {
-            Map.Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> entry = (Map.Entry)var5.next();
-            if (entry.getKey() != Level.OVERWORLD) {
-                linkedHashMap2.put(entry.getKey(), entry.getValue());
+            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var5.next();
+            ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
+            if (resourceKey != LevelStem.OVERWORLD) {
+                mappedRegistry2.register(resourceKey, entry.getValue());
+                if (mappedRegistry.persistent(resourceKey)) {
+                    mappedRegistry2.setPersistent(resourceKey);
+                }
             }
         }
 
-        return linkedHashMap2;
+        return mappedRegistry2;
     }
 
-    public LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> dimensions() {
+    public MappedRegistry<LevelStem> dimensions() {
         return this.dimensions;
     }
 
     public ChunkGenerator overworld() {
-        Pair<DimensionType, ChunkGenerator> pair = (Pair)this.dimensions.get(DimensionType.OVERWORLD_LOCATION);
-        return (ChunkGenerator)(pair == null ? makeDefaultOverworld((new Random()).nextLong()) : (ChunkGenerator)pair.getSecond());
+        LevelStem levelStem = (LevelStem)this.dimensions.get(LevelStem.OVERWORLD);
+        return (ChunkGenerator)(levelStem == null ? makeDefaultOverworld((new Random()).nextLong()) : levelStem.generator());
+    }
+
+    public ImmutableSet<ResourceKey<Level>> levels() {
+        return (ImmutableSet)this.dimensions().entrySet().stream().map((entry) -> {
+            return ResourceKey.create(Registry.DIMENSION_REGISTRY, ((ResourceKey)entry.getKey()).location());
+        }).collect(ImmutableSet.toImmutableSet());
     }
 
     public boolean isDebug() {
@@ -161,7 +171,7 @@ public class WorldGenSettings {
             }
         }
 
-        LinkedHashMap<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = DimensionType.defaultDimensions(l);
+        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(l);
         switch (string5) {
             case "flat":
                 JsonObject jsonObject = !string.isEmpty() ? GsonHelper.parse(string) : new JsonObject();
@@ -169,11 +179,11 @@ public class WorldGenSettings {
                 DataResult var10008 = FlatLevelGeneratorSettings.CODEC.parse(dynamic);
                 Logger var10009 = LOGGER;
                 var10009.getClass();
-                return new WorldGenSettings(l, bl, false, withOverworld(linkedHashMap, new FlatLevelSource((FlatLevelGeneratorSettings)var10008.resultOrPartial(var10009::error).orElseGet(FlatLevelGeneratorSettings::getDefault))));
+                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, new FlatLevelSource((FlatLevelGeneratorSettings)var10008.resultOrPartial(var10009::error).orElseGet(FlatLevelGeneratorSettings::getDefault))));
             case "debug_all_block_states":
-                return new WorldGenSettings(l, bl, false, withOverworld(linkedHashMap, DebugLevelSource.INSTANCE));
+                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, DebugLevelSource.INSTANCE));
             default:
-                return new WorldGenSettings(l, bl, false, withOverworld(linkedHashMap, makeDefaultOverworld(l)));
+                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, makeDefaultOverworld(l)));
         }
     }
 
@@ -188,27 +198,36 @@ public class WorldGenSettings {
     }
 
     @Environment(EnvType.CLIENT)
+    public WorldGenSettings withDimensions(MappedRegistry<LevelStem> mappedRegistry) {
+        return new WorldGenSettings(this.seed, this.generateFeatures, this.generateBonusChest, mappedRegistry);
+    }
+
+    @Environment(EnvType.CLIENT)
     public WorldGenSettings withSeed(boolean bl, OptionalLong optionalLong) {
         long l = optionalLong.orElse(this.seed);
-        LinkedHashMap linkedHashMap2;
+        MappedRegistry mappedRegistry;
         if (optionalLong.isPresent()) {
-            linkedHashMap2 = Maps.newLinkedHashMap();
+            mappedRegistry = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
             long m = optionalLong.getAsLong();
             Iterator var9 = this.dimensions.entrySet().iterator();
 
             while(var9.hasNext()) {
-                Map.Entry<ResourceKey<Level>, Pair<DimensionType, ChunkGenerator>> entry = (Map.Entry)var9.next();
-                linkedHashMap2.put(entry.getKey(), Pair.of(((Pair)entry.getValue()).getFirst(), ((ChunkGenerator)((Pair)entry.getValue()).getSecond()).withSeed(m)));
+                Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var9.next();
+                ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
+                mappedRegistry.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)));
+                if (this.dimensions.persistent(resourceKey)) {
+                    mappedRegistry.setPersistent(resourceKey);
+                }
             }
         } else {
-            linkedHashMap2 = this.dimensions;
+            mappedRegistry = this.dimensions;
         }
 
         WorldGenSettings worldGenSettings2;
         if (this.isDebug()) {
-            worldGenSettings2 = new WorldGenSettings(l, false, false, linkedHashMap2);
+            worldGenSettings2 = new WorldGenSettings(l, false, false, mappedRegistry);
         } else {
-            worldGenSettings2 = new WorldGenSettings(l, this.generateFeatures(), this.generateBonusChest() && !bl, linkedHashMap2);
+            worldGenSettings2 = new WorldGenSettings(l, this.generateFeatures(), this.generateBonusChest() && !bl, mappedRegistry);
         }
 
         return worldGenSettings2;
@@ -216,7 +235,6 @@ public class WorldGenSettings {
 
     static {
         DEMO_SETTINGS = new WorldGenSettings((long)DEMO_SEED, true, true, withOverworld(DimensionType.defaultDimensions((long)DEMO_SEED), makeDefaultOverworld((long)DEMO_SEED)));
-        TEST_SETTINGS = new WorldGenSettings(0L, false, false, withOverworld(DimensionType.defaultDimensions(0L), new FlatLevelSource(FlatLevelGeneratorSettings.getDefault())));
     }
 }
 

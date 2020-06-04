@@ -1,17 +1,17 @@
 package net.minecraft.server.packs.repository;
 
-import java.util.Map;
-import net.minecraft.server.packs.VanillaPack;
+import java.util.function.Consumer;
+import net.minecraft.server.packs.VanillaPackResources;
 
 public class ServerPacksSource implements RepositorySource {
-    private final VanillaPack vanillaPack = new VanillaPack(new String[]{"minecraft"});
+    private final VanillaPackResources vanillaPack = new VanillaPackResources(new String[]{"minecraft"});
 
-    public <T extends UnopenedPack> void loadPacks(Map<String, T> map, UnopenedPack.UnopenedPackConstructor<T> unopenedPackConstructor) {
-        T unopenedPack = UnopenedPack.create("vanilla", false, () -> {
+    public <T extends Pack> void loadPacks(Consumer<T> consumer, Pack.PackConstructor<T> packConstructor) {
+        T pack = Pack.create("vanilla", false, () -> {
             return this.vanillaPack;
-        }, unopenedPackConstructor, UnopenedPack.Position.BOTTOM);
-        if (unopenedPack != null) {
-            map.put("vanilla", unopenedPack);
+        }, packConstructor, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+        if (pack != null) {
+            consumer.accept(pack);
         }
 
     }

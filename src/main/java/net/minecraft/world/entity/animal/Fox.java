@@ -202,7 +202,7 @@ public class Fox extends Animal {
     }
 
     protected boolean isImmobile() {
-        return this.getHealth() <= 0.0F;
+        return this.isDeadOrDying();
     }
 
     private boolean canEat(ItemStack itemStack) {

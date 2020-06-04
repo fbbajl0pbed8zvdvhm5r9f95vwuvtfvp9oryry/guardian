@@ -5,9 +5,8 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.OptionalDynamic;
+import com.mojang.serialization.Lifecycle;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -19,6 +18,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SerializableUUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,9 +26,11 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryWriteOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -42,6 +44,8 @@ import org.apache.logging.log4j.Logger;
 public class PrimaryLevelData implements ServerLevelData, WorldData {
     private static final Logger LOGGER = LogManager.getLogger();
     private LevelSettings settings;
+    private final WorldGenSettings worldGenSettings;
+    private final Lifecycle worldGenSettingsLifecycle;
     private int xSpawn;
     private int ySpawn;
     private int zSpawn;
@@ -62,8 +66,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private boolean initialized;
     private boolean difficultyLocked;
     private WorldBorder.Settings worldBorder;
-    private final Set<String> disabledDataPacks;
-    private final Set<String> enabledDataPacks;
     private CompoundTag endDragonFightData;
     @Nullable
     private CompoundTag customBossEvents;
@@ -75,10 +77,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private boolean wasModded;
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
-    private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, LinkedHashSet<String> linkedHashSet, LinkedHashSet<String> linkedHashSet2, Set<String> set, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, CompoundTag compoundTag3, LevelSettings levelSettings) {
+    private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, LinkedHashSet<String> linkedHashSet, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, CompoundTag compoundTag3, LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {
         this.fixerUpper = dataFixer;
         this.wasModded = bl;
-        this.settings = levelSettings;
         this.xSpawn = j;
         this.ySpawn = k;
         this.zSpawn = l;
@@ -100,43 +101,39 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.loadedPlayerTag = compoundTag;
         this.playerDataVersion = i;
         this.scheduledEvents = timerQueue;
-        this.enabledDataPacks = linkedHashSet2;
-        this.disabledDataPacks = set;
         this.customBossEvents = compoundTag2;
         this.endDragonFightData = compoundTag3;
+        this.settings = levelSettings;
+        this.worldGenSettings = worldGenSettings;
+        this.worldGenSettingsLifecycle = lifecycle;
     }
 
-    public PrimaryLevelData(LevelSettings levelSettings) {
-        this((DataFixer)null, SharedConstants.getCurrentVersion().getWorldVersion(), (CompoundTag)null, false, 0, 0, 0, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), Sets.newLinkedHashSet(), Sets.newHashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy());
+    public PrimaryLevelData(LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {
+        this((DataFixer)null, SharedConstants.getCurrentVersion().getWorldVersion(), (CompoundTag)null, false, 0, 0, 0, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy(), worldGenSettings, lifecycle);
     }
 
-    public static PrimaryLevelData parse(Dynamic<Tag> dynamic, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, LevelSettings levelSettings, LevelVersion levelVersion) {
+    public static PrimaryLevelData parse(Dynamic<Tag> dynamic, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, LevelSettings levelSettings, LevelVersion levelVersion, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {
         long l = dynamic.get("Time").asLong(0L);
-        OptionalDynamic<?> optionalDynamic = dynamic.get("DataPacks");
         CompoundTag compoundTag2 = (CompoundTag)dynamic.get("DragonFight").result().map(Dynamic::getValue).orElseGet(() -> {
             return (Tag)dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue();
         });
-        return new PrimaryLevelData(dataFixer, i, compoundTag, dynamic.get("WasModded").asBoolean(false), dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0), l, dynamic.get("DayTime").asLong(l), levelVersion.levelDataVersion(), dynamic.get("clearWeatherTime").asInt(0), dynamic.get("rainTime").asInt(0), dynamic.get("raining").asBoolean(false), dynamic.get("thunderTime").asInt(0), dynamic.get("thundering").asBoolean(false), dynamic.get("initialized").asBoolean(true), dynamic.get("DifficultyLocked").asBoolean(false), WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS), dynamic.get("WanderingTraderSpawnDelay").asInt(0), dynamic.get("WanderingTraderSpawnChance").asInt(0), (UUID)dynamic.get("WanderingTraderId").read(SerializableUUID.CODEC).result().map(SerializableUUID::value).orElse((Object)null), (LinkedHashSet)dynamic.get("ServerBrands").asStream().flatMap((dynamicx) -> {
+        return new PrimaryLevelData(dataFixer, i, compoundTag, dynamic.get("WasModded").asBoolean(false), dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0), l, dynamic.get("DayTime").asLong(l), levelVersion.levelDataVersion(), dynamic.get("clearWeatherTime").asInt(0), dynamic.get("rainTime").asInt(0), dynamic.get("raining").asBoolean(false), dynamic.get("thunderTime").asInt(0), dynamic.get("thundering").asBoolean(false), dynamic.get("initialized").asBoolean(true), dynamic.get("DifficultyLocked").asBoolean(false), WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS), dynamic.get("WanderingTraderSpawnDelay").asInt(0), dynamic.get("WanderingTraderSpawnChance").asInt(0), (UUID)dynamic.get("WanderingTraderId").read(SerializableUUID.CODEC).result().orElse((Object)null), (LinkedHashSet)dynamic.get("ServerBrands").asStream().flatMap((dynamicx) -> {
             return Util.toStream(dynamicx.asString().result());
-        }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), (LinkedHashSet)optionalDynamic.get("Enabled").asStream().flatMap((dynamicx) -> {
-            return Util.toStream(dynamicx.asString().result());
-        }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), (Set)optionalDynamic.get("Disabled").asStream().flatMap((dynamicx) -> {
-            return Util.toStream(dynamicx.asString().result());
-        }).collect(Collectors.toSet()), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()), (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundTag2, levelSettings);
+        }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()), (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundTag2, levelSettings, worldGenSettings, lifecycle);
     }
 
-    public CompoundTag createTag(@Nullable CompoundTag compoundTag) {
+    public CompoundTag createTag(RegistryAccess registryAccess, @Nullable CompoundTag compoundTag) {
         this.updatePlayerTag();
         if (compoundTag == null) {
             compoundTag = this.loadedPlayerTag;
         }
 
         CompoundTag compoundTag2 = new CompoundTag();
-        this.setTagData(compoundTag2, compoundTag);
+        this.setTagData(registryAccess, compoundTag2, compoundTag);
         return compoundTag2;
     }
 
-    private void setTagData(CompoundTag compoundTag, CompoundTag compoundTag2) {
+    private void setTagData(RegistryAccess registryAccess, CompoundTag compoundTag, @Nullable CompoundTag compoundTag2) {
         ListTag listTag = new ListTag();
         this.knownServerBrands.stream().map(StringTag::valueOf).forEach(listTag::add);
         compoundTag.put("ServerBrands", listTag);
@@ -147,7 +144,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag3.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().isStable());
         compoundTag.put("Version", compoundTag3);
         compoundTag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
-        DataResult var10000 = WorldGenSettings.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.worldGenSettings());
+        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, registryAccess);
+        DataResult var10000 = WorldGenSettings.CODEC.encodeStart(registryWriteOps, this.worldGenSettings);
         Logger var10002 = LOGGER;
         var10002.getClass();
         var10000.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).ifPresent((tag) -> {
@@ -179,26 +177,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             compoundTag.put("Player", compoundTag2);
         }
 
-        CompoundTag compoundTag4 = new CompoundTag();
-        ListTag listTag2 = new ListTag();
-        Iterator var7 = this.enabledDataPacks.iterator();
-
-        while(var7.hasNext()) {
-            String string = (String)var7.next();
-            listTag2.add(StringTag.valueOf(string));
-        }
-
-        compoundTag4.put("Enabled", listTag2);
-        ListTag listTag3 = new ListTag();
-        Iterator var11 = this.disabledDataPacks.iterator();
-
-        while(var11.hasNext()) {
-            String string2 = (String)var11.next();
-            listTag3.add(StringTag.valueOf(string2));
-        }
-
-        compoundTag4.put("Disabled", listTag3);
-        compoundTag.put("DataPacks", compoundTag4);
+        DataPackConfig.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataPackConfig()).result().ifPresent((tag) -> {
+            compoundTag.put("DataPacks", tag);
+        });
         if (this.customBossEvents != null) {
             compoundTag.put("CustomBossEvents", this.customBossEvents);
         }
@@ -387,7 +368,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     public WorldGenSettings worldGenSettings() {
-        return this.settings.worldGenSettings();
+        return this.worldGenSettings;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Lifecycle worldGenSettingsLifecycle() {
+        return this.worldGenSettingsLifecycle;
     }
 
     public CompoundTag endDragonFightData() {
@@ -398,12 +384,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.endDragonFightData = compoundTag;
     }
 
-    public Set<String> getDisabledDataPacks() {
-        return this.disabledDataPacks;
+    public DataPackConfig getDataPackConfig() {
+        return this.settings.getDataPackConfig();
     }
 
-    public Set<String> getEnabledDataPacks() {
-        return this.enabledDataPacks;
+    public void setDataPackConfig(DataPackConfig dataPackConfig) {
+        this.settings = this.settings.withDataPackConfig(dataPackConfig);
     }
 
     @Nullable

@@ -20,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -94,7 +95,7 @@ public class BeehiveBlock extends BaseEntityBlock {
             while(var6.hasNext()) {
                 Bee bee = (Bee)var6.next();
                 if (bee.getTarget() == null) {
-                    bee.makeAngry((Entity)list2.get(level.random.nextInt(i)));
+                    bee.setTarget((LivingEntity)list2.get(level.random.nextInt(i)));
                 }
             }
         }

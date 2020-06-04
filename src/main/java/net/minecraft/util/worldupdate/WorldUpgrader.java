@@ -32,15 +32,13 @@ import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.WorldData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class WorldUpgrader {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadFactory THREAD_FACTORY = (new ThreadFactoryBuilder()).setDaemon(true).build();
-    private final String levelName;
-    private final ImmutableSet<ResourceKey<Level>> dimensionTypes;
+    private final ImmutableSet<ResourceKey<Level>> levels;
     private final boolean eraseCache;
     private final LevelStorageSource.LevelStorageAccess levelStorage;
     private final Thread thread;
@@ -56,13 +54,11 @@ public class WorldUpgrader {
     private static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final DimensionDataStorage overworldDataStorage;
 
-    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, WorldData worldData, boolean bl) {
-        this.levelName = worldData.getLevelName();
-        this.dimensionTypes = (ImmutableSet)worldData.worldGenSettings().dimensions().keySet().stream().collect(ImmutableSet.toImmutableSet());
+    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, ImmutableSet<ResourceKey<Level>> immutableSet, boolean bl) {
+        this.levels = immutableSet;
         this.eraseCache = bl;
         this.dataFixer = dataFixer;
         this.levelStorage = levelStorageAccess;
-        levelStorageAccess.saveDataTag(worldData);
         this.overworldDataStorage = new DimensionDataStorage(new File(this.levelStorage.getDimensionPath(Level.OVERWORLD), "data"), dataFixer);
         this.thread = THREAD_FACTORY.newThread(this::work);
         this.thread.setUncaughtExceptionHandler((thread, throwable) -> {
@@ -88,7 +84,7 @@ public class WorldUpgrader {
         ImmutableMap.Builder<ResourceKey<Level>, ListIterator<ChunkPos>> builder = ImmutableMap.builder();
 
         List list;
-        for(UnmodifiableIterator var2 = this.dimensionTypes.iterator(); var2.hasNext(); this.totalChunks += list.size()) {
+        for(UnmodifiableIterator var2 = this.levels.iterator(); var2.hasNext(); this.totalChunks += list.size()) {
             ResourceKey<Level> resourceKey = (ResourceKey)var2.next();
             list = this.getAllChunkPos(resourceKey);
             builder.put(resourceKey, list.listIterator());
@@ -100,7 +96,7 @@ public class WorldUpgrader {
             float f = (float)this.totalChunks;
             ImmutableMap<ResourceKey<Level>, ListIterator<ChunkPos>> immutableMap = builder.build();
             ImmutableMap.Builder<ResourceKey<Level>, ChunkStorage> builder2 = ImmutableMap.builder();
-            UnmodifiableIterator var5 = this.dimensionTypes.iterator();
+            UnmodifiableIterator var5 = this.levels.iterator();
 
             while(var5.hasNext()) {
                 ResourceKey<Level> resourceKey2 = (ResourceKey)var5.next();
@@ -117,7 +113,7 @@ public class WorldUpgrader {
                 float g = 0.0F;
 
                 float h;
-                for(UnmodifiableIterator var10 = this.dimensionTypes.iterator(); var10.hasNext(); g += h) {
+                for(UnmodifiableIterator var10 = this.levels.iterator(); var10.hasNext(); g += h) {
                     ResourceKey<Level> resourceKey3 = (ResourceKey)var10.next();
                     ListIterator<ChunkPos> listIterator = (ListIterator)immutableMap.get(resourceKey3);
                     ChunkStorage chunkStorage = (ChunkStorage)immutableMap2.get(resourceKey3);
@@ -265,8 +261,8 @@ public class WorldUpgrader {
     }
 
     @Environment(EnvType.CLIENT)
-    public ImmutableSet<ResourceKey<Level>> dimensionTypes() {
-        return this.dimensionTypes;
+    public ImmutableSet<ResourceKey<Level>> levels() {
+        return this.levels;
     }
 
     @Environment(EnvType.CLIENT)

@@ -105,7 +105,7 @@ public class Commands {
     private static final Logger LOGGER = LogManager.getLogger();
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher();
 
-    public Commands(boolean bl) {
+    public Commands(CommandSelection commandSelection) {
         AdvancementCommands.register(this.dispatcher);
         AttributeCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
@@ -137,14 +137,13 @@ public class Commands {
         MsgCommand.register(this.dispatcher);
         ParticleCommand.register(this.dispatcher);
         PlaySoundCommand.register(this.dispatcher);
-        PublishCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
         RecipeCommand.register(this.dispatcher);
         ReplaceItemCommand.register(this.dispatcher);
         SayCommand.register(this.dispatcher);
         ScheduleCommand.register(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher);
-        SeedCommand.register(this.dispatcher);
+        SeedCommand.register(this.dispatcher, commandSelection == Commands.CommandSelection.INTEGRATED);
         SetBlockCommand.register(this.dispatcher);
         SetSpawnCommand.register(this.dispatcher);
         SetWorldSpawnCommand.register(this.dispatcher);
@@ -166,7 +165,7 @@ public class Commands {
             TestCommand.register(this.dispatcher);
         }
 
-        if (bl) {
+        if (commandSelection.includeDedicated) {
             BanIpCommands.register(this.dispatcher);
             BanListCommands.register(this.dispatcher);
             BanPlayerCommands.register(this.dispatcher);
@@ -182,11 +181,15 @@ public class Commands {
             WhitelistCommand.register(this.dispatcher);
         }
 
+        if (commandSelection.includeIntegrated) {
+            PublishCommand.register(this.dispatcher);
+        }
+
         this.dispatcher.findAmbiguities((commandNode, commandNode2, commandNode3, collection) -> {
             LOGGER.warn((String)"Ambiguity between arguments {} and {} with inputs: {}", (Object)this.dispatcher.getPath(commandNode2), this.dispatcher.getPath(commandNode3), collection);
         });
-        this.dispatcher.setConsumer((commandContext, blx, i) -> {
-            ((CommandSourceStack)commandContext.getSource()).onCommandComplete(commandContext, blx, i);
+        this.dispatcher.setConsumer((commandContext, bl, i) -> {
+            ((CommandSourceStack)commandContext.getSource()).onCommandComplete(commandContext, bl, i);
         });
     }
 
@@ -198,9 +201,7 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
-        byte var19;
         try {
-            TextComponent var10000;
             byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
@@ -229,38 +230,36 @@ public class Commands {
                     mutableComponent.append((Component)(new TranslatableComponent("command.context.here")).withStyle(new ChatFormatting[]{ChatFormatting.RED, ChatFormatting.ITALIC}));
                     commandSourceStack.sendFailure(mutableComponent);
                 }
-
-                var18 = 0;
-                return var18;
             } catch (Exception var15) {
-                var10000 = new TextComponent;
-            }
+                TextComponent var10000 = new TextComponent;
+                var10000.<init>(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
+                MutableComponent mutableComponent2 = var10000;
+                if (LOGGER.isDebugEnabled()) {
+                    LOGGER.error((String)"Command exception: {}", (Object)string, (Object)var15);
+                    StackTraceElement[] stackTraceElements = var15.getStackTrace();
 
-            var10000.<init>(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
-            MutableComponent mutableComponent2 = var10000;
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.error((String)"Command exception: {}", (Object)string, (Object)var15);
-                StackTraceElement[] stackTraceElements = var15.getStackTrace();
-
-                for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
-                    mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                    for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
+                        mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                    }
                 }
+
+                commandSourceStack.sendFailure((new TranslatableComponent("command.failed")).withStyle((style) -> {
+                    return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
+                }));
+                if (SharedConstants.IS_RUNNING_IN_IDE) {
+                    commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
+                    LOGGER.error((String)("'" + string + "' threw an exception"), (Throwable)var15);
+                }
+
+                byte var19 = 0;
+                return var19;
             }
 
-            commandSourceStack.sendFailure((new TranslatableComponent("command.failed")).withStyle((style) -> {
-                return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
-            }));
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
-                LOGGER.error((String)("'" + string + "' threw an exception"), (Throwable)var15);
-            }
-
-            var19 = 0;
+            var18 = 0;
+            return var18;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
-
-        return var19;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {
@@ -340,6 +339,20 @@ public class Commands {
             return (CommandSyntaxException)parseResults.getExceptions().values().iterator().next();
         } else {
             return parseResults.getContext().getRange().isEmpty() ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader()) : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(parseResults.getReader());
+        }
+    }
+
+    public static enum CommandSelection {
+        ALL(true, true),
+        DEDICATED(false, true),
+        INTEGRATED(true, false);
+
+        private final boolean includeIntegrated;
+        private final boolean includeDedicated;
+
+        private CommandSelection(boolean bl, boolean bl2) {
+            this.includeIntegrated = bl;
+            this.includeDedicated = bl2;
         }
     }
 

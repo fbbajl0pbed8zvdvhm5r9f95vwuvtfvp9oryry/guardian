@@ -27,6 +27,7 @@ public class ServerFunctionManager {
     public ServerFunctionManager(MinecraftServer minecraftServer, ServerFunctionLibrary serverFunctionLibrary) {
         this.server = minecraftServer;
         this.library = serverFunctionLibrary;
+        this.postReload(serverFunctionLibrary);
     }
 
     public int getCommandLimit() {
@@ -68,12 +69,12 @@ public class ServerFunctionManager {
 
             return 0;
         } else {
-            int k;
             try {
                 this.isInFunction = true;
                 int j = 0;
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
 
+                int k;
                 for(k = entrys.length - 1; k >= 0; --k) {
                     this.commandQueue.push(new QueuedCommand(this, commandSourceStack, entrys[k]));
                 }
@@ -101,18 +102,21 @@ public class ServerFunctionManager {
                 }
 
                 k = j;
+                return k;
             } finally {
                 this.commandQueue.clear();
                 this.nestedCalls.clear();
                 this.isInFunction = false;
             }
-
-            return k;
         }
     }
 
     public void replaceLibrary(ServerFunctionLibrary serverFunctionLibrary) {
         this.library = serverFunctionLibrary;
+        this.postReload(serverFunctionLibrary);
+    }
+
+    private void postReload(ServerFunctionLibrary serverFunctionLibrary) {
         this.ticking.clear();
         this.ticking.addAll(serverFunctionLibrary.getTags().getTagOrEmpty(TICK_FUNCTION_TAG).getValues());
         this.postReload = true;

@@ -19,7 +19,7 @@ public class PublishCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("publish").requires((commandSourceStack) -> {
-            return commandSourceStack.getServer().isSingleplayer() && commandSourceStack.hasPermission(4);
+            return commandSourceStack.hasPermission(4);
         })).executes((commandContext) -> {
             return publish((CommandSourceStack)commandContext.getSource(), HttpUtil.getAvailablePort());
         })).then(Commands.argument("port", IntegerArgumentType.integer(0, 65535)).executes((commandContext) -> {

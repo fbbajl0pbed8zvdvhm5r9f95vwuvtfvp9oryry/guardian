@@ -132,7 +132,7 @@ public class BoneMealItem extends Item {
         if (!blockState.isAir()) {
             double d = 0.5;
             double g;
-            if (!blockState.getFluidState().isEmpty()) {
+            if (blockState.is(Blocks.WATER)) {
                 i *= 3;
                 g = 1.0;
                 d = 3.0;

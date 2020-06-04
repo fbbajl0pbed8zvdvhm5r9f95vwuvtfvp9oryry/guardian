@@ -57,14 +57,14 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.oBob = this.bob;
         this.updateSwingTime();
         float h;
-        if (this.onGround && !(this.getHealth() <= 0.0F)) {
+        if (this.onGround && !this.isDeadOrDying()) {
             h = Math.min(0.1F, Mth.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement())));
         } else {
             h = 0.0F;
         }
 
         float j;
-        if (!this.onGround && !(this.getHealth() <= 0.0F)) {
+        if (!this.onGround && !this.isDeadOrDying()) {
             j = (float)Math.atan(-this.getDeltaMovement().y * 0.20000000298023224) * 15.0F;
         } else {
             j = 0.0F;

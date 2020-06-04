@@ -268,13 +268,13 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
                 }
 
-                if (uploadInfo != null) {
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (uploadInfo.isWorldClosed()) {
                     if (this.cancelled) {
                         this.uploadCancelled();
                         return;

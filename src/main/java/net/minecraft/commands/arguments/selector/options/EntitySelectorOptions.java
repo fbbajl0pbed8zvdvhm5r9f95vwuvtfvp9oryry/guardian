@@ -32,7 +32,6 @@ import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -319,14 +318,8 @@ public class EntitySelectorOptions {
                     ResourceLocation resourceLocation;
                     if (entitySelectorParser.isTag()) {
                         resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
-                        Tag<EntityType<?>> tag = EntityTypeTags.getAllTags().getTag(resourceLocation);
-                        if (tag == null) {
-                            entitySelectorParser.getReader().setCursor(i);
-                            throw ERROR_ENTITY_TYPE_INVALID.createWithContext(entitySelectorParser.getReader(), resourceLocation.toString());
-                        }
-
                         entitySelectorParser.addPredicate((entity) -> {
-                            return tag.contains(entity.getType()) != bl;
+                            return entity.getServer().getTags().getEntityTypes().getTagOrEmpty(resourceLocation).contains(entity.getType()) != bl;
                         });
                     } else {
                         resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());

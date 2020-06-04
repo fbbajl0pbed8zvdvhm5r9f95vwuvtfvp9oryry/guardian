@@ -2,7 +2,6 @@ package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
@@ -27,25 +26,22 @@ public class LocateBiomeCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("locatebiome").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.argument("biome", ResourceLocationArgument.id()).suggests(SuggestionProviders.AVAILABLE_BIOMES).executes((commandContext) -> {
-            return locateBiome((CommandSourceStack)commandContext.getSource(), getBiome(commandContext, "biome"));
+            return locateBiome((CommandSourceStack)commandContext.getSource(), (ResourceLocation)commandContext.getArgument("biome", ResourceLocation.class));
         })));
     }
 
-    private static int locateBiome(CommandSourceStack commandSourceStack, Biome biome) throws CommandSyntaxException {
-        BlockPos blockPos = new BlockPos(commandSourceStack.getPosition());
-        BlockPos blockPos2 = commandSourceStack.getLevel().findNearestBiome(biome, blockPos, 6400, 8);
-        if (blockPos2 == null) {
-            throw ERROR_BIOME_NOT_FOUND.create(biome.getName().getString());
-        } else {
-            return LocateCommand.showLocateResult(commandSourceStack, biome.getName().getString(), blockPos, blockPos2, "commands.locatebiome.success");
-        }
-    }
-
-    private static Biome getBiome(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = (ResourceLocation)commandContext.getArgument(string, ResourceLocation.class);
-        return (Biome)Registry.BIOME.getOptional(resourceLocation).orElseThrow(() -> {
+    private static int locateBiome(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
+        Biome biome = (Biome)Registry.BIOME.getOptional(resourceLocation).orElseThrow(() -> {
             return ERROR_INVALID_BIOME.create(resourceLocation);
         });
+        BlockPos blockPos = new BlockPos(commandSourceStack.getPosition());
+        BlockPos blockPos2 = commandSourceStack.getLevel().findNearestBiome(biome, blockPos, 6400, 8);
+        String string = resourceLocation.toString();
+        if (blockPos2 == null) {
+            throw ERROR_BIOME_NOT_FOUND.create(string);
+        } else {
+            return LocateCommand.showLocateResult(commandSourceStack, string, blockPos, blockPos2, "commands.locatebiome.success");
+        }
     }
 }
 

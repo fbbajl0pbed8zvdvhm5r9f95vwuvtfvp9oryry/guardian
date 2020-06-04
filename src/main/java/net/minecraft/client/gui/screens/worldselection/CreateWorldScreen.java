@@ -1,30 +1,53 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.DataPackSelectScreen;
+import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.storage.WorldData;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import org.apache.commons.lang3.mutable.MutableObject;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CreateWorldScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Screen lastScreen;
     private EditBox nameEdit;
     private String resultFolder;
@@ -37,12 +60,16 @@ public class CreateWorldScreen extends Screen {
     private boolean commandsChanged;
     public boolean hardCore;
     private boolean done;
+    protected DataPackConfig dataPacks;
+    @Nullable
+    private Path tempDataPackDir;
     private boolean displayOptions;
     private Button createButton;
     private Button modeButton;
     private Button difficultyButton;
     private Button moreOptionsButton;
     private Button gameRulesButton;
+    private Button dataPacksButton;
     private Button commandsButton;
     private Component gameModeHelp1;
     private Component gameModeHelp2;
@@ -50,15 +77,15 @@ public class CreateWorldScreen extends Screen {
     private GameRules gameRules;
     public final WorldGenSettingsComponent worldGenSettingsComponent;
 
-    public CreateWorldScreen(@Nullable Screen screen, WorldData worldData) {
-        this(screen, new WorldGenSettingsComponent(worldData.getLevelSettings().worldGenSettings()));
-        LevelSettings levelSettings = worldData.getLevelSettings();
+    public CreateWorldScreen(@Nullable Screen screen, LevelSettings levelSettings, WorldGenSettings worldGenSettings, @Nullable Path path, RegistryAccess.RegistryHolder registryHolder) {
+        this(screen, new WorldGenSettingsComponent(registryHolder, worldGenSettings));
         this.initName = levelSettings.levelName();
         this.commands = levelSettings.allowCommands();
         this.commandsChanged = true;
         this.selectedDifficulty = levelSettings.difficulty();
         this.effectiveDifficulty = this.selectedDifficulty;
-        this.gameRules.assignFrom(worldData.getGameRules(), (MinecraftServer)null);
+        this.gameRules.assignFrom(levelSettings.gameRules(), (MinecraftServer)null);
+        this.dataPacks = levelSettings.getDataPackConfig();
         if (levelSettings.hardcore()) {
             this.gameMode = CreateWorldScreen.SelectedGameMode.HARDCORE;
         } else if (levelSettings.gameType().isSurvival()) {
@@ -67,6 +94,7 @@ public class CreateWorldScreen extends Screen {
             this.gameMode = CreateWorldScreen.SelectedGameMode.CREATIVE;
         }
 
+        this.tempDataPackDir = path;
     }
 
     public CreateWorldScreen(@Nullable Screen screen) {
@@ -78,6 +106,7 @@ public class CreateWorldScreen extends Screen {
         this.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
         this.selectedDifficulty = Difficulty.NORMAL;
         this.effectiveDifficulty = Difficulty.NORMAL;
+        this.dataPacks = DataPackConfig.DEFAULT;
         this.gameRules = new GameRules();
         this.lastScreen = screen;
         this.initName = I18n.get("selectWorld.newWorld");
@@ -103,7 +132,9 @@ public class CreateWorldScreen extends Screen {
             this.updateResultFolder();
         });
         this.children.add(this.nameEdit);
-        this.modeButton = (Button)this.addButton(new Button(this.width / 2 - 155, 100, 150, 20, new TranslatableComponent("selectWorld.gameMode"), (button) -> {
+        int i = this.width / 2 - 155;
+        int j = this.width / 2 + 5;
+        this.modeButton = (Button)this.addButton(new Button(i, 100, 150, 20, new TranslatableComponent("selectWorld.gameMode"), (button) -> {
             switch (this.gameMode) {
                 case SURVIVAL:
                     this.setGameMode(CreateWorldScreen.SelectedGameMode.HARDCORE);
@@ -125,7 +156,7 @@ public class CreateWorldScreen extends Screen {
                 return super.createNarrationMessage().append(". ").append(CreateWorldScreen.this.gameModeHelp1).append(" ").append(CreateWorldScreen.this.gameModeHelp2);
             }
         });
-        this.difficultyButton = (Button)this.addButton(new Button(this.width / 2 + 5, 100, 150, 20, new TranslatableComponent("options.difficulty"), (button) -> {
+        this.difficultyButton = (Button)this.addButton(new Button(j, 100, 150, 20, new TranslatableComponent("options.difficulty"), (button) -> {
             this.selectedDifficulty = this.selectedDifficulty.nextById();
             this.effectiveDifficulty = this.selectedDifficulty;
             button.queueNarration(250);
@@ -134,7 +165,7 @@ public class CreateWorldScreen extends Screen {
                 return (new TranslatableComponent("options.difficulty")).append(": ").append(CreateWorldScreen.this.effectiveDifficulty.getDisplayName());
             }
         });
-        this.commandsButton = (Button)this.addButton(new Button(this.width / 2 - 155, 151, 150, 20, new TranslatableComponent("selectWorld.allowCommands"), (button) -> {
+        this.commandsButton = (Button)this.addButton(new Button(i, 151, 150, 20, new TranslatableComponent("selectWorld.allowCommands"), (button) -> {
             this.commandsChanged = true;
             this.commands = !this.commands;
             button.queueNarration(250);
@@ -147,7 +178,10 @@ public class CreateWorldScreen extends Screen {
                 return super.createNarrationMessage().append(". ").append((Component)(new TranslatableComponent("selectWorld.allowCommands.info")));
             }
         });
-        this.gameRulesButton = (Button)this.addButton(new Button(this.width / 2 - 155, 185, 150, 20, new TranslatableComponent("selectWorld.gameRules"), (button) -> {
+        this.dataPacksButton = (Button)this.addButton(new Button(j, 151, 150, 20, new TranslatableComponent("selectWorld.dataPacks"), (button) -> {
+            this.openDataPackSelectionScreen();
+        }));
+        this.gameRulesButton = (Button)this.addButton(new Button(i, 185, 150, 20, new TranslatableComponent("selectWorld.gameRules"), (button) -> {
             this.minecraft.setScreen(new EditGameRulesScreen(this.gameRules.copy(), (optional) -> {
                 this.minecraft.setScreen(this);
                 optional.ifPresent((gameRules) -> {
@@ -156,14 +190,15 @@ public class CreateWorldScreen extends Screen {
             }));
         }));
         this.worldGenSettingsComponent.init(this, this.minecraft, this.font);
-        this.moreOptionsButton = (Button)this.addButton(new Button(this.width / 2 + 5, 185, 150, 20, new TranslatableComponent("selectWorld.moreWorldOptions"), (button) -> {
+        this.moreOptionsButton = (Button)this.addButton(new Button(j, 185, 150, 20, new TranslatableComponent("selectWorld.moreWorldOptions"), (button) -> {
             this.toggleDisplayOptions();
         }));
-        this.createButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
+        this.createButton = (Button)this.addButton(new Button(i, this.height - 28, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
             this.onCreate();
         }));
         this.createButton.active = !this.initName.isEmpty();
-        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addButton(new Button(j, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+            this.removeTempDataPackDir();
             this.minecraft.setScreen(this.lastScreen);
         }));
         this.updateDisplayOptions();
@@ -205,17 +240,19 @@ public class CreateWorldScreen extends Screen {
         this.minecraft.setScreen((Screen)null);
         if (!this.done) {
             this.done = true;
-            WorldGenSettings worldGenSettings = this.worldGenSettingsComponent.makeSettings(this.hardCore);
-            LevelSettings levelSettings2;
-            if (worldGenSettings.isDebug()) {
-                GameRules gameRules = new GameRules();
-                ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_DAYLIGHT)).set(false, (MinecraftServer)null);
-                levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), GameType.SPECTATOR, false, Difficulty.PEACEFUL, true, gameRules, worldGenSettings);
-            } else {
-                levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), this.gameMode.gameType, this.hardCore, this.effectiveDifficulty, this.commands && !this.hardCore, this.gameRules, worldGenSettings);
-            }
+            if (this.copyTempDataPackDirToNewWorld()) {
+                WorldGenSettings worldGenSettings = this.worldGenSettingsComponent.makeSettings(this.hardCore);
+                LevelSettings levelSettings2;
+                if (worldGenSettings.isDebug()) {
+                    GameRules gameRules = new GameRules();
+                    ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_DAYLIGHT)).set(false, (MinecraftServer)null);
+                    levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), GameType.SPECTATOR, false, Difficulty.PEACEFUL, true, gameRules, DataPackConfig.DEFAULT);
+                } else {
+                    levelSettings2 = new LevelSettings(this.nameEdit.getValue().trim(), this.gameMode.gameType, this.hardCore, this.effectiveDifficulty, this.commands && !this.hardCore, this.gameRules, this.dataPacks);
+                }
 
-            this.minecraft.selectLevel(this.resultFolder, levelSettings2);
+                this.minecraft.createLevel(this.resultFolder, levelSettings2, this.worldGenSettingsComponent.registryHolder(), worldGenSettings);
+            }
         }
     }
 
@@ -255,6 +292,7 @@ public class CreateWorldScreen extends Screen {
         this.modeButton.visible = !this.displayOptions;
         this.difficultyButton.visible = !this.displayOptions;
         if (this.worldGenSettingsComponent.isDebug()) {
+            this.dataPacksButton.visible = false;
             this.modeButton.active = false;
             if (this.oldGameMode == null) {
                 this.oldGameMode = this.gameMode;
@@ -269,6 +307,7 @@ public class CreateWorldScreen extends Screen {
             }
 
             this.commandsButton.visible = !this.displayOptions;
+            this.dataPacksButton.visible = !this.displayOptions;
         }
 
         this.worldGenSettingsComponent.setDisplayOptions(this.displayOptions);
@@ -300,6 +339,7 @@ public class CreateWorldScreen extends Screen {
             this.minecraft.setScreen(this.lastScreen);
         }
 
+        this.removeTempDataPackDir();
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -329,6 +369,233 @@ public class CreateWorldScreen extends Screen {
 
     protected <T extends AbstractWidget> T addButton(T abstractWidget) {
         return super.addButton(abstractWidget);
+    }
+
+    @Nullable
+    protected Path getTempDataPackDir() {
+        if (this.tempDataPackDir == null) {
+            try {
+                this.tempDataPackDir = Files.createTempDirectory("mcworld-");
+            } catch (IOException var2) {
+                LOGGER.warn((String)"Failed to create temporary dir", (Throwable)var2);
+                SystemToast.onPackCopyFailure(this.minecraft, this.resultFolder);
+                this.minecraft.setScreen(this.lastScreen);
+            }
+        }
+
+        return this.tempDataPackDir;
+    }
+
+    private void openDataPackSelectionScreen() {
+        Path path = this.getTempDataPackDir();
+        if (path != null) {
+            this.minecraft.setScreen(new DataPackSelectScreen(this, this.dataPacks, this::tryApplyNewDataPacks, path.toFile()));
+        }
+
+    }
+
+    private void tryApplyNewDataPacks(DataPackConfig dataPackConfig, PackRepository<Pack> packRepository) {
+        this.minecraft.tell(() -> {
+            this.minecraft.setScreen(new GenericDirtMessageScreen(new TranslatableComponent("dataPack.validation.working")));
+        });
+        ServerResources.loadResources(packRepository.openAllSelected(), Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), this.minecraft).handle((serverResources, throwable) -> {
+            if (throwable != null) {
+                LOGGER.warn("Failed to validate datapack", throwable);
+                this.minecraft.tell(() -> {
+                    this.minecraft.setScreen(new ConfirmScreen((bl) -> {
+                        if (bl) {
+                            this.openDataPackSelectionScreen();
+                        } else {
+                            this.dataPacks = DataPackConfig.DEFAULT;
+                            this.minecraft.setScreen(this);
+                        }
+
+                    }, new TranslatableComponent("dataPack.validation.failed"), TextComponent.EMPTY, new TranslatableComponent("dataPack.validation.back"), new TranslatableComponent("dataPack.validation.reset")));
+                });
+            } else {
+                this.minecraft.tell(() -> {
+                    this.dataPacks = dataPackConfig;
+                    this.minecraft.setScreen(this);
+                });
+            }
+
+            return null;
+        });
+    }
+
+    private void removeTempDataPackDir() {
+        if (this.tempDataPackDir != null) {
+            try {
+                Stream<Path> stream = Files.walk(this.tempDataPackDir);
+                Throwable var2 = null;
+
+                try {
+                    stream.sorted(Comparator.reverseOrder()).forEach((path) -> {
+                        try {
+                            Files.delete(path);
+                        } catch (IOException var2) {
+                            LOGGER.warn((String)"Failed to remove temporary file {}", (Object)path, (Object)var2);
+                        }
+
+                    });
+                } catch (Throwable var12) {
+                    var2 = var12;
+                    throw var12;
+                } finally {
+                    if (stream != null) {
+                        if (var2 != null) {
+                            try {
+                                stream.close();
+                            } catch (Throwable var11) {
+                                var2.addSuppressed(var11);
+                            }
+                        } else {
+                            stream.close();
+                        }
+                    }
+
+                }
+            } catch (IOException var14) {
+                LOGGER.warn((String)"Failed to list temporary dir {}", (Object)this.tempDataPackDir);
+            }
+
+            this.tempDataPackDir = null;
+        }
+
+    }
+
+    private static void copyBetweenDirs(Path path, Path path2, Path path3) {
+        try {
+            Util.copyBetweenDirs(path, path2, path3);
+        } catch (IOException var4) {
+            LOGGER.warn((String)"Failed to copy datapack file from {} to {}", (Object)path3, (Object)path2);
+            throw new OperationFailedException(var4);
+        }
+    }
+
+    private boolean copyTempDataPackDirToNewWorld() {
+        if (this.tempDataPackDir != null) {
+            try {
+                LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.resultFolder);
+                Throwable var2 = null;
+
+                try {
+                    Stream<Path> stream = Files.walk(this.tempDataPackDir);
+                    Throwable var4 = null;
+
+                    try {
+                        Path path = levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR);
+                        Files.createDirectories(path);
+                        stream.filter((pathx) -> {
+                            return !pathx.equals(this.tempDataPackDir);
+                        }).forEach((path2) -> {
+                            copyBetweenDirs(this.tempDataPackDir, path, path2);
+                        });
+                    } catch (Throwable var29) {
+                        var4 = var29;
+                        throw var29;
+                    } finally {
+                        if (stream != null) {
+                            if (var4 != null) {
+                                try {
+                                    stream.close();
+                                } catch (Throwable var28) {
+                                    var4.addSuppressed(var28);
+                                }
+                            } else {
+                                stream.close();
+                            }
+                        }
+
+                    }
+                } catch (Throwable var31) {
+                    var2 = var31;
+                    throw var31;
+                } finally {
+                    if (levelStorageAccess != null) {
+                        if (var2 != null) {
+                            try {
+                                levelStorageAccess.close();
+                            } catch (Throwable var27) {
+                                var2.addSuppressed(var27);
+                            }
+                        } else {
+                            levelStorageAccess.close();
+                        }
+                    }
+
+                }
+            } catch (OperationFailedException | IOException var33) {
+                LOGGER.warn((String)"Failed to copy datapacks to world {}", (Object)this.resultFolder, (Object)var33);
+                SystemToast.onPackCopyFailure(this.minecraft, this.resultFolder);
+                this.minecraft.setScreen(this.lastScreen);
+                this.removeTempDataPackDir();
+                return false;
+            }
+
+            this.removeTempDataPackDir();
+        }
+
+        return true;
+    }
+
+    @Nullable
+    public static Path createTempDataPackDirFromExistingWorld(Path path, Minecraft minecraft) {
+        MutableObject<Path> mutableObject = new MutableObject();
+
+        try {
+            Stream<Path> stream = Files.walk(path);
+            Throwable var4 = null;
+
+            try {
+                stream.filter((path2) -> {
+                    return !path2.equals(path);
+                }).forEach((path2) -> {
+                    Path path3 = (Path)mutableObject.getValue();
+                    if (path3 == null) {
+                        try {
+                            path3 = Files.createTempDirectory("mcworld-");
+                        } catch (IOException var5) {
+                            LOGGER.warn("Failed to create temporary dir");
+                            throw new OperationFailedException(var5);
+                        }
+
+                        mutableObject.setValue(path3);
+                    }
+
+                    copyBetweenDirs(path, path3, path2);
+                });
+            } catch (Throwable var14) {
+                var4 = var14;
+                throw var14;
+            } finally {
+                if (stream != null) {
+                    if (var4 != null) {
+                        try {
+                            stream.close();
+                        } catch (Throwable var13) {
+                            var4.addSuppressed(var13);
+                        }
+                    } else {
+                        stream.close();
+                    }
+                }
+
+            }
+        } catch (OperationFailedException | IOException var16) {
+            LOGGER.warn((String)"Failed to copy datapacks from world {}", (Object)path, (Object)var16);
+            SystemToast.onPackCopyFailure(minecraft, path.toString());
+            return null;
+        }
+
+        return (Path)mutableObject.getValue();
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class OperationFailedException extends RuntimeException {
+        public OperationFailedException(Throwable throwable) {
+            super(throwable);
+        }
     }
 
     @Environment(EnvType.CLIENT)

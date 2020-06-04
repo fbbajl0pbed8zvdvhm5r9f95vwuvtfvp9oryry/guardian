@@ -75,31 +75,30 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
             MemoryStack memoryStack = MemoryStack.stackPush();
             Throwable var3 = null;
 
-            Object var9;
+            IntBuffer intBuffer5;
             try {
                 IntBuffer intBuffer = memoryStack.mallocInt(1);
                 IntBuffer intBuffer2 = memoryStack.mallocInt(1);
                 IntBuffer intBuffer3 = memoryStack.mallocInt(1);
                 IntBuffer intBuffer4 = memoryStack.mallocInt(1);
                 int j = STBTruetype.stbtt_FindGlyphIndex(this.font, i);
-                if (j != 0) {
-                    STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(this.font, j, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
-                    int k = intBuffer3.get(0) - intBuffer.get(0);
-                    int l = intBuffer4.get(0) - intBuffer2.get(0);
-                    IntBuffer intBuffer5;
-                    if (k != 0 && l != 0) {
-                        intBuffer5 = memoryStack.mallocInt(1);
-                        IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-                        STBTruetype.stbtt_GetGlyphHMetrics(this.font, j, intBuffer5, intBuffer6);
-                        Glyph var13 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), (float)intBuffer5.get(0) * this.pointScale, (float)intBuffer6.get(0) * this.pointScale, j);
-                        return var13;
-                    }
-
-                    intBuffer5 = null;
-                    return intBuffer5;
+                if (j == 0) {
+                    Object var26 = null;
+                    return (Glyph)var26;
                 }
 
-                var9 = null;
+                STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(this.font, j, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
+                int k = intBuffer3.get(0) - intBuffer.get(0);
+                int l = intBuffer4.get(0) - intBuffer2.get(0);
+                if (k != 0 && l != 0) {
+                    intBuffer5 = memoryStack.mallocInt(1);
+                    IntBuffer intBuffer6 = memoryStack.mallocInt(1);
+                    STBTruetype.stbtt_GetGlyphHMetrics(this.font, j, intBuffer5, intBuffer6);
+                    Glyph var13 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), (float)intBuffer5.get(0) * this.pointScale, (float)intBuffer6.get(0) * this.pointScale, j);
+                    return var13;
+                }
+
+                intBuffer5 = null;
             } catch (Throwable var24) {
                 var3 = var24;
                 throw var24;
@@ -118,7 +117,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
             }
 
-            return (Glyph)var9;
+            return intBuffer5;
         }
     }
 

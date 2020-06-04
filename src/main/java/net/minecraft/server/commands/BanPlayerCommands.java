@@ -26,7 +26,7 @@ public class BanPlayerCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("ban").requires((commandSourceStack) -> {
-            return commandSourceStack.getServer().getPlayerList().getBans().isEnabled() && commandSourceStack.hasPermission(3);
+            return commandSourceStack.hasPermission(3);
         })).then(((RequiredArgumentBuilder)Commands.argument("targets", GameProfileArgument.gameProfile()).executes((commandContext) -> {
             return banPlayers((CommandSourceStack)commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"), (Component)null);
         })).then(Commands.argument("reason", MessageArgument.message()).executes((commandContext) -> {

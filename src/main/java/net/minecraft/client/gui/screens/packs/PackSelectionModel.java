@@ -1,0 +1,227 @@
+package net.minecraft.client.gui.screens.packs;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackCompatibility;
+import net.minecraft.server.packs.repository.PackSource;
+
+@Environment(EnvType.CLIENT)
+public class PackSelectionModel<T extends Pack> {
+    private final List<T> selected;
+    private final List<T> unselected;
+    private final BiConsumer<T, TextureManager> iconBinder;
+    private final Runnable onListChanged;
+    private final CommitHandler<T> output;
+
+    public PackSelectionModel(Runnable runnable, BiConsumer<T, TextureManager> biConsumer, Collection<T> collection, Collection<T> collection2, CommitHandler<T> commitHandler) {
+        this.onListChanged = runnable;
+        this.iconBinder = biConsumer;
+        this.selected = Lists.newArrayList((Iterable)collection);
+        this.unselected = Lists.newArrayList((Iterable)collection2);
+        this.output = commitHandler;
+    }
+
+    public Stream<Entry> getUnselected() {
+        return this.unselected.stream().map((pack) -> {
+            return new UnselectedPackEntry(pack);
+        });
+    }
+
+    public Stream<Entry> getSelected() {
+        return this.selected.stream().map((pack) -> {
+            return new SelectedPackEntry(pack);
+        });
+    }
+
+    public void commit(boolean bl) {
+        this.output.accept(ImmutableList.copyOf((Collection)this.selected), ImmutableList.copyOf((Collection)this.unselected), bl);
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface CommitHandler<T extends Pack> {
+        void accept(List<T> var1, List<T> var2, boolean var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    class UnselectedPackEntry extends PackSelectionModel<T>.EntryBase {
+        public UnselectedPackEntry(T pack) {
+            super(pack);
+        }
+
+        protected List<T> getSelfList() {
+            return PackSelectionModel.this.unselected;
+        }
+
+        protected List<T> getOtherList() {
+            return PackSelectionModel.this.selected;
+        }
+
+        public boolean isSelected() {
+            return false;
+        }
+
+        public void select() {
+            this.toggleSelection();
+        }
+
+        public void unselect() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class SelectedPackEntry extends PackSelectionModel<T>.EntryBase {
+        public SelectedPackEntry(T pack) {
+            super(pack);
+        }
+
+        protected List<T> getSelfList() {
+            return PackSelectionModel.this.selected;
+        }
+
+        protected List<T> getOtherList() {
+            return PackSelectionModel.this.unselected;
+        }
+
+        public boolean isSelected() {
+            return true;
+        }
+
+        public void select() {
+        }
+
+        public void unselect() {
+            this.toggleSelection();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    abstract class EntryBase implements Entry {
+        private final T pack;
+
+        public EntryBase(T pack) {
+            this.pack = pack;
+        }
+
+        protected abstract List<T> getSelfList();
+
+        protected abstract List<T> getOtherList();
+
+        public void bindIcon(TextureManager textureManager) {
+            PackSelectionModel.this.iconBinder.accept(this.pack, textureManager);
+        }
+
+        public PackCompatibility getCompatibility() {
+            return this.pack.getCompatibility();
+        }
+
+        public Component getTitle() {
+            return this.pack.getTitle();
+        }
+
+        public Component getDescription() {
+            return this.pack.getDescription();
+        }
+
+        public PackSource getPackSource() {
+            return this.pack.getPackSource();
+        }
+
+        public boolean isFixedPosition() {
+            return this.pack.isFixedPosition();
+        }
+
+        public boolean isRequired() {
+            return this.pack.isRequired();
+        }
+
+        protected void toggleSelection() {
+            this.getSelfList().remove(this.pack);
+            this.pack.getDefaultPosition().insert(this.getOtherList(), this.pack, Function.identity(), true);
+            PackSelectionModel.this.onListChanged.run();
+        }
+
+        protected void move(int i) {
+            List<T> list = this.getSelfList();
+            int j = list.indexOf(this.pack);
+            list.remove(j);
+            list.add(j + i, this.pack);
+            PackSelectionModel.this.onListChanged.run();
+        }
+
+        public boolean canMoveUp() {
+            List<T> list = this.getSelfList();
+            int i = list.indexOf(this.pack);
+            return i > 0 && !((Pack)list.get(i - 1)).isFixedPosition();
+        }
+
+        public void moveUp() {
+            this.move(-1);
+        }
+
+        public boolean canMoveDown() {
+            List<T> list = this.getSelfList();
+            int i = list.indexOf(this.pack);
+            return i >= 0 && i < list.size() - 1 && !((Pack)list.get(i + 1)).isFixedPosition();
+        }
+
+        public void moveDown() {
+            this.move(1);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface Entry {
+        void bindIcon(TextureManager var1);
+
+        PackCompatibility getCompatibility();
+
+        Component getTitle();
+
+        Component getDescription();
+
+        PackSource getPackSource();
+
+        default FormattedText getExtendedDescription() {
+            return this.getPackSource().decorate(this.getDescription());
+        }
+
+        boolean isFixedPosition();
+
+        boolean isRequired();
+
+        void select();
+
+        void unselect();
+
+        void moveUp();
+
+        void moveDown();
+
+        boolean isSelected();
+
+        default boolean canSelect() {
+            return !this.isSelected();
+        }
+
+        default boolean canUnselect() {
+            return this.isSelected() && !this.isRequired();
+        }
+
+        boolean canMoveUp();
+
+        boolean canMoveDown();
+    }
+}
+

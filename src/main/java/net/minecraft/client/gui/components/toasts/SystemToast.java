@@ -1,43 +1,52 @@
 package net.minecraft.client.gui.components.toasts;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import org.apache.commons.lang3.text.WordUtils;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
     private final SystemToastIds id;
-    private String title;
-    private String[] messageLines;
+    private FormattedText title;
+    private List<FormattedText> messageLines;
     private long lastChanged;
     private boolean changed;
     private final int width;
 
     public SystemToast(SystemToastIds systemToastIds, Component component, @Nullable Component component2) {
-        this(systemToastIds, component, component2 == null ? new String[0] : new String[]{component2.getString()}, 160);
+        this(systemToastIds, component, nullToEmpty(component2), 160);
     }
 
-    public static SystemToast multiline(SystemToastIds systemToastIds, Component component, Component component2) {
-        String[] strings = WordUtils.wrap(component2.getString(), 80).split("\n");
-        int i = Math.max(130, Arrays.stream(strings).mapToInt((string) -> {
-            return Minecraft.getInstance().font.width(string);
-        }).max().orElse(130));
-        return new SystemToast(systemToastIds, component, strings, i + 30);
+    public static SystemToast multiline(Minecraft minecraft, SystemToastIds systemToastIds, Component component, Component component2) {
+        Font font = minecraft.font;
+        List<FormattedText> list = font.getSplitter().splitLines((FormattedText)component2, 200, Style.EMPTY);
+        Stream var10001 = list.stream();
+        font.getClass();
+        int i = Math.max(200, var10001.mapToInt(font::width).max().orElse(200));
+        return new SystemToast(systemToastIds, component, list, i + 30);
     }
 
-    private SystemToast(SystemToastIds systemToastIds, Component component, String[] strings, int i) {
+    private SystemToast(SystemToastIds systemToastIds, Component component, List<FormattedText> list, int i) {
         this.id = systemToastIds;
-        this.title = component.getString();
-        this.messageLines = strings;
+        this.title = component;
+        this.messageLines = list;
         this.width = i;
+    }
+
+    private static ImmutableList<FormattedText> nullToEmpty(@Nullable Component component) {
+        return component == null ? ImmutableList.of() : ImmutableList.of(component);
     }
 
     public int width() {
@@ -55,10 +64,10 @@ public class SystemToast implements Toast {
         int i = this.width();
         int j = true;
         int p;
-        if (i == 160 && this.messageLines.length <= 1) {
+        if (i == 160 && this.messageLines.size() <= 1) {
             toastComponent.blit(poseStack, 0, 0, 0, 64, i, this.height());
         } else {
-            p = this.height() + Math.max(0, this.messageLines.length - 1) * 12;
+            p = this.height() + Math.max(0, this.messageLines.size() - 1) * 12;
             int m = true;
             int n = Math.min(4, p - 28);
             this.renderBackgroundRow(poseStack, toastComponent, i, 0, 0, 28);
@@ -71,13 +80,12 @@ public class SystemToast implements Toast {
         }
 
         if (this.messageLines == null) {
-            toastComponent.getMinecraft().font.draw(poseStack, (String)this.title, 18.0F, 12.0F, -256);
+            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.title, 18.0F, 12.0F, -256);
         } else {
-            toastComponent.getMinecraft().font.draw(poseStack, (String)this.title, 18.0F, 7.0F, -256);
+            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.title, 18.0F, 7.0F, -256);
 
-            for(p = 0; p < this.messageLines.length; ++p) {
-                String string = this.messageLines[p];
-                toastComponent.getMinecraft().font.draw(poseStack, (String)string, 18.0F, (float)(18 + p * 12), -1);
+            for(p = 0; p < this.messageLines.size(); ++p) {
+                toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)((FormattedText)this.messageLines.get(p)), 18.0F, (float)(18 + p * 12), -1);
             }
         }
 
@@ -97,8 +105,8 @@ public class SystemToast implements Toast {
     }
 
     public void reset(Component component, @Nullable Component component2) {
-        this.title = component.getString();
-        this.messageLines = component2 == null ? new String[0] : new String[]{component2.getString()};
+        this.title = component;
+        this.messageLines = nullToEmpty(component2);
         this.changed = true;
     }
 
@@ -128,6 +136,10 @@ public class SystemToast implements Toast {
         add(minecraft.getToasts(), SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE, new TranslatableComponent("selectWorld.delete_failure"), new TextComponent(string));
     }
 
+    public static void onPackCopyFailure(Minecraft minecraft, String string) {
+        add(minecraft.getToasts(), SystemToast.SystemToastIds.PACK_COPY_FAILURE, new TranslatableComponent("pack.copyFailure"), new TextComponent(string));
+    }
+
     @Environment(EnvType.CLIENT)
     public static enum SystemToastIds {
         TUTORIAL_HINT,
@@ -135,7 +147,8 @@ public class SystemToast implements Toast {
         WORLD_BACKUP,
         WORLD_GEN_SETTINGS_TRANSFER,
         PACK_LOAD_FAILURE,
-        WORLD_ACCESS_FAILURE;
+        WORLD_ACCESS_FAILURE,
+        PACK_COPY_FAILURE;
     }
 }
 

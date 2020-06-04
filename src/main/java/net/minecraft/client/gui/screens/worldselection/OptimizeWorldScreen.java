@@ -1,18 +1,22 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -20,11 +24,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Object2IntMap<ResourceKey<Level>> DIMENSION_COLORS = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
         object2IntOpenCustomHashMap.put(Level.OVERWORLD, -13408734);
         object2IntOpenCustomHashMap.put(Level.NETHER, -10075085);
@@ -34,15 +42,49 @@ public class OptimizeWorldScreen extends Screen {
     private final BooleanConsumer callback;
     private final WorldUpgrader upgrader;
 
-    public static OptimizeWorldScreen create(BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl) {
-        WorldData worldData = levelStorageAccess.getDataTag();
-        return new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData, bl);
+    @Nullable
+    public static OptimizeWorldScreen create(Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl) {
+        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
+
+        try {
+            Minecraft.ServerStem serverStem = minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess);
+            Throwable var7 = null;
+
+            OptimizeWorldScreen var10;
+            try {
+                WorldData worldData = serverStem.worldData();
+                levelStorageAccess.saveDataTag(registryHolder, worldData);
+                ImmutableSet<ResourceKey<Level>> immutableSet = worldData.worldGenSettings().levels();
+                var10 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, immutableSet);
+            } catch (Throwable var20) {
+                var7 = var20;
+                throw var20;
+            } finally {
+                if (serverStem != null) {
+                    if (var7 != null) {
+                        try {
+                            serverStem.close();
+                        } catch (Throwable var19) {
+                            var7.addSuppressed(var19);
+                        }
+                    } else {
+                        serverStem.close();
+                    }
+                }
+
+            }
+
+            return var10;
+        } catch (Exception var22) {
+            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var22);
+            return null;
+        }
     }
 
-    private OptimizeWorldScreen(BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, WorldData worldData, boolean bl) {
-        super(new TranslatableComponent("optimizeWorld.title", new Object[]{worldData.getLevelName()}));
+    private OptimizeWorldScreen(BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelSettings levelSettings, boolean bl, ImmutableSet<ResourceKey<Level>> immutableSet) {
+        super(new TranslatableComponent("optimizeWorld.title", new Object[]{levelSettings.levelName()}));
         this.callback = booleanConsumer;
-        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldData, bl);
+        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, immutableSet, bl);
     }
 
     protected void init() {
@@ -94,7 +136,7 @@ public class OptimizeWorldScreen extends Screen {
             int o = 0;
 
             int p;
-            for(UnmodifiableIterator var10 = this.upgrader.dimensionTypes().iterator(); var10.hasNext(); o += p) {
+            for(UnmodifiableIterator var10 = this.upgrader.levels().iterator(); var10.hasNext(); o += p) {
                 ResourceKey<Level> resourceKey = (ResourceKey)var10.next();
                 p = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (float)(l - k));
                 fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(resourceKey));

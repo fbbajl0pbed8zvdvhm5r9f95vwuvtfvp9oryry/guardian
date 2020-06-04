@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgableMob;
 import net.minecraft.world.entity.EntityType;
@@ -85,7 +86,7 @@ public class WanderingTrader extends AbstractVillager {
         return false;
     }
 
-    public boolean mobInteract(Player player, InteractionHand interactionHand) {
+    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.isTrading() && !this.isBaby()) {
             if (interactionHand == InteractionHand.MAIN_HAND) {
@@ -93,14 +94,14 @@ public class WanderingTrader extends AbstractVillager {
             }
 
             if (this.getOffers().isEmpty()) {
-                return super.mobInteract(player, interactionHand);
+                return InteractionResult.sidedSuccess(this.level.isClientSide);
             } else {
                 if (!this.level.isClientSide) {
                     this.setTradingPlayer(player);
                     this.openTradingScreen(player, this.getDisplayName(), 1);
                 }
 
-                return true;
+                return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
         } else {
             return super.mobInteract(player, interactionHand);

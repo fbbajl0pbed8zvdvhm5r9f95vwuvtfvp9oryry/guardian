@@ -28,11 +28,12 @@ public class ReloadCommand {
     private static Collection<String> discoverNewPacks(PackRepository<?> packRepository, WorldData worldData, Collection<String> collection) {
         packRepository.reload();
         Collection<String> collection2 = Lists.newArrayList((Iterable)collection);
-        Iterator var4 = packRepository.getAvailableIds().iterator();
+        Collection<String> collection3 = worldData.getDataPackConfig().getDisabled();
+        Iterator var5 = packRepository.getAvailableIds().iterator();
 
-        while(var4.hasNext()) {
-            String string = (String)var4.next();
-            if (!worldData.getDisabledDataPacks().contains(string) && !collection2.contains(string)) {
+        while(var5.hasNext()) {
+            String string = (String)var5.next();
+            if (!collection3.contains(string) && !collection2.contains(string)) {
                 collection2.add(string);
             }
         }

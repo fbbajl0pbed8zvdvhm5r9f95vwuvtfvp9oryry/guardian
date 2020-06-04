@@ -1,12 +1,21 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
+import com.google.gson.stream.JsonWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,14 +27,17 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.RegistryWriteOps;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.WorldData;
+import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,6 +45,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class EditWorldScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Gson WORLD_GEN_SETTINGS_GSON = (new GsonBuilder()).setPrettyPrinting().serializeNulls().disableHtmlEscaping().create();
     private Button renameButton;
     private final BooleanConsumer callback;
     private EditBox nameEdit;
@@ -79,17 +92,79 @@ public class EditWorldScreen extends Screen {
                     makeBackupAndShowToast(this.levelAccess);
                 }
 
-                this.minecraft.setScreen(OptimizeWorldScreen.create(this.callback, this.minecraft.getFixerUpper(), this.levelAccess, bl2));
+                this.minecraft.setScreen(OptimizeWorldScreen.create(this.minecraft, this.callback, this.minecraft.getFixerUpper(), this.levelAccess, bl2));
             }, new TranslatableComponent("optimizeWorld.confirm.title"), new TranslatableComponent("optimizeWorld.confirm.description"), true));
         }));
         this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
-            DataResult<String> dataResult = this.levelAccess.exportWorldGenSettings();
-            Component component = new TextComponent((String)dataResult.get().map(Function.identity(), DataResult.PartialResult::message));
-            Component component2 = new TranslatableComponent(dataResult.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
-            dataResult.error().ifPresent((partialResult) -> {
+            RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
+
+            DataResult dataResult4;
+            try {
+                Minecraft.ServerStem serverStem = this.minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, this.levelAccess);
+                Throwable var5 = null;
+
+                try {
+                    DynamicOps<JsonElement> dynamicOps = RegistryWriteOps.create(JsonOps.INSTANCE, registryHolder);
+                    DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, serverStem.worldData().worldGenSettings());
+                    dataResult4 = dataResult.flatMap((jsonElement) -> {
+                        Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
+
+                        try {
+                            JsonWriter jsonWriter = WORLD_GEN_SETTINGS_GSON.newJsonWriter(Files.newBufferedWriter(path, StandardCharsets.UTF_8));
+                            Throwable var4 = null;
+
+                            try {
+                                WORLD_GEN_SETTINGS_GSON.toJson(jsonElement, jsonWriter);
+                            } catch (Throwable var14) {
+                                var4 = var14;
+                                throw var14;
+                            } finally {
+                                if (jsonWriter != null) {
+                                    if (var4 != null) {
+                                        try {
+                                            jsonWriter.close();
+                                        } catch (Throwable var13) {
+                                            var4.addSuppressed(var13);
+                                        }
+                                    } else {
+                                        jsonWriter.close();
+                                    }
+                                }
+
+                            }
+                        } catch (JsonIOException | IOException var16) {
+                            return DataResult.error("Error writing file: " + var16.getMessage());
+                        }
+
+                        return DataResult.success(path.toString());
+                    });
+                } catch (Throwable var16) {
+                    var5 = var16;
+                    throw var16;
+                } finally {
+                    if (serverStem != null) {
+                        if (var5 != null) {
+                            try {
+                                serverStem.close();
+                            } catch (Throwable var15) {
+                                var5.addSuppressed(var15);
+                            }
+                        } else {
+                            serverStem.close();
+                        }
+                    }
+
+                }
+            } catch (ExecutionException | InterruptedException var18) {
+                dataResult4 = DataResult.error("Could not parse level data!");
+            }
+
+            Component component = new TextComponent((String)dataResult4.get().map(Function.identity(), DataResult.PartialResult::message));
+            Component component2 = new TranslatableComponent(dataResult4.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
+            dataResult4.error().ifPresent((partialResult) -> {
                 LOGGER.error((String)"Error exporting world settings: {}", (Object)partialResult);
             });
-            this.minecraft.getToasts().addToast(SystemToast.multiline(SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component2, component));
+            this.minecraft.getToasts().addToast(SystemToast.multiline(this.minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component2, component));
         }));
         this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, new TranslatableComponent("selectWorld.edit.save"), (buttonx) -> {
             this.onRename();
@@ -98,8 +173,8 @@ public class EditWorldScreen extends Screen {
             this.callback.accept(false);
         }));
         button.active = this.levelAccess.getIconFile().isFile();
-        WorldData worldData = this.levelAccess.getDataTag();
-        String string = worldData == null ? "" : worldData.getLevelName();
+        LevelSummary levelSummary = this.levelAccess.getSummary();
+        String string = levelSummary == null ? "" : levelSummary.getLevelName();
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 38, 200, 20, new TranslatableComponent("selectWorld.enterName"));
         this.nameEdit.setValue(string);
         this.nameEdit.setResponder((stringx) -> {

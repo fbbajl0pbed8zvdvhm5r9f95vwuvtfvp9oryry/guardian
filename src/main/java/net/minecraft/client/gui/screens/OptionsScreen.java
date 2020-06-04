@@ -3,19 +3,20 @@ package net.minecraft.client.gui.screens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.components.OptionButton;
 import net.minecraft.client.gui.screens.controls.ControlsScreen;
-import net.minecraft.client.gui.screens.resourcepacks.ResourcePackSelectScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
@@ -91,7 +92,12 @@ public class OptionsScreen extends Screen {
             this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
         }));
         this.addButton(new Button(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, new TranslatableComponent("options.resourcepack"), (button) -> {
-            this.minecraft.setScreen(new ResourcePackSelectScreen(this, this.options));
+            Minecraft var10000 = this.minecraft;
+            Options var10004 = this.options;
+            PackRepository var10005 = this.minecraft.getResourcePackRepository();
+            Minecraft var10006 = this.minecraft;
+            var10006.getClass();
+            var10000.setScreen(new ResourcePackSelectScreen(this, var10004, var10005, var10006::reloadResourcePacks));
         }));
         this.addButton(new Button(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, new TranslatableComponent("options.accessibility.title"), (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));

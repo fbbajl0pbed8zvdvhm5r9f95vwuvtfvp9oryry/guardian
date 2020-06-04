@@ -93,11 +93,11 @@ public class Blaze extends Monster {
         super.aiStep();
     }
 
-    protected void customServerAiStep() {
-        if (this.isInWaterRainOrBubble()) {
-            this.hurt(DamageSource.DROWN, 1.0F);
-        }
+    public boolean isSensitiveToWater() {
+        return true;
+    }
 
+    protected void customServerAiStep() {
         --this.nextHeightOffsetChangeTick;
         if (this.nextHeightOffsetChangeTick <= 0) {
             this.nextHeightOffsetChangeTick = 100;

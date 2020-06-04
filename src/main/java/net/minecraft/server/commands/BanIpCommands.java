@@ -29,7 +29,7 @@ public class BanIpCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("ban-ip").requires((commandSourceStack) -> {
-            return commandSourceStack.getServer().getPlayerList().getIpBans().isEnabled() && commandSourceStack.hasPermission(3);
+            return commandSourceStack.hasPermission(3);
         })).then(((RequiredArgumentBuilder)Commands.argument("target", StringArgumentType.word()).executes((commandContext) -> {
             return banIpOrName((CommandSourceStack)commandContext.getSource(), StringArgumentType.getString(commandContext, "target"), (Component)null);
         })).then(Commands.argument("reason", MessageArgument.message()).executes((commandContext) -> {

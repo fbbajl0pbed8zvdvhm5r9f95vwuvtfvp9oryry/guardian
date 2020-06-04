@@ -2,16 +2,19 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
+import java.util.Objects;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.DimensionType;
 
 public interface RegistryAccess {
+    <E> Optional<WritableRegistry<E>> registry(ResourceKey<Registry<E>> var1);
+
     @Environment(EnvType.CLIENT)
     Registry<DimensionType> dimensionTypes();
 
-    @Environment(EnvType.CLIENT)
     static RegistryHolder builtin() {
         return DimensionType.registerBuiltin(new RegistryHolder());
     }
@@ -32,13 +35,16 @@ public interface RegistryAccess {
             this.dimensionTypes.register(resourceKey, dimensionType);
         }
 
-        @Environment(EnvType.CLIENT)
+        public <E> Optional<WritableRegistry<E>> registry(ResourceKey<Registry<E>> resourceKey) {
+            return Objects.equals(resourceKey, Registry.DIMENSION_TYPE_REGISTRY) ? Optional.of(this.dimensionTypes) : Optional.empty();
+        }
+
         public Registry<DimensionType> dimensionTypes() {
             return this.dimensionTypes;
         }
 
         static {
-            CODEC = MappedRegistry.codec(Registry.DIMENSION_TYPE_REGISTRY, Lifecycle.experimental(), DimensionType.CODEC).xmap(RegistryHolder::new, (registryHolder) -> {
+            CODEC = MappedRegistry.networkCodec(Registry.DIMENSION_TYPE_REGISTRY, Lifecycle.experimental(), DimensionType.DIRECT_CODEC).xmap(RegistryHolder::new, (registryHolder) -> {
                 return registryHolder.dimensionTypes;
             }).fieldOf("dimension").codec();
         }

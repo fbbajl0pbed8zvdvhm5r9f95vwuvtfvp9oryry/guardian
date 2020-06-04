@@ -18,8 +18,6 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Blaze;
-import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +38,7 @@ import net.minecraft.world.phys.HitResult;
     itf = ItemSupplier.class
 )})
 public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplier {
-    public static final Predicate<LivingEntity> WATER_SENSITIVE = ThrownPotion::isWaterSensitiveEntity;
+    public static final Predicate<LivingEntity> WATER_SENSITIVE = LivingEntity::isSensitiveToWater;
 
     public ThrownPotion(EntityType<? extends ThrownPotion> entityType, Level level) {
         super(entityType, level);
@@ -118,7 +116,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             while(var3.hasNext()) {
                 LivingEntity livingEntity = (LivingEntity)var3.next();
                 double d = this.distanceToSqr(livingEntity);
-                if (d < 16.0 && isWaterSensitiveEntity(livingEntity)) {
+                if (d < 16.0 && livingEntity.isSensitiveToWater()) {
                     livingEntity.hurt(DamageSource.indirectMagic(livingEntity, this.getOwner()), 1.0F);
                 }
             }
@@ -211,10 +209,6 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             this.level.setBlockAndUpdate(blockPos, (BlockState)blockState.setValue(CampfireBlock.LIT, false));
         }
 
-    }
-
-    private static boolean isWaterSensitiveEntity(LivingEntity livingEntity) {
-        return livingEntity instanceof EnderMan || livingEntity instanceof Blaze;
     }
 }
 

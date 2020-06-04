@@ -32,7 +32,7 @@ public class PoiSection {
 
     public static Codec<PoiSection> codec(Runnable runnable) {
         Codec var10000 = RecordCodecBuilder.create((instance) -> {
-            return instance.group(RecordCodecBuilder.point(runnable), Codec.BOOL.fieldOf("Valid").forGetter((poiSection) -> {
+            return instance.group(RecordCodecBuilder.point(runnable), Codec.BOOL.optionalFieldOf("Valid", false).forGetter((poiSection) -> {
                 return poiSection.isValid;
             }), PoiRecord.codec(runnable).listOf().fieldOf("Records").forGetter((poiSection) -> {
                 return ImmutableList.copyOf((Collection)poiSection.records.values());

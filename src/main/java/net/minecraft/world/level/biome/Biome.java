@@ -492,6 +492,7 @@ public class Biome {
         return this.downfall;
     }
 
+    @Environment(EnvType.CLIENT)
     public Component getName() {
         return new TranslatableComponent(this.getDescriptionId());
     }
@@ -514,10 +515,6 @@ public class Biome {
 
     public BiomeSpecialEffects getSpecialEffects() {
         return this.specialEffects;
-    }
-
-    public final BiomeCategory getBiomeCategory() {
-        return this.biomeCategory;
     }
 
     @Environment(EnvType.CLIENT)
@@ -555,6 +552,10 @@ public class Biome {
         return this.specialEffects.getBackgroundMusic();
     }
 
+    public final BiomeCategory getBiomeCategory() {
+        return this.biomeCategory;
+    }
+
     public ConfiguredSurfaceBuilder<?> getSurfaceBuilder() {
         return this.surfaceBuilder;
     }
@@ -574,7 +575,7 @@ public class Biome {
 
     public static class ClimateParameters {
         public static final Codec<ClimateParameters> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.FLOAT.fieldOf("temparature").forGetter((climateParameters) -> {
+            return instance.group(Codec.FLOAT.fieldOf("temperature").forGetter((climateParameters) -> {
                 return climateParameters.temperature;
             }), Codec.FLOAT.fieldOf("humidity").forGetter((climateParameters) -> {
                 return climateParameters.humidity;

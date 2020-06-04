@@ -1,5 +1,6 @@
 package net.minecraft.server.packs.resources;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -19,7 +20,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.Pack;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.Unit;
 import org.apache.logging.log4j.LogManager;
@@ -31,18 +32,18 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     private final List<PreparableReloadListener> listeners = Lists.newArrayList();
     private final List<PreparableReloadListener> recentlyRegistered = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();
-    private final List<Pack> packs = Lists.newArrayList();
+    private final List<PackResources> packs = Lists.newArrayList();
     private final PackType type;
 
     public SimpleReloadableResourceManager(PackType packType) {
         this.type = packType;
     }
 
-    public void add(Pack pack) {
-        this.packs.add(pack);
+    public void add(PackResources packResources) {
+        this.packs.add(packResources);
 
         FallbackResourceManager fallbackResourceManager;
-        for(Iterator var2 = pack.getNamespaces(this.type).iterator(); var2.hasNext(); fallbackResourceManager.add(pack)) {
+        for(Iterator var2 = packResources.getNamespaces(this.type).iterator(); var2.hasNext(); fallbackResourceManager.add(packResources)) {
             String string = (String)var2.next();
             this.namespaces.add(string);
             fallbackResourceManager = (FallbackResourceManager)this.namespacedPacks.get(string);
@@ -83,6 +84,11 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
     }
 
+    public Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate) {
+        ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
+        return (Collection)(resourceManager != null ? resourceManager.listResources(resourceLocation.getPath(), predicate) : ImmutableSet.of());
+    }
+
     public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
         Set<ResourceLocation> set = Sets.newHashSet();
         Iterator var4 = this.namespacedPacks.values().iterator();
@@ -100,7 +106,12 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     private void clear() {
         this.namespacedPacks.clear();
         this.namespaces.clear();
+        this.packs.forEach(PackResources::close);
         this.packs.clear();
+    }
+
+    public void close() {
+        this.clear();
     }
 
     public void registerReloadListener(PreparableReloadListener preparableReloadListener) {
@@ -120,19 +131,21 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         return (ReloadInstance)reloadInstance2;
     }
 
-    public ReloadInstance createFullReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<Pack> list) {
+    public ReloadInstance createFullReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list) {
         this.clear();
-        LOGGER.info("Reloading ResourceManager: {}", list.stream().map(Pack::getName).collect(Collectors.joining(", ")));
+        LOGGER.info("Reloading ResourceManager: {}", () -> {
+            return (String)list.stream().map(PackResources::getName).collect(Collectors.joining(", "));
+        });
         Iterator var5 = list.iterator();
 
         while(var5.hasNext()) {
-            Pack pack = (Pack)var5.next();
+            PackResources packResources = (PackResources)var5.next();
 
             try {
-                this.add(pack);
+                this.add(packResources);
             } catch (Exception var8) {
-                LOGGER.error((String)"Failed to add resource pack {}", (Object)pack.getName(), (Object)var8);
-                return new FailingReloadInstance(new ResourcePackLoadingFailure(pack, var8));
+                LOGGER.error((String)"Failed to add resource pack {}", (Object)packResources.getName(), (Object)var8);
+                return new FailingReloadInstance(new ResourcePackLoadingFailure(packResources, var8));
             }
         }
 
@@ -140,7 +153,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     @Environment(EnvType.CLIENT)
-    public Stream<Pack> listPacks() {
+    public Stream<PackResources> listPacks() {
         return this.packs.stream();
     }
 
@@ -180,15 +193,15 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     public static class ResourcePackLoadingFailure extends RuntimeException {
-        private final Pack pack;
+        private final PackResources pack;
 
-        public ResourcePackLoadingFailure(Pack pack, Throwable throwable) {
-            super(pack.getName(), throwable);
-            this.pack = pack;
+        public ResourcePackLoadingFailure(PackResources packResources, Throwable throwable) {
+            super(packResources.getName(), throwable);
+            this.pack = packResources;
         }
 
         @Environment(EnvType.CLIENT)
-        public Pack getPack() {
+        public PackResources getPack() {
             return this.pack;
         }
     }

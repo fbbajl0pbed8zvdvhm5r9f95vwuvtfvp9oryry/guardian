@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -90,7 +92,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                     level.removeBlock(blockPos2, false);
                 }
 
-                level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
+                level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), (ExplosionDamageCalculator)null, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
                 return InteractionResult.SUCCESS;
             } else if ((Boolean)blockState.getValue(OCCUPIED)) {
                 if (!this.kickVillagerOutOfBed(level, blockPos)) {
@@ -263,9 +265,17 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 if ((double)blockPos.getY() - d > 2.0) {
                     return Optional.empty();
                 } else {
-                    float f = entityType.getWidth() / 2.0F;
                     Vec3 vec3 = new Vec3((double)mutableBlockPos.getX() + 0.5, d, (double)mutableBlockPos.getZ() + 0.5);
-                    return levelReader.noCollision(new AABB(vec3.x - (double)f, vec3.y, vec3.z - (double)f, vec3.x + (double)f, vec3.y + (double)entityType.getHeight(), vec3.z + (double)f)) ? Optional.of(vec3) : Optional.empty();
+                    AABB aABB = entityType.getAABB(vec3.x, vec3.y, vec3.z);
+                    if (levelReader.noCollision(aABB)) {
+                        Stream var10000 = levelReader.getBlockStates(aABB.expandTowards(0.0, -0.20000000298023224, 0.0));
+                        entityType.getClass();
+                        if (var10000.noneMatch(entityType::isBlockDangerous)) {
+                            return Optional.of(vec3);
+                        }
+                    }
+
+                    return Optional.empty();
                 }
             }
         }

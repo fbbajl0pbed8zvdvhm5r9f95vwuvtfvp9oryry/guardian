@@ -1,14 +1,18 @@
 package net.minecraft.client;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -205,10 +209,26 @@ public abstract class Option {
         return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.chatVisibility.getKey())));
     });
     public static final CycleOption GRAPHICS = new CycleOption("options.graphics", (options, integer) -> {
-        options.fancyGraphics = !options.fancyGraphics;
+        options.graphicsMode = options.graphicsMode.cycleNext();
+        if (options.graphicsMode == GraphicsStatus.FABULOUS && !GlStateManager.supportsFramebufferBlit()) {
+            options.graphicsMode = GraphicsStatus.FAST;
+        }
+
         Minecraft.getInstance().levelRenderer.allChanged();
     }, (options, cycleOption) -> {
-        return options.fancyGraphics ? cycleOption.createCaption().append((Component)(new TranslatableComponent("options.graphics.fancy"))) : cycleOption.createCaption().append((Component)(new TranslatableComponent("options.graphics.fast")));
+        switch (options.graphicsMode) {
+            case FAST:
+                cycleOption.setTooltip("options.graphics.fast.tooltip");
+                break;
+            case FANCY:
+                cycleOption.setTooltip("options.graphics.fancy.tooltip");
+                break;
+            case FABULOUS:
+                cycleOption.setTooltip("options.graphics.fabulous.tooltip");
+        }
+
+        TranslatableComponent translatableComponent = new TranslatableComponent(options.graphicsMode.getKey());
+        return options.graphicsMode == GraphicsStatus.FABULOUS ? cycleOption.createCaption().append((Component)(new TextComponent("")).append(translatableComponent).withStyle(ChatFormatting.ITALIC)) : cycleOption.createCaption().append((Component)translatableComponent);
     });
     public static final CycleOption GUI_SCALE = new CycleOption("options.guiScale", (options, integer) -> {
         options.guiScale = Integer.remainderUnsigned(options.guiScale + integer, Minecraft.getInstance().getWindow().calculateScale(0, Minecraft.getInstance().isEnforceUnicode()) + 1);
@@ -239,6 +259,10 @@ public abstract class Option {
     });
     public static final CycleOption RENDER_CLOUDS = new CycleOption("options.renderClouds", (options, integer) -> {
         options.renderClouds = CloudStatus.byId(options.renderClouds.getId() + integer);
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().levelRenderer.getCloudsTarget().clear(Minecraft.ON_OSX);
+        }
+
     }, (options, cycleOption) -> {
         return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.renderClouds.getKey())));
     });
@@ -361,15 +385,25 @@ public abstract class Option {
         options.bobView = boolean_;
     });
     private final String captionId;
+    private Optional<TranslatableComponent> toolTip;
 
     public Option(String string) {
         this.captionId = string;
+        this.toolTip = Optional.empty();
     }
 
     public abstract AbstractWidget createButton(Options var1, int var2, int var3, int var4);
 
     public MutableComponent createCaption() {
         return (new TranslatableComponent(this.captionId)).append(": ");
+    }
+
+    public void setTooltip(String string) {
+        this.toolTip = Optional.of(new TranslatableComponent(string));
+    }
+
+    public Optional<TranslatableComponent> getTooltip() {
+        return this.toolTip;
     }
 }
 

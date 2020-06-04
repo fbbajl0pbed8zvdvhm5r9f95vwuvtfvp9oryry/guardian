@@ -15,9 +15,9 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected final ResourceLocation location;
     protected float volume;
     protected float pitch;
-    protected float x;
-    protected float y;
-    protected float z;
+    protected double x;
+    protected double y;
+    protected double z;
     protected boolean looping;
     protected int delay;
     protected SoundInstance.Attenuation attenuation;
@@ -75,15 +75,15 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         return this.pitch * this.sound.getPitch();
     }
 
-    public float getX() {
+    public double getX() {
         return this.x;
     }
 
-    public float getY() {
+    public double getY() {
         return this.y;
     }
 
-    public float getZ() {
+    public double getZ() {
         return this.z;
     }
 

@@ -34,13 +34,34 @@ public abstract class RenderStateShard {
     protected static final TransparencyStateShard LIGHTNING_TRANSPARENCY = new TransparencyStateShard("lightning_transparency", () -> {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+        }
+
     }, () -> {
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        }
+
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
     });
     protected static final TransparencyStateShard GLINT_TRANSPARENCY = new TransparencyStateShard("glint_transparency", () -> {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().levelRenderer.getItemEntityTarget().bindWrite(false);
+        }
+
+    }, () -> {
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        }
+
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
+    protected static final TransparencyStateShard GLINT_DIRECT_TRANSPARENCY = new TransparencyStateShard("glint_gui_transparency", () -> {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
     }, () -> {
@@ -59,14 +80,33 @@ public abstract class RenderStateShard {
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
     }, () -> {
         RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
+    protected static final TransparencyStateShard DRAGON_EXPLOSION_TRANSPARENCY = new TransparencyStateShard("dragon_explosion_transparency", () -> {
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+        }
+
+    }, () -> {
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        }
+
     });
     protected static final TransparencyStateShard ITEM_TRANSPARENCY = new TransparencyStateShard("item_transparency", () -> {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        Minecraft.getInstance().levelRenderer.getItemEntityTarget().bindWrite(false);
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().levelRenderer.getItemEntityTarget().bindWrite(false);
+        }
+
     }, () -> {
-        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        if (Minecraft.useShaderTransparency()) {
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+        }
+
         RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
     });
     protected static final AlphaStateShard NO_ALPHA = new AlphaStateShard(0.0F);
     protected static final AlphaStateShard DEFAULT_ALPHA = new AlphaStateShard(0.003921569F);
@@ -233,24 +273,48 @@ public abstract class RenderStateShard {
             Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         });
         TRANSLUCENT_TARGET = new OutputStateShard("translucent_target", () -> {
-            Minecraft.getInstance().levelRenderer.getTranslucentTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().levelRenderer.getTranslucentTarget().bindWrite(false);
+            }
+
         }, () -> {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            }
+
         });
         PARTICLES_TARGET = new OutputStateShard("particles_target", () -> {
-            Minecraft.getInstance().levelRenderer.getParticlesTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().levelRenderer.getParticlesTarget().bindWrite(false);
+            }
+
         }, () -> {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            }
+
         });
         WEATHER_TARGET = new OutputStateShard("weather_target", () -> {
-            Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().levelRenderer.getWeatherTarget().bindWrite(false);
+            }
+
         }, () -> {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            }
+
         });
         CLOUDS_TARGET = new OutputStateShard("clouds_target", () -> {
-            Minecraft.getInstance().levelRenderer.getCloudsTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().levelRenderer.getCloudsTarget().bindWrite(false);
+            }
+
         }, () -> {
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            if (Minecraft.useShaderTransparency()) {
+                Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            }
+
         });
         DEFAULT_LINE = new LineStateShard(OptionalDouble.of(1.0));
     }

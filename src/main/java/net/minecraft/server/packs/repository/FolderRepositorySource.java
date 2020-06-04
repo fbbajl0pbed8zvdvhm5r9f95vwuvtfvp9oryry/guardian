@@ -2,11 +2,11 @@ package net.minecraft.server.packs.repository;
 
 import java.io.File;
 import java.io.FileFilter;
-import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.server.packs.FileResourcePack;
-import net.minecraft.server.packs.FolderResourcePack;
-import net.minecraft.server.packs.Pack;
+import net.minecraft.server.packs.FilePackResources;
+import net.minecraft.server.packs.FolderPackResources;
+import net.minecraft.server.packs.PackResources;
 
 public class FolderRepositorySource implements RepositorySource {
     private static final FileFilter RESOURCEPACK_FILTER = (file) -> {
@@ -15,12 +15,14 @@ public class FolderRepositorySource implements RepositorySource {
         return bl || bl2;
     };
     private final File folder;
+    private final PackSource packSource;
 
-    public FolderRepositorySource(File file) {
+    public FolderRepositorySource(File file, PackSource packSource) {
         this.folder = file;
+        this.packSource = packSource;
     }
 
-    public <T extends UnopenedPack> void loadPacks(Map<String, T> map, UnopenedPack.UnopenedPackConstructor<T> unopenedPackConstructor) {
+    public <T extends Pack> void loadPacks(Consumer<T> consumer, Pack.PackConstructor<T> packConstructor) {
         if (!this.folder.isDirectory()) {
             this.folder.mkdirs();
         }
@@ -33,20 +35,20 @@ public class FolderRepositorySource implements RepositorySource {
             for(int var6 = 0; var6 < var5; ++var6) {
                 File file = var4[var6];
                 String string = "file/" + file.getName();
-                T unopenedPack = UnopenedPack.create(string, false, this.createSupplier(file), unopenedPackConstructor, UnopenedPack.Position.TOP);
-                if (unopenedPack != null) {
-                    map.put(string, unopenedPack);
+                T pack = Pack.create(string, false, this.createSupplier(file), packConstructor, Pack.Position.TOP, this.packSource);
+                if (pack != null) {
+                    consumer.accept(pack);
                 }
             }
 
         }
     }
 
-    private Supplier<Pack> createSupplier(File file) {
+    private Supplier<PackResources> createSupplier(File file) {
         return file.isDirectory() ? () -> {
-            return new FolderResourcePack(file);
+            return new FolderPackResources(file);
         } : () -> {
-            return new FileResourcePack(file);
+            return new FilePackResources(file);
         };
     }
 }

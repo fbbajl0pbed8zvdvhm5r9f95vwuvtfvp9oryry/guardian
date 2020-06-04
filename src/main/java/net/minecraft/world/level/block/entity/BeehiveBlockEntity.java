@@ -79,7 +79,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                     Bee bee = (Bee)entity;
                     if (player.position().distanceToSqr(entity.position()) <= 16.0) {
                         if (!this.isSedated()) {
-                            bee.makeAngry(player);
+                            bee.setTarget(player);
                         } else {
                             bee.setStayOutOfHiveCountdown(400);
                         }
@@ -169,11 +169,10 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                                 bee.setSavedFlowerPos(this.savedFlowerPos);
                             }
 
-                            int i;
                             if (beeReleaseStatus == BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED) {
                                 bee.dropOffNectar();
                                 if (blockState.getBlock().is((Tag)BlockTags.BEEHIVES)) {
-                                    i = getHoneyLevel(blockState);
+                                    int i = getHoneyLevel(blockState);
                                     if (i < 5) {
                                         int j = this.level.random.nextInt(100) == 0 ? 2 : 1;
                                         if (i + j > 5) {
@@ -185,10 +184,7 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
                                 }
                             }
 
-                            i = beeData.ticksInHive;
-                            bee.ageUp(i);
-                            bee.setInLoveTime(Math.max(0, bee.getInLoveTime() - i));
-                            bee.resetTicksWithoutNectarSinceExitingHive();
+                            this.setBeeReleaseData(beeData.ticksInHive, bee);
                             if (list != null) {
                                 list.add(bee);
                             }
@@ -211,23 +207,33 @@ public class BeehiveBlockEntity extends BlockEntity implements TickableBlockEnti
         }
     }
 
+    private void setBeeReleaseData(int i, Bee bee) {
+        int j = bee.getAge();
+        if (j < 0) {
+            bee.setAge(Math.min(0, j + i));
+        } else if (j > 0) {
+            bee.setAge(Math.max(0, j - i));
+        }
+
+        bee.setInLoveTime(Math.max(0, bee.getInLoveTime() - i));
+        bee.resetTicksWithoutNectarSinceExitingHive();
+    }
+
     private boolean hasSavedFlowerPos() {
         return this.savedFlowerPos != null;
     }
 
     private void tickOccupants() {
         Iterator<BeeData> iterator = this.stored.iterator();
-        BlockState blockState = this.getBlockState();
 
-        while(iterator.hasNext()) {
-            BeeData beeData = (BeeData)iterator.next();
+        BeeData beeData;
+        for(BlockState blockState = this.getBlockState(); iterator.hasNext(); beeData.ticksInHive++) {
+            beeData = (BeeData)iterator.next();
             if (beeData.ticksInHive > beeData.minOccupationTicks) {
                 BeeReleaseStatus beeReleaseStatus = beeData.entityData.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
                 if (this.releaseOccupant(blockState, beeData, (List)null, beeReleaseStatus)) {
                     iterator.remove();
                 }
-            } else {
-                beeData.ticksInHive++;
             }
         }
 

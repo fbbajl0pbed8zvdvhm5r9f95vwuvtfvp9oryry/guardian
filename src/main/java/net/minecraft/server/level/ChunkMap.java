@@ -69,7 +69,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.boss.EnderDragonPart;
-import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
@@ -974,30 +973,28 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     protected void addEntity(Entity entity) {
         if (!(entity instanceof EnderDragonPart)) {
-            if (!(entity instanceof LightningBolt)) {
-                EntityType<?> entityType = entity.getType();
-                int i = entityType.clientTrackingRange() * 16;
-                int j = entityType.updateInterval();
-                if (this.entityMap.containsKey(entity.getId())) {
-                    throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Entity is already tracked!"));
-                } else {
-                    TrackedEntity trackedEntity = new TrackedEntity(entity, i, j, entityType.trackDeltas());
-                    this.entityMap.put(entity.getId(), trackedEntity);
-                    trackedEntity.updatePlayers(this.level.players());
-                    if (entity instanceof ServerPlayer) {
-                        ServerPlayer serverPlayer = (ServerPlayer)entity;
-                        this.updatePlayerStatus(serverPlayer, true);
-                        ObjectIterator var7 = this.entityMap.values().iterator();
+            EntityType<?> entityType = entity.getType();
+            int i = entityType.clientTrackingRange() * 16;
+            int j = entityType.updateInterval();
+            if (this.entityMap.containsKey(entity.getId())) {
+                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Entity is already tracked!"));
+            } else {
+                TrackedEntity trackedEntity = new TrackedEntity(entity, i, j, entityType.trackDeltas());
+                this.entityMap.put(entity.getId(), trackedEntity);
+                trackedEntity.updatePlayers(this.level.players());
+                if (entity instanceof ServerPlayer) {
+                    ServerPlayer serverPlayer = (ServerPlayer)entity;
+                    this.updatePlayerStatus(serverPlayer, true);
+                    ObjectIterator var7 = this.entityMap.values().iterator();
 
-                        while(var7.hasNext()) {
-                            TrackedEntity trackedEntity2 = (TrackedEntity)var7.next();
-                            if (trackedEntity2.entity != serverPlayer) {
-                                trackedEntity2.updatePlayer(serverPlayer);
-                            }
+                    while(var7.hasNext()) {
+                        TrackedEntity trackedEntity2 = (TrackedEntity)var7.next();
+                        if (trackedEntity2.entity != serverPlayer) {
+                            trackedEntity2.updatePlayer(serverPlayer);
                         }
                     }
-
                 }
+
             }
         }
     }

@@ -439,6 +439,10 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         return bl;
     }
 
+    private void bindEntryToSelf(Entry<E> entry) {
+        entry.list = this;
+    }
+
     @Environment(EnvType.CLIENT)
     class TrackedList extends AbstractList<E> {
         private final List<E> delegate;
@@ -457,13 +461,13 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
 
         public E set(int i, E entry) {
             E entry2 = (Entry)this.delegate.set(i, entry);
-            entry.list = AbstractSelectionList.this;
+            AbstractSelectionList.this.bindEntryToSelf(entry);
             return entry2;
         }
 
         public void add(int i, E entry) {
             this.delegate.add(i, entry);
-            entry.list = AbstractSelectionList.this;
+            AbstractSelectionList.this.bindEntryToSelf(entry);
         }
 
         public E remove(int i) {
@@ -474,7 +478,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends Entry<E>> implements GuiEventListener {
         @Deprecated
-        AbstractSelectionList<E> list;
+        private AbstractSelectionList<E> list;
 
         public abstract void render(PoseStack var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, boolean var9, float var10);
 

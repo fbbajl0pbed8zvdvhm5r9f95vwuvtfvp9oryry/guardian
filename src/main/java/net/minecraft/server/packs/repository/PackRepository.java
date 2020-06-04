@@ -14,21 +14,21 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.server.packs.Pack;
+import net.minecraft.server.packs.PackResources;
 
-public class PackRepository<T extends UnopenedPack> implements AutoCloseable {
+public class PackRepository<T extends Pack> implements AutoCloseable {
     private final Set<RepositorySource> sources;
     private Map<String, T> available = ImmutableMap.of();
     private List<T> selected = ImmutableList.of();
-    private final UnopenedPack.UnopenedPackConstructor<T> constructor;
+    private final Pack.PackConstructor<T> constructor;
 
-    public PackRepository(UnopenedPack.UnopenedPackConstructor<T> unopenedPackConstructor, RepositorySource... repositorySources) {
-        this.constructor = unopenedPackConstructor;
+    public PackRepository(Pack.PackConstructor<T> packConstructor, RepositorySource... repositorySources) {
+        this.constructor = packConstructor;
         this.sources = ImmutableSet.copyOf((Object[])repositorySources);
     }
 
     public void reload() {
-        List<String> list = (List)this.selected.stream().map(UnopenedPack::getId).collect(ImmutableList.toImmutableList());
+        List<String> list = (List)this.selected.stream().map(Pack::getId).collect(ImmutableList.toImmutableList());
         this.close();
         this.available = this.discoverAvailable();
         this.selected = this.rebuildSelected(list);
@@ -40,7 +40,9 @@ public class PackRepository<T extends UnopenedPack> implements AutoCloseable {
 
         while(var2.hasNext()) {
             RepositorySource repositorySource = (RepositorySource)var2.next();
-            repositorySource.loadPacks(map, this.constructor);
+            repositorySource.loadPacks((pack) -> {
+                Pack var10000 = (Pack)map.put(pack.getId(), pack);
+            }, this.constructor);
         }
 
         return ImmutableMap.copyOf((Map)map);
@@ -55,9 +57,9 @@ public class PackRepository<T extends UnopenedPack> implements AutoCloseable {
         Iterator var3 = this.available.values().iterator();
 
         while(var3.hasNext()) {
-            T unopenedPack = (UnopenedPack)var3.next();
-            if (unopenedPack.isRequired() && !list.contains(unopenedPack)) {
-                unopenedPack.getDefaultPosition().insert(list, unopenedPack, Functions.identity(), false);
+            T pack = (Pack)var3.next();
+            if (pack.isRequired() && !list.contains(pack)) {
+                pack.getDefaultPosition().insert(list, pack, Functions.identity(), false);
             }
         }
 
@@ -80,7 +82,7 @@ public class PackRepository<T extends UnopenedPack> implements AutoCloseable {
     }
 
     public Collection<String> getSelectedIds() {
-        return (Collection)this.selected.stream().map(UnopenedPack::getId).collect(ImmutableSet.toImmutableSet());
+        return (Collection)this.selected.stream().map(Pack::getId).collect(ImmutableSet.toImmutableSet());
     }
 
     public Collection<T> getSelectedPacks() {
@@ -89,19 +91,19 @@ public class PackRepository<T extends UnopenedPack> implements AutoCloseable {
 
     @Nullable
     public T getPack(String string) {
-        return (UnopenedPack)this.available.get(string);
+        return (Pack)this.available.get(string);
     }
 
     public void close() {
-        this.available.values().forEach(UnopenedPack::close);
+        this.available.values().forEach(Pack::close);
     }
 
     public boolean isAvailable(String string) {
         return this.available.containsKey(string);
     }
 
-    public List<Pack> openAllSelected() {
-        return (List)this.selected.stream().map(UnopenedPack::open).collect(ImmutableList.toImmutableList());
+    public List<PackResources> openAllSelected() {
+        return (List)this.selected.stream().map(Pack::open).collect(ImmutableList.toImmutableList());
     }
 }
 

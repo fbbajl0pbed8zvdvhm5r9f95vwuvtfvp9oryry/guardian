@@ -14,7 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.language.LanguageMetadataSection;
 import net.minecraft.locale.Language;
-import net.minecraft.server.packs.Pack;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.apache.logging.log4j.LogManager;
@@ -34,11 +34,11 @@ public class LanguageManager implements ResourceManagerReloadListener {
         this.currentCode = string;
     }
 
-    private static Map<String, LanguageInfo> extractLanguages(Stream<Pack> stream) {
+    private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> stream) {
         Map<String, LanguageInfo> map = Maps.newHashMap();
-        stream.forEach((pack) -> {
+        stream.forEach((packResources) -> {
             try {
-                LanguageMetadataSection languageMetadataSection = (LanguageMetadataSection)pack.getMetadataSection(LanguageMetadataSection.SERIALIZER);
+                LanguageMetadataSection languageMetadataSection = (LanguageMetadataSection)packResources.getMetadataSection(LanguageMetadataSection.SERIALIZER);
                 if (languageMetadataSection != null) {
                     Iterator var3 = languageMetadataSection.getLanguages().iterator();
 
@@ -48,7 +48,7 @@ public class LanguageManager implements ResourceManagerReloadListener {
                     }
                 }
             } catch (IOException | RuntimeException var5) {
-                LOGGER.warn((String)"Unable to parse language metadata section of resourcepack: {}", (Object)pack.getName(), (Object)var5);
+                LOGGER.warn((String)"Unable to parse language metadata section of resourcepack: {}", (Object)packResources.getName(), (Object)var5);
             }
 
         });

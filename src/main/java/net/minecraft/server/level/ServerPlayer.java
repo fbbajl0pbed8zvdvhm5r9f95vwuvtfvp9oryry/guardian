@@ -85,6 +85,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
@@ -127,7 +129,6 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerPlayer extends Player implements ContainerListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private String language = "en_US";
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
@@ -499,6 +500,10 @@ public class ServerPlayer extends Player implements ContainerListener {
         }
 
         this.removeEntitiesOnShoulder();
+        if (this.level.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+            this.tellNeutralMobsThatIDied();
+        }
+
         if (!this.isSpectator()) {
             this.dropAllDeathLoot(damageSource);
         }
@@ -518,6 +523,15 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.clearFire();
         this.setSharedFlag(0, false);
         this.getCombatTracker().recheckStatus();
+    }
+
+    private void tellNeutralMobsThatIDied() {
+        AABB aABB = (new AABB(this.blockPosition())).inflate(32.0, 10.0, 32.0);
+        this.level.getLoadedEntitiesOfClass(Mob.class, aABB).stream().filter((mob) -> {
+            return mob instanceof NeutralMob;
+        }).forEach((mob) -> {
+            ((NeutralMob)mob).playerDied(this);
+        });
     }
 
     public void awardKillScore(Entity entity, int i, DamageSource damageSource) {
@@ -1179,7 +1193,6 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     public void updateOptions(ServerboundClientInformationPacket serverboundClientInformationPacket) {
-        this.language = serverboundClientInformationPacket.getLanguage();
         this.chatVisibility = serverboundClientInformationPacket.getChatVisibility();
         this.canChatColor = serverboundClientInformationPacket.getChatColors();
         this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)serverboundClientInformationPacket.getModelCustomisation());
