@@ -72,7 +72,7 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
                     BeeEntity beeEntity = (BeeEntity)entity;
                     if (player.getPos().squaredDistanceTo(entity.getPos()) <= 16.0) {
                         if (!this.isSmoked()) {
-                            beeEntity.setBeeAttacker(player);
+                            beeEntity.setTarget(player);
                         } else {
                             beeEntity.setCannotEnterHiveTicks(400);
                         }
@@ -176,10 +176,7 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
                     }
                 }
 
-                int k = bee.ticksInHive;
-                beeEntity.growUp(k);
-                beeEntity.setLoveTicks(Math.max(0, beeEntity.method_29270() - k));
-                beeEntity.resetPollinationTicks();
+                this.method_29562(bee.ticksInHive, beeEntity);
                 if (list != null) {
                     list.add(beeEntity);
                 }
@@ -199,6 +196,18 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
+    private void method_29562(int i, BeeEntity beeEntity) {
+        int j = beeEntity.getBreedingAge();
+        if (j < 0) {
+            beeEntity.setBreedingAge(Math.min(0, j + i));
+        } else if (j > 0) {
+            beeEntity.setBreedingAge(Math.max(0, j - i));
+        }
+
+        beeEntity.setLoveTicks(Math.max(0, beeEntity.method_29270() - i));
+        beeEntity.resetPollinationTicks();
+    }
+
     private boolean hasFlowerPos() {
         return this.flowerPos != null;
     }
@@ -216,9 +225,9 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
                 if (this.releaseBee(blockState, bee, null, beeState)) {
                     iterator.remove();
                 }
-            } else {
-                bee.ticksInHive++;
             }
+
+            bee.ticksInHive++;
         }
     }
 

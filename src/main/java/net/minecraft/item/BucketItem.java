@@ -99,19 +99,24 @@ public class BucketItem extends Item {
 
     private ItemStack getFilledStack(ItemStack stack, PlayerEntity player, Item filledBucket) {
         if (player.abilities.creativeMode) {
+            ItemStack itemStack = new ItemStack(filledBucket);
+            if (!player.inventory.contains(itemStack)) {
+                player.inventory.insertStack(itemStack);
+            }
+
+            return stack;
+        } else {
+            stack.decrement(1);
+            if (stack.isEmpty()) {
+                return new ItemStack(filledBucket);
+            }
+
+            if (!player.inventory.insertStack(new ItemStack(filledBucket))) {
+                player.dropItem(new ItemStack(filledBucket), false);
+            }
+
             return stack;
         }
-
-        stack.decrement(1);
-        if (stack.isEmpty()) {
-            return new ItemStack(filledBucket);
-        }
-
-        if (!player.inventory.insertStack(new ItemStack(filledBucket))) {
-            player.dropItem(new ItemStack(filledBucket), false);
-        }
-
-        return stack;
     }
 
     public boolean placeFluid(@Nullable PlayerEntity player, World world, BlockPos pos, @Nullable BlockHitResult blockHitResult) {

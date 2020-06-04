@@ -437,14 +437,14 @@ public class RedstoneWireBlock extends Block {
         if (!(random.nextFloat() >= 0.2F * h)) {
             float i = 0.4375F;
             float j = f + h * random.nextFloat();
-            float k = 0.5F + 0.4375F * direction.getOffsetX() + j * direction2.getOffsetX();
-            float l = 0.5F + 0.4375F * direction.getOffsetY() + j * direction2.getOffsetY();
-            float m = 0.5F + 0.4375F * direction.getOffsetZ() + j * direction2.getOffsetZ();
+            double d = 0.5 + 0.4375F * direction.getOffsetX() + j * direction2.getOffsetX();
+            double e = 0.5 + 0.4375F * direction.getOffsetY() + j * direction2.getOffsetY();
+            double k = 0.5 + 0.4375F * direction.getOffsetZ() + j * direction2.getOffsetZ();
             world.addParticle(
                 new DustParticleEffect(vector3f.getX(), vector3f.getY(), vector3f.getZ(), 1.0F),
-                blockPos.getX() + k,
-                blockPos.getY() + l,
-                blockPos.getZ() + m,
+                blockPos.getX() + d,
+                blockPos.getY() + e,
+                blockPos.getZ() + k,
                 0.0,
                 0.0,
                 0.0

@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -19,6 +20,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_310$class_5367;
 import net.minecraft.class_5348;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
@@ -43,7 +45,10 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.world.SaveProperties;
+import net.minecraft.util.WorldSavePath;
+import net.minecraft.world.dimension.DimensionTracker;
+import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -224,19 +229,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                     }
                 } else if (this.level.isDifferentVersion()) {
                     DrawableHelper.drawTexture(matrices, x, y, 32.0F, j, 32, 32, 256, 256);
-                    if (this.level.method_29020()) {
-                        DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);
-                        if (bl) {
-                            class_5348 lvt17 = new TranslatableText("selectWorld.tooltip.unsupported", this.level.getVersion()).formatted(Formatting.RED);
-                            this.screen.setTooltip(this.client.textRenderer.wrapLines(lvt17, 175));
-                        }
-                    } else if (this.level.isLegacyCustomizedWorld()) {
-                        DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);
-                        if (bl) {
-                            Text text2 = new TranslatableText("selectWorld.tooltip.experimental").formatted(Formatting.RED);
-                            this.screen.setTooltip(this.client.textRenderer.wrapLines(text2, 175));
-                        }
-                    } else if (this.level.isFutureLevel()) {
+                    if (this.level.isFutureLevel()) {
                         DrawableHelper.drawTexture(matrices, x, y, 96.0F, j, 32, 32, 256, 256);
                         if (bl) {
                             this.screen
@@ -287,56 +280,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         public void play() {
             if (!this.level.isLocked()) {
-                if (!this.level.isOutdatedLevel() && !this.level.method_29020() && !this.level.isLegacyCustomizedWorld()) {
-                    if (this.level.isFutureLevel()) {
-                        this.client
-                            .openScreen(
-                                new ConfirmScreen(
-                                    bl -> {
-                                        if (bl) {
-                                            try {
-                                                this.start();
-                                            } catch (Exception exception) {
-                                                WorldListWidget.LOGGER.error("Failure to open 'future world'", exception);
-                                                this.client
-                                                    .openScreen(
-                                                        new NoticeScreen(
-                                                            () -> this.client.openScreen(this.screen),
-                                                            new TranslatableText("selectWorld.futureworld.error.title"),
-                                                            new TranslatableText("selectWorld.futureworld.error.text")
-                                                        )
-                                                    );
-                                            }
-                                        } else {
-                                            this.client.openScreen(this.screen);
-                                        }
-                                    },
-                                    new TranslatableText("selectWorld.versionQuestion"),
-                                    new TranslatableText(
-                                        "selectWorld.versionWarning",
-                                        this.level.getVersion(),
-                                        new TranslatableText("selectWorld.versionJoinButton"),
-                                        ScreenTexts.CANCEL
-                                    )
-                                )
-                            );
-                    } else {
-                        this.start();
-                    }
-                } else {
-                    Text text;
-                    Text text2;
-                    if (this.level.method_29020()) {
-                        text = new TranslatableText("selectWorld.backupQuestion.customized");
-                        text2 = new TranslatableText("selectWorld.backupWarning.customized");
-                    } else if (this.level.isLegacyCustomizedWorld()) {
-                        text = new TranslatableText("selectWorld.backupQuestion.experimental");
-                        text2 = new TranslatableText("selectWorld.backupWarning.experimental");
-                    } else {
-                        text = new TranslatableText("selectWorld.backupQuestion");
-                        text2 = new TranslatableText("selectWorld.backupWarning", this.level.getVersion(), SharedConstants.getGameVersion().getName());
-                    }
-
+                if (this.level.isOutdatedLevel()) {
+                    Text text = new TranslatableText("selectWorld.backupQuestion");
+                    Text text2 = new TranslatableText("selectWorld.backupWarning", this.level.getVersion(), SharedConstants.getGameVersion().getName());
                     this.client.openScreen(new BackupPromptScreen(this.screen, (bl, bl2) -> {
                         if (bl) {
                             String string = this.level.getName();
@@ -351,6 +297,40 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
                         this.start();
                     }, text, text2, false));
+                } else if (this.level.isFutureLevel()) {
+                    this.client
+                        .openScreen(
+                            new ConfirmScreen(
+                                bl -> {
+                                    if (bl) {
+                                        try {
+                                            this.start();
+                                        } catch (Exception exception) {
+                                            WorldListWidget.LOGGER.error("Failure to open 'future world'", exception);
+                                            this.client
+                                                .openScreen(
+                                                    new NoticeScreen(
+                                                        () -> this.client.openScreen(this.screen),
+                                                        new TranslatableText("selectWorld.futureworld.error.title"),
+                                                        new TranslatableText("selectWorld.futureworld.error.text")
+                                                    )
+                                                );
+                                        }
+                                    } else {
+                                        this.client.openScreen(this.screen);
+                                    }
+                                },
+                                new TranslatableText("selectWorld.versionQuestion"),
+                                new TranslatableText(
+                                    "selectWorld.versionWarning",
+                                    this.level.getVersion(),
+                                    new TranslatableText("selectWorld.versionJoinButton"),
+                                    ScreenTexts.CANCEL
+                                )
+                            )
+                        );
+                } else {
+                    this.start();
                 }
             }
         }
@@ -411,28 +391,30 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         public void recreate() {
-            try {
-                this.client.openScreen(new ProgressScreen());
+            DimensionTracker.Modifiable modifiable = DimensionTracker.create();
 
-                try (LevelStorage.Session session = this.client.getLevelStorage().createSession(this.level.getName())) {
-                    SaveProperties saveProperties = session.readLevelProperties();
-                    if (saveProperties != null) {
-                        CreateWorldScreen createWorldScreen = new CreateWorldScreen(this.screen, saveProperties);
-                        if (this.level.method_29020()) {
-                            this.client
-                                .openScreen(
-                                    new ConfirmScreen(
-                                        bl -> this.client.openScreen(bl ? createWorldScreen : this.screen),
-                                        new TranslatableText("selectWorld.recreate.customized.title"),
-                                        new TranslatableText("selectWorld.recreate.customized.text"),
-                                        ScreenTexts.PROCEED,
-                                        ScreenTexts.CANCEL
-                                    )
-                                );
-                        } else {
-                            this.client.openScreen(createWorldScreen);
-                        }
-                    }
+            try (
+                LevelStorage.Session session = this.client.getLevelStorage().createSession(this.level.getName());
+                class_310$class_5367 autoCloseable = this.client
+                    .method_29604(modifiable, MinecraftClient::method_29598, MinecraftClient::method_29599, false, session);
+            ) {
+                LevelInfo levelInfo = autoCloseable.method_29614().getLevelInfo();
+                GeneratorOptions generatorOptions = autoCloseable.method_29614().getGeneratorOptions();
+                Path path = CreateWorldScreen.method_29685(session.getDirectory(WorldSavePath.DATAPACKS), this.client);
+                if (generatorOptions.isLegacyCustomizedType()) {
+                    this.client
+                        .openScreen(
+                            new ConfirmScreen(
+                                bl -> this.client
+                                    .openScreen(bl ? new CreateWorldScreen(this.screen, levelInfo, generatorOptions, path, modifiable) : this.screen),
+                                new TranslatableText("selectWorld.recreate.customized.title"),
+                                new TranslatableText("selectWorld.recreate.customized.text"),
+                                ScreenTexts.PROCEED,
+                                ScreenTexts.CANCEL
+                            )
+                        );
+                } else {
+                    this.client.openScreen(new CreateWorldScreen(this.screen, levelInfo, generatorOptions, path, modifiable));
                 }
             } catch (Exception exception) {
                 WorldListWidget.LOGGER.error("Unable to recreate world", exception);
@@ -450,7 +432,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         private void start() {
             this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             if (this.client.getLevelStorage().levelExists(this.level.getName())) {
-                this.client.startIntegratedServer(this.level.getName(), null);
+                this.client.method_29606(this.level.getName());
             }
         }
 

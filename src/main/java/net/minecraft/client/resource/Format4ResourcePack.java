@@ -331,7 +331,7 @@ public class Format4ResourcePack implements ResourcePack {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
         this.parent.close();
     }
 

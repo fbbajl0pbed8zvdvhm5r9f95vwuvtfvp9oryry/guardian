@@ -58,13 +58,7 @@ public abstract class WaterFluid extends FlowableFluid {
             }
         } else if (random.nextInt(10) == 0) {
             world.addParticle(
-                ParticleTypes.UNDERWATER,
-                (double)pos.getX() + random.nextFloat(),
-                (double)pos.getY() + random.nextFloat(),
-                (double)pos.getZ() + random.nextFloat(),
-                0.0,
-                0.0,
-                0.0
+                ParticleTypes.UNDERWATER, pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
             );
         }
     }

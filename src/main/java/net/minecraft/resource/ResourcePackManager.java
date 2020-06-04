@@ -13,15 +13,16 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.class_3288$class_5351;
 
 public class ResourcePackManager<T extends ResourcePackProfile> implements AutoCloseable {
     private final Set<ResourcePackProvider> providers;
     private Map<String, T> profiles = ImmutableMap.of();
     private List<T> enabled = ImmutableList.of();
-    private final ResourcePackProfile.Factory<T> profileFactory;
+    private final class_3288$class_5351<T> profileFactory;
 
-    public ResourcePackManager(ResourcePackProfile.Factory<T> factory, ResourcePackProvider... resourcePackProviders) {
-        this.profileFactory = factory;
+    public ResourcePackManager(class_3288$class_5351<T> lvt1, ResourcePackProvider... resourcePackProviders) {
+        this.profileFactory = lvt1;
         this.providers = ImmutableSet.copyOf(resourcePackProviders);
     }
 
@@ -36,7 +37,9 @@ public class ResourcePackManager<T extends ResourcePackProfile> implements AutoC
         Map<String, T> map = Maps.newTreeMap();
 
         for (ResourcePackProvider resourcePackProvider : this.providers) {
-            resourcePackProvider.register(map, this.profileFactory);
+            resourcePackProvider.register(resourcePackProfile -> {
+                ResourcePackProfile var10000 = map.put(resourcePackProfile.getName(), (T)resourcePackProfile);
+            }, this.profileFactory);
         }
 
         return ImmutableMap.copyOf(map);

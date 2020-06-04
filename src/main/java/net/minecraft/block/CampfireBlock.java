@@ -155,9 +155,9 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
         if (state.get(LIT)) {
             if (random.nextInt(10) == 0) {
                 world.playSound(
-                    pos.getX() + 0.5F,
-                    pos.getY() + 0.5F,
-                    pos.getZ() + 0.5F,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5,
                     SoundEvents.BLOCK_CAMPFIRE_CRACKLE,
                     SoundCategory.BLOCKS,
                     0.5F + random.nextFloat(),
@@ -169,13 +169,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             if (this.emitsParticles && random.nextInt(5) == 0) {
                 for (int i = 0; i < random.nextInt(1) + 1; i++) {
                     world.addParticle(
-                        ParticleTypes.LAVA,
-                        pos.getX() + 0.5F,
-                        pos.getY() + 0.5F,
-                        pos.getZ() + 0.5F,
-                        random.nextFloat() / 2.0F,
-                        5.0E-5,
-                        random.nextFloat() / 2.0F
+                        ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, random.nextFloat() / 2.0F, 5.0E-5, random.nextFloat() / 2.0F
                     );
                 }
             }

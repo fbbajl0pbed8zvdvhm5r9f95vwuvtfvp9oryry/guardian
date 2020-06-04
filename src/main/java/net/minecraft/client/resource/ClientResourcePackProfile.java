@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5352;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.texture.TextureManager;
@@ -29,17 +30,11 @@ public class ClientResourcePackProfile extends ResourcePackProfile {
         Supplier<ResourcePack> supplier,
         ResourcePack resourcePack,
         PackResourceMetadata packResourceMetadata,
-        ResourcePackProfile.InsertionPosition insertionPosition
+        ResourcePackProfile.InsertionPosition insertionPosition,
+        class_5352 lvt7
     ) {
-        super(string, bl, supplier, resourcePack, packResourceMetadata, insertionPosition);
-        NativeImage nativeImage = null;
-
-        try (InputStream inputStream = resourcePack.openRoot("pack.png")) {
-            nativeImage = NativeImage.read(inputStream);
-        } catch (IOException | IllegalArgumentException var21) {
-        }
-
-        this.icon = nativeImage;
+        super(string, bl, supplier, resourcePack, packResourceMetadata, insertionPosition, lvt7);
+        this.icon = method_29713(resourcePack);
     }
 
     public ClientResourcePackProfile(
@@ -51,10 +46,20 @@ public class ClientResourcePackProfile extends ResourcePackProfile {
         ResourcePackCompatibility compatibility,
         ResourcePackProfile.InsertionPosition insertionPosition,
         boolean pinned,
-        @Nullable NativeImage icon
+        class_5352 lvt9,
+        @Nullable NativeImage nativeImage
     ) {
-        super(name, alwaysEnabled, packFactory, displayName, description, compatibility, insertionPosition, pinned);
-        this.icon = icon;
+        super(name, alwaysEnabled, packFactory, displayName, description, compatibility, insertionPosition, pinned, lvt9);
+        this.icon = nativeImage;
+    }
+
+    @Nullable
+    public static NativeImage method_29713(ResourcePack resourcePack) {
+        try (InputStream inputStream = resourcePack.openRoot("pack.png")) {
+            return NativeImage.read(inputStream);
+        } catch (IOException | IllegalArgumentException var15) {
+            return null;
+        }
     }
 
     public void drawIcon(TextureManager manager) {

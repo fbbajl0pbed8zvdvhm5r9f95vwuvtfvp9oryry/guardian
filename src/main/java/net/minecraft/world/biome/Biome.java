@@ -497,6 +497,7 @@ public class Biome {
         return this.downfall;
     }
 
+    @Environment(EnvType.CLIENT)
     public Text getName() {
         return new TranslatableText(this.getTranslationKey());
     }
@@ -519,10 +520,6 @@ public class Biome {
 
     public BiomeEffects getEffects() {
         return this.effects;
-    }
-
-    public final Biome.Category getCategory() {
-        return this.category;
     }
 
     @Environment(EnvType.CLIENT)
@@ -558,6 +555,10 @@ public class Biome {
     @Environment(EnvType.CLIENT)
     public Optional<MusicSound> method_27343() {
         return this.effects.method_27345();
+    }
+
+    public final Biome.Category getCategory() {
+        return this.category;
     }
 
     public ConfiguredSurfaceBuilder<?> getSurfaceBuilder() {
@@ -629,7 +630,7 @@ public class Biome {
     public static class MixedNoisePoint {
         public static final Codec<Biome.MixedNoisePoint> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    Codec.FLOAT.fieldOf("temparature").forGetter(mixedNoisePoint -> mixedNoisePoint.temperature),
+                    Codec.FLOAT.fieldOf("temperature").forGetter(mixedNoisePoint -> mixedNoisePoint.temperature),
                     Codec.FLOAT.fieldOf("humidity").forGetter(mixedNoisePoint -> mixedNoisePoint.humidity),
                     Codec.FLOAT.fieldOf("altitude").forGetter(mixedNoisePoint -> mixedNoisePoint.altitude),
                     Codec.FLOAT.fieldOf("weirdness").forGetter(mixedNoisePoint -> mixedNoisePoint.weirdness),

@@ -5,7 +5,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.util.Unit;
 
-public interface ReloadableResourceManager extends ResourceManager {
+public interface ReloadableResourceManager extends ResourceManager, AutoCloseable {
     default CompletableFuture<Unit> beginReload(
         Executor prepareExecutor, Executor applyExecutor, List<ResourcePack> packs, CompletableFuture<Unit> initialStage
     ) {
@@ -15,5 +15,8 @@ public interface ReloadableResourceManager extends ResourceManager {
     ResourceReloadMonitor beginMonitoredReload(Executor prepareExecutor, Executor applyExecutor, CompletableFuture<Unit> initialStage, List<ResourcePack> packs);
 
     void registerListener(ResourceReloadListener listener);
+
+    @Override
+    void close();
 }
 

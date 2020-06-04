@@ -219,7 +219,7 @@ public class FoxEntity extends AnimalEntity {
 
     @Override
     protected boolean isImmobile() {
-        return this.getHealth() <= 0.0F;
+        return this.method_29504();
     }
 
     private boolean canEat(ItemStack stack) {
@@ -491,7 +491,7 @@ public class FoxEntity extends AnimalEntity {
             }
 
             this.spit(this.getEquippedStack(EquipmentSlot.MAINHAND));
-            this.method_27964(item);
+            this.method_29499(item);
             this.equipStack(EquipmentSlot.MAINHAND, itemStack.split(1));
             this.handDropChances[EquipmentSlot.MAINHAND.getEntitySlotId()] = 2.0F;
             this.sendPickup(item, itemStack.getCount());

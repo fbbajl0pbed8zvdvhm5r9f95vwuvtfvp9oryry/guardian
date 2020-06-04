@@ -90,7 +90,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             }
 
             world.createExplosion(
-                null, DamageSource.netherBed(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, true, Explosion.DestructionType.DESTROY
+                null, DamageSource.netherBed(), null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, true, Explosion.DestructionType.DESTROY
             );
             return ActionResult.SUCCESS;
         } else if (state.get(OCCUPIED)) {
@@ -270,9 +270,9 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             return Optional.empty();
         }
 
-        float f = type.getWidth() / 2.0F;
         Vec3d vec3d = new Vec3d(mutable.getX() + 0.5, d, mutable.getZ() + 0.5);
-        return world.doesNotCollide(new Box(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + type.getHeight(), vec3d.z + f))
+        Box box = type.createSimpleBoundingBox(vec3d.x, vec3d.y, vec3d.z);
+        return world.doesNotCollide(box) && world.method_29546(box.stretch(0.0, -0.2F, 0.0)).noneMatch(type::method_29496)
             ? Optional.of(vec3d)
             : Optional.empty();
     }

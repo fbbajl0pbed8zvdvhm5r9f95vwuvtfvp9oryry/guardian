@@ -91,7 +91,7 @@ public class BeehiveBlock extends BlockWithEntity {
 
             for (BeeEntity beeEntity : list) {
                 if (beeEntity.getTarget() == null) {
-                    beeEntity.setBeeAttacker(list2.get(world.random.nextInt(i)));
+                    beeEntity.setTarget(list2.get(world.random.nextInt(i)));
                 }
             }
         }

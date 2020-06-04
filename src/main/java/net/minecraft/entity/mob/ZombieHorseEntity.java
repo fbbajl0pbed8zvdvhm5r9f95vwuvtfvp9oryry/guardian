@@ -11,9 +11,9 @@ import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SpawnEggItem;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
@@ -61,14 +61,10 @@ public class ZombieHorseEntity extends HorseBaseEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity player, Hand hand) {
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() instanceof SpawnEggItem) {
-            return super.interactMob(player, hand);
-        }
-
         if (!this.isTame()) {
-            return false;
+            return ActionResult.PASS;
         }
 
         if (this.isBaby()) {
@@ -77,7 +73,7 @@ public class ZombieHorseEntity extends HorseBaseEntity {
 
         if (player.shouldCancelInteraction()) {
             this.openInventory(player);
-            return true;
+            return ActionResult.method_29236(this.world.isClient);
         }
 
         if (this.hasPassengers()) {
@@ -85,18 +81,19 @@ public class ZombieHorseEntity extends HorseBaseEntity {
         }
 
         if (!itemStack.isEmpty()) {
-            if (!this.isSaddled() && itemStack.getItem() == Items.SADDLE) {
+            if (itemStack.getItem() == Items.SADDLE && !this.isSaddled()) {
                 this.openInventory(player);
-                return true;
+                return ActionResult.method_29236(this.world.isClient);
             }
 
-            if (itemStack.useOnEntity(player, this, hand)) {
-                return true;
+            ActionResult actionResult = itemStack.useOnEntity(player, this, hand);
+            if (actionResult.isAccepted()) {
+                return actionResult;
             }
         }
 
         this.putPlayerOnBack(player);
-        return true;
+        return ActionResult.method_29236(this.world.isClient);
     }
 
     @Override

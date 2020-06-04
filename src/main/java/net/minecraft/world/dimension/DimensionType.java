@@ -1,36 +1,28 @@
 package net.minecraft.world.dimension;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Either;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.io.File;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.Map.Entry;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.function.Supplier;
 import net.minecraft.class_4766$class_5305;
+import net.minecraft.class_5363;
+import net.minecraft.class_5381;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryKey;
+import net.minecraft.util.registry.SimpleRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeAccessType;
 import net.minecraft.world.biome.source.HorizontalVoronoiBiomeAccessType;
-import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
 import net.minecraft.world.biome.source.VoronoiBiomeAccessType;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
@@ -38,9 +30,9 @@ import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.SurfaceChunkGenerator;
 
 public class DimensionType {
-    public static final Codec<RegistryKey<DimensionType>> field_24751 = Identifier.field_25139
+    private static final Codec<RegistryKey<DimensionType>> field_24751 = Identifier.field_25139
         .xmap(RegistryKey.createKeyFactory(Registry.DIMENSION_TYPE_KEY), RegistryKey::getValue);
-    private static final Codec<DimensionType> CODEC = RecordCodecBuilder.create(
+    public static final Codec<DimensionType> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codec.LONG
                     .optionalFieldOf("fixed_time")
@@ -62,9 +54,17 @@ public class DimensionType {
     public static final RegistryKey<DimensionType> OVERWORLD_REGISTRY_KEY = RegistryKey.of(Registry.DIMENSION_TYPE_KEY, new Identifier("overworld"));
     public static final RegistryKey<DimensionType> THE_NETHER_REGISTRY_KEY = RegistryKey.of(Registry.DIMENSION_TYPE_KEY, new Identifier("the_nether"));
     public static final RegistryKey<DimensionType> THE_END_REGISTRY_KEY = RegistryKey.of(Registry.DIMENSION_TYPE_KEY, new Identifier("the_end"));
-    private static final LinkedHashSet<RegistryKey<World>> DIMENSION_TYPES = Sets.newLinkedHashSet(ImmutableList.of(World.OVERWORLD, World.NETHER, World.END));
+    private static final DimensionType field_25407 = new DimensionType(
+        "", OptionalLong.empty(), true, false, false, true, false, false, HorizontalVoronoiBiomeAccessType.INSTANCE, Optional.of(OVERWORLD_REGISTRY_KEY), 0.0F
+    );
+    private static final DimensionType _NETHER = new DimensionType(
+        "_nether", OptionalLong.of(18000L), false, true, true, false, true, false, VoronoiBiomeAccessType.INSTANCE, Optional.of(THE_NETHER_REGISTRY_KEY), 0.1F
+    );
+    private static final DimensionType _END = new DimensionType(
+        "_end", OptionalLong.of(6000L), false, false, false, false, false, true, VoronoiBiomeAccessType.INSTANCE, Optional.of(THE_END_REGISTRY_KEY), 0.0F
+    );
     private static final Map<RegistryKey<DimensionType>, DimensionType> field_24759 = ImmutableMap.of(
-        OVERWORLD_REGISTRY_KEY, method_29294(), THE_NETHER_REGISTRY_KEY, method_29295(), THE_END_REGISTRY_KEY, method_29296()
+        OVERWORLD_REGISTRY_KEY, method_29563(), THE_NETHER_REGISTRY_KEY, _NETHER, THE_END_REGISTRY_KEY, _END
     );
     private static final Codec<DimensionType> field_24760 = field_24751.<DimensionType>flatXmap(
             registryKey -> Optional.ofNullable(field_24759.get(registryKey))
@@ -75,13 +75,14 @@ public class DimensionType {
                 .orElseGet(() -> DataResult.error("Unknown builtin dimension: " + dimensionType))
         )
         .stable();
-    public static final Codec<DimensionType> field_24756 = Codec.either(field_24760, CODEC)
+    private static final Codec<DimensionType> field_25410 = Codec.either(field_24760, CODEC)
         .flatXmap(
             either -> either.map(dimensionType -> DataResult.success((DimensionType)dimensionType, Lifecycle.stable()), DataResult::success),
             dimensionType -> dimensionType.field_24765.isPresent()
                 ? DataResult.success(Either.left(dimensionType), Lifecycle.stable())
                 : DataResult.success(Either.right(dimensionType))
         );
+    public static final Codec<Supplier<DimensionType>> field_24756 = class_5381.method_29749(Registry.DIMENSION_TYPE_KEY, field_25410);
     private final String suffix;
     private final OptionalLong fixedTime;
     private final boolean hasSkyLight;
@@ -95,42 +96,8 @@ public class DimensionType {
     private final float ambientLight;
     private final transient float[] field_24767;
 
-    public static DimensionType method_29294() {
-        return new DimensionType(
-            "",
-            OptionalLong.empty(),
-            true,
-            false,
-            false,
-            true,
-            false,
-            false,
-            HorizontalVoronoiBiomeAccessType.INSTANCE,
-            Optional.of(OVERWORLD_REGISTRY_KEY),
-            0.0F
-        );
-    }
-
-    private static DimensionType method_29295() {
-        return new DimensionType(
-            "_nether",
-            OptionalLong.of(18000L),
-            false,
-            true,
-            true,
-            false,
-            true,
-            false,
-            VoronoiBiomeAccessType.INSTANCE,
-            Optional.of(THE_NETHER_REGISTRY_KEY),
-            0.1F
-        );
-    }
-
-    private static DimensionType method_29296() {
-        return new DimensionType(
-            "_end", OptionalLong.of(6000L), false, false, false, false, false, true, VoronoiBiomeAccessType.INSTANCE, Optional.of(THE_END_REGISTRY_KEY), 0.0F
-        );
+    public static DimensionType method_29563() {
+        return field_25407;
     }
 
     protected DimensionType(
@@ -190,11 +157,10 @@ public class DimensionType {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static DimensionTracker.Modifiable addDefaults(DimensionTracker.Modifiable tracker) {
-        tracker.add(OVERWORLD_REGISTRY_KEY, method_29294());
-        tracker.add(THE_NETHER_REGISTRY_KEY, method_29295());
-        tracker.add(THE_END_REGISTRY_KEY, method_29296());
+        tracker.add(OVERWORLD_REGISTRY_KEY, method_29563());
+        tracker.add(THE_NETHER_REGISTRY_KEY, _NETHER);
+        tracker.add(THE_END_REGISTRY_KEY, _END);
         return tracker;
     }
 
@@ -206,59 +172,11 @@ public class DimensionType {
         return new SurfaceChunkGenerator(class_4766$class_5305.field_24723.method_28469(l), l, ChunkGeneratorType.Preset.NETHER.getChunkGeneratorType());
     }
 
-    public static LinkedHashMap<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> method_28517(long l) {
-        LinkedHashMap<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = Maps.newLinkedHashMap();
-        linkedHashMap.put(World.NETHER, Pair.of(method_29295(), method_28535(l)));
-        linkedHashMap.put(World.END, Pair.of(method_29296(), method_28533(l)));
-        return linkedHashMap;
-    }
-
-    public static boolean method_28518(long l, LinkedHashMap<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> linkedHashMap) {
-        List<Entry<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>>> list = Lists.newArrayList(linkedHashMap.entrySet());
-        if (list.size() != 3) {
-            return false;
-        }
-
-        Entry<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> entry = list.get(0);
-        Entry<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> entry2 = list.get(1);
-        Entry<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> entry3 = list.get(2);
-        if (entry.getKey() != World.OVERWORLD || entry2.getKey() != World.NETHER || entry3.getKey() != World.END) {
-            return false;
-        }
-
-        if (!entry.getValue().getFirst().isOverworld() || !entry2.getValue().getFirst().isNether() || !entry3.getValue().getFirst().isEnd()) {
-            return false;
-        }
-
-        if (entry2.getValue().getSecond() instanceof SurfaceChunkGenerator && entry3.getValue().getSecond() instanceof SurfaceChunkGenerator) {
-            SurfaceChunkGenerator surfaceChunkGenerator = (SurfaceChunkGenerator)entry2.getValue().getSecond();
-            SurfaceChunkGenerator surfaceChunkGenerator2 = (SurfaceChunkGenerator)entry3.getValue().getSecond();
-            if (!surfaceChunkGenerator.method_28548(l, ChunkGeneratorType.Preset.NETHER)) {
-                return false;
-            }
-
-            if (!surfaceChunkGenerator2.method_28548(l, ChunkGeneratorType.Preset.END)) {
-                return false;
-            }
-
-            if (!(surfaceChunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource)) {
-                return false;
-            }
-
-            MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)surfaceChunkGenerator.getBiomeSource();
-            if (!multiNoiseBiomeSource.method_28462(l)) {
-                return false;
-            }
-
-            if (!(surfaceChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource)) {
-                return false;
-            }
-
-            TheEndBiomeSource theEndBiomeSource = (TheEndBiomeSource)surfaceChunkGenerator2.getBiomeSource();
-            return theEndBiomeSource.method_28479(l);
-        } else {
-            return false;
-        }
+    public static SimpleRegistry<class_5363> method_28517(long l) {
+        SimpleRegistry<class_5363> simpleRegistry = new SimpleRegistry<>(Registry.field_25490, Lifecycle.experimental());
+        simpleRegistry.add(class_5363.field_25413, new class_5363(() -> _NETHER, method_28535(l)));
+        simpleRegistry.add(class_5363.field_25414, new class_5363(() -> _END, method_28533(l)));
+        return simpleRegistry;
     }
 
     public String getSuffix() {
@@ -329,27 +247,6 @@ public class DimensionType {
 
     public boolean isEnd() {
         return this.field_24765.equals(Optional.of(THE_END_REGISTRY_KEY));
-    }
-
-    public static LinkedHashMap<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> method_28524(
-        Map<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> map
-    ) {
-        LinkedHashMap<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> linkedHashMap = Maps.newLinkedHashMap();
-
-        for (RegistryKey<World> registryKey : DIMENSION_TYPES) {
-            Pair<DimensionType, ChunkGenerator> pair = map.get(registryKey);
-            if (pair != null) {
-                linkedHashMap.put(registryKey, pair);
-            }
-        }
-
-        for (Entry<RegistryKey<World>, Pair<DimensionType, ChunkGenerator>> entry : map.entrySet()) {
-            if (!DIMENSION_TYPES.contains(entry.getKey())) {
-                linkedHashMap.put(entry.getKey(), entry.getValue());
-            }
-        }
-
-        return linkedHashMap;
     }
 }
 

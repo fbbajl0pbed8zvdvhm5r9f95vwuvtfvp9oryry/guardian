@@ -15,9 +15,13 @@ import java.nio.file.Paths;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_5317;
+import net.minecraft.class_5352;
+import net.minecraft.class_5382;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.Drawable;
@@ -30,10 +34,19 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.resource.FileResourcePackProvider;
+import net.minecraft.resource.ResourcePackManager;
+import net.minecraft.resource.ResourcePackProfile;
+import net.minecraft.resource.ServerResourceManager;
+import net.minecraft.resource.VanillaDataPackProvider;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Util;
+import net.minecraft.world.dimension.DimensionTracker;
 import net.minecraft.world.gen.GeneratorOptions;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
@@ -53,17 +66,20 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
     private ButtonWidget mapTypeButton;
     private ButtonWidget customizeTypeButton;
     private ButtonWidget field_25048;
+    private DimensionTracker.Modifiable field_25483;
     private GeneratorOptions generatorOptions;
     private Optional<class_5317> field_25049;
     private String seedText;
 
     public MoreOptionsDialog() {
+        this.field_25483 = DimensionTracker.create();
         this.generatorOptions = GeneratorOptions.getDefaultOptions();
         this.field_25049 = Optional.of(class_5317.field_25050);
         this.seedText = "";
     }
 
-    public MoreOptionsDialog(GeneratorOptions generatorOptions) {
+    public MoreOptionsDialog(DimensionTracker.Modifiable modifiable, GeneratorOptions generatorOptions) {
+        this.field_25483 = modifiable;
         this.generatorOptions = generatorOptions;
         this.field_25049 = class_5317.method_29078(generatorOptions);
         this.seedText = Long.toString(generatorOptions.getSeed());
@@ -76,8 +92,10 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
         this.seedTextField.setText(this.seedText);
         this.seedTextField.setChangedListener(string -> this.seedText = this.seedTextField.getText());
         parent.addChild(this.seedTextField);
+        int i = this.parentWidth / 2 - 155;
+        int j = this.parentWidth / 2 + 5;
         this.mapFeaturesButton = parent.addButton(
-            new ButtonWidget(this.parentWidth / 2 - 155, 100, 150, 20, new TranslatableText("selectWorld.mapFeatures"), buttonWidget -> {
+            new ButtonWidget(i, 100, 150, 20, new TranslatableText("selectWorld.mapFeatures"), buttonWidget -> {
                 this.generatorOptions = this.generatorOptions.toggleGenerateStructures();
                 buttonWidget.queueNarration(250);
             }) {
@@ -98,19 +116,19 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
         this.mapFeaturesButton.visible = false;
         this.mapTypeButton = parent.addButton(
             new ButtonWidget(
-                this.parentWidth / 2 + 5,
+                j,
                 100,
                 150,
                 20,
                 new TranslatableText("selectWorld.mapType"),
                 buttonWidget -> {
                     while (this.field_25049.isPresent()) {
-                        int i = class_5317.field_25052.indexOf(this.field_25049.get()) + 1;
-                        if (i >= class_5317.field_25052.size()) {
-                            i = 0;
+                        int ix = class_5317.field_25052.indexOf(this.field_25049.get()) + 1;
+                        if (ix >= class_5317.field_25052.size()) {
+                            ix = 0;
                         }
 
-                        class_5317 lvt4 = class_5317.field_25052.get(i);
+                        class_5317 lvt4 = class_5317.field_25052.get(ix);
                         this.field_25049 = Optional.of(lvt4);
                         this.generatorOptions = lvt4.method_29077(
                             this.generatorOptions.getSeed(), this.generatorOptions.shouldGenerateStructures(), this.generatorOptions.hasBonusChest()
@@ -142,17 +160,15 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
         );
         this.mapTypeButton.visible = false;
         this.mapTypeButton.active = this.field_25049.isPresent();
-        this.customizeTypeButton = parent.addButton(
-            new ButtonWidget(parent.width / 2 + 5, 120, 150, 20, new TranslatableText("selectWorld.customizeType"), buttonWidget -> {
-                class_5317.class_5293 lvt4 = class_5317.field_25053.get(this.field_25049);
-                if (lvt4 != null) {
-                    client.openScreen(lvt4.createEditScreen(parent, this.generatorOptions));
-                }
-            })
-        );
+        this.customizeTypeButton = parent.addButton(new ButtonWidget(j, 120, 150, 20, new TranslatableText("selectWorld.customizeType"), buttonWidget -> {
+            class_5317.class_5293 lvt4 = class_5317.field_25053.get(this.field_25049);
+            if (lvt4 != null) {
+                client.openScreen(lvt4.createEditScreen(parent, this.generatorOptions));
+            }
+        }));
         this.customizeTypeButton.visible = false;
         this.bonusItemsButton = parent.addButton(
-            new ButtonWidget(parent.width / 2 - 155, 151, 150, 20, new TranslatableText("selectWorld.bonusItems"), buttonWidget -> {
+            new ButtonWidget(i, 151, 150, 20, new TranslatableText("selectWorld.bonusItems"), buttonWidget -> {
                 this.generatorOptions = this.generatorOptions.toggleBonusChest();
                 buttonWidget.queueNarration(250);
             }) {
@@ -168,7 +184,7 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
         this.bonusItemsButton.visible = false;
         this.field_25048 = parent.addButton(
             new ButtonWidget(
-                this.parentWidth / 2 - 155,
+                i,
                 185,
                 150,
                 20,
@@ -177,22 +193,51 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
                     TranslatableText translatableText = new TranslatableText("selectWorld.import_worldgen_settings.select_file");
                     String string = TinyFileDialogs.tinyfd_openFileDialog(translatableText.getString(), null, null, null, false);
                     if (string != null) {
+                        DimensionTracker.Modifiable modifiable = DimensionTracker.create();
+                        ResourcePackManager<ResourcePackProfile> resourcePackManager = new ResourcePackManager<>(
+                            ResourcePackProfile::new,
+                            new VanillaDataPackProvider(),
+                            new FileResourcePackProvider(parent.method_29693().toFile(), class_5352.field_25349)
+                        );
+
+                        ServerResourceManager serverResourceManager;
+                        try {
+                            MinecraftServer.method_29736(resourcePackManager, parent.field_25479, false);
+                            CompletableFuture<ServerResourceManager> completableFuture = ServerResourceManager.reload(
+                                resourcePackManager.method_29211(),
+                                CommandManager.RegistrationEnvironment.INTEGRATED,
+                                2,
+                                Util.getServerWorkerExecutor(),
+                                client
+                            );
+                            client.runTasks(completableFuture::isDone);
+                            serverResourceManager = completableFuture.get();
+                        } catch (InterruptedException | ExecutionException exception) {
+                            field_25046.error("Error loading data packs when importing world settings", exception);
+                            Text text = new TranslatableText("selectWorld.import_worldgen_settings.failure");
+                            Text text2 = new LiteralText(exception.getMessage());
+                            client.getToastManager().add(SystemToast.method_29047(client, SystemToast.Type.WORLD_GEN_SETTINGS_TRANSFER, text, text2));
+                            resourcePackManager.close();
+                            return;
+                        }
+
+                        class_5382<JsonElement> dynamicOps = class_5382.method_29753(JsonOps.INSTANCE, serverResourceManager.getResourceManager(), modifiable);
                         JsonParser jsonParser = new JsonParser();
 
                         DataResult<GeneratorOptions> dataResult;
                         try (BufferedReader bufferedReader = Files.newBufferedReader(Paths.get(string))) {
                             JsonElement jsonElement = jsonParser.parse(bufferedReader);
-                            dataResult = GeneratorOptions.CODEC.parse(JsonOps.INSTANCE, jsonElement);
-                        } catch (IOException | JsonIOException | JsonSyntaxException exception) {
-                            dataResult = DataResult.error("Failed to parse file: " + exception.getMessage());
+                            dataResult = GeneratorOptions.CODEC.parse(dynamicOps, jsonElement);
+                        } catch (IOException | JsonIOException | JsonSyntaxException exception2) {
+                            dataResult = DataResult.error("Failed to parse file: " + exception2.getMessage());
                         }
 
                         if (dataResult.error().isPresent()) {
-                            Text text = new TranslatableText("selectWorld.import_worldgen_settings.failure");
+                            Text text3 = new TranslatableText("selectWorld.import_worldgen_settings.failure");
                             String string2 = dataResult.error().get().message();
                             field_25046.error("Error parsing world settings: {}", string2);
-                            Text text2 = new LiteralText(string2);
-                            client.getToastManager().add(SystemToast.method_29047(SystemToast.Type.WORLD_GEN_SETTINGS_TRANSFER, text, text2));
+                            Text text4 = new LiteralText(string2);
+                            client.getToastManager().add(SystemToast.method_29047(client, SystemToast.Type.WORLD_GEN_SETTINGS_TRANSFER, text3, text4));
                         }
 
                         Lifecycle lifecycle = dataResult.lifecycle();
@@ -202,11 +247,11 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
                                     BooleanConsumer booleanConsumer = bl -> {
                                         client.openScreen(parent);
                                         if (bl) {
-                                            this.method_29073(generatorOptions);
+                                            this.method_29073(modifiable, generatorOptions);
                                         }
                                     };
                                     if (lifecycle == Lifecycle.stable()) {
-                                        this.method_29073(generatorOptions);
+                                        this.method_29073(modifiable, generatorOptions);
                                     } else if (lifecycle == Lifecycle.experimental()) {
                                         client.openScreen(
                                             new ConfirmScreen(
@@ -233,7 +278,8 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
         this.field_25048.visible = false;
     }
 
-    private void method_29073(GeneratorOptions generatorOptions) {
+    private void method_29073(DimensionTracker.Modifiable modifiable, GeneratorOptions generatorOptions) {
+        this.field_25483 = modifiable;
         this.generatorOptions = generatorOptions;
         this.field_25049 = class_5317.method_29078(generatorOptions);
         this.seedText = Long.toString(generatorOptions.getSeed());
@@ -306,6 +352,10 @@ public class MoreOptionsDialog implements TickableElement, Drawable {
         }
 
         this.seedTextField.setVisible(visible);
+    }
+
+    public DimensionTracker.Modifiable method_29700() {
+        return this.field_25483;
     }
 }
 

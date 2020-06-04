@@ -33,6 +33,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5362;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -64,7 +65,6 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockBreakingProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
-import net.minecraft.network.packet.s2c.play.EntitySpawnGlobalS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
@@ -138,7 +138,6 @@ import org.apache.logging.log4j.Logger;
 public class ServerWorld extends World implements ServerWorldAccess {
     public static final BlockPos field_25144 = new BlockPos(100, 50, 0);
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List<Entity> globalEntities = Lists.newArrayList();
     private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectLinkedOpenHashMap<>();
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     private final Queue<Entity> entitiesToLoad = Queues.newArrayDeque();
@@ -361,60 +360,46 @@ public class ServerWorld extends World implements ServerWorldAccess {
                 this.enderDragonFight.tick();
             }
 
-            profiler.push("global");
-
-            for (int m = 0; m < this.globalEntities.size(); m++) {
-                Entity entity = this.globalEntities.get(m);
-                this.tickEntity(entityx -> {
-                    entityx.age++;
-                    entityx.tick();
-                }, entity);
-                if (entity.removed) {
-                    this.globalEntities.remove(m--);
-                }
-            }
-
-            profiler.swap("regular");
             this.inEntityTick = true;
             ObjectIterator<Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
 
             while (objectIterator.hasNext()) {
                 Entry<Entity> entry = objectIterator.next();
-                Entity entity2 = entry.getValue();
-                Entity entity3 = entity2.getVehicle();
-                if (!this.server.shouldSpawnAnimals() && (entity2 instanceof AnimalEntity || entity2 instanceof WaterCreatureEntity)) {
-                    entity2.remove();
+                Entity entity = entry.getValue();
+                Entity entity2 = entity.getVehicle();
+                if (!this.server.shouldSpawnAnimals() && (entity instanceof AnimalEntity || entity instanceof WaterCreatureEntity)) {
+                    entity.remove();
                 }
 
-                if (!this.server.shouldSpawnNpcs() && entity2 instanceof Npc) {
-                    entity2.remove();
+                if (!this.server.shouldSpawnNpcs() && entity instanceof Npc) {
+                    entity.remove();
                 }
 
                 profiler.push("checkDespawn");
-                if (!entity2.removed) {
-                    entity2.checkDespawn();
+                if (!entity.removed) {
+                    entity.checkDespawn();
                 }
 
                 profiler.pop();
-                if (entity3 != null) {
-                    if (!entity3.removed && entity3.hasPassenger(entity2)) {
+                if (entity2 != null) {
+                    if (!entity2.removed && entity2.hasPassenger(entity)) {
                         continue;
                     }
 
-                    entity2.stopRiding();
+                    entity.stopRiding();
                 }
 
                 profiler.push("tick");
-                if (!entity2.removed && !(entity2 instanceof EnderDragonPart)) {
-                    this.tickEntity(this::tickEntity, entity2);
+                if (!entity.removed && !(entity instanceof EnderDragonPart)) {
+                    this.tickEntity(this::tickEntity, entity);
                 }
 
                 profiler.pop();
                 profiler.push("remove");
-                if (entity2.removed) {
-                    this.removeEntityFromChunk(entity2);
+                if (entity.removed) {
+                    this.removeEntityFromChunk(entity);
                     objectIterator.remove();
-                    this.unloadEntity(entity2);
+                    this.unloadEntity(entity);
                 }
 
                 profiler.pop();
@@ -422,12 +407,11 @@ public class ServerWorld extends World implements ServerWorldAccess {
 
             this.inEntityTick = false;
 
-            Entity entity4;
-            while ((entity4 = this.entitiesToLoad.poll()) != null) {
-                this.loadEntityUnchecked(entity4);
+            Entity entity3;
+            while ((entity3 = this.entitiesToLoad.poll()) != null) {
+                this.loadEntityUnchecked(entity3);
             }
 
-            profiler.pop();
             this.tickBlockEntities();
         }
 
@@ -484,7 +468,10 @@ public class ServerWorld extends World implements ServerWorldAccess {
                     this.spawnEntity(skeletonHorseEntity);
                 }
 
-                this.addLightning(new LightningEntity(this, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, bl2));
+                LightningEntity lightningEntity = EntityType.LIGHTNING_BOLT.create(this);
+                lightningEntity.method_29495(Vec3d.ofBottomCenter(blockPos));
+                lightningEntity.method_29498(bl2);
+                this.spawnEntity(lightningEntity);
             }
         }
 
@@ -925,21 +912,6 @@ public class ServerWorld extends World implements ServerWorldAccess {
         this.updateSleepingPlayers();
     }
 
-    public void addLightning(LightningEntity lightningEntity) {
-        this.globalEntities.add(lightningEntity);
-        this.server
-            .getPlayerManager()
-            .sendToAround(
-                null,
-                lightningEntity.getX(),
-                lightningEntity.getY(),
-                lightningEntity.getZ(),
-                512.0,
-                this.getRegistryKey(),
-                new EntitySpawnGlobalS2CPacket(lightningEntity)
-            );
-    }
-
     @Override
     public void setBlockBreakingInfo(int entityId, BlockPos pos, int progress) {
         for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getPlayerList()) {
@@ -1017,18 +989,15 @@ public class ServerWorld extends World implements ServerWorldAccess {
     public Explosion createExplosion(
         @Nullable Entity entity,
         @Nullable DamageSource damageSource,
-        double x,
-        double y,
-        double z,
-        float power,
-        boolean createFire,
+        @Nullable class_5362 lvt3,
+        double d,
+        double e,
+        double f,
+        float g,
+        boolean bl,
         Explosion.DestructionType destructionType
     ) {
-        Explosion explosion = new Explosion(this, entity, x, y, z, power, createFire, destructionType);
-        if (damageSource != null) {
-            explosion.setDamageSource(damageSource);
-        }
-
+        Explosion explosion = new Explosion(this, entity, damageSource, lvt3, d, e, f, g, bl, destructionType);
         explosion.collectBlocksAndDamageEntities();
         explosion.affectWorld(false);
         if (destructionType == Explosion.DestructionType.NONE) {
@@ -1036,9 +1005,9 @@ public class ServerWorld extends World implements ServerWorldAccess {
         }
 
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            if (serverPlayerEntity.squaredDistanceTo(x, y, z) < 4096.0) {
+            if (serverPlayerEntity.squaredDistanceTo(d, e, f) < 4096.0) {
                 serverPlayerEntity.networkHandler
-                    .sendPacket(new ExplosionS2CPacket(x, y, z, power, explosion.getAffectedBlocks(), explosion.getAffectedPlayers().get(serverPlayerEntity)));
+                    .sendPacket(new ExplosionS2CPacket(d, e, f, g, explosion.getAffectedBlocks(), explosion.getAffectedPlayers().get(serverPlayerEntity)));
             }
         }
 
@@ -1348,16 +1317,10 @@ public class ServerWorld extends World implements ServerWorldAccess {
             dumpEntities(writer4, this.entitiesById.values());
         }
 
-        Path path4 = path.resolve("global_entities.csv");
+        Path path4 = path.resolve("block_entities.csv");
 
         try (Writer writer5 = Files.newBufferedWriter(path4)) {
-            dumpEntities(writer5, this.globalEntities);
-        }
-
-        Path path5 = path.resolve("block_entities.csv");
-
-        try (Writer writer6 = Files.newBufferedWriter(path5)) {
-            this.dumpBlockEntities(writer6);
+            this.dumpBlockEntities(writer5);
         }
     }
 

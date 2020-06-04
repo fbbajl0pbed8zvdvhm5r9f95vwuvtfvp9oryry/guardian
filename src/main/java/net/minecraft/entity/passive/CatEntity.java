@@ -41,7 +41,6 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SpawnEggItem;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.loot.context.LootContext;
@@ -54,6 +53,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -380,65 +380,67 @@ public class CatEntity extends TameableEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity player, Hand hand) {
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
-        if (itemStack.getItem() instanceof SpawnEggItem) {
-            return super.interactMob(player, hand);
-        }
-
         if (this.world.isClient) {
-            return this.isTamed() && this.isOwner(player) || this.isBreedingItem(itemStack);
-        }
-
-        if (this.isTamed()) {
-            if (this.isOwner(player)) {
-                if (!(item instanceof DyeItem)) {
-                    if (item.isFood() && this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                        this.eat(player, itemStack);
-                        this.heal(item.getFoodComponent().getHunger());
-                        return true;
-                    }
-
-                    boolean bl = super.interactMob(player, hand);
-                    if (!bl || this.isBaby()) {
-                        this.setSitting(!this.isSitting());
-                    }
-
-                    return bl;
-                }
-
-                DyeColor dyeColor = ((DyeItem)item).getColor();
-                if (dyeColor != this.getCollarColor()) {
-                    this.setCollarColor(dyeColor);
-                    if (!player.abilities.creativeMode) {
-                        itemStack.decrement(1);
-                    }
-
-                    this.setPersistent();
-                    return true;
-                }
-            }
-        } else if (this.isBreedingItem(itemStack)) {
-            this.eat(player, itemStack);
-            if (this.random.nextInt(3) == 0) {
-                this.setOwner(player);
-                this.setSitting(true);
-                this.world.sendEntityStatus(this, (byte)7);
+            if (this.isTamed() && this.isOwner(player)) {
+                return ActionResult.SUCCESS;
             } else {
-                this.world.sendEntityStatus(this, (byte)6);
+                return !this.isBreedingItem(itemStack) || !(this.getHealth() < this.getMaxHealth()) && this.isTamed()
+                    ? ActionResult.PASS
+                    : ActionResult.SUCCESS;
+            }
+        } else {
+            if (this.isTamed()) {
+                if (this.isOwner(player)) {
+                    if (!(item instanceof DyeItem)) {
+                        if (item.isFood() && this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
+                            this.eat(player, itemStack);
+                            this.heal(item.getFoodComponent().getHunger());
+                            return ActionResult.CONSUME;
+                        }
+
+                        ActionResult actionResult = super.interactMob(player, hand);
+                        if (!actionResult.isAccepted() || this.isBaby()) {
+                            this.setSitting(!this.isSitting());
+                        }
+
+                        return actionResult;
+                    }
+
+                    DyeColor dyeColor = ((DyeItem)item).getColor();
+                    if (dyeColor != this.getCollarColor()) {
+                        this.setCollarColor(dyeColor);
+                        if (!player.abilities.creativeMode) {
+                            itemStack.decrement(1);
+                        }
+
+                        this.setPersistent();
+                        return ActionResult.CONSUME;
+                    }
+                }
+            } else if (this.isBreedingItem(itemStack)) {
+                this.eat(player, itemStack);
+                if (this.random.nextInt(3) == 0) {
+                    this.setOwner(player);
+                    this.setSitting(true);
+                    this.world.sendEntityStatus(this, (byte)7);
+                } else {
+                    this.world.sendEntityStatus(this, (byte)6);
+                }
+
+                this.setPersistent();
+                return ActionResult.CONSUME;
             }
 
-            this.setPersistent();
-            return true;
-        }
+            ActionResult actionResult2 = super.interactMob(player, hand);
+            if (actionResult2.isAccepted()) {
+                this.setPersistent();
+            }
 
-        boolean bl2 = super.interactMob(player, hand);
-        if (bl2) {
-            this.setPersistent();
+            return actionResult2;
         }
-
-        return bl2;
     }
 
     @Override
@@ -585,9 +587,9 @@ public class CatEntity extends TameableEntity {
                     .spawnEntity(
                         new ItemEntity(
                             this.cat.world,
-                            mutable.getX() - MathHelper.sin(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
+                            (double)mutable.getX() - MathHelper.sin(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
                             mutable.getY(),
-                            mutable.getZ() + MathHelper.cos(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
+                            (double)mutable.getZ() + MathHelper.cos(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
                             itemStack
                         )
                     );

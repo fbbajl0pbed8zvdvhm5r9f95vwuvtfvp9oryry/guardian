@@ -21,6 +21,8 @@ public interface ResourceManager {
     @Environment(EnvType.CLIENT)
     boolean containsResource(Identifier id);
 
+    Collection<Identifier> method_29489(Identifier identifier, Predicate<String> predicate);
+
     Collection<Identifier> findResources(String resourceType, Predicate<String> pathPredicate);
 
     @Environment(EnvType.CLIENT)

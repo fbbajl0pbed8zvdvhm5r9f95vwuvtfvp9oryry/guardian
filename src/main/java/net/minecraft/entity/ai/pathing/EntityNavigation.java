@@ -221,9 +221,9 @@ public abstract class EntityNavigation {
         Vec3d vec3d = this.getPos();
         this.nodeReachProximity = this.entity.getWidth() > 0.75F ? this.entity.getWidth() / 2.0F : 0.75F - this.entity.getWidth() / 2.0F;
         Vec3i vec3i = this.currentPath.getCurrentPosition();
-        double d = Math.abs(this.entity.getX() - (vec3i.getX() + 0.5F));
+        double d = Math.abs(this.entity.getX() - (vec3i.getX() + 0.5));
         double e = Math.abs(this.entity.getY() - vec3i.getY());
-        double f = Math.abs(this.entity.getZ() - (vec3i.getZ() + 0.5F));
+        double f = Math.abs(this.entity.getZ() - (vec3i.getZ() + 0.5));
         boolean bl = d < this.nodeReachProximity && f < this.nodeReachProximity && e < 1.0;
         if (bl || this.entity.method_29244(this.currentPath.method_29301().type) && this.method_27799(vec3d)) {
             this.currentPath.setCurrentNodeIndex(this.currentPath.getCurrentNodeIndex() + 1);

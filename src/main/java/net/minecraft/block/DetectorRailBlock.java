@@ -150,8 +150,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     private Box getCartDetectionBox(BlockPos pos) {
-        float f = 0.2F;
-        return new Box(pos.getX() + 0.2F, pos.getY(), pos.getZ() + 0.2F, pos.getX() + 1 - 0.2F, pos.getY() + 1 - 0.2F, pos.getZ() + 1 - 0.2F);
+        double d = 0.2;
+        return new Box(pos.getX() + 0.2, pos.getY(), pos.getZ() + 0.2, pos.getX() + 1 - 0.2, pos.getY() + 1 - 0.2, pos.getZ() + 1 - 0.2);
     }
 
     @Override

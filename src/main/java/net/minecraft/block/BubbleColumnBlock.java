@@ -42,9 +42,9 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
                 for (int i = 0; i < 2; i++) {
                     serverWorld.spawnParticles(
                         ParticleTypes.SPLASH,
-                        pos.getX() + world.random.nextFloat(),
+                        pos.getX() + world.random.nextDouble(),
                         pos.getY() + 1,
-                        pos.getZ() + world.random.nextFloat(),
+                        pos.getZ() + world.random.nextDouble(),
                         1,
                         0.0,
                         0.0,
@@ -53,9 +53,9 @@ public class BubbleColumnBlock extends Block implements FluidDrainable {
                     );
                     serverWorld.spawnParticles(
                         ParticleTypes.BUBBLE,
-                        pos.getX() + world.random.nextFloat(),
+                        pos.getX() + world.random.nextDouble(),
                         pos.getY() + 1,
-                        pos.getZ() + world.random.nextFloat(),
+                        pos.getZ() + world.random.nextDouble(),
                         1,
                         0.0,
                         0.01,

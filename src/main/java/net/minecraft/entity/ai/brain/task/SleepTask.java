@@ -13,7 +13,6 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.dynamic.GlobalPos;
-import net.minecraft.util.dynamic.Timestamp;
 import net.minecraft.util.math.BlockPos;
 
 public class SleepTask extends Task<LivingEntity> {
@@ -35,9 +34,9 @@ public class SleepTask extends Task<LivingEntity> {
             return false;
         }
 
-        Optional<Timestamp> optional = brain.getOptionalMemory(MemoryModuleType.LAST_WOKEN);
+        Optional<Long> optional = brain.getOptionalMemory(MemoryModuleType.LAST_WOKEN);
         if (optional.isPresent()) {
-            long l = world.getTime() - optional.get().getTime();
+            long l = world.getTime() - optional.get();
             if (l > 0L && l < 100L) {
                 return false;
             }

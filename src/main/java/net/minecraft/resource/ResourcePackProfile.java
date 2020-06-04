@@ -9,6 +9,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_3288$class_5351;
+import net.minecraft.class_5352;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
@@ -32,14 +34,16 @@ public class ResourcePackProfile implements AutoCloseable {
     private final ResourcePackProfile.InsertionPosition position;
     private final boolean alwaysEnabled;
     private final boolean pinned;
+    private final class_5352 field_25346;
 
     @Nullable
     public static <T extends ResourcePackProfile> T of(
         String name,
         boolean alwaysEnabled,
         Supplier<ResourcePack> packFactory,
-        ResourcePackProfile.Factory<T> containerFactory,
-        ResourcePackProfile.InsertionPosition insertionPosition
+        class_3288$class_5351<T> containerFactory,
+        ResourcePackProfile.InsertionPosition insertionPosition,
+        class_5352 lvt5
     ) {
         try (ResourcePack resourcePack = packFactory.get()) {
             PackResourceMetadata packResourceMetadata = resourcePack.parseMetadata(PackResourceMetadata.READER);
@@ -51,7 +55,7 @@ public class ResourcePackProfile implements AutoCloseable {
             }
 
             if (packResourceMetadata != null) {
-                return containerFactory.create(name, alwaysEnabled, packFactory, resourcePack, packResourceMetadata, insertionPosition);
+                return containerFactory.create(name, alwaysEnabled, packFactory, resourcePack, packResourceMetadata, insertionPosition, lvt5);
             }
 
             LOGGER.warn("Couldn't find pack meta for pack {}", name);
@@ -70,7 +74,8 @@ public class ResourcePackProfile implements AutoCloseable {
         Text description,
         ResourcePackCompatibility compatibility,
         ResourcePackProfile.InsertionPosition direction,
-        boolean pinned
+        boolean pinned,
+        class_5352 lvt9
     ) {
         this.name = name;
         this.packGetter = packFactory;
@@ -80,6 +85,7 @@ public class ResourcePackProfile implements AutoCloseable {
         this.alwaysEnabled = alwaysEnabled;
         this.position = direction;
         this.pinned = pinned;
+        this.field_25346 = lvt9;
     }
 
     public ResourcePackProfile(
@@ -88,7 +94,8 @@ public class ResourcePackProfile implements AutoCloseable {
         Supplier<ResourcePack> packFactory,
         ResourcePack pack,
         PackResourceMetadata metadata,
-        ResourcePackProfile.InsertionPosition direction
+        ResourcePackProfile.InsertionPosition direction,
+        class_5352 lvt7
     ) {
         this(
             name,
@@ -98,7 +105,8 @@ public class ResourcePackProfile implements AutoCloseable {
             metadata.getDescription(),
             ResourcePackCompatibility.from(metadata.getPackFormat()),
             direction,
-            false
+            false,
+            lvt7
         );
     }
 
@@ -113,7 +121,7 @@ public class ResourcePackProfile implements AutoCloseable {
     }
 
     public Text getInformationText(boolean enabled) {
-        return Texts.bracketed(new LiteralText(this.name))
+        return Texts.bracketed(this.field_25346.decorate(new LiteralText(this.name)))
             .styled(
                 style -> style.withColor(enabled ? Formatting.GREEN : Formatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.name))
@@ -161,6 +169,11 @@ public class ResourcePackProfile implements AutoCloseable {
         return this.name.equals(resourcePackProfile.name);
     }
 
+    @Environment(EnvType.CLIENT)
+    public class_5352 method_29483() {
+        return this.field_25346;
+    }
+
     @Override
     public int hashCode() {
         return this.name.hashCode();
@@ -168,19 +181,6 @@ public class ResourcePackProfile implements AutoCloseable {
 
     @Override
     public void close() {
-    }
-
-    @FunctionalInterface
-    public interface Factory<T extends ResourcePackProfile> {
-        @Nullable
-        T create(
-            String name,
-            boolean alwaysEnabled,
-            Supplier<ResourcePack> packFactory,
-            ResourcePack pack,
-            PackResourceMetadata meta,
-            ResourcePackProfile.InsertionPosition insertionPosition
-        );
     }
 
     public enum InsertionPosition {

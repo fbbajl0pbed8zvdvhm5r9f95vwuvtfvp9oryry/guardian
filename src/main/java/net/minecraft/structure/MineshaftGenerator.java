@@ -336,7 +336,7 @@ public class MineshaftGenerator {
                 BlockState blockState = Blocks.RAIL.getDefaultState().with(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
                 this.addBlock(world, blockState, x, y, z, boundingBox);
                 ChestMinecartEntity chestMinecartEntity = new ChestMinecartEntity(
-                    world.getWorld(), blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F
+                    world.getWorld(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5
                 );
                 chestMinecartEntity.setLootTable(lootTableId, random.nextLong());
                 world.spawnEntity(chestMinecartEntity);

@@ -22,7 +22,7 @@ public class HuntFinishTask<E extends PiglinEntity> extends Task<E> {
 
     private boolean hasKilledHoglin(E piglin) {
         LivingEntity livingEntity = piglin.getBrain().getOptionalMemory(MemoryModuleType.ATTACK_TARGET).get();
-        return livingEntity.getType() == EntityType.HOGLIN && livingEntity.getHealth() <= 0.0F;
+        return livingEntity.getType() == EntityType.HOGLIN && livingEntity.method_29504();
     }
 }
 

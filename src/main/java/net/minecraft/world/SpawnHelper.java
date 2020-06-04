@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -138,12 +137,12 @@ public final class SpawnHelper {
                     l += world.random.nextInt(6) - world.random.nextInt(6);
                     m += world.random.nextInt(6) - world.random.nextInt(6);
                     mutable.set(l, i, m);
-                    float f = l + 0.5F;
-                    float g = m + 0.5F;
-                    PlayerEntity playerEntity = world.getClosestPlayer(f, i, g, -1.0, false);
+                    double d = l + 0.5;
+                    double e = m + 0.5;
+                    PlayerEntity playerEntity = world.getClosestPlayer(d, i, e, -1.0, false);
                     if (playerEntity != null) {
-                        double d = playerEntity.squaredDistanceTo(f, i, g);
-                        if (isAcceptableSpawnPosition(world, chunk, mutable, d)) {
+                        double f = playerEntity.squaredDistanceTo(d, i, e);
+                        if (isAcceptableSpawnPosition(world, chunk, mutable, f)) {
                             if (spawnEntry == null) {
                                 spawnEntry = pickRandomSpawnEntry(world, structureAccessor, chunkGenerator, group, world.random, mutable);
                                 if (spawnEntry == null) {
@@ -153,15 +152,15 @@ public final class SpawnHelper {
                                 o = spawnEntry.minGroupSize + world.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                             }
 
-                            if (canSpawn(world, group, structureAccessor, chunkGenerator, spawnEntry, mutable, d)
+                            if (canSpawn(world, group, structureAccessor, chunkGenerator, spawnEntry, mutable, f)
                                 && checker.test(spawnEntry.type, mutable, chunk)) {
                                 MobEntity mobEntity = createMob(world, spawnEntry.type);
                                 if (mobEntity == null) {
                                     return;
                                 }
 
-                                mobEntity.refreshPositionAndAngles(f, i, g, world.random.nextFloat() * 360.0F, 0.0F);
-                                if (isValidSpawn(world, mobEntity, d)) {
+                                mobEntity.refreshPositionAndAngles(d, i, e, world.random.nextFloat() * 360.0F, 0.0F);
+                                if (isValidSpawn(world, mobEntity, f)) {
                                     entityData = mobEntity.initialize(
                                         world, world.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.NATURAL, entityData, null
                                     );
@@ -190,7 +189,7 @@ public final class SpawnHelper {
             return false;
         }
 
-        if (world.getSpawnPos().isWithinDistance(new Vec3d(pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F), 24.0)) {
+        if (world.getSpawnPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)) {
             return false;
         }
 
@@ -224,7 +223,7 @@ public final class SpawnHelper {
             } else {
                 return !SpawnRestriction.canSpawn(entityType, world, SpawnReason.NATURAL, pos, world.random)
                     ? false
-                    : world.doesNotCollide(entityType.createSimpleBoundingBox(pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F));
+                    : world.doesNotCollide(entityType.createSimpleBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
             }
         } else {
             return false;
@@ -289,7 +288,7 @@ public final class SpawnHelper {
         } else if (!fluidState.isEmpty()) {
             return false;
         } else {
-            return state.isIn(BlockTags.PREVENT_MOB_SPAWNING_INSIDE) ? false : !state.isOf(Blocks.WITHER_ROSE) || entityType == EntityType.WITHER_SKELETON;
+            return state.isIn(BlockTags.PREVENT_MOB_SPAWNING_INSIDE) ? false : !entityType.method_29496(state);
         }
     }
 

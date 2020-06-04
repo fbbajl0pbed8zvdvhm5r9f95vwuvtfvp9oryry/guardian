@@ -1,5 +1,6 @@
 package net.minecraft.resource;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -21,6 +22,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.util.Supplier;
 
 public class ReloadableResourceManagerImpl implements ReloadableResourceManager {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -84,6 +86,12 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     }
 
     @Override
+    public Collection<Identifier> method_29489(Identifier identifier, Predicate<String> predicate) {
+        ResourceManager resourceManager = this.namespaceManagers.get(identifier.getNamespace());
+        return resourceManager != null ? resourceManager.findResources(identifier.getPath(), predicate) : ImmutableSet.of();
+    }
+
+    @Override
     public Collection<Identifier> findResources(String resourceType, Predicate<String> pathPredicate) {
         Set<Identifier> set = Sets.newHashSet();
 
@@ -99,7 +107,13 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     private void clear() {
         this.namespaceManagers.clear();
         this.namespaces.clear();
+        this.field_25145.forEach(ResourcePack::close);
         this.field_25145.clear();
+    }
+
+    @Override
+    public void close() {
+        this.clear();
     }
 
     @Override
@@ -127,7 +141,7 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
         Executor prepareExecutor, Executor applyExecutor, CompletableFuture<Unit> initialStage, List<ResourcePack> packs
     ) {
         this.clear();
-        LOGGER.info("Reloading ResourceManager: {}", packs.stream().map(ResourcePack::getName).collect(Collectors.joining(", ")));
+        LOGGER.info("Reloading ResourceManager: {}", new Supplier[]{() -> packs.stream().map(ResourcePack::getName).collect(Collectors.joining(", "))});
 
         for (ResourcePack resourcePack : packs) {
             try {

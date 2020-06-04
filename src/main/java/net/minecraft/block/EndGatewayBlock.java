@@ -30,12 +30,12 @@ public class EndGatewayBlock extends BlockWithEntity {
             int i = ((EndGatewayBlockEntity)blockEntity).getDrawnSidesCount();
 
             for (int j = 0; j < i; j++) {
-                double d = (double)pos.getX() + random.nextFloat();
-                double e = (double)pos.getY() + random.nextFloat();
-                double f = (double)pos.getZ() + random.nextFloat();
-                double g = (random.nextFloat() - 0.5) * 0.5;
-                double h = (random.nextFloat() - 0.5) * 0.5;
-                double k = (random.nextFloat() - 0.5) * 0.5;
+                double d = pos.getX() + random.nextDouble();
+                double e = pos.getY() + random.nextDouble();
+                double f = pos.getZ() + random.nextDouble();
+                double g = (random.nextDouble() - 0.5) * 0.5;
+                double h = (random.nextDouble() - 0.5) * 0.5;
+                double k = (random.nextDouble() - 0.5) * 0.5;
                 int l = random.nextInt(2) * 2 - 1;
                 if (random.nextBoolean()) {
                     f = pos.getZ() + 0.5 + 0.25 * l;

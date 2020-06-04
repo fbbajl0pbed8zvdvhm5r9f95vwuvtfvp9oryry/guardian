@@ -86,7 +86,7 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
     }
 
     @Override

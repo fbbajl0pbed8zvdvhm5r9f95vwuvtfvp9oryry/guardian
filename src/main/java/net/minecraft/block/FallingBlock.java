@@ -66,9 +66,9 @@ public class FallingBlock extends Block {
         if (random.nextInt(16) == 0) {
             BlockPos blockPos = pos.down();
             if (canFallThrough(world.getBlockState(blockPos))) {
-                double d = (double)pos.getX() + random.nextFloat();
+                double d = pos.getX() + random.nextDouble();
                 double e = pos.getY() - 0.05;
-                double f = (double)pos.getZ() + random.nextFloat();
+                double f = pos.getZ() + random.nextDouble();
                 world.addParticle(new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, state), d, e, f, 0.0, 0.0, 0.0);
             }
         }

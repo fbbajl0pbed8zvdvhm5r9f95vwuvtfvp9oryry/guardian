@@ -10,10 +10,5 @@ public abstract class MutableRegistry<T> extends Registry<T> {
     public abstract <V extends T> V set(int rawId, RegistryKey<T> registryKey, V entry);
 
     public abstract <V extends T> V add(RegistryKey<T> registryKey, V entry);
-
-    @Override
-    public String toString() {
-        return "Registry[" + ROOT.getId(this) + "]";
-    }
 }
 

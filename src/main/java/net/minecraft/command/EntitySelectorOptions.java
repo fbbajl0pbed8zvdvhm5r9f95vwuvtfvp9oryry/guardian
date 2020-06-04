@@ -39,7 +39,6 @@ import net.minecraft.server.command.CommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.EntityTypeTags;
-import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
@@ -292,53 +291,54 @@ public class EntitySelectorOptions {
                     entitySelectorReader.setSelectsTeam(true);
                 }
             }, entitySelectorReader -> !entitySelectorReader.selectsTeam(), new TranslatableText("argument.entity.options.team.description"));
-            putOption("type", entitySelectorReader -> {
-                entitySelectorReader.setSuggestionProvider((suggestionsBuilder, consumer) -> {
-                    CommandSource.suggestIdentifiers(Registry.ENTITY_TYPE.getIds(), suggestionsBuilder, String.valueOf('!'));
-                    CommandSource.suggestIdentifiers(EntityTypeTags.getContainer().getKeys(), suggestionsBuilder, "!#");
-                    if (!entitySelectorReader.excludesEntityType()) {
-                        CommandSource.suggestIdentifiers(Registry.ENTITY_TYPE.getIds(), suggestionsBuilder);
-                        CommandSource.suggestIdentifiers(EntityTypeTags.getContainer().getKeys(), suggestionsBuilder, String.valueOf('#'));
-                    }
+            putOption(
+                "type",
+                entitySelectorReader -> {
+                    entitySelectorReader.setSuggestionProvider((suggestionsBuilder, consumer) -> {
+                        CommandSource.suggestIdentifiers(Registry.ENTITY_TYPE.getIds(), suggestionsBuilder, String.valueOf('!'));
+                        CommandSource.suggestIdentifiers(EntityTypeTags.getContainer().getKeys(), suggestionsBuilder, "!#");
+                        if (!entitySelectorReader.excludesEntityType()) {
+                            CommandSource.suggestIdentifiers(Registry.ENTITY_TYPE.getIds(), suggestionsBuilder);
+                            CommandSource.suggestIdentifiers(EntityTypeTags.getContainer().getKeys(), suggestionsBuilder, String.valueOf('#'));
+                        }
 
-                    return suggestionsBuilder.buildFuture();
-                });
-                int i = entitySelectorReader.getReader().getCursor();
-                boolean bl = entitySelectorReader.readNegationCharacter();
-                if (entitySelectorReader.excludesEntityType() && !bl) {
-                    entitySelectorReader.getReader().setCursor(i);
-                    throw INAPPLICABLE_OPTION_EXCEPTION.createWithContext(entitySelectorReader.getReader(), "type");
-                }
-
-                if (bl) {
-                    entitySelectorReader.setExcludesEntityType();
-                }
-
-                if (entitySelectorReader.readTagCharacter()) {
-                    Identifier identifier = Identifier.fromCommandInput(entitySelectorReader.getReader());
-                    Tag<EntityType<?>> tag = EntityTypeTags.getContainer().get(identifier);
-                    if (tag == null) {
-                        entitySelectorReader.getReader().setCursor(i);
-                        throw INVALID_TYPE_EXCEPTION.createWithContext(entitySelectorReader.getReader(), identifier.toString());
-                    }
-
-                    entitySelectorReader.setPredicate(entity -> tag.contains(entity.getType()) != bl);
-                } else {
-                    Identifier identifier2 = Identifier.fromCommandInput(entitySelectorReader.getReader());
-                    EntityType<?> entityType = Registry.ENTITY_TYPE.getOrEmpty(identifier2).orElseThrow(() -> {
-                        entitySelectorReader.getReader().setCursor(i);
-                        return INVALID_TYPE_EXCEPTION.createWithContext(entitySelectorReader.getReader(), identifier2.toString());
+                        return suggestionsBuilder.buildFuture();
                     });
-                    if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
-                        entitySelectorReader.setIncludesNonPlayers(false);
+                    int i = entitySelectorReader.getReader().getCursor();
+                    boolean bl = entitySelectorReader.readNegationCharacter();
+                    if (entitySelectorReader.excludesEntityType() && !bl) {
+                        entitySelectorReader.getReader().setCursor(i);
+                        throw INAPPLICABLE_OPTION_EXCEPTION.createWithContext(entitySelectorReader.getReader(), "type");
                     }
 
-                    entitySelectorReader.setPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
-                    if (!bl) {
-                        entitySelectorReader.setEntityType(entityType);
+                    if (bl) {
+                        entitySelectorReader.setExcludesEntityType();
                     }
-                }
-            }, entitySelectorReader -> !entitySelectorReader.selectsEntityType(), new TranslatableText("argument.entity.options.type.description"));
+
+                    if (entitySelectorReader.readTagCharacter()) {
+                        Identifier identifier = Identifier.fromCommandInput(entitySelectorReader.getReader());
+                        entitySelectorReader.setPredicate(
+                            entity -> entity.getServer().getTagManager().entityTypes().getOrCreate(identifier).contains(entity.getType()) != bl
+                        );
+                    } else {
+                        Identifier identifier2 = Identifier.fromCommandInput(entitySelectorReader.getReader());
+                        EntityType<?> entityType = Registry.ENTITY_TYPE.getOrEmpty(identifier2).orElseThrow(() -> {
+                            entitySelectorReader.getReader().setCursor(i);
+                            return INVALID_TYPE_EXCEPTION.createWithContext(entitySelectorReader.getReader(), identifier2.toString());
+                        });
+                        if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
+                            entitySelectorReader.setIncludesNonPlayers(false);
+                        }
+
+                        entitySelectorReader.setPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
+                        if (!bl) {
+                            entitySelectorReader.setEntityType(entityType);
+                        }
+                    }
+                },
+                entitySelectorReader -> !entitySelectorReader.selectsEntityType(),
+                new TranslatableText("argument.entity.options.type.description")
+            );
             putOption(
                 "tag",
                 entitySelectorReader -> {

@@ -11,6 +11,7 @@ import java.io.PrintStream;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -119,6 +120,11 @@ public class NamespaceResourceManager implements ResourceManager {
     }
 
     @Override
+    public Collection<Identifier> method_29489(Identifier identifier, Predicate<String> predicate) {
+        return Objects.equals(identifier.getNamespace(), this.namespace) ? this.findResources(identifier.getPath(), predicate) : ImmutableSet.of();
+    }
+
+    @Override
     public Collection<Identifier> findResources(String resourceType, Predicate<String> pathPredicate) {
         List<Identifier> list = Lists.newArrayList();
 
@@ -130,14 +136,14 @@ public class NamespaceResourceManager implements ResourceManager {
         return list;
     }
 
+    static Identifier getMetadataPath(Identifier id) {
+        return new Identifier(id.getNamespace(), id.getPath() + ".mcmeta");
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Stream<ResourcePack> method_29213() {
         return this.packList.stream();
-    }
-
-    static Identifier getMetadataPath(Identifier id) {
-        return new Identifier(id.getNamespace(), id.getPath() + ".mcmeta");
     }
 
     static class DebugInputStream extends FilterInputStream {

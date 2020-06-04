@@ -248,7 +248,7 @@ public class Structure {
                                 structureBlockInfo.tag.putInt("y", blockPos2.getY());
                                 structureBlockInfo.tag.putInt("z", blockPos2.getZ());
                                 if (blockEntity2 instanceof LootableContainerBlockEntity) {
-                                    structureBlockInfo.tag.putLong("LootTable", random.nextLong());
+                                    structureBlockInfo.tag.putLong("LootTableSeed", random.nextLong());
                                 }
 
                                 blockEntity2.fromTag(structureBlockInfo.state, structureBlockInfo.tag);

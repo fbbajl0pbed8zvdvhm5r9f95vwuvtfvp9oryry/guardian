@@ -71,9 +71,9 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (state.get(POWERED)) {
             Direction direction = state.get(FACING);
-            double d = pos.getX() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
-            double e = pos.getY() + 0.4F + (random.nextFloat() - 0.5F) * 0.2;
-            double f = pos.getZ() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
+            double d = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
+            double e = pos.getY() + 0.4 + (random.nextDouble() - 0.5) * 0.2;
+            double f = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             float g = -5.0F;
             if (random.nextBoolean()) {
                 g = state.get(DELAY) * 2 - 1;

@@ -8,11 +8,15 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5360;
+import net.minecraft.class_5361;
+import net.minecraft.class_5362;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -53,7 +57,8 @@ public class Explosion {
     @Nullable
     private final Entity entity;
     private final float power;
-    private DamageSource damageSource;
+    private final DamageSource damageSource;
+    private final class_5362 field_25400;
     private final List<BlockPos> affectedBlocks = Lists.newArrayList();
     private final Map<PlayerEntity, Vec3d> affectedPlayers = Maps.newHashMap();
 
@@ -78,18 +83,37 @@ public class Explosion {
         this.affectedBlocks.addAll(affectedBlocks);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, Explosion.DestructionType destructionType) {
+        this(world, entity, null, null, d, e, f, g, bl, destructionType);
+    }
+
     public Explosion(
-        World world, @Nullable Entity entity, double x, double y, double z, float power, boolean createFire, Explosion.DestructionType destructionType
+        World world,
+        @Nullable Entity entity,
+        @Nullable DamageSource damageSource,
+        @Nullable class_5362 lvt4,
+        double d,
+        double e,
+        double f,
+        float g,
+        boolean bl,
+        Explosion.DestructionType destructionType
     ) {
         this.world = world;
         this.entity = entity;
-        this.power = power;
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.createFire = createFire;
+        this.power = g;
+        this.x = d;
+        this.y = e;
+        this.z = f;
+        this.createFire = bl;
         this.destructionType = destructionType;
-        this.damageSource = DamageSource.explosion(this);
+        this.damageSource = damageSource == null ? DamageSource.explosion(this) : damageSource;
+        this.field_25400 = lvt4 == null ? this.method_29553(entity) : lvt4;
+    }
+
+    private class_5362 method_29553(@Nullable Entity entity) {
+        return entity == null ? class_5360.field_25397 : new class_5361(entity);
     }
 
     public static float getExposure(Vec3d source, Entity entity) {
@@ -153,16 +177,12 @@ public class Explosion {
                             BlockPos blockPos = new BlockPos(m, n, o);
                             BlockState blockState = this.world.getBlockState(blockPos);
                             FluidState fluidState = this.world.getFluidState(blockPos);
-                            if (!blockState.isAir() || !fluidState.isEmpty()) {
-                                float q = Math.max(blockState.getBlock().getBlastResistance(), fluidState.getBlastResistance());
-                                if (this.entity != null) {
-                                    q = this.entity.getEffectiveExplosionResistance(this, this.world, blockPos, blockState, fluidState, q);
-                                }
-
-                                h -= (q + 0.3F) * 0.3F;
+                            Optional<Float> optional = this.field_25400.method_29555(this, this.world, blockPos, blockState, fluidState);
+                            if (optional.isPresent()) {
+                                h -= (optional.get() + 0.3F) * 0.3F;
                             }
 
-                            if (h > 0.0F && (this.entity == null || this.entity.canExplosionDestroyBlock(this, this.world, blockPos, blockState, h))) {
+                            if (h > 0.0F && this.field_25400.method_29554(this, this.world, blockPos, blockState, h)) {
                                 set.add(blockPos);
                             }
 
@@ -177,42 +197,42 @@ public class Explosion {
         }
 
         this.affectedBlocks.addAll(set);
-        float r = this.power * 2.0F;
-        int s = MathHelper.floor(this.x - r - 1.0);
-        int t = MathHelper.floor(this.x + r + 1.0);
-        int u = MathHelper.floor(this.y - r - 1.0);
-        int v = MathHelper.floor(this.y + r + 1.0);
-        int w = MathHelper.floor(this.z - r - 1.0);
-        int x = MathHelper.floor(this.z + r + 1.0);
-        List<Entity> list = this.world.getEntities(this.entity, new Box(s, u, w, t, v, x));
+        float q = this.power * 2.0F;
+        int r = MathHelper.floor(this.x - q - 1.0);
+        int s = MathHelper.floor(this.x + q + 1.0);
+        int t = MathHelper.floor(this.y - q - 1.0);
+        int u = MathHelper.floor(this.y + q + 1.0);
+        int v = MathHelper.floor(this.z - q - 1.0);
+        int w = MathHelper.floor(this.z + q + 1.0);
+        List<Entity> list = this.world.getEntities(this.entity, new Box(r, t, v, s, u, w));
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
 
-        for (int y = 0; y < list.size(); y++) {
-            Entity entity = list.get(y);
+        for (int x = 0; x < list.size(); x++) {
+            Entity entity = list.get(x);
             if (!entity.isImmuneToExplosion()) {
-                double z = MathHelper.sqrt(entity.squaredDistanceTo(vec3d)) / r;
-                if (z <= 1.0) {
-                    double ab = entity.getX() - this.x;
-                    double bb = (entity instanceof TntEntity ? entity.getY() : entity.getEyeY()) - this.y;
-                    double cb = entity.getZ() - this.z;
-                    double db = MathHelper.sqrt(ab * ab + bb * bb + cb * cb);
-                    if (db != 0.0) {
-                        ab /= db;
-                        bb /= db;
-                        cb /= db;
-                        double eb = getExposure(vec3d, entity);
-                        double fb = (1.0 - z) * eb;
-                        entity.damage(this.getDamageSource(), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
-                        double gb = fb;
+                double y = MathHelper.sqrt(entity.squaredDistanceTo(vec3d)) / q;
+                if (y <= 1.0) {
+                    double z = entity.getX() - this.x;
+                    double ab = (entity instanceof TntEntity ? entity.getY() : entity.getEyeY()) - this.y;
+                    double bb = entity.getZ() - this.z;
+                    double cb = MathHelper.sqrt(z * z + ab * ab + bb * bb);
+                    if (cb != 0.0) {
+                        z /= cb;
+                        ab /= cb;
+                        bb /= cb;
+                        double db = getExposure(vec3d, entity);
+                        double eb = (1.0 - y) * db;
+                        entity.damage(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
+                        double fb = eb;
                         if (entity instanceof LivingEntity) {
-                            gb = ProtectionEnchantment.transformExplosionKnockback((LivingEntity)entity, fb);
+                            fb = ProtectionEnchantment.transformExplosionKnockback((LivingEntity)entity, eb);
                         }
 
-                        entity.setVelocity(entity.getVelocity().add(ab * gb, bb * gb, cb * gb));
+                        entity.setVelocity(entity.getVelocity().add(z * fb, ab * fb, bb * fb));
                         if (entity instanceof PlayerEntity) {
                             PlayerEntity playerEntity = (PlayerEntity)entity;
                             if (!playerEntity.isSpectator() && (!playerEntity.isCreative() || !playerEntity.abilities.flying)) {
-                                this.affectedPlayers.put(playerEntity, new Vec3d(ab * fb, bb * fb, cb * fb));
+                                this.affectedPlayers.put(playerEntity, new Vec3d(z * eb, ab * eb, bb * eb));
                             }
                         }
                     }
@@ -312,10 +332,6 @@ public class Explosion {
 
     public DamageSource getDamageSource() {
         return this.damageSource;
-    }
-
-    public void setDamageSource(DamageSource damageSource) {
-        this.damageSource = damageSource;
     }
 
     public Map<PlayerEntity, Vec3d> getAffectedPlayers() {
