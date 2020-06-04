@@ -20,13 +20,7 @@ public class MyceliumBlock extends SpreadingSnowyDirtBlock {
         super.animateTick(blockState, level, blockPos, random);
         if (random.nextInt(10) == 0) {
             level.addParticle(
-                ParticleTypes.MYCELIUM,
-                (double)blockPos.getX() + random.nextFloat(),
-                blockPos.getY() + 1.1,
-                (double)blockPos.getZ() + random.nextFloat(),
-                0.0,
-                0.0,
-                0.0
+                ParticleTypes.MYCELIUM, blockPos.getX() + random.nextDouble(), blockPos.getY() + 1.1, blockPos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
             );
         }
     }

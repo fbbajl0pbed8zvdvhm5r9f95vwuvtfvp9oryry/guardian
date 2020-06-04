@@ -96,9 +96,9 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
                         double m = l + ambientMoodSettings.getSoundPositionOffset();
                         SimpleSoundInstance simpleSoundInstance = SimpleSoundInstance.forAmbientMood(
                             ambientMoodSettings.getSoundEvent(),
-                            (float)(this.player.getX() + g / l * m),
-                            (float)(this.player.getEyeY() + h / l * m),
-                            (float)(this.player.getZ() + k / l * m)
+                            this.player.getX() + g / l * m,
+                            this.player.getEyeY() + h / l * m,
+                            this.player.getZ() + k / l * m
                         );
                         this.soundManager.play(simpleSoundInstance);
                         this.moodiness = 0.0F;

@@ -6,13 +6,13 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -24,14 +24,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.FileResourcePack;
-import net.minecraft.server.packs.FolderResourcePack;
-import net.minecraft.server.packs.Pack;
-import net.minecraft.server.packs.VanillaPack;
+import net.minecraft.server.packs.FilePackResources;
+import net.minecraft.server.packs.FolderPackResources;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
-import net.minecraft.server.packs.repository.UnopenedPack;
 import net.minecraft.util.HttpUtil;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
@@ -44,36 +45,39 @@ import org.apache.logging.log4j.Logger;
 public class ClientPackSource implements RepositorySource {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
-    private final VanillaPack vanillaPack;
+    private final VanillaPackResources vanillaPack;
     private final File serverPackDir;
     private final ReentrantLock downloadLock = new ReentrantLock();
     private final AssetIndex assetIndex;
     @Nullable
     private CompletableFuture<?> currentDownload;
     @Nullable
-    private UnopenedResourcePack serverPack;
+    private ResourcePack serverPack;
 
     public ClientPackSource(File file, AssetIndex assetIndex) {
         this.serverPackDir = file;
         this.assetIndex = assetIndex;
-        this.vanillaPack = new DefaultClientResourcePack(assetIndex);
+        this.vanillaPack = new DefaultClientPackResources(assetIndex);
     }
 
     @Override
-    public <T extends UnopenedPack> void loadPacks(Map<String, T> map, UnopenedPack.UnopenedPackConstructor<T> unopenedPackConstructor) {
-        T unopenedPack = UnopenedPack.create("vanilla", true, () -> this.vanillaPack, unopenedPackConstructor, UnopenedPack.Position.BOTTOM);
-        if (unopenedPack != null) {
-            map.put("vanilla", unopenedPack);
+    public <T extends Pack> void loadPacks(Consumer<T> consumer, Pack.PackConstructor<T> packConstructor) {
+        T pack = Pack.create("vanilla", true, () -> this.vanillaPack, packConstructor, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+        if (pack != null) {
+            consumer.accept(pack);
         }
 
         if (this.serverPack != null) {
-            map.put("server", (T)this.serverPack);
+            consumer.accept((T)this.serverPack);
         }
 
-        this.addProgrammerArtPack(map, unopenedPackConstructor);
+        T pack2 = this.createProgrammerArtPack(packConstructor);
+        if (pack2 != null) {
+            consumer.accept(pack2);
+        }
     }
 
-    public VanillaPack getVanillaPack() {
+    public VanillaPackResources getVanillaPack() {
         return this.vanillaPack;
     }
 
@@ -112,7 +116,7 @@ public class ClientPackSource implements RepositorySource {
             this.currentDownload = completableFuture.<Void>thenCompose(
                     object -> !this.checkHash(string4, file)
                         ? Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"))
-                        : this.setServerPack(file)
+                        : this.setServerPack(file, PackSource.SERVER)
                 )
                 .whenComplete((void_, throwable) -> {
                     if (throwable != null) {
@@ -196,68 +200,57 @@ public class ClientPackSource implements RepositorySource {
         }
     }
 
-    public CompletableFuture<Void> setServerPack(File file) {
-        PackMetadataSection packMetadataSection = null;
-        NativeImage nativeImage = null;
-        String string = null;
-
-        try (FileResourcePack fileResourcePack = new FileResourcePack(file)) {
-            packMetadataSection = fileResourcePack.getMetadataSection(PackMetadataSection.SERIALIZER);
-
-            try (InputStream inputStream = fileResourcePack.getRootResource("pack.png")) {
-                nativeImage = NativeImage.read(inputStream);
-            } catch (IOException | IllegalArgumentException exception) {
-                LOGGER.info("Could not read pack.png: {}", exception.getMessage());
-            }
+    public CompletableFuture<Void> setServerPack(File file, PackSource packSource) {
+        PackMetadataSection packMetadataSection;
+        NativeImage nativeImage;
+        try (FilePackResources filePackResources = new FilePackResources(file)) {
+            packMetadataSection = filePackResources.getMetadataSection(PackMetadataSection.SERIALIZER);
+            nativeImage = ResourcePack.readIcon(filePackResources);
         } catch (IOException iOException) {
-            string = iOException.getMessage();
-        }
-
-        if (string != null) {
-            return Util.failedFuture(new RuntimeException(String.format("Invalid resourcepack at %s: %s", file, string)));
+            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), iOException));
         }
 
         LOGGER.info("Applying server pack {}", file);
-        this.serverPack = new UnopenedResourcePack(
+        this.serverPack = new ResourcePack(
             "server",
             true,
-            () -> new FileResourcePack(file),
+            () -> new FilePackResources(file),
             new TranslatableComponent("resourcePack.server.name"),
             packMetadataSection.getDescription(),
             PackCompatibility.forFormat(packMetadataSection.getPackFormat()),
-            UnopenedPack.Position.TOP,
+            Pack.Position.TOP,
             true,
+            packSource,
             nativeImage
         );
         return Minecraft.getInstance().delayTextureReload();
     }
 
-    private <T extends UnopenedPack> void addProgrammerArtPack(Map<String, T> map, UnopenedPack.UnopenedPackConstructor<T> unopenedPackConstructor) {
+    @Nullable
+    private <T extends Pack> T createProgrammerArtPack(Pack.PackConstructor<T> packConstructor) {
+        T pack = null;
         File file = this.assetIndex.getFile(new ResourceLocation("resourcepacks/programmer_art.zip"));
-        if (file == null || !file.isFile() || !addProgrammerArtPack(map, unopenedPackConstructor, () -> createProgrammerArtZipPack(file))) {
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                File file2 = this.assetIndex.getRootFile("../resourcepacks/programmer_art");
-                if (file2 != null && file2.isDirectory()) {
-                    addProgrammerArtPack(map, unopenedPackConstructor, () -> createProgrammerArtDirPack(file2));
-                }
+        if (file != null && file.isFile()) {
+            pack = createProgrammerArtPack(packConstructor, () -> createProgrammerArtZipPack(file));
+        }
+
+        if (pack == null && SharedConstants.IS_RUNNING_IN_IDE) {
+            File file2 = this.assetIndex.getRootFile("../resourcepacks/programmer_art");
+            if (file2 != null && file2.isDirectory()) {
+                pack = createProgrammerArtPack(packConstructor, () -> createProgrammerArtDirPack(file2));
             }
         }
+
+        return pack;
     }
 
-    private static <T extends UnopenedPack> boolean addProgrammerArtPack(
-        Map<String, T> map, UnopenedPack.UnopenedPackConstructor<T> unopenedPackConstructor, Supplier<Pack> supplier
-    ) {
-        T unopenedPack = UnopenedPack.create("programer_art", false, supplier, unopenedPackConstructor, UnopenedPack.Position.TOP);
-        if (unopenedPack != null) {
-            map.put("programer_art", unopenedPack);
-            return true;
-        } else {
-            return false;
-        }
+    @Nullable
+    private static <T extends Pack> T createProgrammerArtPack(Pack.PackConstructor<T> packConstructor, Supplier<PackResources> supplier) {
+        return Pack.create("programer_art", false, supplier, packConstructor, Pack.Position.TOP, PackSource.BUILT_IN);
     }
 
-    private static FolderResourcePack createProgrammerArtDirPack(File file) {
-        return new FolderResourcePack(file) {
+    private static FolderPackResources createProgrammerArtDirPack(File file) {
+        return new FolderPackResources(file) {
             @Override
             public String getName() {
                 return "Programmer Art";
@@ -265,8 +258,8 @@ public class ClientPackSource implements RepositorySource {
         };
     }
 
-    private static Pack createProgrammerArtZipPack(File file) {
-        return new FileResourcePack(file) {
+    private static PackResources createProgrammerArtZipPack(File file) {
+        return new FilePackResources(file) {
             @Override
             public String getName() {
                 return "Programmer Art";

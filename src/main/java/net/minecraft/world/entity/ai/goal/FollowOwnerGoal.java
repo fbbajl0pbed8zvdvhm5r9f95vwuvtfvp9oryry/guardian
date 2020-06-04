@@ -123,7 +123,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        this.tamable.moveTo(i + 0.5F, j, k + 0.5F, this.tamable.yRot, this.tamable.xRot);
+        this.tamable.moveTo(i + 0.5, j, k + 0.5, this.tamable.yRot, this.tamable.xRot);
         this.navigation.stop();
         return true;
     }

@@ -93,7 +93,7 @@ public class BeehiveBlock extends BaseEntityBlock {
 
             for (Bee bee : list) {
                 if (bee.getTarget() == null) {
-                    bee.makeAngry(list2.get(level.random.nextInt(i)));
+                    bee.setTarget(list2.get(level.random.nextInt(i)));
                 }
             }
         }

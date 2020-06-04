@@ -256,7 +256,7 @@ public class StructureTemplate {
                                 structureBlockInfo.nbt.putInt("y", blockPos3.getY());
                                 structureBlockInfo.nbt.putInt("z", blockPos3.getZ());
                                 if (blockEntity2 instanceof RandomizableContainerBlockEntity) {
-                                    structureBlockInfo.nbt.putLong("LootTable", random.nextLong());
+                                    structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }
 
                                 blockEntity2.load(structureBlockInfo.state, structureBlockInfo.nbt);

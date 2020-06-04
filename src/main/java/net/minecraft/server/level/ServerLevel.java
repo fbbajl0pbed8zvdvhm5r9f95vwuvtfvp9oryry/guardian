@@ -43,7 +43,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddGlobalEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -72,6 +71,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -85,7 +85,6 @@ import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.global.LightningBolt;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
@@ -95,6 +94,7 @@ import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -139,7 +139,6 @@ import org.apache.logging.log4j.Logger;
 public class ServerLevel extends Level implements WorldGenLevel {
     public static final BlockPos END_SPAWN_POINT = new BlockPos(100, 50, 0);
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List<Entity> globalEntities = Lists.newArrayList();
     private final Int2ObjectMap<Entity> entitiesById = new Int2ObjectLinkedOpenHashMap<>();
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     private final Queue<Entity> toAddAfterTick = Queues.newArrayDeque();
@@ -361,60 +360,46 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 this.dragonFight.tick();
             }
 
-            profilerFiller.push("global");
-
-            for (int m = 0; m < this.globalEntities.size(); m++) {
-                Entity entity = this.globalEntities.get(m);
-                this.guardEntityTick(entityx -> {
-                    entityx.tickCount++;
-                    entityx.tick();
-                }, entity);
-                if (entity.removed) {
-                    this.globalEntities.remove(m--);
-                }
-            }
-
-            profilerFiller.popPush("regular");
             this.tickingEntities = true;
             ObjectIterator<Entry<Entity>> objectIterator = this.entitiesById.int2ObjectEntrySet().iterator();
 
             while (objectIterator.hasNext()) {
                 Entry<Entity> entry = objectIterator.next();
-                Entity entity2 = entry.getValue();
-                Entity entity3 = entity2.getVehicle();
-                if (!this.server.isSpawningAnimals() && (entity2 instanceof Animal || entity2 instanceof WaterAnimal)) {
-                    entity2.remove();
+                Entity entity = entry.getValue();
+                Entity entity2 = entity.getVehicle();
+                if (!this.server.isSpawningAnimals() && (entity instanceof Animal || entity instanceof WaterAnimal)) {
+                    entity.remove();
                 }
 
-                if (!this.server.areNpcsEnabled() && entity2 instanceof Npc) {
-                    entity2.remove();
+                if (!this.server.areNpcsEnabled() && entity instanceof Npc) {
+                    entity.remove();
                 }
 
                 profilerFiller.push("checkDespawn");
-                if (!entity2.removed) {
-                    entity2.checkDespawn();
+                if (!entity.removed) {
+                    entity.checkDespawn();
                 }
 
                 profilerFiller.pop();
-                if (entity3 != null) {
-                    if (!entity3.removed && entity3.hasPassenger(entity2)) {
+                if (entity2 != null) {
+                    if (!entity2.removed && entity2.hasPassenger(entity)) {
                         continue;
                     }
 
-                    entity2.stopRiding();
+                    entity.stopRiding();
                 }
 
                 profilerFiller.push("tick");
-                if (!entity2.removed && !(entity2 instanceof EnderDragonPart)) {
-                    this.guardEntityTick(this::tickNonPassenger, entity2);
+                if (!entity.removed && !(entity instanceof EnderDragonPart)) {
+                    this.guardEntityTick(this::tickNonPassenger, entity);
                 }
 
                 profilerFiller.pop();
                 profilerFiller.push("remove");
-                if (entity2.removed) {
-                    this.removeFromChunk(entity2);
+                if (entity.removed) {
+                    this.removeFromChunk(entity);
                     objectIterator.remove();
-                    this.onEntityRemoved(entity2);
+                    this.onEntityRemoved(entity);
                 }
 
                 profilerFiller.pop();
@@ -422,12 +407,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
             this.tickingEntities = false;
 
-            Entity entity4;
-            while ((entity4 = this.toAddAfterTick.poll()) != null) {
-                this.add(entity4);
+            Entity entity3;
+            while ((entity3 = this.toAddAfterTick.poll()) != null) {
+                this.add(entity3);
             }
 
-            profilerFiller.pop();
             this.tickBlockEntities();
         }
 
@@ -480,7 +464,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
                     this.addFreshEntity(skeletonHorse);
                 }
 
-                this.addGlobalEntity(new LightningBolt(this, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, bl2));
+                LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(this);
+                lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos));
+                lightningBolt.setVisualOnly(bl2);
+                this.addFreshEntity(lightningBolt);
             }
         }
 
@@ -921,21 +908,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.updateSleepingPlayerList();
     }
 
-    public void addGlobalEntity(LightningBolt lightningBolt) {
-        this.globalEntities.add(lightningBolt);
-        this.server
-            .getPlayerList()
-            .broadcast(
-                null,
-                lightningBolt.getX(),
-                lightningBolt.getY(),
-                lightningBolt.getZ(),
-                512.0,
-                this.dimension(),
-                new ClientboundAddGlobalEntityPacket(lightningBolt)
-            );
-    }
-
     @Override
     public void destroyBlockProgress(int i, BlockPos blockPos, int j) {
         for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
@@ -1013,6 +985,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     public Explosion explode(
         @Nullable Entity entity,
         @Nullable DamageSource damageSource,
+        @Nullable ExplosionDamageCalculator explosionDamageCalculator,
         double d,
         double e,
         double f,
@@ -1020,11 +993,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         boolean bl,
         Explosion.BlockInteraction blockInteraction
     ) {
-        Explosion explosion = new Explosion(this, entity, d, e, f, g, bl, blockInteraction);
-        if (damageSource != null) {
-            explosion.setDamageSource(damageSource);
-        }
-
+        Explosion explosion = new Explosion(this, entity, damageSource, explosionDamageCalculator, d, e, f, g, bl, blockInteraction);
         explosion.explode();
         explosion.finalizeExplosion(false);
         if (blockInteraction == Explosion.BlockInteraction.NONE) {
@@ -1337,16 +1306,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
             dumpEntities(writer4, this.entitiesById.values());
         }
 
-        Path path4 = path.resolve("global_entities.csv");
+        Path path4 = path.resolve("block_entities.csv");
 
         try (Writer writer5 = Files.newBufferedWriter(path4)) {
-            dumpEntities(writer5, this.globalEntities);
-        }
-
-        Path path5 = path.resolve("block_entities.csv");
-
-        try (Writer writer6 = Files.newBufferedWriter(path5)) {
-            this.dumpBlockEntities(writer6);
+            this.dumpBlockEntities(writer5);
         }
     }
 

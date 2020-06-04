@@ -438,14 +438,14 @@ public class RedStoneWireBlock extends Block {
         if (!(random.nextFloat() >= 0.2F * h)) {
             float i = 0.4375F;
             float j = f + h * random.nextFloat();
-            float k = 0.5F + 0.4375F * direction.getStepX() + j * direction2.getStepX();
-            float l = 0.5F + 0.4375F * direction.getStepY() + j * direction2.getStepY();
-            float m = 0.5F + 0.4375F * direction.getStepZ() + j * direction2.getStepZ();
+            double d = 0.5 + 0.4375F * direction.getStepX() + j * direction2.getStepX();
+            double e = 0.5 + 0.4375F * direction.getStepY() + j * direction2.getStepY();
+            double k = 0.5 + 0.4375F * direction.getStepZ() + j * direction2.getStepZ();
             level.addParticle(
                 new DustParticleOptions(vector3f.x(), vector3f.y(), vector3f.z(), 1.0F),
-                blockPos.getX() + k,
-                blockPos.getY() + l,
-                blockPos.getZ() + m,
+                blockPos.getX() + d,
+                blockPos.getY() + e,
+                blockPos.getZ() + k,
                 0.0,
                 0.0,
                 0.0

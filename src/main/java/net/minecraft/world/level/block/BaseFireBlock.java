@@ -56,9 +56,9 @@ public abstract class BaseFireBlock extends Block {
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         if (random.nextInt(24) == 0) {
             level.playLocalSound(
-                blockPos.getX() + 0.5F,
-                blockPos.getY() + 0.5F,
-                blockPos.getZ() + 0.5F,
+                blockPos.getX() + 0.5,
+                blockPos.getY() + 0.5,
+                blockPos.getZ() + 0.5,
                 SoundEvents.FIRE_AMBIENT,
                 SoundSource.BLOCKS,
                 1.0F + random.nextFloat(),
