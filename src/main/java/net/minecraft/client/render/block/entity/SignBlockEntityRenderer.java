@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5348;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -21,6 +20,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
+import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Style;
 import net.minecraft.util.SignType;
 
@@ -62,20 +62,20 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
         int m = signBlockEntity.getTextColor().getSignColor();
         double d = 0.4;
-        int n = (int)(NativeImage.method_24033(m) * 0.4);
-        int o = (int)(NativeImage.method_24034(m) * 0.4);
-        int p = (int)(NativeImage.method_24035(m) * 0.4);
-        int q = NativeImage.method_24031(0, p, o, n);
+        int n = (int)(NativeImage.getRed(m) * 0.4);
+        int o = (int)(NativeImage.getGreen(m) * 0.4);
+        int p = (int)(NativeImage.getBlue(m) * 0.4);
+        int q = NativeImage.getAbgrColor(0, p, o, n);
         int r = 20;
 
         for (int s = 0; s < 4; s++) {
-            class_5348 lvt22 = signBlockEntity.getTextBeingEditedOnRow(s, lvt1 -> {
-                List<class_5348> list = textRenderer.getTextHandler().wrapLines(lvt1, 90, Style.EMPTY);
-                return list.isEmpty() ? class_5348.field_25310 : list.get(0);
+            StringRenderable stringRenderable = signBlockEntity.getTextBeingEditedOnRow(s, stringRenderablex -> {
+                List<StringRenderable> list = textRenderer.getTextHandler().wrapLines(stringRenderablex, 90, Style.EMPTY);
+                return list.isEmpty() ? StringRenderable.EMPTY : list.get(0);
             });
-            if (lvt22 != null) {
-                float t = -textRenderer.getWidth(lvt22) / 2;
-                textRenderer.draw(lvt22, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
+            if (stringRenderable != null) {
+                float t = -textRenderer.getWidth(stringRenderable) / 2;
+                textRenderer.draw(stringRenderable, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
             }
         }
 

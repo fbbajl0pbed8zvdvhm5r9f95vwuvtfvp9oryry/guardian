@@ -6,7 +6,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5348;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementDisplay;
 import net.minecraft.advancement.AdvancementProgress;
@@ -14,6 +13,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextHandler;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -26,9 +26,9 @@ public class AdvancementWidget extends DrawableHelper {
     private final AdvancementTab tab;
     private final Advancement advancement;
     private final AdvancementDisplay display;
-    private final class_5348 title;
+    private final StringRenderable title;
     private final int width;
-    private final List<class_5348> description;
+    private final List<StringRenderable> description;
     private final MinecraftClient client;
     private AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
@@ -50,24 +50,24 @@ public class AdvancementWidget extends DrawableHelper {
         int l = 29 + client.textRenderer.getWidth(this.title) + k;
         this.description = this.wrapDescription(display.getDescription().shallowCopy().formatted(display.getFrame().getTitleFormat()), l);
 
-        for (class_5348 lvt10 : this.description) {
-            l = Math.max(l, client.textRenderer.getWidth(lvt10));
+        for (StringRenderable stringRenderable : this.description) {
+            l = Math.max(l, client.textRenderer.getWidth(stringRenderable));
         }
 
         this.width = l + 3 + 5;
     }
 
-    private static float method_27572(TextHandler textHandler, List<class_5348> list) {
+    private static float method_27572(TextHandler textHandler, List<StringRenderable> list) {
         return (float)list.stream().mapToDouble(textHandler::getWidth).max().orElse(0.0);
     }
 
-    private List<class_5348> wrapDescription(Text text, int width) {
+    private List<StringRenderable> wrapDescription(Text text, int width) {
         TextHandler textHandler = this.client.textRenderer.getTextHandler();
-        List<class_5348> list = null;
+        List<StringRenderable> list = null;
         float f = Float.MAX_VALUE;
 
         for (int i : field_24262) {
-            List<class_5348> list2 = textHandler.wrapLines(text, width - i, Style.EMPTY);
+            List<StringRenderable> list2 = textHandler.wrapLines(text, width - i, Style.EMPTY);
             float g = Math.abs(method_27572(textHandler, list2) - width);
             if (g <= 10.0F) {
                 return list2;
@@ -134,7 +134,7 @@ public class AdvancementWidget extends DrawableHelper {
             this.drawTexture(
                 matrixStack, i + this.xPos + 3, j + this.yPos, this.display.getFrame().texV(), 128 + advancementObtainedStatus.getSpriteIndex() * 26, 26, 26
             );
-            this.client.getItemRenderer().method_27953(this.display.getIcon(), i + this.xPos + 8, j + this.yPos + 5);
+            this.client.getItemRenderer().renderInGui(this.display.getIcon(), i + this.xPos + 8, j + this.yPos + 5);
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
@@ -229,7 +229,7 @@ public class AdvancementWidget extends DrawableHelper {
             }
         }
 
-        this.client.getItemRenderer().method_27953(this.display.getIcon(), i + this.xPos + 8, j + this.yPos + 5);
+        this.client.getItemRenderer().renderInGui(this.display.getIcon(), i + this.xPos + 8, j + this.yPos + 5);
     }
 
     protected void method_2324(MatrixStack matrixStack, int i, int j, int k, int l, int m, int n, int o, int p, int q) {

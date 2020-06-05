@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_4185$class_5316;
 import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -33,7 +32,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.dimension.DimensionTracker;
+import net.minecraft.util.registry.RegistryTracker;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -183,8 +182,8 @@ public class TitleScreen extends Screen {
             )
         );
         boolean bl = this.client.isMultiplayerEnabled();
-        class_4185$class_5316 lvt4 = bl
-            ? ButtonWidget.field_25035
+        ButtonWidget.TooltipSupplier tooltipSupplier = bl
+            ? ButtonWidget.EMPTY
             : (buttonWidget, matrixStack, i, j) -> {
                 if (!buttonWidget.active) {
                     this.renderTooltip(
@@ -198,10 +197,16 @@ public class TitleScreen extends Screen {
         this.addButton(new ButtonWidget(this.width / 2 - 100, y + spacingY * 1, 200, 20, new TranslatableText("menu.multiplayer"), buttonWidget -> {
             Screen screen = this.client.options.skipMultiplayerWarning ? new MultiplayerScreen(this) : new MultiplayerWarningScreen(this);
             this.client.openScreen(screen);
-        }, lvt4)).active = bl;
+        }, tooltipSupplier)).active = bl;
         this.addButton(
                 new ButtonWidget(
-                    this.width / 2 - 100, y + spacingY * 2, 200, 20, new TranslatableText("menu.online"), buttonWidget -> this.switchToRealms(), lvt4
+                    this.width / 2 - 100,
+                    y + spacingY * 2,
+                    200,
+                    20,
+                    new TranslatableText("menu.online"),
+                    buttonWidget -> this.switchToRealms(),
+                    tooltipSupplier
                 )
             )
             .active = bl;
@@ -215,8 +220,7 @@ public class TitleScreen extends Screen {
                 200,
                 20,
                 new TranslatableText("menu.playdemo"),
-                buttonWidget -> this.client
-                    .method_29607("Demo_World", MinecraftServer.DEMO_LEVEL_INFO, DimensionTracker.create(), GeneratorOptions.DEMO_CONFIG)
+                buttonWidget -> this.client.method_29607("Demo_World", MinecraftServer.DEMO_LEVEL_INFO, RegistryTracker.create(), GeneratorOptions.DEMO_CONFIG)
             )
         );
         this.buttonResetDemo = this.addButton(

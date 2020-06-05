@@ -64,13 +64,13 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         this.prevStrideDistance = this.strideDistance;
         this.tickHandSwing();
         float h;
-        if (this.onGround && !this.method_29504()) {
+        if (this.onGround && !this.isDead()) {
             h = Math.min(0.1F, MathHelper.sqrt(squaredHorizontalLength(this.getVelocity())));
         } else {
             h = 0.0F;
         }
 
-        if (!this.onGround && !this.method_29504()) {
+        if (!this.onGround && !this.isDead()) {
             float j = (float)Math.atan(-this.getVelocity().y * 0.2F) * 15.0F;
         } else {
             float i = 0.0F;

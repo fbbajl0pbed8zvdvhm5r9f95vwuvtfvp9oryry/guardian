@@ -12,7 +12,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5309;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.SpawnGroup;
@@ -100,25 +99,25 @@ public final class SurfaceChunkGenerator extends ChunkGenerator {
         super(biomeSource, biomeSource2, chunkGeneratorType.getConfig(), l);
         this.field_24778 = l;
         this.field_24774 = chunkGeneratorType;
-        class_5309 lvt6 = chunkGeneratorType.method_28559();
-        this.field_24779 = lvt6.method_28581();
-        this.verticalNoiseResolution = lvt6.method_28587() * 4;
-        this.horizontalNoiseResolution = lvt6.method_28586() * 4;
+        NoiseConfig noiseConfig = chunkGeneratorType.method_28559();
+        this.field_24779 = noiseConfig.getHeight();
+        this.verticalNoiseResolution = noiseConfig.getSizeVertical() * 4;
+        this.horizontalNoiseResolution = noiseConfig.getSizeHorizontal() * 4;
         this.defaultBlock = chunkGeneratorType.getDefaultBlock();
         this.defaultFluid = chunkGeneratorType.getDefaultFluid();
         this.noiseSizeX = 16 / this.horizontalNoiseResolution;
-        this.noiseSizeY = lvt6.method_28581() / this.verticalNoiseResolution;
+        this.noiseSizeY = noiseConfig.getHeight() / this.verticalNoiseResolution;
         this.noiseSizeZ = 16 / this.horizontalNoiseResolution;
         this.random = new ChunkRandom(l);
         this.lowerInterpolatedNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
         this.upperInterpolatedNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
         this.interpolationNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-7, 0));
-        this.surfaceDepthNoise = lvt6.method_28590()
+        this.surfaceDepthNoise = noiseConfig.hasSimplexSurfaceNoise()
             ? new OctaveSimplexNoiseSampler(this.random, IntStream.rangeClosed(-3, 0))
             : new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-3, 0));
         this.random.consume(2620);
         this.field_24776 = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
-        if (lvt6.method_28592()) {
+        if (noiseConfig.hasIslandNoiseOverride()) {
             ChunkRandom chunkRandom = new ChunkRandom(l);
             chunkRandom.consume(17292);
             this.field_24777 = new SimplexNoiseSampler(chunkRandom);
@@ -191,7 +190,7 @@ public final class SurfaceChunkGenerator extends ChunkGenerator {
     }
 
     private void sampleNoiseColumn(double[] buffer, int x, int z) {
-        class_5309 lvt8 = this.field_24774.method_28559();
+        NoiseConfig noiseConfig = this.field_24774.method_28559();
         double d;
         double e;
         if (this.field_24777 != null) {
@@ -216,7 +215,7 @@ public final class SurfaceChunkGenerator extends ChunkGenerator {
                     float p = biome.getScale();
                     float q;
                     float r;
-                    if (lvt8.method_28593() && o > 0.0F) {
+                    if (noiseConfig.isAmplified() && o > 0.0F) {
                         q = 1.0F + o * 2.0F;
                         r = 1.0F + p * 4.0F;
                     } else {
@@ -240,19 +239,19 @@ public final class SurfaceChunkGenerator extends ChunkGenerator {
             e = 96.0 / bb;
         }
 
-        double eb = 684.412 * lvt8.method_28583().method_28576();
-        double fb = 684.412 * lvt8.method_28583().method_28578();
-        double gb = eb / lvt8.method_28583().method_28579();
-        double hb = fb / lvt8.method_28583().method_28580();
-        double ib = lvt8.method_28584().method_28594();
-        double jb = lvt8.method_28584().method_28596();
-        double kb = lvt8.method_28584().method_28597();
-        double lb = lvt8.method_28585().method_28594();
-        double mb = lvt8.method_28585().method_28596();
-        double nb = lvt8.method_28585().method_28597();
-        double ob = lvt8.method_28591() ? this.method_28553(x, z) : 0.0;
-        double pb = lvt8.method_28588();
-        double qb = lvt8.method_28589();
+        double eb = 684.412 * noiseConfig.getSampling().getXZScale();
+        double fb = 684.412 * noiseConfig.getSampling().getYScale();
+        double gb = eb / noiseConfig.getSampling().getXZFactor();
+        double hb = fb / noiseConfig.getSampling().getYFactor();
+        double ib = noiseConfig.getTopSlide().getTarget();
+        double jb = noiseConfig.getTopSlide().getSize();
+        double kb = noiseConfig.getTopSlide().getOffset();
+        double lb = noiseConfig.getBottomSlide().getTarget();
+        double mb = noiseConfig.getBottomSlide().getSize();
+        double nb = noiseConfig.getBottomSlide().getOffset();
+        double ob = noiseConfig.hasRandomDensityOffset() ? this.method_28553(x, z) : 0.0;
+        double pb = noiseConfig.getDensityFactor();
+        double qb = noiseConfig.getDensityOffset();
 
         for (int rb = 0; rb <= this.noiseSizeY; rb++) {
             double sb = this.sampleNoise(x, rb, z, eb, fb, gb, hb);

@@ -77,7 +77,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
         if (enderChestInventory != null && blockEntity instanceof EnderChestBlockEntity) {
             BlockPos blockPos = pos.up();
             if (world.getBlockState(blockPos).isSolidBlock(world, blockPos)) {
-                return ActionResult.method_29236(world.isClient);
+                return ActionResult.success(world.isClient);
             }
 
             if (world.isClient) {
@@ -96,7 +96,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
             PiglinBrain.onGoldBlockBroken(player);
             return ActionResult.CONSUME;
         } else {
-            return ActionResult.method_29236(world.isClient);
+            return ActionResult.success(world.isClient);
         }
     }
 

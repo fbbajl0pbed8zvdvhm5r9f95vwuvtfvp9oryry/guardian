@@ -94,7 +94,7 @@ public class ShovelItem extends MiningToolItem {
                 }
             }
 
-            return ActionResult.method_29236(world.isClient);
+            return ActionResult.success(world.isClient);
         } else {
             return ActionResult.PASS;
         }

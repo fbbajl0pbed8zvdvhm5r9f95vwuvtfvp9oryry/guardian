@@ -90,7 +90,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             }
 
             world.createExplosion(
-                null, DamageSource.netherBed(), null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, true, Explosion.DestructionType.DESTROY
+                null, DamageSource.badRespawnPoint(), null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0F, true, Explosion.DestructionType.DESTROY
             );
             return ActionResult.SUCCESS;
         } else if (state.get(OCCUPIED)) {

@@ -198,7 +198,7 @@ public abstract class AbstractButtonWidget extends DrawableHelper implements Dra
         return this.active && this.visible && mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
     }
 
-    public void renderToolTip(MatrixStack matrixStack, int i, int j) {
+    public void renderToolTip(MatrixStack matrices, int mouseX, int mouseY) {
     }
 
     public void playDownSound(SoundManager soundManager) {

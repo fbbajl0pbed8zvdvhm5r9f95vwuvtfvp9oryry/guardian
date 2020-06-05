@@ -1,21 +1,25 @@
 package net.minecraft.world.biome.source;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4766$class_5305;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
@@ -25,7 +29,7 @@ import net.minecraft.world.gen.ChunkRandom;
 public class MultiNoiseBiomeSource extends BiomeSource {
     public static final MapCodec<MultiNoiseBiomeSource> field_24718 = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.LONG.fieldOf("seed").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.field_24720),
+                Codec.LONG.fieldOf("seed").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.seed),
                 RecordCodecBuilder.<Pair<Biome.MixedNoisePoint, Biome>>create(
                         instancex -> instancex.group(
                                 Biome.MixedNoisePoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
@@ -39,11 +43,13 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             )
             .apply(instance, MultiNoiseBiomeSource::new)
     );
-    public static final Codec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(class_4766$class_5305.field_24722, field_24718)
+    public static final Codec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(MultiNoiseBiomeSource.Preset.CODEC, field_24718)
         .xmap(
-            either -> either.map(pair -> pair.getFirst().method_28469(pair.getSecond()), Function.identity()),
+            either -> either.map(pair -> pair.getFirst().getBiomeSource(pair.getSecond()), Function.identity()),
             multiNoiseBiomeSource -> multiNoiseBiomeSource.field_24721
-                .<Either<Pair<class_4766$class_5305, Long>, MultiNoiseBiomeSource>>map(lvt1 -> Either.left(Pair.of(lvt1, multiNoiseBiomeSource.field_24720)))
+                .<Either<Pair<MultiNoiseBiomeSource.Preset, Long>, MultiNoiseBiomeSource>>map(
+                    preset -> Either.left(Pair.of(preset, multiNoiseBiomeSource.seed))
+                )
                 .orElseGet(() -> Either.right(multiNoiseBiomeSource))
         )
         .codec();
@@ -53,25 +59,25 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     private final DoublePerlinNoiseSampler weirdnessNoise;
     private final List<Pair<Biome.MixedNoisePoint, Biome>> biomePoints;
     private final boolean threeDimensionalSampling;
-    private final long field_24720;
-    private final Optional<class_4766$class_5305> field_24721;
+    private final long seed;
+    private final Optional<MultiNoiseBiomeSource.Preset> field_24721;
 
     private MultiNoiseBiomeSource(long seed, List<Pair<Biome.MixedNoisePoint, Biome>> biomePoints) {
         this(seed, biomePoints, Optional.empty());
     }
 
-    public MultiNoiseBiomeSource(long l, List<Pair<Biome.MixedNoisePoint, Biome>> list, Optional<class_4766$class_5305> optional) {
+    public MultiNoiseBiomeSource(long seed, List<Pair<Biome.MixedNoisePoint, Biome>> list, Optional<MultiNoiseBiomeSource.Preset> optional) {
         super(list.stream().map(Pair::getSecond).collect(Collectors.toList()));
-        this.field_24720 = l;
+        this.seed = seed;
         this.field_24721 = optional;
         IntStream intStream = IntStream.rangeClosed(-7, -6);
         IntStream intStream2 = IntStream.rangeClosed(-7, -6);
         IntStream intStream3 = IntStream.rangeClosed(-7, -6);
         IntStream intStream4 = IntStream.rangeClosed(-7, -6);
-        this.temperatureNoise = new DoublePerlinNoiseSampler(new ChunkRandom(l), intStream);
-        this.humidityNoise = new DoublePerlinNoiseSampler(new ChunkRandom(l + 1L), intStream2);
-        this.altitudeNoise = new DoublePerlinNoiseSampler(new ChunkRandom(l + 2L), intStream3);
-        this.weirdnessNoise = new DoublePerlinNoiseSampler(new ChunkRandom(l + 3L), intStream4);
+        this.temperatureNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed), intStream);
+        this.humidityNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed + 1L), intStream2);
+        this.altitudeNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed + 2L), intStream3);
+        this.weirdnessNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed + 3L), intStream4);
         this.biomePoints = list;
         this.threeDimensionalSampling = false;
     }
@@ -83,7 +89,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return new MultiNoiseBiomeSource(
             l,
             immutableList.stream().flatMap(biome -> biome.streamNoises().map(point -> Pair.of(point, biome))).collect(ImmutableList.toImmutableList()),
-            Optional.of(class_4766$class_5305.field_24723)
+            Optional.of(MultiNoiseBiomeSource.Preset.NETHER)
         );
     }
 
@@ -116,7 +122,38 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     public boolean method_28462(long l) {
-        return this.field_24720 == l && Objects.equals(this.field_24721, Optional.of(class_4766$class_5305.field_24723));
+        return this.seed == l && Objects.equals(this.field_24721, Optional.of(MultiNoiseBiomeSource.Preset.NETHER));
+    }
+
+    public static class Preset {
+        private static final Map<Identifier, MultiNoiseBiomeSource.Preset> field_24724 = Maps.newHashMap();
+        public static final MapCodec<Pair<MultiNoiseBiomeSource.Preset, Long>> CODEC = Codec.mapPair(
+                Identifier.CODEC
+                    .flatXmap(
+                        identifier -> Optional.ofNullable(field_24724.get(identifier))
+                            .map(DataResult::success)
+                            .orElseGet(() -> DataResult.error("Unknown preset: " + identifier)),
+                        preset -> DataResult.success(preset.id)
+                    )
+                    .fieldOf("preset"),
+                Codec.LONG.fieldOf("seed")
+            )
+            .stable();
+        public static final MultiNoiseBiomeSource.Preset NETHER = new MultiNoiseBiomeSource.Preset(
+            new Identifier("nether"), seed -> MultiNoiseBiomeSource.method_28467(seed)
+        );
+        private final Identifier id;
+        private final LongFunction<MultiNoiseBiomeSource> biomeSourceFunction;
+
+        public Preset(Identifier id, LongFunction<MultiNoiseBiomeSource> longFunction) {
+            this.id = id;
+            this.biomeSourceFunction = longFunction;
+            field_24724.put(id, this);
+        }
+
+        public MultiNoiseBiomeSource getBiomeSource(long seed) {
+            return this.biomeSourceFunction.apply(seed);
+        }
     }
 }
 

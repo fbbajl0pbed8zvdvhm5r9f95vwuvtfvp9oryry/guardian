@@ -5,28 +5,28 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5348;
+import net.minecraft.text.StringRenderable;
 
 @Environment(EnvType.CLIENT)
 public class TextCollector {
-    private final List<class_5348> field_25260 = Lists.newArrayList();
+    private final List<StringRenderable> field_25260 = Lists.newArrayList();
 
-    public void add(class_5348 lvt1) {
-        this.field_25260.add(lvt1);
+    public void add(StringRenderable stringRenderable) {
+        this.field_25260.add(stringRenderable);
     }
 
     @Nullable
-    public class_5348 getRawCombined() {
+    public StringRenderable getRawCombined() {
         if (this.field_25260.isEmpty()) {
             return null;
         } else {
-            return this.field_25260.size() == 1 ? this.field_25260.get(0) : class_5348.method_29432(this.field_25260);
+            return this.field_25260.size() == 1 ? this.field_25260.get(0) : StringRenderable.concat(this.field_25260);
         }
     }
 
-    public class_5348 getCombined() {
-        class_5348 lvt1 = this.getRawCombined();
-        return lvt1 != null ? lvt1 : class_5348.field_25310;
+    public StringRenderable getCombined() {
+        StringRenderable stringRenderable = this.getRawCombined();
+        return stringRenderable != null ? stringRenderable : StringRenderable.EMPTY;
     }
 }
 

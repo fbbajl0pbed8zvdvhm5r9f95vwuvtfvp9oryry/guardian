@@ -35,7 +35,7 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
         }
 
         world.setBlockState(pos, state.cycle(DELAY), 3);
-        return ActionResult.method_29236(world.isClient);
+        return ActionResult.success(world.isClient);
     }
 
     @Override

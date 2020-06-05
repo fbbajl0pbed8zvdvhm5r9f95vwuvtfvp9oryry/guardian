@@ -202,7 +202,7 @@ public class DoorBlock extends Block {
         state = state.cycle(OPEN);
         world.setBlockState(pos, state, 10);
         world.syncWorldEvent(player, state.get(OPEN) ? this.getCloseSoundEventId() : this.getOpenSoundEventId(), pos, 0);
-        return ActionResult.method_29236(world.isClient);
+        return ActionResult.success(world.isClient);
     }
 
     public void setOpen(World world, BlockPos pos, boolean open) {

@@ -135,7 +135,7 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             ) {
                 String string = this.languageDefinition.toString();
                 LanguageOptionsScreen.this.textRenderer
-                    .method_29342(
+                    .drawWithShadow(
                         matrices,
                         string,
                         LanguageSelectionListWidget.this.width / 2 - LanguageOptionsScreen.this.textRenderer.getWidth(string) / 2,

@@ -120,8 +120,8 @@ public class NamespaceResourceManager implements ResourceManager {
     }
 
     @Override
-    public Collection<Identifier> method_29489(Identifier identifier, Predicate<String> predicate) {
-        return Objects.equals(identifier.getNamespace(), this.namespace) ? this.findResources(identifier.getPath(), predicate) : ImmutableSet.of();
+    public Collection<Identifier> findResources(Identifier resourceType, Predicate<String> predicate) {
+        return Objects.equals(resourceType.getNamespace(), this.namespace) ? this.findResources(resourceType.getPath(), predicate) : ImmutableSet.of();
     }
 
     @Override
@@ -142,7 +142,7 @@ public class NamespaceResourceManager implements ResourceManager {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Stream<ResourcePack> method_29213() {
+    public Stream<ResourcePack> streamResourcePacks() {
         return this.packList.stream();
     }
 

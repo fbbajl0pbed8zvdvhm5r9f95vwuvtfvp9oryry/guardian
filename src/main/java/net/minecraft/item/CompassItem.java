@@ -85,7 +85,7 @@ public class CompassItem extends Item implements Vanishable {
             }
         }
 
-        return ActionResult.method_29236(context.world.isClient);
+        return ActionResult.success(context.world.isClient);
     }
 
     private void method_27315(RegistryKey<World> registryKey, BlockPos blockPos, CompoundTag compoundTag) {

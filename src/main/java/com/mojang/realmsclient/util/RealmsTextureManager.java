@@ -176,7 +176,7 @@ public class RealmsTextureManager {
 
         RenderSystem.activeTexture(33984);
         RenderSystem.bindTexture(i);
-        TextureUtil.method_24963(intBuffer, k, l);
+        TextureUtil.uploadImage(intBuffer, k, l);
         textures.put(id, new RealmsTextureManager.RealmsTexture(image, i));
         return i;
     }

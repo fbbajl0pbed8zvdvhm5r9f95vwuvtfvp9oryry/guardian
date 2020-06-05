@@ -4,8 +4,6 @@ import java.io.File;
 import java.io.FileFilter;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.class_3288$class_5351;
-import net.minecraft.class_5352;
 
 public class FileResourcePackProvider implements ResourcePackProvider {
     private static final FileFilter POSSIBLE_PACK = file -> {
@@ -14,15 +12,15 @@ public class FileResourcePackProvider implements ResourcePackProvider {
         return bl || bl2;
     };
     private final File packsFolder;
-    private final class_5352 field_25345;
+    private final ResourcePackSource field_25345;
 
-    public FileResourcePackProvider(File packsFolder, class_5352 lvt2) {
+    public FileResourcePackProvider(File packsFolder, ResourcePackSource resourcePackSource) {
         this.packsFolder = packsFolder;
-        this.field_25345 = lvt2;
+        this.field_25345 = resourcePackSource;
     }
 
     @Override
-    public <T extends ResourcePackProfile> void register(Consumer<T> consumer, class_3288$class_5351<T> factory) {
+    public <T extends ResourcePackProfile> void register(Consumer<T> consumer, ResourcePackProfile.Factory<T> factory) {
         if (!this.packsFolder.isDirectory()) {
             this.packsFolder.mkdirs();
         }

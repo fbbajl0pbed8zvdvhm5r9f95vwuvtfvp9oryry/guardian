@@ -38,7 +38,7 @@ public class UnicodeTextureFont implements Font {
 
             try (
                 Resource resource = this.resourceManager.getResource(identifier);
-                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+                NativeImage nativeImage = NativeImage.read(NativeImage.Format.ABGR, resource.getInputStream());
             ) {
                 if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
                     for (int k = 0; k < 256; k++) {
@@ -101,7 +101,7 @@ public class UnicodeTextureFont implements Font {
     @Nullable
     private NativeImage getGlyphImage(Identifier glyphId) {
         try (Resource resource = this.resourceManager.getResource(glyphId)) {
-            return NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+            return NativeImage.read(NativeImage.Format.ABGR, resource.getInputStream());
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load texture {}", glyphId, iOException);
             return null;

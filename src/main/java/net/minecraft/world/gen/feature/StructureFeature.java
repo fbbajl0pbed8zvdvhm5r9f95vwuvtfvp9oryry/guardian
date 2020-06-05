@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.class_5314;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.structure.StructureManager;
@@ -32,6 +31,7 @@ import net.minecraft.world.gen.ChunkRandom;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.StructureConfig;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -172,9 +172,9 @@ public abstract class StructureFeature<C extends FeatureConfig> {
 
     @Nullable
     public BlockPos locateStructure(
-        WorldView worldView, StructureAccessor structureAccessor, BlockPos blockPos, int i, boolean skipExistingChunks, long l, class_5314 lvt8
+        WorldView worldView, StructureAccessor structureAccessor, BlockPos blockPos, int i, boolean skipExistingChunks, long l, StructureConfig structureConfig
     ) {
-        int j = lvt8.method_28803();
+        int j = structureConfig.getSpacing();
         int k = blockPos.getX() >> 4;
         int m = blockPos.getZ() >> 4;
         int n = 0;
@@ -189,7 +189,7 @@ public abstract class StructureFeature<C extends FeatureConfig> {
                     if (bl || bl2) {
                         int q = k + j * o;
                         int r = m + j * p;
-                        ChunkPos chunkPos = this.method_27218(lvt8, l, chunkRandom, q, r);
+                        ChunkPos chunkPos = this.method_27218(structureConfig, l, chunkRandom, q, r);
                         Chunk chunk = worldView.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
                         StructureStart<?> structureStart = structureAccessor.getStructureStart(ChunkSectionPos.from(chunk.getPos(), 0), this, chunk);
                         if (structureStart != null && structureStart.hasChildren()) {
@@ -224,12 +224,12 @@ public abstract class StructureFeature<C extends FeatureConfig> {
         return true;
     }
 
-    public final ChunkPos method_27218(class_5314 lvt1, long l, ChunkRandom chunkRandom, int i, int j) {
-        int k = lvt1.method_28803();
-        int m = lvt1.method_28806();
+    public final ChunkPos method_27218(StructureConfig structureConfig, long l, ChunkRandom chunkRandom, int i, int j) {
+        int k = structureConfig.getSpacing();
+        int m = structureConfig.getSeparation();
         int n = Math.floorDiv(i, k);
         int o = Math.floorDiv(j, k);
-        chunkRandom.setRegionSeed(l, n, o, lvt1.method_28808());
+        chunkRandom.setRegionSeed(l, n, o, structureConfig.getSalt());
         int p;
         int q;
         if (this.method_27219()) {
@@ -262,10 +262,10 @@ public abstract class StructureFeature<C extends FeatureConfig> {
         Biome biome,
         int i,
         ChunkRandom chunkRandom,
-        class_5314 lvt10,
+        StructureConfig structureConfig,
         C featureConfig
     ) {
-        ChunkPos chunkPos2 = this.method_27218(lvt10, l, chunkRandom, chunkPos.x, chunkPos.z);
+        ChunkPos chunkPos2 = this.method_27218(structureConfig, l, chunkRandom, chunkPos.x, chunkPos.z);
         if (chunkPos.x == chunkPos2.x
             && chunkPos.z == chunkPos2.z
             && this.shouldStartAt(chunkGenerator, biomeSource, l, chunkRandom, chunkPos.x, chunkPos.z, biome, chunkPos2, featureConfig)) {

@@ -39,9 +39,9 @@ public abstract class CombinedEntry extends LootPoolEntry {
         return !this.test(context) ? false : this.predicate.expand(context, choiceConsumer);
     }
 
-    public static <T extends CombinedEntry> LootPoolEntry.class_5337<T> createSerializer(final CombinedEntry.Factory<T> factory) {
-        return new LootPoolEntry.class_5337<T>() {
-            public void method_422(JsonObject jsonObject, T combinedEntry, JsonSerializationContext jsonSerializationContext) {
+    public static <T extends CombinedEntry> LootPoolEntry.Serializer<T> createSerializer(final CombinedEntry.Factory<T> factory) {
+        return new LootPoolEntry.Serializer<T>() {
+            public void addEntryFields(JsonObject jsonObject, T combinedEntry, JsonSerializationContext jsonSerializationContext) {
                 jsonObject.add("children", jsonSerializationContext.serialize(combinedEntry.children));
             }
 

@@ -325,24 +325,24 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
-        protected void renderHeader(MatrixStack matrixStack, int y, int i, Tessellator tessellator) {
+        protected void renderHeader(MatrixStack matrices, int x, int y, Tessellator tessellator) {
             if (!this.client.mouse.wasLeftButtonClicked()) {
                 this.selectedHeaderColumn = -1;
             }
 
-            for (int j = 0; j < this.HEADER_ICON_SPRITE_INDICES.length; j++) {
-                StatsScreen.this.renderIcon(matrixStack, y + StatsScreen.this.getColumnX(j) - 18, i + 1, 0, this.selectedHeaderColumn == j ? 0 : 18);
+            for (int i = 0; i < this.HEADER_ICON_SPRITE_INDICES.length; i++) {
+                StatsScreen.this.renderIcon(matrices, x + StatsScreen.this.getColumnX(i) - 18, y + 1, 0, this.selectedHeaderColumn == i ? 0 : 18);
             }
 
             if (this.selectedStatType != null) {
-                int k = StatsScreen.this.getColumnX(this.getHeaderIndex(this.selectedStatType)) - 36;
-                int l = this.field_18760 == 1 ? 2 : 1;
-                StatsScreen.this.renderIcon(matrixStack, y + k, i + 1, 18 * l, 0);
+                int j = StatsScreen.this.getColumnX(this.getHeaderIndex(this.selectedStatType)) - 36;
+                int k = this.field_18760 == 1 ? 2 : 1;
+                StatsScreen.this.renderIcon(matrices, x + j, y + 1, 18 * k, 0);
             }
 
-            for (int m = 0; m < this.HEADER_ICON_SPRITE_INDICES.length; m++) {
-                int n = this.selectedHeaderColumn == m ? 1 : 0;
-                StatsScreen.this.renderIcon(matrixStack, y + StatsScreen.this.getColumnX(m) - 18 + n, i + 1 + n, 18 * this.HEADER_ICON_SPRITE_INDICES[m], 18);
+            for (int l = 0; l < this.HEADER_ICON_SPRITE_INDICES.length; l++) {
+                int m = this.selectedHeaderColumn == l ? 1 : 0;
+                StatsScreen.this.renderIcon(matrices, x + StatsScreen.this.getColumnX(l) - 18 + m, y + 1 + m, 18 * this.HEADER_ICON_SPRITE_INDICES[l], 18);
             }
         }
 

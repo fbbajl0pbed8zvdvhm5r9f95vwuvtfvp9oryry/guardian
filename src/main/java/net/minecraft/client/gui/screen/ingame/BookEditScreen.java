@@ -12,9 +12,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_473$class_5233;
-import net.minecraft.class_473$class_5234;
 import net.minecraft.client.font.TextHandler;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
@@ -75,7 +74,7 @@ public class BookEditScreen extends Screen {
     private ButtonWidget cancelButton;
     private final Hand hand;
     @Nullable
-    private class_473$class_5233 field_24268 = class_473$class_5233.method_27599();
+    private BookEditScreen.PageContent pageContent = BookEditScreen.PageContent.EMPTY;
 
     public BookEditScreen(PlayerEntity playerEntity, ItemStack itemStack, Hand hand) {
         super(NarratorManager.EMPTY);
@@ -118,7 +117,7 @@ public class BookEditScreen extends Screen {
 
     @Override
     protected void init() {
-        this.method_27577();
+        this.invalidatePageContent();
         this.client.keyboard.enableRepeatEvents(true);
         this.signButton = this.addButton(new ButtonWidget(this.width / 2 - 100, 196, 98, 20, new TranslatableText("book.signButton"), buttonWidget -> {
             this.signing = true;
@@ -228,7 +227,7 @@ public class BookEditScreen extends Screen {
         } else {
             boolean bl = this.method_27592(keyCode, scanCode, modifiers);
             if (bl) {
-                this.method_27577();
+                this.invalidatePageContent();
                 return true;
             } else {
                 return false;
@@ -253,7 +252,7 @@ public class BookEditScreen extends Screen {
             }
         } else if (SharedConstants.isValidChar(chr)) {
             this.field_24269.insert(Character.toString(chr));
-            this.method_27577();
+            this.invalidatePageContent();
             return true;
         } else {
             return false;
@@ -331,20 +330,20 @@ public class BookEditScreen extends Screen {
 
     private void method_27580(int i) {
         int j = this.field_24269.getSelectionStart();
-        int k = this.method_27576().method_27601(j, i);
+        int k = this.getPageContent().method_27601(j, i);
         this.field_24269.method_27560(k, Screen.hasShiftDown());
     }
 
     private void moveCursorToTop() {
         int i = this.field_24269.getSelectionStart();
-        int j = this.method_27576().method_27600(i);
+        int j = this.getPageContent().method_27600(i);
         this.field_24269.method_27560(j, Screen.hasShiftDown());
     }
 
     private void moveCursorToBottom() {
-        class_473$class_5233 lvt1 = this.method_27576();
+        BookEditScreen.PageContent pageContent = this.getPageContent();
         int i = this.field_24269.getSelectionStart();
-        int j = lvt1.method_27604(i);
+        int j = pageContent.method_27604(i);
         this.field_24269.method_27560(j, Screen.hasShiftDown());
     }
 
@@ -376,7 +375,7 @@ public class BookEditScreen extends Screen {
         if (this.currentPage >= 0 && this.currentPage < this.pages.size()) {
             this.pages.set(this.currentPage, newContent);
             this.dirty = true;
-            this.method_27577();
+            this.invalidatePageContent();
         }
     }
 
@@ -410,26 +409,26 @@ public class BookEditScreen extends Screen {
             String string4 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.countPages());
             int n = this.getStringWidth(string4);
             this.textRenderer.draw(matrices, string4, i - n + 192 - 44, 18.0F, 0);
-            class_473$class_5233 lvt9 = this.method_27576();
+            BookEditScreen.PageContent pageContent = this.getPageContent();
 
-            for (BookEditScreen.Position position : class_473$class_5233.method_27603(lvt9)) {
-                this.textRenderer.draw(matrices, position.field_24280, position.x, position.y, -16777216);
+            for (BookEditScreen.Line line : pageContent.lines) {
+                this.textRenderer.draw(matrices, line.text, line.x, line.y, -16777216);
             }
 
-            this.method_27588(class_473$class_5233.method_27605(lvt9));
-            this.method_27581(matrices, class_473$class_5233.method_27606(lvt9), class_473$class_5233.method_27607(lvt9));
+            this.method_27588(pageContent.field_24277);
+            this.method_27581(matrices, pageContent.position, pageContent.field_24274);
         }
 
         super.render(matrices, mouseX, mouseY, delta);
     }
 
-    private void method_27581(MatrixStack matrixStack, class_473$class_5234 lvt2, boolean bl) {
+    private void method_27581(MatrixStack matrixStack, BookEditScreen.Position position, boolean bl) {
         if (this.tickCounter / 6 % 2 == 0) {
-            lvt2 = this.method_27590(lvt2);
+            position = this.method_27590(position);
             if (!bl) {
-                DrawableHelper.fill(matrixStack, lvt2.field_24281, lvt2.field_24282 - 1, lvt2.field_24281 + 1, lvt2.field_24282 + 9, -16777216);
+                DrawableHelper.fill(matrixStack, position.x, position.y - 1, position.x + 1, position.y + 9, -16777216);
             } else {
-                this.textRenderer.draw(matrixStack, "_", lvt2.field_24281, lvt2.field_24282, 0);
+                this.textRenderer.draw(matrixStack, "_", position.x, position.y, 0);
             }
         }
     }
@@ -463,12 +462,12 @@ public class BookEditScreen extends Screen {
         RenderSystem.enableTexture();
     }
 
-    private class_473$class_5234 method_27582(class_473$class_5234 lvt1) {
-        return new class_473$class_5234(lvt1.field_24281 - (this.width - 192) / 2 - 36, lvt1.field_24282 - 32);
+    private BookEditScreen.Position method_27582(BookEditScreen.Position position) {
+        return new BookEditScreen.Position(position.x - (this.width - 192) / 2 - 36, position.y - 32);
     }
 
-    private class_473$class_5234 method_27590(class_473$class_5234 lvt1) {
-        return new class_473$class_5234(lvt1.field_24281 + (this.width - 192) / 2 + 36, lvt1.field_24282 + 32);
+    private BookEditScreen.Position method_27590(BookEditScreen.Position position) {
+        return new BookEditScreen.Position(position.x + (this.width - 192) / 2 + 36, position.y + 32);
     }
 
     @Override
@@ -479,8 +478,8 @@ public class BookEditScreen extends Screen {
 
         if (button == 0) {
             long l = Util.getMeasuringTimeMs();
-            class_473$class_5233 lvt8 = this.method_27576();
-            int i = lvt8.method_27602(this.textRenderer, this.method_27582(new class_473$class_5234((int)mouseX, (int)mouseY)));
+            BookEditScreen.PageContent pageContent = this.getPageContent();
+            int i = pageContent.method_27602(this.textRenderer, this.method_27582(new BookEditScreen.Position((int)mouseX, (int)mouseY)));
             if (i >= 0) {
                 if (i != this.lastClickIndex || l - this.lastClickTime >= 250L) {
                     this.field_24269.method_27560(i, Screen.hasShiftDown());
@@ -490,7 +489,7 @@ public class BookEditScreen extends Screen {
                     this.field_24269.selectAll();
                 }
 
-                this.method_27577();
+                this.invalidatePageContent();
             }
 
             this.lastClickIndex = i;
@@ -512,42 +511,42 @@ public class BookEditScreen extends Screen {
         }
 
         if (button == 0) {
-            class_473$class_5233 lvt10 = this.method_27576();
-            int i = lvt10.method_27602(this.textRenderer, this.method_27582(new class_473$class_5234((int)mouseX, (int)mouseY)));
+            BookEditScreen.PageContent pageContent = this.getPageContent();
+            int i = pageContent.method_27602(this.textRenderer, this.method_27582(new BookEditScreen.Position((int)mouseX, (int)mouseY)));
             this.field_24269.method_27560(i, true);
-            this.method_27577();
+            this.invalidatePageContent();
         }
 
         return true;
     }
 
-    private class_473$class_5233 method_27576() {
-        if (this.field_24268 == null) {
-            this.field_24268 = this.method_27578();
+    private BookEditScreen.PageContent getPageContent() {
+        if (this.pageContent == null) {
+            this.pageContent = this.createPageContent();
         }
 
-        return this.field_24268;
+        return this.pageContent;
     }
 
-    private void method_27577() {
-        this.field_24268 = null;
+    private void invalidatePageContent() {
+        this.pageContent = null;
     }
 
     private void method_27872() {
         this.field_24269.moveCaretToEnd();
-        this.method_27577();
+        this.invalidatePageContent();
     }
 
-    private class_473$class_5233 method_27578() {
+    private BookEditScreen.PageContent createPageContent() {
         String string = this.getCurrentPageContent();
         if (string.isEmpty()) {
-            return class_473$class_5233.method_27599();
+            return BookEditScreen.PageContent.EMPTY;
         }
 
         int i = this.field_24269.getSelectionStart();
         int j = this.field_24269.getSelectionEnd();
         IntList intList = new IntArrayList();
-        List<BookEditScreen.Position> list = Lists.newArrayList();
+        List<BookEditScreen.Line> list = Lists.newArrayList();
         MutableInt mutableInt = new MutableInt();
         MutableBoolean mutableBoolean = new MutableBoolean();
         TextHandler textHandler = this.textRenderer.getTextHandler();
@@ -557,19 +556,19 @@ public class BookEditScreen extends Screen {
             mutableBoolean.setValue(string2x.endsWith("\n"));
             String string3 = StringUtils.stripEnd(string2x, " \n");
             int l = k * 9;
-            class_473$class_5234 lvt13 = this.method_27590(new class_473$class_5234(0, l));
+            BookEditScreen.Position position = this.method_27590(new BookEditScreen.Position(0, l));
             intList.add(ix);
-            list.add(new BookEditScreen.Position(style, string3, lvt13.field_24281, lvt13.field_24282));
+            list.add(new BookEditScreen.Line(style, string3, position.x, position.y));
         });
         int[] is = intList.toIntArray();
         boolean bl = i == string.length();
-        class_473$class_5234 lvt11;
+        BookEditScreen.Position position;
         if (bl && mutableBoolean.isTrue()) {
-            lvt11 = new class_473$class_5234(0, list.size() * 9);
+            position = new BookEditScreen.Position(0, list.size() * 9);
         } else {
             int k = method_27591(is, i);
             int l = this.textRenderer.getWidth(string.substring(is[k], i));
-            lvt11 = new class_473$class_5234(l, k * 9);
+            position = new BookEditScreen.Position(l, k * 9);
         }
 
         List<Rect2i> list2 = Lists.newArrayList();
@@ -590,14 +589,14 @@ public class BookEditScreen extends Screen {
                     int u = t * 9;
                     String string2 = string.substring(is[t], is[t + 1]);
                     int v = (int)textHandler.getWidth(string2);
-                    list2.add(this.method_27583(new class_473$class_5234(0, u), new class_473$class_5234(v, u + 9)));
+                    list2.add(this.method_27583(new BookEditScreen.Position(0, u), new BookEditScreen.Position(v, u + 9)));
                 }
 
                 list2.add(this.method_27585(string, textHandler, is[p], n, p * 9, is[p]));
             }
         }
 
-        return new class_473$class_5233(string, lvt11, bl, is, list.toArray(new BookEditScreen.Position[0]), list2.toArray(new Rect2i[0]));
+        return new BookEditScreen.PageContent(string, position, bl, is, list.toArray(new BookEditScreen.Line[0]), list2.toArray(new Rect2i[0]));
     }
 
     private static int method_27591(int[] is, int i) {
@@ -608,35 +607,107 @@ public class BookEditScreen extends Screen {
     private Rect2i method_27585(String string, TextHandler textHandler, int i, int j, int k, int l) {
         String string2 = string.substring(l, i);
         String string3 = string.substring(l, j);
-        class_473$class_5234 lvt9 = new class_473$class_5234((int)textHandler.getWidth(string2), k);
-        class_473$class_5234 lvt10 = new class_473$class_5234((int)textHandler.getWidth(string3), k + 9);
-        return this.method_27583(lvt9, lvt10);
+        BookEditScreen.Position position = new BookEditScreen.Position((int)textHandler.getWidth(string2), k);
+        BookEditScreen.Position position2 = new BookEditScreen.Position((int)textHandler.getWidth(string3), k + 9);
+        return this.method_27583(position, position2);
     }
 
-    private Rect2i method_27583(class_473$class_5234 lvt1, class_473$class_5234 lvt2) {
-        class_473$class_5234 lvt3 = this.method_27590(lvt1);
-        class_473$class_5234 lvt4 = this.method_27590(lvt2);
-        int i = Math.min(lvt3.field_24281, lvt4.field_24281);
-        int j = Math.max(lvt3.field_24281, lvt4.field_24281);
-        int k = Math.min(lvt3.field_24282, lvt4.field_24282);
-        int l = Math.max(lvt3.field_24282, lvt4.field_24282);
+    private Rect2i method_27583(BookEditScreen.Position position, BookEditScreen.Position position2) {
+        BookEditScreen.Position position3 = this.method_27590(position);
+        BookEditScreen.Position position4 = this.method_27590(position2);
+        int i = Math.min(position3.x, position4.x);
+        int j = Math.max(position3.x, position4.x);
+        int k = Math.min(position3.y, position4.y);
+        int l = Math.max(position3.y, position4.y);
         return new Rect2i(i, k, j - i, l - k);
     }
 
     @Environment(EnvType.CLIENT)
-    static class Position {
-        private final Style field_24278;
-        private final String field_24279;
-        private final Text field_24280;
+    static class Line {
+        private final Style style;
+        private final String content;
+        private final Text text;
         private final int x;
         private final int y;
 
-        public Position(Style style, String string, int i, int j) {
-            this.field_24278 = style;
-            this.field_24279 = string;
-            this.x = i;
-            this.y = j;
-            this.field_24280 = new LiteralText(string).setStyle(style);
+        public Line(Style style, String content, int x, int y) {
+            this.style = style;
+            this.content = content;
+            this.x = x;
+            this.y = y;
+            this.text = new LiteralText(content).setStyle(style);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class PageContent {
+        private static final BookEditScreen.PageContent EMPTY = new BookEditScreen.PageContent(
+            "", new BookEditScreen.Position(0, 0), true, new int[]{0}, new BookEditScreen.Line[]{new BookEditScreen.Line(Style.EMPTY, "", 0, 0)}, new Rect2i[0]
+        );
+        private final String pageContent;
+        private final BookEditScreen.Position position;
+        private final boolean field_24274;
+        private final int[] field_24275;
+        private final BookEditScreen.Line[] lines;
+        private final Rect2i[] field_24277;
+
+        public PageContent(String pageContent, BookEditScreen.Position position, boolean bl, int[] is, BookEditScreen.Line[] lines, Rect2i[] rect2is) {
+            this.pageContent = pageContent;
+            this.position = position;
+            this.field_24274 = bl;
+            this.field_24275 = is;
+            this.lines = lines;
+            this.field_24277 = rect2is;
+        }
+
+        public int method_27602(TextRenderer textRenderer, BookEditScreen.Position position) {
+            int i = position.y / 9;
+            if (i < 0) {
+                return 0;
+            }
+
+            if (i >= this.lines.length) {
+                return this.pageContent.length();
+            }
+
+            BookEditScreen.Line line = this.lines[i];
+            return this.field_24275[i] + textRenderer.getTextHandler().getTrimmedLength(line.content, position.x, line.style);
+        }
+
+        public int method_27601(int i, int j) {
+            int k = BookEditScreen.method_27591(this.field_24275, i);
+            int l = k + j;
+            int o;
+            if (0 <= l && l < this.field_24275.length) {
+                int m = i - this.field_24275[k];
+                int n = this.lines[l].content.length();
+                o = this.field_24275[l] + Math.min(m, n);
+            } else {
+                o = i;
+            }
+
+            return o;
+        }
+
+        public int method_27600(int i) {
+            int j = BookEditScreen.method_27591(this.field_24275, i);
+            return this.field_24275[j];
+        }
+
+        public int method_27604(int i) {
+            int j = BookEditScreen.method_27591(this.field_24275, i);
+            return this.field_24275[j] + this.lines[j].content.length();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Position {
+        public final int x;
+        public final int y;
+
+        Position(int x, int y) {
+            this.x = x;
+            this.y = y;
         }
     }
 }

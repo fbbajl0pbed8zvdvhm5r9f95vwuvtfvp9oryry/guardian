@@ -31,7 +31,7 @@ public class LightmapTextureManager implements AutoCloseable {
 
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
-                this.image.setPixelRgba(j, i, -1);
+                this.image.setPixelColor(j, i, -1);
             }
         }
 
@@ -147,7 +147,7 @@ public class LightmapTextureManager implements AutoCloseable {
                         int z = (int)vector3f2.getX();
                         int ab = (int)vector3f2.getY();
                         int bb = (int)vector3f2.getZ();
-                        this.image.setPixelRgba(o, n, 0xFF000000 | bb << 16 | ab << 8 | z);
+                        this.image.setPixelColor(o, n, 0xFF000000 | bb << 16 | ab << 8 | z);
                     }
                 }
 

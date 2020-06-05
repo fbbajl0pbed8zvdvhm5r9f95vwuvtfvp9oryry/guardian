@@ -13,8 +13,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5311;
-import net.minecraft.class_5314;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -36,6 +34,8 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorLayer;
+import net.minecraft.world.gen.chunk.StructureConfig;
+import net.minecraft.world.gen.chunk.StructuresConfig;
 import net.minecraft.world.gen.feature.StructureFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,7 +50,7 @@ public class PresetsScreen extends Screen {
     private PresetsScreen.SuperflatPresetsListWidget listWidget;
     private ButtonWidget selectPresetButton;
     private TextFieldWidget customPresetField;
-    private class_5311 field_25044;
+    private StructuresConfig field_25044;
 
     public PresetsScreen(CustomizeFlatLevelScreen parent) {
         super(new TranslatableText("createWorld.customize.presets.title"));
@@ -112,13 +112,13 @@ public class PresetsScreen extends Screen {
         return list;
     }
 
-    public static FlatChunkGeneratorConfig method_29060(String string, class_5311 lvt1) {
+    public static FlatChunkGeneratorConfig method_29060(String string, StructuresConfig structuresConfig) {
         Iterator<String> iterator = Splitter.on(';').split(string).iterator();
         if (!iterator.hasNext()) {
             return FlatChunkGeneratorConfig.getDefaultConfig();
         }
 
-        FlatChunkGeneratorConfig flatChunkGeneratorConfig = new FlatChunkGeneratorConfig(lvt1);
+        FlatChunkGeneratorConfig flatChunkGeneratorConfig = new FlatChunkGeneratorConfig(structuresConfig);
         List<FlatChunkGeneratorLayer> list = method_29058(iterator.next());
         if (list.isEmpty()) {
             return FlatChunkGeneratorConfig.getDefaultConfig();
@@ -235,14 +235,14 @@ public class PresetsScreen extends Screen {
         boolean bl3,
         FlatChunkGeneratorLayer... flatChunkGeneratorLayers
     ) {
-        Map<StructureFeature<?>, class_5314> map = Maps.newHashMap();
+        Map<StructureFeature<?>, StructureConfig> map = Maps.newHashMap();
 
         for (StructureFeature<?> structureFeature : structures) {
-            map.put(structureFeature, class_5311.field_24822.get(structureFeature));
+            map.put(structureFeature, StructuresConfig.DEFAULT_STRUCTURES.get(structureFeature));
         }
 
-        class_5311 lvt9 = new class_5311(bl ? Optional.of(class_5311.field_24823) : Optional.empty(), map);
-        FlatChunkGeneratorConfig flatChunkGeneratorConfig = new FlatChunkGeneratorConfig(lvt9);
+        StructuresConfig structuresConfig = new StructuresConfig(bl ? Optional.of(StructuresConfig.DEFAULT_STRONGHOLD) : Optional.empty(), map);
+        FlatChunkGeneratorConfig flatChunkGeneratorConfig = new FlatChunkGeneratorConfig(structuresConfig);
         if (bl2) {
             flatChunkGeneratorConfig.method_28911();
         }
@@ -257,7 +257,7 @@ public class PresetsScreen extends Screen {
 
         flatChunkGeneratorConfig.setBiome(biome);
         flatChunkGeneratorConfig.updateLayerBlocks();
-        presets.add(new PresetsScreen.SuperflatPreset(icon.asItem(), text, flatChunkGeneratorConfig.method_28912(lvt9)));
+        presets.add(new PresetsScreen.SuperflatPreset(icon.asItem(), text, flatChunkGeneratorConfig.method_28912(structuresConfig)));
     }
 
     static {

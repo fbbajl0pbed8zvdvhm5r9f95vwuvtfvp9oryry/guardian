@@ -34,8 +34,8 @@ public class BlockModelRenderer {
         () -> new BlockModelRenderer.BrightnessCache()
     );
 
-    public BlockModelRenderer(BlockColors blockColors) {
-        this.colorMap = blockColors;
+    public BlockModelRenderer(BlockColors colorMap) {
+        this.colorMap = colorMap;
     }
 
     public boolean render(
@@ -557,7 +557,7 @@ public class BlockModelRenderer {
             this.floatCache.clear();
         }
 
-        public int getInt(BlockState blockState, BlockRenderView blockRenderView, BlockPos pos) {
+        public int getInt(BlockState state, BlockRenderView blockRenderView, BlockPos pos) {
             long l = pos.asLong();
             if (this.enabled) {
                 int i = this.intCache.get(l);
@@ -566,7 +566,7 @@ public class BlockModelRenderer {
                 }
             }
 
-            int j = WorldRenderer.getLightmapCoordinates(blockRenderView, blockState, pos);
+            int j = WorldRenderer.getLightmapCoordinates(blockRenderView, state, pos);
             if (this.enabled) {
                 if (this.intCache.size() == 100) {
                     this.intCache.removeFirstInt();
@@ -954,11 +954,11 @@ public class BlockModelRenderer {
             translations[Direction.EAST.getId()] = EAST;
         });
 
-        Translation(int i, int j, int k, int l) {
-            this.firstCorner = i;
-            this.secondCorner = j;
-            this.thirdCorner = k;
-            this.fourthCorner = l;
+        Translation(int firstCorner, int secondCorner, int thirdCorner, int fourthCorner) {
+            this.firstCorner = firstCorner;
+            this.secondCorner = secondCorner;
+            this.thirdCorner = thirdCorner;
+            this.fourthCorner = fourthCorner;
         }
 
         public static BlockModelRenderer.Translation getTranslations(Direction direction) {

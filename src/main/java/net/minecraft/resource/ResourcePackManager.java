@@ -13,27 +13,26 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.class_3288$class_5351;
 
 public class ResourcePackManager<T extends ResourcePackProfile> implements AutoCloseable {
     private final Set<ResourcePackProvider> providers;
     private Map<String, T> profiles = ImmutableMap.of();
     private List<T> enabled = ImmutableList.of();
-    private final class_3288$class_5351<T> profileFactory;
+    private final ResourcePackProfile.Factory<T> profileFactory;
 
-    public ResourcePackManager(class_3288$class_5351<T> lvt1, ResourcePackProvider... resourcePackProviders) {
-        this.profileFactory = lvt1;
-        this.providers = ImmutableSet.copyOf(resourcePackProviders);
+    public ResourcePackManager(ResourcePackProfile.Factory<T> profileFactory, ResourcePackProvider... providers) {
+        this.profileFactory = profileFactory;
+        this.providers = ImmutableSet.copyOf(providers);
     }
 
     public void scanPacks() {
         List<String> list = this.enabled.stream().map(ResourcePackProfile::getName).collect(ImmutableList.toImmutableList());
         this.close();
-        this.profiles = this.method_29212();
-        this.enabled = this.method_29208(list);
+        this.profiles = this.providePackProfiles();
+        this.enabled = this.buildEnabledProfiles(list);
     }
 
-    private Map<String, T> method_29212() {
+    private Map<String, T> providePackProfiles() {
         Map<String, T> map = Maps.newTreeMap();
 
         for (ResourcePackProvider resourcePackProvider : this.providers) {
@@ -46,11 +45,11 @@ public class ResourcePackManager<T extends ResourcePackProfile> implements AutoC
     }
 
     public void setEnabledProfiles(Collection<String> enabled) {
-        this.enabled = this.method_29208(enabled);
+        this.enabled = this.buildEnabledProfiles(enabled);
     }
 
-    private List<T> method_29208(Collection<String> collection) {
-        List<T> list = this.method_29209(collection).collect(Collectors.toList());
+    private List<T> buildEnabledProfiles(Collection<String> enabledNames) {
+        List<T> list = this.streamProfilesByName(enabledNames).collect(Collectors.toList());
 
         for (T resourcePackProfile : this.profiles.values()) {
             if (resourcePackProfile.isAlwaysEnabled() && !list.contains(resourcePackProfile)) {
@@ -61,11 +60,11 @@ public class ResourcePackManager<T extends ResourcePackProfile> implements AutoC
         return ImmutableList.copyOf(list);
     }
 
-    private Stream<T> method_29209(Collection<String> collection) {
-        return collection.stream().map(this.profiles::get).filter(Objects::nonNull);
+    private Stream<T> streamProfilesByName(Collection<String> names) {
+        return names.stream().map(this.profiles::get).filter(Objects::nonNull);
     }
 
-    public Collection<String> method_29206() {
+    public Collection<String> getNames() {
         return this.profiles.keySet();
     }
 
@@ -73,7 +72,7 @@ public class ResourcePackManager<T extends ResourcePackProfile> implements AutoC
         return this.profiles.values();
     }
 
-    public Collection<String> method_29210() {
+    public Collection<String> getEnabledNames() {
         return this.enabled.stream().map(ResourcePackProfile::getName).collect(ImmutableSet.toImmutableSet());
     }
 
@@ -91,11 +90,11 @@ public class ResourcePackManager<T extends ResourcePackProfile> implements AutoC
         this.profiles.values().forEach(ResourcePackProfile::close);
     }
 
-    public boolean method_29207(String string) {
-        return this.profiles.containsKey(string);
+    public boolean hasProfile(String name) {
+        return this.profiles.containsKey(name);
     }
 
-    public List<ResourcePack> method_29211() {
+    public List<ResourcePack> createResourcePacks() {
         return this.enabled.stream().map(ResourcePackProfile::createResourcePack).collect(ImmutableList.toImmutableList());
     }
 }

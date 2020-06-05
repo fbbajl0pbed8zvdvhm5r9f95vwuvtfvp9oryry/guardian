@@ -47,7 +47,7 @@ public class RaidManager extends PersistentState {
 
         while (iterator.hasNext()) {
             Raid raid = iterator.next();
-            if (this.world.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
+            if (this.world.getGameRules().getBoolean(GameRules.field_19422)) {
                 raid.invalidate();
             }
 
@@ -78,7 +78,7 @@ public class RaidManager extends PersistentState {
             return null;
         }
 
-        if (this.world.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
+        if (this.world.getGameRules().getBoolean(GameRules.field_19422)) {
             return null;
         }
 

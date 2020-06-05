@@ -5,18 +5,18 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5359;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resource.DataPackSettings;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.world.dimension.DimensionTracker;
+import net.minecraft.util.registry.RegistryTracker;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.ServerWorldProperties;
 
 public interface SaveProperties {
-    class_5359 method_29589();
+    DataPackSettings method_29589();
 
-    void method_29590(class_5359 var1);
+    void method_29590(DataPackSettings dataPackSettings);
 
     boolean isModded();
 
@@ -54,7 +54,7 @@ public interface SaveProperties {
     @Environment(EnvType.CLIENT)
     LevelInfo getLevelInfo();
 
-    CompoundTag cloneWorldTag(DimensionTracker dimensionTracker, @Nullable CompoundTag compoundTag);
+    CompoundTag cloneWorldTag(RegistryTracker registryTracker, @Nullable CompoundTag compoundTag);
 
     boolean isHardcore();
 

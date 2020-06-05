@@ -22,10 +22,10 @@ public interface ServerWorldProperties extends MutableWorldProperties {
     int getThunderTime();
 
     @Override
-    default void populateCrashReport(CrashReportSection crashReportSection) {
-        MutableWorldProperties.super.populateCrashReport(crashReportSection);
-        crashReportSection.add("Level name", this::getLevelName);
-        crashReportSection.add(
+    default void populateCrashReport(CrashReportSection reportSection) {
+        MutableWorldProperties.super.populateCrashReport(reportSection);
+        reportSection.add("Level name", this::getLevelName);
+        reportSection.add(
             "Level game mode",
             () -> String.format(
                 "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b",
@@ -35,7 +35,7 @@ public interface ServerWorldProperties extends MutableWorldProperties {
                 this.areCommandsAllowed()
             )
         );
-        crashReportSection.add(
+        reportSection.add(
             "Level weather",
             () -> String.format(
                 "Rain time: %d (now: %b), thunder time: %d (now: %b)", this.getRainTime(), this.isRaining(), this.getThunderTime(), this.isThundering()
