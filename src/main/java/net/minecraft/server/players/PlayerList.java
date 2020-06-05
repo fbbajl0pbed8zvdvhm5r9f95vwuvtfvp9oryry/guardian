@@ -132,19 +132,27 @@ public abstract class PlayerList {
         String string = gameProfile2 == null ? gameProfile.getName() : gameProfile2.getName();
         gameProfileCache.add(gameProfile);
         CompoundTag compoundTag = this.load(serverPlayer);
-        ResourceKey var22;
+        ResourceKey var23;
         if (compoundTag != null) {
             DataResult var10000 = DimensionType.parseLegacy(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Dimension")));
             Logger var10001 = LOGGER;
             var10001.getClass();
-            var22 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
+            var23 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
         } else {
-            var22 = Level.OVERWORLD;
+            var23 = Level.OVERWORLD;
         }
 
-        ResourceKey<Level> resourceKey = var22;
+        ResourceKey<Level> resourceKey = var23;
         ServerLevel serverLevel = this.server.getLevel(resourceKey);
-        serverPlayer.setLevel(serverLevel);
+        ServerLevel serverLevel3;
+        if (serverLevel == null) {
+            LOGGER.warn((String)"Unknown respawn dimension {}, defaulting to overworld", (Object)resourceKey);
+            serverLevel3 = this.server.getLevel(Level.OVERWORLD);
+        } else {
+            serverLevel3 = serverLevel;
+        }
+
+        serverPlayer.setLevel(serverLevel3);
         serverPlayer.gameMode.setLevel((ServerLevel)serverPlayer.level);
         String string2 = "local";
         if (connection.getRemoteAddress() != null) {
@@ -152,13 +160,13 @@ public abstract class PlayerList {
         }
 
         LOGGER.info((String)"{}[{}] logged in with entity id {} at ({}, {}, {})", (Object)serverPlayer.getName().getString(), string2, serverPlayer.getId(), serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ());
-        LevelData levelData = serverLevel.getLevelData();
-        this.updatePlayerGameMode(serverPlayer, (ServerPlayer)null, serverLevel);
+        LevelData levelData = serverLevel3.getLevelData();
+        this.updatePlayerGameMode(serverPlayer, (ServerPlayer)null, serverLevel3);
         ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, serverPlayer);
-        GameRules gameRules = serverLevel.getGameRules();
+        GameRules gameRules = serverLevel3.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), serverPlayer.gameMode.getGameModeForPlayer(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), levelData.isHardcore(), this.server.levelKeys(), this.registryHolder, serverLevel.dimensionTypeKey(), serverLevel.dimension(), this.getMaxPlayers(), this.viewDistance, bl2, !bl, serverLevel.isDebug(), serverLevel.isFlat()));
+        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), serverPlayer.gameMode.getGameModeForPlayer(), BiomeManager.obfuscateSeed(serverLevel3.getSeed()), levelData.isHardcore(), this.server.levelKeys(), this.registryHolder, serverLevel3.dimensionTypeKey(), serverLevel3.dimension(), this.getMaxPlayers(), this.viewDistance, bl2, !bl, serverLevel3.isDebug(), serverLevel3.isFlat()));
         serverGamePacketListenerImpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.abilities));
@@ -168,7 +176,7 @@ public abstract class PlayerList {
         this.sendPlayerPermissionLevel(serverPlayer);
         serverPlayer.getStats().markAllDirty();
         serverPlayer.getRecipeBook().sendInitialRecipeBook(serverPlayer);
-        this.updateEntireScoreboard(serverLevel.getScoreboard(), serverPlayer);
+        this.updateEntireScoreboard(serverLevel3.getScoreboard(), serverPlayer);
         this.server.invalidateStatus();
         TranslatableComponent mutableComponent2;
         if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string)) {
@@ -187,24 +195,24 @@ public abstract class PlayerList {
             serverPlayer.connection.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, new ServerPlayer[]{(ServerPlayer)this.players.get(i)}));
         }
 
-        serverLevel.addNewPlayer(serverPlayer);
+        serverLevel3.addNewPlayer(serverPlayer);
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
-        this.sendLevelInfo(serverPlayer, serverLevel);
+        this.sendLevelInfo(serverPlayer, serverLevel3);
         if (!this.server.getResourcePack().isEmpty()) {
             serverPlayer.sendTexturePack(this.server.getResourcePack(), this.server.getResourcePackHash());
         }
 
-        Iterator var23 = serverPlayer.getActiveEffects().iterator();
+        Iterator var24 = serverPlayer.getActiveEffects().iterator();
 
-        while(var23.hasNext()) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var23.next();
+        while(var24.hasNext()) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var24.next();
             serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffectInstance));
         }
 
         if (compoundTag != null && compoundTag.contains("RootVehicle", 10)) {
             CompoundTag compoundTag2 = compoundTag.getCompound("RootVehicle");
-            Entity entity = EntityType.loadEntityRecursive(compoundTag2.getCompound("Entity"), serverLevel, (entityx) -> {
-                return !serverLevel.addWithUUID(entityx) ? null : entityx;
+            Entity entity = EntityType.loadEntityRecursive(compoundTag2.getCompound("Entity"), serverLevel3, (entityx) -> {
+                return !serverLevel3.addWithUUID(entityx) ? null : entityx;
             });
             if (entity != null) {
                 UUID uUID2;
@@ -214,15 +222,15 @@ public abstract class PlayerList {
                     uUID2 = null;
                 }
 
-                Iterator var20;
+                Iterator var21;
                 Entity entity3;
                 if (entity.getUUID().equals(uUID2)) {
                     serverPlayer.startRiding(entity, true);
                 } else {
-                    var20 = entity.getIndirectPassengers().iterator();
+                    var21 = entity.getIndirectPassengers().iterator();
 
-                    while(var20.hasNext()) {
-                        entity3 = (Entity)var20.next();
+                    while(var21.hasNext()) {
+                        entity3 = (Entity)var21.next();
                         if (entity3.getUUID().equals(uUID2)) {
                             serverPlayer.startRiding(entity3, true);
                             break;
@@ -232,12 +240,12 @@ public abstract class PlayerList {
 
                 if (!serverPlayer.isPassenger()) {
                     LOGGER.warn("Couldn't reattach entity to player");
-                    serverLevel.despawn(entity);
-                    var20 = entity.getIndirectPassengers().iterator();
+                    serverLevel3.despawn(entity);
+                    var21 = entity.getIndirectPassengers().iterator();
 
-                    while(var20.hasNext()) {
-                        entity3 = (Entity)var20.next();
-                        serverLevel.despawn(entity3);
+                    while(var21.hasNext()) {
+                        entity3 = (Entity)var21.next();
+                        serverLevel3.despawn(entity3);
                     }
                 }
             }

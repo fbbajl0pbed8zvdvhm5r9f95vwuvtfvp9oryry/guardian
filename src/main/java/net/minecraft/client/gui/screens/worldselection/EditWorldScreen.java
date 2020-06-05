@@ -210,6 +210,31 @@ public class EditWorldScreen extends Screen {
 
     }
 
+    public static boolean makeBackupAndShowToast(LevelStorageSource levelStorageSource, String string) {
+        LevelStorageSource.LevelStorageAccess levelStorageAccess2;
+        try {
+            levelStorageAccess2 = levelStorageSource.createAccess(string);
+        } catch (IOException var13) {
+            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var13);
+            SystemToast.onWorldAccessFailure(Minecraft.getInstance(), string);
+            return false;
+        }
+
+        boolean var3;
+        try {
+            var3 = makeBackupAndShowToast(levelStorageAccess2);
+        } finally {
+            try {
+                levelStorageAccess2.close();
+            } catch (IOException var11) {
+                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var11);
+            }
+
+        }
+
+        return var3;
+    }
+
     public static boolean makeBackupAndShowToast(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
         long l = 0L;
         IOException iOException = null;

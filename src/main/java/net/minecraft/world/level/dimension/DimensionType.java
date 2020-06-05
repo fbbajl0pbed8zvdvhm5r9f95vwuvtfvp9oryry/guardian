@@ -127,6 +127,8 @@ public class DimensionType {
         mappedRegistry.register(LevelStem.END, new LevelStem(() -> {
             return DEFAULT_END;
         }, defaultEndGenerator(l)));
+        mappedRegistry.setPersistent(LevelStem.NETHER);
+        mappedRegistry.setPersistent(LevelStem.END);
         return mappedRegistry;
     }
 

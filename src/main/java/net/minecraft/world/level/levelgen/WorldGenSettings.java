@@ -98,6 +98,7 @@ public class WorldGenSettings {
         mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(() -> {
             return dimensionType;
         }, chunkGenerator));
+        mappedRegistry2.setPersistent(LevelStem.OVERWORLD);
         Iterator var5 = mappedRegistry.entrySet().iterator();
 
         while(var5.hasNext()) {

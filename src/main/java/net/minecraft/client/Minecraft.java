@@ -1733,7 +1733,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             connection.send(new ServerboundHelloPacket(this.getUser().getGameProfile()));
             this.pendingConnection = connection;
         } else {
-            this.displayExperimentalConfirmationDialog(experimentalDialogType, levelStorageAccess2, bl2, () -> {
+            this.displayExperimentalConfirmationDialog(experimentalDialogType, string, bl2, () -> {
                 this.doLoadLevel(string, registryHolder, function, function4, bl, Minecraft.ExperimentalDialogType.NONE);
             });
             serverStem2.close();
@@ -1747,7 +1747,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private void displayExperimentalConfirmationDialog(ExperimentalDialogType experimentalDialogType, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl, Runnable runnable) {
+    private void displayExperimentalConfirmationDialog(ExperimentalDialogType experimentalDialogType, String string, boolean bl, Runnable runnable) {
         if (experimentalDialogType == Minecraft.ExperimentalDialogType.BACKUP) {
             TranslatableComponent component3;
             TranslatableComponent component4;
@@ -1761,7 +1761,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             this.setScreen(new BackupConfirmScreen((Screen)null, (blx, bl2) -> {
                 if (blx) {
-                    EditWorldScreen.makeBackupAndShowToast(levelStorageAccess);
+                    EditWorldScreen.makeBackupAndShowToast(this.levelSource, string);
                 }
 
                 runnable.run();
