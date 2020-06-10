@@ -76,8 +76,8 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
             super.enableLightSources(chunkPos, false);
 
             for (int i = -1; i < 17; i++) {
-                super.queueSectionData(LightLayer.BLOCK, SectionPos.of(chunkPos, i), null);
-                super.queueSectionData(LightLayer.SKY, SectionPos.of(chunkPos, i), null);
+                super.queueSectionData(LightLayer.BLOCK, SectionPos.of(chunkPos, i), null, true);
+                super.queueSectionData(LightLayer.SKY, SectionPos.of(chunkPos, i), null, true);
             }
 
             for (int j = 0; j < 16; j++) {
@@ -108,13 +108,13 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     @Override
-    public void queueSectionData(LightLayer lightLayer, SectionPos sectionPos, @Nullable DataLayer dataLayer) {
+    public void queueSectionData(LightLayer lightLayer, SectionPos sectionPos, @Nullable DataLayer dataLayer, boolean bl) {
         this.addTask(
             sectionPos.x(),
             sectionPos.z(),
             () -> 0,
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.queueSectionData(lightLayer, sectionPos, dataLayer), () -> "queueData " + sectionPos)
+            Util.name(() -> super.queueSectionData(lightLayer, sectionPos, dataLayer, bl), () -> "queueData " + sectionPos)
         );
     }
 

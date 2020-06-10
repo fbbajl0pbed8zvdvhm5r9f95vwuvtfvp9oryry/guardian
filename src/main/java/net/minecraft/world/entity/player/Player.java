@@ -297,13 +297,13 @@ public abstract class Player extends LivingEntity {
     }
 
     protected boolean updateIsUnderwater() {
-        this.wasUnderwater = this.isUnderLiquid(FluidTags.WATER);
+        this.wasUnderwater = this.isEyeInFluid(FluidTags.WATER);
         return this.wasUnderwater;
     }
 
     private void turtleHelmetTick() {
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
-        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isUnderLiquid(FluidTags.WATER)) {
+        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isEyeInFluid(FluidTags.WATER)) {
             this.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 200, 0, false, false, true));
         }
     }
@@ -739,7 +739,7 @@ public abstract class Player extends LivingEntity {
             f *= g;
         }
 
-        if (this.isUnderLiquid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
+        if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(this)) {
             f /= 5.0F;
         }
 
@@ -1006,14 +1006,19 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public void stopRiding() {
-        super.stopRiding();
+    public void removeVehicle() {
+        super.removeVehicle();
         this.boardingCooldown = 0;
     }
 
     @Override
     protected boolean isImmobile() {
         return super.isImmobile() || this.isSleeping();
+    }
+
+    @Override
+    public boolean isAffectedByFluids() {
+        return !this.abilities.flying;
     }
 
     @Override
@@ -1270,6 +1275,10 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -1277,10 +1286,6 @@ public abstract class Player extends LivingEntity {
         if (this.containerMenu != null) {
             this.containerMenu.removed(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
     }
 
     public boolean isLocalPlayer() {
@@ -1322,7 +1327,7 @@ public abstract class Player extends LivingEntity {
 
             return optional;
         } else {
-            if (block instanceof BedBlock && BedBlock.canSetSpawn(serverLevel, blockPos)) {
+            if (block instanceof BedBlock && BedBlock.canSetSpawn(serverLevel)) {
                 return BedBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos, 0);
             }
 
@@ -1446,7 +1451,7 @@ public abstract class Player extends LivingEntity {
                     this.awardStat(Stats.SWIM_ONE_CM, i);
                     this.causeFoodExhaustion(0.01F * i * 0.01F);
                 }
-            } else if (this.isUnderLiquid(FluidTags.WATER)) {
+            } else if (this.isEyeInFluid(FluidTags.WATER)) {
                 int j = Math.round(Mth.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (j > 0) {
                     this.awardStat(Stats.WALK_UNDER_WATER_ONE_CM, j);
@@ -1676,15 +1681,15 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
-    @Override
-    protected boolean isMovementNoisy() {
-        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowName() {
         return true;
+    }
+
+    @Override
+    protected boolean isMovementNoisy() {
+        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     public void onUpdateAbilities() {
@@ -1864,11 +1869,6 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
-    }
-
     @Override
     public boolean setSlot(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
@@ -1923,9 +1923,9 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Override
-    public HumanoidArm getMainArm() {
-        return this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1936,6 +1936,11 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public HumanoidArm getMainArm() {
+        return this.entityData.get(DATA_PLAYER_MAIN_HAND) == 0 ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
     public void setMainArm(HumanoidArm humanoidArm) {

@@ -3,8 +3,8 @@ package net.minecraft.world.level.dimension;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
 public final class LevelStem {
-    public static final Codec<LevelStem> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<LevelStem> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 DimensionType.CODEC.fieldOf("type").forGetter(LevelStem::typeSupplier),
                 ChunkGenerator.CODEC.fieldOf("generator").forGetter(LevelStem::generator)
@@ -91,7 +91,15 @@ public final class LevelStem {
             return false;
         }
 
-        if (!entry.getValue().type().isOverworld() || !entry2.getValue().type().isNether() || !entry3.getValue().type().isEnd()) {
+        if (entry.getValue().type() != DimensionType.DEFAULT_OVERWORLD && entry.getValue().type() != DimensionType.DEFAULT_OVERWORLD_CAVES) {
+            return false;
+        }
+
+        if (entry2.getValue().type() != DimensionType.DEFAULT_NETHER) {
+            return false;
+        }
+
+        if (entry3.getValue().type() != DimensionType.DEFAULT_END) {
             return false;
         }
 

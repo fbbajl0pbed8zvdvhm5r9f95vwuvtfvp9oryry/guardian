@@ -125,7 +125,7 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
                 : new TranslatableComponent("mco.configure.world.slot.tooltip");
         }
 
-        Component component6 = component4.mutableCopy().append(component);
+        Component component6 = component4.copy().append(component);
         return Pair.of(component4, component6);
     }
 

@@ -299,7 +299,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 if (this.warningURL != null) {
                     if (this.hoverWarning) {
                         p = 7107012;
-                        component = component.mutableCopy().withStyle(ChatFormatting.STRIKETHROUGH);
+                        component = component.copy().withStyle(ChatFormatting.STRIKETHROUGH);
                     } else {
                         p = 3368635;
                     }

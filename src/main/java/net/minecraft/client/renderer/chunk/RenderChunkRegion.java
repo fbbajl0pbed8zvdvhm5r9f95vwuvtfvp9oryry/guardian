@@ -41,25 +41,27 @@ public class RenderChunkRegion implements BlockAndTintGetter {
             }
         }
 
-        boolean bl = true;
+        if (isAllEmpty(blockPos, blockPos2, j, k, levelChunks)) {
+            return null;
+        }
 
-        for (int p = blockPos.getX() >> 4; p <= blockPos2.getX() >> 4; p++) {
-            for (int q = blockPos.getZ() >> 4; q <= blockPos2.getZ() >> 4; q++) {
-                LevelChunk levelChunk = levelChunks[p - j][q - k];
+        int p = 1;
+        BlockPos blockPos3 = blockPos.offset(-1, -1, -1);
+        BlockPos blockPos4 = blockPos2.offset(1, 1, 1);
+        return new RenderChunkRegion(level, j, k, levelChunks, blockPos3, blockPos4);
+    }
+
+    public static boolean isAllEmpty(BlockPos blockPos, BlockPos blockPos2, int i, int j, LevelChunk[][] levelChunks) {
+        for (int k = blockPos.getX() >> 4; k <= blockPos2.getX() >> 4; k++) {
+            for (int l = blockPos.getZ() >> 4; l <= blockPos2.getZ() >> 4; l++) {
+                LevelChunk levelChunk = levelChunks[k - i][l - j];
                 if (!levelChunk.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
-                    bl = false;
+                    return false;
                 }
             }
         }
 
-        if (bl) {
-            return null;
-        }
-
-        int r = 1;
-        BlockPos blockPos3 = blockPos.offset(-1, -1, -1);
-        BlockPos blockPos4 = blockPos2.offset(1, 1, 1);
-        return new RenderChunkRegion(level, j, k, levelChunks, blockPos3, blockPos4);
+        return true;
     }
 
     public RenderChunkRegion(Level level, int i, int j, LevelChunk[][] levelChunks, BlockPos blockPos, BlockPos blockPos2) {

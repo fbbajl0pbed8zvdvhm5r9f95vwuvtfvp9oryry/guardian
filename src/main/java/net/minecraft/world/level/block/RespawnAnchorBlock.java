@@ -154,7 +154,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     public static boolean canSetSpawn(Level level) {
-        return level.dimensionType().isNether();
+        return level.dimensionType().respawnAnchorWorks();
     }
 
     public static void charge(Level level, BlockPos blockPos, BlockState blockState) {
@@ -217,11 +217,6 @@ public class RespawnAnchorBlock extends Block {
         }
 
         return Optional.empty();
-    }
-
-    @Override
-    public boolean useShapeForLightOcclusion(BlockState blockState) {
-        return true;
     }
 
     @Override

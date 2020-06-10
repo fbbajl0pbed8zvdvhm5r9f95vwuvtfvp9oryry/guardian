@@ -83,7 +83,7 @@ public class Raids extends SavedData {
         }
 
         DimensionType dimensionType = serverPlayer.level.dimensionType();
-        if (dimensionType.isNether()) {
+        if (!dimensionType.hasRaids()) {
             return null;
         }
 
