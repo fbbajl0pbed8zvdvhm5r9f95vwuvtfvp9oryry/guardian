@@ -93,49 +93,53 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         createWorldScreen.addWidget(this.seedEdit);
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
-        this.featuresButton = createWorldScreen.addButton(
-            new Button(i, 100, 150, 20, new TranslatableComponent("selectWorld.mapFeatures"), button -> {
-                this.settings = this.settings.withFeaturesToggled();
-                button.queueNarration(250);
-            }) {
-                @Override
-                public Component getMessage() {
-                    return super.getMessage()
-                        .mutableCopy()
-                        .append(" ")
-                        .append(CommonComponents.optionStatus(WorldGenSettingsComponent.this.settings.generateFeatures()));
-                }
-
-                @Override
-                protected MutableComponent createNarrationMessage() {
-                    return super.createNarrationMessage().append(". ").append(new TranslatableComponent("selectWorld.mapFeatures.info"));
-                }
+        this.featuresButton = createWorldScreen.addButton(new Button(i, 100, 150, 20, new TranslatableComponent("selectWorld.mapFeatures"), button -> {
+            this.settings = this.settings.withFeaturesToggled();
+            button.queueNarration(250);
+        }) {
+            @Override
+            public Component getMessage() {
+                return super.getMessage().copy().append(" ").append(CommonComponents.optionStatus(WorldGenSettingsComponent.this.settings.generateFeatures()));
             }
-        );
+
+            @Override
+            protected MutableComponent createNarrationMessage() {
+                return super.createNarrationMessage().append(". ").append(new TranslatableComponent("selectWorld.mapFeatures.info"));
+            }
+        });
         this.featuresButton.visible = false;
         this.typeButton = createWorldScreen.addButton(
-            new Button(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), button -> {
-                while (this.preset.isPresent()) {
-                    int ix = WorldPreset.PRESETS.indexOf(this.preset.get()) + 1;
-                    if (ix >= WorldPreset.PRESETS.size()) {
-                        ix = 0;
+            new Button(
+                j,
+                100,
+                150,
+                20,
+                new TranslatableComponent("selectWorld.mapType"),
+                button -> {
+                    while (this.preset.isPresent()) {
+                        int ix = WorldPreset.PRESETS.indexOf(this.preset.get()) + 1;
+                        if (ix >= WorldPreset.PRESETS.size()) {
+                            ix = 0;
+                        }
+
+                        WorldPreset worldPreset = WorldPreset.PRESETS.get(ix);
+                        this.preset = Optional.of(worldPreset);
+                        this.settings = worldPreset.create(
+                            this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest()
+                        );
+                        if (!this.settings.isDebug() || Screen.hasShiftDown()) {
+                            break;
+                        }
                     }
 
-                    WorldPreset worldPreset = WorldPreset.PRESETS.get(ix);
-                    this.preset = Optional.of(worldPreset);
-                    this.settings = worldPreset.create(this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest());
-                    if (!this.settings.isDebug() || Screen.hasShiftDown()) {
-                        break;
-                    }
+                    createWorldScreen.updateDisplayOptions();
+                    button.queueNarration(250);
                 }
-
-                createWorldScreen.updateDisplayOptions();
-                button.queueNarration(250);
-            }) {
+            ) {
                 @Override
                 public Component getMessage() {
                     return super.getMessage()
-                        .mutableCopy()
+                        .copy()
                         .append(" ")
                         .append(WorldGenSettingsComponent.this.preset.map(WorldPreset::description).orElse(WorldGenSettingsComponent.CUSTOM_WORLD_DESCRIPTION));
                 }
@@ -165,7 +169,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                 @Override
                 public Component getMessage() {
                     return super.getMessage()
-                        .mutableCopy()
+                        .copy()
                         .append(" ")
                         .append(CommonComponents.optionStatus(WorldGenSettingsComponent.this.settings.generateBonusChest() && !createWorldScreen.hardCore));
                 }

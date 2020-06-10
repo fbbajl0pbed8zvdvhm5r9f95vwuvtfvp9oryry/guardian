@@ -47,7 +47,7 @@ public class ArmorItem extends Item implements Wearable {
         BlockPos blockPos = blockSource.getPos().relative(blockSource.getBlockState().getValue(DispenserBlock.FACING));
         List<LivingEntity> list = blockSource.getLevel()
             .getEntitiesOfClass(
-                LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmourEntitySelector(itemStack))
+                LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmorEntitySelector(itemStack))
             );
         if (list.isEmpty()) {
             return false;

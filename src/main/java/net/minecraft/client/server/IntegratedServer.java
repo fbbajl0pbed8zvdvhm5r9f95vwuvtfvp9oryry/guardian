@@ -263,5 +263,10 @@ public class IntegratedServer extends MinecraftServer {
     public int getScaledTrackingDistance(int i) {
         return (int)(this.minecraft.options.entityDistanceScaling * i);
     }
+
+    @Override
+    public boolean forceSynchronousWrites() {
+        return this.minecraft.options.syncWrites;
+    }
 }
 

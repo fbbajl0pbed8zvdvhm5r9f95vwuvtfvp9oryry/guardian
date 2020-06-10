@@ -714,7 +714,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                         float i = Mth.sin(this.yRot * (float) (Math.PI / 180.0));
                         float j = Mth.cos(this.yRot * (float) (Math.PI / 180.0));
                         this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * i * this.playerJumpPendingScale, 0.0, 0.4F * j * this.playerJumpPendingScale));
-                        this.playJumpSound();
                     }
 
                     this.playerJumpPendingScale = 0.0F;
@@ -866,6 +865,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     public void handleStartJump(int i) {
         this.allowStandSliding = true;
         this.stand();
+        this.playJumpSound();
     }
 
     @Override

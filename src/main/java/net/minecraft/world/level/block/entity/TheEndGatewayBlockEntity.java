@@ -145,13 +145,13 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
     public void teleportEntity(Entity entity) {
         if (this.level instanceof ServerLevel && !this.isCoolingDown()) {
             this.teleportCooldown = 100;
-            if (this.exitPortal == null && this.level.dimensionType().isEnd()) {
+            if (this.exitPortal == null && this.level.dimension() == Level.END) {
                 this.findExitPortal((ServerLevel)this.level);
             }
 
             if (this.exitPortal != null) {
                 BlockPos blockPos = this.exactTeleport ? this.exitPortal : this.findExitPosition();
-                entity.teleportToWithTicket(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+                entity.teleportToWithTicket(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
             }
 
             this.triggerCooldown();
