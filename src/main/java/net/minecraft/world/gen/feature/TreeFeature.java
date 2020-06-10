@@ -37,19 +37,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
     }
 
     public static boolean canTreeReplace(TestableWorld world, BlockPos pos) {
-        return world.testBlockState(
-            pos,
-            state -> {
-                Block block = state.getBlock();
-                return state.isAir()
-                    || state.isIn(BlockTags.LEAVES)
-                    || isDirt(block)
-                    || state.isIn(BlockTags.LOGS)
-                    || state.isIn(BlockTags.SAPLINGS)
-                    || state.isOf(Blocks.VINE)
-                    || state.isOf(Blocks.WATER);
-            }
-        );
+        return canReplace(world, pos) || world.testBlockState(pos, state -> state.isIn(BlockTags.LOGS));
     }
 
     private static boolean isVine(TestableWorld world, BlockPos pos) {
@@ -82,8 +70,8 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         world.setBlockState(pos, state, 19);
     }
 
-    public static boolean canReplace(ModifiableTestableWorld world, BlockPos pos) {
-        return isAirOrLeaves(world, pos) || isReplaceablePlant(world, pos) || isWater(world, pos);
+    public static boolean canReplace(TestableWorld testableWorld, BlockPos pos) {
+        return isAirOrLeaves(testableWorld, pos) || isReplaceablePlant(testableWorld, pos) || isWater(testableWorld, pos);
     }
 
     private boolean generate(
@@ -123,38 +111,38 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
 
         if (blockPos.getY() < 1 || blockPos.getY() + i + 1 > 256) {
             return false;
-        }
-
-        if (!isDirtOrGrass(world, blockPos.down())) {
+        } else if (!isDirtOrGrass(world, blockPos.down())) {
             return false;
+        } else {
+            OptionalInt optionalInt = config.minimumSize.getMinClippedHeight();
+            int r = this.method_29963(world, i, blockPos, config);
+            if (r >= i || optionalInt.isPresent() && r >= optionalInt.getAsInt()) {
+                List<FoliagePlacer.TreeNode> list = config.trunkPlacer.generate(world, random, r, blockPos, logPositions, box, config);
+                list.forEach(treeNode -> config.foliagePlacer.generate(world, random, config, r, treeNode, j, l, leavesPositions, box));
+                return true;
+            } else {
+                return false;
+            }
         }
+    }
 
+    private int method_29963(TestableWorld testableWorld, int i, BlockPos blockPos, TreeFeatureConfig treeFeatureConfig) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        OptionalInt optionalInt = config.minimumSize.getMinClippedHeight();
-        int r = i;
 
-        for (int s = 0; s <= i + 1; s++) {
-            int t = config.minimumSize.method_27378(i, s);
+        for (int j = 0; j <= i + 1; j++) {
+            int k = treeFeatureConfig.minimumSize.method_27378(i, j);
 
-            for (int u = -t; u <= t; u++) {
-                for (int v = -t; v <= t; v++) {
-                    mutable.set(blockPos, u, s, v);
-                    if (!canTreeReplace(world, mutable) || !config.ignoreVines && isVine(world, mutable)) {
-                        if (!optionalInt.isPresent() || s - 1 < optionalInt.getAsInt() + 1) {
-                            return false;
-                        }
-
-                        r = s - 2;
-                        break;
+            for (int l = -k; l <= k; l++) {
+                for (int m = -k; m <= k; m++) {
+                    mutable.set(blockPos, l, j, m);
+                    if (!canTreeReplace(testableWorld, mutable) || !treeFeatureConfig.ignoreVines && isVine(testableWorld, mutable)) {
+                        return j - 2;
                     }
                 }
             }
         }
 
-        int w = r;
-        List<FoliagePlacer.TreeNode> list = config.trunkPlacer.generate(world, random, w, blockPos, logPositions, box, config);
-        list.forEach(treeNode -> config.foliagePlacer.generate(world, random, config, w, treeNode, j, l, leavesPositions, box));
-        return true;
+        return i;
     }
 
     @Override

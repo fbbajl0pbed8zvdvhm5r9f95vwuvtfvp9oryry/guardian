@@ -1014,14 +1014,19 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void stopRiding() {
-        super.stopRiding();
+    public void method_29239() {
+        super.method_29239();
         this.ridingCooldown = 0;
     }
 
     @Override
     protected boolean isImmobile() {
         return super.isImmobile() || this.isSleeping();
+    }
+
+    @Override
+    public boolean method_29920() {
+        return !this.abilities.flying;
     }
 
     @Override
@@ -1302,6 +1307,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void requestRespawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -1309,10 +1318,6 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.currentScreenHandler != null) {
             this.currentScreenHandler.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void requestRespawn() {
     }
 
     public boolean isMainPlayer() {
@@ -1354,7 +1359,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
             return optional;
         } else {
-            if (block instanceof BedBlock && BedBlock.isOverworld(world, pos)) {
+            if (block instanceof BedBlock && BedBlock.isOverworld(world)) {
                 return BedBlock.findWakeUpPosition(EntityType.PLAYER, world, pos, 0);
             }
 
@@ -1708,15 +1713,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
-    @Override
-    protected boolean canClimb() {
-        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderName() {
         return true;
+    }
+
+    @Override
+    protected boolean canClimb() {
+        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
     }
 
     public void sendAbilitiesUpdate() {
@@ -1896,11 +1901,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nickname).getBytes(StandardCharsets.UTF_8));
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
-    }
-
     @Override
     public boolean equip(int slot, ItemStack item) {
         if (slot >= 0 && slot < this.inventory.main.size()) {
@@ -1955,9 +1955,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    @Environment(EnvType.CLIENT)
+    public boolean isPartVisible(PlayerModelPart modelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1968,6 +1968,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean reducedDebugInfo) {
         this.reducedDebugInfo = reducedDebugInfo;
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

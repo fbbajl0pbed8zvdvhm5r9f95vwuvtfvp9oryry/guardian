@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5235$class_5400;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
@@ -112,53 +113,45 @@ public class EditGameRulesScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class BooleanRuleWidget extends EditGameRulesScreen.AbstractRuleWidget {
+    public class BooleanRuleWidget extends class_5235$class_5400 {
         private final ButtonWidget toggleButton;
-        private final List<? extends Element> children;
 
-        public BooleanRuleWidget(Text name, List<StringRenderable> description, final String ruleName, GameRules.BooleanRule rule) {
-            super(description);
-            this.toggleButton = new ButtonWidget(10, 5, 220, 20, this.createBooleanRuleText(name, rule.get()), buttonWidget -> {
-                boolean bl = !rule.get();
-                rule.set(bl, null);
-                buttonWidget.setMessage(this.createBooleanRuleText(name, bl));
+        public BooleanRuleWidget(final Text name, List<StringRenderable> description, final String ruleName, final GameRules.BooleanRule booleanRule) {
+            super(EditGameRulesScreen.this, description, name);
+            this.toggleButton = new ButtonWidget(10, 5, 44, 20, ScreenTexts.getToggleText(booleanRule.get()), buttonWidget -> {
+                boolean bl = !booleanRule.get();
+                booleanRule.set(bl, null);
+                buttonWidget.setMessage(ScreenTexts.getToggleText(booleanRule.get()));
             }) {
                 @Override
                 protected MutableText getNarrationMessage() {
-                    return this.getMessage().shallowCopy().append("\n").append(ruleName);
+                    return BooleanRuleWidget.this.createBooleanRuleText(name, booleanRule.get()).shallowCopy().append("\n").append(ruleName);
                 }
             };
-            this.children = ImmutableList.of(this.toggleButton);
+            this.field_25630.add(this.toggleButton);
         }
 
-        private Text createBooleanRuleText(Text text, boolean value) {
-            return text.shallowCopy().append(": ").append(ScreenTexts.getToggleText(value));
+        private MutableText createBooleanRuleText(Text text, boolean value) {
+            return new LiteralText("").append(text).append(": ").append(ScreenTexts.getToggleText(value));
         }
 
         @Override
         public void render(
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
-            this.toggleButton.x = x;
+            this.method_29989(matrices, y, x);
+            this.toggleButton.x = x + entryWidth - 45;
             this.toggleButton.y = y;
             this.toggleButton.render(matrices, mouseX, mouseY, tickDelta);
-        }
-
-        @Override
-        public List<? extends Element> children() {
-            return this.children;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public class IntRuleWidget extends EditGameRulesScreen.AbstractRuleWidget {
-        private final Text name;
+    public class IntRuleWidget extends class_5235$class_5400 {
         private final TextFieldWidget valueWidget;
-        private final List<? extends Element> children;
 
         public IntRuleWidget(Text name, List<StringRenderable> description, String ruleName, GameRules.IntRule rule) {
-            super(description);
-            this.name = name;
+            super(EditGameRulesScreen.this, description, name);
             this.valueWidget = new TextFieldWidget(
                 EditGameRulesScreen.this.client.textRenderer, 10, 5, 42, 20, name.shallowCopy().append("\n").append(ruleName).append("\n")
             );
@@ -172,22 +165,17 @@ public class EditGameRulesScreen extends Screen {
                     EditGameRulesScreen.this.markInvalid(this);
                 }
             });
-            this.children = ImmutableList.of(this.valueWidget);
+            this.field_25630.add(this.valueWidget);
         }
 
         @Override
         public void render(
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
-            EditGameRulesScreen.this.client.textRenderer.draw(matrices, this.name, x, y + 5, 16777215);
+            this.method_29989(matrices, y, x);
             this.valueWidget.x = x + entryWidth - 44;
             this.valueWidget.y = y;
             this.valueWidget.render(matrices, mouseX, mouseY, tickDelta);
-        }
-
-        @Override
-        public List<? extends Element> children() {
-            return this.children;
         }
     }
 

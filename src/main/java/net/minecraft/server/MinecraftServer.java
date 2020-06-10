@@ -338,13 +338,17 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             chunkGenerator = dimensionOptions.getChunkGenerator();
         }
 
+        RegistryKey<DimensionType> registryKey = this.dimensionTracker
+            .getDimensionTypeRegistry()
+            .getKey(dimensionType)
+            .orElseThrow(() -> new IllegalStateException("Unregistered dimension type: " + dimensionType));
         ServerWorld serverWorld = new ServerWorld(
             this,
             this.workerExecutor,
             this.session,
             serverWorldProperties,
             World.OVERWORLD,
-            DimensionType.OVERWORLD_REGISTRY_KEY,
+            registryKey,
             dimensionType,
             worldGenerationProgressListener,
             chunkGenerator,
@@ -371,7 +375,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
                 try {
                     serverWorld.addDetailsToCrashReport(crashReport);
-                } catch (Throwable var26) {
+                } catch (Throwable var27) {
                 }
 
                 throw new CrashException(crashReport);
@@ -386,11 +390,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
 
         for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : simpleRegistry.getEntries()) {
-            RegistryKey<DimensionOptions> registryKey = entry.getKey();
-            if (registryKey != DimensionOptions.OVERWORLD) {
-                RegistryKey<World> registryKey2 = RegistryKey.of(Registry.DIMENSION, registryKey.getValue());
+            RegistryKey<DimensionOptions> registryKey2 = entry.getKey();
+            if (registryKey2 != DimensionOptions.OVERWORLD) {
+                RegistryKey<World> registryKey3 = RegistryKey.of(Registry.DIMENSION, registryKey2.getValue());
                 DimensionType dimensionType3 = entry.getValue().getDimensionType();
-                RegistryKey<DimensionType> registryKey3 = this.dimensionTracker
+                RegistryKey<DimensionType> registryKey4 = this.dimensionTracker
                     .getDimensionTypeRegistry()
                     .getKey(dimensionType3)
                     .orElseThrow(() -> new IllegalStateException("Unregistered dimension type: " + dimensionType3));
@@ -401,8 +405,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     this.workerExecutor,
                     this.session,
                     unmodifiableLevelProperties,
-                    registryKey2,
                     registryKey3,
+                    registryKey4,
                     dimensionType3,
                     worldGenerationProgressListener,
                     chunkGenerator3,
@@ -412,7 +416,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     false
                 );
                 worldBorder.addListener(new WorldBorderListener.WorldBorderSyncer(serverWorld2.getWorldBorder()));
-                this.worlds.put(registryKey2, serverWorld2);
+                this.worlds.put(registryKey3, serverWorld2);
             }
         }
     }
@@ -493,7 +497,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     private void prepareStartRegion(WorldGenerationProgressListener worldGenerationProgressListener) {
-        ServerWorld serverWorld = this.getWorld(World.OVERWORLD);
+        ServerWorld serverWorld = this.method_30002();
         LOGGER.info("Preparing start region for dimension {}", serverWorld.getRegistryKey().getValue());
         BlockPos blockPos = serverWorld.getSpawnPos();
         worldGenerationProgressListener.start(new ChunkPos(blockPos));
@@ -569,7 +573,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             bl4 = true;
         }
 
-        ServerWorld serverWorld2 = this.getWorld(World.OVERWORLD);
+        ServerWorld serverWorld2 = this.method_30002();
         ServerWorldProperties serverWorldProperties = this.saveProperties.getMainWorldProperties();
         serverWorldProperties.setWorldBorder(serverWorld2.getWorldBorder().write());
         this.saveProperties.setCustomBossEvents(this.getBossBarManager().toTag());
@@ -858,33 +862,31 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.profiler.swap("levels");
 
         for (ServerWorld serverWorld : this.getWorlds()) {
-            if (serverWorld.getDimension().isOverworld() || this.isNetherAllowed()) {
-                this.profiler.push(() -> serverWorld + " " + serverWorld.getRegistryKey().getValue());
-                if (this.ticks % 20 == 0) {
-                    this.profiler.push("timeSync");
-                    this.playerManager
-                        .sendToDimension(
-                            new WorldTimeUpdateS2CPacket(
-                                serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)
-                            ),
-                            serverWorld.getRegistryKey()
-                        );
-                    this.profiler.pop();
-                }
-
-                this.profiler.push("tick");
-
-                try {
-                    serverWorld.tick(shouldKeepTicking);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.create(throwable, "Exception ticking world");
-                    serverWorld.addDetailsToCrashReport(crashReport);
-                    throw new CrashException(crashReport);
-                }
-
-                this.profiler.pop();
+            this.profiler.push(() -> serverWorld + " " + serverWorld.getRegistryKey().getValue());
+            if (this.ticks % 20 == 0) {
+                this.profiler.push("timeSync");
+                this.playerManager
+                    .sendToDimension(
+                        new WorldTimeUpdateS2CPacket(
+                            serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)
+                        ),
+                        serverWorld.getRegistryKey()
+                    );
                 this.profiler.pop();
             }
+
+            this.profiler.push("tick");
+
+            try {
+                serverWorld.tick(shouldKeepTicking);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Exception ticking world");
+                serverWorld.addDetailsToCrashReport(crashReport);
+                throw new CrashException(crashReport);
+            }
+
+            this.profiler.pop();
+            this.profiler.pop();
         }
 
         this.profiler.swap("connection");
@@ -925,6 +927,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return new File(this.getRunDirectory(), string);
     }
 
+    public final ServerWorld method_30002() {
+        return this.worlds.get(World.OVERWORLD);
+    }
+
+    @Nullable
     public ServerWorld getWorld(RegistryKey<World> registryKey) {
         return this.worlds.get(registryKey);
     }
@@ -1197,13 +1204,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.networkIo;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean openToLan(GameMode gameMode, boolean cheatsAllowed, int port);
@@ -1212,13 +1219,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.ticks;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(ServerWorld serverWorld, BlockPos pos, PlayerEntity player) {
@@ -1404,7 +1411,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public ServerCommandSource getCommandSource() {
-        ServerWorld serverWorld = this.getWorld(World.OVERWORLD);
+        ServerWorld serverWorld = this.method_30002();
         return new ServerCommandSource(
             this,
             serverWorld == null ? Vec3d.ZERO : Vec3d.of(serverWorld.getSpawnPos()),
@@ -1457,7 +1464,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public GameRules getGameRules() {
-        return this.getWorld(World.OVERWORLD).getGameRules();
+        return this.method_30002().getGameRules();
     }
 
     public BossBarManager getBossBarManager() {
@@ -1493,13 +1500,13 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    public Profiler getProfiler() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public MetricsData getMetricsData() {
         return this.metricsData;
+    }
+
+    public Profiler getProfiler() {
+        return this.profiler;
     }
 
     public abstract boolean isHost(GameProfile profile);

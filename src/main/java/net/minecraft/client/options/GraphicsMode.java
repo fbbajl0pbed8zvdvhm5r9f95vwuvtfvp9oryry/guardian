@@ -33,10 +33,6 @@ public enum GraphicsMode {
         return byId(this.getId() + 1);
     }
 
-    public GraphicsMode previous() {
-        return byId(this.getId() - 1);
-    }
-
     @Override
     public String toString() {
         switch (this) {

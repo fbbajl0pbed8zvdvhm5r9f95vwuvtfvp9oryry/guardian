@@ -242,11 +242,7 @@ public class ExecuteCommand {
                                 .redirect(
                                     literalCommandNode,
                                     commandContext -> commandContext.getSource()
-                                        .withWorld(
-                                            commandContext.getSource()
-                                                .getMinecraftServer()
-                                                .getWorld(DimensionArgumentType.getDimensionArgument(commandContext, "dimension"))
-                                        )
+                                        .withWorld(DimensionArgumentType.getDimensionArgument(commandContext, "dimension"))
                                 )
                         )
                 )

@@ -205,24 +205,18 @@ public class EditWorldScreen extends Screen {
         }
     }
 
-    public static boolean method_29784(LevelStorage levelStorage, String string) {
-        LevelStorage.Session session;
-        try {
-            session = levelStorage.createSession(string);
-        } catch (IOException iOException) {
-            field_23776.warn("Failed to read level {} data", string, iOException);
-            SystemToast.addWorldAccessFailureToast(MinecraftClient.getInstance(), string);
-            return false;
-        }
+    public static void method_29784(LevelStorage levelStorage, String string) {
+        boolean bl = false;
 
-        try {
-            return backupLevel(session);
-        } finally {
-            try {
-                session.close();
-            } catch (IOException iOException3) {
-                field_23776.warn("Failed to unlock access to level {}", string, iOException3);
+        try (LevelStorage.Session session = levelStorage.createSession(string)) {
+            bl = true;
+            backupLevel(session);
+        } catch (IOException iOException) {
+            if (!bl) {
+                SystemToast.addWorldAccessFailureToast(MinecraftClient.getInstance(), string);
             }
+
+            field_23776.warn("Failed to create backup of level {}", string, iOException);
         }
     }
 

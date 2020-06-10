@@ -41,25 +41,27 @@ public class ChunkRendererRegion implements BlockRenderView {
             }
         }
 
-        boolean bl = true;
+        if (method_30000(startPos, endPos, i, j, worldChunks)) {
+            return null;
+        }
 
-        for (int o = startPos.getX() >> 4; o <= endPos.getX() >> 4; o++) {
-            for (int p = startPos.getZ() >> 4; p <= endPos.getZ() >> 4; p++) {
-                WorldChunk worldChunk = worldChunks[o - i][p - j];
-                if (!worldChunk.method_12228(startPos.getY(), endPos.getY())) {
-                    bl = false;
+        int o = 1;
+        BlockPos blockPos = startPos.add(-1, -1, -1);
+        BlockPos blockPos2 = endPos.add(1, 1, 1);
+        return new ChunkRendererRegion(world, i, j, worldChunks, blockPos, blockPos2);
+    }
+
+    public static boolean method_30000(BlockPos blockPos, BlockPos blockPos2, int i, int j, WorldChunk[][] worldChunks) {
+        for (int k = blockPos.getX() >> 4; k <= blockPos2.getX() >> 4; k++) {
+            for (int l = blockPos.getZ() >> 4; l <= blockPos2.getZ() >> 4; l++) {
+                WorldChunk worldChunk = worldChunks[k - i][l - j];
+                if (!worldChunk.method_12228(blockPos.getY(), blockPos2.getY())) {
+                    return false;
                 }
             }
         }
 
-        if (bl) {
-            return null;
-        }
-
-        int q = 1;
-        BlockPos blockPos = startPos.add(-1, -1, -1);
-        BlockPos blockPos2 = endPos.add(1, 1, 1);
-        return new ChunkRendererRegion(world, i, j, worldChunks, blockPos, blockPos2);
+        return true;
     }
 
     public ChunkRendererRegion(World world, int chunkX, int chunkZ, WorldChunk[][] chunks, BlockPos startPos, BlockPos endPos) {

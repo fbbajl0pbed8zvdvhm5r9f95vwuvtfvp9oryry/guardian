@@ -75,9 +75,9 @@ public class SwimNavigation extends EntityNavigation {
             }
 
             int i = 6;
-            Vec3d vec3d3 = Vec3d.ofCenter(this.currentPath.getCurrentPosition());
-            if (Math.abs(this.entity.getX() - (vec3d3.x + 0.5)) < g
-                && Math.abs(this.entity.getZ() - (vec3d3.z + 0.5)) < g
+            Vec3d vec3d3 = Vec3d.ofBottomCenter(this.currentPath.getCurrentPosition());
+            if (Math.abs(this.entity.getX() - vec3d3.x) < g
+                && Math.abs(this.entity.getZ() - vec3d3.z) < g
                 && Math.abs(this.entity.getY() - vec3d3.y) < g * 2.0F) {
                 this.currentPath.next();
             }

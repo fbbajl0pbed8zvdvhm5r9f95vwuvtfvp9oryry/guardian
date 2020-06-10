@@ -168,15 +168,15 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
     }
 
     @Override
-    protected void updateLightArrays(ChunkLightProvider<SkyLightStorage.Data, ?> lightProvider, boolean doSkylight, boolean skipEdgeLightPropagation) {
-        super.updateLightArrays(lightProvider, doSkylight, skipEdgeLightPropagation);
+    protected void updateLightArrays(ChunkLightProvider<SkyLightStorage.Data, ?> chunkLightProvider, boolean doSkylight, boolean skipEdgeLightPropagation) {
+        super.updateLightArrays(chunkLightProvider, doSkylight, skipEdgeLightPropagation);
         if (doSkylight) {
             if (!this.pendingSkylightUpdates.isEmpty()) {
                 for (long l : this.pendingSkylightUpdates) {
                     int i = this.getLevel(l);
                     if (i != 2 && !this.field_15816.contains(l) && this.field_15820.add(l)) {
                         if (i == 1) {
-                            this.removeChunkData(lightProvider, l);
+                            this.removeChunkData(chunkLightProvider, l);
                             if (this.field_15802.add(l)) {
                                 this.lightArrays.replaceWithCopy(l);
                             }
@@ -212,7 +212,7 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                                                     r = BlockPos.asLong(j + 16, k + o, m + p);
                                             }
 
-                                            lightProvider.updateLevel(q, r, lightProvider.getPropagatedLevel(q, r, 0), true);
+                                            chunkLightProvider.updateLevel(q, r, chunkLightProvider.getPropagatedLevel(q, r, 0), true);
                                         }
                                     }
                                 }
@@ -230,7 +230,7 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                                         ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(l)) - 1,
                                         ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(l)) + z
                                     );
-                                    lightProvider.updateLevel(ab, bb, lightProvider.getPropagatedLevel(ab, bb, 0), true);
+                                    chunkLightProvider.updateLevel(ab, bb, chunkLightProvider.getPropagatedLevel(ab, bb, 0), true);
                                 }
                             }
                         } else {
@@ -241,7 +241,7 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                                         ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(l)) + 16 - 1,
                                         ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(l)) + db
                                     );
-                                    lightProvider.updateLevel(Long.MAX_VALUE, eb, 0, true);
+                                    chunkLightProvider.updateLevel(Long.MAX_VALUE, eb, 0, true);
                                 }
                             }
                         }
@@ -260,7 +260,7 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                                     ChunkSectionPos.getWorldCoord(ChunkSectionPos.getY(fb)) + 16 - 1,
                                     ChunkSectionPos.getWorldCoord(ChunkSectionPos.getZ(fb)) + hb
                                 );
-                                lightProvider.updateLevel(Long.MAX_VALUE, ib, 15, false);
+                                chunkLightProvider.updateLevel(Long.MAX_VALUE, ib, 15, false);
                             }
                         }
                     }

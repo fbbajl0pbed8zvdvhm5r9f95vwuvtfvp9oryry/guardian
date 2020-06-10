@@ -25,19 +25,8 @@ public class ChatMessages {
             textCollector.add(StringRenderable.styled(getRenderedChatMessage(string), style));
             return Optional.empty();
         }, Style.EMPTY);
-        List<StringRenderable> list = textRenderer.getTextHandler().wrapLines(textCollector.getCombined(), width, Style.EMPTY);
-        if (list.isEmpty()) {
-            return Lists.newArrayList(StringRenderable.EMPTY);
-        }
-
-        List<StringRenderable> list2 = Lists.newArrayList();
-        list2.add(list.get(0));
-
-        for (int i = 1; i < list.size(); i++) {
-            list2.add(StringRenderable.concat(field_25263, list.get(i)));
-        }
-
-        return list2;
+        List<StringRenderable> list = textRenderer.getTextHandler().method_29971(textCollector.getCombined(), width, Style.EMPTY, field_25263);
+        return list.isEmpty() ? Lists.newArrayList(StringRenderable.EMPTY) : list;
     }
 }
 

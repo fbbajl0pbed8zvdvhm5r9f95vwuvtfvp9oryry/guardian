@@ -91,7 +91,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
             if (bl) {
                 player.openHandledScreen(shulkerBoxBlockEntity);
                 player.incrementStat(Stats.OPEN_SHULKER_BOX);
-                PiglinBrain.onGoldBlockBroken(player);
+                PiglinBrain.onGoldBlockBroken(player, true);
             }
 
             return ActionResult.CONSUME;

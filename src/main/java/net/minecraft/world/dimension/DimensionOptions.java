@@ -3,8 +3,8 @@ package net.minecraft.world.dimension;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,7 +21,7 @@ import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.SurfaceChunkGenerator;
 
 public final class DimensionOptions {
-    public static final Codec<DimensionOptions> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<DimensionOptions> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 DimensionType.field_24756.fieldOf("type").forGetter(DimensionOptions::getDimensionTypeSupplier),
                 ChunkGenerator.field_24746.fieldOf("generator").forGetter(DimensionOptions::getChunkGenerator)
@@ -91,9 +91,15 @@ public final class DimensionOptions {
             return false;
         }
 
-        if (!entry.getValue().getDimensionType().isOverworld()
-            || !entry2.getValue().getDimensionType().isNether()
-            || !entry3.getValue().getDimensionType().isEnd()) {
+        if (entry.getValue().getDimensionType() != DimensionType.OVERWORLD && entry.getValue().getDimensionType() != DimensionType.OVERWORLD_CAVES) {
+            return false;
+        }
+
+        if (entry2.getValue().getDimensionType() != DimensionType.THE_NETHER) {
+            return false;
+        }
+
+        if (entry3.getValue().getDimensionType() != DimensionType.THE_END) {
             return false;
         }
 

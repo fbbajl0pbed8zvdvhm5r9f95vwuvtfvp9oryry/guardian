@@ -112,6 +112,10 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
             this.clientStates = builder.build();
             this.serverStates = integratedServer.submit(() -> {
                 ServerWorld serverWorld = integratedServer.getWorld(registryKey);
+                if (serverWorld == null) {
+                    return ImmutableMap.of();
+                }
+
                 Builder<ChunkPos, String> builderx = ImmutableMap.builder();
                 ServerChunkManager serverChunkManager = serverWorld.getChunkManager();
 

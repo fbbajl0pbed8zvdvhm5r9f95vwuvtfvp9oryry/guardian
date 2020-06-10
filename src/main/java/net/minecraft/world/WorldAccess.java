@@ -66,7 +66,7 @@ public interface WorldAccess extends EntityView, WorldView, ModifiableTestableWo
     void syncWorldEvent(@Nullable PlayerEntity player, int eventId, BlockPos pos, int data);
 
     default int getDimensionHeight() {
-        return this.getDimension().hasCeiling() ? 128 : 256;
+        return this.getDimension().getLogicalHeight();
     }
 
     default void syncWorldEvent(int eventId, BlockPos pos, int data) {

@@ -140,7 +140,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 ItemStack itemStack3 = playerInventory.getCursorStack();
                 ItemStack itemStack4 = slot.getStack();
                 if (actionType == SlotActionType.SWAP) {
-                    if (!itemStack4.isEmpty() && clickData >= 0 && clickData < 9) {
+                    if (!itemStack4.isEmpty()) {
                         ItemStack itemStack5 = itemStack4.copy();
                         itemStack5.setCount(itemStack5.getMaxCount());
                         this.client.player.inventory.setStack(clickData, itemStack5);

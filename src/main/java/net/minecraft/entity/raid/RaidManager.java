@@ -83,7 +83,7 @@ public class RaidManager extends PersistentState {
         }
 
         DimensionType dimensionType = player.world.getDimension();
-        if (dimensionType.isNether()) {
+        if (!dimensionType.hasRaids()) {
             return null;
         }
 
