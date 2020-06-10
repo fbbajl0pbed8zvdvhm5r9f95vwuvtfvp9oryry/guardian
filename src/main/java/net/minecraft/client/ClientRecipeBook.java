@@ -11,6 +11,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
+import net.minecraft.core.Registry;
 import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.inventory.BlastFurnaceMenu;
 import net.minecraft.world.inventory.CraftingMenu;
@@ -24,9 +25,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final RecipeManager recipes;
     private final Map<RecipeBookCategories, List<RecipeCollection>> collectionsByTab = Maps.newHashMap();
     private final List<RecipeCollection> collections = Lists.newArrayList();
@@ -73,11 +77,7 @@ public class ClientRecipeBook extends RecipeBook {
             if (recipeBookCategories != RecipeBookCategories.BLAST_FURNACE_BLOCKS && recipeBookCategories != RecipeBookCategories.BLAST_FURNACE_MISC) {
                 if (recipeBookCategories == RecipeBookCategories.SMOKER_FOOD) {
                     this.addToCollection(RecipeBookCategories.SMOKER_SEARCH, recipeCollection);
-                } else if (recipeBookCategories == RecipeBookCategories.STONECUTTER) {
-                    this.addToCollection(RecipeBookCategories.STONECUTTER, recipeCollection);
-                } else if (recipeBookCategories == RecipeBookCategories.CAMPFIRE) {
-                    this.addToCollection(RecipeBookCategories.CAMPFIRE, recipeCollection);
-                } else {
+                } else if (recipeBookCategories == RecipeBookCategories.CRAFTING_BUILDING_BLOCKS || recipeBookCategories == RecipeBookCategories.CRAFTING_REDSTONE || recipeBookCategories == RecipeBookCategories.CRAFTING_EQUIPMENT || recipeBookCategories == RecipeBookCategories.CRAFTING_MISC) {
                     this.addToCollection(RecipeBookCategories.SEARCH, recipeCollection);
                 }
             } else {
@@ -98,7 +98,17 @@ public class ClientRecipeBook extends RecipeBook {
 
     private static RecipeBookCategories getCategory(Recipe<?> recipe) {
         RecipeType<?> recipeType = recipe.getType();
-        if (recipeType == RecipeType.SMELTING) {
+        if (recipeType == RecipeType.CRAFTING) {
+            ItemStack itemStack = recipe.getResultItem();
+            CreativeModeTab creativeModeTab = itemStack.getItem().getItemCategory();
+            if (creativeModeTab == CreativeModeTab.TAB_BUILDING_BLOCKS) {
+                return RecipeBookCategories.CRAFTING_BUILDING_BLOCKS;
+            } else if (creativeModeTab != CreativeModeTab.TAB_TOOLS && creativeModeTab != CreativeModeTab.TAB_COMBAT) {
+                return creativeModeTab == CreativeModeTab.TAB_REDSTONE ? RecipeBookCategories.CRAFTING_REDSTONE : RecipeBookCategories.CRAFTING_MISC;
+            } else {
+                return RecipeBookCategories.CRAFTING_EQUIPMENT;
+            }
+        } else if (recipeType == RecipeType.SMELTING) {
             if (recipe.getResultItem().getItem().isEdible()) {
                 return RecipeBookCategories.FURNACE_FOOD;
             } else {
@@ -112,16 +122,13 @@ public class ClientRecipeBook extends RecipeBook {
             return RecipeBookCategories.STONECUTTER;
         } else if (recipeType == RecipeType.CAMPFIRE_COOKING) {
             return RecipeBookCategories.CAMPFIRE;
+        } else if (recipeType == RecipeType.SMITHING) {
+            return RecipeBookCategories.SMITHING;
         } else {
-            ItemStack itemStack = recipe.getResultItem();
-            CreativeModeTab creativeModeTab = itemStack.getItem().getItemCategory();
-            if (creativeModeTab == CreativeModeTab.TAB_BUILDING_BLOCKS) {
-                return RecipeBookCategories.BUILDING_BLOCKS;
-            } else if (creativeModeTab != CreativeModeTab.TAB_TOOLS && creativeModeTab != CreativeModeTab.TAB_COMBAT) {
-                return creativeModeTab == CreativeModeTab.TAB_REDSTONE ? RecipeBookCategories.REDSTONE : RecipeBookCategories.MISC;
-            } else {
-                return RecipeBookCategories.EQUIPMENT;
-            }
+            LOGGER.warn("Unknown recipe category: {}/{}", () -> {
+                return Registry.RECIPE_TYPE.getKey(recipe.getType());
+            }, recipe::getId);
+            return RecipeBookCategories.UNKNOWN;
         }
     }
 
@@ -135,7 +142,7 @@ public class ClientRecipeBook extends RecipeBook {
                 return recipeBookMenu instanceof SmokerMenu ? Lists.newArrayList((Object[])(RecipeBookCategories.SMOKER_SEARCH, RecipeBookCategories.SMOKER_FOOD)) : Lists.newArrayList();
             }
         } else {
-            return Lists.newArrayList((Object[])(RecipeBookCategories.SEARCH, RecipeBookCategories.EQUIPMENT, RecipeBookCategories.BUILDING_BLOCKS, RecipeBookCategories.MISC, RecipeBookCategories.REDSTONE));
+            return Lists.newArrayList((Object[])(RecipeBookCategories.SEARCH, RecipeBookCategories.CRAFTING_EQUIPMENT, RecipeBookCategories.CRAFTING_BUILDING_BLOCKS, RecipeBookCategories.CRAFTING_MISC, RecipeBookCategories.CRAFTING_REDSTONE));
         }
     }
 

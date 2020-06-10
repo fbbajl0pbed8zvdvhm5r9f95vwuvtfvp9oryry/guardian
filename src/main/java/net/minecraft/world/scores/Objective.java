@@ -43,7 +43,7 @@ public class Objective {
     }
 
     private Component createFormattedDisplayName() {
-        return ComponentUtils.wrapInSquareBrackets(this.displayName.mutableCopy().withStyle((style) -> {
+        return ComponentUtils.wrapInSquareBrackets(this.displayName.copy().withStyle((style) -> {
             return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent(this.name)));
         }));
     }

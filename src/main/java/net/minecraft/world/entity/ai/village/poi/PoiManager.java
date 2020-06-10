@@ -71,15 +71,11 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public Stream<PoiRecord> getInChunk(Predicate<PoiType> predicate, ChunkPos chunkPos, Occupancy occupancy) {
-        return IntStream.range(0, 16).boxed().flatMap((integer) -> {
-            return this.getInSection(predicate, SectionPos.of(chunkPos, integer).asLong(), occupancy);
+        return IntStream.range(0, 16).boxed().map((integer) -> {
+            return this.getOrLoad(SectionPos.of(chunkPos, integer).asLong());
+        }).filter(Optional::isPresent).flatMap((optional) -> {
+            return ((PoiSection)optional.get()).getRecords(predicate, occupancy);
         });
-    }
-
-    private Stream<PoiRecord> getInSection(Predicate<PoiType> predicate, long l, Occupancy occupancy) {
-        return (Stream)this.getOrLoad(l).map((poiSection) -> {
-            return poiSection.getRecords(predicate, occupancy);
-        }).orElseGet(Stream::empty);
     }
 
     public Stream<BlockPos> findAll(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {

@@ -124,7 +124,7 @@ public class JigsawBlockEditScreen extends Screen {
             button.queueNarration(250);
         }) {
             public Component getMessage() {
-                return super.getMessage().mutableCopy().append(" ").append(CommonComponents.optionStatus(JigsawBlockEditScreen.this.keepJigsaws));
+                return super.getMessage().copy().append(" ").append(CommonComponents.optionStatus(JigsawBlockEditScreen.this.keepJigsaws));
             }
         });
         this.addButton(new Button(this.width / 2 + 54, 180, 100, 20, new TranslatableComponent("jigsaw_block.generate"), (button) -> {

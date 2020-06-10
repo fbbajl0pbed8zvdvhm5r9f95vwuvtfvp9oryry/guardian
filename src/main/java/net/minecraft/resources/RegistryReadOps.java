@@ -7,11 +7,11 @@ import com.google.gson.JsonIOException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.MapCodec;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -27,6 +27,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Codecs;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -46,31 +47,32 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         this.registryHolder = registryAccess;
     }
 
-    protected <E> DataResult<Pair<Supplier<E>, T>> decodeElement(T object, ResourceKey<Registry<E>> resourceKey, Codec<E> codec) {
-        DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(this.delegate, object);
-        if (!dataResult.result().isPresent()) {
-            return codec.decode(this.delegate, object).map((pairx) -> {
-                return pairx.mapFirst((object) -> {
-                    return () -> {
-                        return object;
-                    };
-                });
-            });
+    protected <E> DataResult<Pair<Supplier<E>, T>> decodeElement(T object, ResourceKey<Registry<E>> resourceKey, MapCodec<E> mapCodec) {
+        Optional<WritableRegistry<E>> optional = this.registryHolder.registry(resourceKey);
+        if (!optional.isPresent()) {
+            return DataResult.error("Unknown registry: " + resourceKey);
         } else {
-            Optional<WritableRegistry<E>> optional = this.registryHolder.registry(resourceKey);
-            if (!optional.isPresent()) {
-                return DataResult.error("Unknown registry: " + resourceKey);
+            WritableRegistry<E> writableRegistry = (WritableRegistry)optional.get();
+            DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(this.delegate, object);
+            if (!dataResult.result().isPresent()) {
+                return Codecs.withName(resourceKey, mapCodec).codec().decode(this.delegate, object).map((pairx) -> {
+                    return pairx.mapFirst((pair) -> {
+                        writableRegistry.register((ResourceKey)pair.getFirst(), pair.getSecond());
+                        writableRegistry.setPersistent((ResourceKey)pair.getFirst());
+                        return pair::getSecond;
+                    });
+                });
             } else {
                 Pair<ResourceLocation, T> pair = (Pair)dataResult.result().get();
                 ResourceLocation resourceLocation = (ResourceLocation)pair.getFirst();
-                return this.readAndRegisterElement(resourceKey, (WritableRegistry)optional.get(), codec, resourceLocation).map((supplier) -> {
+                return this.readAndRegisterElement(resourceKey, writableRegistry, mapCodec, resourceLocation).map((supplier) -> {
                     return Pair.of(supplier, pair.getSecond());
                 });
             }
         }
     }
 
-    public <E> DataResult<MappedRegistry<E>> decodeElements(MappedRegistry<E> mappedRegistry, ResourceKey<Registry<E>> resourceKey, Codec<E> codec) {
+    public <E> DataResult<MappedRegistry<E>> decodeElements(MappedRegistry<E> mappedRegistry, ResourceKey<Registry<E>> resourceKey, MapCodec<E> mapCodec) {
         ResourceLocation resourceLocation = resourceKey.location();
         Collection<ResourceLocation> collection = this.resourceManager.listResources(resourceLocation, (stringx) -> {
             return stringx.endsWith(".json");
@@ -95,7 +97,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                     String string4 = string2.substring(i + 1);
                     ResourceLocation resourceLocation3 = new ResourceLocation(string3, string4);
                     dataResult = dataResult.flatMap((mappedRegistryx) -> {
-                        return this.readAndRegisterElement(resourceKey, mappedRegistryx, codec, resourceLocation3).map((supplier) -> {
+                        return this.readAndRegisterElement(resourceKey, mappedRegistryx, mapCodec, resourceLocation3).map((supplier) -> {
                             return mappedRegistryx;
                         });
                     });
@@ -106,7 +108,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         return dataResult.setPartial((Object)mappedRegistry);
     }
 
-    private <E> DataResult<Supplier<E>> readAndRegisterElement(ResourceKey<Registry<E>> resourceKey, WritableRegistry<E> writableRegistry, Codec<E> codec, ResourceLocation resourceLocation) {
+    private <E> DataResult<Supplier<E>> readAndRegisterElement(ResourceKey<Registry<E>> resourceKey, WritableRegistry<E> writableRegistry, MapCodec<E> mapCodec, ResourceLocation resourceLocation) {
         ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, resourceLocation);
         E object = writableRegistry.get(resourceKey2);
         if (object != null) {
@@ -128,7 +130,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                     }
                 });
                 readCache.values.put(resourceKey2, DataResult.success(supplier));
-                DataResult<E> dataResult2 = this.readElementFromFile(resourceKey, resourceKey2, codec);
+                DataResult<E> dataResult2 = this.readElementFromFile(resourceKey, resourceKey2, mapCodec);
                 dataResult2.result().ifPresent((objectx) -> {
                     writableRegistry.register(resourceKey2, objectx);
                 });
@@ -143,7 +145,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         }
     }
 
-    private <E> DataResult<E> readElementFromFile(ResourceKey<Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Codec<E> codec) {
+    private <E> DataResult<E> readElementFromFile(ResourceKey<Registry<E>> resourceKey, ResourceKey<E> resourceKey2, MapCodec<E> mapCodec) {
         ResourceLocation resourceLocation = new ResourceLocation(resourceKey.location().getNamespace(), resourceKey.location().getPath() + "/" + resourceKey2.location().getNamespace() + "/" + resourceKey2.location().getPath() + ".json");
 
         try {
@@ -158,7 +160,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                 try {
                     JsonParser jsonParser = new JsonParser();
                     JsonElement jsonElement = jsonParser.parse((Reader)reader);
-                    var11 = codec.parse(new RegistryReadOps(JsonOps.INSTANCE, this.resourceManager, this.registryHolder), jsonElement);
+                    var11 = mapCodec.codec().parse(new RegistryReadOps(JsonOps.INSTANCE, this.resourceManager, this.registryHolder), jsonElement);
                 } catch (Throwable var36) {
                     var8 = var36;
                     throw var36;

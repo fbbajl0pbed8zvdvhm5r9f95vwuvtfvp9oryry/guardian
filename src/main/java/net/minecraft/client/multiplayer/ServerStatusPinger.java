@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -49,7 +50,7 @@ public class ServerStatusPinger {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public void pingServer(final ServerData serverData) throws UnknownHostException {
+    public void pingServer(final ServerData serverData, final Runnable runnable) throws UnknownHostException {
         ServerAddress serverAddress = ServerAddress.parseString(serverData.ip);
         final Connection connection = Connection.connectToServer(InetAddress.getByName(serverAddress.getHost()), serverAddress.getPort(), false);
         this.connections.add(connection);
@@ -103,15 +104,19 @@ public class ServerStatusPinger {
                         serverData.status = (new TranslatableComponent("multiplayer.status.unknown")).withStyle(ChatFormatting.DARK_GRAY);
                     }
 
+                    String string = null;
                     if (serverStatus.getFavicon() != null) {
-                        String string = serverStatus.getFavicon();
-                        if (string.startsWith("data:image/png;base64,")) {
-                            serverData.setIconB64(string.substring("data:image/png;base64,".length()));
+                        String string2 = serverStatus.getFavicon();
+                        if (string2.startsWith("data:image/png;base64,")) {
+                            string = string2.substring("data:image/png;base64,".length());
                         } else {
                             ServerStatusPinger.LOGGER.error("Invalid server icon (unknown format)");
                         }
-                    } else {
-                        serverData.setIconB64((String)null);
+                    }
+
+                    if (!Objects.equals(string, serverData.getIconB64())) {
+                        serverData.setIconB64(string);
+                        runnable.run();
                     }
 
                     this.pingStart = Util.getMillis();
@@ -145,8 +150,8 @@ public class ServerStatusPinger {
         try {
             connection.send(new ClientIntentionPacket(serverAddress.getHost(), serverAddress.getPort(), ConnectionProtocol.STATUS));
             connection.send(new ServerboundStatusRequestPacket());
-        } catch (Throwable var5) {
-            LOGGER.error((Object)var5);
+        } catch (Throwable var6) {
+            LOGGER.error((Object)var6);
         }
 
     }

@@ -51,7 +51,7 @@ public class SpruceFoliagePlacer extends FoliagePlacer {
     }
 
     public int foliageHeight(Random random, int i, TreeConfiguration treeConfiguration) {
-        return i - this.trunkHeight - random.nextInt(this.trunkHeightRandom + 1);
+        return Math.max(4, i - this.trunkHeight - random.nextInt(this.trunkHeightRandom + 1));
     }
 
     protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {

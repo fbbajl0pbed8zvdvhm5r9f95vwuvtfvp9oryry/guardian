@@ -5,7 +5,9 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +16,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.util.Codecs;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeDefaultFeatures;
 import net.minecraft.world.level.biome.Biomes;
@@ -37,8 +40,12 @@ import org.apache.logging.log4j.Logger;
 public class FlatLevelGeneratorSettings {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Codec<FlatLevelGeneratorSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(StructureSettings.CODEC.fieldOf("structures").forGetter(FlatLevelGeneratorSettings::structureSettings), FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo), Registry.BIOME.fieldOf("biome").withDefault(() -> {
-            LOGGER.error("Unknown biome, defaulting to plains");
+        RecordCodecBuilder var10001 = StructureSettings.CODEC.fieldOf("structures").forGetter(FlatLevelGeneratorSettings::structureSettings);
+        RecordCodecBuilder var10002 = FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo);
+        MapCodec var10003 = Registry.BIOME.fieldOf("biome");
+        Logger var10005 = LOGGER;
+        var10005.getClass();
+        return instance.group(var10001, var10002, Codecs.withDefault(var10003, Util.prefix("Unknown biome, defaulting to plains", var10005::error), () -> {
             return Biomes.PLAINS;
         }).forGetter((flatLevelGeneratorSettings) -> {
             return flatLevelGeneratorSettings.biome;
@@ -72,16 +79,29 @@ public class FlatLevelGeneratorSettings {
 
     @Environment(EnvType.CLIENT)
     public FlatLevelGeneratorSettings withStructureSettings(StructureSettings structureSettings) {
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings);
-        Iterator var3 = this.getLayersInfo().iterator();
+        return this.withLayers(this.layersInfo, structureSettings);
+    }
 
-        while(var3.hasNext()) {
-            FlatLayerInfo flatLayerInfo = (FlatLayerInfo)var3.next();
-            flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(flatLayerInfo.getHeight(), flatLayerInfo.getBlockState().getBlock()));
+    @Environment(EnvType.CLIENT)
+    public FlatLevelGeneratorSettings withLayers(List<FlatLayerInfo> list, StructureSettings structureSettings) {
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings);
+        Iterator var4 = list.iterator();
+
+        while(var4.hasNext()) {
+            FlatLayerInfo flatLayerInfo = (FlatLayerInfo)var4.next();
+            flatLevelGeneratorSettings.layersInfo.add(new FlatLayerInfo(flatLayerInfo.getHeight(), flatLayerInfo.getBlockState().getBlock()));
             flatLevelGeneratorSettings.updateLayers();
         }
 
         flatLevelGeneratorSettings.setBiome(this.biome);
+        if (this.decoration) {
+            flatLevelGeneratorSettings.setDecoration();
+        }
+
+        if (this.addLakes) {
+            flatLevelGeneratorSettings.setAddLakes();
+        }
+
         return flatLevelGeneratorSettings;
     }
 
@@ -166,6 +186,7 @@ public class FlatLevelGeneratorSettings {
     }
 
     public void updateLayers() {
+        Arrays.fill(this.layers, 0, this.layers.length, (Object)null);
         int i = 0;
 
         FlatLayerInfo flatLayerInfo;

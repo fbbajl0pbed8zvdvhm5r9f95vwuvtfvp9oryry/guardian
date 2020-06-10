@@ -76,7 +76,7 @@ public class ElderGuardian extends Guardian {
                     serverPlayer = (ServerPlayer)var7.next();
                 } while(serverPlayer.hasEffect(mobEffect) && serverPlayer.getEffect(mobEffect).getAmplifier() >= 2 && serverPlayer.getEffect(mobEffect).getDuration() >= 1200);
 
-                serverPlayer.connection.send(new ClientboundGameEventPacket(10, this.isSilent() ? 0.0F : 1.0F));
+                serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.GUARDIAN_ELDER_EFFECT, this.isSilent() ? 0.0F : 1.0F));
                 serverPlayer.addEffect(new MobEffectInstance(mobEffect, 6000, 2));
             }
         }

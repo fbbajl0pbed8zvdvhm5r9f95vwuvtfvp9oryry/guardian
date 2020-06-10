@@ -69,20 +69,8 @@ public class SkullBlockRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         if (direction == null) {
             poseStack.translate(0.5, 0.0, 0.5);
         } else {
-            switch (direction) {
-                case NORTH:
-                    poseStack.translate(0.5, 0.25, 0.7400000095367432);
-                    break;
-                case SOUTH:
-                    poseStack.translate(0.5, 0.25, 0.25999999046325684);
-                    break;
-                case WEST:
-                    poseStack.translate(0.7400000095367432, 0.25, 0.5);
-                    break;
-                case EAST:
-                default:
-                    poseStack.translate(0.25999999046325684, 0.25, 0.5);
-            }
+            float h = 0.25F;
+            poseStack.translate((double)(0.5F - (float)direction.getStepX() * 0.25F), 0.25, (double)(0.5F - (float)direction.getStepZ() * 0.25F));
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);

@@ -39,9 +39,8 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     }
 
     public static boolean isFree(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
-            Block block = blockState.getBlock();
-            return blockState.isAir() || blockState.is(BlockTags.LEAVES) || isDirt(block) || blockState.is(BlockTags.LOGS) || blockState.is(BlockTags.SAPLINGS) || blockState.is(Blocks.VINE) || blockState.is(Blocks.WATER);
+        return validTreePos(levelSimulatedReader, blockPos) || levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
+            return blockState.is(BlockTags.LOGS);
         });
     }
 
@@ -81,8 +80,8 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         levelWriter.setBlock(blockPos, blockState, 19);
     }
 
-    public static boolean validTreePos(LevelSimulatedRW levelSimulatedRW, BlockPos blockPos) {
-        return isAirOrLeaves(levelSimulatedRW, blockPos) || isReplaceablePlant(levelSimulatedRW, blockPos) || isBlockWater(levelSimulatedRW, blockPos);
+    public static boolean validTreePos(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
+        return isAirOrLeaves(levelSimulatedReader, blockPos) || isReplaceablePlant(levelSimulatedReader, blockPos) || isBlockWater(levelSimulatedReader, blockPos);
     }
 
     private boolean doPlace(LevelSimulatedRW levelSimulatedRW, Random random, BlockPos blockPos, Set<BlockPos> set, Set<BlockPos> set2, BoundingBox boundingBox, TreeConfiguration treeConfiguration) {
@@ -94,20 +93,21 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         int r;
         if (!treeConfiguration.fromSapling) {
             int m = levelSimulatedRW.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
-            int n = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
-            if (n - m > treeConfiguration.maxWaterDepth) {
+            r = levelSimulatedRW.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
+            if (r - m > treeConfiguration.maxWaterDepth) {
                 return false;
             }
 
+            int q;
             if (treeConfiguration.heightmap == Heightmap.Types.OCEAN_FLOOR) {
-                r = m;
+                q = m;
             } else if (treeConfiguration.heightmap == Heightmap.Types.WORLD_SURFACE) {
-                r = n;
+                q = r;
             } else {
-                r = levelSimulatedRW.getHeightmapPos(treeConfiguration.heightmap, blockPos).getY();
+                q = levelSimulatedRW.getHeightmapPos(treeConfiguration.heightmap, blockPos).getY();
             }
 
-            blockPos3 = new BlockPos(blockPos.getX(), r, blockPos.getZ());
+            blockPos3 = new BlockPos(blockPos.getX(), q, blockPos.getZ());
         } else {
             blockPos3 = blockPos;
         }
@@ -116,37 +116,40 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             if (!isGrassOrDirtOrFarmland(levelSimulatedRW, blockPos3.below())) {
                 return false;
             } else {
-                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
                 OptionalInt optionalInt = treeConfiguration.minimumSize.minClippedHeight();
-                r = i;
-
-                for(int s = 0; s <= i + 1; ++s) {
-                    int t = treeConfiguration.minimumSize.getSizeAtHeight(i, s);
-
-                    for(int u = -t; u <= t; ++u) {
-                        for(int v = -t; v <= t; ++v) {
-                            mutableBlockPos.setWithOffset(blockPos3, u, s, v);
-                            if (!isFree(levelSimulatedRW, mutableBlockPos) || !treeConfiguration.ignoreVines && isVine(levelSimulatedRW, mutableBlockPos)) {
-                                if (!optionalInt.isPresent() || s - 1 < optionalInt.getAsInt() + 1) {
-                                    return false;
-                                }
-
-                                r = s - 2;
-                                break;
-                            }
-                        }
-                    }
+                r = this.getMaxFreeTreeHeight(levelSimulatedRW, i, blockPos3, treeConfiguration);
+                if (r >= i || optionalInt.isPresent() && r >= optionalInt.getAsInt()) {
+                    List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(levelSimulatedRW, random, r, blockPos3, set, boundingBox, treeConfiguration);
+                    list.forEach((foliageAttachment) -> {
+                        treeConfiguration.foliagePlacer.createFoliage(levelSimulatedRW, random, treeConfiguration, r, foliageAttachment, j, l, set2, boundingBox);
+                    });
+                    return true;
+                } else {
+                    return false;
                 }
-
-                List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(levelSimulatedRW, random, r, blockPos3, set, boundingBox, treeConfiguration);
-                list.forEach((foliageAttachment) -> {
-                    treeConfiguration.foliagePlacer.createFoliage(levelSimulatedRW, random, treeConfiguration, r, foliageAttachment, j, l, set2, boundingBox);
-                });
-                return true;
             }
         } else {
             return false;
         }
+    }
+
+    private int getMaxFreeTreeHeight(LevelSimulatedReader levelSimulatedReader, int i, BlockPos blockPos, TreeConfiguration treeConfiguration) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for(int j = 0; j <= i + 1; ++j) {
+            int k = treeConfiguration.minimumSize.getSizeAtHeight(i, j);
+
+            for(int l = -k; l <= k; ++l) {
+                for(int m = -k; m <= k; ++m) {
+                    mutableBlockPos.setWithOffset(blockPos, l, j, m);
+                    if (!isFree(levelSimulatedReader, mutableBlockPos) || !treeConfiguration.ignoreVines && isVine(levelSimulatedReader, mutableBlockPos)) {
+                        return j - 2;
+                    }
+                }
+            }
+        }
+
+        return i;
     }
 
     protected void setBlock(LevelWriter levelWriter, BlockPos blockPos, BlockState blockState) {

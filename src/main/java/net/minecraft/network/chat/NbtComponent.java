@@ -102,7 +102,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.id;
         }
 
-        public StorageNbtComponent toMutable() {
+        public StorageNbtComponent plainCopy() {
             return new StorageNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.id);
         }
 
@@ -158,7 +158,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.posPattern;
         }
 
-        public BlockNbtComponent toMutable() {
+        public BlockNbtComponent plainCopy() {
             return new BlockNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.posPattern, this.compiledPos);
         }
 
@@ -224,7 +224,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
             return this.selectorPattern;
         }
 
-        public EntityNbtComponent toMutable() {
+        public EntityNbtComponent plainCopy() {
             return new EntityNbtComponent(this.nbtPathPattern, this.compiledNbtPath, this.interpreting, this.selectorPattern, this.compiledSelector);
         }
 

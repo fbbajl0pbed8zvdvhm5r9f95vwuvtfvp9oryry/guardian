@@ -57,6 +57,20 @@ public class ModelPart {
         this.texOffs(k, l);
     }
 
+    private ModelPart() {
+        this.xTexSize = 64.0F;
+        this.yTexSize = 32.0F;
+        this.visible = true;
+        this.cubes = new ObjectArrayList();
+        this.children = new ObjectArrayList();
+    }
+
+    public ModelPart createShallowCopy() {
+        ModelPart modelPart = new ModelPart();
+        modelPart.copyFrom(this);
+        return modelPart;
+    }
+
     public void copyFrom(ModelPart modelPart) {
         this.xRot = modelPart.xRot;
         this.yRot = modelPart.yRot;

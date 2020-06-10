@@ -319,8 +319,8 @@ public class DebugScreenOverlay extends GuiComponent {
     }
 
     private Level getLevel() {
-        return (Level)DataFixUtils.orElse(Optional.ofNullable(this.minecraft.getSingleplayerServer()).map((integratedServer) -> {
-            return integratedServer.getLevel(this.minecraft.level.dimension());
+        return (Level)DataFixUtils.orElse(Optional.ofNullable(this.minecraft.getSingleplayerServer()).flatMap((integratedServer) -> {
+            return Optional.ofNullable(integratedServer.getLevel(this.minecraft.level.dimension()));
         }), this.minecraft.level);
     }
 

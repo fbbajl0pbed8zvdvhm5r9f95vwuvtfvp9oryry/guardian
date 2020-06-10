@@ -116,17 +116,21 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.clientData = builder.build();
             this.serverData = integratedServer.submit(() -> {
                 ServerLevel serverLevel = integratedServer.getLevel(resourceKey);
-                ImmutableMap.Builder<ChunkPos, String> builder = ImmutableMap.builder();
-                ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
+                if (serverLevel == null) {
+                    return ImmutableMap.of();
+                } else {
+                    ImmutableMap.Builder<ChunkPos, String> builder = ImmutableMap.builder();
+                    ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
 
-                for(int k = i - 12; k <= i + 12; ++k) {
-                    for(int l = j - 12; l <= j + 12; ++l) {
-                        ChunkPos chunkPos = new ChunkPos(k, l);
-                        builder.put(chunkPos, "Server: " + serverChunkCache.getChunkDebugData(chunkPos));
+                    for(int k = i - 12; k <= i + 12; ++k) {
+                        for(int l = j - 12; l <= j + 12; ++l) {
+                            ChunkPos chunkPos = new ChunkPos(k, l);
+                            builder.put(chunkPos, "Server: " + serverChunkCache.getChunkDebugData(chunkPos));
+                        }
                     }
-                }
 
-                return builder.build();
+                    return builder.build();
+                }
             });
         }
     }

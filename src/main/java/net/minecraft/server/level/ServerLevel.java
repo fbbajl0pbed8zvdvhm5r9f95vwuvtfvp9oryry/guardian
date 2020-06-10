@@ -179,7 +179,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.customSpawners = list;
         this.serverLevelData = serverLevelData;
         this.chunkSource = new ServerChunkCache(this, levelStorageAccess, minecraftServer.getFixerUpper(), minecraftServer.getStructureManager(), executor, chunkGenerator, minecraftServer.getPlayerList().getViewDistance(), minecraftServer.forceSynchronousWrites(), chunkProgressListener, () -> {
-            return minecraftServer.getLevel(Level.OVERWORLD).getDataStorage();
+            return minecraftServer.overworld().getDataStorage();
         });
         this.portalForcer = new PortalForcer(this);
         this.updateSkyBrightness();
@@ -287,22 +287,22 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         if (this.oRainLevel != this.rainLevel) {
-            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(7, this.rainLevel), this.dimension());
+            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, this.rainLevel), this.dimension());
         }
 
         if (this.oThunderLevel != this.thunderLevel) {
-            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(8, this.thunderLevel), this.dimension());
+            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, this.thunderLevel), this.dimension());
         }
 
         if (bl != this.isRaining()) {
             if (bl) {
-                this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(2, 0.0F));
+                this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.STOP_RAINING, 0.0F));
             } else {
-                this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(1, 0.0F));
+                this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
             }
 
-            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(7, this.rainLevel));
-            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(8, this.thunderLevel));
+            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, this.rainLevel));
+            this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, this.thunderLevel));
         }
 
         if (this.allPlayersSleeping && this.players.stream().noneMatch((serverPlayer) -> {
@@ -1143,17 +1143,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     public MapItemSavedData getMapData(String string) {
-        return (MapItemSavedData)this.getServer().getLevel(Level.OVERWORLD).getDataStorage().get(() -> {
+        return (MapItemSavedData)this.getServer().overworld().getDataStorage().get(() -> {
             return new MapItemSavedData(string);
         }, string);
     }
 
     public void setMapData(MapItemSavedData mapItemSavedData) {
-        this.getServer().getLevel(Level.OVERWORLD).getDataStorage().set(mapItemSavedData);
+        this.getServer().overworld().getDataStorage().set(mapItemSavedData);
     }
 
     public int getFreeMapId() {
-        return ((MapIndex)this.getServer().getLevel(Level.OVERWORLD).getDataStorage().computeIfAbsent(MapIndex::new, "idcounts")).getFreeAuxValueForMap();
+        return ((MapIndex)this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex::new, "idcounts")).getFreeAuxValueForMap();
     }
 
     public void setDefaultSpawnPos(BlockPos blockPos) {
@@ -1296,8 +1296,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var110) {
-                        var4.addSuppressed(var110);
+                    } catch (Throwable var112) {
+                        var4.addSuppressed(var112);
                     }
                 } else {
                     writer.close();
@@ -1321,8 +1321,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var109) {
-                        var125.addSuppressed(var109);
+                    } catch (Throwable var110) {
+                        var125.addSuppressed(var110);
                     }
                 } else {
                     writer2.close();
@@ -1345,8 +1345,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var112) {
-                        var128.addSuppressed(var112);
+                    } catch (Throwable var109) {
+                        var128.addSuppressed(var109);
                     }
                 } else {
                     writer3.close();

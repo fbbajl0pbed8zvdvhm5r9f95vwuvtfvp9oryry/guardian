@@ -29,6 +29,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     protected final LongSet changedSections = new LongOpenHashSet();
     protected final LongSet sectionsAffectedByLightUpdates = new LongOpenHashSet();
     protected final Long2ObjectMap<DataLayer> queuedSections = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap());
+    private final LongSet untrustedSections = new LongOpenHashSet();
     private final LongSet columnsToRetainQueuedDataFor = new LongOpenHashSet();
     private final LongSet toRemove = new LongOpenHashSet();
     protected volatile boolean hasToRemove;
@@ -207,17 +208,17 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             this.hasToRemove = false;
             ObjectIterator objectIterator = this.queuedSections.long2ObjectEntrySet().iterator();
 
-            long eb;
+            long q;
             Long2ObjectMap.Entry entry2;
             while(objectIterator.hasNext()) {
                 entry2 = (Long2ObjectMap.Entry)objectIterator.next();
-                eb = entry2.getLongKey();
-                if (this.storingLightForSection(eb)) {
+                q = entry2.getLongKey();
+                if (this.storingLightForSection(q)) {
                     dataLayer3 = (DataLayer)entry2.getValue();
-                    if (this.updatingSectionData.getLayer(eb) != dataLayer3) {
-                        this.clearQueuedSectionBlocks(layerLightEngine, eb);
-                        this.updatingSectionData.setLayer(eb, dataLayer3);
-                        this.changedSections.add(eb);
+                    if (this.updatingSectionData.getLayer(q) != dataLayer3) {
+                        this.clearQueuedSectionBlocks(layerLightEngine, q);
+                        this.updatingSectionData.setLayer(q, dataLayer3);
+                        this.changedSections.add(q);
                     }
                 }
             }
@@ -226,72 +227,79 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             if (!bl2) {
                 var4 = this.queuedSections.keySet().iterator();
 
-                label99:
-                while(true) {
-                    do {
-                        if (!var4.hasNext()) {
-                            break label99;
-                        }
+                while(var4.hasNext()) {
+                    o = (Long)var4.next();
+                    this.checkEdgesForSection(layerLightEngine, o);
+                }
+            } else {
+                var4 = this.untrustedSections.iterator();
 
-                        o = (Long)var4.next();
-                    } while(!this.storingLightForSection(o));
-
-                    int i = SectionPos.sectionToBlockCoord(SectionPos.x(o));
-                    int j = SectionPos.sectionToBlockCoord(SectionPos.y(o));
-                    int k = SectionPos.sectionToBlockCoord(SectionPos.z(o));
-                    Direction[] var10 = DIRECTIONS;
-                    int var11 = var10.length;
-
-                    for(int var12 = 0; var12 < var11; ++var12) {
-                        Direction direction = var10[var12];
-                        long p = SectionPos.offset(o, direction);
-                        if (!this.queuedSections.containsKey(p) && this.storingLightForSection(p)) {
-                            for(int q = 0; q < 16; ++q) {
-                                for(int r = 0; r < 16; ++r) {
-                                    long cb;
-                                    long db;
-                                    switch (direction) {
-                                        case DOWN:
-                                            cb = BlockPos.asLong(i + r, j, k + q);
-                                            db = BlockPos.asLong(i + r, j - 1, k + q);
-                                            break;
-                                        case UP:
-                                            cb = BlockPos.asLong(i + r, j + 16 - 1, k + q);
-                                            db = BlockPos.asLong(i + r, j + 16, k + q);
-                                            break;
-                                        case NORTH:
-                                            cb = BlockPos.asLong(i + q, j + r, k);
-                                            db = BlockPos.asLong(i + q, j + r, k - 1);
-                                            break;
-                                        case SOUTH:
-                                            cb = BlockPos.asLong(i + q, j + r, k + 16 - 1);
-                                            db = BlockPos.asLong(i + q, j + r, k + 16);
-                                            break;
-                                        case WEST:
-                                            cb = BlockPos.asLong(i, j + q, k + r);
-                                            db = BlockPos.asLong(i - 1, j + q, k + r);
-                                            break;
-                                        default:
-                                            cb = BlockPos.asLong(i + 16 - 1, j + q, k + r);
-                                            db = BlockPos.asLong(i + 16, j + q, k + r);
-                                    }
-
-                                    layerLightEngine.checkEdge(cb, db, layerLightEngine.computeLevelFromNeighbor(cb, db, layerLightEngine.getLevel(cb)), false);
-                                    layerLightEngine.checkEdge(db, cb, layerLightEngine.computeLevelFromNeighbor(db, cb, layerLightEngine.getLevel(db)), false);
-                                }
-                            }
-                        }
-                    }
+                while(var4.hasNext()) {
+                    o = (Long)var4.next();
+                    this.checkEdgesForSection(layerLightEngine, o);
                 }
             }
 
+            this.untrustedSections.clear();
             objectIterator = this.queuedSections.long2ObjectEntrySet().iterator();
 
             while(objectIterator.hasNext()) {
                 entry2 = (Long2ObjectMap.Entry)objectIterator.next();
-                eb = entry2.getLongKey();
-                if (this.storingLightForSection(eb)) {
+                q = entry2.getLongKey();
+                if (this.storingLightForSection(q)) {
                     objectIterator.remove();
+                }
+            }
+
+        }
+    }
+
+    private void checkEdgesForSection(LayerLightEngine<M, ?> layerLightEngine, long l) {
+        if (this.storingLightForSection(l)) {
+            int i = SectionPos.sectionToBlockCoord(SectionPos.x(l));
+            int j = SectionPos.sectionToBlockCoord(SectionPos.y(l));
+            int k = SectionPos.sectionToBlockCoord(SectionPos.z(l));
+            Direction[] var7 = DIRECTIONS;
+            int var8 = var7.length;
+
+            for(int var9 = 0; var9 < var8; ++var9) {
+                Direction direction = var7[var9];
+                long m = SectionPos.offset(l, direction);
+                if (!this.queuedSections.containsKey(m) && this.storingLightForSection(m)) {
+                    for(int n = 0; n < 16; ++n) {
+                        for(int o = 0; o < 16; ++o) {
+                            long z;
+                            long ab;
+                            switch (direction) {
+                                case DOWN:
+                                    z = BlockPos.asLong(i + o, j, k + n);
+                                    ab = BlockPos.asLong(i + o, j - 1, k + n);
+                                    break;
+                                case UP:
+                                    z = BlockPos.asLong(i + o, j + 16 - 1, k + n);
+                                    ab = BlockPos.asLong(i + o, j + 16, k + n);
+                                    break;
+                                case NORTH:
+                                    z = BlockPos.asLong(i + n, j + o, k);
+                                    ab = BlockPos.asLong(i + n, j + o, k - 1);
+                                    break;
+                                case SOUTH:
+                                    z = BlockPos.asLong(i + n, j + o, k + 16 - 1);
+                                    ab = BlockPos.asLong(i + n, j + o, k + 16);
+                                    break;
+                                case WEST:
+                                    z = BlockPos.asLong(i, j + n, k + o);
+                                    ab = BlockPos.asLong(i - 1, j + n, k + o);
+                                    break;
+                                default:
+                                    z = BlockPos.asLong(i + 16 - 1, j + n, k + o);
+                                    ab = BlockPos.asLong(i + 16, j + n, k + o);
+                            }
+
+                            layerLightEngine.checkEdge(z, ab, layerLightEngine.computeLevelFromNeighbor(z, ab, layerLightEngine.getLevel(z)), false);
+                            layerLightEngine.checkEdge(ab, z, layerLightEngine.computeLevelFromNeighbor(ab, z, layerLightEngine.getLevel(ab)), false);
+                        }
+                    }
                 }
             }
 
@@ -316,9 +324,12 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
     }
 
-    protected void queueSectionData(long l, @Nullable DataLayer dataLayer) {
+    protected void queueSectionData(long l, @Nullable DataLayer dataLayer, boolean bl) {
         if (dataLayer != null) {
             this.queuedSections.put(l, dataLayer);
+            if (!bl) {
+                this.untrustedSections.add(l);
+            }
         } else {
             this.queuedSections.remove(l);
         }

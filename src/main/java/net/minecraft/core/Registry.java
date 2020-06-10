@@ -125,7 +125,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<MenuType<?>>> MENU_REGISTRY;
     public static final ResourceKey<Registry<RecipeType<?>>> RECIPE_TYPE_REGISTRY;
     public static final ResourceKey<Registry<RecipeSerializer<?>>> RECIPE_SERIALIZER_REGISTRY;
-    public static final ResourceKey<Registry<Attribute>> ATTRIBUTES_REGISTRY;
+    public static final ResourceKey<Registry<Attribute>> ATTRIBUTE_REGISTRY;
     public static final ResourceKey<Registry<StatType<?>>> STAT_TYPE_REGISTRY;
     public static final ResourceKey<Registry<VillagerType>> VILLAGER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<VillagerProfession>> VILLAGER_PROFESSION_REGISTRY;
@@ -175,7 +175,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<MenuType<?>> MENU;
     public static final Registry<RecipeType<?>> RECIPE_TYPE;
     public static final Registry<RecipeSerializer<?>> RECIPE_SERIALIZER;
-    public static final Registry<Attribute> ATTRIBUTES;
+    public static final Registry<Attribute> ATTRIBUTE;
     public static final Registry<StatType<?>> STAT_TYPE;
     public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE;
     public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION;
@@ -297,6 +297,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
 
     public abstract boolean containsKey(ResourceLocation var1);
 
+    public abstract boolean persistent(ResourceKey<T> var1);
+
     public abstract boolean containsId(int var1);
 
     public static <T> T register(Registry<? super T> registry, String string, T object) {
@@ -348,7 +350,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         MENU_REGISTRY = createRegistryKey("menu");
         RECIPE_TYPE_REGISTRY = createRegistryKey("recipe_type");
         RECIPE_SERIALIZER_REGISTRY = createRegistryKey("recipe_serializer");
-        ATTRIBUTES_REGISTRY = createRegistryKey("attributes");
+        ATTRIBUTE_REGISTRY = createRegistryKey("attribute");
         STAT_TYPE_REGISTRY = createRegistryKey("stat_type");
         VILLAGER_TYPE_REGISTRY = createRegistryKey("villager_type");
         VILLAGER_PROFESSION_REGISTRY = createRegistryKey("villager_profession");
@@ -468,7 +470,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         RECIPE_SERIALIZER = registerSimple(RECIPE_SERIALIZER_REGISTRY, () -> {
             return RecipeSerializer.SHAPELESS_RECIPE;
         });
-        ATTRIBUTES = registerSimple(ATTRIBUTES_REGISTRY, () -> {
+        ATTRIBUTE = registerSimple(ATTRIBUTE_REGISTRY, () -> {
             return Attributes.LUCK;
         });
         STAT_TYPE = registerSimple(STAT_TYPE_REGISTRY, () -> {

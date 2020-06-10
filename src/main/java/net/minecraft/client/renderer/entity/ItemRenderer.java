@@ -45,10 +45,14 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
@@ -105,19 +109,26 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
             bakedModel.getTransforms().getTransform(transformType).apply(bl, poseStack);
             poseStack.translate(-0.5, -0.5, -0.5);
-            if (bakedModel.isCustomRenderer() || itemStack.getItem() == Items.TRIDENT && !bl2) {
-                BlockEntityWithoutLevelRenderer.instance.renderByItem(itemStack, transformType, poseStack, multiBufferSource, i, j);
-            } else {
-                boolean bl3 = transformType == ItemTransforms.TransformType.GUI || transformType == ItemTransforms.TransformType.FIRST_PERSON_LEFT_HAND || transformType == ItemTransforms.TransformType.FIRST_PERSON_RIGHT_HAND || transformType == ItemTransforms.TransformType.FIXED;
-                RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl3);
+            if (!bakedModel.isCustomRenderer() && (itemStack.getItem() != Items.TRIDENT || bl2)) {
+                boolean bl4;
+                if (transformType != ItemTransforms.TransformType.GUI && !transformType.firstPerson() && itemStack.getItem() instanceof BlockItem) {
+                    Block block = ((BlockItem)itemStack.getItem()).getBlock();
+                    bl4 = !(block instanceof HalfTransparentBlock) && !(block instanceof StainedGlassPaneBlock);
+                } else {
+                    bl4 = true;
+                }
+
+                RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl4);
                 VertexConsumer vertexConsumer2;
-                if (bl3) {
+                if (bl4) {
                     vertexConsumer2 = getFoilBufferDirect(multiBufferSource, renderType, true, itemStack.hasFoil());
                 } else {
                     vertexConsumer2 = getFoilBuffer(multiBufferSource, renderType, true, itemStack.hasFoil());
                 }
 
                 this.renderModelLists(bakedModel, itemStack, i, j, poseStack, vertexConsumer2);
+            } else {
+                BlockEntityWithoutLevelRenderer.instance.renderByItem(itemStack, transformType, poseStack, multiBufferSource, i, j);
             }
 
             poseStack.popPose();

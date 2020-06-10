@@ -20,6 +20,7 @@ import java.util.OptionalLong;
 import java.util.Properties;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.MappedRegistry;
@@ -92,17 +93,21 @@ public class WorldGenSettings {
     }
 
     public static MappedRegistry<LevelStem> withOverworld(MappedRegistry<LevelStem> mappedRegistry, ChunkGenerator chunkGenerator) {
-        MappedRegistry<LevelStem> mappedRegistry2 = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
         LevelStem levelStem = (LevelStem)mappedRegistry.get(LevelStem.OVERWORLD);
-        DimensionType dimensionType = levelStem == null ? DimensionType.defaultOverworld() : levelStem.type();
-        mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(() -> {
-            return dimensionType;
-        }, chunkGenerator));
-        mappedRegistry2.setPersistent(LevelStem.OVERWORLD);
-        Iterator var5 = mappedRegistry.entrySet().iterator();
+        Supplier<DimensionType> supplier = () -> {
+            return levelStem == null ? DimensionType.defaultOverworld() : levelStem.type();
+        };
+        return withOverworld(mappedRegistry, supplier, chunkGenerator);
+    }
 
-        while(var5.hasNext()) {
-            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var5.next();
+    public static MappedRegistry<LevelStem> withOverworld(MappedRegistry<LevelStem> mappedRegistry, Supplier<DimensionType> supplier, ChunkGenerator chunkGenerator) {
+        MappedRegistry<LevelStem> mappedRegistry2 = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+        mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(supplier, chunkGenerator));
+        mappedRegistry2.setPersistent(LevelStem.OVERWORLD);
+        Iterator var4 = mappedRegistry.entrySet().iterator();
+
+        while(var4.hasNext()) {
+            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var4.next();
             ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
                 mappedRegistry2.register(resourceKey, entry.getValue());

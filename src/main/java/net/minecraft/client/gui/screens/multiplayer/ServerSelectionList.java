@@ -10,8 +10,10 @@ import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -156,7 +158,9 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 this.serverData.status = TextComponent.EMPTY;
                 ServerSelectionList.THREAD_POOL.submit(() -> {
                     try {
-                        this.screen.getPinger().pingServer(this.serverData);
+                        this.screen.getPinger().pingServer(this.serverData, () -> {
+                            this.minecraft.execute(this::updateServerList);
+                        });
                     } catch (UnknownHostException var2) {
                         this.serverData.ping = -1L;
                         this.serverData.motd = (new TranslatableComponent("multiplayer.status.cannot_resolve")).withStyle(ChatFormatting.DARK_RED);
@@ -183,7 +187,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 var10000.draw(poseStack, var10002, var10003, (float)(var10004 + 9 * p), 8421504);
             }
 
-            Component component = bl4 ? this.serverData.version.mutableCopy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
+            Component component = bl4 ? this.serverData.version.copy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
             int q = this.minecraft.font.width((FormattedText)component);
             this.minecraft.font.draw(poseStack, (FormattedText)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
             int r = 0;
@@ -230,10 +234,14 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(GuiComponent.GUI_ICONS_LOCATION);
             GuiComponent.blit(poseStack, k + l - 15, j, (float)(r * 10), (float)(176 + y * 8), 10, 8, 256, 256);
-            if (this.serverData.getIconB64() != null && !this.serverData.getIconB64().equals(this.lastIconB64)) {
-                this.lastIconB64 = this.serverData.getIconB64();
-                this.loadServerIcon();
-                this.screen.getServers().save();
+            String string = this.serverData.getIconB64();
+            if (!Objects.equals(string, this.lastIconB64)) {
+                if (this.uploadServerIcon(string)) {
+                    this.lastIconB64 = string;
+                } else {
+                    this.serverData.setIconB64((String)null);
+                    this.updateServerList();
+                }
             }
 
             if (this.icon != null) {
@@ -283,6 +291,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
         }
 
+        public void updateServerList() {
+            this.screen.getServers().save();
+        }
+
         protected void drawIcon(PoseStack poseStack, int i, int j, ResourceLocation resourceLocation) {
             this.minecraft.getTextureManager().bind(resourceLocation);
             RenderSystem.enableBlend();
@@ -294,8 +306,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             return true;
         }
 
-        private void loadServerIcon() {
-            String string = this.serverData.getIconB64();
+        private boolean uploadServerIcon(@Nullable String string) {
             if (string == null) {
                 this.minecraft.getTextureManager().release(this.iconLocation);
                 if (this.icon != null && this.icon.getPixels() != null) {
@@ -318,10 +329,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                     this.minecraft.getTextureManager().register((ResourceLocation)this.iconLocation, (AbstractTexture)this.icon);
                 } catch (Throwable var3) {
                     ServerSelectionList.LOGGER.error((String)"Invalid icon for server {} ({})", (Object)this.serverData.name, this.serverData.ip, var3);
-                    this.serverData.setIconB64((String)null);
+                    return false;
                 }
             }
 
+            return true;
         }
 
         public boolean keyPressed(int i, int j, int k) {

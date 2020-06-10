@@ -31,6 +31,10 @@ public class CreateBuffetWorldScreen extends Screen {
         this.biome = biome;
     }
 
+    public void onClose() {
+        this.minecraft.setScreen(this.parent);
+    }
+
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new BiomeList();

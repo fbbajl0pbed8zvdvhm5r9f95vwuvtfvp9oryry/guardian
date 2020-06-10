@@ -143,7 +143,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     public int getTickDelay(LevelReader levelReader) {
-        return levelReader.dimensionType().hasCeiling() ? 10 : 30;
+        return levelReader.dimensionType().ultraWarm() ? 10 : 30;
     }
 
     public int getSpreadDelay(Level level, BlockPos blockPos, FluidState fluidState, FluidState fluidState2) {

@@ -41,7 +41,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
             }
 
             if (!hugeFungusConfiguration.planted) {
-                int j = worldGenLevel.getHeight();
+                int j = chunkGenerator.getGenDepth();
                 if (((BlockPos)blockPos2).getY() + i + 1 >= j) {
                     return false;
                 }

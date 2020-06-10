@@ -1,15 +1,19 @@
 package net.minecraft.client.gui.screens;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.components.OptionButton;
 import net.minecraft.client.gui.screens.controls.ControlsScreen;
+import net.minecraft.client.resources.ResourcePack;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -92,12 +96,7 @@ public class OptionsScreen extends Screen {
             this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
         }));
         this.addButton(new Button(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, new TranslatableComponent("options.resourcepack"), (button) -> {
-            Minecraft var10000 = this.minecraft;
-            Options var10004 = this.options;
-            PackRepository var10005 = this.minecraft.getResourcePackRepository();
-            Minecraft var10006 = this.minecraft;
-            var10006.getClass();
-            var10000.setScreen(new ResourcePackSelectScreen(this, var10004, var10005, var10006::reloadResourcePacks));
+            this.minecraft.setScreen(new ResourcePackSelectScreen(this, this.minecraft.getResourcePackRepository(), this::updatePackList, this.minecraft.getResourcePackDirectory()));
         }));
         this.addButton(new Button(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, new TranslatableComponent("options.accessibility.title"), (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));
@@ -105,6 +104,30 @@ public class OptionsScreen extends Screen {
         this.addButton(new Button(this.width / 2 - 100, this.height / 6 + 168, 200, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
+    }
+
+    private void updatePackList(PackRepository<ResourcePack> packRepository) {
+        List<String> list = ImmutableList.copyOf((Collection)this.options.resourcePacks);
+        this.options.resourcePacks.clear();
+        this.options.incompatibleResourcePacks.clear();
+        Iterator var3 = packRepository.getSelectedPacks().iterator();
+
+        while(var3.hasNext()) {
+            ResourcePack resourcePack = (ResourcePack)var3.next();
+            if (!resourcePack.isFixedPosition()) {
+                this.options.resourcePacks.add(resourcePack.getId());
+                if (!resourcePack.getCompatibility().isCompatible()) {
+                    this.options.incompatibleResourcePacks.add(resourcePack.getId());
+                }
+            }
+        }
+
+        this.options.save();
+        List<String> list2 = ImmutableList.copyOf((Collection)this.options.resourcePacks);
+        if (!list2.equals(list)) {
+            this.minecraft.reloadResourcePacks();
+        }
+
     }
 
     private Component getDifficultyText(Difficulty difficulty) {

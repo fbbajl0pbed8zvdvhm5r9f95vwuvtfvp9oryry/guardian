@@ -119,7 +119,7 @@ public class RealmsWorldSlotButton extends Button implements TickableWidget {
                 component5 = bl2 ? new TranslatableComponent("mco.configure.world.slot.tooltip.minigame") : new TranslatableComponent("mco.configure.world.slot.tooltip");
             }
 
-            Component component6 = component5.mutableCopy().append((Component)component3);
+            Component component6 = component5.copy().append((Component)component3);
             return Pair.of(component5, component6);
         }
     }

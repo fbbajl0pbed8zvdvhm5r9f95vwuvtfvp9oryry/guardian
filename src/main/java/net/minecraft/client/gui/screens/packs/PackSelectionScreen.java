@@ -31,43 +31,40 @@ public abstract class PackSelectionScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Component DRAG_AND_DROP;
     private static final Component DIRECTORY_BUTTON_TOOLTIP;
-    private final Function<Runnable, PackSelectionModel<?>> modelSupplier;
-    private PackSelectionModel<?> model;
+    private final PackSelectionModel<?> model;
     private final Screen lastScreen;
-    private boolean hasChanges;
     private boolean shouldCommit;
     private TransferableSelectionList availablePackList;
     private TransferableSelectionList selectedPackList;
-    private final Function<Minecraft, File> packDir;
+    private final File packDir;
     private Button doneButton;
 
-    public PackSelectionScreen(Screen screen, TranslatableComponent translatableComponent, Function<Runnable, PackSelectionModel<?>> function, Function<Minecraft, File> function2) {
+    public PackSelectionScreen(Screen screen, TranslatableComponent translatableComponent, Function<Runnable, PackSelectionModel<?>> function, File file) {
         super(translatableComponent);
         this.lastScreen = screen;
-        this.modelSupplier = function;
-        this.model = (PackSelectionModel)function.apply(this::onListsChanged);
-        this.packDir = function2;
+        this.model = (PackSelectionModel)function.apply(this::populateLists);
+        this.packDir = file;
     }
 
     public void removed() {
         if (this.shouldCommit) {
             this.shouldCommit = false;
-            this.model.commit(false);
+            this.model.commit();
         }
 
     }
 
     public void onClose() {
+        this.shouldCommit = true;
         this.minecraft.setScreen(this.lastScreen);
     }
 
     protected void init() {
         this.doneButton = (Button)this.addButton(new Button(this.width / 2 + 4, this.height - 48, 150, 20, CommonComponents.GUI_DONE, (button) -> {
-            this.shouldCommit = this.hasChanges;
             this.onClose();
         }));
         this.addButton(new Button(this.width / 2 - 154, this.height - 48, 150, 20, new TranslatableComponent("pack.openFolder"), (button) -> {
-            Util.getPlatform().openFile((File)this.packDir.apply(this.minecraft));
+            Util.getPlatform().openFile(this.packDir);
         }, (button, poseStack, i, j) -> {
             this.renderTooltip(poseStack, DIRECTORY_BUTTON_TOOLTIP, i, j);
         }));
@@ -93,15 +90,10 @@ public abstract class PackSelectionScreen extends Screen {
         });
     }
 
-    protected void onListsChanged() {
+    private void reload() {
+        this.model.findNewPacks();
         this.populateLists();
-        this.hasChanges = true;
-    }
-
-    protected void reload() {
-        this.model.commit(true);
-        this.model = (PackSelectionModel)this.modelSupplier.apply(this::onListsChanged);
-        this.populateLists();
+        this.shouldCommit = true;
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -163,7 +155,7 @@ public abstract class PackSelectionScreen extends Screen {
         String string = (String)list.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
         this.minecraft.setScreen(new ConfirmScreen((bl) -> {
             if (bl) {
-                copyPacks(this.minecraft, list, ((File)this.packDir.apply(this.minecraft)).toPath());
+                copyPacks(this.minecraft, list, this.packDir.toPath());
                 this.reload();
             }
 

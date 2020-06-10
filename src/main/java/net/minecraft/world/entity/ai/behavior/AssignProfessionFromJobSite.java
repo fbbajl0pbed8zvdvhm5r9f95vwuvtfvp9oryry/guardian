@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -27,13 +28,15 @@ public class AssignProfessionFromJobSite extends Behavior<Villager> {
         villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, (Object)globalPos);
         if (villager.getVillagerData().getProfession() == VillagerProfession.NONE) {
             MinecraftServer minecraftServer = serverLevel.getServer();
-            minecraftServer.getLevel(globalPos.dimension()).getPoiManager().getType(globalPos.pos()).ifPresent((poiType) -> {
-                Registry.VILLAGER_PROFESSION.stream().filter((villagerProfession) -> {
+            Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension())).flatMap((serverLevelx) -> {
+                return serverLevelx.getPoiManager().getType(globalPos.pos());
+            }).flatMap((poiType) -> {
+                return Registry.VILLAGER_PROFESSION.stream().filter((villagerProfession) -> {
                     return villagerProfession.getJobPoiType() == poiType;
-                }).findFirst().ifPresent((villagerProfession) -> {
-                    villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));
-                    villager.refreshBrain(serverLevel);
-                });
+                }).findFirst();
+            }).ifPresent((villagerProfession) -> {
+                villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));
+                villager.refreshBrain(serverLevel);
             });
         }
     }

@@ -68,7 +68,7 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
 
     public static Attribute getAttribute(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         ResourceLocation resourceLocation = (ResourceLocation)commandContext.getArgument(string, ResourceLocation.class);
-        return (Attribute)Registry.ATTRIBUTES.getOptional(resourceLocation).orElseThrow(() -> {
+        return (Attribute)Registry.ATTRIBUTE.getOptional(resourceLocation).orElseThrow(() -> {
             return ERROR_UNKNOWN_ATTRIBUTE.create(resourceLocation);
         });
     }

@@ -24,7 +24,7 @@ public class NetherFortressFeature extends StructureFeature<NoneFeatureConfigura
     }
 
     protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration) {
-        return worldgenRandom.nextInt(6) < 2;
+        return worldgenRandom.nextInt(5) < 2;
     }
 
     public StructureFeature.StructureStartFactory<NoneFeatureConfiguration> getStartFactory() {

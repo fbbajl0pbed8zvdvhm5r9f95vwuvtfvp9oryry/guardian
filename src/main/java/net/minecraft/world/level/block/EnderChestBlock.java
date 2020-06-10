@@ -83,7 +83,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
                     return ChestMenu.threeRows(i, inventory, playerEnderChestContainer);
                 }, CONTAINER_TITLE));
                 player.awardStat(Stats.OPEN_ENDERCHEST);
-                PiglinAi.angerNearbyPiglinsThatSee(player);
+                PiglinAi.angerNearbyPiglins(player, true);
                 return InteractionResult.CONSUME;
             }
         } else {

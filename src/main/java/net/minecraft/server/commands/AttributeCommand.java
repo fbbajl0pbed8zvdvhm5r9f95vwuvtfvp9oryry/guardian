@@ -28,7 +28,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public class AttributeCommand {
     private static final SuggestionProvider<CommandSourceStack> AVAILABLE_ATTRIBUTES = (commandContext, suggestionsBuilder) -> {
-        return SharedSuggestionProvider.suggestResource((Iterable)Registry.ATTRIBUTES.keySet(), suggestionsBuilder);
+        return SharedSuggestionProvider.suggestResource((Iterable)Registry.ATTRIBUTE.keySet(), suggestionsBuilder);
     };
     private static final DynamicCommandExceptionType ERROR_NOT_LIVING_ENTITY = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("commands.attribute.failed.entity", new Object[]{object});

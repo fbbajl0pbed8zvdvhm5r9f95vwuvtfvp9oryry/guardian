@@ -148,6 +148,10 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             case ITEM:
                 this.leftArm.xRot = this.leftArm.xRot * 0.5F - 0.31415927F;
                 this.leftArm.yRot = 0.0F;
+                break;
+            case THROW_SPEAR:
+                this.leftArm.xRot = this.leftArm.xRot * 0.5F - 3.1415927F;
+                this.leftArm.yRot = 0.0F;
         }
 
         switch (this.rightArmPose) {
@@ -170,6 +174,11 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
         if (this.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR && this.rightArmPose != HumanoidModel.ArmPose.BLOCK && this.rightArmPose != HumanoidModel.ArmPose.THROW_SPEAR && this.rightArmPose != HumanoidModel.ArmPose.BOW_AND_ARROW) {
             this.leftArm.xRot = this.leftArm.xRot * 0.5F - 3.1415927F;
             this.leftArm.yRot = 0.0F;
+        }
+
+        if (this.rightArmPose == HumanoidModel.ArmPose.THROW_SPEAR && this.leftArmPose != HumanoidModel.ArmPose.BLOCK && this.leftArmPose != HumanoidModel.ArmPose.THROW_SPEAR && this.leftArmPose != HumanoidModel.ArmPose.BOW_AND_ARROW) {
+            this.rightArm.xRot = this.rightArm.xRot * 0.5F - 3.1415927F;
+            this.rightArm.yRot = 0.0F;
         }
 
         this.setupAttackAnimation(livingEntity, h);
@@ -226,35 +235,37 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
 
         if (this.swimAmount > 0.0F) {
             float l = f % 26.0F;
-            float m = this.attackTime > 0.0F ? 0.0F : this.swimAmount;
-            float o;
+            HumanoidArm humanoidArm = this.getAttackArm(livingEntity);
+            float m = humanoidArm == HumanoidArm.RIGHT && this.attackTime > 0.0F ? 0.0F : this.swimAmount;
+            float n = humanoidArm == HumanoidArm.LEFT && this.attackTime > 0.0F ? 0.0F : this.swimAmount;
+            float p;
             if (l < 14.0F) {
-                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 0.0F, this.swimAmount);
+                this.leftArm.xRot = Mth.lerp(n, this.leftArm.xRot, 0.0F);
                 this.rightArm.xRot = Mth.lerp(m, this.rightArm.xRot, 0.0F);
-                this.leftArm.yRot = this.rotlerpRad(this.leftArm.yRot, 3.1415927F, this.swimAmount);
+                this.leftArm.yRot = Mth.lerp(n, this.leftArm.yRot, 3.1415927F);
                 this.rightArm.yRot = Mth.lerp(m, this.rightArm.yRot, 3.1415927F);
-                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 3.1415927F + 1.8707964F * this.quadraticArmUpdate(l) / this.quadraticArmUpdate(14.0F), this.swimAmount);
+                this.leftArm.zRot = Mth.lerp(n, this.leftArm.zRot, 3.1415927F + 1.8707964F * this.quadraticArmUpdate(l) / this.quadraticArmUpdate(14.0F));
                 this.rightArm.zRot = Mth.lerp(m, this.rightArm.zRot, 3.1415927F - 1.8707964F * this.quadraticArmUpdate(l) / this.quadraticArmUpdate(14.0F));
             } else if (l >= 14.0F && l < 22.0F) {
-                o = (l - 14.0F) / 8.0F;
-                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 1.5707964F * o, this.swimAmount);
-                this.rightArm.xRot = Mth.lerp(m, this.rightArm.xRot, 1.5707964F * o);
-                this.leftArm.yRot = this.rotlerpRad(this.leftArm.yRot, 3.1415927F, this.swimAmount);
+                p = (l - 14.0F) / 8.0F;
+                this.leftArm.xRot = Mth.lerp(n, this.leftArm.xRot, 1.5707964F * p);
+                this.rightArm.xRot = Mth.lerp(m, this.rightArm.xRot, 1.5707964F * p);
+                this.leftArm.yRot = Mth.lerp(n, this.leftArm.yRot, 3.1415927F);
                 this.rightArm.yRot = Mth.lerp(m, this.rightArm.yRot, 3.1415927F);
-                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 5.012389F - 1.8707964F * o, this.swimAmount);
-                this.rightArm.zRot = Mth.lerp(m, this.rightArm.zRot, 1.2707963F + 1.8707964F * o);
+                this.leftArm.zRot = Mth.lerp(n, this.leftArm.zRot, 5.012389F - 1.8707964F * p);
+                this.rightArm.zRot = Mth.lerp(m, this.rightArm.zRot, 1.2707963F + 1.8707964F * p);
             } else if (l >= 22.0F && l < 26.0F) {
-                o = (l - 22.0F) / 4.0F;
-                this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, 1.5707964F - 1.5707964F * o, this.swimAmount);
-                this.rightArm.xRot = Mth.lerp(m, this.rightArm.xRot, 1.5707964F - 1.5707964F * o);
-                this.leftArm.yRot = this.rotlerpRad(this.leftArm.yRot, 3.1415927F, this.swimAmount);
+                p = (l - 22.0F) / 4.0F;
+                this.leftArm.xRot = Mth.lerp(n, this.leftArm.xRot, 1.5707964F - 1.5707964F * p);
+                this.rightArm.xRot = Mth.lerp(m, this.rightArm.xRot, 1.5707964F - 1.5707964F * p);
+                this.leftArm.yRot = Mth.lerp(n, this.leftArm.yRot, 3.1415927F);
                 this.rightArm.yRot = Mth.lerp(m, this.rightArm.yRot, 3.1415927F);
-                this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 3.1415927F, this.swimAmount);
+                this.leftArm.zRot = Mth.lerp(n, this.leftArm.zRot, 3.1415927F);
                 this.rightArm.zRot = Mth.lerp(m, this.rightArm.zRot, 3.1415927F);
             }
 
-            o = 0.3F;
-            float q = 0.33333334F;
+            p = 0.3F;
+            float r = 0.33333334F;
             this.leftLeg.xRot = Mth.lerp(this.swimAmount, this.leftLeg.xRot, 0.3F * Mth.cos(f * 0.33333334F + 3.1415927F));
             this.rightLeg.xRot = Mth.lerp(this.swimAmount, this.rightLeg.xRot, 0.3F * Mth.cos(f * 0.33333334F));
         }
@@ -318,6 +329,13 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
         humanoidModel.leftArmPose = this.leftArmPose;
         humanoidModel.rightArmPose = this.rightArmPose;
         humanoidModel.crouching = this.crouching;
+        humanoidModel.head.copyFrom(this.head);
+        humanoidModel.hat.copyFrom(this.hat);
+        humanoidModel.body.copyFrom(this.body);
+        humanoidModel.rightArm.copyFrom(this.rightArm);
+        humanoidModel.leftArm.copyFrom(this.leftArm);
+        humanoidModel.rightLeg.copyFrom(this.rightLeg);
+        humanoidModel.leftLeg.copyFrom(this.leftLeg);
     }
 
     public void setAllVisible(boolean bl) {

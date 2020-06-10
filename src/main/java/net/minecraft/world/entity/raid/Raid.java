@@ -292,7 +292,7 @@ public class Raid {
                     this.updateRaiders();
                     if (i > 0) {
                         if (i <= 2) {
-                            this.raidEvent.setName(RAID_NAME_COMPONENT.mutableCopy().append(" - ").append((Component)(new TranslatableComponent("event.minecraft.raid.raiders_remaining", new Object[]{i}))));
+                            this.raidEvent.setName(RAID_NAME_COMPONENT.copy().append(" - ").append((Component)(new TranslatableComponent("event.minecraft.raid.raiders_remaining", new Object[]{i}))));
                         } else {
                             this.raidEvent.setName(RAID_NAME_COMPONENT);
                         }
@@ -796,8 +796,8 @@ public class Raid {
     }
 
     static {
-        RAID_BAR_VICTORY_COMPONENT = RAID_NAME_COMPONENT.mutableCopy().append(" - ").append((Component)VICTORY);
-        RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.mutableCopy().append(" - ").append((Component)DEFEAT);
+        RAID_BAR_VICTORY_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append((Component)VICTORY);
+        RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append((Component)DEFEAT);
     }
 
     static enum RaiderType {

@@ -10,9 +10,13 @@ import net.minecraft.core.Registry;
 public class VillagerData {
     private static final int[] NEXT_LEVEL_XP_THRESHOLDS = new int[]{0, 10, 70, 150, 250};
     public static final Codec<VillagerData> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Registry.VILLAGER_TYPE.fieldOf("type").forGetter((villagerData) -> {
+        return instance.group(Registry.VILLAGER_TYPE.fieldOf("type").withDefault(() -> {
+            return VillagerType.PLAINS;
+        }).forGetter((villagerData) -> {
             return villagerData.type;
-        }), Registry.VILLAGER_PROFESSION.fieldOf("profession").forGetter((villagerData) -> {
+        }), Registry.VILLAGER_PROFESSION.fieldOf("profession").withDefault(() -> {
+            return VillagerProfession.NONE;
+        }).forGetter((villagerData) -> {
             return villagerData.profession;
         }), Codec.INT.fieldOf("level").withDefault((int)1).forGetter((villagerData) -> {
             return villagerData.level;

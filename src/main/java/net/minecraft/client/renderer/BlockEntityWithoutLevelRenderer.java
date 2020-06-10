@@ -122,7 +122,7 @@ public class BlockEntityWithoutLevelRenderer {
                 this.shieldModel.handle().render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
                 if (bl) {
                     List<Pair<BannerPattern, DyeColor>> list = BannerBlockEntity.createPatterns(ShieldItem.getColor(itemStack), BannerBlockEntity.getItemPatterns(itemStack));
-                    BannerRenderer.renderPatterns(poseStack, multiBufferSource, i, j, this.shieldModel.plate(), material, false, list);
+                    BannerRenderer.renderPatterns(poseStack, multiBufferSource, i, j, this.shieldModel.plate(), material, false, list, itemStack.hasFoil());
                 } else {
                     this.shieldModel.plate().render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
                 }
@@ -131,14 +131,8 @@ public class BlockEntityWithoutLevelRenderer {
             } else if (item == Items.TRIDENT) {
                 poseStack.pushPose();
                 poseStack.scale(1.0F, -1.0F, -1.0F);
-                VertexConsumer vertexConsumer3;
-                if (transformType != ItemTransforms.TransformType.GUI && transformType != ItemTransforms.TransformType.FIRST_PERSON_LEFT_HAND && transformType != ItemTransforms.TransformType.FIRST_PERSON_RIGHT_HAND && transformType != ItemTransforms.TransformType.FIXED) {
-                    vertexConsumer3 = ItemRenderer.getFoilBuffer(multiBufferSource, this.tridentModel.renderType(TridentModel.TEXTURE), false, itemStack.hasFoil());
-                } else {
-                    vertexConsumer3 = ItemRenderer.getFoilBufferDirect(multiBufferSource, this.tridentModel.renderType(TridentModel.TEXTURE), false, itemStack.hasFoil());
-                }
-
-                this.tridentModel.renderToBuffer(poseStack, vertexConsumer3, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
+                VertexConsumer vertexConsumer2 = ItemRenderer.getFoilBufferDirect(multiBufferSource, this.tridentModel.renderType(TridentModel.TEXTURE), false, itemStack.hasFoil());
+                this.tridentModel.renderToBuffer(poseStack, vertexConsumer2, i, j, 1.0F, 1.0F, 1.0F, 1.0F);
                 poseStack.popPose();
             }
 

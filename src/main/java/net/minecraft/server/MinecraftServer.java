@@ -342,7 +342,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             chunkGenerator2 = levelStem.generator();
         }
 
-        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, DimensionType.OVERWORLD_LOCATION, dimensionType2, chunkProgressListener, (ChunkGenerator)chunkGenerator2, bl, m, list, true);
+        ResourceKey<DimensionType> resourceKey = (ResourceKey)this.registryHolder.dimensionTypes().getResourceKey(dimensionType2).orElseThrow(() -> {
+            return new IllegalStateException("Unregistered dimension type: " + dimensionType2);
+        });
+        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, resourceKey, dimensionType2, chunkProgressListener, (ChunkGenerator)chunkGenerator2, bl, m, list, true);
         this.levels.put(Level.OVERWORLD, serverLevel);
         DimensionDataStorage dimensionDataStorage = serverLevel.getDataStorage();
         this.readScoreboard(dimensionDataStorage);
@@ -356,12 +359,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 if (bl) {
                     this.setupDebugLevel(this.worldData);
                 }
-            } catch (Throwable var27) {
-                CrashReport crashReport = CrashReport.forThrowable(var27, "Exception initializing level");
+            } catch (Throwable var28) {
+                CrashReport crashReport = CrashReport.forThrowable(var28, "Exception initializing level");
 
                 try {
                     serverLevel.fillReportDetails(crashReport);
-                } catch (Throwable var26) {
+                } catch (Throwable var27) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -375,22 +378,22 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents());
         }
 
-        Iterator var17 = mappedRegistry.entrySet().iterator();
+        Iterator var18 = mappedRegistry.entrySet().iterator();
 
-        while(var17.hasNext()) {
-            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var17.next();
-            ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
-            if (resourceKey != LevelStem.OVERWORLD) {
-                ResourceKey<Level> resourceKey2 = ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceKey.location());
+        while(var18.hasNext()) {
+            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var18.next();
+            ResourceKey<LevelStem> resourceKey2 = (ResourceKey)entry.getKey();
+            if (resourceKey2 != LevelStem.OVERWORLD) {
+                ResourceKey<Level> resourceKey3 = ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceKey2.location());
                 DimensionType dimensionType3 = ((LevelStem)entry.getValue()).type();
-                ResourceKey<DimensionType> resourceKey3 = (ResourceKey)this.registryHolder.dimensionTypes().getResourceKey(dimensionType3).orElseThrow(() -> {
+                ResourceKey<DimensionType> resourceKey4 = (ResourceKey)this.registryHolder.dimensionTypes().getResourceKey(dimensionType3).orElseThrow(() -> {
                     return new IllegalStateException("Unregistered dimension type: " + dimensionType3);
                 });
                 ChunkGenerator chunkGenerator3 = ((LevelStem)entry.getValue()).generator();
                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, serverLevelData);
-                ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey2, resourceKey3, dimensionType3, chunkProgressListener, chunkGenerator3, bl, m, ImmutableList.of(), false);
+                ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey3, resourceKey4, dimensionType3, chunkProgressListener, chunkGenerator3, bl, m, ImmutableList.of(), false);
                 worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
-                this.levels.put(resourceKey2, serverLevel2);
+                this.levels.put(resourceKey3, serverLevel2);
             }
         }
 
@@ -469,7 +472,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void prepareLevels(ChunkProgressListener chunkProgressListener) {
-        ServerLevel serverLevel = this.getLevel(Level.OVERWORLD);
+        ServerLevel serverLevel = this.overworld();
         LOGGER.info((String)"Preparing start region for dimension {}", (Object)serverLevel.dimension().location());
         BlockPos blockPos = serverLevel.getSharedSpawnPos();
         chunkProgressListener.updateSpawnPos(new ChunkPos(blockPos));
@@ -554,7 +557,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             serverLevel.save((ProgressListener)null, bl2, serverLevel.noSave && !bl3);
         }
 
-        ServerLevel serverLevel2 = this.getLevel(Level.OVERWORLD);
+        ServerLevel serverLevel2 = this.overworld();
         ServerLevelData serverLevelData = this.worldData.overworldData();
         serverLevelData.setWorldBorder(serverLevel2.getWorldBorder().createSettings());
         this.worldData.setCustomBossEvents(this.getCustomBossEvents().save());
@@ -853,31 +856,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.profiler.popPush("levels");
         Iterator var2 = this.getAllLevels().iterator();
 
-        while(true) {
-            ServerLevel serverLevel;
-            do {
-                if (!var2.hasNext()) {
-                    this.profiler.popPush("connection");
-                    this.getConnection().tick();
-                    this.profiler.popPush("players");
-                    this.playerList.tick();
-                    if (SharedConstants.IS_RUNNING_IN_IDE) {
-                        GameTestTicker.singleton.tick();
-                    }
-
-                    this.profiler.popPush("server gui refresh");
-
-                    for(int i = 0; i < this.tickables.size(); ++i) {
-                        ((Runnable)this.tickables.get(i)).run();
-                    }
-
-                    this.profiler.pop();
-                    return;
-                }
-
-                serverLevel = (ServerLevel)var2.next();
-            } while(!serverLevel.dimensionType().isOverworld() && !this.isNetherEnabled());
-
+        while(var2.hasNext()) {
+            ServerLevel serverLevel = (ServerLevel)var2.next();
             this.profiler.push(() -> {
                 return serverLevel + " " + serverLevel.dimension().location();
             });
@@ -900,6 +880,22 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.profiler.pop();
             this.profiler.pop();
         }
+
+        this.profiler.popPush("connection");
+        this.getConnection().tick();
+        this.profiler.popPush("players");
+        this.playerList.tick();
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            GameTestTicker.singleton.tick();
+        }
+
+        this.profiler.popPush("server gui refresh");
+
+        for(int i = 0; i < this.tickables.size(); ++i) {
+            ((Runnable)this.tickables.get(i)).run();
+        }
+
+        this.profiler.pop();
     }
 
     public boolean isNetherEnabled() {
@@ -923,6 +919,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return new File(this.getServerDirectory(), string);
     }
 
+    public final ServerLevel overworld() {
+        return (ServerLevel)this.levels.get(Level.OVERWORLD);
+    }
+
+    @Nullable
     public ServerLevel getLevel(ResourceKey<Level> resourceKey) {
         return (ServerLevel)this.levels.get(resourceKey);
     }
@@ -1197,13 +1198,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isReady() {
         return this.isReady;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publishServer(GameType var1, boolean var2, int var3);
@@ -1212,13 +1213,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.tickCount;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isUnderSpawnProtection(ServerLevel serverLevel, BlockPos blockPos, Player player) {
@@ -1401,7 +1402,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public CommandSourceStack createCommandSourceStack() {
-        ServerLevel serverLevel = this.getLevel(Level.OVERWORLD);
+        ServerLevel serverLevel = this.overworld();
         return new CommandSourceStack(this, serverLevel == null ? Vec3.ZERO : Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()), Vec2.ZERO, serverLevel, 4, "Server", new TextComponent("Server"), this, (Entity)null);
     }
 
@@ -1442,7 +1443,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public GameRules getGameRules() {
-        return this.getLevel(Level.OVERWORLD).getGameRules();
+        return this.overworld().getGameRules();
     }
 
     public CustomBossEvents getCustomBossEvents() {
@@ -1478,13 +1479,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public ProfilerFiller getProfiler() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public FrameTimer getFrameTimer() {
         return this.frameTimer;
+    }
+
+    public ProfilerFiller getProfiler() {
+        return this.profiler;
     }
 
     public abstract boolean isSingleplayerOwner(GameProfile var1);

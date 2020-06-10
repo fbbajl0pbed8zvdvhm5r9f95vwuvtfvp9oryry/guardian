@@ -188,7 +188,7 @@ public class GameRules {
 
             while(var2.hasNext()) {
                 ServerPlayer serverPlayer = (ServerPlayer)var2.next();
-                serverPlayer.connection.send(new ClientboundGameEventPacket(11, booleanValue.get() ? 1.0F : 0.0F));
+                serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, booleanValue.get() ? 1.0F : 0.0F));
             }
 
         }));

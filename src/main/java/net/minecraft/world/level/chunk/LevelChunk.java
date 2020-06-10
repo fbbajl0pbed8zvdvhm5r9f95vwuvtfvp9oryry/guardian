@@ -59,6 +59,7 @@ import org.apache.logging.log4j.Logger;
 
 public class LevelChunk implements ChunkAccess {
     private static final Logger LOGGER = LogManager.getLogger();
+    @Nullable
     public static final LevelChunkSection EMPTY_SECTION = null;
     private final LevelChunkSection[] sections;
     private ChunkBiomeContainer biomes;
@@ -477,36 +478,27 @@ public class LevelChunk implements ChunkAccess {
         i = Mth.clamp(i, 0, this.entitySections.length - 1);
         j = Mth.clamp(j, 0, this.entitySections.length - 1);
 
-        label68:
         for(int k = i; k <= j; ++k) {
-            if (!this.entitySections[k].isEmpty()) {
-                Iterator var8 = this.entitySections[k].iterator();
+            ClassInstanceMultiMap<Entity> classInstanceMultiMap = this.entitySections[k];
+            List<Entity> list2 = classInstanceMultiMap.getAllInstances();
+            int l = list2.size();
 
-                while(true) {
-                    Entity entity2;
-                    do {
-                        do {
-                            do {
-                                if (!var8.hasNext()) {
-                                    continue label68;
-                                }
+            for(int m = 0; m < l; ++m) {
+                Entity entity2 = (Entity)list2.get(m);
+                if (entity2.getBoundingBox().intersects(aABB) && entity2 != entity) {
+                    if (predicate == null || predicate.test(entity2)) {
+                        list.add(entity2);
+                    }
 
-                                entity2 = (Entity)var8.next();
-                            } while(!entity2.getBoundingBox().intersects(aABB));
-                        } while(entity2 == entity);
+                    if (entity2 instanceof EnderDragon) {
+                        EnderDragonPart[] var13 = ((EnderDragon)entity2).getSubEntities();
+                        int var14 = var13.length;
 
-                        if (predicate == null || predicate.test(entity2)) {
-                            list.add(entity2);
-                        }
-                    } while(!(entity2 instanceof EnderDragon));
-
-                    EnderDragonPart[] var10 = ((EnderDragon)entity2).getSubEntities();
-                    int var11 = var10.length;
-
-                    for(int var12 = 0; var12 < var11; ++var12) {
-                        EnderDragonPart enderDragonPart = var10[var12];
-                        if (enderDragonPart != entity && enderDragonPart.getBoundingBox().intersects(aABB) && (predicate == null || predicate.test(enderDragonPart))) {
-                            list.add(enderDragonPart);
+                        for(int var15 = 0; var15 < var14; ++var15) {
+                            EnderDragonPart enderDragonPart = var13[var15];
+                            if (enderDragonPart != entity && enderDragonPart.getBoundingBox().intersects(aABB) && (predicate == null || predicate.test(enderDragonPart))) {
+                                list.add(enderDragonPart);
+                            }
                         }
                     }
                 }

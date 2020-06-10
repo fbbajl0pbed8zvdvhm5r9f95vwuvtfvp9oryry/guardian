@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,9 +121,9 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Nullable
-    public Entity changeDimension(ResourceKey<Level> resourceKey) {
+    public Entity changeDimension(ServerLevel serverLevel) {
         this.dropEquipment = false;
-        return super.changeDimension(resourceKey);
+        return super.changeDimension(serverLevel);
     }
 
     public void remove() {

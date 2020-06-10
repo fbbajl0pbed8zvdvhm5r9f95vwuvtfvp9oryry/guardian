@@ -145,7 +145,6 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     public void setListener(PacketListener packetListener) {
         Validate.notNull(packetListener, "packetListener");
-        LOGGER.debug((String)"Set listener of {} to {}", (Object)this, (Object)packetListener);
         this.packetListener = packetListener;
     }
 

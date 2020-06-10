@@ -1,12 +1,9 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.common.collect.UnmodifiableIterator;
 import com.google.gson.JsonObject;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +48,7 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
     protected void trigger(ServerPlayer serverPlayer, Predicate<T> predicate) {
         PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
         Set<CriterionTrigger.Listener<T>> set = (Set)this.players.get(playerAdvancements);
-        if (set != null) {
+        if (set != null && !set.isEmpty()) {
             LootContext lootContext = EntityPredicate.createContext(serverPlayer, serverPlayer);
             List<CriterionTrigger.Listener<T>> list = null;
             Iterator var7 = set.iterator();
@@ -79,19 +76,6 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
             }
 
         }
-    }
-
-    protected void trigger(PlayerAdvancements playerAdvancements) {
-        Set<CriterionTrigger.Listener<T>> set = (Set)this.players.get(playerAdvancements);
-        if (set != null && !set.isEmpty()) {
-            UnmodifiableIterator var3 = ImmutableSet.copyOf((Collection)set).iterator();
-
-            while(var3.hasNext()) {
-                CriterionTrigger.Listener<T> listener = (CriterionTrigger.Listener)var3.next();
-                listener.run(playerAdvancements);
-            }
-        }
-
     }
 }
 

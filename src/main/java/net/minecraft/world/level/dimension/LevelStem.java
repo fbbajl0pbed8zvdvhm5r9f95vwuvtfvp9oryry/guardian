@@ -4,8 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.kinds.App;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
 public final class LevelStem {
-    public static final Codec<LevelStem> CODEC = RecordCodecBuilder.create((instance) -> {
+    public static final MapCodec<LevelStem> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         return instance.group(DimensionType.CODEC.fieldOf("type").forGetter(LevelStem::typeSupplier), ChunkGenerator.CODEC.fieldOf("generator").forGetter(LevelStem::generator)).apply(instance, (App)instance.stable(LevelStem::new));
     });
     public static final ResourceKey<LevelStem> OVERWORLD;
@@ -90,29 +90,31 @@ public final class LevelStem {
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry2 = (Map.Entry)list.get(1);
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry3 = (Map.Entry)list.get(2);
             if (entry.getKey() == OVERWORLD && entry2.getKey() == NETHER && entry3.getKey() == END) {
-                if (((LevelStem)entry.getValue()).type().isOverworld() && ((LevelStem)entry2.getValue()).type().isNether() && ((LevelStem)entry3.getValue()).type().isEnd()) {
-                    if (((LevelStem)entry2.getValue()).generator() instanceof NoiseBasedChunkGenerator && ((LevelStem)entry3.getValue()).generator() instanceof NoiseBasedChunkGenerator) {
-                        NoiseBasedChunkGenerator noiseBasedChunkGenerator = (NoiseBasedChunkGenerator)((LevelStem)entry2.getValue()).generator();
-                        NoiseBasedChunkGenerator noiseBasedChunkGenerator2 = (NoiseBasedChunkGenerator)((LevelStem)entry3.getValue()).generator();
-                        if (!noiseBasedChunkGenerator.stable(l, NoiseGeneratorSettings.Preset.NETHER)) {
+                if (((LevelStem)entry.getValue()).type() != DimensionType.DEFAULT_OVERWORLD && ((LevelStem)entry.getValue()).type() != DimensionType.DEFAULT_OVERWORLD_CAVES) {
+                    return false;
+                } else if (((LevelStem)entry2.getValue()).type() != DimensionType.DEFAULT_NETHER) {
+                    return false;
+                } else if (((LevelStem)entry3.getValue()).type() != DimensionType.DEFAULT_END) {
+                    return false;
+                } else if (((LevelStem)entry2.getValue()).generator() instanceof NoiseBasedChunkGenerator && ((LevelStem)entry3.getValue()).generator() instanceof NoiseBasedChunkGenerator) {
+                    NoiseBasedChunkGenerator noiseBasedChunkGenerator = (NoiseBasedChunkGenerator)((LevelStem)entry2.getValue()).generator();
+                    NoiseBasedChunkGenerator noiseBasedChunkGenerator2 = (NoiseBasedChunkGenerator)((LevelStem)entry3.getValue()).generator();
+                    if (!noiseBasedChunkGenerator.stable(l, NoiseGeneratorSettings.Preset.NETHER)) {
+                        return false;
+                    } else if (!noiseBasedChunkGenerator2.stable(l, NoiseGeneratorSettings.Preset.END)) {
+                        return false;
+                    } else if (!(noiseBasedChunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource)) {
+                        return false;
+                    } else {
+                        MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)noiseBasedChunkGenerator.getBiomeSource();
+                        if (!multiNoiseBiomeSource.stable(l)) {
                             return false;
-                        } else if (!noiseBasedChunkGenerator2.stable(l, NoiseGeneratorSettings.Preset.END)) {
-                            return false;
-                        } else if (!(noiseBasedChunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource)) {
+                        } else if (!(noiseBasedChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource)) {
                             return false;
                         } else {
-                            MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)noiseBasedChunkGenerator.getBiomeSource();
-                            if (!multiNoiseBiomeSource.stable(l)) {
-                                return false;
-                            } else if (!(noiseBasedChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource)) {
-                                return false;
-                            } else {
-                                TheEndBiomeSource theEndBiomeSource = (TheEndBiomeSource)noiseBasedChunkGenerator2.getBiomeSource();
-                                return theEndBiomeSource.stable(l);
-                            }
+                            TheEndBiomeSource theEndBiomeSource = (TheEndBiomeSource)noiseBasedChunkGenerator2.getBiomeSource();
+                            return theEndBiomeSource.stable(l);
                         }
-                    } else {
-                        return false;
                     }
                 } else {
                     return false;

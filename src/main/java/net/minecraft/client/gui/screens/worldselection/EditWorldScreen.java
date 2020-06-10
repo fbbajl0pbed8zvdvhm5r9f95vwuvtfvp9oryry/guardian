@@ -210,29 +210,41 @@ public class EditWorldScreen extends Screen {
 
     }
 
-    public static boolean makeBackupAndShowToast(LevelStorageSource levelStorageSource, String string) {
-        LevelStorageSource.LevelStorageAccess levelStorageAccess2;
-        try {
-            levelStorageAccess2 = levelStorageSource.createAccess(string);
-        } catch (IOException var13) {
-            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var13);
-            SystemToast.onWorldAccessFailure(Minecraft.getInstance(), string);
-            return false;
-        }
+    public static void makeBackupAndShowToast(LevelStorageSource levelStorageSource, String string) {
+        boolean bl = false;
 
-        boolean var3;
         try {
-            var3 = makeBackupAndShowToast(levelStorageAccess2);
-        } finally {
+            LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
+            Throwable var4 = null;
+
             try {
-                levelStorageAccess2.close();
-            } catch (IOException var11) {
-                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var11);
+                bl = true;
+                makeBackupAndShowToast(levelStorageAccess);
+            } catch (Throwable var14) {
+                var4 = var14;
+                throw var14;
+            } finally {
+                if (levelStorageAccess != null) {
+                    if (var4 != null) {
+                        try {
+                            levelStorageAccess.close();
+                        } catch (Throwable var13) {
+                            var4.addSuppressed(var13);
+                        }
+                    } else {
+                        levelStorageAccess.close();
+                    }
+                }
+
+            }
+        } catch (IOException var16) {
+            if (!bl) {
+                SystemToast.onWorldAccessFailure(Minecraft.getInstance(), string);
             }
 
+            LOGGER.warn((String)"Failed to create backup of level {}", (Object)string, (Object)var16);
         }
 
-        return var3;
     }
 
     public static boolean makeBackupAndShowToast(LevelStorageSource.LevelStorageAccess levelStorageAccess) {

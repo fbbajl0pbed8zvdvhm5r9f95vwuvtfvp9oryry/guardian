@@ -110,7 +110,7 @@ public class LightTexture implements AutoCloseable {
                         vector3f2.set(r, t, u);
                         float x;
                         Vector3f vector3f5;
-                        if (clientLevel.dimensionType().isEnd()) {
+                        if (clientLevel.effects().forceBrightLightmap()) {
                             vector3f2.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
                         } else {
                             Vector3f vector3f3 = vector3f.copy();

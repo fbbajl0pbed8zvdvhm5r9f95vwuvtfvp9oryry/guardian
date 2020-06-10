@@ -36,32 +36,33 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         int m = blockPos2.getZ() + i >> 4;
         LevelChunk[][] levelChunks = new LevelChunk[l - j + 1][m - k + 1];
 
-        int p;
         for(int n = j; n <= l; ++n) {
-            for(p = k; p <= m; ++p) {
-                levelChunks[n - j][p - k] = level.getChunk(n, p);
+            for(int o = k; o <= m; ++o) {
+                levelChunks[n - j][o - k] = level.getChunk(n, o);
             }
         }
 
-        boolean bl = true;
-
-        for(p = blockPos.getX() >> 4; p <= blockPos2.getX() >> 4; ++p) {
-            for(int q = blockPos.getZ() >> 4; q <= blockPos2.getZ() >> 4; ++q) {
-                LevelChunk levelChunk = levelChunks[p - j][q - k];
-                if (!levelChunk.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
-                    bl = false;
-                }
-            }
-        }
-
-        if (bl) {
+        if (isAllEmpty(blockPos, blockPos2, j, k, levelChunks)) {
             return null;
         } else {
-            int r = true;
+            int p = true;
             BlockPos blockPos3 = blockPos.offset(-1, -1, -1);
             BlockPos blockPos4 = blockPos2.offset(1, 1, 1);
             return new RenderChunkRegion(level, j, k, levelChunks, blockPos3, blockPos4);
         }
+    }
+
+    public static boolean isAllEmpty(BlockPos blockPos, BlockPos blockPos2, int i, int j, LevelChunk[][] levelChunks) {
+        for(int k = blockPos.getX() >> 4; k <= blockPos2.getX() >> 4; ++k) {
+            for(int l = blockPos.getZ() >> 4; l <= blockPos2.getZ() >> 4; ++l) {
+                LevelChunk levelChunk = levelChunks[k - i][l - j];
+                if (!levelChunk.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     public RenderChunkRegion(Level level, int i, int j, LevelChunk[][] levelChunks, BlockPos blockPos, BlockPos blockPos2) {

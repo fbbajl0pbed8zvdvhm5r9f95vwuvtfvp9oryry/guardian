@@ -26,6 +26,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.client.resources.ResourcePack;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.nbt.CompoundTag;
@@ -117,7 +118,7 @@ public class Options {
     public final KeyMapping keyShift;
     public final KeyMapping keySprint;
     public final KeyMapping keyInventory;
-    public final KeyMapping keySwapHands;
+    public final KeyMapping keySwapOffhand;
     public final KeyMapping keyDrop;
     public final KeyMapping keyUse;
     public final KeyMapping keyAttack;
@@ -151,6 +152,7 @@ public class Options {
     public ParticleStatus particles;
     public NarratorStatus narratorStatus;
     public String languageCode;
+    public boolean syncWrites;
 
     public Options(Minecraft minecraft, File file) {
         this.renderClouds = CloudStatus.FANCY;
@@ -203,7 +205,7 @@ public class Options {
             return this.toggleSprint;
         });
         this.keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
-        this.keySwapHands = new KeyMapping("key.swapHands", 70, "key.categories.inventory");
+        this.keySwapOffhand = new KeyMapping("key.swapOffhand", 70, "key.categories.inventory");
         this.keyDrop = new KeyMapping("key.drop", 81, "key.categories.inventory");
         this.keyUse = new KeyMapping("key.use", InputConstants.Type.MOUSE, 1, "key.categories.gameplay");
         this.keyAttack = new KeyMapping("key.attack", InputConstants.Type.MOUSE, 0, "key.categories.gameplay");
@@ -220,7 +222,7 @@ public class Options {
         this.keyHotbarSlots = new KeyMapping[]{new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"), new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"), new KeyMapping("key.hotbar.3", 51, "key.categories.inventory"), new KeyMapping("key.hotbar.4", 52, "key.categories.inventory"), new KeyMapping("key.hotbar.5", 53, "key.categories.inventory"), new KeyMapping("key.hotbar.6", 54, "key.categories.inventory"), new KeyMapping("key.hotbar.7", 55, "key.categories.inventory"), new KeyMapping("key.hotbar.8", 56, "key.categories.inventory"), new KeyMapping("key.hotbar.9", 57, "key.categories.inventory")};
         this.keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, "key.categories.creative");
         this.keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
-        this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keyShift, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapHands, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
+        this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keyShift, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapOffhand, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
         this.difficulty = Difficulty.NORMAL;
         this.lastMpIp = "";
         this.fov = 70.0;
@@ -236,6 +238,7 @@ public class Options {
         }
 
         this.renderDistance = minecraft.is64Bit() ? 12 : 8;
+        this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();
     }
 
@@ -584,6 +587,10 @@ public class Options {
                         this.skipMultiplayerWarning = "true".equals(string2);
                     }
 
+                    if ("syncChunkWrites".equals(string)) {
+                        this.syncWrites = "true".equals(string2);
+                    }
+
                     KeyMapping[] var6 = this.keyMappings;
                     int var7 = var6.length;
 
@@ -728,6 +735,7 @@ public class Options {
                 printWriter.println("rawMouseInput:" + Option.RAW_MOUSE_INPUT.get(this));
                 printWriter.println("glDebugVerbosity:" + this.glDebugVerbosity);
                 printWriter.println("skipMultiplayerWarning:" + this.skipMultiplayerWarning);
+                printWriter.println("syncChunkWrites:" + this.syncWrites);
                 KeyMapping[] var3 = this.keyMappings;
                 int var4 = var3.length;
 

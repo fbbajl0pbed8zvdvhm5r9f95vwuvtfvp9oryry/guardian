@@ -185,13 +185,15 @@ public class ChunkStatus {
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
         });
         STRUCTURE_REFERENCES = registerSimple("structure_references", STRUCTURE_STARTS, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.createReferences(new WorldGenRegion(serverLevel, list), serverLevel.structureFeatureManager(), chunkAccess);
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list);
+            chunkGenerator.createReferences(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess);
         });
         BIOMES = registerSimple("biomes", STRUCTURE_REFERENCES, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
             chunkGenerator.createBiomes(chunkAccess);
         });
         NOISE = registerSimple("noise", BIOMES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
-            chunkGenerator.fillFromNoise(new WorldGenRegion(serverLevel, list), serverLevel.structureFeatureManager(), chunkAccess);
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list);
+            chunkGenerator.fillFromNoise(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess);
         });
         SURFACE = registerSimple("surface", NOISE, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (serverLevel, chunkGenerator, list, chunkAccess) -> {
             chunkGenerator.buildSurfaceAndBedrock(new WorldGenRegion(serverLevel, list), chunkAccess);
@@ -207,7 +209,8 @@ public class ChunkStatus {
             protoChunk.setLightEngine(threadedLevelLightEngine);
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
                 Heightmap.primeHeightmaps(chunkAccess, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
-                chunkGenerator.applyBiomeDecoration(new WorldGenRegion(serverLevel, list), serverLevel.structureFeatureManager());
+                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list);
+                chunkGenerator.applyBiomeDecoration(worldGenRegion, serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion));
                 protoChunk.setStatus(chunkStatus);
             }
 

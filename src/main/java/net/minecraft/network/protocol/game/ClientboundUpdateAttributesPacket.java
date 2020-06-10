@@ -40,7 +40,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
 
         for(int j = 0; j < i; ++j) {
             ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-            Attribute attribute = (Attribute)Registry.ATTRIBUTES.get(resourceLocation);
+            Attribute attribute = (Attribute)Registry.ATTRIBUTE.get(resourceLocation);
             double d = friendlyByteBuf.readDouble();
             List<AttributeModifier> list = Lists.newArrayList();
             int k = friendlyByteBuf.readVarInt();
@@ -62,7 +62,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
 
         while(var2.hasNext()) {
             AttributeSnapshot attributeSnapshot = (AttributeSnapshot)var2.next();
-            friendlyByteBuf.writeResourceLocation(Registry.ATTRIBUTES.getKey(attributeSnapshot.getAttribute()));
+            friendlyByteBuf.writeResourceLocation(Registry.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
             friendlyByteBuf.writeDouble(attributeSnapshot.getBase());
             friendlyByteBuf.writeVarInt(attributeSnapshot.getModifiers().size());
             Iterator var4 = attributeSnapshot.getModifiers().iterator();

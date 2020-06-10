@@ -26,19 +26,8 @@ public class ComponentRenderUtils {
             componentCollector.append(FormattedText.of(stripColor(string), style));
             return Optional.empty();
         }, Style.EMPTY);
-        List<FormattedText> list = font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), i, Style.EMPTY);
-        if (list.isEmpty()) {
-            return Lists.newArrayList((Object[])(FormattedText.EMPTY));
-        } else {
-            List<FormattedText> list2 = Lists.newArrayList();
-            list2.add(list.get(0));
-
-            for(int j = 1; j < list.size(); ++j) {
-                list2.add(FormattedText.composite(INDENT, (FormattedText)list.get(j)));
-            }
-
-            return list2;
-        }
+        List<FormattedText> list = font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), i, Style.EMPTY, INDENT);
+        return (List)(list.isEmpty() ? Lists.newArrayList((Object[])(FormattedText.EMPTY)) : list);
     }
 }
 

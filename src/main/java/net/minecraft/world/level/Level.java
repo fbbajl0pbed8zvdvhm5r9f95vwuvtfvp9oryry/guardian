@@ -133,14 +133,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return null;
     }
 
-    public BlockState getTopBlockState(BlockPos blockPos) {
-        BlockPos blockPos2;
-        for(blockPos2 = new BlockPos(blockPos.getX(), this.getSeaLevel(), blockPos.getZ()); !this.isEmptyBlock(blockPos2.above()); blockPos2 = blockPos2.above()) {
-        }
-
-        return this.getBlockState(blockPos2);
-    }
-
     public static boolean isInWorldBounds(BlockPos blockPos) {
         return !isOutsideBuildHeight(blockPos) && isInWorldBoundsHorizontal(blockPos);
     }
@@ -402,11 +394,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public boolean isDay() {
-        return this.dimensionType().isOverworld() && this.skyDarken < 4;
+        return !this.dimensionType().hasFixedTime() && this.skyDarken < 4;
     }
 
     public boolean isNight() {
-        return this.dimensionType().isOverworld() && !this.isDay();
+        return !this.dimensionType().hasFixedTime() && !this.isDay();
     }
 
     public void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
@@ -707,10 +699,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         int j = Mth.floor((aABB.maxX + 2.0) / 16.0);
         int k = Mth.floor((aABB.minZ - 2.0) / 16.0);
         int l = Mth.floor((aABB.maxZ + 2.0) / 16.0);
+        ChunkSource chunkSource = this.getChunkSource();
 
         for(int m = i; m <= j; ++m) {
             for(int n = k; n <= l; ++n) {
-                LevelChunk levelChunk = this.getChunkSource().getChunk(m, n, false);
+                LevelChunk levelChunk = chunkSource.getChunk(m, n, false);
                 if (levelChunk != null) {
                     levelChunk.getEntities((Entity)entity, aABB, list, predicate);
                 }

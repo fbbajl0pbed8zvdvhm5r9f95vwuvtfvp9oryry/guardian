@@ -1,6 +1,5 @@
 package net.minecraft.tags;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
@@ -8,7 +7,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -43,17 +41,8 @@ public interface Tag<T> {
         return list.get(random.nextInt(list.size()));
     }
 
-    static <T> Tag<T> fromSet(final Set<T> set) {
-        final ImmutableList<T> immutableList = ImmutableList.copyOf((Collection)set);
-        return new Tag<T>() {
-            public boolean contains(T object) {
-                return set.contains(object);
-            }
-
-            public List<T> getValues() {
-                return immutableList;
-            }
-        };
+    static <T> Tag<T> fromSet(Set<T> set) {
+        return SetTag.create(set);
     }
 
     public interface Named<T> extends Tag<T> {

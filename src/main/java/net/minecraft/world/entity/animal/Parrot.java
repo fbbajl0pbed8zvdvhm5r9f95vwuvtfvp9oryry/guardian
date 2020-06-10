@@ -355,6 +355,11 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return !this.onGround;
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
+    }
+
     static {
         DATA_VARIANT_ID = SynchedEntityData.defineId(Parrot.class, EntityDataSerializers.INT);
         NOT_PARROT_PREDICATE = new Predicate<Mob>() {

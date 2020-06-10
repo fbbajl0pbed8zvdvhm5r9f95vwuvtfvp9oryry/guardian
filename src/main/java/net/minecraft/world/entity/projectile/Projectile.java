@@ -73,7 +73,7 @@ public abstract class Projectile extends Entity {
     private boolean checkLeftOwner() {
         Entity entity = this.getOwner();
         if (entity != null) {
-            Iterator var2 = this.level.getEntities((Entity)this, this.getBoundingBox().inflate(1.0), (entityx) -> {
+            Iterator var2 = this.level.getEntities((Entity)this, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), (entityx) -> {
                 return !entityx.isSpectator() && entityx.isPickable();
             }).iterator();
 

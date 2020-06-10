@@ -6,6 +6,8 @@ import java.util.Iterator;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -85,7 +87,13 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     public static boolean checkStriderSpawnRules(EntityType<Strider> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random) {
-        return levelAccessor.getBlockState(blockPos.above()).isAir();
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+
+        do {
+            mutableBlockPos.move(Direction.UP);
+        } while(levelAccessor.getFluidState(mutableBlockPos).is(FluidTags.LAVA));
+
+        return levelAccessor.getBlockState(mutableBlockPos).isAir();
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
@@ -286,7 +294,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         BlockState blockState = this.level.getBlockState(this.blockPosition());
         BlockState blockState2 = this.getBlockStateOn();
-        boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS) || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS);
+        boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS) || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS) || this.getFluidHeight(FluidTags.LAVA) > 0.0;
         this.setSuffocating(!bl);
         super.tick();
         this.floatStrider();
@@ -326,7 +334,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     protected boolean canAddPassenger(Entity entity) {
-        return this.getPassengers().isEmpty() && !this.isUnderLiquid(FluidTags.LAVA);
+        return this.getPassengers().isEmpty() && !this.isEyeInFluid(FluidTags.LAVA);
     }
 
     public boolean isSensitiveToWater() {
@@ -384,14 +392,21 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, (double)(0.6F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
+    }
+
     @Nullable
     public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
+        SpawnGroupData spawnGroupData2 = null;
         StriderGroupData.Rider rider4;
         if (spawnGroupData instanceof StriderGroupData) {
             rider4 = ((StriderGroupData)spawnGroupData).rider;
         } else if (!this.isBaby()) {
             if (this.random.nextInt(30) == 0) {
                 rider4 = Strider.StriderGroupData.Rider.PIGLIN_RIDER;
+                spawnGroupData2 = new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(this.random), false);
             } else if (this.random.nextInt(10) == 0) {
                 rider4 = Strider.StriderGroupData.Rider.BABY_RIDER;
             } else {
@@ -421,7 +436,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         if (mob != null) {
             ((Mob)mob).moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
-            ((Mob)mob).finalizeSpawn(levelAccessor, difficultyInstance, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
+            ((Mob)mob).finalizeSpawn(levelAccessor, difficultyInstance, MobSpawnType.JOCKEY, spawnGroupData2, (CompoundTag)null);
             ((Mob)mob).startRiding(this, true);
             levelAccessor.addFreshEntity((Entity)mob);
         }

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.behavior;
 
+import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -84,11 +85,21 @@ public abstract class Behavior<E extends LivingEntity> {
     }
 
     private boolean hasRequiredMemories(E livingEntity) {
-        return this.entryCondition.entrySet().stream().allMatch((entry) -> {
-            MemoryModuleType<?> memoryModuleType = (MemoryModuleType)entry.getKey();
-            MemoryStatus memoryStatus = (MemoryStatus)entry.getValue();
-            return livingEntity.getBrain().checkMemory(memoryModuleType, memoryStatus);
-        });
+        Iterator var2 = this.entryCondition.entrySet().iterator();
+
+        MemoryModuleType memoryModuleType;
+        MemoryStatus memoryStatus;
+        do {
+            if (!var2.hasNext()) {
+                return true;
+            }
+
+            Map.Entry<MemoryModuleType<?>, MemoryStatus> entry = (Map.Entry)var2.next();
+            memoryModuleType = (MemoryModuleType)entry.getKey();
+            memoryStatus = (MemoryStatus)entry.getValue();
+        } while(livingEntity.getBrain().checkMemory(memoryModuleType, memoryStatus));
+
+        return false;
     }
 
     public static enum Status {

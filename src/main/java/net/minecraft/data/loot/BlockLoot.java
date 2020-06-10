@@ -1052,6 +1052,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.SPAWNER, noDrop());
         this.add(Blocks.FIRE, noDrop());
         this.add(Blocks.SOUL_FIRE, noDrop());
+        this.add(Blocks.NETHER_PORTAL, noDrop());
         Set<ResourceLocation> set = Sets.newHashSet();
         Iterator var7 = Registry.BLOCK.iterator();
 

@@ -57,6 +57,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.RandomPos;
@@ -113,6 +114,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.lookControl = new BeeLookControl(this);
         this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, -1.0F);
         this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.WATER_BORDER, 16.0F);
         this.setPathfindingMalus(BlockPathTypes.COCOA, -1.0F);
         this.setPathfindingMalus(BlockPathTypes.FENCE, -1.0F);
     }
@@ -145,6 +147,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.goalSelector.addGoal(9, new FloatGoal(this));
         this.targetSelector.addGoal(1, (new BeeHurtByOtherGoal(this)).setAlertOthers(new Class[0]));
         this.targetSelector.addGoal(2, new BeeBecomeAngryTargetGoal(this));
+        this.targetSelector.addGoal(3, new ResetUniversalAngerTargetGoal(this, true));
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -182,7 +185,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.ticksWithoutNectarSinceExitingHive = compoundTag.getInt("TicksSincePollination");
         this.stayOutOfHiveCountdown = compoundTag.getInt("CannotEnterHiveTicks");
         this.numCropsGrownSincePollination = compoundTag.getInt("CropsGrownSincePollination");
-        this.readPersistentAngerSaveData(this.level, compoundTag);
+        this.readPersistentAngerSaveData((ServerLevel)this.level, compoundTag);
     }
 
     public boolean doHurtTarget(Entity entity) {
@@ -204,7 +207,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             }
 
             this.setHasStung(true);
-            this.setTarget((LivingEntity)null);
+            this.stopBeingAngry();
             this.playSound(SoundEvents.BEE_STING, 1.0F, 1.0F);
         }
 
@@ -270,7 +273,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     private boolean wantsToEnterHive() {
-        if (this.stayOutOfHiveCountdown <= 0 && !this.beePollinateGoal.isPollinating() && !this.hasStung()) {
+        if (this.stayOutOfHiveCountdown <= 0 && !this.beePollinateGoal.isPollinating() && !this.hasStung() && this.getTarget() == null) {
             boolean bl = this.isTiredOfLookingForNectar() || this.level.isRaining() || this.level.isNight() || this.hasNectar();
             return bl && !this.isHiveNearFire();
         } else {
@@ -316,9 +319,12 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             }
         }
 
-        this.updatePersistentAnger();
         if (!this.hasNectar()) {
             ++this.ticksWithoutNectarSinceExitingHive;
+        }
+
+        if (!this.level.isClientSide) {
+            this.updatePersistentAnger((ServerLevel)this.level, false);
         }
 
     }
@@ -565,6 +571,11 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     private boolean closerThan(BlockPos blockPos, int i) {
         return blockPos.closerThan(this.blockPosition(), (double)i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.2F));
     }
 
     static {
@@ -1162,6 +1173,10 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     class BeeHurtByOtherGoal extends HurtByTargetGoal {
         BeeHurtByOtherGoal(Bee bee) {
             super(bee);
+        }
+
+        public boolean canContinueToUse() {
+            return Bee.this.isAngry() && super.canContinueToUse();
         }
 
         protected void alertOther(Mob mob, LivingEntity livingEntity) {

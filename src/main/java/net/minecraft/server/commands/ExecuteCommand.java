@@ -157,7 +157,7 @@ public class ExecuteCommand {
         })))).then(Commands.literal("anchored").then(Commands.argument("anchor", EntityAnchorArgument.anchor()).redirect(literalCommandNode, (commandContext) -> {
             return ((CommandSourceStack)commandContext.getSource()).withAnchor(EntityAnchorArgument.getAnchor(commandContext, "anchor"));
         })))).then(Commands.literal("in").then(Commands.argument("dimension", DimensionArgument.dimension()).redirect(literalCommandNode, (commandContext) -> {
-            return ((CommandSourceStack)commandContext.getSource()).withLevel(((CommandSourceStack)commandContext.getSource()).getServer().getLevel(DimensionArgument.getDimension(commandContext, "dimension")));
+            return ((CommandSourceStack)commandContext.getSource()).withLevel(DimensionArgument.getDimension(commandContext, "dimension"));
         }))));
     }
 

@@ -57,7 +57,7 @@ public class NarratorChatListener implements ChatListener {
 
     private void doSay(boolean bl, String string) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            LOGGER.debug((String)"Narrating: {}", (Object)string);
+            LOGGER.debug((String)"Narrating: {}", (Object)string.replaceAll("\n", "\\\\n"));
         }
 
         this.narrator.say(string, bl);

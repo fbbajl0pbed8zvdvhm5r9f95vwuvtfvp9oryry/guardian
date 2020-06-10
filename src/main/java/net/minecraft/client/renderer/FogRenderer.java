@@ -140,7 +140,7 @@ public class FogRenderer {
             }
         }
 
-        if (d < 1.0) {
+        if (d < 1.0 && !fluidState.is(FluidTags.LAVA)) {
             if (d < 0.0) {
                 d = 0.0;
             }
@@ -188,50 +188,54 @@ public class FogRenderer {
         FluidState fluidState = camera.getFluidInCamera();
         Entity entity = camera.getEntity();
         boolean bl2 = fluidState.getType() != Fluids.EMPTY;
-        float g;
-        if (bl2) {
-            g = 1.0F;
-            if (fluidState.is(FluidTags.WATER)) {
-                g = 0.05F;
-                if (entity instanceof LocalPlayer) {
-                    LocalPlayer localPlayer = (LocalPlayer)entity;
-                    g -= localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
-                    Biome biome = localPlayer.level.getBiome(localPlayer.blockPosition());
-                    if (biome == Biomes.SWAMP || biome == Biomes.SWAMP_HILLS) {
-                        g += 0.005F;
-                    }
+        float t;
+        if (fluidState.is(FluidTags.WATER)) {
+            t = 1.0F;
+            t = 0.05F;
+            if (entity instanceof LocalPlayer) {
+                LocalPlayer localPlayer = (LocalPlayer)entity;
+                t -= localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
+                Biome biome = localPlayer.level.getBiome(localPlayer.blockPosition());
+                if (biome == Biomes.SWAMP || biome == Biomes.SWAMP_HILLS) {
+                    t += 0.005F;
                 }
-            } else if (fluidState.is(FluidTags.LAVA)) {
-                g = 2.0F;
             }
 
-            RenderSystem.fogDensity(g);
+            RenderSystem.fogDensity(t);
             RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
         } else {
-            float s;
-            if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.BLINDNESS)) {
-                int i = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
-                float h = Mth.lerp(Math.min(1.0F, (float)i / 20.0F), f, 5.0F);
-                if (fogMode == FogRenderer.FogMode.FOG_SKY) {
-                    g = 0.0F;
-                    s = h * 0.8F;
+            float w;
+            if (fluidState.is(FluidTags.LAVA)) {
+                if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
+                    t = 0.0F;
+                    w = 3.0F;
                 } else {
-                    g = h * 0.25F;
-                    s = h;
+                    t = 0.25F;
+                    w = 1.0F;
+                }
+            } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.BLINDNESS)) {
+                int l = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
+                float m = Mth.lerp(Math.min(1.0F, (float)l / 20.0F), f, 5.0F);
+                if (fogMode == FogRenderer.FogMode.FOG_SKY) {
+                    t = 0.0F;
+                    w = m * 0.8F;
+                } else {
+                    t = m * 0.25F;
+                    w = m;
                 }
             } else if (bl) {
-                g = f * 0.05F;
-                s = Math.min(f, 192.0F) * 0.5F;
+                t = f * 0.05F;
+                w = Math.min(f, 192.0F) * 0.5F;
             } else if (fogMode == FogRenderer.FogMode.FOG_SKY) {
-                g = 0.0F;
-                s = f;
+                t = 0.0F;
+                w = f;
             } else {
-                g = f * 0.75F;
-                s = f;
+                t = f * 0.75F;
+                w = f;
             }
 
-            RenderSystem.fogStart(g);
-            RenderSystem.fogEnd(s);
+            RenderSystem.fogStart(t);
+            RenderSystem.fogEnd(w);
             RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
             RenderSystem.setupNvFogDistance();
         }

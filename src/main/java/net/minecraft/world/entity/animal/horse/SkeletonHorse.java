@@ -40,7 +40,7 @@ public class SkeletonHorse extends AbstractHorse {
 
     protected SoundEvent getAmbientSound() {
         super.getAmbientSound();
-        return this.isUnderLiquid(FluidTags.WATER) ? SoundEvents.SKELETON_HORSE_AMBIENT_WATER : SoundEvents.SKELETON_HORSE_AMBIENT;
+        return this.isEyeInFluid(FluidTags.WATER) ? SoundEvents.SKELETON_HORSE_AMBIENT_WATER : SoundEvents.SKELETON_HORSE_AMBIENT;
     }
 
     protected SoundEvent getDeathSound() {

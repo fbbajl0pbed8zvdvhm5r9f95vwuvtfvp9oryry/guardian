@@ -146,7 +146,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                         itemStack3 = inventory.getCarried();
                         ItemStack itemStack4 = slot.getItem();
                         if (clickType == ClickType.SWAP) {
-                            if (!itemStack4.isEmpty() && j >= 0 && j < 9) {
+                            if (!itemStack4.isEmpty()) {
                                 itemStack10 = itemStack4.copy();
                                 itemStack10.setCount(itemStack10.getMaxStackSize());
                                 this.minecraft.player.inventory.setItem(j, itemStack10);
@@ -316,7 +316,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             }
         } else {
             boolean bl = !this.isCreativeSlot(this.hoveredSlot) || this.hoveredSlot != null && this.hoveredSlot.hasItem();
-            if (bl && this.checkNumkeyPressed(i, j)) {
+            if (bl && this.checkHotbarKeyPressed(i, j)) {
                 this.ignoreTextInput = true;
                 return true;
             } else {
