@@ -2,14 +2,13 @@ package net.minecraft.tags;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
 public class SetTag<T> implements Tag<T> {
-    private static final SetTag<Object> EMPTY = new SetTag(Collections.emptySet(), Object.class);
     private final ImmutableList<T> valuesList;
     private final Set<T> values;
     @VisibleForTesting
@@ -22,11 +21,11 @@ public class SetTag<T> implements Tag<T> {
     }
 
     public static <T> SetTag<T> empty() {
-        return EMPTY;
+        return new SetTag(ImmutableSet.of(), Void.class);
     }
 
     public static <T> SetTag<T> create(Set<T> set) {
-        return set.isEmpty() ? empty() : new SetTag(set, findCommonSuperClass(set));
+        return new SetTag(set, findCommonSuperClass(set));
     }
 
     public boolean contains(T object) {
@@ -39,7 +38,7 @@ public class SetTag<T> implements Tag<T> {
 
     private static <T> Class<?> findCommonSuperClass(Set<T> set) {
         if (set.isEmpty()) {
-            throw new IllegalArgumentException("Expected non-empty set. Got: " + set);
+            return Void.class;
         } else {
             Class<?> class_ = null;
             Iterator var2 = set.iterator();

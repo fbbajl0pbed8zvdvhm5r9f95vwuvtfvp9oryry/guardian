@@ -292,13 +292,12 @@ public class Item implements ItemLike {
         return itemStack.getItem() == Items.CROSSBOW;
     }
 
-    public boolean is(Tag<Item> tag) {
-        return tag.contains(this);
-    }
-
-    @Environment(EnvType.CLIENT)
     public ItemStack getDefaultInstance() {
         return new ItemStack(this);
+    }
+
+    public boolean is(Tag<Item> tag) {
+        return tag.contains(this);
     }
 
     public boolean isEdible() {

@@ -57,6 +57,10 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
         this.persistentAngerTarget = uUID;
     }
 
+    public double getMyRidingOffset() {
+        return this.isBaby() ? -0.16 : -0.45;
+    }
+
     protected void addBehaviourGoals() {
         this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));

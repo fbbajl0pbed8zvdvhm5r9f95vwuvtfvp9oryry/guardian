@@ -85,9 +85,9 @@ public abstract class WorldPreset {
         BiomeSource biomeSource = new FixedBiomeSource(biome);
         NoiseGeneratorSettings noiseGeneratorSettings3;
         if (worldPreset == SINGLE_BIOME_CAVES) {
-            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.NETHER.settings();
+            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.CAVES.settings();
         } else if (worldPreset == SINGLE_BIOME_FLOATING_ISLANDS) {
-            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.END.settings();
+            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.FLOATING_ISLANDS.settings();
         } else {
             noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.OVERWORLD.settings();
         }

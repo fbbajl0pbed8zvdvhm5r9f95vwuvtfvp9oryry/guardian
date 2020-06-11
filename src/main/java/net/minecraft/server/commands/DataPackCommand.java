@@ -79,7 +79,7 @@ public class DataPackCommand {
         PackRepository<?> packRepository = commandSourceStack.getServer().getPackRepository();
         List<Pack> list = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         inserter.apply(list, pack);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.enable.success", new Object[]{pack.getChatLink(true)}), true);
+        commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.modify.enable", new Object[]{pack.getChatLink(true)}), true);
         ReloadCommand.reloadPacks((Collection)list.stream().map(Pack::getId).collect(Collectors.toList()), commandSourceStack);
         return list.size();
     }
@@ -88,8 +88,8 @@ public class DataPackCommand {
         PackRepository<?> packRepository = commandSourceStack.getServer().getPackRepository();
         List<Pack> list = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         list.remove(pack);
+        commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.modify.disable", new Object[]{pack.getChatLink(true)}), true);
         ReloadCommand.reloadPacks((Collection)list.stream().map(Pack::getId).collect(Collectors.toList()), commandSourceStack);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.disable.success", new Object[]{pack.getChatLink(true)}), true);
         return list.size();
     }
 

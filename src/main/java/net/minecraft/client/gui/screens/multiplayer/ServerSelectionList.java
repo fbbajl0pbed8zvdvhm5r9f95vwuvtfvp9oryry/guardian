@@ -24,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -37,7 +38,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -65,12 +65,13 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         this.networkServers.forEach(this::addEntry);
     }
 
-    public void setSelected(Entry entry) {
+    public void setSelected(@Nullable Entry entry) {
         super.setSelected(entry);
         if (this.getSelected() instanceof OnlineServerEntry) {
             NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{((OnlineServerEntry)this.getSelected()).serverData.name})).getString());
         }
 
+        this.screen.onSelectedChange();
     }
 
     public boolean keyPressed(int i, int j, int k) {
@@ -78,18 +79,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         return entry != null && entry.keyPressed(i, j, k) || super.keyPressed(i, j, k);
     }
 
-    protected void moveSelection(int i) {
-        int j = this.children().indexOf(this.getSelected());
-        int k = Mth.clamp(j + i, 0, this.getItemCount() - 1);
-        Entry entry = (Entry)this.children().get(k);
-        if (entry instanceof LANHeader) {
-            k = Mth.clamp(k + (i > 0 ? 1 : -1), 0, this.getItemCount() - 1);
-            entry = (Entry)this.children().get(k);
-        }
-
-        super.setSelected(entry);
-        this.ensureVisible(entry);
-        this.screen.onSelectedChange();
+    protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
+        this.moveSelection(selectionDirection, (entry) -> {
+            return !(entry instanceof LANHeader);
+        });
     }
 
     public void updateOnlineServers(ServerList serverList) {
