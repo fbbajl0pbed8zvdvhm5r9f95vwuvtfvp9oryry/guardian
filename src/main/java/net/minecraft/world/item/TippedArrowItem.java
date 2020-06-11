@@ -17,7 +17,6 @@ public class TippedArrowItem extends ArrowItem {
         super(properties);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getDefaultInstance() {
         return PotionUtils.setPotion(super.getDefaultInstance(), Potions.POISON);
@@ -34,15 +33,15 @@ public class TippedArrowItem extends ArrowItem {
         }
     }
 
-    @Override
-    public String getDescriptionId(ItemStack itemStack) {
-        return PotionUtils.getPotion(itemStack).getName(this.getDescriptionId() + ".effect.");
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
         PotionUtils.addPotionTooltip(itemStack, list, 0.125F);
+    }
+
+    @Override
+    public String getDescriptionId(ItemStack itemStack) {
+        return PotionUtils.getPotion(itemStack).getName(this.getDescriptionId() + ".effect.");
     }
 }
 

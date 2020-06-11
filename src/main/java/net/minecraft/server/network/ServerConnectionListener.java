@@ -28,7 +28,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketDecoder;
@@ -154,10 +153,7 @@ public class ServerConnectionListener {
                             connection.tick();
                         } catch (Exception exception) {
                             if (connection.isMemoryConnection()) {
-                                CrashReport crashReport = CrashReport.forThrowable(exception, "Ticking memory connection");
-                                CrashReportCategory crashReportCategory = crashReport.addCategory("Ticking connection");
-                                crashReportCategory.setDetail("Connection", connection::toString);
-                                throw new ReportedException(crashReport);
+                                throw new ReportedException(CrashReport.forThrowable(exception, "Ticking memory connection"));
                             }
 
                             LOGGER.warn("Failed to handle packet for {}", connection.getRemoteAddress(), exception);

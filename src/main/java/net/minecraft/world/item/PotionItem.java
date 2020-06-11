@@ -25,7 +25,6 @@ public class PotionItem extends Item {
         super(properties);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getDefaultInstance() {
         return PotionUtils.setPotion(super.getDefaultInstance(), Potions.WATER);
@@ -88,15 +87,15 @@ public class PotionItem extends Item {
         return PotionUtils.getPotion(itemStack).getName(this.getDescriptionId() + ".effect.");
     }
 
-    @Override
-    public boolean isFoil(ItemStack itemStack) {
-        return super.isFoil(itemStack) || !PotionUtils.getMobEffects(itemStack).isEmpty();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {
         PotionUtils.addPotionTooltip(itemStack, list, 1.0F);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack itemStack) {
+        return super.isFoil(itemStack) || !PotionUtils.getMobEffects(itemStack).isEmpty();
     }
 
     @Override
