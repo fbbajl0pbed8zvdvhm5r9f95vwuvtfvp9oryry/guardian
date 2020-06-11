@@ -7,9 +7,11 @@ import java.util.AbstractList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_350$class_5403;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.Drawable;
@@ -365,23 +367,48 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         } else if (keyCode == 264) {
-            this.moveSelection(1);
+            this.moveSelection(class_350$class_5403.field_25662);
             return true;
         } else if (keyCode == 265) {
-            this.moveSelection(-1);
+            this.moveSelection(class_350$class_5403.field_25661);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void moveSelection(int amount) {
-        if (!this.children().isEmpty()) {
-            int i = this.children().indexOf(this.getSelected());
-            int j = MathHelper.clamp(i + amount, 0, this.getItemCount() - 1);
-            E entry = this.children().get(j);
+    protected void moveSelection(class_350$class_5403 enum_) {
+        this.method_30013(enum_, entry -> true);
+    }
+
+    protected void method_30015() {
+        E entry = this.getSelected();
+        if (entry != null) {
             this.setSelected(entry);
             this.ensureVisible(entry);
+        }
+    }
+
+    protected void method_30013(class_350$class_5403 enum_, Predicate<E> predicate) {
+        int i = enum_ == class_350$class_5403.field_25661 ? -1 : 1;
+        if (!this.children().isEmpty()) {
+            int j = this.children().indexOf(this.getSelected());
+
+            while (true) {
+                int k = MathHelper.clamp(j + i, 0, this.getItemCount() - 1);
+                if (j == k) {
+                    break;
+                }
+
+                E entry = this.children().get(k);
+                if (predicate.test(entry)) {
+                    this.setSelected(entry);
+                    this.ensureVisible(entry);
+                    break;
+                }
+
+                j = k;
+            }
         }
     }
 

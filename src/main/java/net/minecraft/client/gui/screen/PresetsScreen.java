@@ -13,6 +13,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_350$class_5403;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -413,8 +414,8 @@ public class PresetsScreen extends Screen {
         }
 
         @Override
-        protected void moveSelection(int amount) {
-            super.moveSelection(amount);
+        protected void moveSelection(class_350$class_5403 enum_) {
+            super.moveSelection(enum_);
             PresetsScreen.this.updateSelectButton(true);
         }
 

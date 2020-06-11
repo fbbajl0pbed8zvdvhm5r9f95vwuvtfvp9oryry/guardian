@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_350$class_5403;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -103,8 +104,8 @@ public class CustomizeBuffetLevelScreen extends Screen {
         }
 
         @Override
-        protected void moveSelection(int amount) {
-            super.moveSelection(amount);
+        protected void moveSelection(class_350$class_5403 enum_) {
+            super.moveSelection(enum_);
             CustomizeBuffetLevelScreen.this.refreshConfirmButton();
         }
 

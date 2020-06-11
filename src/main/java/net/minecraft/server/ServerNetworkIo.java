@@ -42,7 +42,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Lazy;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportSection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -156,10 +155,7 @@ public class ServerNetworkIo {
                             clientConnection.tick();
                         } catch (Exception exception) {
                             if (clientConnection.isLocal()) {
-                                CrashReport crashReport = CrashReport.create(exception, "Ticking memory connection");
-                                CrashReportSection crashReportSection = crashReport.addElement("Ticking connection");
-                                crashReportSection.add("Connection", clientConnection::toString);
-                                throw new CrashException(crashReport);
+                                throw new CrashException(CrashReport.create(exception, "Ticking memory connection"));
                             }
 
                             LOGGER.warn("Failed to handle packet for {}", clientConnection.getAddress(), exception);

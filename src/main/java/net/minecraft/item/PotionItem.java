@@ -27,7 +27,6 @@ public class PotionItem extends Item {
         super(settings);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getStackForRender() {
         return PotionUtil.setPotion(super.getStackForRender(), Potions.WATER);
@@ -90,15 +89,15 @@ public class PotionItem extends Item {
         return PotionUtil.getPotion(stack).finishTranslationKey(this.getTranslationKey() + ".effect.");
     }
 
-    @Override
-    public boolean hasEnchantmentGlint(ItemStack stack) {
-        return super.hasEnchantmentGlint(stack) || !PotionUtil.getPotionEffects(stack).isEmpty();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
         PotionUtil.buildTooltip(stack, tooltip, 1.0F);
+    }
+
+    @Override
+    public boolean hasEnchantmentGlint(ItemStack stack) {
+        return super.hasEnchantmentGlint(stack) || !PotionUtil.getPotionEffects(stack).isEmpty();
     }
 
     @Override

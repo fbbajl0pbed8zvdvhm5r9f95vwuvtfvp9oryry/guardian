@@ -295,13 +295,12 @@ public class Item implements ItemConvertible {
         return stack.getItem() == Items.CROSSBOW;
     }
 
-    public boolean isIn(Tag<Item> tag) {
-        return tag.contains(this);
-    }
-
-    @Environment(EnvType.CLIENT)
     public ItemStack getStackForRender() {
         return new ItemStack(this);
+    }
+
+    public boolean isIn(Tag<Item> tag) {
+        return tag.contains(this);
     }
 
     public boolean isFood() {

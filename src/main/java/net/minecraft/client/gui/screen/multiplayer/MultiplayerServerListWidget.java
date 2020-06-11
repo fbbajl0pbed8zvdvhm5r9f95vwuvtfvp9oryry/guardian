@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_350$class_5403;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
@@ -34,7 +35,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
-import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -65,12 +65,14 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         this.lanServers.forEach(this::addEntry);
     }
 
-    public void setSelected(MultiplayerServerListWidget.Entry entry) {
+    public void setSelected(@Nullable MultiplayerServerListWidget.Entry entry) {
         super.setSelected(entry);
         if (this.getSelected() instanceof MultiplayerServerListWidget.ServerEntry) {
             NarratorManager.INSTANCE
                 .narrate(new TranslatableText("narrator.select", ((MultiplayerServerListWidget.ServerEntry)this.getSelected()).server.name).getString());
         }
+
+        this.screen.updateButtonActivationStates();
     }
 
     @Override
@@ -80,18 +82,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     }
 
     @Override
-    protected void moveSelection(int amount) {
-        int i = this.children().indexOf(this.getSelected());
-        int j = MathHelper.clamp(i + amount, 0, this.getItemCount() - 1);
-        MultiplayerServerListWidget.Entry entry = this.children().get(j);
-        if (entry instanceof MultiplayerServerListWidget.ScanningEntry) {
-            j = MathHelper.clamp(j + (amount > 0 ? 1 : -1), 0, this.getItemCount() - 1);
-            entry = this.children().get(j);
-        }
-
-        super.setSelected(entry);
-        this.ensureVisible(entry);
-        this.screen.updateButtonActivationStates();
+    protected void moveSelection(class_350$class_5403 enum_) {
+        this.method_30013(enum_, entry -> !(entry instanceof MultiplayerServerListWidget.ScanningEntry));
     }
 
     public void setServers(ServerList servers) {

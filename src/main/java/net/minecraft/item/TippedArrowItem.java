@@ -18,7 +18,6 @@ public class TippedArrowItem extends ArrowItem {
         super(settings);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getStackForRender() {
         return PotionUtil.setPotion(super.getStackForRender(), Potions.POISON);
@@ -35,15 +34,15 @@ public class TippedArrowItem extends ArrowItem {
         }
     }
 
-    @Override
-    public String getTranslationKey(ItemStack stack) {
-        return PotionUtil.getPotion(stack).finishTranslationKey(this.getTranslationKey() + ".effect.");
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
         PotionUtil.buildTooltip(stack, tooltip, 0.125F);
+    }
+
+    @Override
+    public String getTranslationKey(ItemStack stack) {
+        return PotionUtil.getPotion(stack).finishTranslationKey(this.getTranslationKey() + ".effect.");
     }
 }
 

@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_350$class_5403;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
@@ -158,9 +159,10 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     }
 
     @Override
-    protected void moveSelection(int amount) {
-        super.moveSelection(amount);
-        this.parent.worldSelected(true);
+    protected void moveSelection(class_350$class_5403 enum_) {
+        this.method_30013(enum_, entryx -> !entryx.level.isLocked());
+        WorldListWidget.Entry entry = this.getSelected();
+        this.parent.worldSelected(entry != null && entry.level.isLocked());
     }
 
     public Optional<WorldListWidget.Entry> method_20159() {
