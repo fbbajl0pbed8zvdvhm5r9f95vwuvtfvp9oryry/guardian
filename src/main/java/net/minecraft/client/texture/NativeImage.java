@@ -86,7 +86,7 @@ public final class NativeImage implements AutoCloseable {
         ByteBuffer byteBuffer = null;
 
         try {
-            byteBuffer = TextureUtil.method_24962(inputStream);
+            byteBuffer = TextureUtil.readAllToByteBuffer(inputStream);
             ((Buffer)byteBuffer).rewind();
             return read(format, byteBuffer);
         } finally {
@@ -253,8 +253,8 @@ public final class NativeImage implements AutoCloseable {
         return is;
     }
 
-    public void upload(int level, int offsetX, int offsetY, boolean mipmap) {
-        this.upload(level, offsetX, offsetY, 0, 0, this.width, this.height, false, mipmap);
+    public void upload(int level, int offsetX, int offsetY, boolean close) {
+        this.upload(level, offsetX, offsetY, 0, 0, this.width, this.height, false, close);
     }
 
     public void upload(int level, int offsetX, int offsetY, int unpackSkipPixels, int unpackSkipRows, int width, int height, boolean mipmap, boolean close) {
@@ -359,7 +359,7 @@ public final class NativeImage implements AutoCloseable {
         this.checkAllocated();
 
         try (WritableByteChannel writableByteChannel = Files.newByteChannel(path, WRITE_TO_FILE_OPEN_OPTIONS)) {
-            if (!this.method_24032(writableByteChannel)) {
+            if (!this.write(writableByteChannel)) {
                 throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
             }
         }
@@ -370,7 +370,7 @@ public final class NativeImage implements AutoCloseable {
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             WritableByteChannel writableByteChannel = Channels.newChannel(byteArrayOutputStream);
         ) {
-            if (!this.method_24032(writableByteChannel)) {
+            if (!this.write(writableByteChannel)) {
                 throw new IOException("Could not write image to byte array: " + STBImage.stbi_failure_reason());
             } else {
                 return byteArrayOutputStream.toByteArray();
@@ -378,7 +378,7 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    private boolean method_24032(WritableByteChannel writableByteChannel) throws IOException {
+    private boolean write(WritableByteChannel writableByteChannel) throws IOException {
         NativeImage.WriteCallback writeCallback = new NativeImage.WriteCallback(writableByteChannel);
 
         try {

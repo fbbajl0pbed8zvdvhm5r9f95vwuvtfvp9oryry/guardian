@@ -52,15 +52,19 @@ public class SmithingRecipe implements Recipe<Inventory> {
         return this.result;
     }
 
-    @Override
-    public Identifier getId() {
-        return this.id;
+    public boolean method_30029(ItemStack itemStack) {
+        return this.addition.test(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getRecipeKindIcon() {
         return new ItemStack(Blocks.SMITHING_TABLE);
+    }
+
+    @Override
+    public Identifier getId() {
+        return this.id;
     }
 
     @Override

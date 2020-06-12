@@ -75,6 +75,15 @@ public interface StringRenderable {
         };
     }
 
+    default String getString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.visit(string -> {
+            stringBuilder.append(string);
+            return Optional.empty();
+        });
+        return stringBuilder.toString();
+    }
+
     /**
      * Creates a visitable from a plain string and a root style.
      * 

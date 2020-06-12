@@ -88,7 +88,8 @@ public class MooshroomEntity extends CowEntity implements Shearable {
                 itemStack2 = new ItemStack(Items.MUSHROOM_STEW);
             }
 
-            ItemUsage.method_30012(itemStack, player, itemStack2);
+            ItemStack itemStack4 = ItemUsage.method_30012(itemStack, player, itemStack2);
+            player.setStackInHand(hand, itemStack4);
             SoundEvent soundEvent;
             if (bl) {
                 soundEvent = SoundEvents.ENTITY_MOOSHROOM_SUSPICIOUS_MILK;

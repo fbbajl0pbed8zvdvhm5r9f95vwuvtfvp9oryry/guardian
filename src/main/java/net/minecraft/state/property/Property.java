@@ -3,9 +3,10 @@ package net.minecraft.state.property;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.class_2769$class_4933;
 import net.minecraft.state.State;
 
 public abstract class Property<T extends Comparable<T>> {
@@ -19,10 +20,27 @@ public abstract class Property<T extends Comparable<T>> {
                 .orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + stringx)),
             this::name
         );
+    private final Codec<class_2769$class_4933<T>> field_25670 = this.field_24745.xmap(this::method_30042, class_2769$class_4933::method_30045);
 
     protected Property(String string, Class<T> class_) {
         this.field_24742 = class_;
         this.field_24743 = string;
+    }
+
+    public class_2769$class_4933<T> method_30042(T comparable) {
+        return new class_2769$class_4933<>(this, comparable);
+    }
+
+    public class_2769$class_4933<T> method_30041(State<?, ?> state) {
+        return new class_2769$class_4933<>(this, state.get(this));
+    }
+
+    public Stream<class_2769$class_4933<T>> method_30043() {
+        return this.getValues().stream().map(this::method_30042);
+    }
+
+    public Codec<class_2769$class_4933<T>> method_30044() {
+        return this.field_25670;
     }
 
     public String getName() {
@@ -69,11 +87,6 @@ public abstract class Property<T extends Comparable<T>> {
 
     public int computeHashCode() {
         return 31 * this.field_24742.hashCode() + this.field_24743.hashCode();
-    }
-
-    public <U, S extends State<?, S>> DataResult<S> method_28503(DynamicOps<U> dynamicOps, S state, U object) {
-        DataResult<T> dataResult = this.field_24745.parse(dynamicOps, object);
-        return dataResult.<S>map(comparable -> state.with(this, comparable)).setPartial(state);
     }
 }
 

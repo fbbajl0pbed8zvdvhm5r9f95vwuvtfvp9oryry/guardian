@@ -68,6 +68,10 @@ public class RecipeManager extends JsonDataLoader {
         return this.getAllOfType(type).values().stream().flatMap(recipe -> Util.stream(type.get((Recipe<C>)recipe, world, inventory))).findFirst();
     }
 
+    public <C extends Inventory, T extends Recipe<C>> List<T> method_30027(RecipeType<T> recipeType) {
+        return this.getAllOfType(recipeType).values().stream().map(recipe -> (Recipe)recipe).collect(Collectors.toList());
+    }
+
     public <C extends Inventory, T extends Recipe<C>> List<T> getAllMatches(RecipeType<T> type, C inventory, World world) {
         return this.getAllOfType(type)
             .values()

@@ -33,64 +33,70 @@ public class Sprite implements AutoCloseable {
     private final float vMin;
     private final float vMax;
     private int frameIndex;
+    /**
+     * The tick position within the current frame.
+     * Resets to 0 on every frame advance.
+     */
     private int frameTicks;
 
-    protected Sprite(SpriteAtlasTexture spriteAtlasTexture, Sprite.Info info, int i, int j, int k, int l, int m, NativeImage nativeImage) {
+    protected Sprite(
+        SpriteAtlasTexture spriteAtlasTexture, Sprite.Info info, int maxLevel, int atlasWidth, int atlasHeight, int x, int y, NativeImage nativeImage
+    ) {
         this.atlas = spriteAtlasTexture;
         AnimationResourceMetadata animationResourceMetadata = info.animationData;
-        int n = info.width;
-        int o = info.height;
-        this.x = l;
-        this.y = m;
-        this.uMin = (float)l / j;
-        this.uMax = (float)(l + n) / j;
-        this.vMin = (float)m / k;
-        this.vMax = (float)(m + o) / k;
-        int p = nativeImage.getWidth() / animationResourceMetadata.getWidth(n);
-        int q = nativeImage.getHeight() / animationResourceMetadata.getHeight(o);
+        int i = info.width;
+        int j = info.height;
+        this.x = x;
+        this.y = y;
+        this.uMin = (float)x / atlasWidth;
+        this.uMax = (float)(x + i) / atlasWidth;
+        this.vMin = (float)y / atlasHeight;
+        this.vMax = (float)(y + j) / atlasHeight;
+        int k = nativeImage.getWidth() / animationResourceMetadata.getWidth(i);
+        int l = nativeImage.getHeight() / animationResourceMetadata.getHeight(j);
         if (animationResourceMetadata.getFrameCount() > 0) {
-            int r = animationResourceMetadata.getFrameIndexSet().stream().max(Integer::compareTo).get() + 1;
-            this.frameXs = new int[r];
-            this.frameYs = new int[r];
+            int m = animationResourceMetadata.getFrameIndexSet().stream().max(Integer::compareTo).get() + 1;
+            this.frameXs = new int[m];
+            this.frameYs = new int[m];
             Arrays.fill(this.frameXs, -1);
             Arrays.fill(this.frameYs, -1);
 
-            for (int s : animationResourceMetadata.getFrameIndexSet()) {
-                if (s >= p * q) {
-                    throw new RuntimeException("invalid frameindex " + s);
+            for (int n : animationResourceMetadata.getFrameIndexSet()) {
+                if (n >= k * l) {
+                    throw new RuntimeException("invalid frameindex " + n);
                 }
 
-                int t = s / p;
-                int u = s % p;
-                this.frameXs[s] = u;
-                this.frameYs[s] = t;
+                int o = n / k;
+                int p = n % k;
+                this.frameXs[n] = p;
+                this.frameYs[n] = o;
             }
         } else {
             List<AnimationFrameResourceMetadata> list = Lists.newArrayList();
-            int v = p * q;
-            this.frameXs = new int[v];
-            this.frameYs = new int[v];
+            int q = k * l;
+            this.frameXs = new int[q];
+            this.frameYs = new int[q];
 
-            for (int w = 0; w < q; w++) {
-                for (int x = 0; x < p; x++) {
-                    int y = w * p + x;
-                    this.frameXs[y] = x;
-                    this.frameYs[y] = w;
-                    list.add(new AnimationFrameResourceMetadata(y, -1));
+            for (int r = 0; r < l; r++) {
+                for (int s = 0; s < k; s++) {
+                    int t = r * k + s;
+                    this.frameXs[t] = s;
+                    this.frameYs[t] = r;
+                    list.add(new AnimationFrameResourceMetadata(t, -1));
                 }
             }
 
             animationResourceMetadata = new AnimationResourceMetadata(
-                list, n, o, animationResourceMetadata.getDefaultFrameTime(), animationResourceMetadata.shouldInterpolate()
+                list, i, j, animationResourceMetadata.getDefaultFrameTime(), animationResourceMetadata.shouldInterpolate()
             );
         }
 
-        this.info = new Sprite.Info(info.id, n, o, animationResourceMetadata);
+        this.info = new Sprite.Info(info.id, i, j, animationResourceMetadata);
         this.animationMetadata = animationResourceMetadata;
 
         try {
             try {
-                this.images = MipmapHelper.getMipmapLevelsImages(nativeImage, i);
+                this.images = MipmapHelper.getMipmapLevelsImages(nativeImage, maxLevel);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Generating mipmaps for frame");
                 CrashReportSection crashReportSection = crashReport.addElement("Frame being iterated");
@@ -111,12 +117,12 @@ public class Sprite implements AutoCloseable {
             crashReportSection2.add("Sprite name", () -> this.getId().toString());
             crashReportSection2.add("Sprite size", () -> this.getWidth() + " x " + this.getHeight());
             crashReportSection2.add("Sprite frames", () -> this.getFrameCount() + " frames");
-            crashReportSection2.add("Mipmap levels", i);
+            crashReportSection2.add("Mipmap levels", maxLevel);
             throw new CrashException(crashReport2);
         }
 
         if (animationResourceMetadata.shouldInterpolate()) {
-            this.interpolation = new Sprite.Interpolation(info, i);
+            this.interpolation = new Sprite.Interpolation(info, maxLevel);
         } else {
             this.interpolation = null;
         }
@@ -251,9 +257,9 @@ public class Sprite implements AutoCloseable {
             }
         } else if (this.interpolation != null) {
             if (!RenderSystem.isOnRenderThread()) {
-                RenderSystem.recordRenderCall(() -> interpolation.method_24128());
+                RenderSystem.recordRenderCall(() -> interpolation.apply());
             } else {
-                this.interpolation.method_24128();
+                this.interpolation.apply();
             }
         }
     }
@@ -309,7 +315,12 @@ public class Sprite implements AutoCloseable {
             }
         }
 
-        private void method_24128() {
+        /**
+         * Linearly interpolate between the current and next frame on all miplevels
+         * based on the tick position within the current frame,
+         * and upload the results to the currently bound texture to the frame slot at position (0,0).
+         */
+        private void apply() {
             double d = 1.0 - (double)Sprite.this.frameTicks / Sprite.this.animationMetadata.getFrameTime(Sprite.this.frameIndex);
             int i = Sprite.this.animationMetadata.getFrameIndex(Sprite.this.frameIndex);
             int j = Sprite.this.animationMetadata.getFrameCount() == 0 ? Sprite.this.getFrameCount() : Sprite.this.animationMetadata.getFrameCount();
@@ -321,11 +332,11 @@ public class Sprite implements AutoCloseable {
 
                     for (int o = 0; o < n; o++) {
                         for (int p = 0; p < m; p++) {
-                            int q = this.method_24130(i, l, p, o);
-                            int r = this.method_24130(k, l, p, o);
-                            int s = this.method_24129(d, q >> 16 & 0xFF, r >> 16 & 0xFF);
-                            int t = this.method_24129(d, q >> 8 & 0xFF, r >> 8 & 0xFF);
-                            int u = this.method_24129(d, q & 0xFF, r & 0xFF);
+                            int q = this.getPixelColor(i, l, p, o);
+                            int r = this.getPixelColor(k, l, p, o);
+                            int s = this.lerp(d, q >> 16 & 0xFF, r >> 16 & 0xFF);
+                            int t = this.lerp(d, q >> 8 & 0xFF, r >> 8 & 0xFF);
+                            int u = this.lerp(d, q & 0xFF, r & 0xFF);
                             this.images[l].setPixelColor(p, o, q & 0xFF000000 | s << 16 | t << 8 | u);
                         }
                     }
@@ -335,13 +346,23 @@ public class Sprite implements AutoCloseable {
             }
         }
 
-        private int method_24130(int i, int j, int k, int l) {
-            return Sprite.this.images[j]
-                .getPixelColor(k + (Sprite.this.frameXs[i] * Sprite.this.info.width >> j), l + (Sprite.this.frameYs[i] * Sprite.this.info.height >> j));
+        /**
+         * Returns the pixel color at frame {@code frameIndex} within mipmap {@code layer} at sprite relative coordinates.
+         */
+        private int getPixelColor(int frameIndex, int layer, int x, int y) {
+            return Sprite.this.images[layer]
+                .getPixelColor(
+                    x + (Sprite.this.frameXs[frameIndex] * Sprite.this.info.width >> layer),
+                    y + (Sprite.this.frameYs[frameIndex] * Sprite.this.info.height >> layer)
+                );
         }
 
-        private int method_24129(double d, int i, int j) {
-            return (int)(d * i + (1.0 - d) * j);
+        /**
+         * Purely mathematical single-value linear interpolation.
+         * {@code lerp(0, a, b) == b}, {@code lerp(1, a, b) == a}.
+         */
+        private int lerp(double delta, int to, int from) {
+            return (int)(delta * to + (1.0 - delta) * from);
         }
 
         @Override

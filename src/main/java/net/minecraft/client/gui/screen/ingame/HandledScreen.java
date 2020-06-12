@@ -540,20 +540,21 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             return true;
         }
 
-        if (keyCode == 256 || this.client.options.keyInventory.matchesKey(keyCode, scanCode)) {
-            this.client.player.closeHandledScreen();
-        }
-
-        this.handleHotbarKeyPressed(keyCode, scanCode);
-        if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
-            if (this.client.options.keyPickItem.matchesKey(keyCode, scanCode)) {
-                this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 0, SlotActionType.CLONE);
-            } else if (this.client.options.keyDrop.matchesKey(keyCode, scanCode)) {
-                this.onMouseClick(this.focusedSlot, this.focusedSlot.id, hasControlDown() ? 1 : 0, SlotActionType.THROW);
+        if (keyCode != 256 && !this.client.options.keyInventory.matchesKey(keyCode, scanCode)) {
+            this.handleHotbarKeyPressed(keyCode, scanCode);
+            if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
+                if (this.client.options.keyPickItem.matchesKey(keyCode, scanCode)) {
+                    this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 0, SlotActionType.CLONE);
+                } else if (this.client.options.keyDrop.matchesKey(keyCode, scanCode)) {
+                    this.onMouseClick(this.focusedSlot, this.focusedSlot.id, hasControlDown() ? 1 : 0, SlotActionType.THROW);
+                }
             }
-        }
 
-        return true;
+            return true;
+        } else {
+            this.client.player.closeHandledScreen();
+            return true;
+        }
     }
 
     protected boolean handleHotbarKeyPressed(int keyCode, int scanCode) {

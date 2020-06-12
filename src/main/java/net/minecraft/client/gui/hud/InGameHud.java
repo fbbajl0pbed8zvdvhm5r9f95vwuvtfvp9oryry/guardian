@@ -1114,9 +1114,9 @@ public class InGameHud extends DrawableHelper {
         }
     }
 
-    public void addChatMessage(MessageType messageType, Text text, UUID uUID) {
-        for (ClientChatListener clientChatListener : this.listeners.get(messageType)) {
-            clientChatListener.onChatMessage(messageType, text, uUID);
+    public void addChatMessage(MessageType type, Text text, UUID senderUuid) {
+        for (ClientChatListener clientChatListener : this.listeners.get(type)) {
+            clientChatListener.onChatMessage(type, text, senderUuid);
         }
     }
 
