@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -176,25 +175,17 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack) {
-        super.playerDestroy(level, player, blockPos, Blocks.AIR.defaultBlockState(), blockEntity, itemStack);
-    }
-
-    @Override
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        BedPart bedPart = blockState.getValue(PART);
-        BlockPos blockPos2 = blockPos.relative(getNeighbourDirection(bedPart, blockState.getValue(FACING)));
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        if (blockState2.is(this) && blockState2.getValue(PART) != bedPart) {
-            level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 35);
-            level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
-            if (!level.isClientSide && !player.isCreative()) {
-                ItemStack itemStack = player.getMainHandItem();
-                dropResources(blockState, level, blockPos, null, player, itemStack);
-                dropResources(blockState2, level, blockPos2, null, player, itemStack);
+        if (!level.isClientSide && player.isCreative()) {
+            BedPart bedPart = blockState.getValue(PART);
+            if (bedPart == BedPart.FOOT) {
+                BlockPos blockPos2 = blockPos.relative(getNeighbourDirection(bedPart, blockState.getValue(FACING)));
+                BlockState blockState2 = level.getBlockState(blockPos2);
+                if (blockState2.getBlock() == this && blockState2.getValue(PART) == BedPart.HEAD) {
+                    level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 35);
+                    level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
+                }
             }
-
-            player.awardStat(Stats.BLOCK_MINED.get(this));
         }
 
         super.playerWillDestroy(level, blockPos, blockState, player);
@@ -231,6 +222,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return blockState.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
+        BedPart bedPart = blockState.getValue(PART);
+        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
+    }
+
     public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos, int i) {
         Direction direction = levelReader.getBlockState(blockPos).getValue(FACING);
         int j = blockPos.getX();
@@ -259,12 +256,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
 
         return Optional.empty();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
-        BedPart bedPart = blockState.getValue(PART);
-        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
     public static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
@@ -331,6 +322,11 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
     }
 
+    @Override
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
@@ -341,11 +337,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
-    }
-
-    @Override
-    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
-        return false;
     }
 }
 
