@@ -52,15 +52,19 @@ public class UpgradeRecipe implements Recipe<Container> {
         return this.result;
     }
 
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
+    public boolean isAdditionIngredient(ItemStack itemStack) {
+        return this.addition.test(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getToastSymbol() {
         return new ItemStack(Blocks.SMITHING_TABLE);
+    }
+
+    @Override
+    public ResourceLocation getId() {
+        return this.id;
     }
 
     @Override

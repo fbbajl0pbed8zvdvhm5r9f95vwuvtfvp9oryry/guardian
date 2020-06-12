@@ -537,20 +537,21 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             return true;
         }
 
-        if (i == 256 || this.minecraft.options.keyInventory.matches(i, j)) {
-            this.minecraft.player.closeContainer();
-        }
-
-        this.checkHotbarKeyPressed(i, j);
-        if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            if (this.minecraft.options.keyPickItem.matches(i, j)) {
-                this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
-            } else if (this.minecraft.options.keyDrop.matches(i, j)) {
-                this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+        if (i != 256 && !this.minecraft.options.keyInventory.matches(i, j)) {
+            this.checkHotbarKeyPressed(i, j);
+            if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+                if (this.minecraft.options.keyPickItem.matches(i, j)) {
+                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
+                } else if (this.minecraft.options.keyDrop.matches(i, j)) {
+                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+                }
             }
-        }
 
-        return true;
+            return true;
+        } else {
+            this.minecraft.player.closeContainer();
+            return true;
+        }
     }
 
     protected boolean checkHotbarKeyPressed(int i, int j) {
