@@ -327,7 +327,7 @@ public class MultiPlayerGameMode {
 
     public void attack(Player player, Entity entity) {
         this.ensureHasSentCarriedItem();
-        this.connection.send((Packet)(new ServerboundInteractPacket(entity)));
+        this.connection.send((Packet)(new ServerboundInteractPacket(entity, player.isShiftKeyDown())));
         if (this.localPlayerMode != GameType.SPECTATOR) {
             player.attack(entity);
             player.resetAttackStrengthTicker();

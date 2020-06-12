@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -62,24 +61,25 @@ public class DoublePlantBlock extends BushBlock {
         levelAccessor.setBlock(blockPos.above(), (BlockState)this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER), i);
     }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack) {
-        super.playerDestroy(level, player, blockPos, Blocks.AIR.defaultBlockState(), blockEntity, itemStack);
-    }
-
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        DoubleBlockHalf doubleBlockHalf = (DoubleBlockHalf)blockState.getValue(HALF);
-        BlockPos blockPos2 = doubleBlockHalf == DoubleBlockHalf.LOWER ? blockPos.above() : blockPos.below();
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        if (blockState2.is(this) && blockState2.getValue(HALF) != doubleBlockHalf) {
-            level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 35);
-            level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
-            if (!level.isClientSide && !player.isCreative()) {
-                dropResources(blockState, level, blockPos, (BlockEntity)null, player, player.getMainHandItem());
-                dropResources(blockState2, level, blockPos2, (BlockEntity)null, player, player.getMainHandItem());
-            }
+        if (!level.isClientSide && player.isCreative()) {
+            preventCreativeDropFromBottomPart(level, blockPos, blockState, player);
         }
 
         super.playerWillDestroy(level, blockPos, blockState, player);
+    }
+
+    protected static void preventCreativeDropFromBottomPart(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+        DoubleBlockHalf doubleBlockHalf = (DoubleBlockHalf)blockState.getValue(HALF);
+        if (doubleBlockHalf == DoubleBlockHalf.UPPER) {
+            BlockPos blockPos2 = blockPos.below();
+            BlockState blockState2 = level.getBlockState(blockPos2);
+            if (blockState2.getBlock() == blockState.getBlock() && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER) {
+                level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 35);
+                level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
+            }
+        }
+
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

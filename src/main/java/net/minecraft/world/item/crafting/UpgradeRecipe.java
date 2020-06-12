@@ -48,13 +48,17 @@ public class UpgradeRecipe implements Recipe<Container> {
         return this.result;
     }
 
-    public ResourceLocation getId() {
-        return this.id;
+    public boolean isAdditionIngredient(ItemStack itemStack) {
+        return this.addition.test(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack getToastSymbol() {
         return new ItemStack(Blocks.SMITHING_TABLE);
+    }
+
+    public ResourceLocation getId() {
+        return this.id;
     }
 
     public RecipeSerializer<?> getSerializer() {

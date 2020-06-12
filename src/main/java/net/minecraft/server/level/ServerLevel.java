@@ -1345,8 +1345,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var110) {
-                        var128.addSuppressed(var110);
+                    } catch (Throwable var108) {
+                        var128.addSuppressed(var108);
                     }
                 } else {
                     writer3.close();
@@ -1393,8 +1393,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var108) {
-                        var8.addSuppressed(var108);
+                    } catch (Throwable var110) {
+                        var8.addSuppressed(var110);
                     }
                 } else {
                     writer5.close();

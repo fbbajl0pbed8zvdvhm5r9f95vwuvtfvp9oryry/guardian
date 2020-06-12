@@ -4,23 +4,24 @@ import com.google.common.collect.ImmutableList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public final class Selector {
     private static final Selector EMPTY = new Selector(ImmutableList.of());
-    private static final Comparator<PropertyValue<?>> COMPARE_BY_NAME = Comparator.comparing((propertyValue) -> {
-        return propertyValue.getProperty().getName();
+    private static final Comparator<Property.Value<?>> COMPARE_BY_NAME = Comparator.comparing((value) -> {
+        return value.getProperty().getName();
     });
-    private final List<PropertyValue<?>> values;
+    private final List<Property.Value<?>> values;
 
-    public Selector extend(PropertyValue<?> propertyValue) {
-        return new Selector(ImmutableList.builder().addAll((Iterable)this.values).add((Object)propertyValue).build());
+    public Selector extend(Property.Value<?> value) {
+        return new Selector(ImmutableList.builder().addAll((Iterable)this.values).add((Object)value).build());
     }
 
     public Selector extend(Selector selector) {
         return new Selector(ImmutableList.builder().addAll((Iterable)this.values).addAll((Iterable)selector.values).build());
     }
 
-    private Selector(List<PropertyValue<?>> list) {
+    private Selector(List<Property.Value<?>> list) {
         this.values = list;
     }
 
@@ -28,8 +29,8 @@ public final class Selector {
         return EMPTY;
     }
 
-    public static Selector of(PropertyValue<?>... propertyValues) {
-        return new Selector(ImmutableList.copyOf((Object[])propertyValues));
+    public static Selector of(Property.Value<?>... values) {
+        return new Selector(ImmutableList.copyOf((Object[])values));
     }
 
     public boolean equals(Object object) {
@@ -41,7 +42,7 @@ public final class Selector {
     }
 
     public String getKey() {
-        return (String)this.values.stream().sorted(COMPARE_BY_NAME).map(PropertyValue::toString).collect(Collectors.joining(","));
+        return (String)this.values.stream().sorted(COMPARE_BY_NAME).map(Property.Value::toString).collect(Collectors.joining(","));
     }
 
     public String toString() {

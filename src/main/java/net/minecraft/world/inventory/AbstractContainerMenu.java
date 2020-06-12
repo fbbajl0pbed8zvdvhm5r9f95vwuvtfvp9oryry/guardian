@@ -163,9 +163,13 @@ public abstract class AbstractContainerMenu {
         } catch (Exception var8) {
             CrashReport crashReport = CrashReport.forThrowable(var8, "Container click");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Click info");
-            crashReportCategory.setDetail("Menu", () -> {
+            crashReportCategory.setDetail("Menu Type", () -> {
                 return this.menuType != null ? Registry.MENU.getKey(this.menuType).toString() : "<no type>";
             });
+            crashReportCategory.setDetail("Menu Class", () -> {
+                return this.getClass().getCanonicalName();
+            });
+            crashReportCategory.setDetail("Slot Count", (Object)this.slots.size());
             crashReportCategory.setDetail("Slot", (Object)i);
             crashReportCategory.setDetail("Button", (Object)j);
             crashReportCategory.setDetail("Type", (Object)clickType);

@@ -39,6 +39,15 @@ public interface FormattedText {
         };
     }
 
+    default String getString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.visit((string) -> {
+            stringBuilder.append(string);
+            return Optional.empty();
+        });
+        return stringBuilder.toString();
+    }
+
     @Environment(EnvType.CLIENT)
     static FormattedText of(final String string, final Style style) {
         return new FormattedText() {

@@ -246,6 +246,12 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
         return false;
     }
 
+    public static boolean canLight(BlockState blockState) {
+        return blockState.is(BlockTags.CAMPFIRES, (blockStateBase) -> {
+            return blockStateBase.hasProperty(BlockStateProperties.WATERLOGGED) && blockStateBase.hasProperty(BlockStateProperties.LIT);
+        }) && !(Boolean)blockState.getValue(BlockStateProperties.WATERLOGGED) && !(Boolean)blockState.getValue(BlockStateProperties.LIT);
+    }
+
     static {
         LIT = BlockStateProperties.LIT;
         SIGNAL_FIRE = BlockStateProperties.SIGNAL_FIRE;

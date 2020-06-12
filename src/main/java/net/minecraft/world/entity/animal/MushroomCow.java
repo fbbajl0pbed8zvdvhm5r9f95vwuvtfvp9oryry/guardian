@@ -87,7 +87,8 @@ public class MushroomCow extends Cow implements Shearable {
                 itemStack3 = new ItemStack(Items.MUSHROOM_STEW);
             }
 
-            ItemUtils.createBucketResult(itemStack, player, itemStack3);
+            ItemStack itemStack4 = ItemUtils.createBucketResult(itemStack, player, itemStack3);
+            player.setItemInHand(interactionHand, itemStack4);
             SoundEvent soundEvent2;
             if (bl) {
                 soundEvent2 = SoundEvents.MOOSHROOM_MILK_SUSPICIOUSLY;

@@ -402,112 +402,112 @@ public class ClientPacketListener implements ClientGamePacketListener {
         double e = clientboundAddEntityPacket.getY();
         double f = clientboundAddEntityPacket.getZ();
         EntityType<?> entityType = clientboundAddEntityPacket.getType();
-        Object entity40;
+        Object entity41;
         if (entityType == EntityType.CHEST_MINECART) {
-            entity40 = new MinecartChest(this.level, d, e, f);
+            entity41 = new MinecartChest(this.level, d, e, f);
         } else if (entityType == EntityType.FURNACE_MINECART) {
-            entity40 = new MinecartFurnace(this.level, d, e, f);
+            entity41 = new MinecartFurnace(this.level, d, e, f);
         } else if (entityType == EntityType.TNT_MINECART) {
-            entity40 = new MinecartTNT(this.level, d, e, f);
+            entity41 = new MinecartTNT(this.level, d, e, f);
         } else if (entityType == EntityType.SPAWNER_MINECART) {
-            entity40 = new MinecartSpawner(this.level, d, e, f);
+            entity41 = new MinecartSpawner(this.level, d, e, f);
         } else if (entityType == EntityType.HOPPER_MINECART) {
-            entity40 = new MinecartHopper(this.level, d, e, f);
+            entity41 = new MinecartHopper(this.level, d, e, f);
         } else if (entityType == EntityType.COMMAND_BLOCK_MINECART) {
-            entity40 = new MinecartCommandBlock(this.level, d, e, f);
+            entity41 = new MinecartCommandBlock(this.level, d, e, f);
         } else if (entityType == EntityType.MINECART) {
-            entity40 = new Minecart(this.level, d, e, f);
+            entity41 = new Minecart(this.level, d, e, f);
         } else {
             Entity entity16;
             if (entityType == EntityType.FISHING_BOBBER) {
                 entity16 = this.level.getEntity(clientboundAddEntityPacket.getData());
                 if (entity16 instanceof Player) {
-                    entity40 = new FishingHook(this.level, (Player)entity16, d, e, f);
+                    entity41 = new FishingHook(this.level, (Player)entity16, d, e, f);
                 } else {
-                    entity40 = null;
+                    entity41 = null;
                 }
             } else if (entityType == EntityType.ARROW) {
-                entity40 = new Arrow(this.level, d, e, f);
+                entity41 = new Arrow(this.level, d, e, f);
                 entity16 = this.level.getEntity(clientboundAddEntityPacket.getData());
                 if (entity16 != null) {
-                    ((AbstractArrow)entity40).setOwner(entity16);
+                    ((AbstractArrow)entity41).setOwner(entity16);
                 }
             } else if (entityType == EntityType.SPECTRAL_ARROW) {
-                entity40 = new SpectralArrow(this.level, d, e, f);
+                entity41 = new SpectralArrow(this.level, d, e, f);
                 entity16 = this.level.getEntity(clientboundAddEntityPacket.getData());
                 if (entity16 != null) {
-                    ((AbstractArrow)entity40).setOwner(entity16);
+                    ((AbstractArrow)entity41).setOwner(entity16);
                 }
             } else if (entityType == EntityType.TRIDENT) {
-                entity40 = new ThrownTrident(this.level, d, e, f);
+                entity41 = new ThrownTrident(this.level, d, e, f);
                 entity16 = this.level.getEntity(clientboundAddEntityPacket.getData());
                 if (entity16 != null) {
-                    ((AbstractArrow)entity40).setOwner(entity16);
+                    ((AbstractArrow)entity41).setOwner(entity16);
                 }
             } else if (entityType == EntityType.SNOWBALL) {
-                entity40 = new Snowball(this.level, d, e, f);
+                entity41 = new Snowball(this.level, d, e, f);
             } else if (entityType == EntityType.LLAMA_SPIT) {
-                entity40 = new LlamaSpit(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+                entity41 = new LlamaSpit(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
             } else if (entityType == EntityType.ITEM_FRAME) {
-                entity40 = new ItemFrame(this.level, new BlockPos(d, e, f), Direction.from3DDataValue(clientboundAddEntityPacket.getData()));
+                entity41 = new ItemFrame(this.level, new BlockPos(d, e, f), Direction.from3DDataValue(clientboundAddEntityPacket.getData()));
             } else if (entityType == EntityType.LEASH_KNOT) {
-                entity40 = new LeashFenceKnotEntity(this.level, new BlockPos(d, e, f));
+                entity41 = new LeashFenceKnotEntity(this.level, new BlockPos(d, e, f));
             } else if (entityType == EntityType.ENDER_PEARL) {
-                entity40 = new ThrownEnderpearl(this.level, d, e, f);
+                entity41 = new ThrownEnderpearl(this.level, d, e, f);
             } else if (entityType == EntityType.EYE_OF_ENDER) {
-                entity40 = new EyeOfEnder(this.level, d, e, f);
+                entity41 = new EyeOfEnder(this.level, d, e, f);
             } else if (entityType == EntityType.FIREWORK_ROCKET) {
-                entity40 = new FireworkRocketEntity(this.level, d, e, f, ItemStack.EMPTY);
+                entity41 = new FireworkRocketEntity(this.level, d, e, f, ItemStack.EMPTY);
             } else if (entityType == EntityType.FIREBALL) {
-                entity40 = new LargeFireball(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+                entity41 = new LargeFireball(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
             } else if (entityType == EntityType.DRAGON_FIREBALL) {
-                entity40 = new DragonFireball(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+                entity41 = new DragonFireball(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
             } else if (entityType == EntityType.SMALL_FIREBALL) {
-                entity40 = new SmallFireball(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+                entity41 = new SmallFireball(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
             } else if (entityType == EntityType.WITHER_SKULL) {
-                entity40 = new WitherSkull(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+                entity41 = new WitherSkull(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
             } else if (entityType == EntityType.SHULKER_BULLET) {
-                entity40 = new ShulkerBullet(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+                entity41 = new ShulkerBullet(this.level, d, e, f, clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
             } else if (entityType == EntityType.EGG) {
-                entity40 = new ThrownEgg(this.level, d, e, f);
+                entity41 = new ThrownEgg(this.level, d, e, f);
             } else if (entityType == EntityType.EVOKER_FANGS) {
-                entity40 = new EvokerFangs(this.level, d, e, f, 0.0F, 0, (LivingEntity)null);
+                entity41 = new EvokerFangs(this.level, d, e, f, 0.0F, 0, (LivingEntity)null);
             } else if (entityType == EntityType.POTION) {
-                entity40 = new ThrownPotion(this.level, d, e, f);
+                entity41 = new ThrownPotion(this.level, d, e, f);
             } else if (entityType == EntityType.EXPERIENCE_BOTTLE) {
-                entity40 = new ThrownExperienceBottle(this.level, d, e, f);
+                entity41 = new ThrownExperienceBottle(this.level, d, e, f);
             } else if (entityType == EntityType.BOAT) {
-                entity40 = new Boat(this.level, d, e, f);
+                entity41 = new Boat(this.level, d, e, f);
             } else if (entityType == EntityType.TNT) {
-                entity40 = new PrimedTnt(this.level, d, e, f, (LivingEntity)null);
+                entity41 = new PrimedTnt(this.level, d, e, f, (LivingEntity)null);
             } else if (entityType == EntityType.ARMOR_STAND) {
-                entity40 = new ArmorStand(this.level, d, e, f);
+                entity41 = new ArmorStand(this.level, d, e, f);
             } else if (entityType == EntityType.END_CRYSTAL) {
-                entity40 = new EndCrystal(this.level, d, e, f);
+                entity41 = new EndCrystal(this.level, d, e, f);
             } else if (entityType == EntityType.ITEM) {
-                entity40 = new ItemEntity(this.level, d, e, f);
+                entity41 = new ItemEntity(this.level, d, e, f);
             } else if (entityType == EntityType.FALLING_BLOCK) {
-                entity40 = new FallingBlockEntity(this.level, d, e, f, Block.stateById(clientboundAddEntityPacket.getData()));
+                entity41 = new FallingBlockEntity(this.level, d, e, f, Block.stateById(clientboundAddEntityPacket.getData()));
             } else if (entityType == EntityType.AREA_EFFECT_CLOUD) {
-                entity40 = new AreaEffectCloud(this.level, d, e, f);
+                entity41 = new AreaEffectCloud(this.level, d, e, f);
             } else if (entityType == EntityType.LIGHTNING_BOLT) {
-                entity40 = new LightningBolt(EntityType.LIGHTNING_BOLT, this.level);
-                ((Entity)entity40).moveTo(d, e, f);
+                entity41 = new LightningBolt(EntityType.LIGHTNING_BOLT, this.level);
             } else {
-                entity40 = null;
+                entity41 = null;
             }
         }
 
-        if (entity40 != null) {
+        if (entity41 != null) {
             int i = clientboundAddEntityPacket.getId();
-            ((Entity)entity40).setPacketCoordinates(d, e, f);
-            ((Entity)entity40).xRot = (float)(clientboundAddEntityPacket.getxRot() * 360) / 256.0F;
-            ((Entity)entity40).yRot = (float)(clientboundAddEntityPacket.getyRot() * 360) / 256.0F;
-            ((Entity)entity40).setId(i);
-            ((Entity)entity40).setUUID(clientboundAddEntityPacket.getUUID());
-            this.level.putNonPlayerEntity(i, (Entity)entity40);
-            if (entity40 instanceof AbstractMinecart) {
-                this.minecraft.getSoundManager().play(new MinecartSoundInstance((AbstractMinecart)entity40));
+            ((Entity)entity41).setPacketCoordinates(d, e, f);
+            ((Entity)entity41).moveTo(d, e, f);
+            ((Entity)entity41).xRot = (float)(clientboundAddEntityPacket.getxRot() * 360) / 256.0F;
+            ((Entity)entity41).yRot = (float)(clientboundAddEntityPacket.getyRot() * 360) / 256.0F;
+            ((Entity)entity41).setId(i);
+            ((Entity)entity41).setUUID(clientboundAddEntityPacket.getUUID());
+            this.level.putNonPlayerEntity(i, (Entity)entity41);
+            if (entity41 instanceof AbstractMinecart) {
+                this.minecraft.getSoundManager().play(new MinecartSoundInstance((AbstractMinecart)entity41));
             }
         }
 

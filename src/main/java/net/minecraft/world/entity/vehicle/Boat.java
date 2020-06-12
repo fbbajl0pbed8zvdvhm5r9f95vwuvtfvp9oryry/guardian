@@ -817,6 +817,10 @@ public class Boat extends Entity {
         return new ClientboundAddEntityPacket(this);
     }
 
+    public boolean isUnderWater() {
+        return this.status == Boat.Status.UNDER_WATER || this.status == Boat.Status.UNDER_FLOWING_WATER;
+    }
+
     static {
         DATA_ID_HURT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
         DATA_ID_HURTDIR = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);

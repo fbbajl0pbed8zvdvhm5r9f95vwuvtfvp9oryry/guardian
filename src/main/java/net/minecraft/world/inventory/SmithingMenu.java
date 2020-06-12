@@ -15,6 +15,7 @@ public class SmithingMenu extends ItemCombinerMenu {
     private final Level level;
     @Nullable
     private UpgradeRecipe selectedRecipe;
+    private final List<UpgradeRecipe> recipes;
 
     public SmithingMenu(int i, Inventory inventory) {
         this(i, inventory, ContainerLevelAccess.NULL);
@@ -23,6 +24,7 @@ public class SmithingMenu extends ItemCombinerMenu {
     public SmithingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
         super(MenuType.SMITHING, i, inventory, containerLevelAccess);
         this.level = inventory.player.level;
+        this.recipes = this.level.getRecipeManager().getAllRecipesFor(RecipeType.SMITHING);
     }
 
     protected boolean isValidBlock(BlockState blockState) {
@@ -58,6 +60,12 @@ public class SmithingMenu extends ItemCombinerMenu {
             this.resultSlots.setItem(0, itemStack);
         }
 
+    }
+
+    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack itemStack) {
+        return this.recipes.stream().anyMatch((upgradeRecipe) -> {
+            return upgradeRecipe.isAdditionIngredient(itemStack);
+        });
     }
 }
 

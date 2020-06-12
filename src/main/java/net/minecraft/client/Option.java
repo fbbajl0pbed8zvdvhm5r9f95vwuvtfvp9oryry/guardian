@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -209,187 +211,37 @@ public abstract class Option {
     }, (options, cycleOption) -> {
         return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.chatVisibility.getKey())));
     });
-    public static final CycleOption GRAPHICS = new CycleOption("options.graphics", (options, integer) -> {
-        options.graphicsMode = options.graphicsMode.cycleNext();
-        if (options.graphicsMode == GraphicsStatus.FABULOUS && !GlStateManager.supportsFramebufferBlit()) {
-            options.graphicsMode = GraphicsStatus.FAST;
-        }
-
-        Minecraft.getInstance().levelRenderer.allChanged();
-    }, (options, cycleOption) -> {
-        switch (options.graphicsMode) {
-            case FAST:
-                cycleOption.setTooltip("options.graphics.fast.tooltip");
-                break;
-            case FANCY:
-                cycleOption.setTooltip("options.graphics.fancy.tooltip");
-                break;
-            case FABULOUS:
-                cycleOption.setTooltip("options.graphics.fabulous.tooltip");
-        }
-
-        TranslatableComponent translatableComponent = new TranslatableComponent(options.graphicsMode.getKey());
-        return options.graphicsMode == GraphicsStatus.FABULOUS ? cycleOption.createCaption().append((Component)(new TextComponent("")).append(translatableComponent).withStyle(ChatFormatting.ITALIC)) : cycleOption.createCaption().append((Component)translatableComponent);
-    });
-    public static final CycleOption GUI_SCALE = new CycleOption("options.guiScale", (options, integer) -> {
-        options.guiScale = Integer.remainderUnsigned(options.guiScale + integer, Minecraft.getInstance().getWindow().calculateScale(0, Minecraft.getInstance().isEnforceUnicode()) + 1);
-    }, (options, cycleOption) -> {
-        MutableComponent mutableComponent = cycleOption.createCaption();
-        return options.guiScale == 0 ? mutableComponent.append((Component)(new TranslatableComponent("options.guiScale.auto"))) : mutableComponent.append(Integer.toString(options.guiScale));
-    });
-    public static final CycleOption MAIN_HAND = new CycleOption("options.mainHand", (options, integer) -> {
-        options.mainHand = options.mainHand.getOpposite();
-    }, (options, cycleOption) -> {
-        return cycleOption.createCaption().append(options.mainHand.getName());
-    });
-    public static final CycleOption NARRATOR = new CycleOption("options.narrator", (options, integer) -> {
-        if (NarratorChatListener.INSTANCE.isActive()) {
-            options.narratorStatus = NarratorStatus.byId(options.narratorStatus.getId() + integer);
-        } else {
-            options.narratorStatus = NarratorStatus.OFF;
-        }
-
-        NarratorChatListener.INSTANCE.updateNarratorStatus(options.narratorStatus);
-    }, (options, cycleOption) -> {
-        return NarratorChatListener.INSTANCE.isActive() ? cycleOption.createCaption().append(options.narratorStatus.getName()) : cycleOption.createCaption().append((Component)(new TranslatableComponent("options.narrator.notavailable")));
-    });
-    public static final CycleOption PARTICLES = new CycleOption("options.particles", (options, integer) -> {
-        options.particles = ParticleStatus.byId(options.particles.getId() + integer);
-    }, (options, cycleOption) -> {
-        return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.particles.getKey())));
-    });
-    public static final CycleOption RENDER_CLOUDS = new CycleOption("options.renderClouds", (options, integer) -> {
-        options.renderClouds = CloudStatus.byId(options.renderClouds.getId() + integer);
-        if (Minecraft.useShaderTransparency()) {
-            RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getCloudsTarget();
-            if (renderTarget != null) {
-                renderTarget.clear(Minecraft.ON_OSX);
-            }
-        }
-
-    }, (options, cycleOption) -> {
-        return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.renderClouds.getKey())));
-    });
-    public static final CycleOption TEXT_BACKGROUND = new CycleOption("options.accessibility.text_background", (options, integer) -> {
-        options.backgroundForChatOnly = !options.backgroundForChatOnly;
-    }, (options, cycleOption) -> {
-        return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.backgroundForChatOnly ? "options.accessibility.text_background.chat" : "options.accessibility.text_background.everywhere")));
-    });
-    public static final BooleanOption AUTO_JUMP = new BooleanOption("options.autoJump", (options) -> {
-        return options.autoJump;
-    }, (options, boolean_) -> {
-        options.autoJump = boolean_;
-    });
-    public static final BooleanOption AUTO_SUGGESTIONS = new BooleanOption("options.autoSuggestCommands", (options) -> {
-        return options.autoSuggestions;
-    }, (options, boolean_) -> {
-        options.autoSuggestions = boolean_;
-    });
-    public static final BooleanOption CHAT_COLOR = new BooleanOption("options.chat.color", (options) -> {
-        return options.chatColors;
-    }, (options, boolean_) -> {
-        options.chatColors = boolean_;
-    });
-    public static final BooleanOption CHAT_LINKS = new BooleanOption("options.chat.links", (options) -> {
-        return options.chatLinks;
-    }, (options, boolean_) -> {
-        options.chatLinks = boolean_;
-    });
-    public static final BooleanOption CHAT_LINKS_PROMPT = new BooleanOption("options.chat.links.prompt", (options) -> {
-        return options.chatLinksPrompt;
-    }, (options, boolean_) -> {
-        options.chatLinksPrompt = boolean_;
-    });
-    public static final BooleanOption DISCRETE_MOUSE_SCROLL = new BooleanOption("options.discrete_mouse_scroll", (options) -> {
-        return options.discreteMouseScroll;
-    }, (options, boolean_) -> {
-        options.discreteMouseScroll = boolean_;
-    });
-    public static final BooleanOption ENABLE_VSYNC = new BooleanOption("options.vsync", (options) -> {
-        return options.enableVsync;
-    }, (options, boolean_) -> {
-        options.enableVsync = boolean_;
-        if (Minecraft.getInstance().getWindow() != null) {
-            Minecraft.getInstance().getWindow().updateVsync(options.enableVsync);
-        }
-
-    });
-    public static final BooleanOption ENTITY_SHADOWS = new BooleanOption("options.entityShadows", (options) -> {
-        return options.entityShadows;
-    }, (options, boolean_) -> {
-        options.entityShadows = boolean_;
-    });
-    public static final BooleanOption FORCE_UNICODE_FONT = new BooleanOption("options.forceUnicodeFont", (options) -> {
-        return options.forceUnicodeFont;
-    }, (options, boolean_) -> {
-        options.forceUnicodeFont = boolean_;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.getWindow() != null) {
-            minecraft.selectMainFont(boolean_);
-        }
-
-    });
-    public static final BooleanOption INVERT_MOUSE = new BooleanOption("options.invertMouse", (options) -> {
-        return options.invertYMouse;
-    }, (options, boolean_) -> {
-        options.invertYMouse = boolean_;
-    });
-    public static final BooleanOption REALMS_NOTIFICATIONS = new BooleanOption("options.realmsNotifications", (options) -> {
-        return options.realmsNotifications;
-    }, (options, boolean_) -> {
-        options.realmsNotifications = boolean_;
-    });
-    public static final BooleanOption REDUCED_DEBUG_INFO = new BooleanOption("options.reducedDebugInfo", (options) -> {
-        return options.reducedDebugInfo;
-    }, (options, boolean_) -> {
-        options.reducedDebugInfo = boolean_;
-    });
-    public static final BooleanOption SHOW_SUBTITLES = new BooleanOption("options.showSubtitles", (options) -> {
-        return options.showSubtitles;
-    }, (options, boolean_) -> {
-        options.showSubtitles = boolean_;
-    });
-    public static final BooleanOption SNOOPER_ENABLED = new BooleanOption("options.snooper", (options) -> {
-        if (options.snooperEnabled) {
-        }
-
-        return false;
-    }, (options, boolean_) -> {
-        options.snooperEnabled = boolean_;
-    });
-    public static final CycleOption TOGGLE_CROUCH = new CycleOption("key.sneak", (options, integer) -> {
-        options.toggleCrouch = !options.toggleCrouch;
-    }, (options, cycleOption) -> {
-        return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.toggleCrouch ? "options.key.toggle" : "options.key.hold")));
-    });
-    public static final CycleOption TOGGLE_SPRINT = new CycleOption("key.sprint", (options, integer) -> {
-        options.toggleSprint = !options.toggleSprint;
-    }, (options, cycleOption) -> {
-        return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.toggleSprint ? "options.key.toggle" : "options.key.hold")));
-    });
-    public static final BooleanOption TOUCHSCREEN = new BooleanOption("options.touchscreen", (options) -> {
-        return options.touchscreen;
-    }, (options, boolean_) -> {
-        options.touchscreen = boolean_;
-    });
-    public static final BooleanOption USE_FULLSCREEN = new BooleanOption("options.fullscreen", (options) -> {
-        return options.fullscreen;
-    }, (options, boolean_) -> {
-        options.fullscreen = boolean_;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.getWindow() != null && minecraft.getWindow().isFullscreen() != options.fullscreen) {
-            minecraft.getWindow().toggleFullScreen();
-            options.fullscreen = minecraft.getWindow().isFullscreen();
-        }
-
-    });
-    public static final BooleanOption VIEW_BOBBING = new BooleanOption("options.viewBobbing", (options) -> {
-        return options.bobView;
-    }, (options, boolean_) -> {
-        options.bobView = boolean_;
-    });
+    private static final Component GRAPHICS_TOOLTIP_FAST = new TranslatableComponent("options.graphics.fast.tooltip");
+    private static final Component GRAPHICS_TOOLTIP_FABULOUS;
+    private static final Component GRAPHICS_TOOLTIP_FANCY;
+    public static final CycleOption GRAPHICS;
+    public static final CycleOption GUI_SCALE;
+    public static final CycleOption MAIN_HAND;
+    public static final CycleOption NARRATOR;
+    public static final CycleOption PARTICLES;
+    public static final CycleOption RENDER_CLOUDS;
+    public static final CycleOption TEXT_BACKGROUND;
+    public static final BooleanOption AUTO_JUMP;
+    public static final BooleanOption AUTO_SUGGESTIONS;
+    public static final BooleanOption CHAT_COLOR;
+    public static final BooleanOption CHAT_LINKS;
+    public static final BooleanOption CHAT_LINKS_PROMPT;
+    public static final BooleanOption DISCRETE_MOUSE_SCROLL;
+    public static final BooleanOption ENABLE_VSYNC;
+    public static final BooleanOption ENTITY_SHADOWS;
+    public static final BooleanOption FORCE_UNICODE_FONT;
+    public static final BooleanOption INVERT_MOUSE;
+    public static final BooleanOption REALMS_NOTIFICATIONS;
+    public static final BooleanOption REDUCED_DEBUG_INFO;
+    public static final BooleanOption SHOW_SUBTITLES;
+    public static final BooleanOption SNOOPER_ENABLED;
+    public static final CycleOption TOGGLE_CROUCH;
+    public static final CycleOption TOGGLE_SPRINT;
+    public static final BooleanOption TOUCHSCREEN;
+    public static final BooleanOption USE_FULLSCREEN;
+    public static final BooleanOption VIEW_BOBBING;
     private final String captionId;
-    private Optional<TranslatableComponent> toolTip;
+    private Optional<List<FormattedText>> toolTip;
 
     public Option(String string) {
         this.captionId = string;
@@ -402,12 +254,196 @@ public abstract class Option {
         return (new TranslatableComponent(this.captionId)).append(": ");
     }
 
-    public void setTooltip(String string) {
-        this.toolTip = Optional.of(new TranslatableComponent(string));
+    public void setTooltip(List<FormattedText> list) {
+        this.toolTip = Optional.of(list);
     }
 
-    public Optional<TranslatableComponent> getTooltip() {
+    public Optional<List<FormattedText>> getTooltip() {
         return this.toolTip;
+    }
+
+    static {
+        GRAPHICS_TOOLTIP_FABULOUS = new TranslatableComponent("options.graphics.fabulous.tooltip", new Object[]{(new TranslatableComponent("options.graphics.fabulous")).withStyle(ChatFormatting.ITALIC)});
+        GRAPHICS_TOOLTIP_FANCY = new TranslatableComponent("options.graphics.fancy.tooltip");
+        GRAPHICS = new CycleOption("options.graphics", (options, integer) -> {
+            options.graphicsMode = options.graphicsMode.cycleNext();
+            if (options.graphicsMode == GraphicsStatus.FABULOUS && !GlStateManager.supportsFramebufferBlit()) {
+                options.graphicsMode = GraphicsStatus.FAST;
+            }
+
+            Minecraft.getInstance().levelRenderer.allChanged();
+        }, (options, cycleOption) -> {
+            switch (options.graphicsMode) {
+                case FAST:
+                    cycleOption.setTooltip(Minecraft.getInstance().font.split(GRAPHICS_TOOLTIP_FAST, 200));
+                    break;
+                case FANCY:
+                    cycleOption.setTooltip(Minecraft.getInstance().font.split(GRAPHICS_TOOLTIP_FANCY, 200));
+                    break;
+                case FABULOUS:
+                    cycleOption.setTooltip(Minecraft.getInstance().font.split(GRAPHICS_TOOLTIP_FABULOUS, 200));
+            }
+
+            TranslatableComponent translatableComponent = new TranslatableComponent(options.graphicsMode.getKey());
+            return options.graphicsMode == GraphicsStatus.FABULOUS ? cycleOption.createCaption().append((Component)(new TextComponent("")).append(translatableComponent).withStyle(ChatFormatting.ITALIC)) : cycleOption.createCaption().append((Component)translatableComponent);
+        });
+        GUI_SCALE = new CycleOption("options.guiScale", (options, integer) -> {
+            options.guiScale = Integer.remainderUnsigned(options.guiScale + integer, Minecraft.getInstance().getWindow().calculateScale(0, Minecraft.getInstance().isEnforceUnicode()) + 1);
+        }, (options, cycleOption) -> {
+            MutableComponent mutableComponent = cycleOption.createCaption();
+            return options.guiScale == 0 ? mutableComponent.append((Component)(new TranslatableComponent("options.guiScale.auto"))) : mutableComponent.append(Integer.toString(options.guiScale));
+        });
+        MAIN_HAND = new CycleOption("options.mainHand", (options, integer) -> {
+            options.mainHand = options.mainHand.getOpposite();
+        }, (options, cycleOption) -> {
+            return cycleOption.createCaption().append(options.mainHand.getName());
+        });
+        NARRATOR = new CycleOption("options.narrator", (options, integer) -> {
+            if (NarratorChatListener.INSTANCE.isActive()) {
+                options.narratorStatus = NarratorStatus.byId(options.narratorStatus.getId() + integer);
+            } else {
+                options.narratorStatus = NarratorStatus.OFF;
+            }
+
+            NarratorChatListener.INSTANCE.updateNarratorStatus(options.narratorStatus);
+        }, (options, cycleOption) -> {
+            return NarratorChatListener.INSTANCE.isActive() ? cycleOption.createCaption().append(options.narratorStatus.getName()) : cycleOption.createCaption().append((Component)(new TranslatableComponent("options.narrator.notavailable")));
+        });
+        PARTICLES = new CycleOption("options.particles", (options, integer) -> {
+            options.particles = ParticleStatus.byId(options.particles.getId() + integer);
+        }, (options, cycleOption) -> {
+            return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.particles.getKey())));
+        });
+        RENDER_CLOUDS = new CycleOption("options.renderClouds", (options, integer) -> {
+            options.renderClouds = CloudStatus.byId(options.renderClouds.getId() + integer);
+            if (Minecraft.useShaderTransparency()) {
+                RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getCloudsTarget();
+                if (renderTarget != null) {
+                    renderTarget.clear(Minecraft.ON_OSX);
+                }
+            }
+
+        }, (options, cycleOption) -> {
+            return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.renderClouds.getKey())));
+        });
+        TEXT_BACKGROUND = new CycleOption("options.accessibility.text_background", (options, integer) -> {
+            options.backgroundForChatOnly = !options.backgroundForChatOnly;
+        }, (options, cycleOption) -> {
+            return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.backgroundForChatOnly ? "options.accessibility.text_background.chat" : "options.accessibility.text_background.everywhere")));
+        });
+        AUTO_JUMP = new BooleanOption("options.autoJump", (options) -> {
+            return options.autoJump;
+        }, (options, boolean_) -> {
+            options.autoJump = boolean_;
+        });
+        AUTO_SUGGESTIONS = new BooleanOption("options.autoSuggestCommands", (options) -> {
+            return options.autoSuggestions;
+        }, (options, boolean_) -> {
+            options.autoSuggestions = boolean_;
+        });
+        CHAT_COLOR = new BooleanOption("options.chat.color", (options) -> {
+            return options.chatColors;
+        }, (options, boolean_) -> {
+            options.chatColors = boolean_;
+        });
+        CHAT_LINKS = new BooleanOption("options.chat.links", (options) -> {
+            return options.chatLinks;
+        }, (options, boolean_) -> {
+            options.chatLinks = boolean_;
+        });
+        CHAT_LINKS_PROMPT = new BooleanOption("options.chat.links.prompt", (options) -> {
+            return options.chatLinksPrompt;
+        }, (options, boolean_) -> {
+            options.chatLinksPrompt = boolean_;
+        });
+        DISCRETE_MOUSE_SCROLL = new BooleanOption("options.discrete_mouse_scroll", (options) -> {
+            return options.discreteMouseScroll;
+        }, (options, boolean_) -> {
+            options.discreteMouseScroll = boolean_;
+        });
+        ENABLE_VSYNC = new BooleanOption("options.vsync", (options) -> {
+            return options.enableVsync;
+        }, (options, boolean_) -> {
+            options.enableVsync = boolean_;
+            if (Minecraft.getInstance().getWindow() != null) {
+                Minecraft.getInstance().getWindow().updateVsync(options.enableVsync);
+            }
+
+        });
+        ENTITY_SHADOWS = new BooleanOption("options.entityShadows", (options) -> {
+            return options.entityShadows;
+        }, (options, boolean_) -> {
+            options.entityShadows = boolean_;
+        });
+        FORCE_UNICODE_FONT = new BooleanOption("options.forceUnicodeFont", (options) -> {
+            return options.forceUnicodeFont;
+        }, (options, boolean_) -> {
+            options.forceUnicodeFont = boolean_;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.getWindow() != null) {
+                minecraft.selectMainFont(boolean_);
+            }
+
+        });
+        INVERT_MOUSE = new BooleanOption("options.invertMouse", (options) -> {
+            return options.invertYMouse;
+        }, (options, boolean_) -> {
+            options.invertYMouse = boolean_;
+        });
+        REALMS_NOTIFICATIONS = new BooleanOption("options.realmsNotifications", (options) -> {
+            return options.realmsNotifications;
+        }, (options, boolean_) -> {
+            options.realmsNotifications = boolean_;
+        });
+        REDUCED_DEBUG_INFO = new BooleanOption("options.reducedDebugInfo", (options) -> {
+            return options.reducedDebugInfo;
+        }, (options, boolean_) -> {
+            options.reducedDebugInfo = boolean_;
+        });
+        SHOW_SUBTITLES = new BooleanOption("options.showSubtitles", (options) -> {
+            return options.showSubtitles;
+        }, (options, boolean_) -> {
+            options.showSubtitles = boolean_;
+        });
+        SNOOPER_ENABLED = new BooleanOption("options.snooper", (options) -> {
+            if (options.snooperEnabled) {
+            }
+
+            return false;
+        }, (options, boolean_) -> {
+            options.snooperEnabled = boolean_;
+        });
+        TOGGLE_CROUCH = new CycleOption("key.sneak", (options, integer) -> {
+            options.toggleCrouch = !options.toggleCrouch;
+        }, (options, cycleOption) -> {
+            return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.toggleCrouch ? "options.key.toggle" : "options.key.hold")));
+        });
+        TOGGLE_SPRINT = new CycleOption("key.sprint", (options, integer) -> {
+            options.toggleSprint = !options.toggleSprint;
+        }, (options, cycleOption) -> {
+            return cycleOption.createCaption().append((Component)(new TranslatableComponent(options.toggleSprint ? "options.key.toggle" : "options.key.hold")));
+        });
+        TOUCHSCREEN = new BooleanOption("options.touchscreen", (options) -> {
+            return options.touchscreen;
+        }, (options, boolean_) -> {
+            options.touchscreen = boolean_;
+        });
+        USE_FULLSCREEN = new BooleanOption("options.fullscreen", (options) -> {
+            return options.fullscreen;
+        }, (options, boolean_) -> {
+            options.fullscreen = boolean_;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.getWindow() != null && minecraft.getWindow().isFullscreen() != options.fullscreen) {
+                minecraft.getWindow().toggleFullScreen();
+                options.fullscreen = minecraft.getWindow().isFullscreen();
+            }
+
+        });
+        VIEW_BOBBING = new BooleanOption("options.viewBobbing", (options) -> {
+            return options.bobView;
+        }, (options, boolean_) -> {
+            options.bobView = boolean_;
+        });
     }
 }
 

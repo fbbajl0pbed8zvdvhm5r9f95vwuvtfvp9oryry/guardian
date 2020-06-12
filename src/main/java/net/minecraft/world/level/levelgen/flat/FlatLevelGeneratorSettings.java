@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.flat;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.util.Function3;
+import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -42,14 +42,20 @@ public class FlatLevelGeneratorSettings {
     public static final Codec<FlatLevelGeneratorSettings> CODEC = RecordCodecBuilder.create((instance) -> {
         RecordCodecBuilder var10001 = StructureSettings.CODEC.fieldOf("structures").forGetter(FlatLevelGeneratorSettings::structureSettings);
         RecordCodecBuilder var10002 = FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo);
-        MapCodec var10003 = Registry.BIOME.fieldOf("biome");
-        Logger var10005 = LOGGER;
-        var10005.getClass();
-        return instance.group(var10001, var10002, Codecs.withDefault(var10003, Util.prefix("Unknown biome, defaulting to plains", var10005::error), () -> {
+        RecordCodecBuilder var10003 = Codec.BOOL.fieldOf("lakes").withDefault((Object)false).forGetter((flatLevelGeneratorSettings) -> {
+            return flatLevelGeneratorSettings.addLakes;
+        });
+        RecordCodecBuilder var10004 = Codec.BOOL.fieldOf("features").withDefault((Object)false).forGetter((flatLevelGeneratorSettings) -> {
+            return flatLevelGeneratorSettings.decoration;
+        });
+        MapCodec var10005 = Registry.BIOME.fieldOf("biome");
+        Logger var10007 = LOGGER;
+        var10007.getClass();
+        return instance.group(var10001, var10002, var10003, var10004, Codecs.withDefault(var10005, Util.prefix("Unknown biome, defaulting to plains", var10007::error), () -> {
             return Biomes.PLAINS;
         }).forGetter((flatLevelGeneratorSettings) -> {
             return flatLevelGeneratorSettings.biome;
-        })).apply(instance, (Function3)(FlatLevelGeneratorSettings::new));
+        })).apply(instance, (Function5)(FlatLevelGeneratorSettings::new));
     }).stable();
     private static final ConfiguredFeature<?, ?> WATER_LAKE_COMPOSITE_FEATURE;
     private static final ConfiguredFeature<?, ?> LAVA_LAKE_COMPOSITE_FEATURE;
@@ -62,8 +68,16 @@ public class FlatLevelGeneratorSettings {
     private boolean decoration;
     private boolean addLakes;
 
-    public FlatLevelGeneratorSettings(StructureSettings structureSettings, List<FlatLayerInfo> list, Biome biome) {
+    public FlatLevelGeneratorSettings(StructureSettings structureSettings, List<FlatLayerInfo> list, boolean bl, boolean bl2, Biome biome) {
         this(structureSettings);
+        if (bl) {
+            this.setAddLakes();
+        }
+
+        if (bl2) {
+            this.setDecoration();
+        }
+
         this.layersInfo.addAll(list);
         this.updateLayers();
         this.biome = biome;
@@ -105,12 +119,10 @@ public class FlatLevelGeneratorSettings {
         return flatLevelGeneratorSettings;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setDecoration() {
         this.decoration = true;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setAddLakes() {
         this.addLakes = true;
     }

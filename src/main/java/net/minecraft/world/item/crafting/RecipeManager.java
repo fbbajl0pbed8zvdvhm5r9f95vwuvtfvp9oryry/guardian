@@ -75,6 +75,12 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         }).findFirst();
     }
 
+    public <C extends Container, T extends Recipe<C>> List<T> getAllRecipesFor(RecipeType<T> recipeType) {
+        return (List)this.byType(recipeType).values().stream().map((recipe) -> {
+            return recipe;
+        }).collect(Collectors.toList());
+    }
+
     public <C extends Container, T extends Recipe<C>> List<T> getRecipesFor(RecipeType<T> recipeType, C container, Level level) {
         return (List)this.byType(recipeType).values().stream().flatMap((recipe) -> {
             return Util.toStream(recipeType.tryMatch(recipe, level, container));
