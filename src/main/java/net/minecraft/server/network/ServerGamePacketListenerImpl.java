@@ -1227,8 +1227,11 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
                     this.player.attack(entity);
                 }
 
-                if (optional.isPresent() && optional.get().shouldSwing()) {
-                    this.player.swing(interactionHand, true);
+                if (optional.isPresent() && optional.get().consumesAction()) {
+                    CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(this.player, this.player.getItemInHand(interactionHand), entity);
+                    if (optional.get().shouldSwing()) {
+                        this.player.swing(interactionHand, true);
+                    }
                 }
             }
         }
