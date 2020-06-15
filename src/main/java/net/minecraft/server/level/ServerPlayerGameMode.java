@@ -30,6 +30,7 @@ public class ServerPlayerGameMode {
     public ServerLevel level;
     public ServerPlayer player;
     private GameType gameModeForPlayer;
+    private GameType previousGameModeForPlayer;
     private boolean isDestroyingBlock;
     private int destroyProgressStart;
     private BlockPos destroyPos;
@@ -41,6 +42,7 @@ public class ServerPlayerGameMode {
 
     public ServerPlayerGameMode(ServerLevel serverLevel) {
         this.gameModeForPlayer = GameType.NOT_SET;
+        this.previousGameModeForPlayer = GameType.NOT_SET;
         this.destroyPos = BlockPos.ZERO;
         this.delayedDestroyPos = BlockPos.ZERO;
         this.lastSentState = -1;
@@ -48,6 +50,11 @@ public class ServerPlayerGameMode {
     }
 
     public void setGameModeForPlayer(GameType gameType) {
+        this.setGameModeForPlayer(gameType, gameType != this.gameModeForPlayer ? this.gameModeForPlayer : this.previousGameModeForPlayer);
+    }
+
+    public void setGameModeForPlayer(GameType gameType, GameType gameType2) {
+        this.previousGameModeForPlayer = gameType2;
         this.gameModeForPlayer = gameType;
         gameType.updatePlayerAbilities(this.player.abilities);
         this.player.onUpdateAbilities();
@@ -57,6 +64,10 @@ public class ServerPlayerGameMode {
 
     public GameType getGameModeForPlayer() {
         return this.gameModeForPlayer;
+    }
+
+    public GameType getPreviousGameModeForPlayer() {
+        return this.previousGameModeForPlayer;
     }
 
     public boolean isSurvival() {

@@ -19,10 +19,6 @@ public class RedstoneLampBlock extends Block {
         this.registerDefaultState((BlockState)this.defaultBlockState().setValue(LIT, false));
     }
 
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        super.onPlace(blockState, level, blockPos, blockState2, bl);
-    }
-
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         return (BlockState)this.defaultBlockState().setValue(LIT, blockPlaceContext.getLevel().hasNeighborSignal(blockPlaceContext.getClickedPos()));

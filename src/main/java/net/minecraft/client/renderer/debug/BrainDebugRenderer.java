@@ -302,13 +302,9 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             while(var4.hasNext()) {
                 BlockPos blockPos = (BlockPos)var4.next();
                 if (!this.pois.containsKey(blockPos)) {
-                    List<String> list = (List)map.get(blockPos);
-                    if (list == null) {
-                        list = Lists.newArrayList();
-                        map.put(blockPos, list);
-                    }
-
-                    ((List)list).add(brainDump.name);
+                    ((List)map.computeIfAbsent(blockPos, (blockPosx) -> {
+                        return Lists.newArrayList();
+                    })).add(brainDump.name);
                 }
             }
         }

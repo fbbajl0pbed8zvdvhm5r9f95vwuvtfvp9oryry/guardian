@@ -50,6 +50,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -155,6 +156,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
 
         PiglinAi.initMemories(this);
         this.populateDefaultEquipmentSlots(difficultyInstance);
+        this.populateDefaultEquipmentEnchantments(difficultyInstance);
         return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
@@ -264,7 +266,6 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.getBrain().tick((ServerLevel)this.level, this);
         this.level.getProfiler().pop();
         PiglinAi.updateActivity(this);
-        PiglinAi.maybePlayActivitySound(this);
         if (this.isConverting()) {
             ++this.timeInOverworld;
         } else {
@@ -272,7 +273,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         }
 
         if (this.timeInOverworld > 300) {
-            this.playConvertedSound();
+            this.playSound(SoundEvents.PIGLIN_CONVERTED_TO_ZOMBIFIED);
             this.finishConversion((ServerLevel)this.level);
         }
 
@@ -313,16 +314,14 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     public PiglinArmPose getArmPose() {
         if (this.isDancing()) {
             return Piglin.PiglinArmPose.DANCING;
-        } else if (this.swinging) {
-            return Piglin.PiglinArmPose.DEFAULT;
         } else if (PiglinAi.isLovedItem(this.getOffhandItem().getItem())) {
             return Piglin.PiglinArmPose.ADMIRING_ITEM;
+        } else if (this.isAggressive() && this.isHoldingMeleeWeapon()) {
+            return Piglin.PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON;
         } else if (this.isChargingCrossbow()) {
             return Piglin.PiglinArmPose.CROSSBOW_CHARGE;
-        } else if (this.isAggressive() && this.isHolding(Items.CROSSBOW)) {
-            return Piglin.PiglinArmPose.CROSSBOW_HOLD;
         } else {
-            return this.isAggressive() && this.isHoldingMeleeWeapon() ? Piglin.PiglinArmPose.ATTACKING_WITH_MELEE_WEAPON : Piglin.PiglinArmPose.DEFAULT;
+            return this.isAggressive() && this.isHolding(Items.CROSSBOW) ? Piglin.PiglinArmPose.CROSSBOW_HOLD : Piglin.PiglinArmPose.DEFAULT;
         }
     }
 
@@ -388,14 +387,18 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     }
 
     protected boolean canReplaceCurrentItem(ItemStack itemStack, ItemStack itemStack2) {
-        boolean bl = PiglinAi.isLovedItem(itemStack.getItem()) || itemStack.getItem() == Items.CROSSBOW;
-        boolean bl2 = PiglinAi.isLovedItem(itemStack2.getItem()) || itemStack2.getItem() == Items.CROSSBOW;
-        if (bl && !bl2) {
-            return true;
-        } else if (!bl && bl2) {
+        if (EnchantmentHelper.hasBindingCurse(itemStack2)) {
             return false;
         } else {
-            return this.isAdult() && itemStack.getItem() != Items.CROSSBOW && itemStack2.getItem() == Items.CROSSBOW ? false : super.canReplaceCurrentItem(itemStack, itemStack2);
+            boolean bl = PiglinAi.isLovedItem(itemStack.getItem()) || itemStack.getItem() == Items.CROSSBOW;
+            boolean bl2 = PiglinAi.isLovedItem(itemStack2.getItem()) || itemStack2.getItem() == Items.CROSSBOW;
+            if (bl && !bl2) {
+                return true;
+            } else if (!bl && bl2) {
+                return false;
+            } else {
+                return this.isAdult() && itemStack.getItem() != Items.CROSSBOW && itemStack2.getItem() == Items.CROSSBOW ? false : super.canReplaceCurrentItem(itemStack, itemStack2);
+            }
         }
     }
 
@@ -418,7 +421,7 @@ public class Piglin extends Monster implements CrossbowAttackMob {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIGLIN_AMBIENT;
+        return this.level.isClientSide ? null : (SoundEvent)PiglinAi.getSoundForCurrentActivity(this).orElse((Object)null);
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {
@@ -433,35 +436,8 @@ public class Piglin extends Monster implements CrossbowAttackMob {
         this.playSound(SoundEvents.PIGLIN_STEP, 0.15F, 1.0F);
     }
 
-    protected void playAdmiringSound() {
-        this.playSound(SoundEvents.PIGLIN_ADMIRING_ITEM, 1.0F, this.getVoicePitch());
-    }
-
-    public void playAmbientSound() {
-        if (PiglinAi.isIdle(this)) {
-            super.playAmbientSound();
-        }
-
-    }
-
-    protected void playAngrySound() {
-        this.playSound(SoundEvents.PIGLIN_ANGRY, 1.0F, this.getVoicePitch());
-    }
-
-    protected void playCelebrateSound() {
-        this.playSound(SoundEvents.PIGLIN_CELEBRATE, 1.0F, this.getVoicePitch());
-    }
-
-    protected void playRetreatSound() {
-        this.playSound(SoundEvents.PIGLIN_RETREAT, 1.0F, this.getVoicePitch());
-    }
-
-    protected void playJealousSound() {
-        this.playSound(SoundEvents.PIGLIN_JEALOUS, 1.0F, this.getVoicePitch());
-    }
-
-    private void playConvertedSound() {
-        this.playSound(SoundEvents.PIGLIN_CONVERTED_TO_ZOMBIFIED, 1.0F, this.getVoicePitch());
+    protected void playSound(SoundEvent soundEvent) {
+        this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
     }
 
     protected void sendDebugPackets() {

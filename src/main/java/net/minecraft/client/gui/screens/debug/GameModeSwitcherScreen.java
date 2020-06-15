@@ -29,7 +29,7 @@ public class GameModeSwitcherScreen extends Screen {
     private static final ResourceLocation GAMEMODE_SWITCHER_LOCATION = new ResourceLocation("textures/gui/container/gamemode_switcher.png");
     private static final int ALL_SLOTS_WIDTH = GameModeSwitcherScreen.GameModeIcon.values().length * 30 - 5;
     private static final Component SELECT_KEY;
-    private final Optional<GameModeIcon> previousHovered;
+    private final Optional<GameModeIcon> previousHovered = GameModeSwitcherScreen.GameModeIcon.getFromGameType(this.getDefaultSelected());
     private Optional<GameModeIcon> currentlyHovered = Optional.empty();
     private int firstMouseX;
     private int firstMouseY;
@@ -38,7 +38,20 @@ public class GameModeSwitcherScreen extends Screen {
 
     public GameModeSwitcherScreen() {
         super(NarratorChatListener.NO_TITLE);
-        this.previousHovered = GameModeSwitcherScreen.GameModeIcon.getFromGameType(Minecraft.getInstance().gameMode.getPrevPlayerMode());
+    }
+
+    private GameType getDefaultSelected() {
+        GameType gameType = Minecraft.getInstance().gameMode.getPlayerMode();
+        GameType gameType2 = Minecraft.getInstance().gameMode.getPreviousPlayerMode();
+        if (gameType2 == GameType.NOT_SET) {
+            if (gameType == GameType.CREATIVE) {
+                gameType2 = GameType.SURVIVAL;
+            } else {
+                gameType2 = GameType.CREATIVE;
+            }
+        }
+
+        return gameType2;
     }
 
     protected void init() {

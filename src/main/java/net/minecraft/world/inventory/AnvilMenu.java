@@ -145,7 +145,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                     boolean bl3 = false;
                     Iterator var23 = map2.keySet().iterator();
 
-                    label160:
+                    label155:
                     while(true) {
                         Enchantment enchantment;
                         do {
@@ -155,13 +155,13 @@ public class AnvilMenu extends ItemCombinerMenu {
                                     this.cost.set(0);
                                     return;
                                 }
-                                break label160;
+                                break label155;
                             }
 
                             enchantment = (Enchantment)var23.next();
                         } while(enchantment == null);
 
-                        int t = map.containsKey(enchantment) ? (Integer)map.get(enchantment) : 0;
+                        int t = (Integer)map.getOrDefault(enchantment, 0);
                         int u = (Integer)map2.get(enchantment);
                         u = t == u ? u + 1 : Math.max(u, t);
                         boolean bl4 = enchantment.canEnchant(itemStack);

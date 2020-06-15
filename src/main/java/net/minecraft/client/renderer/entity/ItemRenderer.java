@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
@@ -109,7 +110,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
             bakedModel.getTransforms().getTransform(transformType).apply(bl, poseStack);
             poseStack.translate(-0.5, -0.5, -0.5);
-            if (!bakedModel.isCustomRenderer() && (itemStack.getItem() != Items.TRIDENT || bl2)) {
+            if (bakedModel.isCustomRenderer() || itemStack.getItem() == Items.TRIDENT && !bl2) {
+                BlockEntityWithoutLevelRenderer.instance.renderByItem(itemStack, transformType, poseStack, multiBufferSource, i, j);
+            } else {
                 boolean bl4;
                 if (transformType != ItemTransforms.TransformType.GUI && !transformType.firstPerson() && itemStack.getItem() instanceof BlockItem) {
                     Block block = ((BlockItem)itemStack.getItem()).getBlock();
@@ -120,15 +123,29 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl4);
                 VertexConsumer vertexConsumer2;
-                if (bl4) {
+                if (itemStack.getItem() == Items.COMPASS && itemStack.hasFoil()) {
+                    poseStack.pushPose();
+                    PoseStack.Pose pose = poseStack.last();
+                    if (transformType == ItemTransforms.TransformType.GUI) {
+                        pose.pose().multiply(0.5F);
+                    } else if (transformType.firstPerson()) {
+                        pose.pose().multiply(0.75F);
+                    }
+
+                    if (bl4) {
+                        vertexConsumer2 = getCompassFoilBufferDirect(multiBufferSource, renderType, pose);
+                    } else {
+                        vertexConsumer2 = getCompassFoilBuffer(multiBufferSource, renderType, pose);
+                    }
+
+                    poseStack.popPose();
+                } else if (bl4) {
                     vertexConsumer2 = getFoilBufferDirect(multiBufferSource, renderType, true, itemStack.hasFoil());
                 } else {
                     vertexConsumer2 = getFoilBuffer(multiBufferSource, renderType, true, itemStack.hasFoil());
                 }
 
                 this.renderModelLists(bakedModel, itemStack, i, j, poseStack, vertexConsumer2);
-            } else {
-                BlockEntityWithoutLevelRenderer.instance.renderByItem(itemStack, transformType, poseStack, multiBufferSource, i, j);
             }
 
             poseStack.popPose();
@@ -137,6 +154,14 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     public static VertexConsumer getArmorFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {
         return bl2 ? VertexMultiConsumer.create(multiBufferSource.getBuffer(bl ? RenderType.armorGlint() : RenderType.armorEntityGlint()), multiBufferSource.getBuffer(renderType)) : multiBufferSource.getBuffer(renderType);
+    }
+
+    public static VertexConsumer getCompassFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, PoseStack.Pose pose) {
+        return VertexMultiConsumer.create(new SheetedDecalTextureGenerator(multiBufferSource.getBuffer(RenderType.glint()), pose.pose(), pose.normal()), multiBufferSource.getBuffer(renderType));
+    }
+
+    public static VertexConsumer getCompassFoilBufferDirect(MultiBufferSource multiBufferSource, RenderType renderType, PoseStack.Pose pose) {
+        return VertexMultiConsumer.create(new SheetedDecalTextureGenerator(multiBufferSource.getBuffer(RenderType.glintDirect()), pose.pose(), pose.normal()), multiBufferSource.getBuffer(renderType));
     }
 
     public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {

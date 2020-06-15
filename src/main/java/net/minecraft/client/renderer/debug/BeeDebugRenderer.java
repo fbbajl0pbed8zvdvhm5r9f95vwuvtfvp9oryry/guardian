@@ -119,7 +119,9 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
         this.beeInfosPerEntity.values().forEach((beeInfo) -> {
             beeInfo.blacklistedHives.forEach((blockPos) -> {
-                addBeeToSetInMap(map, beeInfo, blockPos);
+                ((Set)map.computeIfAbsent(blockPos, (blockPosx) -> {
+                    return Sets.newHashSet();
+                })).add(beeInfo.getUuid());
             });
         });
         return map;
@@ -128,13 +130,9 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private void renderFlowerInfos() {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
         this.beeInfosPerEntity.values().stream().filter(BeeInfo::hasFlower).forEach((beeInfo) -> {
-            Set<UUID> set = (Set)map.get(beeInfo.flowerPos);
-            if (set == null) {
-                set = Sets.newHashSet();
-                map.put(beeInfo.flowerPos, set);
-            }
-
-            ((Set)set).add(beeInfo.getUuid());
+            ((Set)map.computeIfAbsent(beeInfo.flowerPos, (blockPos) -> {
+                return Sets.newHashSet();
+            })).add(beeInfo.getUuid());
         });
         map.entrySet().forEach((entry) -> {
             BlockPos blockPos = (BlockPos)entry.getKey();
@@ -154,16 +152,6 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         } else {
             return collection.size() > 3 ? "" + collection.size() + " bees" : ((Set)collection.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet())).toString();
         }
-    }
-
-    private static void addBeeToSetInMap(Map<BlockPos, Set<UUID>> map, BeeInfo beeInfo, BlockPos blockPos) {
-        Set<UUID> set = (Set)map.get(blockPos);
-        if (set == null) {
-            set = Sets.newHashSet();
-            map.put(blockPos, set);
-        }
-
-        ((Set)set).add(beeInfo.getUuid());
     }
 
     private static void highlightHive(BlockPos blockPos) {
@@ -303,13 +291,9 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         while(var2.hasNext()) {
             BeeInfo beeInfo = (BeeInfo)var2.next();
             if (beeInfo.hivePos != null && !this.hives.containsKey(beeInfo.hivePos)) {
-                List<String> list = (List)map.get(beeInfo.hivePos);
-                if (list == null) {
-                    list = Lists.newArrayList();
-                    map.put(beeInfo.hivePos, list);
-                }
-
-                ((List)list).add(beeInfo.getName());
+                ((List)map.computeIfAbsent(beeInfo.hivePos, (blockPos) -> {
+                    return Lists.newArrayList();
+                })).add(beeInfo.getName());
             }
         }
 

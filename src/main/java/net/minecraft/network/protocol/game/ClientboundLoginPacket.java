@@ -20,6 +20,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
     private long seed;
     private boolean hardcore;
     private GameType gameType;
+    private GameType previousGameType;
     private Set<ResourceKey<Level>> levels;
     private RegistryAccess.RegistryHolder registryHolder;
     private ResourceKey<DimensionType> dimensionType;
@@ -34,7 +35,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
     public ClientboundLoginPacket() {
     }
 
-    public ClientboundLoginPacket(int i, GameType gameType, long l, boolean bl, Set<ResourceKey<Level>> set, RegistryAccess.RegistryHolder registryHolder, ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, int j, int k, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
+    public ClientboundLoginPacket(int i, GameType gameType, GameType gameType2, long l, boolean bl, Set<ResourceKey<Level>> set, RegistryAccess.RegistryHolder registryHolder, ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, int j, int k, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
         this.playerId = i;
         this.levels = set;
         this.registryHolder = registryHolder;
@@ -42,6 +43,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         this.dimension = resourceKey2;
         this.seed = l;
         this.gameType = gameType;
+        this.previousGameType = gameType2;
         this.maxPlayers = j;
         this.hardcore = bl;
         this.chunkRadius = k;
@@ -57,6 +59,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         this.hardcore = (i & 8) == 8;
         i &= -9;
         this.gameType = GameType.byId(i);
+        this.previousGameType = GameType.byId(friendlyByteBuf.readUnsignedByte());
         int j = friendlyByteBuf.readVarInt();
         this.levels = Sets.newHashSet();
 
@@ -84,6 +87,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         }
 
         friendlyByteBuf.writeByte(i);
+        friendlyByteBuf.writeByte(this.previousGameType.getId());
         friendlyByteBuf.writeVarInt(this.levels.size());
         Iterator var3 = this.levels.iterator();
 
@@ -126,6 +130,11 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
     @Environment(EnvType.CLIENT)
     public GameType getGameType() {
         return this.gameType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public GameType getPreviousGameType() {
+        return this.previousGameType;
     }
 
     @Environment(EnvType.CLIENT)

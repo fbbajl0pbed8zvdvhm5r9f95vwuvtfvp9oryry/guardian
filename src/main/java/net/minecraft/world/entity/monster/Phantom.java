@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster;
 
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -217,9 +219,7 @@ public class Phantom extends FlyingMob implements Enemy {
                 this.nextScanTick = 60;
                 List<Player> list = Phantom.this.level.getNearbyPlayers(this.attackTargeting, Phantom.this, Phantom.this.getBoundingBox().inflate(16.0, 64.0, 16.0));
                 if (!list.isEmpty()) {
-                    list.sort((playerx, player2) -> {
-                        return playerx.getY() > player2.getY() ? -1 : 1;
-                    });
+                    list.sort(Comparator.comparing(Entity::getY).reversed());
                     Iterator var2 = list.iterator();
 
                     while(var2.hasNext()) {

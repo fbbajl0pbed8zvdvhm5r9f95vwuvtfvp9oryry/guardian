@@ -42,6 +42,22 @@ public class EntityPredicate {
     @Nullable
     private final ResourceLocation catType;
 
+    private EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
+        this.entityType = entityTypePredicate;
+        this.distanceToPlayer = distancePredicate;
+        this.location = locationPredicate;
+        this.effects = mobEffectsPredicate;
+        this.nbt = nbtPredicate;
+        this.flags = entityFlagsPredicate;
+        this.equipment = entityEquipmentPredicate;
+        this.player = playerPredicate;
+        this.fishingHook = fishingHookPredicate;
+        this.vehicle = this;
+        this.targetedEntity = this;
+        this.team = string;
+        this.catType = resourceLocation;
+    }
+
     private EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, EntityPredicate entityPredicate, EntityPredicate entityPredicate2, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
         this.entityType = entityTypePredicate;
         this.distanceToPlayer = distancePredicate;
@@ -161,7 +177,7 @@ public class EntityPredicate {
     }
 
     static {
-        ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, FishingHookPredicate.ANY, ANY, ANY, (String)null, (ResourceLocation)null);
+        ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, FishingHookPredicate.ANY, (String)null, (ResourceLocation)null);
     }
 
     public static class Composite {

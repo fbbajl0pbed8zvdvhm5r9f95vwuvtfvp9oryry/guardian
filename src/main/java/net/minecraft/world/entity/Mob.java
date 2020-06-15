@@ -1414,6 +1414,11 @@ public abstract class Mob extends LivingEntity {
 
     }
 
+    protected void removeAfterChangingDimensions() {
+        super.removeAfterChangingDimensions();
+        this.dropLeash(true, false);
+    }
+
     static {
         DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
     }
