@@ -145,7 +145,7 @@ public class AnvilMenu extends ItemCombinerMenu {
 
                     for (Enchantment enchantment : map2.keySet()) {
                         if (enchantment != null) {
-                            int t = map.containsKey(enchantment) ? map.get(enchantment) : 0;
+                            int t = map.getOrDefault(enchantment, 0);
                             int u = map2.get(enchantment);
                             u = t == u ? u + 1 : Math.max(u, t);
                             boolean bl4 = enchantment.canEnchant(itemStack);

@@ -76,6 +76,11 @@ public class Sound implements Weighted<Sound> {
         return this.attenuationDistance;
     }
 
+    @Override
+    public String toString() {
+        return "Sound[" + this.location + "]";
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Type {
         FILE("file"),
