@@ -28,18 +28,9 @@ public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
     }
 
     public void addNeighborUpdate(long time, BlockPos pos) {
-        Map<BlockPos, Integer> map = this.neighborUpdates.get(time);
-        if (map == null) {
-            map = Maps.newHashMap();
-            this.neighborUpdates.put(time, map);
-        }
-
-        Integer integer = map.get(pos);
-        if (integer == null) {
-            integer = 0;
-        }
-
-        map.put(pos, integer + 1);
+        Map<BlockPos, Integer> map = this.neighborUpdates.computeIfAbsent(time, long_ -> Maps.newHashMap());
+        int i = map.getOrDefault(pos, 0);
+        map.put(pos, i + 1);
     }
 
     @Override

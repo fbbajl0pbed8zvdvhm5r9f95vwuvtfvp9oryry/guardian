@@ -102,5 +102,10 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     public boolean isLooping() {
         return this.looping;
     }
+
+    @Override
+    public String toString() {
+        return "SoundInstance[" + this.id + "]";
+    }
 }
 

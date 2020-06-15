@@ -74,6 +74,11 @@ public class Sound implements SoundContainer<Sound> {
         return this.attenuation;
     }
 
+    @Override
+    public String toString() {
+        return "Sound[" + this.id + "]";
+    }
+
     @Environment(EnvType.CLIENT)
     public enum RegistrationType {
         FILE("file"),

@@ -122,7 +122,7 @@ public class BuiltinModelItemRenderer {
                 VertexConsumer vertexConsumer = spriteIdentifier.getSprite()
                     .getTextureSpecificVertexConsumer(
                         ItemRenderer.method_29711(
-                            vertexConsumerProvider, this.modelShield.getLayer(spriteIdentifier.getAtlasId()), false, stack.hasEnchantmentGlint()
+                            vertexConsumerProvider, this.modelShield.getLayer(spriteIdentifier.getAtlasId()), true, stack.hasEnchantmentGlint()
                         )
                     );
                 this.modelShield.method_23775().render(matrixStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, 1.0F);

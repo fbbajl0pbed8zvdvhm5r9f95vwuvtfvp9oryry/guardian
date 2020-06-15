@@ -185,7 +185,7 @@ public class PistonBlock extends FacingBlock {
                 pos, PistonExtensionBlock.createBlockEntityPiston(this.getDefaultState().with(FACING, Direction.byId(data & 7)), direction, false, true)
             );
             world.updateNeighbors(pos, blockState.getBlock());
-            blockState.updateNeighbors(world, pos, 2);
+            blockState.method_30101(world, pos, 2);
             if (this.sticky) {
                 BlockPos blockPos = pos.add(direction.getOffsetX() * 2, direction.getOffsetY() * 2, direction.getOffsetZ() * 2);
                 BlockState blockState2 = world.getBlockState(blockPos);
@@ -327,9 +327,9 @@ public class PistonBlock extends FacingBlock {
         for (Entry<BlockPos, BlockState> entry : map.entrySet()) {
             BlockPos blockPos6 = entry.getKey();
             BlockState blockState7 = entry.getValue();
-            blockState7.prepare(world, blockPos6, 2);
-            blockState6.updateNeighbors(world, blockPos6, 2);
-            blockState6.prepare(world, blockPos6, 2);
+            blockState7.method_30102(world, blockPos6, 2);
+            blockState6.method_30101(world, blockPos6, 2);
+            blockState6.method_30102(world, blockPos6, 2);
         }
 
         j = 0;
@@ -337,7 +337,7 @@ public class PistonBlock extends FacingBlock {
         for (int m = list3.size() - 1; m >= 0; m--) {
             BlockState blockState8 = blockStates[j++];
             BlockPos blockPos7 = list3.get(m);
-            blockState8.prepare(world, blockPos7, 2);
+            blockState8.method_30102(world, blockPos7, 2);
             world.updateNeighborsAlways(blockPos7, blockState8.getBlock());
         }
 

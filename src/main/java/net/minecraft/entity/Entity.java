@@ -2183,7 +2183,7 @@ public abstract class Entity implements Nameable, CommandOutput {
                 }
             }
 
-            this.removed = true;
+            this.method_30076();
             this.world.getProfiler().pop();
             ((ServerWorld)this.world).resetIdleTimeout();
             serverWorld.resetIdleTimeout();
@@ -2192,6 +2192,10 @@ public abstract class Entity implements Nameable, CommandOutput {
         } else {
             return null;
         }
+    }
+
+    protected void method_30076() {
+        this.removed = true;
     }
 
     public boolean canUsePortals() {
@@ -2237,14 +2241,14 @@ public abstract class Entity implements Nameable, CommandOutput {
         section.add("Entity's Vehicle", () -> this.getVehicle().toString());
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean doesRenderOnFire() {
-        return this.isOnFire() && !this.isSpectator();
-    }
-
     public void setUuid(UUID uuid) {
         this.uuid = uuid;
         this.uuidString = this.uuid.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean doesRenderOnFire() {
+        return this.isOnFire() && !this.isSpectator();
     }
 
     public UUID getUuid() {
@@ -2263,12 +2267,6 @@ public abstract class Entity implements Nameable, CommandOutput {
         return true;
     }
 
-    @Override
-    public Text getDisplayName() {
-        return Team.modifyText(this.getScoreboardTeam(), this.getName())
-            .styled(style -> style.setHoverEvent(this.getHoverEvent()).withInsertion(this.getUuidAsString()));
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getRenderDistanceMultiplier() {
         return renderDistanceMultiplier;
@@ -2277,6 +2275,12 @@ public abstract class Entity implements Nameable, CommandOutput {
     @Environment(EnvType.CLIENT)
     public static void setRenderDistanceMultiplier(double value) {
         renderDistanceMultiplier = value;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return Team.modifyText(this.getScoreboardTeam(), this.getName())
+            .styled(style -> style.setHoverEvent(this.getHoverEvent()).withInsertion(this.getUuidAsString()));
     }
 
     public void setCustomName(@Nullable Text name) {
@@ -2326,15 +2330,15 @@ public abstract class Entity implements Nameable, CommandOutput {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderName() {
+        return this.isCustomNameVisible();
+    }
+
     public void onTrackedDataSet(TrackedData<?> data) {
         if (POSE.equals(data)) {
             this.calculateDimensions();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderName() {
-        return this.isCustomNameVisible();
     }
 
     public void calculateDimensions() {
@@ -2382,17 +2386,17 @@ public abstract class Entity implements Nameable, CommandOutput {
         return this.entityBounds;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Box getVisibilityBoundingBox() {
-        return this.getBoundingBox();
-    }
-
     protected Box calculateBoundsForPose(EntityPose pos) {
         EntityDimensions entityDimensions = this.getDimensions(pos);
         float f = entityDimensions.width / 2.0F;
         Vec3d vec3d = new Vec3d(this.getX() - f, this.getY(), this.getZ() - f);
         Vec3d vec3d2 = new Vec3d(this.getX() + f, this.getY() + entityDimensions.height, this.getZ() + f);
         return new Box(vec3d, vec3d2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Box getVisibilityBoundingBox() {
+        return this.getBoundingBox();
     }
 
     public void setBoundingBox(Box boundingBox) {
@@ -2403,22 +2407,22 @@ public abstract class Entity implements Nameable, CommandOutput {
         return dimensions.height * 0.85F;
     }
 
-    public final float getStandingEyeHeight() {
-        return this.standingEyeHeight;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getEyeHeight(EntityPose pose) {
         return this.getEyeHeight(pose, this.getDimensions(pose));
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d method_29919() {
-        return new Vec3d(0.0, this.getStandingEyeHeight(), this.getWidth() * 0.4F);
+    public final float getStandingEyeHeight() {
+        return this.standingEyeHeight;
     }
 
     public boolean equip(int slot, ItemStack item) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d method_29919() {
+        return new Vec3d(0.0, this.getStandingEyeHeight(), this.getWidth() * 0.4F);
     }
 
     @Override
@@ -2580,6 +2584,11 @@ public abstract class Entity implements Nameable, CommandOutput {
         return this.getRootVehicle() == entity.getRootVehicle();
     }
 
+    public boolean isLogicalSideForUpdatingMovement() {
+        Entity entity = this.getPrimaryPassenger();
+        return entity instanceof PlayerEntity ? ((PlayerEntity)entity).isMainPlayer() : !this.world.isClient;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasPassengerDeep(Entity passenger) {
         for (Entity entity : this.getPassengerList()) {
@@ -2593,11 +2602,6 @@ public abstract class Entity implements Nameable, CommandOutput {
         }
 
         return false;
-    }
-
-    public boolean isLogicalSideForUpdatingMovement() {
-        Entity entity = this.getPrimaryPassenger();
-        return entity instanceof PlayerEntity ? ((PlayerEntity)entity).isMainPlayer() : !this.world.isClient;
     }
 
     protected static Vec3d getPassengerDismountOffset(double vehicleWidth, double passengerWidth, float passengerYaw) {
@@ -2732,7 +2736,14 @@ public abstract class Entity implements Nameable, CommandOutput {
                 vec3d = vec3d.normalize();
             }
 
-            this.setVelocity(this.getVelocity().add(vec3d.multiply(d)));
+            Vec3d vec3d3 = this.getVelocity();
+            vec3d = vec3d.multiply(d * 1.0);
+            double g = 0.003;
+            if (Math.abs(vec3d3.x) < 0.003 && Math.abs(vec3d3.z) < 0.003 && vec3d.length() < 0.0045000000000000005) {
+                vec3d = vec3d.normalize().multiply(0.0045000000000000005);
+            }
+
+            this.setVelocity(this.getVelocity().add(vec3d));
         }
 
         this.fluidHeight.put(tag, e);
