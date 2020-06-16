@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5407;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.hud.ChatHud;
@@ -246,12 +247,20 @@ public abstract class Option {
     public static final CyclingOption GRAPHICS = new CyclingOption(
         "options.graphics",
         (options, count) -> {
-            options.graphicsMode = options.graphicsMode.next();
-            if (options.graphicsMode == GraphicsMode.FABULOUS && !GlStateManager.supportsGl30()) {
-                options.graphicsMode = GraphicsMode.FAST;
-            }
+            MinecraftClient minecraftClient = MinecraftClient.getInstance();
+            class_5407 singlePreparationResourceReloadListener = minecraftClient.method_30049();
+            if (options.graphicsMode == GraphicsMode.FANCY && singlePreparationResourceReloadListener.method_30137()) {
+                singlePreparationResourceReloadListener.method_30138();
+            } else {
+                options.graphicsMode = options.graphicsMode.next();
+                if (options.graphicsMode == GraphicsMode.FABULOUS && (!GlStateManager.supportsGl30() || singlePreparationResourceReloadListener.method_30142())
+                    )
+                 {
+                    options.graphicsMode = GraphicsMode.FAST;
+                }
 
-            MinecraftClient.getInstance().worldRenderer.reload();
+                minecraftClient.worldRenderer.reload();
+            }
         },
         (options, cyclingOption) -> {
             switch (options.graphicsMode) {

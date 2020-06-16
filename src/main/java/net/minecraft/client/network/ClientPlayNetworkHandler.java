@@ -776,6 +776,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 blockEntity.fromTag(this.world.getBlockState(blockPos), compoundTag);
             }
         }
+
+        if (!packet.method_30144()) {
+            this.world.getLightingProvider().setLightEnabled(worldChunk.getPos(), false);
+            int l = packet.getVerticalStripBitmask();
+
+            for (int m = 0; m < 16; m++) {
+                if ((l & 1 << m) != 0) {
+                    this.world.getLightingProvider().queueData(LightType.BLOCK, ChunkSectionPos.from(worldChunk.getPos(), m), new ChunkNibbleArray(), false);
+                    this.world.getLightingProvider().queueData(LightType.SKY, ChunkSectionPos.from(worldChunk.getPos(), m), new ChunkNibbleArray(), false);
+                }
+            }
+
+            this.world.getLightingProvider().doLightUpdates(Integer.MAX_VALUE, true, true);
+            this.world.getLightingProvider().setLightEnabled(worldChunk.getPos(), true);
+            worldChunk.getLightSourcesStream()
+                .forEach(blockPosx -> this.world.getLightingProvider().addLightSource(blockPosx, worldChunk.getLuminance(blockPosx)));
+        }
     }
 
     @Override
@@ -1264,7 +1281,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         Entity entity = this.world.getEntityById(packet.getId());
         if (entity != null) {
-            entity.equipStack(packet.getSlot(), packet.getStack());
+            packet.method_30145().forEach(pair -> entity.equipStack(pair.getFirst(), pair.getSecond()));
         }
     }
 
