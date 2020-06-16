@@ -156,7 +156,7 @@ import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEquippedItemPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
@@ -794,6 +794,22 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 blockEntity.load(this.level.getBlockState(blockPos), compoundTag);
             }
         }
+
+        if (!clientboundLevelChunkPacket.forgetOldData()) {
+            this.level.getLightEngine().enableLightSources(levelChunk.getPos(), false);
+            int l = clientboundLevelChunkPacket.getAvailableSections();
+
+            for (int m = 0; m < 16; m++) {
+                if ((l & 1 << m) != 0) {
+                    this.level.getLightEngine().queueSectionData(LightLayer.BLOCK, SectionPos.of(levelChunk.getPos(), m), new DataLayer(), false);
+                    this.level.getLightEngine().queueSectionData(LightLayer.SKY, SectionPos.of(levelChunk.getPos(), m), new DataLayer(), false);
+                }
+            }
+
+            this.level.getLightEngine().runUpdates(Integer.MAX_VALUE, true, true);
+            this.level.getLightEngine().enableLightSources(levelChunk.getPos(), true);
+            levelChunk.getLights().forEach(blockPosx -> this.level.getLightEngine().onBlockEmissionIncrease(blockPosx, levelChunk.getLightEmission(blockPosx)));
+        }
     }
 
     @Override
@@ -1291,11 +1307,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
     }
 
     @Override
-    public void handleSetEquippedItem(ClientboundSetEquippedItemPacket clientboundSetEquippedItemPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetEquippedItemPacket, this, this.minecraft);
-        Entity entity = this.level.getEntity(clientboundSetEquippedItemPacket.getEntity());
+    public void handleSetEquipment(ClientboundSetEquipmentPacket clientboundSetEquipmentPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundSetEquipmentPacket, this, this.minecraft);
+        Entity entity = this.level.getEntity(clientboundSetEquipmentPacket.getEntity());
         if (entity != null) {
-            entity.setItemSlot(clientboundSetEquippedItemPacket.getSlot(), clientboundSetEquippedItemPacket.getItem());
+            clientboundSetEquipmentPacket.getSlots().forEach(pair -> entity.setItemSlot(pair.getFirst(), pair.getSecond()));
         }
     }
 

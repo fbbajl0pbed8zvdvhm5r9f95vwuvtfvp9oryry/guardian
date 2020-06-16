@@ -176,7 +176,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             this.effectIndex = EFFECT_NONE;
             this.effectActive = false;
         } catch (JsonSyntaxException jsonSyntaxException) {
-            LOGGER.warn("Failed to load shader: {}", resourceLocation, jsonSyntaxException);
+            LOGGER.warn("Failed to parse shader: {}", resourceLocation, jsonSyntaxException);
             this.effectIndex = EFFECT_NONE;
             this.effectActive = false;
         }
