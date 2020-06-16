@@ -50,7 +50,6 @@ public class ChunkHolder {
     private final short[] changedBlocks;
     private int changes;
     private int changedSectionFilter;
-    private boolean forceSendLight;
     private int blockChangedLightSectionFilter;
     private int skyChangedLightSectionFilter;
     private final LevelLightEngine lightEngine;
@@ -172,14 +171,8 @@ public class ChunkHolder {
     public void broadcastChanges(LevelChunk levelChunk) {
         if (this.changes != 0 || this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0) {
             Level level = levelChunk.getLevel();
-            if (this.changes == 64) {
-                this.forceSendLight = true;
-            }
-
-            boolean bl = !this.forceSendLight;
-            this.forceSendLight = this.forceSendLight && this.lightEngine.hasLightWork();
-            if (this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0) {
-                this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter, bl), bl);
+            if (this.changes < 64 && (this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0)) {
+                this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter, false), true);
                 this.skyChangedLightSectionFilter = 0;
                 this.blockChangedLightSectionFilter = 0;
             }
@@ -197,7 +190,7 @@ public class ChunkHolder {
                     this.broadcastBlockEntity(level, blockPos);
                 }
             } else if (this.changes == 64) {
-                this.broadcast(new ClientboundLevelChunkPacket(levelChunk, this.changedSectionFilter), false);
+                this.broadcast(new ClientboundLevelChunkPacket(levelChunk, this.changedSectionFilter, false), false);
             } else if (this.changes != 0) {
                 this.broadcast(new ClientboundChunkBlocksUpdatePacket(this.changes, this.changedBlocks, levelChunk), false);
 

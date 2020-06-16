@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import java.util.Iterator;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -35,18 +36,24 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected int inventoryLabelY;
     protected final T menu;
     protected final Inventory inventory;
+    @Nullable
+    protected Slot hoveredSlot;
+    @Nullable
+    private Slot clickedSlot;
+    @Nullable
+    private Slot snapbackEnd;
+    @Nullable
+    private Slot quickdropSlot;
+    @Nullable
+    private Slot lastClickSlot;
     protected int leftPos;
     protected int topPos;
-    protected Slot hoveredSlot;
-    private Slot clickedSlot;
     private boolean isSplittingStack;
     private ItemStack draggingItem;
     private int snapbackStartX;
     private int snapbackStartY;
-    private Slot snapbackEnd;
     private long snapbackTime;
     private ItemStack snapbackItem;
-    private Slot quickdropSlot;
     private long quickdropTime;
     protected final Set<Slot> quickCraftSlots;
     protected boolean isQuickCrafting;
@@ -55,7 +62,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
     private long lastClickTime;
-    private Slot lastClickSlot;
     private int lastClickButton;
     private boolean doubleclick;
     private ItemStack lastQuickMoved;
@@ -263,6 +269,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
+    @Nullable
     private Slot findSlot(double d, double e) {
         for(int i = 0; i < this.menu.slots.size(); ++i) {
             Slot slot = (Slot)this.menu.slots.get(i);
@@ -354,7 +361,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     private void checkHotbarMouseClicked(int i) {
-        if (this.minecraft.player.inventory.getCarried().isEmpty()) {
+        if (this.hoveredSlot != null && this.minecraft.player.inventory.getCarried().isEmpty()) {
             if (this.minecraft.options.keySwapOffhand.matchesMouse(i)) {
                 this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 40, ClickType.SWAP);
                 return;

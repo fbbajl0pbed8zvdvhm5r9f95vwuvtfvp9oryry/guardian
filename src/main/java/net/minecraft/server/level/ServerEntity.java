@@ -1,5 +1,7 @@
 package net.minecraft.server.level;
 
+import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -13,7 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEquippedItemPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
@@ -230,24 +232,29 @@ public class ServerEntity {
         }
 
         if (this.entity instanceof LivingEntity) {
-            EquipmentSlot[] var9 = EquipmentSlot.values();
-            int var5 = var9.length;
+            List<Pair<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
+            EquipmentSlot[] var5 = EquipmentSlot.values();
+            int var6 = var5.length;
 
-            for(int var6 = 0; var6 < var5; ++var6) {
-                EquipmentSlot equipmentSlot = var9[var6];
+            for(int var7 = 0; var7 < var6; ++var7) {
+                EquipmentSlot equipmentSlot = var5[var7];
                 ItemStack itemStack = ((LivingEntity)this.entity).getItemBySlot(equipmentSlot);
                 if (!itemStack.isEmpty()) {
-                    consumer.accept(new ClientboundSetEquippedItemPacket(this.entity.getId(), equipmentSlot, itemStack));
+                    list.add(Pair.of(equipmentSlot, itemStack.copy()));
                 }
+            }
+
+            if (!list.isEmpty()) {
+                consumer.accept(new ClientboundSetEquipmentPacket(this.entity.getId(), list));
             }
         }
 
         if (this.entity instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)this.entity;
-            Iterator var12 = livingEntity.getActiveEffects().iterator();
+            Iterator var13 = livingEntity.getActiveEffects().iterator();
 
-            while(var12.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var12.next();
+            while(var13.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var13.next();
                 consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
             }
         }

@@ -87,7 +87,7 @@ public class SkullBlockRenderer extends BlockEntityRenderer<SkullBlockEntity> {
             Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map = minecraft.getSkinManager().getInsecureSkinInformation(gameProfile);
             return map.containsKey(Type.SKIN) ? RenderType.entityTranslucent(minecraft.getSkinManager().registerTexture((MinecraftProfileTexture)map.get(Type.SKIN), Type.SKIN)) : RenderType.entityCutoutNoCull(DefaultPlayerSkin.getDefaultSkin(Player.createPlayerUUID(gameProfile)));
         } else {
-            return RenderType.entityCutoutNoCull(resourceLocation);
+            return RenderType.entityCutoutNoCullZOffset(resourceLocation);
         }
     }
 }
