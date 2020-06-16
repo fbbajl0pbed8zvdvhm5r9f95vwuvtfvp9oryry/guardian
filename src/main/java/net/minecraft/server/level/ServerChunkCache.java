@@ -371,20 +371,23 @@ public class ServerChunkCache extends ChunkSource {
             List<ChunkHolder> list = Lists.newArrayList(this.chunkMap.getChunks());
             Collections.shuffle(list);
             list.forEach(chunkHolder -> {
-                Optional<LevelChunk> optional = chunkHolder.getEntityTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left();
+                Optional<LevelChunk> optional = chunkHolder.getTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left();
                 if (optional.isPresent()) {
-                    LevelChunk levelChunk = optional.get();
                     this.level.getProfiler().push("broadcast");
-                    chunkHolder.broadcastChanges(levelChunk);
+                    chunkHolder.broadcastChanges(optional.get());
                     this.level.getProfiler().pop();
-                    ChunkPos chunkPos = chunkHolder.getPos();
-                    if (!this.chunkMap.noPlayersCloseForSpawning(chunkPos)) {
-                        levelChunk.setInhabitedTime(levelChunk.getInhabitedTime() + m);
-                        if (bl2 && (this.spawnEnemies || this.spawnFriendlies) && this.level.getWorldBorder().isWithinBounds(levelChunk.getPos())) {
-                            NaturalSpawner.spawnForChunk(this.level, levelChunk, spawnState, this.spawnFriendlies, this.spawnEnemies, bl3);
-                        }
+                    Optional<LevelChunk> optional2 = chunkHolder.getEntityTickingChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left();
+                    if (optional2.isPresent()) {
+                        LevelChunk levelChunk = optional2.get();
+                        ChunkPos chunkPos = chunkHolder.getPos();
+                        if (!this.chunkMap.noPlayersCloseForSpawning(chunkPos)) {
+                            levelChunk.setInhabitedTime(levelChunk.getInhabitedTime() + m);
+                            if (bl2 && (this.spawnEnemies || this.spawnFriendlies) && this.level.getWorldBorder().isWithinBounds(levelChunk.getPos())) {
+                                NaturalSpawner.spawnForChunk(this.level, levelChunk, spawnState, this.spawnFriendlies, this.spawnEnemies, bl3);
+                            }
 
-                        this.level.tickChunk(levelChunk, i);
+                            this.level.tickChunk(levelChunk, i);
+                        }
                     }
                 }
             });
