@@ -28,20 +28,26 @@ public class MoveThroughVillageGoal extends Goal {
     private final int distance;
     private final BooleanSupplier doorPassingThroughGetter;
 
-    public MoveThroughVillageGoal(MobEntityWithAi mob, double speed, boolean requiresNighttime, int distance, BooleanSupplier doorPassingThroughGetter) {
-        this.mob = mob;
+    public MoveThroughVillageGoal(
+        MobEntityWithAi mobEntityWithAi, double speed, boolean requiresNighttime, int distance, BooleanSupplier doorPassingThroughGetter
+    ) {
+        this.mob = mobEntityWithAi;
         this.speed = speed;
         this.requiresNighttime = requiresNighttime;
         this.distance = distance;
         this.doorPassingThroughGetter = doorPassingThroughGetter;
         this.setControls(EnumSet.of(Goal.Control.MOVE));
-        if (!(mob.getNavigation() instanceof MobNavigation)) {
+        if (!this.method_30147()) {
             throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
         }
     }
 
     @Override
     public boolean canStart() {
+        if (!this.method_30147()) {
+            return false;
+        }
+
         this.forgetOldTarget();
         if (this.requiresNighttime && this.mob.world.isDay()) {
             return false;
@@ -140,6 +146,10 @@ public class MoveThroughVillageGoal extends Goal {
         if (this.visitedTargets.size() > 15) {
             this.visitedTargets.remove(0);
         }
+    }
+
+    private boolean method_30147() {
+        return this.mob.getNavigation() instanceof MobNavigation;
     }
 }
 

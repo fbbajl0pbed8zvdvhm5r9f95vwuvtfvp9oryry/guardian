@@ -141,14 +141,15 @@ public final class ChunkGeneratorType {
             "nether", preset -> createCavesType(new StructuresConfig(false), Blocks.NETHERRACK.getDefaultState(), Blocks.LAVA.getDefaultState(), preset)
         );
         public static final ChunkGeneratorType.Preset END = new ChunkGeneratorType.Preset(
-            "end", preset -> createIslandsType(new StructuresConfig(false), Blocks.END_STONE.getDefaultState(), Blocks.AIR.getDefaultState(), preset, true)
+            "end",
+            preset -> createIslandsType(new StructuresConfig(false), Blocks.END_STONE.getDefaultState(), Blocks.AIR.getDefaultState(), preset, true, true)
         );
         public static final ChunkGeneratorType.Preset CAVES = new ChunkGeneratorType.Preset(
             "caves", preset -> createCavesType(new StructuresConfig(false), Blocks.STONE.getDefaultState(), Blocks.WATER.getDefaultState(), preset)
         );
         public static final ChunkGeneratorType.Preset FLOATING_ISLANDS = new ChunkGeneratorType.Preset(
             "floating_islands",
-            preset -> createIslandsType(new StructuresConfig(false), Blocks.STONE.getDefaultState(), Blocks.WATER.getDefaultState(), preset, false)
+            preset -> createIslandsType(new StructuresConfig(false), Blocks.STONE.getDefaultState(), Blocks.WATER.getDefaultState(), preset, false, false)
         );
         private final Text text;
         private final Identifier id;
@@ -166,7 +167,7 @@ public final class ChunkGeneratorType {
         }
 
         private static ChunkGeneratorType createIslandsType(
-            StructuresConfig config, BlockState defaultBlock, BlockState defaultFluid, ChunkGeneratorType.Preset preset, boolean bl
+            StructuresConfig config, BlockState defaultBlock, BlockState defaultFluid, ChunkGeneratorType.Preset preset, boolean bl, boolean bl2
         ) {
             return new ChunkGeneratorType(
                 config,
@@ -181,7 +182,7 @@ public final class ChunkGeneratorType {
                     0.0,
                     true,
                     false,
-                    bl,
+                    bl2,
                     false
                 ),
                 defaultBlock,
@@ -189,7 +190,7 @@ public final class ChunkGeneratorType {
                 -10,
                 -10,
                 0,
-                true,
+                bl,
                 Optional.of(preset)
             );
         }

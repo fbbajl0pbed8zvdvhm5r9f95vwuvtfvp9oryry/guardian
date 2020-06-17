@@ -13,7 +13,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_350$class_5403;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -411,12 +410,8 @@ public class PresetsScreen extends Screen {
                             .getString()
                     );
             }
-        }
 
-        @Override
-        protected void moveSelection(class_350$class_5403 enum_) {
-            super.moveSelection(enum_);
-            PresetsScreen.this.updateSelectButton(true);
+            PresetsScreen.this.updateSelectButton(superflatPresetEntry != null);
         }
 
         @Override
@@ -459,7 +454,6 @@ public class PresetsScreen extends Screen {
 
             private void setPreset() {
                 SuperflatPresetsListWidget.this.setSelected(this);
-                PresetsScreen.this.updateSelectButton(true);
                 PresetsScreen.SuperflatPreset superflatPreset = PresetsScreen.presets.get(SuperflatPresetsListWidget.this.children().indexOf(this));
                 PresetsScreen.this.customPresetField.setText(PresetsScreen.method_29062(superflatPreset.field_25045));
                 PresetsScreen.this.customPresetField.setCursorToStart();

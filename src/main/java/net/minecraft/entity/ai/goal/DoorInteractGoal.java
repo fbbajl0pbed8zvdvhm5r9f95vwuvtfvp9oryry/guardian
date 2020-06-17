@@ -16,9 +16,9 @@ public abstract class DoorInteractGoal extends Goal {
     private float xOffset;
     private float zOffset;
 
-    public DoorInteractGoal(MobEntity mob) {
-        this.mob = mob;
-        if (!(mob.getNavigation() instanceof MobNavigation)) {
+    public DoorInteractGoal(MobEntity mobEntity) {
+        this.mob = mobEntity;
+        if (!this.method_30146()) {
             throw new IllegalArgumentException("Unsupported mob type for DoorInteractGoal");
         }
     }
@@ -48,6 +48,10 @@ public abstract class DoorInteractGoal extends Goal {
 
     @Override
     public boolean canStart() {
+        if (!this.method_30146()) {
+            return false;
+        }
+
         if (!this.mob.horizontalCollision) {
             return false;
         }
@@ -94,6 +98,10 @@ public abstract class DoorInteractGoal extends Goal {
         if (h < 0.0F) {
             this.shouldStop = true;
         }
+    }
+
+    private boolean method_30146() {
+        return this.mob.getNavigation() instanceof MobNavigation;
     }
 }
 

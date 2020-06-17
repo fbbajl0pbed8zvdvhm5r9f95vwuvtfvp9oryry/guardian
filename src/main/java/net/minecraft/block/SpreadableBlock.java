@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -21,7 +20,7 @@ public abstract class SpreadableBlock extends SnowyBlock {
             return true;
         }
 
-        if (blockState.getFluidState().getFluid() != Fluids.EMPTY) {
+        if (blockState.getFluidState().getLevel() == 8) {
             return false;
         }
 

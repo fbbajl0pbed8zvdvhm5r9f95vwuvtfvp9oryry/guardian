@@ -156,13 +156,13 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                         .getString()
                 );
         }
+
+        this.parent.worldSelected(entry != null && !entry.level.isLocked());
     }
 
     @Override
     protected void moveSelection(class_350$class_5403 enum_) {
-        this.method_30013(enum_, entryx -> !entryx.level.isLocked());
-        WorldListWidget.Entry entry = this.getSelected();
-        this.parent.worldSelected(entry != null && entry.level.isLocked());
+        this.method_30013(enum_, entry -> !entry.level.isLocked());
     }
 
     public Optional<WorldListWidget.Entry> method_20159() {
