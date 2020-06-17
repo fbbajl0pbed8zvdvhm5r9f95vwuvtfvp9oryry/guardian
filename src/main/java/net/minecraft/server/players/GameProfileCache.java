@@ -199,8 +199,8 @@ public class GameProfileCache {
             bufferedWriter.write(string);
             return;
         } catch (FileNotFoundException var8) {
-            return;
         } catch (IOException var9) {
+            return;
         } finally {
             IOUtils.closeQuietly((Writer)bufferedWriter);
         }

@@ -69,12 +69,12 @@ public class ServerFunctionManager {
 
             return 0;
         } else {
+            int k;
             try {
                 this.isInFunction = true;
                 int j = 0;
                 CommandFunction.Entry[] entrys = commandFunction.getEntries();
 
-                int k;
                 for(k = entrys.length - 1; k >= 0; --k) {
                     this.commandQueue.push(new QueuedCommand(this, commandSourceStack, entrys[k]));
                 }
@@ -102,12 +102,13 @@ public class ServerFunctionManager {
                 }
 
                 k = j;
-                return k;
             } finally {
                 this.commandQueue.clear();
                 this.nestedCalls.clear();
                 this.isInFunction = false;
             }
+
+            return k;
         }
     }
 

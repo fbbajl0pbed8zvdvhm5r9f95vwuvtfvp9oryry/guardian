@@ -137,14 +137,13 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{new TranslatableComponent("narrator.select.world", new Object[]{levelSummary.getLevelName(), new Date(levelSummary.getLastPlayed()), levelSummary.isHardcore() ? new TranslatableComponent("gameMode.hardcore") : new TranslatableComponent("gameMode." + levelSummary.getGameMode().getName()), levelSummary.hasCheats() ? new TranslatableComponent("selectWorld.cheats") : TextComponent.EMPTY, levelSummary.getWorldVersionName()})})).getString());
         }
 
+        this.screen.updateButtonStatus(worldListEntry != null && !worldListEntry.summary.isLocked());
     }
 
     protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-        this.moveSelection(selectionDirection, (worldListEntryx) -> {
-            return !worldListEntryx.summary.isLocked();
+        this.moveSelection(selectionDirection, (worldListEntry) -> {
+            return !worldListEntry.summary.isLocked();
         });
-        WorldListEntry worldListEntry = (WorldListEntry)this.getSelected();
-        this.screen.updateButtonStatus(worldListEntry != null && worldListEntry.summary.isLocked());
     }
 
     public Optional<WorldListEntry> getSelectedOpt() {

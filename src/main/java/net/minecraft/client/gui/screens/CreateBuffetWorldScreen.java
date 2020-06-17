@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.resources.language.I18n;
@@ -40,9 +39,6 @@ public class CreateBuffetWorldScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new BiomeList();
         this.children.add(this.list);
-        this.list.setSelected((BiomeList.Entry)this.list.children().stream().filter((entry) -> {
-            return Objects.equals(entry.biome, this.biome);
-        }).findFirst().orElse((Object)null));
         this.doneButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.applySettings.accept(this.biome);
             this.minecraft.setScreen(this.parent);
@@ -50,7 +46,9 @@ public class CreateBuffetWorldScreen extends Screen {
         this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.parent);
         }));
-        this.updateButtonValidity();
+        this.list.setSelected((BiomeList.Entry)this.list.children().stream().filter((entry) -> {
+            return Objects.equals(entry.biome, this.biome);
+        }).findFirst().orElse((Object)null));
     }
 
     private void updateButtonValidity() {
@@ -87,10 +85,6 @@ public class CreateBuffetWorldScreen extends Screen {
                 NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{entry.biome.getName().getString()})).getString());
             }
 
-        }
-
-        protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-            super.moveSelection(selectionDirection);
             CreateBuffetWorldScreen.this.updateButtonValidity();
         }
 
@@ -109,7 +103,6 @@ public class CreateBuffetWorldScreen extends Screen {
             public boolean mouseClicked(double d, double e, int i) {
                 if (i == 0) {
                     BiomeList.this.setSelected(this);
-                    CreateBuffetWorldScreen.this.updateButtonValidity();
                     return true;
                 } else {
                     return false;

@@ -19,7 +19,7 @@ public abstract class DoorInteractGoal extends Goal {
     public DoorInteractGoal(Mob mob) {
         this.doorPos = BlockPos.ZERO;
         this.mob = mob;
-        if (!(mob.getNavigation() instanceof GroundPathNavigation)) {
+        if (!this.hasGroundPathNavigation()) {
             throw new IllegalArgumentException("Unsupported mob type for DoorInteractGoal");
         }
     }
@@ -49,7 +49,9 @@ public abstract class DoorInteractGoal extends Goal {
     }
 
     public boolean canUse() {
-        if (!this.mob.horizontalCollision) {
+        if (!this.hasGroundPathNavigation()) {
+            return false;
+        } else if (!this.mob.horizontalCollision) {
             return false;
         } else {
             GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.mob.getNavigation();
@@ -93,6 +95,10 @@ public abstract class DoorInteractGoal extends Goal {
             this.passed = true;
         }
 
+    }
+
+    private boolean hasGroundPathNavigation() {
+        return this.mob.getNavigation() instanceof GroundPathNavigation;
     }
 }
 

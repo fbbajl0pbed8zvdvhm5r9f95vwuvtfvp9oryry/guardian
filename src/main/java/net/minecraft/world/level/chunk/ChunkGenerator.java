@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -265,9 +266,25 @@ public abstract class ChunkGenerator {
 
                 while(var14.hasNext()) {
                     StructureStart<?> structureStart = (StructureStart)var14.next();
-                    if (structureStart != StructureStart.INVALID_START && structureStart.getBoundingBox().intersects(l, m, l + 15, m + 15)) {
-                        structureFeatureManager.addReferenceForFeature(sectionPos, structureStart.getFeature(), p, chunkAccess);
-                        DebugPackets.sendStructurePacket(levelAccessor, structureStart);
+
+                    try {
+                        if (structureStart != StructureStart.INVALID_START && structureStart.getBoundingBox().intersects(l, m, l + 15, m + 15)) {
+                            structureFeatureManager.addReferenceForFeature(sectionPos, structureStart.getFeature(), p, chunkAccess);
+                            DebugPackets.sendStructurePacket(levelAccessor, structureStart);
+                        }
+                    } catch (Exception var19) {
+                        CrashReport crashReport = CrashReport.forThrowable(var19, "Generating structure reference");
+                        CrashReportCategory crashReportCategory = crashReport.addCategory("Structure");
+                        crashReportCategory.setDetail("Id", () -> {
+                            return Registry.STRUCTURE_FEATURE.getKey(structureStart.getFeature()).toString();
+                        });
+                        crashReportCategory.setDetail("Name", () -> {
+                            return structureStart.getFeature().getFeatureName();
+                        });
+                        crashReportCategory.setDetail("Class", () -> {
+                            return structureStart.getFeature().getClass().getCanonicalName();
+                        });
+                        throw new ReportedException(crashReport);
                     }
                 }
             }

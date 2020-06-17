@@ -28,10 +28,10 @@ public class DetectedVersion implements GameVersion {
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.16-pre7";
+        this.name = "1.16-pre8";
         this.stable = false;
-        this.worldVersion = 2563;
-        this.protocolVersion = 732;
+        this.worldVersion = 2564;
+        this.protocolVersion = 733;
         this.packVersion = 5;
         this.buildTime = new Date();
         this.releaseTarget = "1.16";
@@ -53,40 +53,37 @@ public class DetectedVersion implements GameVersion {
             InputStream inputStream = DetectedVersion.class.getResourceAsStream("/version.json");
             Throwable var1 = null;
 
-            GameVersion var2;
+            Object var4;
             try {
-                if (inputStream != null) {
-                    InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-                    Throwable var3 = null;
-
-                    try {
-                        Object var4;
-                        try {
-                            var4 = new DetectedVersion(GsonHelper.parse((Reader)inputStreamReader));
-                            return (GameVersion)var4;
-                        } catch (Throwable var30) {
-                            var4 = var30;
-                            var3 = var30;
-                            throw var30;
-                        }
-                    } finally {
-                        if (inputStreamReader != null) {
-                            if (var3 != null) {
-                                try {
-                                    inputStreamReader.close();
-                                } catch (Throwable var29) {
-                                    var3.addSuppressed(var29);
-                                }
-                            } else {
-                                inputStreamReader.close();
-                            }
-                        }
-
-                    }
+                if (inputStream == null) {
+                    LOGGER.warn("Missing version information!");
+                    GameVersion var35 = BUILT_IN;
+                    return var35;
                 }
 
-                LOGGER.warn("Missing version information!");
-                var2 = BUILT_IN;
+                InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+                Throwable var3 = null;
+
+                try {
+                    var4 = new DetectedVersion(GsonHelper.parse((Reader)inputStreamReader));
+                } catch (Throwable var30) {
+                    var4 = var30;
+                    var3 = var30;
+                    throw var30;
+                } finally {
+                    if (inputStreamReader != null) {
+                        if (var3 != null) {
+                            try {
+                                inputStreamReader.close();
+                            } catch (Throwable var29) {
+                                var3.addSuppressed(var29);
+                            }
+                        } else {
+                            inputStreamReader.close();
+                        }
+                    }
+
+                }
             } catch (Throwable var32) {
                 var1 = var32;
                 throw var32;
@@ -105,7 +102,7 @@ public class DetectedVersion implements GameVersion {
 
             }
 
-            return var2;
+            return (GameVersion)var4;
         } catch (JsonParseException | IOException var34) {
             throw new IllegalStateException("Game version information is corrupt", var34);
         }

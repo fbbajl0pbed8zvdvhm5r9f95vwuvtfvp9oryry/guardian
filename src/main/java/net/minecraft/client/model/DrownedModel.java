@@ -54,10 +54,10 @@ public class DrownedModel<T extends Zombie> extends ZombieModel<T> {
         }
 
         if (this.swimAmount > 0.0F) {
-            this.rightArm.xRot = this.rotlerpRad(this.rightArm.xRot, -2.5132742F, this.swimAmount) + this.swimAmount * 0.35F * Mth.sin(0.1F * h);
-            this.leftArm.xRot = this.rotlerpRad(this.leftArm.xRot, -2.5132742F, this.swimAmount) - this.swimAmount * 0.35F * Mth.sin(0.1F * h);
-            this.rightArm.zRot = this.rotlerpRad(this.rightArm.zRot, -0.15F, this.swimAmount);
-            this.leftArm.zRot = this.rotlerpRad(this.leftArm.zRot, 0.15F, this.swimAmount);
+            this.rightArm.xRot = this.rotlerpRad(this.swimAmount, this.rightArm.xRot, -2.5132742F) + this.swimAmount * 0.35F * Mth.sin(0.1F * h);
+            this.leftArm.xRot = this.rotlerpRad(this.swimAmount, this.leftArm.xRot, -2.5132742F) - this.swimAmount * 0.35F * Mth.sin(0.1F * h);
+            this.rightArm.zRot = this.rotlerpRad(this.swimAmount, this.rightArm.zRot, -0.15F);
+            this.leftArm.zRot = this.rotlerpRad(this.swimAmount, this.leftArm.zRot, 0.15F);
             ModelPart var10000 = this.leftLeg;
             var10000.xRot -= this.swimAmount * 0.55F * Mth.sin(0.1F * h);
             var10000 = this.rightLeg;

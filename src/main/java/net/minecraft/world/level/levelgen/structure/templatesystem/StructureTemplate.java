@@ -111,7 +111,7 @@ public class StructureTemplate {
                     compoundTag.remove("x");
                     compoundTag.remove("y");
                     compoundTag.remove("z");
-                    structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, compoundTag);
+                    structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, compoundTag.copy());
                 } else {
                     structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, (CompoundTag)null);
                 }
@@ -159,7 +159,7 @@ public class StructureTemplate {
         Vec3 vec3;
         CompoundTag compoundTag;
         BlockPos blockPos4;
-        for(Iterator var5 = list.iterator(); var5.hasNext(); this.entityInfoList.add(new StructureEntityInfo(vec3, blockPos4, compoundTag))) {
+        for(Iterator var5 = list.iterator(); var5.hasNext(); this.entityInfoList.add(new StructureEntityInfo(vec3, blockPos4, compoundTag.copy()))) {
             Entity entity = (Entity)var5.next();
             vec3 = new Vec3(entity.getX() - (double)blockPos.getX(), entity.getY() - (double)blockPos.getY(), entity.getZ() - (double)blockPos.getZ());
             compoundTag = new CompoundTag();
@@ -405,7 +405,7 @@ public class StructureTemplate {
         while(var6.hasNext()) {
             StructureBlockInfo structureBlockInfo = (StructureBlockInfo)var6.next();
             BlockPos blockPos3 = calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos);
-            StructureBlockInfo structureBlockInfo2 = new StructureBlockInfo(blockPos3, structureBlockInfo.state, structureBlockInfo.nbt);
+            StructureBlockInfo structureBlockInfo2 = new StructureBlockInfo(blockPos3, structureBlockInfo.state, structureBlockInfo.nbt != null ? structureBlockInfo.nbt.copy() : null);
 
             for(Iterator<StructureProcessor> iterator = structurePlaceSettings.getProcessors().iterator(); structureBlockInfo2 != null && iterator.hasNext(); structureBlockInfo2 = ((StructureProcessor)iterator.next()).processBlock(levelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings)) {
             }
@@ -433,7 +433,7 @@ public class StructureTemplate {
                 blockPos3 = transform(structureEntityInfo.blockPos, mirror, rotation, blockPos2).offset(blockPos);
             } while(boundingBox != null && !boundingBox.isInside(blockPos3));
 
-            CompoundTag compoundTag = structureEntityInfo.nbt;
+            CompoundTag compoundTag = structureEntityInfo.nbt.copy();
             Vec3 vec3 = transform(structureEntityInfo.pos, mirror, rotation, blockPos2);
             Vec3 vec32 = vec3.add((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
             ListTag listTag = new ListTag();

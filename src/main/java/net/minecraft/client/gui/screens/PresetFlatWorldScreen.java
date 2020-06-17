@@ -17,7 +17,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -298,11 +297,7 @@ public class PresetFlatWorldScreen extends Screen {
                 NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{((PresetInfo)PresetFlatWorldScreen.PRESETS.get(this.children().indexOf(entry))).getName()})).getString());
             }
 
-        }
-
-        protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-            super.moveSelection(selectionDirection);
-            PresetFlatWorldScreen.this.updateButtonValidity(true);
+            PresetFlatWorldScreen.this.updateButtonValidity(entry != null);
         }
 
         protected boolean isFocused() {
@@ -339,7 +334,6 @@ public class PresetFlatWorldScreen extends Screen {
 
             private void select() {
                 PresetsList.this.setSelected(this);
-                PresetFlatWorldScreen.this.updateButtonValidity(true);
                 PresetInfo presetInfo = (PresetInfo)PresetFlatWorldScreen.PRESETS.get(PresetsList.this.children().indexOf(this));
                 PresetFlatWorldScreen.this.export.setValue(PresetFlatWorldScreen.save(presetInfo.settings));
                 PresetFlatWorldScreen.this.export.moveCursorToStart();

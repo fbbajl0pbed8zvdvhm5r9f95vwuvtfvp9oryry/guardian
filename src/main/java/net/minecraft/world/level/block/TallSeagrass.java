@@ -21,7 +21,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TallSeagrass extends ShearableDoublePlantBlock implements LiquidBlockContainer {
+public class TallSeagrass extends DoublePlantBlock implements LiquidBlockContainer {
     public static final EnumProperty<DoubleBlockHalf> HALF;
     protected static final VoxelShape SHAPE;
 
@@ -78,7 +78,7 @@ public class TallSeagrass extends ShearableDoublePlantBlock implements LiquidBlo
     }
 
     static {
-        HALF = ShearableDoublePlantBlock.HALF;
+        HALF = DoublePlantBlock.HALF;
         SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
     }
 }
