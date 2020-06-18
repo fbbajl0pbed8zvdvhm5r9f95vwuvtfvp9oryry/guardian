@@ -111,12 +111,16 @@ public class StonecutterMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int i) {
-        if (i >= 0 && i < this.recipes.size()) {
+        if (this.isValidRecipeIndex(i)) {
             this.selectedRecipeIndex.set(i);
             this.setupResultSlot();
         }
 
         return true;
+    }
+
+    private boolean isValidRecipeIndex(int i) {
+        return i >= 0 && i < this.recipes.size();
     }
 
     @Override
@@ -138,7 +142,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
     }
 
     private void setupResultSlot() {
-        if (!this.recipes.isEmpty()) {
+        if (!this.recipes.isEmpty() && this.isValidRecipeIndex(this.selectedRecipeIndex.get())) {
             StonecutterRecipe stonecutterRecipe = this.recipes.get(this.selectedRecipeIndex.get());
             this.resultSlot.set(stonecutterRecipe.assemble(this.container));
         } else {
@@ -153,14 +157,14 @@ public class StonecutterMenu extends AbstractContainerMenu {
         return MenuType.STONECUTTER;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void registerUpdateListener(Runnable runnable) {
-        this.slotUpdateListener = runnable;
-    }
-
     @Override
     public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
         return slot.container != this.resultContainer && super.canTakeItemForPickAll(itemStack, slot);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void registerUpdateListener(Runnable runnable) {
+        this.slotUpdateListener = runnable;
     }
 
     @Override
