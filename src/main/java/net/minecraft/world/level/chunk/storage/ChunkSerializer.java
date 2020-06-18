@@ -457,7 +457,16 @@ public class ChunkSerializer {
 
         while(var6.hasNext()) {
             String string = (String)var6.next();
-            map.put(StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)), StructureFeature.loadStaticStart(structureManager, compoundTag2.getCompound(string), l));
+            String string2 = string.toLowerCase(Locale.ROOT);
+            StructureFeature<?> structureFeature = (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string2);
+            if (structureFeature == null) {
+                LOGGER.error((String)"Unknown structure start: {}", (Object)string2);
+            } else {
+                StructureStart<?> structureStart = StructureFeature.loadStaticStart(structureManager, compoundTag2.getCompound(string), l);
+                if (structureStart != null) {
+                    map.put(structureFeature, structureStart);
+                }
+            }
         }
 
         return map;
