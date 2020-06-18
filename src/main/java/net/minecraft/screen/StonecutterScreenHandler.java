@@ -113,12 +113,16 @@ public class StonecutterScreenHandler extends ScreenHandler {
 
     @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
-        if (id >= 0 && id < this.availableRecipes.size()) {
+        if (this.method_30160(id)) {
             this.selectedRecipe.set(id);
             this.populateResult();
         }
 
         return true;
+    }
+
+    private boolean method_30160(int i) {
+        return i >= 0 && i < this.availableRecipes.size();
     }
 
     @Override
@@ -140,7 +144,7 @@ public class StonecutterScreenHandler extends ScreenHandler {
     }
 
     private void populateResult() {
-        if (!this.availableRecipes.isEmpty()) {
+        if (!this.availableRecipes.isEmpty() && this.method_30160(this.selectedRecipe.get())) {
             StonecuttingRecipe stonecuttingRecipe = this.availableRecipes.get(this.selectedRecipe.get());
             this.outputSlot.setStack(stonecuttingRecipe.craft(this.input));
         } else {
@@ -155,14 +159,14 @@ public class StonecutterScreenHandler extends ScreenHandler {
         return ScreenHandlerType.STONECUTTER;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setContentsChangedListener(Runnable runnable) {
-        this.contentsChangedListener = runnable;
-    }
-
     @Override
     public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
         return slot.inventory != this.output && super.canInsertIntoSlot(stack, slot);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setContentsChangedListener(Runnable runnable) {
+        this.contentsChangedListener = runnable;
     }
 
     @Override

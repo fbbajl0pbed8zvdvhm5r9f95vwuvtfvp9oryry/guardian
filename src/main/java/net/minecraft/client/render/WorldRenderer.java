@@ -28,7 +28,6 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5294$class_5401;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -403,7 +402,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                     double g = voxelShape.getEndingCoord(Direction.Axis.Y, d, e);
                     double h = fluidState.getHeight(worldView, blockPos2);
                     double m = Math.max(g, h);
-                    ParticleEffect particleEffect = !fluidState.matches(FluidTags.LAVA)
+                    ParticleEffect particleEffect = !fluidState.isIn(FluidTags.LAVA)
                             && !blockState.isOf(Blocks.MAGMA_BLOCK)
                             && !CampfireBlock.isLitCampfire(blockState)
                         ? ParticleTypes.RAIN
@@ -991,7 +990,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         this.renderLayer(RenderLayer.getSolid(), matrices, d, e, f);
         this.renderLayer(RenderLayer.getCutoutMipped(), matrices, d, e, f);
         this.renderLayer(RenderLayer.getCutout(), matrices, d, e, f);
-        if (this.world.getSkyProperties().method_29993()) {
+        if (this.world.getSkyProperties().isDarkened()) {
             DiffuseLighting.enableForLevel(matrices.peek().getModel());
         } else {
             DiffuseLighting.method_27869(matrices.peek().getModel());
@@ -1561,9 +1560,9 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     }
 
     public void renderSky(MatrixStack matrices, float tickDelta) {
-        if (this.client.world.getSkyProperties().method_29992() == class_5294$class_5401.field_25641) {
+        if (this.client.world.getSkyProperties().getSkyType() == SkyProperties.SkyType.END) {
             this.renderEndSky(matrices);
-        } else if (this.client.world.getSkyProperties().method_29992() == class_5294$class_5401.field_25640) {
+        } else if (this.client.world.getSkyProperties().getSkyType() == SkyProperties.SkyType.NORMAL) {
             RenderSystem.disableTexture();
             Vec3d vec3d = this.world.method_23777(this.client.gameRenderer.getCamera().getBlockPos(), tickDelta);
             float f = (float)vec3d.x;

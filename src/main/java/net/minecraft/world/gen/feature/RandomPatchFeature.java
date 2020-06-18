@@ -52,10 +52,10 @@ public class RandomPatchFeature extends Feature<RandomPatchFeatureConfig> {
                 && !randomPatchFeatureConfig.blacklist.contains(blockState2)
                 && (
                     !randomPatchFeatureConfig.needsWater
-                        || serverWorldAccess.getFluidState(blockPos4.west()).matches(FluidTags.WATER)
-                        || serverWorldAccess.getFluidState(blockPos4.east()).matches(FluidTags.WATER)
-                        || serverWorldAccess.getFluidState(blockPos4.north()).matches(FluidTags.WATER)
-                        || serverWorldAccess.getFluidState(blockPos4.south()).matches(FluidTags.WATER)
+                        || serverWorldAccess.getFluidState(blockPos4.west()).isIn(FluidTags.WATER)
+                        || serverWorldAccess.getFluidState(blockPos4.east()).isIn(FluidTags.WATER)
+                        || serverWorldAccess.getFluidState(blockPos4.north()).isIn(FluidTags.WATER)
+                        || serverWorldAccess.getFluidState(blockPos4.south()).isIn(FluidTags.WATER)
                 )) {
                 randomPatchFeatureConfig.blockPlacer.method_23403(serverWorldAccess, mutable, blockState, random);
                 i++;

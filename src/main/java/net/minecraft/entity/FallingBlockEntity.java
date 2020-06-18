@@ -118,7 +118,7 @@ public class FallingBlockEntity extends Entity {
             if (!this.world.isClient) {
                 BlockPos blockPos2 = this.getBlockPos();
                 boolean bl = this.block.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.world.getFluidState(blockPos2).matches(FluidTags.WATER);
+                boolean bl2 = bl && this.world.getFluidState(blockPos2).isIn(FluidTags.WATER);
                 double d = this.getVelocity().lengthSquared();
                 if (bl && d > 1.0) {
                     BlockHitResult blockHitResult = this.world
@@ -131,7 +131,7 @@ public class FallingBlockEntity extends Entity {
                                 this
                             )
                         );
-                    if (blockHitResult.getType() != HitResult.Type.MISS && this.world.getFluidState(blockHitResult.getBlockPos()).matches(FluidTags.WATER)) {
+                    if (blockHitResult.getType() != HitResult.Type.MISS && this.world.getFluidState(blockHitResult.getBlockPos()).isIn(FluidTags.WATER)) {
                         blockPos2 = blockHitResult.getBlockPos();
                         bl2 = true;
                     }

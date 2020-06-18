@@ -32,7 +32,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState = worldView.getFluidState(blockPos2);
-            if (fluidState.matches(FluidTags.WATER)) {
+            if (fluidState.isIn(FluidTags.WATER)) {
                 double d = blockPos2.getY() + fluidState.getHeight(worldView, blockPos2);
                 DebugRenderer.drawBox(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F)
@@ -47,7 +47,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState2 = worldView.getFluidState(blockPos3);
-            if (fluidState2.matches(FluidTags.WATER)) {
+            if (fluidState2.isIn(FluidTags.WATER)) {
                 DebugRenderer.drawString(
                     String.valueOf(fluidState2.getLevel()),
                     blockPos3.getX() + 0.5,

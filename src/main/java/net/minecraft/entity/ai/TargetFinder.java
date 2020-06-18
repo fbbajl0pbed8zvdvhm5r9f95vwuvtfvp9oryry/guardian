@@ -194,7 +194,7 @@ public class TargetFinder {
                         );
                     }
 
-                    if (notInWater || !mob.world.getFluidState(blockPos4).matches(FluidTags.WATER)) {
+                    if (notInWater || !mob.world.getFluidState(blockPos4).isIn(FluidTags.WATER)) {
                         PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(mob.world, blockPos4.mutableCopy());
                         if (mob.getPathfindingPenalty(pathNodeType) == 0.0F) {
                             double e = favorProvider.applyAsDouble(blockPos4);

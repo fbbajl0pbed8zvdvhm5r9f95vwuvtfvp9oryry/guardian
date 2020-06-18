@@ -36,7 +36,7 @@ public class CoralParentBlock extends Block implements Waterloggable {
         }
 
         for (Direction direction : Direction.values()) {
-            if (world.getFluidState(pos.offset(direction)).matches(FluidTags.WATER)) {
+            if (world.getFluidState(pos.offset(direction)).isIn(FluidTags.WATER)) {
                 return true;
             }
         }
@@ -48,7 +48,7 @@ public class CoralParentBlock extends Block implements Waterloggable {
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
-        return this.getDefaultState().with(WATERLOGGED, fluidState.matches(FluidTags.WATER) && fluidState.getLevel() == 8);
+        return this.getDefaultState().with(WATERLOGGED, fluidState.isIn(FluidTags.WATER) && fluidState.getLevel() == 8);
     }
 
     @Override

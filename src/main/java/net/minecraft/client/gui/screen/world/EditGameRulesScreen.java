@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen.world;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
@@ -13,7 +14,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5235$class_5400;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
@@ -113,11 +113,11 @@ public class EditGameRulesScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class BooleanRuleWidget extends class_5235$class_5400 {
+    public class BooleanRuleWidget extends EditGameRulesScreen.NamedRuleWidget {
         private final ButtonWidget toggleButton;
 
         public BooleanRuleWidget(final Text name, List<StringRenderable> description, final String ruleName, final GameRules.BooleanRule booleanRule) {
-            super(EditGameRulesScreen.this, description, name);
+            super(description, name);
             this.toggleButton = new ButtonWidget(10, 5, 44, 20, ScreenTexts.getToggleText(booleanRule.get()), buttonWidget -> {
                 boolean bl = !booleanRule.get();
                 booleanRule.set(bl, null);
@@ -128,7 +128,7 @@ public class EditGameRulesScreen extends Screen {
                     return BooleanRuleWidget.this.createBooleanRuleText(name, booleanRule.get()).shallowCopy().append("\n").append(ruleName);
                 }
             };
-            this.field_25630.add(this.toggleButton);
+            this.children.add(this.toggleButton);
         }
 
         private MutableText createBooleanRuleText(Text text, boolean value) {
@@ -139,7 +139,7 @@ public class EditGameRulesScreen extends Screen {
         public void render(
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
-            this.method_29989(matrices, y, x);
+            this.drawName(matrices, y, x);
             this.toggleButton.x = x + entryWidth - 45;
             this.toggleButton.y = y;
             this.toggleButton.render(matrices, mouseX, mouseY, tickDelta);
@@ -147,11 +147,11 @@ public class EditGameRulesScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class IntRuleWidget extends class_5235$class_5400 {
+    public class IntRuleWidget extends EditGameRulesScreen.NamedRuleWidget {
         private final TextFieldWidget valueWidget;
 
         public IntRuleWidget(Text name, List<StringRenderable> description, String ruleName, GameRules.IntRule rule) {
-            super(EditGameRulesScreen.this, description, name);
+            super(description, name);
             this.valueWidget = new TextFieldWidget(
                 EditGameRulesScreen.this.client.textRenderer, 10, 5, 42, 20, name.shallowCopy().append("\n").append(ruleName).append("\n")
             );
@@ -165,17 +165,42 @@ public class EditGameRulesScreen extends Screen {
                     EditGameRulesScreen.this.markInvalid(this);
                 }
             });
-            this.field_25630.add(this.valueWidget);
+            this.children.add(this.valueWidget);
         }
 
         @Override
         public void render(
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
-            this.method_29989(matrices, y, x);
+            this.drawName(matrices, y, x);
             this.valueWidget.x = x + entryWidth - 44;
             this.valueWidget.y = y;
             this.valueWidget.render(matrices, mouseX, mouseY, tickDelta);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract class NamedRuleWidget extends EditGameRulesScreen.AbstractRuleWidget {
+        private final List<StringRenderable> name;
+        protected final List<Element> children = Lists.newArrayList();
+
+        public NamedRuleWidget(List<StringRenderable> description, @Nullable Text name) {
+            super(description);
+            this.name = EditGameRulesScreen.this.client.textRenderer.wrapLines(name, 175);
+        }
+
+        @Override
+        public List<? extends Element> children() {
+            return this.children;
+        }
+
+        protected void drawName(MatrixStack matrices, int x, int y) {
+            if (this.name.size() == 1) {
+                EditGameRulesScreen.this.client.textRenderer.draw(matrices, this.name.get(0), y, x + 5, 16777215);
+            } else if (this.name.size() >= 2) {
+                EditGameRulesScreen.this.client.textRenderer.draw(matrices, this.name.get(0), y, x, 16777215);
+                EditGameRulesScreen.this.client.textRenderer.draw(matrices, this.name.get(1), y, x + 10, 16777215);
+            }
         }
     }
 

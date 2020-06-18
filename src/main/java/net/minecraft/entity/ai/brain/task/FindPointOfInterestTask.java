@@ -4,10 +4,10 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import net.minecraft.class_4096$class_5397;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.pathing.Path;
@@ -24,7 +24,7 @@ public class FindPointOfInterestTask extends Task<MobEntityWithAi> {
     private final MemoryModuleType<GlobalPos> targetMemoryModuleType;
     private final boolean onlyRunIfChild;
     private long positionExpireTimeLimit;
-    private final Long2ObjectMap<class_4096$class_5397> foundPositionsToExpiry = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<FindPointOfInterestTask.RetryMarker> foundPositionsToExpiry = new Long2ObjectOpenHashMap<>();
 
     public FindPointOfInterestTask(
         PointOfInterestType poiType, MemoryModuleType<GlobalPos> memoryModuleType, MemoryModuleType<GlobalPos> memoryModuleType2, boolean bl
@@ -67,16 +67,16 @@ public class FindPointOfInterestTask extends Task<MobEntityWithAi> {
         PointOfInterestStorage pointOfInterestStorage = serverWorld.getPointOfInterestStorage();
         this.foundPositionsToExpiry.long2ObjectEntrySet().removeIf(entry -> !entry.getValue().method_29927(l));
         Predicate<BlockPos> predicate = blockPos -> {
-            class_4096$class_5397 lvt4 = this.foundPositionsToExpiry.get(blockPos.asLong());
-            if (lvt4 == null) {
+            FindPointOfInterestTask.RetryMarker retryMarker = this.foundPositionsToExpiry.get(blockPos.asLong());
+            if (retryMarker == null) {
                 return true;
             }
 
-            if (!lvt4.method_29928(l)) {
+            if (!retryMarker.method_29928(l)) {
                 return false;
             }
 
-            lvt4.method_29926(l);
+            retryMarker.method_29926(l);
             return true;
         };
         Set<BlockPos> set = pointOfInterestStorage.getPositions(
@@ -95,8 +95,46 @@ public class FindPointOfInterestTask extends Task<MobEntityWithAi> {
             });
         } else {
             for (BlockPos blockPos2 : set) {
-                this.foundPositionsToExpiry.computeIfAbsent(blockPos2.asLong(), m -> new class_4096$class_5397(mobEntityWithAi.world.random, l));
+                this.foundPositionsToExpiry.computeIfAbsent(blockPos2.asLong(), m -> new FindPointOfInterestTask.RetryMarker(mobEntityWithAi.world.random, l));
             }
+        }
+    }
+
+    static class RetryMarker {
+        private final Random random;
+        private long previousAttemptAt;
+        private long nextScheduledAttemptAt;
+        private int currentDelay;
+
+        RetryMarker(Random random, long time) {
+            this.random = random;
+            this.method_29926(time);
+        }
+
+        public void method_29926(long time) {
+            this.previousAttemptAt = time;
+            int i = this.currentDelay + this.random.nextInt(40) + 40;
+            this.currentDelay = Math.min(i, 400);
+            this.nextScheduledAttemptAt = time + this.currentDelay;
+        }
+
+        public boolean method_29927(long time) {
+            return time - this.previousAttemptAt < 400L;
+        }
+
+        public boolean method_29928(long time) {
+            return time >= this.nextScheduledAttemptAt;
+        }
+
+        @Override
+        public String toString() {
+            return "RetryMarker{, previousAttemptAt="
+                + this.previousAttemptAt
+                + ", nextScheduledAttemptAt="
+                + this.nextScheduledAttemptAt
+                + ", currentDelay="
+                + this.currentDelay
+                + '}';
         }
     }
 }

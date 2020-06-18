@@ -142,7 +142,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 do {
                                                     mutable.set(chunkPos.getStartX() + y + u, --ab, chunkPos.getStartZ() + z + v);
                                                     blockState3 = worldChunk.getBlockState(mutable);
-                                                } while (blockState3.getTopMaterialColor(world, mutable) == MaterialColor.AIR && ab > 0);
+                                                } while (blockState3.getTopMaterialColor(world, mutable) == MaterialColor.CLEAR && ab > 0);
 
                                                 if (ab > 0 && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
@@ -177,7 +177,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     cb = 0;
                                 }
 
-                                MaterialColor materialColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MaterialColor.AIR);
+                                MaterialColor materialColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MaterialColor.CLEAR);
                                 if (materialColor == MaterialColor.WATER) {
                                     f = w * 0.1 + (o + p & 1) * 0.2;
                                     cb = 1;
@@ -270,7 +270,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                             }
 
                             int q = 3;
-                            MaterialColor materialColor = MaterialColor.AIR;
+                            MaterialColor materialColor = MaterialColor.CLEAR;
                             if (biome.getDepth() < 0.0F) {
                                 materialColor = MaterialColor.ORANGE;
                                 if (p > 7 && o % 2 == 0) {
@@ -281,7 +281,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                         q = 0;
                                     }
                                 } else if (p > 7) {
-                                    materialColor = MaterialColor.AIR;
+                                    materialColor = MaterialColor.CLEAR;
                                 } else if (p > 5) {
                                     q = 1;
                                 } else if (p > 3) {
@@ -298,7 +298,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 }
                             }
 
-                            if (materialColor != MaterialColor.AIR) {
+                            if (materialColor != MaterialColor.CLEAR) {
                                 mapState.colors[n + o * 128] = (byte)(materialColor.id * 4 + q);
                                 mapState.markDirty(n, o);
                             }

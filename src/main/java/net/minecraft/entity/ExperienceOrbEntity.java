@@ -63,7 +63,7 @@ public class ExperienceOrbEntity extends Entity {
             this.setVelocity(this.getVelocity().add(0.0, -0.03, 0.0));
         }
 
-        if (this.world.getFluidState(this.getBlockPos()).matches(FluidTags.LAVA)) {
+        if (this.world.getFluidState(this.getBlockPos()).isIn(FluidTags.LAVA)) {
             this.setVelocity((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
             this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
