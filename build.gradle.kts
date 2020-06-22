@@ -32,7 +32,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
-    implementation("com.mojang:patchy:1.3.9")
+    implementation("com.mojang:patchy:1.1")
     implementation("oshi-project:oshi-core:1.1")
     implementation("net.java.dev.jna:jna:4.4.0")
     implementation("net.java.dev.jna:platform:3.4.0")
