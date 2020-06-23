@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.NarrationHelper;
@@ -75,7 +76,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         } catch (Exception exception) {
             LOGGER.error("Couldn't load level list", exception);
             this.minecraft
-                .setScreen(new RealmsGenericErrorScreen(new TextComponent("Unable to load worlds"), new TextComponent(exception.getMessage()), this.lastScreen));
+                .setScreen(
+                    new RealmsGenericErrorScreen(new TextComponent("Unable to load worlds"), Component.nullToEmpty(exception.getMessage()), this.lastScreen)
+                );
             return;
         }
 
