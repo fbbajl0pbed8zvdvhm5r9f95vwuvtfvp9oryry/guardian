@@ -22,7 +22,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
@@ -300,7 +299,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
                         this.minecraft
                             .execute(
                                 () -> this.minecraft
-                                    .setScreen(new RealmsGenericErrorScreen(new TextComponent(realmsServiceException.getMessage()), this.lastScreen))
+                                    .setScreen(new RealmsGenericErrorScreen(Component.nullToEmpty(realmsServiceException.getMessage()), this.lastScreen))
                             );
                     }
                 }
