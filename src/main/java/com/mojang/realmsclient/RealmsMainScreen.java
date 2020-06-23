@@ -129,7 +129,7 @@ public class RealmsMainScreen extends RealmsScreen {
         this.inviteNarrationLimiter = RateLimiter.create(0.01666666753590107);
     }
 
-    public boolean shouldShowMessageInList() {
+    private boolean shouldShowMessageInList() {
         if (hasParentalConsent() && this.hasFetchedServers) {
             if (this.trialsAvailable && !this.createdTrial) {
                 return true;
@@ -332,7 +332,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
                     this.realmsServers = list;
                     if (this.shouldShowMessageInList()) {
-                        this.realmSelectionList.addEntry(new TrialEntry());
+                        this.realmSelectionList.addMessageEntry(new TrialEntry());
                     }
 
                     var4 = this.realmsServers.iterator();
@@ -1105,7 +1105,9 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     public RealmsMainScreen newScreen() {
-        return new RealmsMainScreen(this.lastScreen);
+        RealmsMainScreen realmsMainScreen = new RealmsMainScreen(this.lastScreen);
+        realmsMainScreen.init(this.minecraft, this.width, this.height);
+        return realmsMainScreen;
     }
 
     public static void updateTeaserImages(ResourceManager resourceManager) {
@@ -1372,8 +1374,20 @@ public class RealmsMainScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class RealmSelectionList extends RealmsObjectSelectionList<Entry> {
+        private boolean showingMessage;
+
         public RealmSelectionList() {
             super(RealmsMainScreen.this.width, RealmsMainScreen.this.height, 32, RealmsMainScreen.this.height - 40, 36);
+        }
+
+        public void clear() {
+            super.clear();
+            this.showingMessage = false;
+        }
+
+        public int addMessageEntry(Entry entry) {
+            this.showingMessage = true;
+            return this.addEntry(entry);
         }
 
         public boolean isFocused() {
@@ -1411,7 +1425,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.setSelectedItem(i);
             if (i != -1) {
                 RealmsServer realmsServer3;
-                if (RealmsMainScreen.this.shouldShowMessageInList()) {
+                if (this.showingMessage) {
                     if (i == 0) {
                         NarrationHelper.now(I18n.get("mco.trial.message.line1"), I18n.get("mco.trial.message.line2"));
                         realmsServer3 = null;
@@ -1451,13 +1465,13 @@ public class RealmsMainScreen extends RealmsScreen {
 
         public void setSelected(@Nullable Entry entry) {
             super.setSelected(entry);
-            RealmsServer realmsServer = (RealmsServer)RealmsMainScreen.this.realmsServers.get(this.children().indexOf(entry) - (RealmsMainScreen.this.shouldShowMessageInList() ? 1 : 0));
+            RealmsServer realmsServer = (RealmsServer)RealmsMainScreen.this.realmsServers.get(this.children().indexOf(entry) - (this.showingMessage ? 1 : 0));
             RealmsMainScreen.this.selectedServerId = realmsServer.id;
             RealmsMainScreen.this.updateButtonStates(realmsServer);
         }
 
         public void itemClicked(int i, int j, double d, double e, int k) {
-            if (RealmsMainScreen.this.shouldShowMessageInList()) {
+            if (this.showingMessage) {
                 if (j == 0) {
                     RealmsMainScreen.this.popupOpenedByUser = true;
                     return;

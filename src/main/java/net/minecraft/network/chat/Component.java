@@ -111,6 +111,11 @@ public interface Component extends Message, FormattedText {
         return styledContentConsumer.accept(style, this.getContents());
     }
 
+    @Environment(EnvType.CLIENT)
+    static Component nullToEmpty(@Nullable String string) {
+        return (Component)(string != null ? new TextComponent(string) : TextComponent.EMPTY);
+    }
+
     public static class Serializer implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
         private static final Gson GSON = (Gson)Util.make(() -> {
             GsonBuilder gsonBuilder = new GsonBuilder();
