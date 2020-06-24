@@ -11,7 +11,7 @@ import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.mob.MobEntityWithAi;
+import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -35,19 +35,19 @@ public class WalkHomeTask extends Task<LivingEntity> {
             return false;
         }
 
-        MobEntityWithAi mobEntityWithAi = (MobEntityWithAi)entity;
+        PathAwareEntity pathAwareEntity = (PathAwareEntity)entity;
         PointOfInterestStorage pointOfInterestStorage = world.getPointOfInterestStorage();
         Optional<BlockPos> optional = pointOfInterestStorage.getNearestPosition(
             PointOfInterestType.HOME.getCompletionCondition(), entity.getBlockPos(), 48, PointOfInterestStorage.OccupationStatus.ANY
         );
-        return optional.isPresent() && !(optional.get().getSquaredDistance(mobEntityWithAi.getBlockPos()) <= 4.0);
+        return optional.isPresent() && !(optional.get().getSquaredDistance(pathAwareEntity.getBlockPos()) <= 4.0);
     }
 
     @Override
     protected void run(ServerWorld world, LivingEntity entity, long time) {
         this.tries = 0;
         this.expiryTimeLimit = world.getTime() + world.getRandom().nextInt(20);
-        MobEntityWithAi mobEntityWithAi = (MobEntityWithAi)entity;
+        PathAwareEntity pathAwareEntity = (PathAwareEntity)entity;
         PointOfInterestStorage pointOfInterestStorage = world.getPointOfInterestStorage();
         Predicate<BlockPos> predicate = blockPosx -> {
             long l = blockPosx.asLong();
@@ -65,7 +65,7 @@ public class WalkHomeTask extends Task<LivingEntity> {
         Stream<BlockPos> stream = pointOfInterestStorage.getPositions(
             PointOfInterestType.HOME.getCompletionCondition(), predicate, entity.getBlockPos(), 48, PointOfInterestStorage.OccupationStatus.ANY
         );
-        Path path = mobEntityWithAi.getNavigation().findPathToAny(stream, PointOfInterestType.HOME.getSearchDistance());
+        Path path = pathAwareEntity.getNavigation().findPathToAny(stream, PointOfInterestType.HOME.getSearchDistance());
         if (path != null && path.reachesTarget()) {
             BlockPos blockPos = path.getTarget();
             Optional<PointOfInterestType> optional = pointOfInterestStorage.getType(blockPos);

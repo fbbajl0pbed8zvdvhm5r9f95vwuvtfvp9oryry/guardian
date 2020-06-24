@@ -24,28 +24,28 @@ public class TrunkVineTreeDecorator extends TreeDecorator {
         logPositions.forEach(blockPos -> {
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos2 = blockPos.west();
-                if (Feature.method_27370(world, blockPos2)) {
+                if (Feature.isAir(world, blockPos2)) {
                     this.placeVine(world, blockPos2, VineBlock.EAST, set, box);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos3 = blockPos.east();
-                if (Feature.method_27370(world, blockPos3)) {
+                if (Feature.isAir(world, blockPos3)) {
                     this.placeVine(world, blockPos3, VineBlock.WEST, set, box);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos4 = blockPos.north();
-                if (Feature.method_27370(world, blockPos4)) {
+                if (Feature.isAir(world, blockPos4)) {
                     this.placeVine(world, blockPos4, VineBlock.SOUTH, set, box);
                 }
             }
 
             if (random.nextInt(3) > 0) {
                 BlockPos blockPos5 = blockPos.south();
-                if (Feature.method_27370(world, blockPos5)) {
+                if (Feature.isAir(world, blockPos5)) {
                     this.placeVine(world, blockPos5, VineBlock.NORTH, set, box);
                 }
             }

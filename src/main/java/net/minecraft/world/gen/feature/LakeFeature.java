@@ -108,7 +108,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (isDirt(serverWorldAccess.getBlockState(blockPos2).getBlock())
+                        if (isSoil(serverWorldAccess.getBlockState(blockPos2).getBlock())
                             && serverWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = serverWorldAccess.getBiome(blockPos2);
                             if (biome.getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {

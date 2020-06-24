@@ -96,7 +96,7 @@ public class TridentItem extends Item implements Vanishable {
                         k *= n / m;
                         l *= n / m;
                         playerEntity.addVelocity(h, k, l);
-                        playerEntity.setPushCooldown(20);
+                        playerEntity.setRiptideTicks(20);
                         if (playerEntity.isOnGround()) {
                             float o = 1.1999999F;
                             playerEntity.move(MovementType.SELF, new Vec3d(0.0, 1.1999999F, 0.0));

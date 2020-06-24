@@ -275,7 +275,7 @@ public class ZombieEntity extends HostileEntity {
             if (livingEntity != null
                 && this.world.getDifficulty() == Difficulty.HARD
                 && this.random.nextFloat() < this.getAttributeValue(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
-                && this.world.getGameRules().getBoolean(GameRules.field_19390)) {
+                && this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
                 int i = MathHelper.floor(this.getX());
                 int j = MathHelper.floor(this.getY());
                 int k = MathHelper.floor(this.getZ());
@@ -568,7 +568,7 @@ public class ZombieEntity extends HostileEntity {
     }
 
     class DestroyEggGoal extends StepAndDestroyBlockGoal {
-        DestroyEggGoal(MobEntityWithAi mob, double speed, int maxYDifference) {
+        DestroyEggGoal(PathAwareEntity mob, double speed, int maxYDifference) {
             super(Blocks.TURTLE_EGG, mob, speed, maxYDifference);
         }
 

@@ -157,26 +157,26 @@ public class ClientBuiltinResourcePackProvider implements ResourcePackProvider {
         }
     }
 
-    private boolean verifyFile(String expectedSha1, File rfile) {
+    private boolean verifyFile(String expectedSha1, File file) {
         try {
             String string;
-            try (FileInputStream fileInputStream = new FileInputStream(rfile)) {
+            try (FileInputStream fileInputStream = new FileInputStream(file)) {
                 string = DigestUtils.sha1Hex(fileInputStream);
             }
 
             if (expectedSha1.isEmpty()) {
-                LOGGER.info("Found file {} without verification hash", rfile);
+                LOGGER.info("Found file {} without verification hash", file);
                 return true;
             }
 
             if (string.toLowerCase(Locale.ROOT).equals(expectedSha1.toLowerCase(Locale.ROOT))) {
-                LOGGER.info("Found file {} matching requested hash {}", rfile, expectedSha1);
+                LOGGER.info("Found file {} matching requested hash {}", file, expectedSha1);
                 return true;
             }
 
-            LOGGER.warn("File {} had wrong hash (expected {}, found {}).", rfile, expectedSha1, string);
+            LOGGER.warn("File {} had wrong hash (expected {}, found {}).", file, expectedSha1, string);
         } catch (IOException iOException) {
-            LOGGER.warn("File {} couldn't be hashed.", rfile, iOException);
+            LOGGER.warn("File {} couldn't be hashed.", file, iOException);
         }
 
         return false;

@@ -53,7 +53,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectUtil;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.MobEntityWithAi;
+import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
@@ -196,7 +196,7 @@ public abstract class LivingEntity extends Entity {
     private Optional<BlockPos> climbingPos = Optional.empty();
     private DamageSource lastDamageSource;
     private long lastDamageTime;
-    protected int pushCooldown;
+    protected int riptideTicks;
     private float leaningPitch;
     private float lastLeaningPitch;
     protected Brain<?> brain;
@@ -1255,7 +1255,7 @@ public abstract class LivingEntity extends Entity {
     /**
      * Performs secondary effects after this mob has been killed.
      * 
-     * <p> The default behaviour spawns a wither rose if {@code adversary} is a {@code WitherEntity}.
+     * <p> The default behavior spawns a wither rose if {@code adversary} is a {@code WitherEntity}.
      * 
      * @param adversary the main adversary responsible for this entity's death
      */
@@ -1263,7 +1263,7 @@ public abstract class LivingEntity extends Entity {
         if (!this.world.isClient) {
             boolean bl = false;
             if (adversary instanceof WitherEntity) {
-                if (this.world.getGameRules().getBoolean(GameRules.field_19388)) {
+                if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                     BlockPos blockPos = this.getBlockPos();
                     BlockState blockState = Blocks.WITHER_ROSE.getDefaultState();
                     if (this.world.getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.world, blockPos)) {
@@ -1290,7 +1290,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         boolean bl = this.playerHitTimer > 0;
-        if (this.shouldDropLoot() && this.world.getGameRules().getBoolean(GameRules.field_19391)) {
+        if (this.shouldDropLoot() && this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
             this.dropLoot(source, bl);
             this.dropEquipment(source, i, bl);
         }
@@ -1304,7 +1304,7 @@ public abstract class LivingEntity extends Entity {
 
     protected void dropXp() {
         if (!this.world.isClient
-            && (this.shouldAlwaysDropXp() || this.playerHitTimer > 0 && this.canDropLootAndXp() && this.world.getGameRules().getBoolean(GameRules.field_19391))
+            && (this.shouldAlwaysDropXp() || this.playerHitTimer > 0 && this.canDropLootAndXp() && this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT))
             )
          {
             int i = this.getCurrentExperience(this.attackingPlayer);
@@ -2504,9 +2504,9 @@ public abstract class LivingEntity extends Entity {
         this.travel(new Vec3d(this.sidewaysSpeed, this.upwardSpeed, this.forwardSpeed));
         this.world.getProfiler().pop();
         this.world.getProfiler().push("push");
-        if (this.pushCooldown > 0) {
-            this.pushCooldown--;
-            this.push(box, this.getBoundingBox());
+        if (this.riptideTicks > 0) {
+            this.riptideTicks--;
+            this.tickRiptide(box, this.getBoundingBox());
         }
 
         this.tickCramming();
@@ -2547,7 +2547,7 @@ public abstract class LivingEntity extends Entity {
     protected void tickCramming() {
         List<Entity> list = this.world.getEntities(this, this.getBoundingBox(), EntityPredicates.canBePushedBy(this));
         if (!list.isEmpty()) {
-            int i = this.world.getGameRules().getInt(GameRules.field_19405);
+            int i = this.world.getGameRules().getInt(GameRules.MAX_ENTITY_CRAMMING);
             if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
                 int j = 0;
 
@@ -2569,7 +2569,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected void push(Box a, Box b) {
+    protected void tickRiptide(Box a, Box b) {
         Box box = a.union(b);
         List<Entity> list = this.world.getEntities(this, box);
         if (!list.isEmpty()) {
@@ -2577,16 +2577,16 @@ public abstract class LivingEntity extends Entity {
                 Entity entity = list.get(i);
                 if (entity instanceof LivingEntity) {
                     this.attackLivingEntity((LivingEntity)entity);
-                    this.pushCooldown = 0;
+                    this.riptideTicks = 0;
                     this.setVelocity(this.getVelocity().multiply(-0.2));
                     break;
                 }
             }
         } else if (this.horizontalCollision) {
-            this.pushCooldown = 0;
+            this.riptideTicks = 0;
         }
 
-        if (!this.world.isClient && this.pushCooldown <= 0) {
+        if (!this.world.isClient && this.riptideTicks <= 0) {
             this.setLivingFlag(4, false);
         }
     }
@@ -2598,8 +2598,8 @@ public abstract class LivingEntity extends Entity {
     protected void attackLivingEntity(LivingEntity target) {
     }
 
-    public void setPushCooldown(int i) {
-        this.pushCooldown = i;
+    public void setRiptideTicks(int i) {
+        this.riptideTicks = i;
         if (!this.world.isClient) {
             this.setLivingFlag(4, true);
         }
@@ -2975,8 +2975,8 @@ public abstract class LivingEntity extends Entity {
             world.sendEntityStatus(this, (byte)46);
         }
 
-        if (this instanceof MobEntityWithAi) {
-            ((MobEntityWithAi)this).getNavigation().stop();
+        if (this instanceof PathAwareEntity) {
+            ((PathAwareEntity)this).getNavigation().stop();
         }
 
         return true;

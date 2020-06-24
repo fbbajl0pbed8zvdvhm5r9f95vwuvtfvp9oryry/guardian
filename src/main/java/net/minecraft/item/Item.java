@@ -222,7 +222,7 @@ public class Item implements ItemConvertible {
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
     }
 
-    public boolean hasEnchantmentGlint(ItemStack stack) {
+    public boolean hasGlint(ItemStack stack) {
         return stack.hasEnchantments();
     }
 

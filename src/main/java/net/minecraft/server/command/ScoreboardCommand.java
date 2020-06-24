@@ -122,7 +122,7 @@ public class ScoreboardCommand {
                                     CommandManager.argument("slot", ScoreboardSlotArgumentType.scoreboardSlot())
                                         .executes(
                                             commandContext -> executeClearDisplay(
-                                                commandContext.getSource(), ScoreboardSlotArgumentType.getScorebordSlot(commandContext, "slot")
+                                                commandContext.getSource(), ScoreboardSlotArgumentType.getScoreboardSlot(commandContext, "slot")
                                             )
                                         )
                                         .then(
@@ -130,7 +130,7 @@ public class ScoreboardCommand {
                                                 .executes(
                                                     commandContext -> executeSetDisplay(
                                                         commandContext.getSource(),
-                                                        ScoreboardSlotArgumentType.getScorebordSlot(commandContext, "slot"),
+                                                        ScoreboardSlotArgumentType.getScoreboardSlot(commandContext, "slot"),
                                                         ObjectiveArgumentType.getObjective(commandContext, "objective")
                                                     )
                                                 )

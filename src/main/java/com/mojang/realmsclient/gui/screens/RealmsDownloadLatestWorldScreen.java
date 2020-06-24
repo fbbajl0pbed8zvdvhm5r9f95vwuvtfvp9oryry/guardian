@@ -34,7 +34,7 @@ import org.apache.logging.log4j.Logger;
 public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ReentrantLock downloadLock = new ReentrantLock();
-    private final Screen lastScreen;
+    private final Screen parent;
     private final WorldDownload worldDownload;
     private final Text downloadTitle;
     private final RateLimiter narrationRateLimiter;
@@ -42,7 +42,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private final String worldName;
     private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
     private volatile Text field_20494;
-    private volatile Text status;
+    private volatile Text status = new TranslatableText("mco.download.preparing");
     private volatile String progress;
     private volatile boolean cancelled;
     private volatile boolean showDots = true;
@@ -57,9 +57,9 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private boolean checked;
     private final BooleanConsumer field_22693;
 
-    public RealmsDownloadLatestWorldScreen(Screen screen, WorldDownload worldDownload, String worldName, BooleanConsumer booleanConsumer) {
+    public RealmsDownloadLatestWorldScreen(Screen parent, WorldDownload worldDownload, String worldName, BooleanConsumer booleanConsumer) {
         this.field_22693 = booleanConsumer;
-        this.lastScreen = screen;
+        this.parent = parent;
         this.worldName = worldName;
         this.worldDownload = worldDownload;
         this.downloadStatus = new RealmsDownloadLatestWorldScreen.DownloadStatus();
@@ -136,7 +136,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             this.field_22693.accept(true);
         }
 
-        this.client.openScreen(this.lastScreen);
+        this.client.openScreen(this.parent);
     }
 
     @Override
@@ -228,10 +228,10 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             try {
                 try {
                     if (!downloadLock.tryLock(1L, TimeUnit.SECONDS)) {
+                        this.status = new TranslatableText("mco.download.failed");
                         return;
                     }
 
-                    this.status = new TranslatableText("mco.download.preparing");
                     if (this.cancelled) {
                         this.downloadCancelled();
                         return;

@@ -614,7 +614,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     protected void dropInventory() {
         super.dropInventory();
-        if (!this.world.getGameRules().getBoolean(GameRules.field_19389)) {
+        if (!this.world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
             this.vanishCursedItems();
             this.inventory.dropAll();
         }
@@ -664,7 +664,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     /**
-     * @param throwRandomly If true, the item will be thrown in a random direction from the entity regardless of which direction the tntity is facing
+     * @param throwRandomly If true, the item will be thrown in a random direction from the entity regardless of which direction the entity is facing
      */
     @Nullable
     public ItemEntity dropItem(ItemStack stack, boolean throwRandomly, boolean retainOwnership) {
@@ -1691,7 +1691,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     protected int getCurrentExperience(PlayerEntity player) {
-        if (!this.world.getGameRules().getBoolean(GameRules.field_19389) && !this.isSpectator()) {
+        if (!this.world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) && !this.isSpectator()) {
             int i = this.experienceLevel * 7;
             return i > 100 ? 100 : i;
         } else {

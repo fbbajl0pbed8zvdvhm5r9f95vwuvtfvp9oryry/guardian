@@ -15,13 +15,13 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkRandom;
 
 public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> {
-    private static final BlockState WHITE_TERACOTTA = Blocks.WHITE_TERRACOTTA.getDefaultState();
+    private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.getDefaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.getDefaultState();
-    private static final BlockState TERACOTTA = Blocks.TERRACOTTA.getDefaultState();
-    private static final BlockState YELLOW_TERACOTTA = Blocks.YELLOW_TERRACOTTA.getDefaultState();
-    private static final BlockState BROWN_TERACOTTA = Blocks.BROWN_TERRACOTTA.getDefaultState();
-    private static final BlockState RED_TERACOTTA = Blocks.RED_TERRACOTTA.getDefaultState();
-    private static final BlockState LIGHT_GRAY_TERACOTTA = Blocks.LIGHT_GRAY_TERRACOTTA.getDefaultState();
+    private static final BlockState TERRACOTTA = Blocks.TERRACOTTA.getDefaultState();
+    private static final BlockState YELLOW_TERRACOTTA = Blocks.YELLOW_TERRACOTTA.getDefaultState();
+    private static final BlockState BROWN_TERRACOTTA = Blocks.BROWN_TERRACOTTA.getDefaultState();
+    private static final BlockState RED_TERRACOTTA = Blocks.RED_TERRACOTTA.getDefaultState();
+    private static final BlockState LIGHT_GRAY_TERRACOTTA = Blocks.LIGHT_GRAY_TERRACOTTA.getDefaultState();
     protected BlockState[] layerBlocks;
     protected long seed;
     protected OctaveSimplexNoiseSampler heightCutoffNoise;
@@ -48,7 +48,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
     ) {
         int n = i & 15;
         int o = j & 15;
-        BlockState blockState3 = WHITE_TERACOTTA;
+        BlockState blockState3 = WHITE_TERRACOTTA;
         BlockState blockState4 = biome.getSurfaceConfig().getUnderMaterial();
         int p = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
@@ -70,7 +70,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
                             blockState3 = Blocks.AIR.getDefaultState();
                             blockState4 = blockState;
                         } else if (s >= l - 4 && s <= l + 1) {
-                            blockState3 = WHITE_TERACOTTA;
+                            blockState3 = WHITE_TERRACOTTA;
                             blockState4 = biome.getSurfaceConfig().getUnderMaterial();
                         }
 
@@ -88,7 +88,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
                                 if (s < 64 || s > 127) {
                                     blockState6 = ORANGE_TERRACOTTA;
                                 } else if (bl) {
-                                    blockState6 = TERACOTTA;
+                                    blockState6 = TERRACOTTA;
                                 } else {
                                     blockState6 = this.calculateLayerBlockState(i, s, j);
                                 }
@@ -149,7 +149,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
 
     protected void initLayerBlocks(long seed) {
         this.layerBlocks = new BlockState[64];
-        Arrays.fill(this.layerBlocks, TERACOTTA);
+        Arrays.fill(this.layerBlocks, TERRACOTTA);
         ChunkRandom chunkRandom = new ChunkRandom(seed);
         this.layerNoise = new OctaveSimplexNoiseSampler(chunkRandom, ImmutableList.of(0));
 
@@ -167,7 +167,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
             int m = chunkRandom.nextInt(64);
 
             for (int n = 0; m + n < 64 && n < l; n++) {
-                this.layerBlocks[m + n] = YELLOW_TERACOTTA;
+                this.layerBlocks[m + n] = YELLOW_TERRACOTTA;
             }
         }
 
@@ -178,7 +178,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
             int r = chunkRandom.nextInt(64);
 
             for (int s = 0; r + s < 64 && s < q; s++) {
-                this.layerBlocks[r + s] = BROWN_TERACOTTA;
+                this.layerBlocks[r + s] = BROWN_TERRACOTTA;
             }
         }
 
@@ -189,7 +189,7 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
             int w = chunkRandom.nextInt(64);
 
             for (int x = 0; w + x < 64 && x < v; x++) {
-                this.layerBlocks[w + x] = RED_TERACOTTA;
+                this.layerBlocks[w + x] = RED_TERRACOTTA;
             }
         }
 
@@ -201,13 +201,13 @@ public class BadlandsSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig>
             z += chunkRandom.nextInt(16) + 4;
 
             for (int cb = 0; z + cb < 64 && cb < 1; cb++) {
-                this.layerBlocks[z + cb] = WHITE_TERACOTTA;
+                this.layerBlocks[z + cb] = WHITE_TERRACOTTA;
                 if (z + cb > 1 && chunkRandom.nextBoolean()) {
-                    this.layerBlocks[z + cb - 1] = LIGHT_GRAY_TERACOTTA;
+                    this.layerBlocks[z + cb - 1] = LIGHT_GRAY_TERRACOTTA;
                 }
 
                 if (z + cb < 63 && chunkRandom.nextBoolean()) {
-                    this.layerBlocks[z + cb + 1] = LIGHT_GRAY_TERACOTTA;
+                    this.layerBlocks[z + cb + 1] = LIGHT_GRAY_TERRACOTTA;
                 }
             }
         }

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_350$class_5403;
 import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
@@ -21,7 +20,7 @@ public abstract class AlwaysSelectedEntryListWidget<E extends EntryListWidget.En
 
         this.inFocus = !this.inFocus;
         if (this.inFocus && this.getSelected() == null && this.getItemCount() > 0) {
-            this.moveSelection(class_350$class_5403.field_25662);
+            this.moveSelection(EntryListWidget.MoveDirection.DOWN);
         } else if (this.inFocus && this.getSelected() != null) {
             this.method_30015();
         }

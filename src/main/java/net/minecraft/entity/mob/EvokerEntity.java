@@ -315,7 +315,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
                 return false;
             }
 
-            if (!EvokerEntity.this.world.getGameRules().getBoolean(GameRules.field_19388)) {
+            if (!EvokerEntity.this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                 return false;
             }
 

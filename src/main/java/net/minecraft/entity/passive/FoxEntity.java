@@ -132,7 +132,7 @@ public class FoxEntity extends AnimalEntity {
         this.followFishGoal = new FollowTargetGoal<>(this, FishEntity.class, 20, false, false, livingEntity -> livingEntity instanceof SchoolingFishEntity);
         this.goalSelector.add(0, new FoxEntity.FoxSwimGoal());
         this.goalSelector.add(1, new FoxEntity.StopWanderingGoal());
-        this.goalSelector.add(2, new FoxEntity.EscapeWhenNotAggresiveGoal(2.2));
+        this.goalSelector.add(2, new FoxEntity.EscapeWhenNotAggressiveGoal(2.2));
         this.goalSelector.add(3, new FoxEntity.MateGoal(1.0));
         this.goalSelector
             .add(
@@ -377,7 +377,7 @@ public class FoxEntity extends AnimalEntity {
 
         for (UUID uUID : list) {
             if (uUID != null) {
-                listTag.add(NbtHelper.fromUuidNew(uUID));
+                listTag.add(NbtHelper.fromUuid(uUID));
             }
         }
 
@@ -394,7 +394,7 @@ public class FoxEntity extends AnimalEntity {
         ListTag listTag = tag.getList("Trusted", 11);
 
         for (int i = 0; i < listTag.size(); i++) {
-            this.addTrustedUuid(NbtHelper.toUuidNew(listTag.get(i)));
+            this.addTrustedUuid(NbtHelper.toUuid(listTag.get(i)));
         }
 
         this.setSleeping(tag.getBoolean("Sleeping"));
@@ -882,8 +882,8 @@ public class FoxEntity extends AnimalEntity {
     public class EatSweetBerriesGoal extends MoveToTargetPosGoal {
         protected int timer;
 
-        public EatSweetBerriesGoal(double speed, int rannge, int maxYDifference) {
-            super(FoxEntity.this, speed, rannge, maxYDifference);
+        public EatSweetBerriesGoal(double speed, int range, int maxYDifference) {
+            super(FoxEntity.this, speed, range, maxYDifference);
         }
 
         @Override
@@ -918,7 +918,7 @@ public class FoxEntity extends AnimalEntity {
         }
 
         protected void eatSweetBerry() {
-            if (FoxEntity.this.world.getGameRules().getBoolean(GameRules.field_19388)) {
+            if (FoxEntity.this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                 BlockState blockState = FoxEntity.this.world.getBlockState(this.targetPos);
                 if (blockState.isOf(Blocks.SWEET_BERRY_BUSH)) {
                     int i = blockState.get(SweetBerryBushBlock.AGE);
@@ -953,8 +953,8 @@ public class FoxEntity extends AnimalEntity {
         }
     }
 
-    class EscapeWhenNotAggresiveGoal extends EscapeDangerGoal {
-        public EscapeWhenNotAggresiveGoal(double speed) {
+    class EscapeWhenNotAggressiveGoal extends EscapeDangerGoal {
+        public EscapeWhenNotAggressiveGoal(double speed) {
             super(FoxEntity.this, speed);
         }
 
@@ -1227,7 +1227,7 @@ public class FoxEntity extends AnimalEntity {
                 foxEntity.refreshPositionAndAngles(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
                 this.world.spawnEntity(foxEntity);
                 this.world.sendEntityStatus(this.animal, (byte)18);
-                if (this.world.getGameRules().getBoolean(GameRules.field_19391)) {
+                if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
                     this.world
                         .spawnEntity(
                             new ExperienceOrbEntity(

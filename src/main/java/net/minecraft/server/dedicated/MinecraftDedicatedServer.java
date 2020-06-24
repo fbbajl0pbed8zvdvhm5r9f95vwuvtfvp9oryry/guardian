@@ -195,7 +195,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         String string = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
-            this.getGameRules().get(GameRules.field_19409).set(serverPropertiesHandler.announcePlayerAchievements, this);
+            this.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
         }
 
         if (serverPropertiesHandler.enableQuery) {
@@ -285,11 +285,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public CrashReport populateCrashReport(CrashReport crashReport) {
-        crashReport = super.populateCrashReport(crashReport);
-        crashReport.getSystemDetailsSection().add("Is Modded", () -> this.getModdedStatusMessage().orElse("Unknown (can't tell)"));
-        crashReport.getSystemDetailsSection().add("Type", () -> "Dedicated Server (map_server.txt)");
-        return crashReport;
+    public CrashReport populateCrashReport(CrashReport report) {
+        report = super.populateCrashReport(report);
+        report.getSystemDetailsSection().add("Is Modded", () -> this.getModdedStatusMessage().orElse("Unknown (can't tell)"));
+        report.getSystemDetailsSection().add("Type", () -> "Dedicated Server (map_server.txt)");
+        return report;
     }
 
     @Override
@@ -403,8 +403,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public boolean isSpawnProtected(ServerWorld serverWorld, BlockPos pos, PlayerEntity player) {
-        if (serverWorld.getRegistryKey() != World.OVERWORLD) {
+    public boolean isSpawnProtected(ServerWorld world, BlockPos pos, PlayerEntity player) {
+        if (world.getRegistryKey() != World.OVERWORLD) {
             return false;
         }
 
@@ -420,7 +420,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        BlockPos blockPos = serverWorld.getSpawnPos();
+        BlockPos blockPos = world.getSpawnPos();
         int i = MathHelper.abs(pos.getX() - blockPos.getX());
         int j = MathHelper.abs(pos.getZ() - blockPos.getZ());
         int k = Math.max(i, j);
@@ -546,7 +546,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public String executeRconCommand(String command) {
         this.rconCommandOutput.clear();
-        this.submitAndJoin(() -> this.getCommandManager().execute(this.rconCommandOutput.createReconCommandSource(), command));
+        this.submitAndJoin(() -> this.getCommandManager().execute(this.rconCommandOutput.createRconCommandSource(), command));
         return this.rconCommandOutput.asString();
     }
 

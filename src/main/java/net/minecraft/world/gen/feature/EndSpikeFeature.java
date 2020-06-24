@@ -108,7 +108,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
 
         EndCrystalEntity endCrystalEntity = EntityType.END_CRYSTAL.create(world.getWorld());
         endCrystalEntity.setBeamTarget(config.getPos());
-        endCrystalEntity.setInvulnerable(config.isCrystalInvulerable());
+        endCrystalEntity.setInvulnerable(config.isCrystalInvulnerable());
         endCrystalEntity.refreshPositionAndAngles(spike.getCenterX() + 0.5, spike.getHeight() + 1, spike.getCenterZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
         world.spawnEntity(endCrystalEntity);
         this.setBlockState(world, new BlockPos(spike.getCenterX(), spike.getHeight(), spike.getCenterZ()), Blocks.BEDROCK.getDefaultState());

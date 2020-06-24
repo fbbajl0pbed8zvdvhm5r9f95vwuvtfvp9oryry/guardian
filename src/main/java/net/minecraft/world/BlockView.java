@@ -80,11 +80,11 @@ public interface BlockView {
         return blockHitResult;
     }
 
-    static <T> T rayTrace(RayTraceContext rayTraceContext, BiFunction<RayTraceContext, BlockPos, T> context, Function<RayTraceContext, T> blockRaytracer) {
+    static <T> T rayTrace(RayTraceContext rayTraceContext, BiFunction<RayTraceContext, BlockPos, T> context, Function<RayTraceContext, T> blockRayTracer) {
         Vec3d vec3d = rayTraceContext.getStart();
         Vec3d vec3d2 = rayTraceContext.getEnd();
         if (vec3d.equals(vec3d2)) {
-            return blockRaytracer.apply(rayTraceContext);
+            return blockRayTracer.apply(rayTraceContext);
         }
 
         double d = MathHelper.lerp(-1.0E-7, vec3d2.x, vec3d.x);
@@ -138,7 +138,7 @@ public interface BlockView {
             }
         }
 
-        return blockRaytracer.apply(rayTraceContext);
+        return blockRayTracer.apply(rayTraceContext);
     }
 }
 

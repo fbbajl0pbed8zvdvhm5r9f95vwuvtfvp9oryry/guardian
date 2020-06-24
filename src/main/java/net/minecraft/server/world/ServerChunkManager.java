@@ -82,7 +82,7 @@ public class ServerChunkManager extends ChunkManager {
         this.mainThreadExecutor = new ServerChunkManager.MainThreadExecutor(serverWorld);
         this.chunkGenerator = chunkGenerator;
         this.serverThread = Thread.currentThread();
-        File file = session.method_27424(serverWorld.getRegistryKey());
+        File file = session.getWorldDirectory(serverWorld.getRegistryKey());
         File file2 = new File(file, "data");
         file2.mkdirs();
         this.persistentStateManager = new PersistentStateManager(file2, dataFixer);
@@ -363,7 +363,7 @@ public class ServerChunkManager extends ChunkManager {
         this.lastMobSpawningTime = l;
         WorldProperties worldProperties = this.world.getLevelProperties();
         boolean bl = this.world.isDebugWorld();
-        boolean bl2 = this.world.getGameRules().getBoolean(GameRules.field_19390);
+        boolean bl2 = this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING);
         if (!bl) {
             this.world.getProfiler().push("pollingChunks");
             int i = this.world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED);

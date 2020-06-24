@@ -267,7 +267,7 @@ public class PiglinEntity extends HostileEntity implements CrossbowUser {
             return PiglinBrain.playerInteract(this, player, hand);
         }
 
-        boolean bl = PiglinBrain.method_27086(this, player.getStackInHand(hand)) && this.getActivity() != PiglinEntity.Activity.ADMIRING_ITEM;
+        boolean bl = PiglinBrain.isWillingToTrade(this, player.getStackInHand(hand)) && this.getActivity() != PiglinEntity.Activity.ADMIRING_ITEM;
         return bl ? ActionResult.SUCCESS : ActionResult.PASS;
     }
 
@@ -351,7 +351,7 @@ public class PiglinEntity extends HostileEntity implements CrossbowUser {
     }
 
     private void zombify(ServerWorld serverWorld) {
-        PiglinBrain.method_25948(this);
+        PiglinBrain.pickupItemWithOffHand(this);
         this.inventory.clearToList().forEach(this::dropStack);
         ZombifiedPiglinEntity zombifiedPiglinEntity = this.method_29243(EntityType.ZOMBIFIED_PIGLIN);
         zombifiedPiglinEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
@@ -451,7 +451,7 @@ public class PiglinEntity extends HostileEntity implements CrossbowUser {
 
     @Override
     public boolean canGather(ItemStack stack) {
-        return this.world.getGameRules().getBoolean(GameRules.field_19388) && PiglinBrain.canGather(this, stack);
+        return this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && PiglinBrain.canGather(this, stack);
     }
 
     protected boolean method_24846(ItemStack stack) {

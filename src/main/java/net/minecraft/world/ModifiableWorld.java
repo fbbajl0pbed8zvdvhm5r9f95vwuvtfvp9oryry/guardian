@@ -6,7 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 
 /**
- * Represents a modifable world where block states can be changed and entities spawned.
+ * Represents a modifiable world where block states can be changed and entities spawned.
  */
 public interface ModifiableWorld {
     /**
@@ -23,7 +23,7 @@ public interface ModifiableWorld {
      * <li>0b0000010 // 2 - NOTIFY_LISTENERS - Notifies listeners and clients who need to react when the block changes</li>
      * <li>0b0000100 // 4 - NO_REDRAW - Used in conjunction with NOTIFY_LISTENERS to suppress the render pass on clients.</li>
      * <li>0b0001000 // 8 - REDRAW_ON_MAIN_THREAD - Forces a synchronous redraw on clients.</li>
-     * <li>0b0010000 // 16 - FORCE_STATE - Bypass virtual blockstate changes and forces the passed state to be stored as-is.</li>
+     * <li>0b0010000 // 16 - FORCE_STATE - Bypass virtual block state changes and forces the passed state to be stored as-is.</li>
      * <li>0b0100000 // 32 - SKIP_DROPS - Prevents the previous block (container) from dropping items when destroyed.</li>
      * <li>0b1000000 // 64 - MOVED - Signals that the current block is being moved to a different location, usually because of a piston.</li>
      * </ul>
@@ -49,7 +49,7 @@ public interface ModifiableWorld {
      * <li>0b0000010 // 2 - NOTIFY_LISTENERS - Notifies listeners and clients who need to react when the block changes</li>
      * <li>0b0000100 // 4 - NO_REDRAW - Used in conjunction with NOTIFY_LISTENERS to suppress the render pass on clients.</li>
      * <li>0b0001000 // 8 - REDRAW_ON_MAIN_THREAD - Forces a synchronous redraw on clients.</li>
-     * <li>0b0010000 // 16 - FORCE_STATE - Bypass virtual blockstate changes and forces the passed state to be stored as-is.</li>
+     * <li>0b0010000 // 16 - FORCE_STATE - Bypass virtual block state changes and forces the passed state to be stored as-is.</li>
      * <li>0b0100000 // 32 - SKIP_DROPS - Prevents the previous block (container) from dropping items when destroyed.</li>
      * <li>0b1000000 // 64 - MOVED - Signals that the current block is being moved to a different location, usually because of a piston.</li>
      * </ul>
@@ -69,10 +69,10 @@ public interface ModifiableWorld {
     }
 
     default boolean breakBlock(BlockPos pos, boolean drop, @Nullable Entity breakingEntity) {
-        return this.method_30093(pos, drop, breakingEntity, 512);
+        return this.breakBlock(pos, drop, breakingEntity, 512);
     }
 
-    boolean method_30093(BlockPos blockPos, boolean bl, @Nullable Entity entity, int i);
+    boolean breakBlock(BlockPos pos, boolean drop, @Nullable Entity breakingEntity, int maxUpdateDepth);
 
     default boolean spawnEntity(Entity entity) {
         return false;

@@ -44,7 +44,7 @@ public class ChunkCache implements BlockView, CollisionView {
         for (int m = minPos.getX() >> 4; m <= maxPos.getX() >> 4; m++) {
             for (int n = minPos.getZ() >> 4; n <= maxPos.getZ() >> 4; n++) {
                 Chunk chunk = this.chunks[m - this.minX][n - this.minZ];
-                if (chunk != null && !chunk.method_12228(minPos.getY(), maxPos.getY())) {
+                if (chunk != null && !chunk.areSectionsEmptyBetween(minPos.getY(), maxPos.getY())) {
                     this.empty = false;
                     return;
                 }

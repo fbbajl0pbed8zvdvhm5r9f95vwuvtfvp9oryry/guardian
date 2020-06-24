@@ -11,7 +11,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_350$class_5403;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.Drawable;
@@ -53,8 +52,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.right = width;
     }
 
-    public void method_29344(boolean bl) {
-        this.renderSelection = bl;
+    public void setRenderSelection(boolean renderSelection) {
+        this.renderSelection = renderSelection;
     }
 
     protected void setRenderHeader(boolean renderHeader, int headerHeight) {
@@ -149,7 +148,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     protected void renderHeader(MatrixStack matrices, int x, int y, Tessellator tessellator) {
     }
 
-    protected void renderBackground(MatrixStack matrixStack) {
+    protected void renderBackground(MatrixStack matrices) {
     }
 
     protected void renderDecorations(MatrixStack matrixStack, int i, int j) {
@@ -367,18 +366,18 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         } else if (keyCode == 264) {
-            this.moveSelection(class_350$class_5403.field_25662);
+            this.moveSelection(EntryListWidget.MoveDirection.DOWN);
             return true;
         } else if (keyCode == 265) {
-            this.moveSelection(class_350$class_5403.field_25661);
+            this.moveSelection(EntryListWidget.MoveDirection.UP);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void moveSelection(class_350$class_5403 enum_) {
-        this.method_30013(enum_, entry -> true);
+    protected void moveSelection(EntryListWidget.MoveDirection direction) {
+        this.moveSelectionIf(direction, entry -> true);
     }
 
     protected void method_30015() {
@@ -389,8 +388,13 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    protected void method_30013(class_350$class_5403 enum_, Predicate<E> predicate) {
-        int i = enum_ == class_350$class_5403.field_25661 ? -1 : 1;
+    /**
+     * Moves the selection in the specified direction until the predicate returns true.
+     * 
+     * @param direction The direction to move the selection.
+     */
+    protected void moveSelectionIf(EntryListWidget.MoveDirection direction, Predicate<E> predicate) {
+        int i = direction == EntryListWidget.MoveDirection.UP ? -1 : 1;
         if (!this.children().isEmpty()) {
             int j = this.children().indexOf(this.getSelected());
 
@@ -417,43 +421,54 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return mouseY >= this.top && mouseY <= this.bottom && mouseX >= this.left && mouseX <= this.right;
     }
 
-    protected void renderList(MatrixStack matrixStack, int i, int j, int k, int l, float f) {
-        int m = this.getItemCount();
+    protected void renderList(MatrixStack matrices, int x, int y, int mouseX, int mouseY, float delta) {
+        int i = this.getItemCount();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
 
-        for (int n = 0; n < m; n++) {
-            int o = this.getRowTop(n);
-            int p = this.getRowBottom(n);
-            if (p >= this.top && o <= this.bottom) {
-                int q = j + n * this.itemHeight + this.headerHeight;
-                int r = this.itemHeight - 4;
-                E entry = this.getEntry(n);
-                int s = this.getRowWidth();
-                if (this.renderSelection && this.isSelectedItem(n)) {
-                    int t = this.left + this.width / 2 - s / 2;
-                    int u = this.left + this.width / 2 + s / 2;
+        for (int j = 0; j < i; j++) {
+            int k = this.getRowTop(j);
+            int l = this.getRowBottom(j);
+            if (l >= this.top && k <= this.bottom) {
+                int m = y + j * this.itemHeight + this.headerHeight;
+                int n = this.itemHeight - 4;
+                E entry = this.getEntry(j);
+                int o = this.getRowWidth();
+                if (this.renderSelection && this.isSelectedItem(j)) {
+                    int p = this.left + this.width / 2 - o / 2;
+                    int q = this.left + this.width / 2 + o / 2;
                     RenderSystem.disableTexture();
-                    float g = this.isFocused() ? 1.0F : 0.5F;
-                    RenderSystem.color4f(g, g, g, 1.0F);
+                    float f = this.isFocused() ? 1.0F : 0.5F;
+                    RenderSystem.color4f(f, f, f, 1.0F);
                     bufferBuilder.begin(7, VertexFormats.POSITION);
-                    bufferBuilder.vertex(t, q + r + 2, 0.0).next();
-                    bufferBuilder.vertex(u, q + r + 2, 0.0).next();
-                    bufferBuilder.vertex(u, q - 2, 0.0).next();
-                    bufferBuilder.vertex(t, q - 2, 0.0).next();
+                    bufferBuilder.vertex(p, m + n + 2, 0.0).next();
+                    bufferBuilder.vertex(q, m + n + 2, 0.0).next();
+                    bufferBuilder.vertex(q, m - 2, 0.0).next();
+                    bufferBuilder.vertex(p, m - 2, 0.0).next();
                     tessellator.draw();
                     RenderSystem.color4f(0.0F, 0.0F, 0.0F, 1.0F);
                     bufferBuilder.begin(7, VertexFormats.POSITION);
-                    bufferBuilder.vertex(t + 1, q + r + 1, 0.0).next();
-                    bufferBuilder.vertex(u - 1, q + r + 1, 0.0).next();
-                    bufferBuilder.vertex(u - 1, q - 1, 0.0).next();
-                    bufferBuilder.vertex(t + 1, q - 1, 0.0).next();
+                    bufferBuilder.vertex(p + 1, m + n + 1, 0.0).next();
+                    bufferBuilder.vertex(q - 1, m + n + 1, 0.0).next();
+                    bufferBuilder.vertex(q - 1, m - 1, 0.0).next();
+                    bufferBuilder.vertex(p + 1, m - 1, 0.0).next();
                     tessellator.draw();
                     RenderSystem.enableTexture();
                 }
 
-                int v = this.getRowLeft();
-                entry.render(matrixStack, n, o, v, s, r, k, l, this.isMouseOver(k, l) && Objects.equals(this.getEntryAtPosition(k, l), entry), f);
+                int r = this.getRowLeft();
+                entry.render(
+                    matrices,
+                    j,
+                    k,
+                    r,
+                    o,
+                    n,
+                    mouseX,
+                    mouseY,
+                    this.isMouseOver(mouseX, mouseY) && Objects.equals(this.getEntryAtPosition(mouseX, mouseY), entry),
+                    delta
+                );
             }
         }
     }
@@ -537,6 +552,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         public boolean isMouseOver(double mouseX, double mouseY) {
             return Objects.equals(this.list.getEntryAtPosition(mouseX, mouseY), this);
         }
+    }
+
+    /**
+     * Represents the direction in which the selection is moved.
+     */
+    @Environment(EnvType.CLIENT)
+    public enum MoveDirection {
+        UP,
+        DOWN;
     }
 }
 

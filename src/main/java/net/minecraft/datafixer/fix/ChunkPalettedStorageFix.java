@@ -85,7 +85,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         buildDoor(hashMap, "acacia_door", 3136);
         buildDoor(hashMap, "dark_oak_door", 3152);
     });
-    private static final Map<String, Dynamic<?>> noteblock = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, Dynamic<?>> noteBlock = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         for (int i = 0; i < 26; i++) {
             hashMap.put("true" + i, BlockStateFlattening.parseState("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
             hashMap.put("false" + i, BlockStateFlattening.parseState("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
@@ -717,7 +717,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                         String string4 = Boolean.toString(dynamic5.get("powered").asBoolean(false))
                                             + (byte)Math.min(Math.max(dynamic5.get("note").asInt(0), 0), 24);
                                         this.setBlock(
-                                            m, ChunkPalettedStorageFix.noteblock.getOrDefault(string4, ChunkPalettedStorageFix.noteblock.get("false0"))
+                                            m, ChunkPalettedStorageFix.noteBlock.getOrDefault(string4, ChunkPalettedStorageFix.noteBlock.get("false0"))
                                         );
                                     }
                                 }

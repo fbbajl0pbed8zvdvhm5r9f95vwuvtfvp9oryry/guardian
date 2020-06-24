@@ -51,7 +51,7 @@ public class ShovelItem extends MiningToolItem {
         Blocks.BLACK_CONCRETE_POWDER,
         Blocks.SOUL_SOIL
     );
-    protected static final Map<Block, BlockState> PATH_BLOCKSTATES = Maps.newHashMap(ImmutableMap.of(Blocks.GRASS_BLOCK, Blocks.GRASS_PATH.getDefaultState()));
+    protected static final Map<Block, BlockState> PATH_STATES = Maps.newHashMap(ImmutableMap.of(Blocks.GRASS_BLOCK, Blocks.GRASS_PATH.getDefaultState()));
 
     public ShovelItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
         super(attackDamage, attackSpeed, material, EFFECTIVE_BLOCKS, settings);
@@ -72,7 +72,7 @@ public class ShovelItem extends MiningToolItem {
         }
 
         PlayerEntity playerEntity = context.getPlayer();
-        BlockState blockState2 = PATH_BLOCKSTATES.get(blockState.getBlock());
+        BlockState blockState2 = PATH_STATES.get(blockState.getBlock());
         BlockState blockState3 = null;
         if (blockState2 != null && world.getBlockState(blockPos.up()).isAir()) {
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_SHOVEL_FLATTEN, SoundCategory.BLOCKS, 1.0F, 1.0F);
