@@ -55,7 +55,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     private final UploadStatus uploadStatus;
     private final RateLimiter narrationRateLimiter;
     private volatile Component[] errorMessage;
-    private volatile Component status;
+    private volatile Component status = new TranslatableComponent("mco.upload.preparing");
     private volatile String progress;
     private volatile boolean cancelled;
     private volatile boolean uploadFinished;
@@ -246,10 +246,10 @@ public class RealmsUploadScreen extends RealmsScreen {
 
             try {
                 if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
                     return;
                 }
 
-                this.status = new TranslatableComponent("mco.upload.preparing");
                 UploadInfo uploadInfo = null;
                 int i = 0;
 
@@ -268,18 +268,18 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
                 }
 
-                if (uploadInfo == null) {
-                    this.status = new TranslatableComponent("mco.upload.close.failure");
-                    return;
-                }
+                if (uploadInfo != null) {
+                    UploadTokenCache.put(l, uploadInfo.getToken());
+                    if (!uploadInfo.isWorldClosed()) {
+                        this.status = new TranslatableComponent("mco.upload.close.failure");
+                        return;
+                    }
 
-                UploadTokenCache.put(l, uploadInfo.getToken());
-                if (!uploadInfo.isWorldClosed()) {
-                    this.status = new TranslatableComponent("mco.upload.close.failure");
-                    return;
-                }
+                    if (this.cancelled) {
+                        this.uploadCancelled();
+                        return;
+                    }
 
-                if (!this.cancelled) {
                     File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
                     file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
                     if (this.cancelled) {
@@ -334,7 +334,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.uploadCancelled();
+                this.status = new TranslatableComponent("mco.upload.close.failure");
             } catch (IOException var21) {
                 this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
                 return;
