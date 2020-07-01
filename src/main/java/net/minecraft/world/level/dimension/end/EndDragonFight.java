@@ -380,7 +380,7 @@ public class EndDragonFight {
         this.level.levelEvent(3000, blockPos, 0);
         Feature.END_GATEWAY
             .configured(EndGatewayConfiguration.delayedExitSearch())
-            .place(this.level, this.level.structureFeatureManager(), this.level.getChunkSource().getGenerator(), new Random(), blockPos);
+            .place(this.level, this.level.getChunkSource().getGenerator(), new Random(), blockPos);
     }
 
     private void spawnExitPortal(boolean bl) {
@@ -393,8 +393,7 @@ public class EndDragonFight {
             }
         }
 
-        endPodiumFeature.configured(FeatureConfiguration.NONE)
-            .place(this.level, this.level.structureFeatureManager(), this.level.getChunkSource().getGenerator(), new Random(), this.portalLocation);
+        endPodiumFeature.configured(FeatureConfiguration.NONE).place(this.level, this.level.getChunkSource().getGenerator(), new Random(), this.portalLocation);
     }
 
     private EnderDragon createNewDragon() {

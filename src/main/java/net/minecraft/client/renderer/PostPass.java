@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.math.Matrix4f;
 import java.io.IOException;
 import java.util.List;
+import java.util.function.IntSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,7 @@ public class PostPass implements AutoCloseable {
     private final EffectInstance effect;
     public final RenderTarget inTarget;
     public final RenderTarget outTarget;
-    private final List<Object> auxAssets = Lists.newArrayList();
+    private final List<IntSupplier> auxAssets = Lists.newArrayList();
     private final List<String> auxNames = Lists.newArrayList();
     private final List<Integer> auxWidths = Lists.newArrayList();
     private final List<Integer> auxHeights = Lists.newArrayList();
@@ -37,9 +38,9 @@ public class PostPass implements AutoCloseable {
         this.effect.close();
     }
 
-    public void addAuxAsset(String string, Object object, int i, int j) {
+    public void addAuxAsset(String string, IntSupplier intSupplier, int i, int j) {
         this.auxNames.add(this.auxNames.size(), string);
-        this.auxAssets.add(this.auxAssets.size(), object);
+        this.auxAssets.add(this.auxAssets.size(), intSupplier);
         this.auxWidths.add(this.auxWidths.size(), i);
         this.auxHeights.add(this.auxHeights.size(), j);
     }
@@ -53,7 +54,7 @@ public class PostPass implements AutoCloseable {
         float g = this.outTarget.width;
         float h = this.outTarget.height;
         RenderSystem.viewport(0, 0, (int)g, (int)h);
-        this.effect.setSampler("DiffuseSampler", this.inTarget);
+        this.effect.setSampler("DiffuseSampler", this.inTarget::getColorTextureId);
 
         for (int i = 0; i < this.auxAssets.size(); i++) {
             this.effect.setSampler(this.auxNames.get(i), this.auxAssets.get(i));

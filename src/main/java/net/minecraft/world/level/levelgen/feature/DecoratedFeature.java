@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.DecoratedFeatureConfiguration;
@@ -16,14 +15,12 @@ public class DecoratedFeature extends Feature<DecoratedFeatureConfiguration> {
 
     public boolean place(
         WorldGenLevel worldGenLevel,
-        StructureFeatureManager structureFeatureManager,
         ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
         DecoratedFeatureConfiguration decoratedFeatureConfiguration
     ) {
-        return decoratedFeatureConfiguration.decorator
-            .place(worldGenLevel, structureFeatureManager, chunkGenerator, random, blockPos, decoratedFeatureConfiguration.feature);
+        return decoratedFeatureConfiguration.decorator.place(worldGenLevel, chunkGenerator, random, blockPos, decoratedFeatureConfiguration.feature);
     }
 
     @Override
