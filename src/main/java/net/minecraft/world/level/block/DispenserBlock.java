@@ -70,12 +70,12 @@ public class DispenserBlock extends BaseEntityBlock {
         }
     }
 
-    protected void dispenseFrom(Level level, BlockPos blockPos) {
-        BlockSourceImpl blockSourceImpl = new BlockSourceImpl(level, blockPos);
+    protected void dispenseFrom(ServerLevel serverLevel, BlockPos blockPos) {
+        BlockSourceImpl blockSourceImpl = new BlockSourceImpl(serverLevel, blockPos);
         DispenserBlockEntity dispenserBlockEntity = (DispenserBlockEntity)blockSourceImpl.getEntity();
         int i = dispenserBlockEntity.getRandomSlot();
         if (i < 0) {
-            level.levelEvent(1001, blockPos, 0);
+            serverLevel.levelEvent(1001, blockPos, 0);
         } else {
             ItemStack itemStack = dispenserBlockEntity.getItem(i);
             DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);

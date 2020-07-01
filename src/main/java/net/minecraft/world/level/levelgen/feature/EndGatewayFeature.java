@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -17,12 +16,12 @@ public class EndGatewayFeature extends Feature<EndGatewayConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, EndGatewayConfiguration endGatewayConfiguration) {
-        Iterator var7 = BlockPos.betweenClosed(blockPos.offset(-1, -2, -1), blockPos.offset(1, 2, 1)).iterator();
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, EndGatewayConfiguration endGatewayConfiguration) {
+        Iterator var6 = BlockPos.betweenClosed(blockPos.offset(-1, -2, -1), blockPos.offset(1, 2, 1)).iterator();
 
         while(true) {
-            while(var7.hasNext()) {
-                BlockPos blockPos2 = (BlockPos)var7.next();
+            while(var6.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var6.next();
                 boolean bl = blockPos2.getX() == blockPos.getX();
                 boolean bl2 = blockPos2.getY() == blockPos.getY();
                 boolean bl3 = blockPos2.getZ() == blockPos.getZ();

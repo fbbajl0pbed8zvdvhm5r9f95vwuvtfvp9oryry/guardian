@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
-import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 
@@ -53,7 +53,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<GlobalPos> HIDING_PLACE;
     public static final MemoryModuleType<Long> HEARD_BELL_TIME;
     public static final MemoryModuleType<Long> CANT_REACH_WALK_TARGET_SINCE;
-    public static final MemoryModuleType<Long> GOLEM_LAST_SEEN_TIME;
+    public static final MemoryModuleType<Boolean> GOLEM_DETECTED_RECENTLY;
     public static final MemoryModuleType<Long> LAST_SLEPT;
     public static final MemoryModuleType<Long> LAST_WOKEN;
     public static final MemoryModuleType<Long> LAST_WORKED_AT_POI;
@@ -69,12 +69,11 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> DANCING;
     public static final MemoryModuleType<Hoglin> NEAREST_VISIBLE_HUNTABLE_HOGLIN;
     public static final MemoryModuleType<Hoglin> NEAREST_VISIBLE_BABY_HOGLIN;
-    public static final MemoryModuleType<Piglin> NEAREST_VISIBLE_BABY_PIGLIN;
     public static final MemoryModuleType<Player> NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD;
-    public static final MemoryModuleType<List<Piglin>> NEAREST_ADULT_PIGLINS;
-    public static final MemoryModuleType<List<Piglin>> NEAREST_VISIBLE_ADULT_PIGLINS;
+    public static final MemoryModuleType<List<AbstractPiglin>> NEARBY_ADULT_PIGLINS;
+    public static final MemoryModuleType<List<AbstractPiglin>> NEAREST_VISIBLE_ADULT_PIGLINS;
     public static final MemoryModuleType<List<Hoglin>> NEAREST_VISIBLE_ADULT_HOGLINS;
-    public static final MemoryModuleType<Piglin> NEAREST_VISIBLE_ADULT_PIGLIN;
+    public static final MemoryModuleType<AbstractPiglin> NEAREST_VISIBLE_ADULT_PIGLIN;
     public static final MemoryModuleType<LivingEntity> NEAREST_VISIBLE_ZOMBIFIED;
     public static final MemoryModuleType<Integer> VISIBLE_ADULT_PIGLIN_COUNT;
     public static final MemoryModuleType<Integer> VISIBLE_ADULT_HOGLIN_COUNT;
@@ -134,7 +133,7 @@ public class MemoryModuleType<U> {
         HIDING_PLACE = register("hiding_place");
         HEARD_BELL_TIME = register("heard_bell_time");
         CANT_REACH_WALK_TARGET_SINCE = register("cant_reach_walk_target_since");
-        GOLEM_LAST_SEEN_TIME = register("golem_last_seen_time");
+        GOLEM_DETECTED_RECENTLY = register("golem_detected_recently", Codec.BOOL);
         LAST_SLEPT = register("last_slept", Codec.LONG);
         LAST_WOKEN = register("last_woken", Codec.LONG);
         LAST_WORKED_AT_POI = register("last_worked_at_poi", Codec.LONG);
@@ -150,9 +149,8 @@ public class MemoryModuleType<U> {
         DANCING = register("dancing");
         NEAREST_VISIBLE_HUNTABLE_HOGLIN = register("nearest_visible_huntable_hoglin");
         NEAREST_VISIBLE_BABY_HOGLIN = register("nearest_visible_baby_hoglin");
-        NEAREST_VISIBLE_BABY_PIGLIN = register("nearest_visible_baby_piglin");
         NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD = register("nearest_targetable_player_not_wearing_gold");
-        NEAREST_ADULT_PIGLINS = register("nearest_adult_piglins");
+        NEARBY_ADULT_PIGLINS = register("nearby_adult_piglins");
         NEAREST_VISIBLE_ADULT_PIGLINS = register("nearest_visible_adult_piglins");
         NEAREST_VISIBLE_ADULT_HOGLINS = register("nearest_visible_adult_hoglins");
         NEAREST_VISIBLE_ADULT_PIGLIN = register("nearest_visible_adult_piglin");

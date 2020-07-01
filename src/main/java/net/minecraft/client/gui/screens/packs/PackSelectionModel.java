@@ -5,32 +5,31 @@ import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 
 @Environment(EnvType.CLIENT)
-public class PackSelectionModel<T extends Pack> {
-    private final PackRepository<T> repository;
-    private final List<T> selected;
-    private final List<T> unselected;
-    private final BiConsumer<T, TextureManager> iconBinder;
+public class PackSelectionModel {
+    private final PackRepository repository;
+    private final List<Pack> selected;
+    private final List<Pack> unselected;
+    private final Function<Pack, ResourceLocation> iconGetter;
     private final Runnable onListChanged;
-    private final Consumer<PackRepository<T>> output;
+    private final Consumer<PackRepository> output;
 
-    public PackSelectionModel(Runnable runnable, BiConsumer<T, TextureManager> biConsumer, PackRepository<T> packRepository, Consumer<PackRepository<T>> consumer) {
+    public PackSelectionModel(Runnable runnable, Function<Pack, ResourceLocation> function, PackRepository packRepository, Consumer<PackRepository> consumer) {
         this.onListChanged = runnable;
-        this.iconBinder = biConsumer;
+        this.iconGetter = function;
         this.repository = packRepository;
         this.selected = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         Collections.reverse(this.selected);
@@ -58,22 +57,25 @@ public class PackSelectionModel<T extends Pack> {
 
     public void findNewPacks() {
         this.repository.reload();
+        this.selected.clear();
+        this.selected.addAll(this.repository.getSelectedPacks());
+        Collections.reverse(this.selected);
         this.unselected.clear();
         this.unselected.addAll(this.repository.getAvailablePacks());
         this.unselected.removeAll(this.selected);
     }
 
     @Environment(EnvType.CLIENT)
-    class UnselectedPackEntry extends PackSelectionModel<T>.EntryBase {
-        public UnselectedPackEntry(T pack) {
+    class UnselectedPackEntry extends EntryBase {
+        public UnselectedPackEntry(Pack pack) {
             super(pack);
         }
 
-        protected List<T> getSelfList() {
+        protected List<Pack> getSelfList() {
             return PackSelectionModel.this.unselected;
         }
 
-        protected List<T> getOtherList() {
+        protected List<Pack> getOtherList() {
             return PackSelectionModel.this.selected;
         }
 
@@ -90,16 +92,16 @@ public class PackSelectionModel<T extends Pack> {
     }
 
     @Environment(EnvType.CLIENT)
-    class SelectedPackEntry extends PackSelectionModel<T>.EntryBase {
-        public SelectedPackEntry(T pack) {
+    class SelectedPackEntry extends EntryBase {
+        public SelectedPackEntry(Pack pack) {
             super(pack);
         }
 
-        protected List<T> getSelfList() {
+        protected List<Pack> getSelfList() {
             return PackSelectionModel.this.selected;
         }
 
-        protected List<T> getOtherList() {
+        protected List<Pack> getOtherList() {
             return PackSelectionModel.this.unselected;
         }
 
@@ -117,18 +119,18 @@ public class PackSelectionModel<T extends Pack> {
 
     @Environment(EnvType.CLIENT)
     abstract class EntryBase implements Entry {
-        private final T pack;
+        private final Pack pack;
 
-        public EntryBase(T pack) {
+        public EntryBase(Pack pack) {
             this.pack = pack;
         }
 
-        protected abstract List<T> getSelfList();
+        protected abstract List<Pack> getSelfList();
 
-        protected abstract List<T> getOtherList();
+        protected abstract List<Pack> getOtherList();
 
-        public void bindIcon(TextureManager textureManager) {
-            PackSelectionModel.this.iconBinder.accept(this.pack, textureManager);
+        public ResourceLocation getIconTexture() {
+            return (ResourceLocation)PackSelectionModel.this.iconGetter.apply(this.pack);
         }
 
         public PackCompatibility getCompatibility() {
@@ -162,7 +164,7 @@ public class PackSelectionModel<T extends Pack> {
         }
 
         protected void move(int i) {
-            List<T> list = this.getSelfList();
+            List<Pack> list = this.getSelfList();
             int j = list.indexOf(this.pack);
             list.remove(j);
             list.add(j + i, this.pack);
@@ -170,7 +172,7 @@ public class PackSelectionModel<T extends Pack> {
         }
 
         public boolean canMoveUp() {
-            List<T> list = this.getSelfList();
+            List<Pack> list = this.getSelfList();
             int i = list.indexOf(this.pack);
             return i > 0 && !((Pack)list.get(i - 1)).isFixedPosition();
         }
@@ -180,7 +182,7 @@ public class PackSelectionModel<T extends Pack> {
         }
 
         public boolean canMoveDown() {
-            List<T> list = this.getSelfList();
+            List<Pack> list = this.getSelfList();
             int i = list.indexOf(this.pack);
             return i >= 0 && i < list.size() - 1 && !((Pack)list.get(i + 1)).isFixedPosition();
         }
@@ -192,7 +194,7 @@ public class PackSelectionModel<T extends Pack> {
 
     @Environment(EnvType.CLIENT)
     public interface Entry {
-        void bindIcon(TextureManager var1);
+        ResourceLocation getIconTexture();
 
         PackCompatibility getCompatibility();
 

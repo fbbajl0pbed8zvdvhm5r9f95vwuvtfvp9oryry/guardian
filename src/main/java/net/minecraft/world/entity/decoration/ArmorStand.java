@@ -748,7 +748,7 @@ public class ArmorStand extends LivingEntity {
         return SoundEvents.ARMOR_STAND_BREAK;
     }
 
-    public void thunderHit(LightningBolt lightningBolt) {
+    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
     }
 
     public boolean isAffectedByPotions() {

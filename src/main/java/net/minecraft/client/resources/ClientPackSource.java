@@ -2,7 +2,6 @@ package net.minecraft.client.resources;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -55,7 +54,7 @@ public class ClientPackSource implements RepositorySource {
     @Nullable
     private CompletableFuture<?> currentDownload;
     @Nullable
-    private ResourcePack serverPack;
+    private Pack serverPack;
 
     public ClientPackSource(File file, AssetIndex assetIndex) {
         this.serverPackDir = file;
@@ -63,8 +62,8 @@ public class ClientPackSource implements RepositorySource {
         this.vanillaPack = new DefaultClientPackResources(assetIndex);
     }
 
-    public <T extends Pack> void loadPacks(Consumer<T> consumer, Pack.PackConstructor<T> packConstructor) {
-        T pack = Pack.create("vanilla", true, () -> {
+    public void loadPacks(Consumer<Pack> consumer, Pack.PackConstructor packConstructor) {
+        Pack pack = Pack.create("vanilla", true, () -> {
             return this.vanillaPack;
         }, packConstructor, Pack.Position.BOTTOM, PackSource.BUILT_IN);
         if (pack != null) {
@@ -75,7 +74,7 @@ public class ClientPackSource implements RepositorySource {
             consumer.accept(this.serverPack);
         }
 
-        T pack2 = this.createProgrammerArtPack(packConstructor);
+        Pack pack2 = this.createProgrammerArtPack(packConstructor);
         if (pack2 != null) {
             consumer.accept(pack2);
         }
@@ -86,7 +85,7 @@ public class ClientPackSource implements RepositorySource {
         return this.vanillaPack;
     }
 
-    public static Map<String, String> getDownloadHeaders() {
+    private static Map<String, String> getDownloadHeaders() {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getUser().getName());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getUser().getUuid());
@@ -231,24 +230,22 @@ public class ClientPackSource implements RepositorySource {
 
     public CompletableFuture<Void> setServerPack(File file, PackSource packSource) {
         PackMetadataSection packMetadataSection3;
-        NativeImage nativeImage3;
         try {
             FilePackResources filePackResources = new FilePackResources(file);
-            Throwable var6 = null;
+            Throwable var5 = null;
 
             try {
                 packMetadataSection3 = (PackMetadataSection)filePackResources.getMetadataSection(PackMetadataSection.SERIALIZER);
-                nativeImage3 = ResourcePack.readIcon(filePackResources);
-            } catch (Throwable var16) {
-                var6 = var16;
-                throw var16;
+            } catch (Throwable var15) {
+                var5 = var15;
+                throw var15;
             } finally {
                 if (filePackResources != null) {
-                    if (var6 != null) {
+                    if (var5 != null) {
                         try {
                             filePackResources.close();
-                        } catch (Throwable var15) {
-                            var6.addSuppressed(var15);
+                        } catch (Throwable var14) {
+                            var5.addSuppressed(var14);
                         }
                     } else {
                         filePackResources.close();
@@ -256,20 +253,20 @@ public class ClientPackSource implements RepositorySource {
                 }
 
             }
-        } catch (IOException var18) {
-            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), var18));
+        } catch (IOException var17) {
+            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), var17));
         }
 
         LOGGER.info((String)"Applying server pack {}", (Object)file);
-        this.serverPack = new ResourcePack("server", true, () -> {
+        this.serverPack = new Pack("server", true, () -> {
             return new FilePackResources(file);
-        }, new TranslatableComponent("resourcePack.server.name"), packMetadataSection3.getDescription(), PackCompatibility.forFormat(packMetadataSection3.getPackFormat()), Pack.Position.TOP, true, packSource, nativeImage3);
+        }, new TranslatableComponent("resourcePack.server.name"), packMetadataSection3.getDescription(), PackCompatibility.forFormat(packMetadataSection3.getPackFormat()), Pack.Position.TOP, true, packSource);
         return Minecraft.getInstance().delayTextureReload();
     }
 
     @Nullable
-    private <T extends Pack> T createProgrammerArtPack(Pack.PackConstructor<T> packConstructor) {
-        T pack = null;
+    private Pack createProgrammerArtPack(Pack.PackConstructor packConstructor) {
+        Pack pack = null;
         File file = this.assetIndex.getFile(new ResourceLocation("resourcepacks/programmer_art.zip"));
         if (file != null && file.isFile()) {
             pack = createProgrammerArtPack(packConstructor, () -> {
@@ -290,7 +287,7 @@ public class ClientPackSource implements RepositorySource {
     }
 
     @Nullable
-    private static <T extends Pack> T createProgrammerArtPack(Pack.PackConstructor<T> packConstructor, Supplier<PackResources> supplier) {
+    private static Pack createProgrammerArtPack(Pack.PackConstructor packConstructor, Supplier<PackResources> supplier) {
         return Pack.create("programer_art", false, supplier, packConstructor, Pack.Position.TOP, PackSource.BUILT_IN);
     }
 

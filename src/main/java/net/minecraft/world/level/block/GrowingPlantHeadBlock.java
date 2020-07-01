@@ -29,13 +29,6 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         return (BlockState)this.defaultBlockState().setValue(AGE, levelAccessor.getRandom().nextInt(25));
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
-        }
-
-    }
-
     public boolean isRandomlyTicking(BlockState blockState) {
         return (Integer)blockState.getValue(AGE) < 25;
     }
@@ -55,14 +48,14 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
             levelAccessor.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
-        if (direction == this.growthDirection && blockState2.is(this)) {
-            return this.getBodyBlock().defaultBlockState();
-        } else {
+        if (direction != this.growthDirection || !blockState2.is(this) && !blockState2.is(this.getBodyBlock())) {
             if (this.scheduleFluidTicks) {
                 levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
             }
 
             return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+        } else {
+            return this.getBodyBlock().defaultBlockState();
         }
     }
 

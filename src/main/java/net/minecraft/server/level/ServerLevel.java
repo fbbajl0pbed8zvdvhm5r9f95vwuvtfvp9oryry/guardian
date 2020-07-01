@@ -30,6 +30,7 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -61,7 +62,7 @@ import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagManager;
+import net.minecraft.tags.TagContainer;
 import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
@@ -120,6 +121,7 @@ import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -1129,7 +1131,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.server.getRecipeManager();
     }
 
-    public TagManager getTagManager() {
+    public TagContainer getTagManager() {
         return this.server.getTags();
     }
 
@@ -1296,8 +1298,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var109) {
-                        var4.addSuppressed(var109);
+                    } catch (Throwable var108) {
+                        var4.addSuppressed(var108);
                     }
                 } else {
                     writer.close();
@@ -1321,8 +1323,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var111) {
-                        var125.addSuppressed(var111);
+                    } catch (Throwable var110) {
+                        var125.addSuppressed(var110);
                     }
                 } else {
                     writer2.close();
@@ -1345,8 +1347,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var108) {
-                        var128.addSuppressed(var108);
+                    } catch (Throwable var111) {
+                        var128.addSuppressed(var111);
                     }
                 } else {
                     writer3.close();
@@ -1369,8 +1371,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var131 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var110) {
-                        var131.addSuppressed(var110);
+                    } catch (Throwable var112) {
+                        var131.addSuppressed(var112);
                     }
                 } else {
                     writer4.close();
@@ -1393,8 +1395,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var112) {
-                        var8.addSuppressed(var112);
+                    } catch (Throwable var109) {
+                        var8.addSuppressed(var109);
                     }
                 } else {
                     writer5.close();
@@ -1468,6 +1470,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Nullable
     public EndDragonFight dragonFight() {
         return this.dragonFight;
+    }
+
+    public Stream<? extends StructureStart<?>> startsForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature) {
+        return this.structureFeatureManager().startsForFeature(sectionPos, structureFeature);
+    }
+
+    public Level getLevel() {
+        return this;
     }
 
     public static void makeObsidianPlatform(ServerLevel serverLevel) {

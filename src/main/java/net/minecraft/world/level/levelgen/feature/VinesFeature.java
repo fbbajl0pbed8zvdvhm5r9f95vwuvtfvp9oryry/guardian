@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VineBlock;
@@ -19,7 +18,7 @@ public class VinesFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
         for(int i = blockPos.getY(); i < 256; ++i) {
@@ -27,11 +26,11 @@ public class VinesFeature extends Feature<NoneFeatureConfiguration> {
             mutableBlockPos.move(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             mutableBlockPos.setY(i);
             if (worldGenLevel.isEmptyBlock(mutableBlockPos)) {
-                Direction[] var9 = DIRECTIONS;
-                int var10 = var9.length;
+                Direction[] var8 = DIRECTIONS;
+                int var9 = var8.length;
 
-                for(int var11 = 0; var11 < var10; ++var11) {
-                    Direction direction = var9[var11];
+                for(int var10 = 0; var10 < var9; ++var10) {
+                    Direction direction = var8[var10];
                     if (direction != Direction.DOWN && VineBlock.isAcceptableNeighbour(worldGenLevel, mutableBlockPos, direction)) {
                         worldGenLevel.setBlock(mutableBlockPos, (BlockState)Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(direction), true), 2);
                         break;

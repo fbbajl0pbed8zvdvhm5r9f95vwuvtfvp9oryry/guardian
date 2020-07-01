@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -503,16 +504,16 @@ public interface DispenseItemBehavior {
 
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 this.setSuccess(false);
-                LevelAccessor levelAccessor = blockSource.getLevel();
+                ServerLevel serverLevel = blockSource.getLevel();
                 BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
-                BlockState blockState = levelAccessor.getBlockState(blockPos);
+                BlockState blockState = serverLevel.getBlockState(blockPos);
                 if (blockState.is(BlockTags.BEEHIVES, (blockStateBase) -> {
                     return blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL);
                 }) && (Integer)blockState.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
-                    ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetHoneyLevel(levelAccessor.getLevel(), blockState, blockPos, (Player)null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                    ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetHoneyLevel(serverLevel, blockState, blockPos, (Player)null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                     this.setSuccess(true);
                     return this.takeLiquid(blockSource, itemStack, new ItemStack(Items.HONEY_BOTTLE));
-                } else if (levelAccessor.getFluidState(blockPos).is(FluidTags.WATER)) {
+                } else if (serverLevel.getFluidState(blockPos).is(FluidTags.WATER)) {
                     this.setSuccess(true);
                     return this.takeLiquid(blockSource, itemStack, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER));
                 } else {

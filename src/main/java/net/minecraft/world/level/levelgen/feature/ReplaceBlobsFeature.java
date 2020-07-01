@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,7 +19,7 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSpheroidConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ReplaceSpheroidConfiguration replaceSpheroidConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ReplaceSpheroidConfiguration replaceSpheroidConfiguration) {
         Block block = replaceSpheroidConfiguration.targetState.getBlock();
         BlockPos blockPos2 = findTarget(worldGenLevel, blockPos.mutable().clamp(Direction.Axis.Y, 1, worldGenLevel.getMaxBuildHeight() - 1), block);
         if (blockPos2 == null) {
@@ -29,10 +28,10 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSpheroidConfiguration> {
             Vec3i vec3i = calculateReach(random, replaceSpheroidConfiguration);
             int i = Math.max(vec3i.getX(), Math.max(vec3i.getY(), vec3i.getZ()));
             boolean bl = false;
-            Iterator var12 = BlockPos.withinManhattan(blockPos2, vec3i.getX(), vec3i.getY(), vec3i.getZ()).iterator();
+            Iterator var11 = BlockPos.withinManhattan(blockPos2, vec3i.getX(), vec3i.getY(), vec3i.getZ()).iterator();
 
-            while(var12.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var12.next();
+            while(var11.hasNext()) {
+                BlockPos blockPos3 = (BlockPos)var11.next();
                 if (blockPos3.distManhattan(blockPos2) > i) {
                     break;
                 }

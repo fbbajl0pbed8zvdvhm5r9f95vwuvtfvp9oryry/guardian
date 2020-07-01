@@ -11,27 +11,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.stats.RecipeBookSettings;
 
 public class ClientboundRecipePacket implements Packet<ClientGamePacketListener> {
     private State state;
     private List<ResourceLocation> recipes;
     private List<ResourceLocation> toHighlight;
-    private boolean guiOpen;
-    private boolean filteringCraftable;
-    private boolean furnaceGuiOpen;
-    private boolean furnaceFilteringCraftable;
+    private RecipeBookSettings bookSettings;
 
     public ClientboundRecipePacket() {
     }
 
-    public ClientboundRecipePacket(State state, Collection<ResourceLocation> collection, Collection<ResourceLocation> collection2, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    public ClientboundRecipePacket(State state, Collection<ResourceLocation> collection, Collection<ResourceLocation> collection2, RecipeBookSettings recipeBookSettings) {
         this.state = state;
         this.recipes = ImmutableList.copyOf(collection);
         this.toHighlight = ImmutableList.copyOf(collection2);
-        this.guiOpen = bl;
-        this.filteringCraftable = bl2;
-        this.furnaceGuiOpen = bl3;
-        this.furnaceFilteringCraftable = bl4;
+        this.bookSettings = recipeBookSettings;
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -40,10 +35,7 @@ public class ClientboundRecipePacket implements Packet<ClientGamePacketListener>
 
     public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
         this.state = (State)friendlyByteBuf.readEnum(State.class);
-        this.guiOpen = friendlyByteBuf.readBoolean();
-        this.filteringCraftable = friendlyByteBuf.readBoolean();
-        this.furnaceGuiOpen = friendlyByteBuf.readBoolean();
-        this.furnaceFilteringCraftable = friendlyByteBuf.readBoolean();
+        this.bookSettings = RecipeBookSettings.read(friendlyByteBuf);
         int i = friendlyByteBuf.readVarInt();
         this.recipes = Lists.newArrayList();
 
@@ -65,10 +57,7 @@ public class ClientboundRecipePacket implements Packet<ClientGamePacketListener>
 
     public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
         friendlyByteBuf.writeEnum(this.state);
-        friendlyByteBuf.writeBoolean(this.guiOpen);
-        friendlyByteBuf.writeBoolean(this.filteringCraftable);
-        friendlyByteBuf.writeBoolean(this.furnaceGuiOpen);
-        friendlyByteBuf.writeBoolean(this.furnaceFilteringCraftable);
+        this.bookSettings.write(friendlyByteBuf);
         friendlyByteBuf.writeVarInt(this.recipes.size());
         Iterator var2 = this.recipes.iterator();
 
@@ -101,23 +90,8 @@ public class ClientboundRecipePacket implements Packet<ClientGamePacketListener>
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isGuiOpen() {
-        return this.guiOpen;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFilteringCraftable() {
-        return this.filteringCraftable;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFurnaceGuiOpen() {
-        return this.furnaceGuiOpen;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isFurnaceFilteringCraftable() {
-        return this.furnaceFilteringCraftable;
+    public RecipeBookSettings getBookSettings() {
+        return this.bookSettings;
     }
 
     @Environment(EnvType.CLIENT)

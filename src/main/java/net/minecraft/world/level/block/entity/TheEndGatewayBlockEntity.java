@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -80,7 +81,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
         if (bl2) {
             --this.teleportCooldown;
         } else if (!this.level.isClientSide) {
-            List<Entity> list = this.level.getEntitiesOfClass(Entity.class, new AABB(this.getBlockPos()));
+            List<Entity> list = this.level.getEntitiesOfClass(Entity.class, new AABB(this.getBlockPos()), TheEndGatewayBlockEntity::canEntityTeleport);
             if (!list.isEmpty()) {
                 this.teleportEntity((Entity)list.get(this.level.random.nextInt(list.size())));
             }
@@ -96,17 +97,16 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
 
     }
 
+    public static boolean canEntityTeleport(Entity entity) {
+        return EntitySelector.NO_SPECTATORS.test(entity) && !entity.getRootVehicle().isOnPortalCooldown();
+    }
+
     public boolean isSpawning() {
         return this.age < 200L;
     }
 
     public boolean isCoolingDown() {
         return this.teleportCooldown > 0;
-    }
-
-    @Nullable
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 8, this.getUpdateTag());
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,6 +117,11 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
     @Environment(EnvType.CLIENT)
     public float getCooldownPercent(float f) {
         return 1.0F - Mth.clamp(((float)this.teleportCooldown - f) / 40.0F, 0.0F, 1.0F);
+    }
+
+    @Nullable
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(this.worldPosition, 8, this.getUpdateTag());
     }
 
     public CompoundTag getUpdateTag() {
@@ -167,6 +172,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
                     entity3 = entity.getRootVehicle();
                 }
 
+                entity3.setPortalCooldown();
                 entity3.teleportToWithTicket((double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5);
             }
 
@@ -175,7 +181,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
     }
 
     private BlockPos findExitPosition() {
-        BlockPos blockPos = findTallestBlock(this.level, this.exitPortal, 5, false);
+        BlockPos blockPos = findTallestBlock(this.level, this.exitPortal.offset(0, 2, 0), 5, false);
         LOGGER.debug((String)"Best exit position for portal at {} is {}", (Object)this.exitPortal, (Object)blockPos);
         return blockPos.above();
     }
@@ -199,7 +205,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
         if (this.exitPortal == null) {
             this.exitPortal = new BlockPos(vec32.x + 0.5, 75.0, vec32.z + 0.5);
             LOGGER.debug((String)"Failed to find suitable block, settling on {}", (Object)this.exitPortal);
-            Feature.END_ISLAND.configured(FeatureConfiguration.NONE).place(serverLevel, serverLevel.structureFeatureManager(), serverLevel.getChunkSource().getGenerator(), new Random(this.exitPortal.asLong()), this.exitPortal);
+            Feature.END_ISLAND.configured(FeatureConfiguration.NONE).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(this.exitPortal.asLong()), this.exitPortal);
         } else {
             LOGGER.debug((String)"Found block at {}", (Object)this.exitPortal);
         }
@@ -277,7 +283,12 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
     }
 
     private void createExitPortal(ServerLevel serverLevel, BlockPos blockPos) {
-        Feature.END_GATEWAY.configured(EndGatewayConfiguration.knownExit(this.getBlockPos(), false)).place(serverLevel, serverLevel.structureFeatureManager(), serverLevel.getChunkSource().getGenerator(), new Random(), blockPos);
+        Feature.END_GATEWAY.configured(EndGatewayConfiguration.knownExit(this.getBlockPos(), false)).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), blockPos);
+    }
+
+    public void setExitPosition(BlockPos blockPos, boolean bl) {
+        this.exactTeleport = bl;
+        this.exitPortal = blockPos;
     }
 
     @Environment(EnvType.CLIENT)
@@ -297,11 +308,6 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity implements
         }
 
         return i;
-    }
-
-    public void setExitPosition(BlockPos blockPos, boolean bl) {
-        this.exactTeleport = bl;
-        this.exitPortal = blockPos;
     }
 }
 

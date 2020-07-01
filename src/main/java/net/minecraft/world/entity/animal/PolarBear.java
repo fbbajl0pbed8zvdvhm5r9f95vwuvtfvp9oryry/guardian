@@ -47,6 +47,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -65,8 +66,8 @@ public class PolarBear extends Animal implements NeutralMob {
         super(entityType, level);
     }
 
-    public AgableMob getBreedOffspring(AgableMob agableMob) {
-        return (AgableMob)EntityType.POLAR_BEAR.create(this.level);
+    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
+        return (AgableMob)EntityType.POLAR_BEAR.create(serverLevel);
     }
 
     public boolean isFood(ItemStack itemStack) {
@@ -222,13 +223,13 @@ public class PolarBear extends Animal implements NeutralMob {
         return 0.98F;
     }
 
-    public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         if (spawnGroupData == null) {
             spawnGroupData = new AgableMob.AgableMobGroupData();
             ((AgableMob.AgableMobGroupData)spawnGroupData).setBabySpawnChance(1.0F);
         }
 
-        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     static {

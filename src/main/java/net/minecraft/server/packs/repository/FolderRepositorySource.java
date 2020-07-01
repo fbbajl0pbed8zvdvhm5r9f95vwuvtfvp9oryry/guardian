@@ -22,7 +22,7 @@ public class FolderRepositorySource implements RepositorySource {
         this.packSource = packSource;
     }
 
-    public <T extends Pack> void loadPacks(Consumer<T> consumer, Pack.PackConstructor<T> packConstructor) {
+    public void loadPacks(Consumer<Pack> consumer, Pack.PackConstructor packConstructor) {
         if (!this.folder.isDirectory()) {
             this.folder.mkdirs();
         }
@@ -35,7 +35,7 @@ public class FolderRepositorySource implements RepositorySource {
             for(int var6 = 0; var6 < var5; ++var6) {
                 File file = var4[var6];
                 String string = "file/" + file.getName();
-                T pack = Pack.create(string, false, this.createSupplier(file), packConstructor, Pack.Position.TOP, this.packSource);
+                Pack pack = Pack.create(string, false, this.createSupplier(file), packConstructor, Pack.Position.TOP, this.packSource);
                 if (pack != null) {
                     consumer.accept(pack);
                 }

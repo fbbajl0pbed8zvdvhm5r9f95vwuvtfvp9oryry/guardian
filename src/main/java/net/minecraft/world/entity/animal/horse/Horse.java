@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
@@ -27,7 +28,7 @@ import net.minecraft.world.item.HorseArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 
 public class Horse extends AbstractHorse {
@@ -218,13 +219,13 @@ public class Horse extends AbstractHorse {
         }
     }
 
-    public AgableMob getBreedOffspring(AgableMob agableMob) {
+    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
         AbstractHorse abstractHorse2;
         if (agableMob instanceof Donkey) {
-            abstractHorse2 = (AbstractHorse)EntityType.MULE.create(this.level);
+            abstractHorse2 = (AbstractHorse)EntityType.MULE.create(serverLevel);
         } else {
             Horse horse = (Horse)agableMob;
-            abstractHorse2 = (AbstractHorse)EntityType.HORSE.create(this.level);
+            abstractHorse2 = (AbstractHorse)EntityType.HORSE.create(serverLevel);
             int i = this.random.nextInt(9);
             Variant variant3;
             if (i < 4) {
@@ -261,7 +262,7 @@ public class Horse extends AbstractHorse {
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         Variant variant2;
         if (spawnGroupData instanceof HorseGroupData) {
             variant2 = ((HorseGroupData)spawnGroupData).variant;
@@ -271,7 +272,7 @@ public class Horse extends AbstractHorse {
         }
 
         this.setVariantAndMarkings(variant2, (Markings)Util.getRandom((Object[])Markings.values(), this.random));
-        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     static {

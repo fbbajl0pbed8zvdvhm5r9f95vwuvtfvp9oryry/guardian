@@ -19,7 +19,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 
 public class TraderLlama extends Llama {
     private int despawnDelay = 47999;
@@ -95,7 +95,7 @@ public class TraderLlama extends Llama {
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         if (mobSpawnType == MobSpawnType.EVENT) {
             this.setAge(0);
         }
@@ -105,7 +105,7 @@ public class TraderLlama extends Llama {
             ((AgableMob.AgableMobGroupData)spawnGroupData).setShouldSpawnBaby(false);
         }
 
-        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     public class TraderLlamaDefendWanderingTraderGoal extends TargetGoal {

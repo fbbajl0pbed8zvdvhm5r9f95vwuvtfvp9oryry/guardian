@@ -34,7 +34,7 @@ public class Pack implements AutoCloseable {
     private final PackSource packSource;
 
     @Nullable
-    public static <T extends Pack> T create(String string, boolean bl, Supplier<PackResources> supplier, PackConstructor<T> packConstructor, Position position, PackSource packSource) {
+    public static Pack create(String string, boolean bl, Supplier<PackResources> supplier, PackConstructor packConstructor, Position position, PackSource packSource) {
         try {
             PackResources packResources = (PackResources)supplier.get();
             Throwable var7 = null;
@@ -165,7 +165,7 @@ public class Pack implements AutoCloseable {
         TOP,
         BOTTOM;
 
-        public <T, P extends Pack> int insert(List<T> list, T object, Function<T, P> function, boolean bl) {
+        public <T> int insert(List<T> list, T object, Function<T, Pack> function, boolean bl) {
             Position position = bl ? this.opposite() : this;
             int j;
             Pack pack2;
@@ -198,9 +198,9 @@ public class Pack implements AutoCloseable {
     }
 
     @FunctionalInterface
-    public interface PackConstructor<T extends Pack> {
+    public interface PackConstructor {
         @Nullable
-        T create(String var1, boolean var2, Supplier<PackResources> var3, PackResources var4, PackMetadataSection var5, Position var6, PackSource var7);
+        Pack create(String var1, boolean var2, Supplier<PackResources> var3, PackResources var4, PackMetadataSection var5, Position var6, PackSource var7);
     }
 }
 

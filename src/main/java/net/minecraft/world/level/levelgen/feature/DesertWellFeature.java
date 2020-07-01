@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +25,7 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         this.water = Blocks.WATER.defaultBlockState();
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         for(blockPos = blockPos.above(); worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > 2; blockPos = blockPos.below()) {
         }
 
@@ -52,10 +51,10 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
             }
 
             worldGenLevel.setBlock(blockPos, this.water, 2);
-            Iterator var10 = Direction.Plane.HORIZONTAL.iterator();
+            Iterator var9 = Direction.Plane.HORIZONTAL.iterator();
 
-            while(var10.hasNext()) {
-                Direction direction = (Direction)var10.next();
+            while(var9.hasNext()) {
+                Direction direction = (Direction)var9.next();
                 worldGenLevel.setBlock(blockPos.relative(direction), this.water, 2);
             }
 

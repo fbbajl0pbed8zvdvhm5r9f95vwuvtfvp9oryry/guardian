@@ -18,8 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -41,16 +40,16 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         return (List)SPIKE_CACHE.getUnchecked(l);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, SpikeConfiguration spikeConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, SpikeConfiguration spikeConfiguration) {
         List<EndSpike> list = spikeConfiguration.getSpikes();
         if (list.isEmpty()) {
             list = getSpikesForLevel(worldGenLevel);
         }
 
-        Iterator var8 = list.iterator();
+        Iterator var7 = list.iterator();
 
-        while(var8.hasNext()) {
-            EndSpike endSpike = (EndSpike)var8.next();
+        while(var7.hasNext()) {
+            EndSpike endSpike = (EndSpike)var7.next();
             if (endSpike.isCenterWithinChunk(blockPos)) {
                 this.placeSpike(worldGenLevel, random, spikeConfiguration, endSpike);
             }
@@ -59,7 +58,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         return true;
     }
 
-    private void placeSpike(LevelAccessor levelAccessor, Random random, SpikeConfiguration spikeConfiguration, EndSpike endSpike) {
+    private void placeSpike(ServerLevelAccessor serverLevelAccessor, Random random, SpikeConfiguration spikeConfiguration, EndSpike endSpike) {
         int i = endSpike.getRadius();
         Iterator var6 = BlockPos.betweenClosed(new BlockPos(endSpike.getCenterX() - i, 0, endSpike.getCenterZ() - i), new BlockPos(endSpike.getCenterX() + i, endSpike.getHeight() + 10, endSpike.getCenterZ() + i)).iterator();
 
@@ -67,9 +66,9 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
             while(var6.hasNext()) {
                 BlockPos blockPos = (BlockPos)var6.next();
                 if (blockPos.distSqr((double)endSpike.getCenterX(), (double)blockPos.getY(), (double)endSpike.getCenterZ(), false) <= (double)(i * i + 1) && blockPos.getY() < endSpike.getHeight()) {
-                    this.setBlock(levelAccessor, blockPos, Blocks.OBSIDIAN.defaultBlockState());
+                    this.setBlock(serverLevelAccessor, blockPos, Blocks.OBSIDIAN.defaultBlockState());
                 } else if (blockPos.getY() > 65) {
-                    this.setBlock(levelAccessor, blockPos, Blocks.AIR.defaultBlockState());
+                    this.setBlock(serverLevelAccessor, blockPos, Blocks.AIR.defaultBlockState());
                 }
             }
 
@@ -89,19 +88,19 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
                                 boolean bl4 = m == -2 || m == 2 || bl3;
                                 boolean bl5 = n == -2 || n == 2 || bl3;
                                 BlockState blockState = (BlockState)((BlockState)((BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.NORTH, bl4 && n != -2)).setValue(IronBarsBlock.SOUTH, bl4 && n != 2)).setValue(IronBarsBlock.WEST, bl5 && m != -2)).setValue(IronBarsBlock.EAST, bl5 && m != 2);
-                                this.setBlock(levelAccessor, mutableBlockPos.set(endSpike.getCenterX() + m, endSpike.getHeight() + o, endSpike.getCenterZ() + n), blockState);
+                                this.setBlock(serverLevelAccessor, mutableBlockPos.set(endSpike.getCenterX() + m, endSpike.getHeight() + o, endSpike.getCenterZ() + n), blockState);
                             }
                         }
                     }
                 }
             }
 
-            EndCrystal endCrystal = (EndCrystal)EntityType.END_CRYSTAL.create(levelAccessor.getLevel());
+            EndCrystal endCrystal = (EndCrystal)EntityType.END_CRYSTAL.create(serverLevelAccessor.getLevel());
             endCrystal.setBeamTarget(spikeConfiguration.getCrystalBeamTarget());
             endCrystal.setInvulnerable(spikeConfiguration.isCrystalInvulnerable());
             endCrystal.moveTo((double)endSpike.getCenterX() + 0.5, (double)(endSpike.getHeight() + 1), (double)endSpike.getCenterZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-            levelAccessor.addFreshEntity(endCrystal);
-            this.setBlock(levelAccessor, new BlockPos(endSpike.getCenterX(), endSpike.getHeight(), endSpike.getCenterZ()), Blocks.BEDROCK.defaultBlockState());
+            serverLevelAccessor.addFreshEntity(endCrystal);
+            this.setBlock(serverLevelAccessor, new BlockPos(endSpike.getCenterX(), endSpike.getHeight(), endSpike.getCenterZ()), Blocks.BEDROCK.defaultBlockState());
             return;
         }
     }

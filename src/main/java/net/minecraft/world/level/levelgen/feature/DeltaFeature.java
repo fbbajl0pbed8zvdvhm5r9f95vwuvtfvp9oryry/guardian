@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,7 +31,7 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DeltaFeatureConfiguration deltaFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DeltaFeatureConfiguration deltaFeatureConfiguration) {
         BlockPos blockPos2 = findDeltaLevel(worldGenLevel, blockPos.mutable().clamp(Direction.Axis.Y, 1, worldGenLevel.getMaxBuildHeight() - 1));
         if (blockPos2 == null) {
             return false;
@@ -45,10 +44,10 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
             int k = calculateRadius(random, deltaFeatureConfiguration);
             int l = calculateRadius(random, deltaFeatureConfiguration);
             int m = Math.max(k, l);
-            Iterator var16 = BlockPos.withinManhattan(blockPos2, k, 0, l).iterator();
+            Iterator var15 = BlockPos.withinManhattan(blockPos2, k, 0, l).iterator();
 
-            while(var16.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var16.next();
+            while(var15.hasNext()) {
+                BlockPos blockPos3 = (BlockPos)var15.next();
                 if (blockPos3.distManhattan(blockPos2) > m) {
                     break;
                 }

@@ -805,6 +805,7 @@ public class Items {
     public static final Item PHANTOM_SPAWN_EGG;
     public static final Item PIG_SPAWN_EGG;
     public static final Item PIGLIN_SPAWN_EGG;
+    public static final Item PIGLIN_BRUTE_SPAWN_EGG;
     public static final Item PILLAGER_SPAWN_EGG;
     public static final Item POLAR_BEAR_SPAWN_EGG;
     public static final Item PUFFERFISH_SPAWN_EGG;
@@ -1810,6 +1811,7 @@ public class Items {
         PHANTOM_SPAWN_EGG = registerItem((String)"phantom_spawn_egg", new SpawnEggItem(EntityType.PHANTOM, 4411786, 8978176, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         PIG_SPAWN_EGG = registerItem((String)"pig_spawn_egg", new SpawnEggItem(EntityType.PIG, 15771042, 14377823, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         PIGLIN_SPAWN_EGG = registerItem((String)"piglin_spawn_egg", new SpawnEggItem(EntityType.PIGLIN, 10051392, 16380836, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        PIGLIN_BRUTE_SPAWN_EGG = registerItem((String)"piglin_brute_spawn_egg", new SpawnEggItem(EntityType.PIGLIN_BRUTE, 5843472, 16380836, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         PILLAGER_SPAWN_EGG = registerItem((String)"pillager_spawn_egg", new SpawnEggItem(EntityType.PILLAGER, 5451574, 9804699, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         POLAR_BEAR_SPAWN_EGG = registerItem((String)"polar_bear_spawn_egg", new SpawnEggItem(EntityType.POLAR_BEAR, 15921906, 9803152, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         PUFFERFISH_SPAWN_EGG = registerItem((String)"pufferfish_spawn_egg", new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));

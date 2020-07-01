@@ -80,7 +80,8 @@ public class BambooBlock extends Block implements BonemealableBlock {
                     int i = (Integer)blockState.getValue(AGE) > 0 ? 1 : 0;
                     return (BlockState)this.defaultBlockState().setValue(AGE, i);
                 } else {
-                    return Blocks.BAMBOO_SAPLING.defaultBlockState();
+                    BlockState blockState2 = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().above());
+                    return !blockState2.is(Blocks.BAMBOO) && !blockState2.is(Blocks.BAMBOO_SAPLING) ? Blocks.BAMBOO_SAPLING.defaultBlockState() : (BlockState)this.defaultBlockState().setValue(AGE, blockState2.getValue(AGE));
                 }
             } else {
                 return null;

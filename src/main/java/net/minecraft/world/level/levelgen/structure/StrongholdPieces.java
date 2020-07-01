@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -1163,45 +1162,45 @@ public class StrongholdPieces {
             compoundTag.putString("EntryDoor", this.entryDoor.name());
         }
 
-        protected void generateSmallDoor(LevelAccessor levelAccessor, Random random, BoundingBox boundingBox, SmallDoorType smallDoorType, int i, int j, int k) {
+        protected void generateSmallDoor(WorldGenLevel worldGenLevel, Random random, BoundingBox boundingBox, SmallDoorType smallDoorType, int i, int j, int k) {
             switch (smallDoorType) {
                 case OPENING:
-                    this.generateBox(levelAccessor, boundingBox, i, j, k, i + 3 - 1, j + 3 - 1, k, CAVE_AIR, CAVE_AIR, false);
+                    this.generateBox(worldGenLevel, boundingBox, i, j, k, i + 3 - 1, j + 3 - 1, k, CAVE_AIR, CAVE_AIR, false);
                     break;
                 case WOOD_DOOR:
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 1, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.OAK_DOOR.defaultBlockState(), i + 1, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), i + 1, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 1, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.OAK_DOOR.defaultBlockState(), i + 1, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), i + 1, j + 1, k, boundingBox);
                     break;
                 case GRATES:
-                    this.placeBlock(levelAccessor, Blocks.CAVE_AIR.defaultBlockState(), i + 1, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.CAVE_AIR.defaultBlockState(), i + 1, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.WEST, true), i, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.WEST, true), i, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true)).setValue(IronBarsBlock.WEST, true), i, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true)).setValue(IronBarsBlock.WEST, true), i + 1, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true)).setValue(IronBarsBlock.WEST, true), i + 2, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true), i + 2, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true), i + 2, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.CAVE_AIR.defaultBlockState(), i + 1, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.CAVE_AIR.defaultBlockState(), i + 1, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.WEST, true), i, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.WEST, true), i, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true)).setValue(IronBarsBlock.WEST, true), i, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true)).setValue(IronBarsBlock.WEST, true), i + 1, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)((BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true)).setValue(IronBarsBlock.WEST, true), i + 2, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true), i + 2, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true), i + 2, j, k, boundingBox);
                     break;
                 case IRON_DOOR:
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 1, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 2, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, Blocks.IRON_DOOR.defaultBlockState(), i + 1, j, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), i + 1, j + 1, k, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACING, Direction.NORTH), i + 2, j + 1, k + 1, boundingBox);
-                    this.placeBlock(levelAccessor, (BlockState)Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACING, Direction.SOUTH), i + 2, j + 1, k - 1, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 1, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 2, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.STONE_BRICKS.defaultBlockState(), i + 2, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.IRON_DOOR.defaultBlockState(), i + 1, j, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), i + 1, j + 1, k, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACING, Direction.NORTH), i + 2, j + 1, k + 1, boundingBox);
+                    this.placeBlock(worldGenLevel, (BlockState)Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACING, Direction.SOUTH), i + 2, j + 1, k - 1, boundingBox);
             }
 
         }

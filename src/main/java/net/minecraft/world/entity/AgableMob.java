@@ -6,9 +6,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 
 public abstract class AgableMob extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID;
@@ -20,7 +21,7 @@ public abstract class AgableMob extends PathfinderMob {
         super(entityType, level);
     }
 
-    public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         if (spawnGroupData == null) {
             spawnGroupData = new AgableMobGroupData();
         }
@@ -31,11 +32,11 @@ public abstract class AgableMob extends PathfinderMob {
         }
 
         agableMobGroupData.increaseGroupSizeByOne();
-        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     @Nullable
-    public abstract AgableMob getBreedOffspring(AgableMob var1);
+    public abstract AgableMob getBreedOffspring(ServerLevel var1, AgableMob var2);
 
     protected void defineSynchedData() {
         super.defineSynchedData();

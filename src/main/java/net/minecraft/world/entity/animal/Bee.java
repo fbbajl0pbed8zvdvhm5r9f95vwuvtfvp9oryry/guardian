@@ -524,8 +524,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         return 0.4F;
     }
 
-    public Bee getBreedOffspring(AgableMob agableMob) {
-        return (Bee)EntityType.BEE.create(this.level);
+    public Bee getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
+        return (Bee)EntityType.BEE.create(serverLevel);
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {

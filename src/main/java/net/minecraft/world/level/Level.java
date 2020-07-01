@@ -28,7 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagManager;
+import net.minecraft.tags.TagContainer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
@@ -793,10 +793,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return 63;
     }
 
-    public Level getLevel() {
-        return this;
-    }
-
     public int getDirectSignalTo(BlockPos blockPos) {
         int i = 0;
         i = Math.max(i, this.getDirectSignal(blockPos.below(), Direction.DOWN));
@@ -874,12 +870,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    public long getGameTime() {
-        return this.levelData.getGameTime();
-    }
-
     @Environment(EnvType.CLIENT)
     public void disconnect() {
+    }
+
+    public long getGameTime() {
+        return this.levelData.getGameTime();
     }
 
     public long getDayTime() {
@@ -909,20 +905,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
-    public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRainLevel(float f) {
-        this.oRainLevel = f;
-        this.rainLevel = f;
+    public float getRainLevel(float f) {
+        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
     }
 
     public boolean isThundering() {
@@ -931,6 +921,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRainLevel(float f) {
+        this.oRainLevel = f;
+        this.rainLevel = f;
     }
 
     public boolean isRaining() {
@@ -987,11 +983,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
+    public abstract Scoreboard getScoreboard();
+
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
-
-    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
@@ -1063,7 +1059,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract RecipeManager getRecipeManager();
 
-    public abstract TagManager getTagManager();
+    public abstract TagContainer getTagManager();
 
     public BlockPos getBlockRandomPos(int i, int j, int k, int l) {
         this.randValue = this.randValue * 3 + 1013904223;

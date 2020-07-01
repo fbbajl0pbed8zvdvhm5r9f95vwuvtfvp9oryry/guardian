@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -55,6 +56,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -359,8 +361,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         return levelReader.getBlockState(blockPos).getFluidState().is(FluidTags.LAVA) ? 10.0F : 0.0F;
     }
 
-    public Strider getBreedOffspring(AgableMob agableMob) {
-        return (Strider)EntityType.STRIDER.create(this.level);
+    public Strider getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
+        return (Strider)EntityType.STRIDER.create(serverLevel);
     }
 
     public boolean isFood(ItemStack itemStack) {
@@ -377,7 +379,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         boolean bl = this.isFood(player.getItemInHand(interactionHand));
-        if (!bl && this.isSaddled() && !this.isVehicle()) {
+        if (!bl && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
             if (!this.level.isClientSide) {
                 player.startRiding(this);
             }
@@ -404,7 +406,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(LevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         SpawnGroupData spawnGroupData2 = null;
         StriderGroupData.Rider rider4;
         if (spawnGroupData instanceof StriderGroupData) {
@@ -427,13 +429,13 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         Mob mob = null;
         if (rider4 == Strider.StriderGroupData.Rider.BABY_RIDER) {
-            Strider strider = (Strider)EntityType.STRIDER.create(levelAccessor.getLevel());
+            Strider strider = (Strider)EntityType.STRIDER.create(serverLevelAccessor.getLevel());
             if (strider != null) {
                 mob = strider;
                 strider.setAge(-24000);
             }
         } else if (rider4 == Strider.StriderGroupData.Rider.PIGLIN_RIDER) {
-            ZombifiedPiglin zombifiedPiglin = (ZombifiedPiglin)EntityType.ZOMBIFIED_PIGLIN.create(levelAccessor.getLevel());
+            ZombifiedPiglin zombifiedPiglin = (ZombifiedPiglin)EntityType.ZOMBIFIED_PIGLIN.create(serverLevelAccessor.getLevel());
             if (zombifiedPiglin != null) {
                 mob = zombifiedPiglin;
                 this.equipSaddle((SoundSource)null);
@@ -442,12 +444,12 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         if (mob != null) {
             ((Mob)mob).moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
-            ((Mob)mob).finalizeSpawn(levelAccessor, difficultyInstance, MobSpawnType.JOCKEY, spawnGroupData2, (CompoundTag)null);
+            ((Mob)mob).finalizeSpawn(serverLevelAccessor, difficultyInstance, MobSpawnType.JOCKEY, spawnGroupData2, (CompoundTag)null);
             ((Mob)mob).startRiding(this, true);
-            levelAccessor.addFreshEntity((Entity)mob);
+            serverLevelAccessor.addFreshEntity((Entity)mob);
         }
 
-        return super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
     static {

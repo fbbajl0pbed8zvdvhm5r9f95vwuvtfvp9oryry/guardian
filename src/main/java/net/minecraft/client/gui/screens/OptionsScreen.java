@@ -13,13 +13,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.components.OptionButton;
 import net.minecraft.client.gui.screens.controls.ControlsScreen;
-import net.minecraft.client.resources.ResourcePack;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
+import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.Difficulty;
 
@@ -96,7 +97,7 @@ public class OptionsScreen extends Screen {
             this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
         }));
         this.addButton(new Button(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, new TranslatableComponent("options.resourcepack"), (button) -> {
-            this.minecraft.setScreen(new ResourcePackSelectScreen(this, this.minecraft.getResourcePackRepository(), this::updatePackList, this.minecraft.getResourcePackDirectory()));
+            this.minecraft.setScreen(new PackSelectionScreen(this, this.minecraft.getResourcePackRepository(), this::updatePackList, this.minecraft.getResourcePackDirectory(), new TranslatableComponent("resourcePack.title")));
         }));
         this.addButton(new Button(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, new TranslatableComponent("options.accessibility.title"), (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));
@@ -106,18 +107,18 @@ public class OptionsScreen extends Screen {
         }));
     }
 
-    private void updatePackList(PackRepository<ResourcePack> packRepository) {
+    private void updatePackList(PackRepository packRepository) {
         List<String> list = ImmutableList.copyOf((Collection)this.options.resourcePacks);
         this.options.resourcePacks.clear();
         this.options.incompatibleResourcePacks.clear();
         Iterator var3 = packRepository.getSelectedPacks().iterator();
 
         while(var3.hasNext()) {
-            ResourcePack resourcePack = (ResourcePack)var3.next();
-            if (!resourcePack.isFixedPosition()) {
-                this.options.resourcePacks.add(resourcePack.getId());
-                if (!resourcePack.getCompatibility().isCompatible()) {
-                    this.options.incompatibleResourcePacks.add(resourcePack.getId());
+            Pack pack = (Pack)var3.next();
+            if (!pack.isFixedPosition()) {
+                this.options.resourcePacks.add(pack.getId());
+                if (!pack.getCompatibility().isCompatible()) {
+                    this.options.incompatibleResourcePacks.add(pack.getId());
                 }
             }
         }

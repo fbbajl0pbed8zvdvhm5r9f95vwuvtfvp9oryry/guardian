@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -14,15 +13,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 
 public class StaticTagHelper<T> {
-    private final TagCollection<T> empty = new TagCollection((resourceLocation) -> {
-        return Optional.empty();
-    }, "", "");
-    private TagCollection<T> source;
-    private final List<Wrapper<T>> wrappers;
+    private TagCollection<T> source = TagCollection.empty();
+    private final List<Wrapper<T>> wrappers = Lists.newArrayList();
+    private final Function<TagContainer, TagCollection<T>> collectionGetter;
 
-    public StaticTagHelper() {
-        this.source = this.empty;
-        this.wrappers = Lists.newArrayList();
+    public StaticTagHelper(Function<TagContainer, TagCollection<T>> function) {
+        this.collectionGetter = function;
     }
 
     public Tag.Named<T> bind(String string) {
@@ -33,7 +29,7 @@ public class StaticTagHelper<T> {
 
     @Environment(EnvType.CLIENT)
     public void resetToEmpty() {
-        this.source = this.empty;
+        this.source = TagCollection.empty();
         Tag<T> tag = SetTag.empty();
         this.wrappers.forEach((wrapper) -> {
             wrapper.rebind((resourceLocation) -> {
@@ -42,7 +38,8 @@ public class StaticTagHelper<T> {
         });
     }
 
-    public void reset(TagCollection<T> tagCollection) {
+    public void reset(TagContainer tagContainer) {
+        TagCollection<T> tagCollection = (TagCollection)this.collectionGetter.apply(tagContainer);
         this.source = tagCollection;
         this.wrappers.forEach((wrapper) -> {
             wrapper.rebind(tagCollection::getTag);
@@ -53,17 +50,18 @@ public class StaticTagHelper<T> {
         return this.source;
     }
 
-    public List<Wrapper<T>> getWrappers() {
+    public List<? extends Tag<T>> getWrappers() {
         return this.wrappers;
     }
 
-    public Set<ResourceLocation> getMissingTags(TagCollection<T> tagCollection) {
+    public Set<ResourceLocation> getMissingTags(TagContainer tagContainer) {
+        TagCollection<T> tagCollection = (TagCollection)this.collectionGetter.apply(tagContainer);
         Set<ResourceLocation> set = (Set)this.wrappers.stream().map(Wrapper::getName).collect(Collectors.toSet());
         ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.copyOf(tagCollection.getAvailableTags());
         return Sets.difference(set, immutableSet);
     }
 
-    public static class Wrapper<T> implements Tag.Named<T> {
+    static class Wrapper<T> implements Tag.Named<T> {
         @Nullable
         private Tag<T> tag;
         protected final ResourceLocation name;

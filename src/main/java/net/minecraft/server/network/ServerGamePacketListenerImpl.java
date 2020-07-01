@@ -76,7 +76,8 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
-import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
+import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
+import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
@@ -392,23 +393,16 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
 
     }
 
-    public void handleRecipeBookUpdatePacket(ServerboundRecipeBookUpdatePacket serverboundRecipeBookUpdatePacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundRecipeBookUpdatePacket, this, (ServerLevel)this.player.getLevel());
-        if (serverboundRecipeBookUpdatePacket.getPurpose() == ServerboundRecipeBookUpdatePacket.Purpose.SHOWN) {
-            Optional var10000 = this.server.getRecipeManager().byKey(serverboundRecipeBookUpdatePacket.getRecipe());
-            ServerRecipeBook var10001 = this.player.getRecipeBook();
-            var10000.ifPresent(var10001::removeHighlight);
-        } else if (serverboundRecipeBookUpdatePacket.getPurpose() == ServerboundRecipeBookUpdatePacket.Purpose.SETTINGS) {
-            this.player.getRecipeBook().setGuiOpen(serverboundRecipeBookUpdatePacket.isGuiOpen());
-            this.player.getRecipeBook().setFilteringCraftable(serverboundRecipeBookUpdatePacket.isFilteringCraftable());
-            this.player.getRecipeBook().setFurnaceGuiOpen(serverboundRecipeBookUpdatePacket.isFurnaceGuiOpen());
-            this.player.getRecipeBook().setFurnaceFilteringCraftable(serverboundRecipeBookUpdatePacket.isFurnaceFilteringCraftable());
-            this.player.getRecipeBook().setBlastingFurnaceGuiOpen(serverboundRecipeBookUpdatePacket.isBlastFurnaceGuiOpen());
-            this.player.getRecipeBook().setBlastingFurnaceFilteringCraftable(serverboundRecipeBookUpdatePacket.isBlastFurnaceFilteringCraftable());
-            this.player.getRecipeBook().setSmokerGuiOpen(serverboundRecipeBookUpdatePacket.isSmokerGuiOpen());
-            this.player.getRecipeBook().setSmokerFilteringCraftable(serverboundRecipeBookUpdatePacket.isSmokerFilteringCraftable());
-        }
+    public void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket serverboundRecipeBookSeenRecipePacket) {
+        PacketUtils.ensureRunningOnSameThread(serverboundRecipeBookSeenRecipePacket, this, (ServerLevel)this.player.getLevel());
+        Optional var10000 = this.server.getRecipeManager().byKey(serverboundRecipeBookSeenRecipePacket.getRecipe());
+        ServerRecipeBook var10001 = this.player.getRecipeBook();
+        var10000.ifPresent(var10001::removeHighlight);
+    }
 
+    public void handleRecipeBookChangeSettingsPacket(ServerboundRecipeBookChangeSettingsPacket serverboundRecipeBookChangeSettingsPacket) {
+        PacketUtils.ensureRunningOnSameThread(serverboundRecipeBookChangeSettingsPacket, this, (ServerLevel)this.player.getLevel());
+        this.player.getRecipeBook().setBookSetting(serverboundRecipeBookChangeSettingsPacket.getBookType(), serverboundRecipeBookChangeSettingsPacket.isOpen(), serverboundRecipeBookChangeSettingsPacket.isFiltering());
     }
 
     public void handleSeenAdvancements(ServerboundSeenAdvancementsPacket serverboundSeenAdvancementsPacket) {
@@ -576,7 +570,7 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
                     } else if (serverboundSetStructureBlockPacket.getUpdateType() == StructureBlockEntity.UpdateType.LOAD_AREA) {
                         if (!structureBlockEntity.isStructureLoadable()) {
                             this.player.displayClientMessage(new TranslatableComponent("structure_block.load_not_found", new Object[]{string}), false);
-                        } else if (structureBlockEntity.loadStructure()) {
+                        } else if (structureBlockEntity.loadStructure(this.player.getLevel())) {
                             this.player.displayClientMessage(new TranslatableComponent("structure_block.load_success", new Object[]{string}), false);
                         } else {
                             this.player.displayClientMessage(new TranslatableComponent("structure_block.load_prepare", new Object[]{string}), false);
@@ -1120,6 +1114,7 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
             double d = 36.0;
             if (this.player.distanceToSqr(entity) < 36.0) {
                 InteractionHand interactionHand = serverboundInteractPacket.getHand();
+                ItemStack itemStack = interactionHand != null ? this.player.getItemInHand(interactionHand).copy() : ItemStack.EMPTY;
                 Optional<InteractionResult> optional = Optional.empty();
                 if (serverboundInteractPacket.getAction() == ServerboundInteractPacket.Action.INTERACT) {
                     optional = Optional.of(this.player.interactOn(entity, interactionHand));
@@ -1136,7 +1131,7 @@ public class ServerGamePacketListenerImpl implements ServerGamePacketListener {
                 }
 
                 if (optional.isPresent() && ((InteractionResult)optional.get()).consumesAction()) {
-                    CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(this.player, this.player.getItemInHand(interactionHand), entity);
+                    CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(this.player, itemStack, entity);
                     if (((InteractionResult)optional.get()).shouldSwing()) {
                         this.player.swing(interactionHand, true);
                     }

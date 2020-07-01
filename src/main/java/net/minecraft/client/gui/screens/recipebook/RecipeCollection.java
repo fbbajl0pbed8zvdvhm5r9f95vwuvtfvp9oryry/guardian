@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.screens.recipebook;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -15,11 +17,35 @@ import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
-    private final List<Recipe<?>> recipes = Lists.newArrayList();
+    private final List<Recipe<?>> recipes;
+    private final boolean singleResultItem;
     private final Set<Recipe<?>> craftable = Sets.newHashSet();
     private final Set<Recipe<?>> fitsDimensions = Sets.newHashSet();
     private final Set<Recipe<?>> known = Sets.newHashSet();
-    private boolean singleResultItem = true;
+
+    public RecipeCollection(List<Recipe<?>> list) {
+        this.recipes = ImmutableList.copyOf((Collection)list);
+        if (list.size() <= 1) {
+            this.singleResultItem = true;
+        } else {
+            this.singleResultItem = allRecipesHaveSameResult(list);
+        }
+
+    }
+
+    private static boolean allRecipesHaveSameResult(List<Recipe<?>> list) {
+        int i = list.size();
+        ItemStack itemStack = ((Recipe)list.get(0)).getResultItem();
+
+        for(int j = 1; j < i; ++j) {
+            ItemStack itemStack2 = ((Recipe)list.get(j)).getResultItem();
+            if (!ItemStack.isSame(itemStack, itemStack2) || !ItemStack.tagMatches(itemStack, itemStack2)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public boolean hasKnownRecipes() {
         return !this.known.isEmpty();
@@ -38,22 +64,27 @@ public class RecipeCollection {
     }
 
     public void canCraft(StackedContents stackedContents, int i, int j, RecipeBook recipeBook) {
-        for(int k = 0; k < this.recipes.size(); ++k) {
-            Recipe<?> recipe = (Recipe)this.recipes.get(k);
-            boolean bl = recipe.canCraftInDimensions(i, j) && recipeBook.contains(recipe);
-            if (bl) {
-                this.fitsDimensions.add(recipe);
-            } else {
-                this.fitsDimensions.remove(recipe);
+        Iterator var5 = this.recipes.iterator();
+
+        while(true) {
+            while(var5.hasNext()) {
+                Recipe<?> recipe = (Recipe)var5.next();
+                boolean bl = recipe.canCraftInDimensions(i, j) && recipeBook.contains(recipe);
+                if (bl) {
+                    this.fitsDimensions.add(recipe);
+                } else {
+                    this.fitsDimensions.remove(recipe);
+                }
+
+                if (bl && stackedContents.canCraft(recipe, (IntList)null)) {
+                    this.craftable.add(recipe);
+                } else {
+                    this.craftable.remove(recipe);
+                }
             }
 
-            if (bl && stackedContents.canCraft(recipe, (IntList)null)) {
-                this.craftable.add(recipe);
-            } else {
-                this.craftable.remove(recipe);
-            }
+            return;
         }
-
     }
 
     public boolean isCraftable(Recipe<?> recipe) {
@@ -99,16 +130,6 @@ public class RecipeCollection {
         }
 
         return list;
-    }
-
-    public void add(Recipe<?> recipe) {
-        this.recipes.add(recipe);
-        if (this.singleResultItem) {
-            ItemStack itemStack = ((Recipe)this.recipes.get(0)).getResultItem();
-            ItemStack itemStack2 = recipe.getResultItem();
-            this.singleResultItem = ItemStack.isSame(itemStack, itemStack2) && ItemStack.tagMatches(itemStack, itemStack2);
-        }
-
     }
 
     public boolean hasSingleResultItem() {

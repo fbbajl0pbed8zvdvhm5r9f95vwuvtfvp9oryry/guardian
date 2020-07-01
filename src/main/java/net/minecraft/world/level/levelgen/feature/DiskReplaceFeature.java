@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -16,7 +15,7 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DiskConfiguration diskConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DiskConfiguration diskConfiguration) {
         if (!worldGenLevel.getFluidState(blockPos).is(FluidTags.WATER)) {
             return false;
         } else {
@@ -31,10 +30,10 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
                         for(int o = blockPos.getY() - diskConfiguration.ySize; o <= blockPos.getY() + diskConfiguration.ySize; ++o) {
                             BlockPos blockPos2 = new BlockPos(k, o, l);
                             BlockState blockState = worldGenLevel.getBlockState(blockPos2);
-                            Iterator var16 = diskConfiguration.targets.iterator();
+                            Iterator var15 = diskConfiguration.targets.iterator();
 
-                            while(var16.hasNext()) {
-                                BlockState blockState2 = (BlockState)var16.next();
+                            while(var15.hasNext()) {
+                                BlockState blockState2 = (BlockState)var15.next();
                                 if (blockState2.is(blockState.getBlock())) {
                                     worldGenLevel.setBlock(blockPos2, diskConfiguration.state, 2);
                                     ++i;

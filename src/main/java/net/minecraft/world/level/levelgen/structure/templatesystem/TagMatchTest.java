@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.tags.SerializationTags;
 import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagContainer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -24,7 +25,7 @@ public class TagMatchTest extends RuleTest {
     }
 
     static {
-        SerializationTags var10000 = SerializationTags.getInstance();
+        TagContainer var10000 = SerializationTags.getInstance();
         var10000.getClass();
         CODEC = Tag.codec(var10000::getBlocks).fieldOf("tag").xmap(TagMatchTest::new, (tagMatchTest) -> {
             return tagMatchTest.tag;

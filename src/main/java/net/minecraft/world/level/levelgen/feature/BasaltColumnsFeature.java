@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,7 +22,7 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ColumnFeatureConfiguration columnFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ColumnFeatureConfiguration columnFeatureConfiguration) {
         int i = chunkGenerator.getSeaLevel();
         BlockPos blockPos2 = findSurface(worldGenLevel, i, blockPos.mutable().clamp(Direction.Axis.Y, 1, worldGenLevel.getMaxBuildHeight() - 1), Integer.MAX_VALUE);
         if (blockPos2 == null) {
@@ -34,10 +33,10 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
             int k = Math.min(j, bl ? 5 : 8);
             int l = bl ? 50 : 15;
             boolean bl2 = false;
-            Iterator var14 = BlockPos.randomBetweenClosed(random, l, blockPos2.getX() - k, blockPos2.getY(), blockPos2.getZ() - k, blockPos2.getX() + k, blockPos2.getY(), blockPos2.getZ() + k).iterator();
+            Iterator var13 = BlockPos.randomBetweenClosed(random, l, blockPos2.getX() - k, blockPos2.getY(), blockPos2.getZ() - k, blockPos2.getX() + k, blockPos2.getY(), blockPos2.getZ() + k).iterator();
 
-            while(var14.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var14.next();
+            while(var13.hasNext()) {
+                BlockPos blockPos3 = (BlockPos)var13.next();
                 int m = j - blockPos3.distManhattan(blockPos2);
                 if (m >= 0) {
                     bl2 |= this.placeColumn(worldGenLevel, i, blockPos3, m, calculateReach(random, columnFeatureConfiguration));

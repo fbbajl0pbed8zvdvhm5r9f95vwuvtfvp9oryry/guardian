@@ -10,22 +10,6 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class SmeltingRecipeBookComponent extends AbstractFurnaceRecipeBookComponent {
-    protected boolean getFilteringCraftable() {
-        return this.book.isFurnaceFilteringCraftable();
-    }
-
-    protected void setFilteringCraftable(boolean bl) {
-        this.book.setFurnaceFilteringCraftable(bl);
-    }
-
-    protected boolean isGuiOpen() {
-        return this.book.isFurnaceGuiOpen();
-    }
-
-    protected void setGuiOpen(boolean bl) {
-        this.book.setFurnaceGuiOpen(bl);
-    }
-
     protected Component getRecipeFilterName() {
         return new TranslatableComponent("gui.recipebook.toggleRecipes.smeltable");
     }

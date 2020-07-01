@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,19 +16,19 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         if (blockPos.getY() > worldGenLevel.getSeaLevel() - 1) {
             return false;
         } else if (!worldGenLevel.getBlockState(blockPos).is(Blocks.WATER) && !worldGenLevel.getBlockState(blockPos.below()).is(Blocks.WATER)) {
             return false;
         } else {
             boolean bl = false;
-            Direction[] var8 = Direction.values();
-            int j = var8.length;
+            Direction[] var7 = Direction.values();
+            int j = var7.length;
 
             int k;
             for(k = 0; k < j; ++k) {
-                Direction direction = var8[k];
+                Direction direction = var7[k];
                 if (direction != Direction.DOWN && worldGenLevel.getBlockState(blockPos.relative(direction)).is(Blocks.PACKED_ICE)) {
                     bl = true;
                     break;
@@ -52,11 +51,11 @@ public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
                         BlockPos blockPos2 = blockPos.offset(random.nextInt(k) - random.nextInt(k), j, random.nextInt(k) - random.nextInt(k));
                         BlockState blockState = worldGenLevel.getBlockState(blockPos2);
                         if (blockState.getMaterial() == Material.AIR || blockState.is(Blocks.WATER) || blockState.is(Blocks.PACKED_ICE) || blockState.is(Blocks.ICE)) {
-                            Direction[] var13 = Direction.values();
-                            int var14 = var13.length;
+                            Direction[] var12 = Direction.values();
+                            int var13 = var12.length;
 
-                            for(int var15 = 0; var15 < var14; ++var15) {
-                                Direction direction2 = var13[var15];
+                            for(int var14 = 0; var14 < var13; ++var14) {
+                                Direction direction2 = var12[var14];
                                 BlockState blockState2 = worldGenLevel.getBlockState(blockPos2.relative(direction2));
                                 if (blockState2.is(Blocks.BLUE_ICE)) {
                                     worldGenLevel.setBlock(blockPos2, Blocks.BLUE_ICE.defaultBlockState(), 2);

@@ -964,7 +964,7 @@ public abstract class Player extends LivingEntity {
     }
 
     protected Vec3 maybeBackOffFromEdge(Vec3 vec3, MoverType moverType) {
-        if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isStayingOnGroundSurface()) {
+        if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.isStayingOnGroundSurface() && this.isAboveGround()) {
             double d = vec3.x;
             double e = vec3.z;
             double f = 0.05;
@@ -1018,6 +1018,10 @@ public abstract class Player extends LivingEntity {
         } else {
             return vec3;
         }
+    }
+
+    private boolean isAboveGround() {
+        return this.onGround || this.fallDistance < this.maxUpStep && !this.level.noCollision(this, this.getBoundingBox().move(0.0, (double)(this.fallDistance - this.maxUpStep), 0.0));
     }
 
     public void attack(Entity entity) {
@@ -1219,10 +1223,6 @@ public abstract class Player extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     public void remove() {
         super.remove();
         this.inventoryMenu.removed(this);
@@ -1230,6 +1230,10 @@ public abstract class Player extends LivingEntity {
             this.containerMenu.removed(this);
         }
 
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
     }
 
     public boolean isLocalPlayer() {
@@ -1496,7 +1500,7 @@ public abstract class Player extends LivingEntity {
         return i > 4 ? SoundEvents.PLAYER_BIG_FALL : SoundEvents.PLAYER_SMALL_FALL;
     }
 
-    public void killed(LivingEntity livingEntity) {
+    public void killed(ServerLevel serverLevel, LivingEntity livingEntity) {
         this.awardStat(Stats.ENTITY_KILLED.get(livingEntity.getType()));
     }
 
@@ -1618,13 +1622,13 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
+    protected boolean isMovementNoisy() {
+        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowName() {
         return true;
-    }
-
-    protected boolean isMovementNoisy() {
-        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     public void onUpdateAbilities() {
@@ -1794,6 +1798,11 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    }
+
     public boolean setSlot(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
             this.inventory.setItem(i, itemStack);
@@ -1843,9 +1852,8 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    public void setRemainingFireTicks(int i) {
+        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1856,10 +1864,6 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    public void setRemainingFireTicks(int i) {
-        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     public HumanoidArm getMainArm() {

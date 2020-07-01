@@ -119,7 +119,6 @@ import net.minecraft.client.resources.LegacyPackResourcesAdapter;
 import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.client.resources.PackResourcesAdapterV4;
 import net.minecraft.client.resources.PaintingTextureManager;
-import net.minecraft.client.resources.ResourcePack;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.client.resources.SplashManager;
 import net.minecraft.client.resources.language.I18n;
@@ -281,7 +280,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final boolean allowsChat;
     private final ReloadableResourceManager resourceManager;
     private final ClientPackSource clientPackSource;
-    private final PackRepository<ResourcePack> resourcePackRepository;
+    private final PackRepository resourcePackRepository;
     private final LanguageManager languageManager;
     private final BlockColors blockColors;
     private final ItemColors itemColors;
@@ -1818,7 +1817,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public ServerStem makeServerStem(RegistryAccess.RegistryHolder registryHolder, Function<LevelStorageSource.LevelStorageAccess, DataPackConfig> function, Function4<LevelStorageSource.LevelStorageAccess, RegistryAccess.RegistryHolder, ResourceManager, DataPackConfig, WorldData> function4, boolean bl, LevelStorageSource.LevelStorageAccess levelStorageAccess) throws InterruptedException, ExecutionException {
         DataPackConfig dataPackConfig = (DataPackConfig)function.apply(levelStorageAccess);
-        PackRepository<Pack> packRepository = new PackRepository(Pack::new, new RepositorySource[]{new ServerPacksSource(), new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)});
+        PackRepository packRepository = new PackRepository(new RepositorySource[]{new ServerPacksSource(), new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)});
 
         try {
             DataPackConfig dataPackConfig2 = MinecraftServer.configurePackRepository(packRepository, dataPackConfig, bl);
@@ -2170,9 +2169,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         Iterator var4 = this.resourcePackRepository.getSelectedPacks().iterator();
 
         while(var4.hasNext()) {
-            ResourcePack resourcePack = (ResourcePack)var4.next();
-            if (!resourcePack.isRequired() && !resourcePack.isFixedPosition()) {
-                snooper.setDynamicData("resource_pack[" + i++ + "]", resourcePack.getId());
+            Pack pack = (Pack)var4.next();
+            if (!pack.isRequired() && !pack.isFixedPosition()) {
+                snooper.setDynamicData("resource_pack[" + i++ + "]", pack.getId());
             }
         }
 
@@ -2244,7 +2243,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.resourceManager;
     }
 
-    public PackRepository<ResourcePack> getResourcePackRepository() {
+    public PackRepository getResourcePackRepository() {
         return this.resourcePackRepository;
     }
 
@@ -2447,7 +2446,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.renderBuffers;
     }
 
-    private static ResourcePack createClientPackAdapter(String string, boolean bl, Supplier<PackResources> supplier, PackResources packResources, PackMetadataSection packMetadataSection, Pack.Position position, PackSource packSource) {
+    private static Pack createClientPackAdapter(String string, boolean bl, Supplier<PackResources> supplier, PackResources packResources, PackMetadataSection packMetadataSection, Pack.Position position, PackSource packSource) {
         int i = packMetadataSection.getPackFormat();
         Supplier<PackResources> supplier2 = supplier;
         if (i <= 3) {
@@ -2458,7 +2457,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             supplier2 = adaptV4(supplier2);
         }
 
-        return new ResourcePack(string, bl, supplier2, packResources, packMetadataSection, position, packSource);
+        return new Pack(string, bl, supplier2, packResources, packMetadataSection, position, packSource);
     }
 
     private static Supplier<PackResources> adaptV3(Supplier<PackResources> supplier) {
@@ -2488,17 +2487,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     @Environment(EnvType.CLIENT)
     public static final class ServerStem implements AutoCloseable {
-        private final PackRepository<Pack> packRepository;
+        private final PackRepository packRepository;
         private final ServerResources serverResources;
         private final WorldData worldData;
 
-        private ServerStem(PackRepository<Pack> packRepository, ServerResources serverResources, WorldData worldData) {
+        private ServerStem(PackRepository packRepository, ServerResources serverResources, WorldData worldData) {
             this.packRepository = packRepository;
             this.serverResources = serverResources;
             this.worldData = worldData;
         }
 
-        public PackRepository<Pack> packRepository() {
+        public PackRepository packRepository() {
             return this.packRepository;
         }
 

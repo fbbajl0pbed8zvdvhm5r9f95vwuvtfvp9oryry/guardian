@@ -7,7 +7,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,7 +30,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         int i = true;
         int j = random.nextInt(2) + 2;
         int k = -j - 1;
@@ -99,10 +98,10 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                     BlockPos blockPos4 = new BlockPos(x, bb, cb);
                     if (worldGenLevel.isEmptyBlock(blockPos4)) {
                         int db = 0;
-                        Iterator var24 = Direction.Plane.HORIZONTAL.iterator();
+                        Iterator var23 = Direction.Plane.HORIZONTAL.iterator();
 
-                        while(var24.hasNext()) {
-                            Direction direction = (Direction)var24.next();
+                        while(var23.hasNext()) {
+                            Direction direction = (Direction)var23.next();
                             if (worldGenLevel.getBlockState(blockPos4.relative(direction)).getMaterial().isSolid()) {
                                 ++db;
                             }

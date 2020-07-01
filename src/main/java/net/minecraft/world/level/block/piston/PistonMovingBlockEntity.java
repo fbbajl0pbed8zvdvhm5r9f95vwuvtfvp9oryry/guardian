@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -113,33 +112,37 @@ public class PistonMovingBlockEntity extends BlockEntity implements TickableBloc
 
                 while(true) {
                     Entity entity;
-                    do {
-                        if (!var10.hasNext()) {
-                            return;
+                    while(true) {
+                        do {
+                            if (!var10.hasNext()) {
+                                return;
+                            }
+
+                            entity = (Entity)var10.next();
+                        } while(entity.getPistonPushReaction() == PushReaction.IGNORE);
+
+                        if (!bl) {
+                            break;
                         }
 
-                        entity = (Entity)var10.next();
-                    } while(entity.getPistonPushReaction() == PushReaction.IGNORE);
+                        if (!(entity instanceof ServerPlayer)) {
+                            Vec3 vec3 = entity.getDeltaMovement();
+                            double e = vec3.x;
+                            double g = vec3.y;
+                            double h = vec3.z;
+                            switch (direction.getAxis()) {
+                                case X:
+                                    e = (double)direction.getStepX();
+                                    break;
+                                case Y:
+                                    g = (double)direction.getStepY();
+                                    break;
+                                case Z:
+                                    h = (double)direction.getStepZ();
+                            }
 
-                    if (bl) {
-                        Vec3 vec3 = entity.getDeltaMovement();
-                        double e = vec3.x;
-                        double g = vec3.y;
-                        double h = vec3.z;
-                        switch (direction.getAxis()) {
-                            case X:
-                                e = (double)direction.getStepX();
-                                break;
-                            case Y:
-                                g = (double)direction.getStepY();
-                                break;
-                            case Z:
-                                h = (double)direction.getStepZ();
-                        }
-
-                        entity.setDeltaMovement(e, g, h);
-                        if (entity instanceof ServerPlayer) {
-                            ((ServerPlayer)entity).connection.send(new ClientboundSetEntityMotionPacket(entity));
+                            entity.setDeltaMovement(e, g, h);
+                            break;
                         }
                     }
 

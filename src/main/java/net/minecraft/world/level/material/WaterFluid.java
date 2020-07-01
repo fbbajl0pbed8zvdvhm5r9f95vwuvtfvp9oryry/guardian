@@ -61,7 +61,7 @@ public abstract class WaterFluid extends FlowingFluid {
 
     protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
         BlockEntity blockEntity = blockState.getBlock().isEntityBlock() ? levelAccessor.getBlockEntity(blockPos) : null;
-        Block.dropResources(blockState, levelAccessor.getLevel(), blockPos, blockEntity);
+        Block.dropResources(blockState, levelAccessor, blockPos, blockEntity);
     }
 
     public int getSlopeFindDistance(LevelReader levelReader) {

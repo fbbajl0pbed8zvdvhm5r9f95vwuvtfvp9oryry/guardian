@@ -10,22 +10,6 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class SmokingRecipeBookComponent extends AbstractFurnaceRecipeBookComponent {
-    protected boolean getFilteringCraftable() {
-        return this.book.isSmokerFilteringCraftable();
-    }
-
-    protected void setFilteringCraftable(boolean bl) {
-        this.book.setSmokerFilteringCraftable(bl);
-    }
-
-    protected boolean isGuiOpen() {
-        return this.book.isSmokerGuiOpen();
-    }
-
-    protected void setGuiOpen(boolean bl) {
-        this.book.setSmokerGuiOpen(bl);
-    }
-
     protected Component getRecipeFilterName() {
         return new TranslatableComponent("gui.recipebook.toggleRecipes.smokable");
     }

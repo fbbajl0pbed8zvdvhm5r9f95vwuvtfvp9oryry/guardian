@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.animal.horse;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -47,7 +48,7 @@ public class SkeletonTrapGoal extends Goal {
 
     private AbstractHorse createHorse(DifficultyInstance difficultyInstance) {
         SkeletonHorse skeletonHorse = (SkeletonHorse)EntityType.SKELETON_HORSE.create(this.horse.level);
-        skeletonHorse.finalizeSpawn(this.horse.level, difficultyInstance, MobSpawnType.TRIGGERED, (SpawnGroupData)null, (CompoundTag)null);
+        skeletonHorse.finalizeSpawn((ServerLevel)this.horse.level, difficultyInstance, MobSpawnType.TRIGGERED, (SpawnGroupData)null, (CompoundTag)null);
         skeletonHorse.setPos(this.horse.getX(), this.horse.getY(), this.horse.getZ());
         skeletonHorse.invulnerableTime = 60;
         skeletonHorse.setPersistenceRequired();
@@ -59,7 +60,7 @@ public class SkeletonTrapGoal extends Goal {
 
     private Skeleton createSkeleton(DifficultyInstance difficultyInstance, AbstractHorse abstractHorse) {
         Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(abstractHorse.level);
-        skeleton.finalizeSpawn(abstractHorse.level, difficultyInstance, MobSpawnType.TRIGGERED, (SpawnGroupData)null, (CompoundTag)null);
+        skeleton.finalizeSpawn((ServerLevel)abstractHorse.level, difficultyInstance, MobSpawnType.TRIGGERED, (SpawnGroupData)null, (CompoundTag)null);
         skeleton.setPos(abstractHorse.getX(), abstractHorse.getY(), abstractHorse.getZ());
         skeleton.invulnerableTime = 60;
         skeleton.setPersistenceRequired();

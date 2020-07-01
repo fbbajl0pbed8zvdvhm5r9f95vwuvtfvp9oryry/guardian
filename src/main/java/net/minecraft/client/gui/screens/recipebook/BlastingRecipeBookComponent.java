@@ -10,22 +10,6 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class BlastingRecipeBookComponent extends AbstractFurnaceRecipeBookComponent {
-    protected boolean getFilteringCraftable() {
-        return this.book.isBlastingFurnaceFilteringCraftable();
-    }
-
-    protected void setFilteringCraftable(boolean bl) {
-        this.book.setBlastingFurnaceFilteringCraftable(bl);
-    }
-
-    protected boolean isGuiOpen() {
-        return this.book.isBlastingFurnaceGuiOpen();
-    }
-
-    protected void setGuiOpen(boolean bl) {
-        this.book.setBlastingFurnaceGuiOpen(bl);
-    }
-
     protected Component getRecipeFilterName() {
         return new TranslatableComponent("gui.recipebook.toggleRecipes.blastable");
     }

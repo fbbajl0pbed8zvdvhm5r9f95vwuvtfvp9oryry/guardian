@@ -34,7 +34,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
 
             while(var4.hasNext()) {
                 RecipeCollection recipeCollection = (RecipeCollection)var4.next();
-                Iterator var6 = recipeCollection.getRecipes(clientRecipeBook.isFilteringCraftable((RecipeBookMenu)minecraft.player.containerMenu)).iterator();
+                Iterator var6 = recipeCollection.getRecipes(clientRecipeBook.isFiltering((RecipeBookMenu)minecraft.player.containerMenu)).iterator();
 
                 while(var6.hasNext()) {
                     Recipe<?> recipe = (Recipe)var6.next();

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +15,7 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
         if (!worldGenLevel.isEmptyBlock(blockPos)) {
             return false;
         } else {
@@ -30,11 +29,11 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
                     BlockPos blockPos2 = blockPos.offset(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
                     if (worldGenLevel.getBlockState(blockPos2).isAir()) {
                         int j = 0;
-                        Direction[] var11 = Direction.values();
-                        int var12 = var11.length;
+                        Direction[] var10 = Direction.values();
+                        int var11 = var10.length;
 
-                        for(int var13 = 0; var13 < var12; ++var13) {
-                            Direction direction = var11[var13];
+                        for(int var12 = 0; var12 < var11; ++var12) {
+                            Direction direction = var10[var12];
                             if (worldGenLevel.getBlockState(blockPos2.relative(direction)).is(Blocks.GLOWSTONE)) {
                                 ++j;
                             }

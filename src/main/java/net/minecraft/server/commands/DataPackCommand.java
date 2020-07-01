@@ -34,7 +34,7 @@ public class DataPackCommand {
         return SharedSuggestionProvider.suggest(((CommandSourceStack)commandContext.getSource()).getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder);
     };
     private static final SuggestionProvider<CommandSourceStack> UNSELECTED_PACKS = (commandContext, suggestionsBuilder) -> {
-        PackRepository<?> packRepository = ((CommandSourceStack)commandContext.getSource()).getServer().getPackRepository();
+        PackRepository packRepository = ((CommandSourceStack)commandContext.getSource()).getServer().getPackRepository();
         Collection<String> collection = packRepository.getSelectedIds();
         return SharedSuggestionProvider.suggest(packRepository.getAvailableIds().stream().filter((string) -> {
             return !collection.contains(string);
@@ -76,7 +76,7 @@ public class DataPackCommand {
     }
 
     private static int enablePack(CommandSourceStack commandSourceStack, Pack pack, Inserter inserter) throws CommandSyntaxException {
-        PackRepository<?> packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
         List<Pack> list = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         inserter.apply(list, pack);
         commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.modify.enable", new Object[]{pack.getChatLink(true)}), true);
@@ -85,7 +85,7 @@ public class DataPackCommand {
     }
 
     private static int disablePack(CommandSourceStack commandSourceStack, Pack pack) {
-        PackRepository<?> packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
         List<Pack> list = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         list.remove(pack);
         commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.modify.disable", new Object[]{pack.getChatLink(true)}), true);
@@ -98,7 +98,7 @@ public class DataPackCommand {
     }
 
     private static int listAvailablePacks(CommandSourceStack commandSourceStack) {
-        PackRepository<?> packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
         packRepository.reload();
         Collection<? extends Pack> collection = packRepository.getSelectedPacks();
         Collection<? extends Pack> collection2 = packRepository.getAvailablePacks();
@@ -117,7 +117,7 @@ public class DataPackCommand {
     }
 
     private static int listEnabledPacks(CommandSourceStack commandSourceStack) {
-        PackRepository<?> packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
         packRepository.reload();
         Collection<? extends Pack> collection = packRepository.getSelectedPacks();
         if (collection.isEmpty()) {
@@ -133,7 +133,7 @@ public class DataPackCommand {
 
     private static Pack getPack(CommandContext<CommandSourceStack> commandContext, String string, boolean bl) throws CommandSyntaxException {
         String string2 = StringArgumentType.getString(commandContext, string);
-        PackRepository<?> packRepository = ((CommandSourceStack)commandContext.getSource()).getServer().getPackRepository();
+        PackRepository packRepository = ((CommandSourceStack)commandContext.getSource()).getServer().getPackRepository();
         Pack pack = packRepository.getPack(string2);
         if (pack == null) {
             throw ERROR_UNKNOWN_PACK.create(string2);

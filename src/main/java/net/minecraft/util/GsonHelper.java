@@ -289,6 +289,7 @@ public class GsonHelper {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken, boolean bl) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
@@ -300,24 +301,25 @@ public class GsonHelper {
     }
 
     @Nullable
-    public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
-        return fromJson(gson, (Reader)(new StringReader(string)), (Class)class_, bl);
-    }
-
-    @Nullable
     @Environment(EnvType.CLIENT)
     public static <T> T fromJson(Gson gson, String string, TypeToken<T> typeToken, boolean bl) {
         return fromJson(gson, (Reader)(new StringReader(string)), (TypeToken)typeToken, bl);
     }
 
     @Nullable
-    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
-        return fromJson(gson, reader, typeToken, false);
+    public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
+        return fromJson(gson, (Reader)(new StringReader(string)), (Class)class_, bl);
     }
 
     @Nullable
     public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
         return fromJson(gson, reader, class_, false);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
+        return fromJson(gson, reader, typeToken, false);
     }
 
     @Nullable

@@ -549,19 +549,21 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     public boolean keyPressed(int i, int j, int k) {
-        if (super.keyPressed(i, j, k)) {
-            return true;
-        } else if (i != 256 && !this.minecraft.options.keyInventory.matches(i, j)) {
-            this.checkHotbarKeyPressed(i, j);
-            if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-                if (this.minecraft.options.keyPickItem.matches(i, j)) {
-                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
-                } else if (this.minecraft.options.keyDrop.matches(i, j)) {
-                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+        if (i != 256 && !this.minecraft.options.keyInventory.matches(i, j)) {
+            if (super.keyPressed(i, j, k)) {
+                return true;
+            } else {
+                this.checkHotbarKeyPressed(i, j);
+                if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+                    if (this.minecraft.options.keyPickItem.matches(i, j)) {
+                        this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
+                    } else if (this.minecraft.options.keyDrop.matches(i, j)) {
+                        this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+                    }
                 }
-            }
 
-            return true;
+                return true;
+            }
         } else {
             this.minecraft.player.closeContainer();
             return true;

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.animal.horse;
 
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -42,8 +43,8 @@ public class Mule extends AbstractChestedHorse {
         this.playSound(SoundEvents.MULE_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
     }
 
-    public AgableMob getBreedOffspring(AgableMob agableMob) {
-        return (AgableMob)EntityType.MULE.create(this.level);
+    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
+        return (AgableMob)EntityType.MULE.create(serverLevel);
     }
 }
 

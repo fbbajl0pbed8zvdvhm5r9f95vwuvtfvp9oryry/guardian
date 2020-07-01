@@ -60,7 +60,7 @@ public class MushroomCow extends Cow implements Shearable {
         return levelAccessor.getBlockState(blockPos.below()).is(Blocks.MYCELIUM) && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
 
-    public void thunderHit(LightningBolt lightningBolt) {
+    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
         UUID uUID = lightningBolt.getUUID();
         if (!uUID.equals(this.lastLightningBoltUUID)) {
             this.setMushroomType(this.getMushroomType() == MushroomCow.MushroomType.RED ? MushroomCow.MushroomType.BROWN : MushroomCow.MushroomType.RED);
@@ -90,7 +90,7 @@ public class MushroomCow extends Cow implements Shearable {
                 itemStack3 = new ItemStack(Items.MUSHROOM_STEW);
             }
 
-            ItemStack itemStack4 = ItemUtils.createBucketResult(itemStack, player, itemStack3);
+            ItemStack itemStack4 = ItemUtils.createFilledResult(itemStack, player, itemStack3, false);
             player.setItemInHand(interactionHand, itemStack4);
             SoundEvent soundEvent2;
             if (bl) {
@@ -217,8 +217,8 @@ public class MushroomCow extends Cow implements Shearable {
         return MushroomCow.MushroomType.byType((String)this.entityData.get(DATA_TYPE));
     }
 
-    public MushroomCow getBreedOffspring(AgableMob agableMob) {
-        MushroomCow mushroomCow = (MushroomCow)EntityType.MOOSHROOM.create(this.level);
+    public MushroomCow getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
+        MushroomCow mushroomCow = (MushroomCow)EntityType.MOOSHROOM.create(serverLevel);
         mushroomCow.setMushroomType(this.getOffspringType((MushroomCow)agableMob));
         return mushroomCow;
     }

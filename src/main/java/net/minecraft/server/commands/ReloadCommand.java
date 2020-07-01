@@ -25,7 +25,7 @@ public class ReloadCommand {
         });
     }
 
-    private static Collection<String> discoverNewPacks(PackRepository<?> packRepository, WorldData worldData, Collection<String> collection) {
+    private static Collection<String> discoverNewPacks(PackRepository packRepository, WorldData worldData, Collection<String> collection) {
         packRepository.reload();
         Collection<String> collection2 = Lists.newArrayList((Iterable)collection);
         Collection<String> collection3 = worldData.getDataPackConfig().getDisabled();
@@ -47,7 +47,7 @@ public class ReloadCommand {
         })).executes((commandContext) -> {
             CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
             MinecraftServer minecraftServer = commandSourceStack.getServer();
-            PackRepository<?> packRepository = minecraftServer.getPackRepository();
+            PackRepository packRepository = minecraftServer.getPackRepository();
             WorldData worldData = minecraftServer.getWorldData();
             Collection<String> collection = packRepository.getSelectedIds();
             Collection<String> collection2 = discoverNewPacks(packRepository, worldData, collection);
