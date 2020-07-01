@@ -318,7 +318,7 @@ public final class NaturalSpawner {
     }
 
     public static boolean isValidEmptySpawnBlock(
-        BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState, EntityType entityType
+        BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState, EntityType<?> entityType
     ) {
         if (blockState.isCollisionShapeFullBlock(blockGetter, blockPos)) {
             return false;
@@ -363,7 +363,7 @@ public final class NaturalSpawner {
         }
     }
 
-    public static void spawnMobsForChunkGeneration(LevelAccessor levelAccessor, Biome biome, int i, int j, Random random) {
+    public static void spawnMobsForChunkGeneration(ServerLevelAccessor serverLevelAccessor, Biome biome, int i, int j, Random random) {
         List<Biome.SpawnerData> list = biome.getMobs(MobCategory.CREATURE);
         if (!list.isEmpty()) {
             int k = i << 4;
@@ -382,26 +382,26 @@ public final class NaturalSpawner {
                     boolean bl = false;
 
                     for (int s = 0; !bl && s < 4; s++) {
-                        BlockPos blockPos = getTopNonCollidingPos(levelAccessor, spawnerData.type, n, o);
+                        BlockPos blockPos = getTopNonCollidingPos(serverLevelAccessor, spawnerData.type, n, o);
                         if (spawnerData.type.canSummon()
-                            && isSpawnPositionOk(SpawnPlacements.getPlacementType(spawnerData.type), levelAccessor, blockPos, spawnerData.type)) {
+                            && isSpawnPositionOk(SpawnPlacements.getPlacementType(spawnerData.type), serverLevelAccessor, blockPos, spawnerData.type)) {
                             float f = spawnerData.type.getWidth();
                             double d = Mth.clamp(n, (double)k + f, k + 16.0 - f);
                             double e = Mth.clamp(o, (double)l + f, l + 16.0 - f);
-                            if (!levelAccessor.noCollision(spawnerData.type.getAABB(d, blockPos.getY(), e))
+                            if (!serverLevelAccessor.noCollision(spawnerData.type.getAABB(d, blockPos.getY(), e))
                                 || !SpawnPlacements.checkSpawnRules(
                                     spawnerData.type,
-                                    levelAccessor,
+                                    serverLevelAccessor,
                                     MobSpawnType.CHUNK_GENERATION,
                                     new BlockPos(d, blockPos.getY(), e),
-                                    levelAccessor.getRandom()
+                                    serverLevelAccessor.getRandom()
                                 )) {
                                 continue;
                             }
 
                             Entity entity;
                             try {
-                                entity = spawnerData.type.create(levelAccessor.getLevel());
+                                entity = spawnerData.type.create(serverLevelAccessor.getLevel());
                             } catch (Exception exception) {
                                 LOGGER.warn("Failed to create mob", exception);
                                 continue;
@@ -410,15 +410,15 @@ public final class NaturalSpawner {
                             entity.moveTo(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
                             if (entity instanceof Mob) {
                                 Mob mob = (Mob)entity;
-                                if (mob.checkSpawnRules(levelAccessor, MobSpawnType.CHUNK_GENERATION) && mob.checkSpawnObstruction(levelAccessor)) {
+                                if (mob.checkSpawnRules(serverLevelAccessor, MobSpawnType.CHUNK_GENERATION) && mob.checkSpawnObstruction(serverLevelAccessor)) {
                                     spawnGroupData = mob.finalizeSpawn(
-                                        levelAccessor,
-                                        levelAccessor.getCurrentDifficultyAt(mob.blockPosition()),
+                                        serverLevelAccessor,
+                                        serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()),
                                         MobSpawnType.CHUNK_GENERATION,
                                         spawnGroupData,
                                         null
                                     );
-                                    levelAccessor.addFreshEntity(mob);
+                                    serverLevelAccessor.addFreshEntity(mob);
                                     bl = true;
                                 }
                             }

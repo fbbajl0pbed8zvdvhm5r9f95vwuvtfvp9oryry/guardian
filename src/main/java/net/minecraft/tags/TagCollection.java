@@ -1,71 +1,37 @@
 package net.minecraft.tags;
 
 import com.google.common.collect.BiMap;
-import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableBiMap;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
+import com.google.common.collect.ImmutableSet.Builder;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Map.Entry;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.DefaultedRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
-public class TagCollection<T> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final Gson GSON = new Gson();
-    private static final int PATH_SUFFIX_LENGTH = ".json".length();
-    private final Tag<T> empty = SetTag.empty();
-    private volatile BiMap<ResourceLocation, Tag<T>> tags = HashBiMap.create();
-    private final Function<ResourceLocation, Optional<T>> idToValue;
-    private final String directory;
-    private final String name;
-
-    public TagCollection(Function<ResourceLocation, Optional<T>> function, String string, String string2) {
-        this.idToValue = function;
-        this.directory = string;
-        this.name = string2;
-    }
+public interface TagCollection<T> {
+    Map<ResourceLocation, Tag<T>> getAllTags();
 
     @Nullable
-    public Tag<T> getTag(ResourceLocation resourceLocation) {
-        return this.tags.get(resourceLocation);
+    default Tag<T> getTag(ResourceLocation resourceLocation) {
+        return this.getAllTags().get(resourceLocation);
     }
 
-    public Tag<T> getTagOrEmpty(ResourceLocation resourceLocation) {
-        return this.tags.getOrDefault(resourceLocation, this.empty);
-    }
+    Tag<T> getTagOrEmpty(ResourceLocation resourceLocation);
 
     @Nullable
-    public ResourceLocation getId(Tag<T> tag) {
-        return tag instanceof Tag.Named ? ((Tag.Named)tag).getName() : this.tags.inverse().get(tag);
-    }
+    ResourceLocation getId(Tag<T> tag);
 
-    public ResourceLocation getIdOrThrow(Tag<T> tag) {
+    default ResourceLocation getIdOrThrow(Tag<T> tag) {
         ResourceLocation resourceLocation = this.getId(tag);
         if (resourceLocation == null) {
             throw new IllegalStateException("Unrecognized tag");
@@ -74,15 +40,15 @@ public class TagCollection<T> {
         }
     }
 
-    public Collection<ResourceLocation> getAvailableTags() {
-        return this.tags.keySet();
+    default Collection<ResourceLocation> getAvailableTags() {
+        return this.getAllTags().keySet();
     }
 
     @Environment(EnvType.CLIENT)
-    public Collection<ResourceLocation> getMatchingTags(T object) {
+    default Collection<ResourceLocation> getMatchingTags(T object) {
         List<ResourceLocation> list = Lists.newArrayList();
 
-        for (Entry<ResourceLocation, Tag<T>> entry : this.tags.entrySet()) {
+        for (Entry<ResourceLocation, Tag<T>> entry : this.getAllTags().entrySet()) {
             if (entry.getValue().contains(object)) {
                 list.add(entry.getKey());
             }
@@ -91,101 +57,64 @@ public class TagCollection<T> {
         return list;
     }
 
-    public CompletableFuture<Map<ResourceLocation, Tag.Builder>> prepare(ResourceManager resourceManager, Executor executor) {
-        return CompletableFuture.supplyAsync(
-            () -> {
-                Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
+    default void serializeToNetwork(FriendlyByteBuf friendlyByteBuf, DefaultedRegistry<T> defaultedRegistry) {
+        Map<ResourceLocation, Tag<T>> map = this.getAllTags();
+        friendlyByteBuf.writeVarInt(map.size());
 
-                for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, stringx -> stringx.endsWith(".json"))) {
-                    String string = resourceLocation.getPath();
-                    ResourceLocation resourceLocation2 = new ResourceLocation(
-                        resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
-                    );
+        for (Entry<ResourceLocation, Tag<T>> entry : map.entrySet()) {
+            friendlyByteBuf.writeResourceLocation(entry.getKey());
+            friendlyByteBuf.writeVarInt(entry.getValue().getValues().size());
 
-                    try {
-                        for (Resource resource : resourceManager.getResources(resourceLocation)) {
-                            try (
-                                InputStream inputStream = resource.getInputStream();
-                                Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                            ) {
-                                JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
-                                if (jsonObject == null) {
-                                    LOGGER.error(
-                                        "Couldn't load {} tag list {} from {} in data pack {} as it is empty or null",
-                                        this.name,
-                                        resourceLocation2,
-                                        resourceLocation,
-                                        resource.getSourceName()
-                                    );
-                                } else {
-                                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag())
-                                        .addFromJson(jsonObject, resource.getSourceName());
-                                }
-                            } catch (IOException | RuntimeException exception) {
-                                LOGGER.error(
-                                    "Couldn't read {} tag list {} from {} in data pack {}",
-                                    this.name,
-                                    resourceLocation2,
-                                    resourceLocation,
-                                    resource.getSourceName(),
-                                    exception
-                                );
-                            } finally {
-                                IOUtils.closeQuietly(resource);
-                            }
-                        }
-                    } catch (IOException iOException) {
-                        LOGGER.error("Couldn't read {} tag list {} from {}", this.name, resourceLocation2, resourceLocation, iOException);
-                    }
-                }
-
-                return map;
-            },
-            executor
-        );
-    }
-
-    public void load(Map<ResourceLocation, Tag.Builder> map) {
-        Map<ResourceLocation, Tag<T>> map2 = Maps.newHashMap();
-        Function<ResourceLocation, Tag<T>> function = map2::get;
-        Function<ResourceLocation, T> function2 = resourceLocation -> this.idToValue.apply(resourceLocation).orElse(null);
-
-        while (!map.isEmpty()) {
-            boolean bl = false;
-            Iterator<Entry<ResourceLocation, Tag.Builder>> iterator = map.entrySet().iterator();
-
-            while (iterator.hasNext()) {
-                Entry<ResourceLocation, Tag.Builder> entry = iterator.next();
-                Optional<Tag<T>> optional = entry.getValue().build(function, function2);
-                if (optional.isPresent()) {
-                    map2.put(entry.getKey(), optional.get());
-                    iterator.remove();
-                    bl = true;
-                }
-            }
-
-            if (!bl) {
-                break;
+            for (T object : entry.getValue().getValues()) {
+                friendlyByteBuf.writeVarInt(defaultedRegistry.getId(object));
             }
         }
-
-        map.forEach(
-            (resourceLocation, builder) -> LOGGER.error(
-                "Couldn't load {} tag {} as it is missing following references: {}",
-                this.name,
-                resourceLocation,
-                builder.getUnresolvedEntries(function, function2).map(Objects::toString).collect(Collectors.joining(","))
-            )
-        );
-        this.replace(map2);
     }
 
-    protected void replace(Map<ResourceLocation, Tag<T>> map) {
-        this.tags = ImmutableBiMap.copyOf(map);
+    static <T> TagCollection<T> loadFromNetwork(FriendlyByteBuf friendlyByteBuf, Registry<T> registry) {
+        Map<ResourceLocation, Tag<T>> map = Maps.newHashMap();
+        int i = friendlyByteBuf.readVarInt();
+
+        for (int j = 0; j < i; j++) {
+            ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
+            int k = friendlyByteBuf.readVarInt();
+            Builder<T> builder = ImmutableSet.builder();
+
+            for (int l = 0; l < k; l++) {
+                builder.add(registry.byId(friendlyByteBuf.readVarInt()));
+            }
+
+            map.put(resourceLocation, Tag.fromSet(builder.build()));
+        }
+
+        return of(map);
     }
 
-    public Map<ResourceLocation, Tag<T>> getAllTags() {
-        return this.tags;
+    static <T> TagCollection<T> empty() {
+        return of(ImmutableBiMap.of());
+    }
+
+    static <T> TagCollection<T> of(Map<ResourceLocation, Tag<T>> map) {
+        final BiMap<ResourceLocation, Tag<T>> biMap = ImmutableBiMap.copyOf(map);
+        return new TagCollection<T>() {
+            private final Tag<T> empty = SetTag.empty();
+
+            @Override
+            public Tag<T> getTagOrEmpty(ResourceLocation resourceLocation) {
+                return biMap.getOrDefault(resourceLocation, this.empty);
+            }
+
+            @Nullable
+            @Override
+            public ResourceLocation getId(Tag<T> tag) {
+                return tag instanceof Tag.Named ? ((Tag.Named)tag).getName() : biMap.inverse().get(tag);
+            }
+
+            @Override
+            public Map<ResourceLocation, Tag<T>> getAllTags() {
+                return biMap;
+            }
+        };
     }
 }
 

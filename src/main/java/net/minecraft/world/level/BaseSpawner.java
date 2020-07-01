@@ -14,6 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.WeighedRandom;
 import net.minecraft.world.entity.Entity;
@@ -76,7 +77,7 @@ public abstract class BaseSpawner {
         } else {
             Level level = this.getLevel();
             BlockPos blockPos = this.getPos();
-            if (level.isClientSide) {
+            if (!(level instanceof ServerLevel)) {
                 double d = blockPos.getX() + level.random.nextDouble();
                 double e = blockPos.getY() + level.random.nextDouble();
                 double f = blockPos.getZ() + level.random.nextDouble();
@@ -117,47 +118,50 @@ public abstract class BaseSpawner {
                     double k = j >= 3
                         ? listTag.getDouble(2)
                         : blockPos.getZ() + (level.random.nextDouble() - level.random.nextDouble()) * this.spawnRange + 0.5;
-                    if (level.noCollision(optional.get().getAABB(g, h, k))
-                        && SpawnPlacements.checkSpawnRules(optional.get(), level.getLevel(), MobSpawnType.SPAWNER, new BlockPos(g, h, k), level.getRandom())) {
-                        Entity entity = EntityType.loadEntityRecursive(compoundTag, level, entityx -> {
-                            entityx.moveTo(g, h, k, entityx.yRot, entityx.xRot);
-                            return entityx;
-                        });
-                        if (entity == null) {
-                            this.delay();
-                            return;
-                        }
-
-                        int l = level.getEntitiesOfClass(
-                                entity.getClass(),
-                                new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
-                                    .inflate(this.spawnRange)
-                            )
-                            .size();
-                        if (l >= this.maxNearbyEntities) {
-                            this.delay();
-                            return;
-                        }
-
-                        entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), level.random.nextFloat() * 360.0F, 0.0F);
-                        if (entity instanceof Mob) {
-                            Mob mob = (Mob)entity;
-                            if (!mob.checkSpawnRules(level, MobSpawnType.SPAWNER) || !mob.checkSpawnObstruction(level)) {
-                                continue;
+                    if (level.noCollision(optional.get().getAABB(g, h, k))) {
+                        ServerLevel serverLevel = (ServerLevel)level;
+                        if (SpawnPlacements.checkSpawnRules(optional.get(), serverLevel, MobSpawnType.SPAWNER, new BlockPos(g, h, k), level.getRandom())) {
+                            Entity entity = EntityType.loadEntityRecursive(compoundTag, level, entityx -> {
+                                entityx.moveTo(g, h, k, entityx.yRot, entityx.xRot);
+                                return entityx;
+                            });
+                            if (entity == null) {
+                                this.delay();
+                                return;
                             }
 
-                            if (this.nextSpawnData.getTag().size() == 1 && this.nextSpawnData.getTag().contains("id", 8)) {
-                                ((Mob)entity).finalizeSpawn(level, level.getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.SPAWNER, null, null);
+                            int l = level.getEntitiesOfClass(
+                                    entity.getClass(),
+                                    new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
+                                        .inflate(this.spawnRange)
+                                )
+                                .size();
+                            if (l >= this.maxNearbyEntities) {
+                                this.delay();
+                                return;
                             }
-                        }
 
-                        this.addWithPassengers(entity);
-                        level.levelEvent(2004, blockPos, 0);
-                        if (entity instanceof Mob) {
-                            ((Mob)entity).spawnAnim();
-                        }
+                            entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), level.random.nextFloat() * 360.0F, 0.0F);
+                            if (entity instanceof Mob) {
+                                Mob mob = (Mob)entity;
+                                if (!mob.checkSpawnRules(level, MobSpawnType.SPAWNER) || !mob.checkSpawnObstruction(level)) {
+                                    continue;
+                                }
 
-                        bl = true;
+                                if (this.nextSpawnData.getTag().size() == 1 && this.nextSpawnData.getTag().contains("id", 8)) {
+                                    ((Mob)entity)
+                                        .finalizeSpawn(serverLevel, level.getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.SPAWNER, null, null);
+                                }
+                            }
+
+                            this.addWithPassengers(entity);
+                            level.levelEvent(2004, blockPos, 0);
+                            if (entity instanceof Mob) {
+                                ((Mob)entity).spawnAnim();
+                            }
+
+                            bl = true;
+                        }
                     }
                 }
 
@@ -260,10 +264,6 @@ public abstract class BaseSpawner {
         if (this.displayEntity == null) {
             this.displayEntity = EntityType.loadEntityRecursive(this.nextSpawnData.getTag(), this.getLevel(), Function.identity());
             if (this.nextSpawnData.getTag().size() == 1 && this.nextSpawnData.getTag().contains("id", 8) && this.displayEntity instanceof Mob) {
-                ((Mob)this.displayEntity)
-                    .finalizeSpawn(
-                        this.getLevel(), this.getLevel().getCurrentDifficultyAt(this.displayEntity.blockPosition()), MobSpawnType.SPAWNER, null, null
-                    );
             }
         }
 

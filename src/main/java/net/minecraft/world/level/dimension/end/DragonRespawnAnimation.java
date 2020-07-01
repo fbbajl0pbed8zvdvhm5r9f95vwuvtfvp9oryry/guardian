@@ -69,7 +69,6 @@ public enum DragonRespawnAnimation {
                             .configured(spikeConfiguration)
                             .place(
                                 serverLevel,
-                                serverLevel.structureFeatureManager(),
                                 serverLevel.getChunkSource().getGenerator(),
                                 new Random(),
                                 new BlockPos(endSpike.getCenterX(), 45, endSpike.getCenterZ())
