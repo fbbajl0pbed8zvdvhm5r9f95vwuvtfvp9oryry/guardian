@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.class_1799$class_5422;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerPattern;
@@ -569,7 +570,7 @@ public class Raid {
             .add(BannerPattern.BORDER, DyeColor.BLACK)
             .toTag();
         compoundTag.put("Patterns", listTag);
-        itemStack.getOrCreateTag().putInt("HideFlags", 32);
+        itemStack.method_30268(class_1799$class_5422.field_25773);
         itemStack.setCustomName(new TranslatableText("block.minecraft.ominous_banner").formatted(Formatting.GOLD));
         return itemStack;
     }

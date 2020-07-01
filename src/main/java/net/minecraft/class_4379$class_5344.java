@@ -1,10 +1,10 @@
 package net.minecraft;
 
-import com.mojang.realmsclient.gui.screens.RealmsBackupInfoScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
+import net.minecraft.client.realms.gui.screen.RealmsBackupInfoScreen;
 import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)

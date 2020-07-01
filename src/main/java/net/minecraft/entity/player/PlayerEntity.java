@@ -1022,7 +1022,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     protected Vec3d adjustMovementForSneaking(Vec3d movement, MovementType type) {
-        if ((type == MovementType.SELF || type == MovementType.PLAYER) && this.onGround && this.clipAtLedge()) {
+        if ((type == MovementType.SELF || type == MovementType.PLAYER) && this.clipAtLedge() && this.method_30263()) {
             double d = movement.x;
             double e = movement.z;
             double f = 0.05;
@@ -1069,6 +1069,12 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         return movement;
+    }
+
+    private boolean method_30263() {
+        return this.onGround
+            || this.fallDistance < this.stepHeight
+                && !this.world.doesNotCollide(this, this.getBoundingBox().offset(0.0, this.fallDistance - this.stepHeight, 0.0));
     }
 
     public void attack(Entity target) {
@@ -1298,10 +1304,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void requestRespawn() {
-    }
-
     @Override
     public void remove() {
         super.remove();
@@ -1309,6 +1311,10 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.currentScreenHandler != null) {
             this.currentScreenHandler.close(this);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void requestRespawn() {
     }
 
     public boolean isMainPlayer() {
@@ -1583,8 +1589,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void onKilledOther(LivingEntity other) {
-        this.incrementStat(Stats.KILLED.getOrCreateStat(other.getType()));
+    public void onKilledOther(ServerWorld serverWorld, LivingEntity livingEntity) {
+        this.incrementStat(Stats.KILLED.getOrCreateStat(livingEntity.getType()));
     }
 
     @Override
@@ -1704,15 +1710,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    protected boolean canClimb() {
+        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderName() {
         return true;
-    }
-
-    @Override
-    protected boolean canClimb() {
-        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
     }
 
     public void sendAbilitiesUpdate() {
@@ -1892,6 +1898,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nickname).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isPartVisible(PlayerModelPart modelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    }
+
     @Override
     public boolean equip(int slot, ItemStack item) {
         if (slot >= 0 && slot < this.inventory.main.size()) {
@@ -1946,9 +1957,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    @Override
+    public void setFireTicks(int ticks) {
+        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1959,11 +1970,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean reducedDebugInfo) {
         this.reducedDebugInfo = reducedDebugInfo;
-    }
-
-    @Override
-    public void setFireTicks(int ticks) {
-        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Override

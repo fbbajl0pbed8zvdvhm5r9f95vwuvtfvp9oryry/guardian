@@ -122,7 +122,7 @@ public class ModelPredicateProviderRegistry {
 
                 double d;
                 if (world.getDimension().isNatural()) {
-                    d = world.getSkyAngle(1.0F);
+                    d = world.method_30274(1.0F);
                 } else {
                     d = Math.random();
                 }

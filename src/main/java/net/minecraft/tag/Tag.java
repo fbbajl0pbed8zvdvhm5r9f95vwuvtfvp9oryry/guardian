@@ -31,13 +31,15 @@ import net.minecraft.util.JsonHelper;
  * or unordered, depending on the configuration from the tag builder.
  */
 public interface Tag<T> {
-    static <T> Codec<Tag<T>> method_28134(Supplier<TagContainer<T>> supplier) {
+    static <T> Codec<Tag<T>> codec(Supplier<TagGroup<T>> groupGetter) {
         return Identifier.CODEC
             .flatXmap(
-                identifier -> Optional.ofNullable(supplier.get().get(identifier))
+                identifier -> Optional.ofNullable(groupGetter.get().getTag(identifier))
                     .map(DataResult::success)
                     .orElseGet(() -> DataResult.error("Unknown tag: " + identifier)),
-                tag -> Optional.ofNullable(supplier.get().getId((Tag<T>)tag)).map(DataResult::success).orElseGet(() -> DataResult.error("Unknown tag: " + tag))
+                tag -> Optional.ofNullable(groupGetter.get().getUncheckedTagId((Tag<T>)tag))
+                    .map(DataResult::success)
+                    .orElseGet(() -> DataResult.error("Unknown tag: " + tag))
             );
     }
 
@@ -50,8 +52,8 @@ public interface Tag<T> {
         return list.get(random.nextInt(list.size()));
     }
 
-    static <T> Tag<T> of(Set<T> set) {
-        return SetTag.method_29900(set);
+    static <T> Tag<T> of(Set<T> values) {
+        return SetTag.of(values);
     }
 
     /**

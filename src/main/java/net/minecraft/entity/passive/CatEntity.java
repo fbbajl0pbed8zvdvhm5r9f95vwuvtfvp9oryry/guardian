@@ -6,6 +6,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5425;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -63,7 +64,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.StructureFeature;
 
 public class CatEntity extends TameableEntity {
@@ -320,8 +320,8 @@ public class CatEntity extends TameableEntity {
         return MathHelper.lerp(tickDelta, this.prevHeadDownAnimation, this.headDownAnimation);
     }
 
-    public CatEntity createChild(PassiveEntity passiveEntity) {
-        CatEntity catEntity = EntityType.CAT.create(this.world);
+    public CatEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
+        CatEntity catEntity = EntityType.CAT.create(serverWorld);
         if (passiveEntity instanceof CatEntity) {
             if (this.random.nextBoolean()) {
                 catEntity.setCatType(this.getCatType());
@@ -360,18 +360,18 @@ public class CatEntity extends TameableEntity {
     @Nullable
     @Override
     public EntityData initialize(
-        WorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable CompoundTag entityTag
+        class_5425 worldAccess, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable CompoundTag entityTag
     ) {
-        entityData = super.initialize(world, difficulty, spawnReason, entityData, entityTag);
-        if (world.getMoonSize() > 0.9F) {
+        entityData = super.initialize(worldAccess, difficulty, spawnReason, entityData, entityTag);
+        if (worldAccess.method_30272() > 0.9F) {
             this.setCatType(this.random.nextInt(11));
         } else {
             this.setCatType(this.random.nextInt(10));
         }
 
-        World world2 = world.getWorld();
-        if (world2 instanceof ServerWorld
-            && ((ServerWorld)world2).getStructureAccessor().method_28388(this.getBlockPos(), true, StructureFeature.SWAMP_HUT).hasChildren()) {
+        World world = worldAccess.getWorld();
+        if (world instanceof ServerWorld
+            && ((ServerWorld)world).getStructureAccessor().method_28388(this.getBlockPos(), true, StructureFeature.SWAMP_HUT).hasChildren()) {
             this.setCatType(10);
             this.setPersistent();
         }
@@ -559,7 +559,7 @@ public class CatEntity extends TameableEntity {
         @Override
         public void stop() {
             this.cat.setSleepingWithOwner(false);
-            float f = this.cat.world.getSkyAngle(1.0F);
+            float f = this.cat.world.method_30274(1.0F);
             if (this.owner.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.world.getRandom().nextFloat() < 0.7) {
                 this.dropMorningGifts();
             }

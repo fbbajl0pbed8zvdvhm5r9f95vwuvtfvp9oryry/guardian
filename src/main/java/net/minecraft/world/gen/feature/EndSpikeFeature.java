@@ -12,6 +12,7 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.minecraft.class_5425;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PaneBlock;
@@ -21,8 +22,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
@@ -41,12 +40,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
     }
 
     public boolean generate(
-        ServerWorldAccess serverWorldAccess,
-        StructureAccessor structureAccessor,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        EndSpikeFeatureConfig endSpikeFeatureConfig
+        ServerWorldAccess serverWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, EndSpikeFeatureConfig endSpikeFeatureConfig
     ) {
         List<EndSpikeFeature.Spike> list = endSpikeFeatureConfig.getSpikes();
         if (list.isEmpty()) {
@@ -62,7 +56,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         return true;
     }
 
-    private void generateSpike(WorldAccess world, Random random, EndSpikeFeatureConfig config, EndSpikeFeature.Spike spike) {
+    private void generateSpike(class_5425 worldAccess, Random random, EndSpikeFeatureConfig config, EndSpikeFeature.Spike spike) {
         int i = spike.getRadius();
 
         for (BlockPos blockPos : BlockPos.iterate(
@@ -72,9 +66,9 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
             if (blockPos.getSquaredDistance(spike.getCenterX(), blockPos.getY(), spike.getCenterZ(), false) <= i * i + 1 && blockPos.getY() < spike.getHeight()
                 )
              {
-                this.setBlockState(world, blockPos, Blocks.OBSIDIAN.getDefaultState());
+                this.setBlockState(worldAccess, blockPos, Blocks.OBSIDIAN.getDefaultState());
             } else if (blockPos.getY() > 65) {
-                this.setBlockState(world, blockPos, Blocks.AIR.getDefaultState());
+                this.setBlockState(worldAccess, blockPos, Blocks.AIR.getDefaultState());
             }
         }
 
@@ -99,19 +93,19 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
                                 .with(PaneBlock.SOUTH, bl4 && n != 2)
                                 .with(PaneBlock.WEST, bl5 && m != -2)
                                 .with(PaneBlock.EAST, bl5 && m != 2);
-                            this.setBlockState(world, mutable.set(spike.getCenterX() + m, spike.getHeight() + o, spike.getCenterZ() + n), blockState);
+                            this.setBlockState(worldAccess, mutable.set(spike.getCenterX() + m, spike.getHeight() + o, spike.getCenterZ() + n), blockState);
                         }
                     }
                 }
             }
         }
 
-        EndCrystalEntity endCrystalEntity = EntityType.END_CRYSTAL.create(world.getWorld());
+        EndCrystalEntity endCrystalEntity = EntityType.END_CRYSTAL.create(worldAccess.getWorld());
         endCrystalEntity.setBeamTarget(config.getPos());
         endCrystalEntity.setInvulnerable(config.isCrystalInvulnerable());
         endCrystalEntity.refreshPositionAndAngles(spike.getCenterX() + 0.5, spike.getHeight() + 1, spike.getCenterZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-        world.spawnEntity(endCrystalEntity);
-        this.setBlockState(world, new BlockPos(spike.getCenterX(), spike.getHeight(), spike.getCenterZ()), Blocks.BEDROCK.getDefaultState());
+        worldAccess.spawnEntity(endCrystalEntity);
+        this.setBlockState(worldAccess, new BlockPos(spike.getCenterX(), spike.getHeight(), spike.getCenterZ()), Blocks.BEDROCK.getDefaultState());
     }
 
     public static class Spike {

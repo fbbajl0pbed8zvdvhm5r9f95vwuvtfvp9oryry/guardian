@@ -1,6 +1,7 @@
 package net.minecraft.structure;
 
 import java.util.Random;
+import net.minecraft.class_5425;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
@@ -15,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
@@ -126,7 +126,7 @@ public class SwampHutGenerator extends StructurePieceWithDimensions {
         return true;
     }
 
-    private void method_16181(WorldAccess worldAccess, BlockBox blockBox) {
+    private void method_16181(class_5425 worldAccess, BlockBox blockBox) {
         if (!this.hasCat) {
             int i = this.applyXTransform(2, 5);
             int j = this.applyYTransform(2);

@@ -290,6 +290,7 @@ public class JsonHelper {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public static <T> T deserialize(Gson gson, Reader reader, TypeToken<T> typeToken, boolean lenient) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
@@ -301,24 +302,25 @@ public class JsonHelper {
     }
 
     @Nullable
-    public static <T> T deserialize(Gson gson, String content, Class<T> class_, boolean lenient) {
-        return deserialize(gson, new StringReader(content), class_, lenient);
-    }
-
-    @Nullable
     @Environment(EnvType.CLIENT)
     public static <T> T deserialize(Gson gson, String content, TypeToken<T> typeToken, boolean lenient) {
         return deserialize(gson, new StringReader(content), typeToken, lenient);
     }
 
     @Nullable
-    public static <T> T deserialize(Gson gson, Reader reader, TypeToken<T> typeToken) {
-        return deserialize(gson, reader, typeToken, false);
+    public static <T> T deserialize(Gson gson, String content, Class<T> class_, boolean lenient) {
+        return deserialize(gson, new StringReader(content), class_, lenient);
     }
 
     @Nullable
     public static <T> T deserialize(Gson gson, Reader reader, Class<T> class_) {
         return deserialize(gson, reader, class_, false);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static <T> T deserialize(Gson gson, Reader reader, TypeToken<T> typeToken) {
+        return deserialize(gson, reader, typeToken, false);
     }
 
     @Nullable

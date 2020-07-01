@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class SimpleRandomFeature extends Feature<SimpleRandomFeatureConfig> {
@@ -14,7 +13,6 @@ public class SimpleRandomFeature extends Feature<SimpleRandomFeatureConfig> {
 
     public boolean generate(
         ServerWorldAccess serverWorldAccess,
-        StructureAccessor structureAccessor,
         ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
@@ -22,7 +20,7 @@ public class SimpleRandomFeature extends Feature<SimpleRandomFeatureConfig> {
     ) {
         int i = random.nextInt(simpleRandomFeatureConfig.features.size());
         ConfiguredFeature<?, ?> configuredFeature = simpleRandomFeatureConfig.features.get(i);
-        return configuredFeature.generate(serverWorldAccess, structureAccessor, chunkGenerator, random, blockPos);
+        return configuredFeature.generate(serverWorldAccess, chunkGenerator, random, blockPos);
     }
 }
 

@@ -435,6 +435,14 @@ public class Util {
         Files.copy(path3, path5);
     }
 
+    @Environment(EnvType.CLIENT)
+    public static String method_30309(String string) {
+        return string.toLowerCase(Locale.ROOT)
+            .chars()
+            .mapToObj(i -> Identifier.isCharValid((char)i) ? Character.toString((char)i) : "_")
+            .collect(Collectors.joining());
+    }
+
     enum IdentityHashStrategy implements Strategy<Object> {
         INSTANCE;
 

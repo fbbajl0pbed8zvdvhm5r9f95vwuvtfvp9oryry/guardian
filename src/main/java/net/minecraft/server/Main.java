@@ -25,7 +25,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.resource.FileResourcePackProvider;
 import net.minecraft.resource.ResourcePackManager;
-import net.minecraft.resource.ResourcePackProfile;
 import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ServerResourceManager;
 import net.minecraft.resource.VanillaDataPackProvider;
@@ -116,8 +115,7 @@ public class Main {
                 LOGGER.warn("Safe mode active, only vanilla datapack will be loaded");
             }
 
-            ResourcePackManager<ResourcePackProfile> resourcePackManager = new ResourcePackManager<>(
-                ResourcePackProfile::new,
+            ResourcePackManager resourcePackManager = new ResourcePackManager(
                 new VanillaDataPackProvider(),
                 new FileResourcePackProvider(session.getDirectory(WorldSavePath.DATAPACKS).toFile(), ResourcePackSource.PACK_SOURCE_WORLD)
             );

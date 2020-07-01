@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5425;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -303,7 +304,7 @@ public final class SpawnHelper {
         return new BlockPos(i, l, j);
     }
 
-    public static boolean isClearForSpawn(BlockView blockView, BlockPos pos, BlockState state, FluidState fluidState, EntityType entityType) {
+    public static boolean isClearForSpawn(BlockView blockView, BlockPos pos, BlockState state, FluidState fluidState, EntityType<?> entityType) {
         if (state.isFullCube(blockView, pos)) {
             return false;
         } else if (state.emitsRedstonePower()) {
@@ -345,7 +346,7 @@ public final class SpawnHelper {
         }
     }
 
-    public static void populateEntities(WorldAccess world, Biome biome, int chunkX, int chunkZ, Random random) {
+    public static void populateEntities(class_5425 worldAccess, Biome biome, int chunkX, int chunkZ, Random random) {
         List<Biome.SpawnEntry> list = biome.getEntitySpawnList(SpawnGroup.CREATURE);
         if (!list.isEmpty()) {
             int i = chunkX << 4;
@@ -364,21 +365,21 @@ public final class SpawnHelper {
                     boolean bl = false;
 
                     for (int q = 0; !bl && q < 4; q++) {
-                        BlockPos blockPos = getEntitySpawnPos(world, spawnEntry.type, l, m);
-                        if (spawnEntry.type.isSummonable() && canSpawn(SpawnRestriction.getLocation(spawnEntry.type), world, blockPos, spawnEntry.type)) {
+                        BlockPos blockPos = getEntitySpawnPos(worldAccess, spawnEntry.type, l, m);
+                        if (spawnEntry.type.isSummonable() && canSpawn(SpawnRestriction.getLocation(spawnEntry.type), worldAccess, blockPos, spawnEntry.type)) {
                             float f = spawnEntry.type.getWidth();
                             double d = MathHelper.clamp(l, (double)i + f, i + 16.0 - f);
                             double e = MathHelper.clamp(m, (double)j + f, j + 16.0 - f);
-                            if (!world.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
+                            if (!worldAccess.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
                                 || !SpawnRestriction.canSpawn(
-                                    spawnEntry.type, world, SpawnReason.CHUNK_GENERATION, new BlockPos(d, blockPos.getY(), e), world.getRandom()
+                                    spawnEntry.type, worldAccess, SpawnReason.CHUNK_GENERATION, new BlockPos(d, blockPos.getY(), e), worldAccess.getRandom()
                                 )) {
                                 continue;
                             }
 
                             Entity entity;
                             try {
-                                entity = spawnEntry.type.create(world.getWorld());
+                                entity = spawnEntry.type.create(worldAccess.getWorld());
                             } catch (Exception exception) {
                                 LOGGER.warn("Failed to create mob", exception);
                                 continue;
@@ -387,11 +388,11 @@ public final class SpawnHelper {
                             entity.refreshPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
                             if (entity instanceof MobEntity) {
                                 MobEntity mobEntity = (MobEntity)entity;
-                                if (mobEntity.canSpawn(world, SpawnReason.CHUNK_GENERATION) && mobEntity.canSpawn(world)) {
+                                if (mobEntity.canSpawn(worldAccess, SpawnReason.CHUNK_GENERATION) && mobEntity.canSpawn(worldAccess)) {
                                     entityData = mobEntity.initialize(
-                                        world, world.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData, null
+                                        worldAccess, worldAccess.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData, null
                                     );
-                                    world.spawnEntity(mobEntity);
+                                    worldAccess.spawnEntity(mobEntity);
                                     bl = true;
                                 }
                             }

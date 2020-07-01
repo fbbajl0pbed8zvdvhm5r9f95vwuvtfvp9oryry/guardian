@@ -13,6 +13,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5425;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -193,16 +194,16 @@ public class Structure {
         return transformAround(pos, placementData.getMirror(), placementData.getRotation(), placementData.getPosition());
     }
 
-    public void place(WorldAccess world, BlockPos pos, StructurePlacementData placementData, Random random) {
+    public void place(class_5425 worldAccess, BlockPos pos, StructurePlacementData placementData, Random random) {
         placementData.calculateBoundingBox();
-        this.placeAndNotifyListeners(world, pos, placementData, random);
+        this.placeAndNotifyListeners(worldAccess, pos, placementData, random);
     }
 
-    public void placeAndNotifyListeners(WorldAccess world, BlockPos pos, StructurePlacementData data, Random random) {
-        this.place(world, pos, pos, data, random, 2);
+    public void placeAndNotifyListeners(class_5425 worldAccess, BlockPos pos, StructurePlacementData data, Random random) {
+        this.place(worldAccess, pos, pos, data, random, 2);
     }
 
-    public boolean place(WorldAccess world, BlockPos pos, BlockPos blockPos, StructurePlacementData placementData, Random random, int i) {
+    public boolean place(class_5425 worldAccess, BlockPos pos, BlockPos blockPos, StructurePlacementData placementData, Random random, int i) {
         if (this.blockInfoLists.isEmpty()) {
             return false;
         }
@@ -222,18 +223,18 @@ public class Structure {
             int n = Integer.MIN_VALUE;
             int o = Integer.MIN_VALUE;
 
-            for (Structure.StructureBlockInfo structureBlockInfo : process(world, pos, blockPos, placementData, list)) {
+            for (Structure.StructureBlockInfo structureBlockInfo : process(worldAccess, pos, blockPos, placementData, list)) {
                 BlockPos blockPos2 = structureBlockInfo.pos;
                 if (blockBox == null || blockBox.contains(blockPos2)) {
-                    FluidState fluidState = placementData.shouldPlaceFluids() ? world.getFluidState(blockPos2) : null;
+                    FluidState fluidState = placementData.shouldPlaceFluids() ? worldAccess.getFluidState(blockPos2) : null;
                     BlockState blockState = structureBlockInfo.state.mirror(placementData.getMirror()).rotate(placementData.getRotation());
                     if (structureBlockInfo.tag != null) {
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos2);
+                        BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
                         Clearable.clear(blockEntity);
-                        world.setBlockState(blockPos2, Blocks.BARRIER.getDefaultState(), 20);
+                        worldAccess.setBlockState(blockPos2, Blocks.BARRIER.getDefaultState(), 20);
                     }
 
-                    if (world.setBlockState(blockPos2, blockState, i)) {
+                    if (worldAccess.setBlockState(blockPos2, blockState, i)) {
                         j = Math.min(j, blockPos2.getX());
                         k = Math.min(k, blockPos2.getY());
                         l = Math.min(l, blockPos2.getZ());
@@ -242,7 +243,7 @@ public class Structure {
                         o = Math.max(o, blockPos2.getZ());
                         list3.add(Pair.of(blockPos2, structureBlockInfo.tag));
                         if (structureBlockInfo.tag != null) {
-                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
+                            BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos2);
                             if (blockEntity2 != null) {
                                 structureBlockInfo.tag.putInt("x", blockPos2.getX());
                                 structureBlockInfo.tag.putInt("y", blockPos2.getY());
@@ -258,7 +259,7 @@ public class Structure {
                         }
 
                         if (fluidState != null && blockState.getBlock() instanceof FluidFillable) {
-                            ((FluidFillable)blockState.getBlock()).tryFillWithFluid(world, blockPos2, blockState, fluidState);
+                            ((FluidFillable)blockState.getBlock()).tryFillWithFluid(worldAccess, blockPos2, blockState, fluidState);
                             if (!fluidState.isStill()) {
                                 list2.add(blockPos2);
                             }
@@ -277,12 +278,12 @@ public class Structure {
                 while (iterator.hasNext()) {
                     BlockPos blockPos3 = iterator.next();
                     BlockPos blockPos4 = blockPos3;
-                    FluidState fluidState2 = world.getFluidState(blockPos4);
+                    FluidState fluidState2 = worldAccess.getFluidState(blockPos4);
 
                     for (int p = 0; p < directions.length && !fluidState2.isStill(); p++) {
                         BlockPos blockPos5 = blockPos4.offset(directions[p]);
-                        FluidState fluidState3 = world.getFluidState(blockPos5);
-                        if (fluidState3.getHeight(world, blockPos5) > fluidState2.getHeight(world, blockPos4)
+                        FluidState fluidState3 = worldAccess.getFluidState(blockPos5);
+                        if (fluidState3.getHeight(worldAccess, blockPos5) > fluidState2.getHeight(worldAccess, blockPos4)
                             || fluidState3.isStill() && !fluidState2.isStill()) {
                             fluidState2 = fluidState3;
                             blockPos4 = blockPos5;
@@ -290,10 +291,10 @@ public class Structure {
                     }
 
                     if (fluidState2.isStill()) {
-                        BlockState blockState2 = world.getBlockState(blockPos3);
+                        BlockState blockState2 = worldAccess.getBlockState(blockPos3);
                         Block block = blockState2.getBlock();
                         if (block instanceof FluidFillable) {
-                            ((FluidFillable)block).tryFillWithFluid(world, blockPos3, blockState2, fluidState2);
+                            ((FluidFillable)block).tryFillWithFluid(worldAccess, blockPos3, blockState2, fluidState2);
                             bl = true;
                             iterator.remove();
                         }
@@ -313,23 +314,23 @@ public class Structure {
                         voxelSet.set(blockPos6.getX() - q, blockPos6.getY() - r, blockPos6.getZ() - s, true, true);
                     }
 
-                    updateCorner(world, i, voxelSet, q, r, s);
+                    updateCorner(worldAccess, i, voxelSet, q, r, s);
                 }
 
                 for (Pair<BlockPos, CompoundTag> pair2 : list3) {
                     BlockPos blockPos7 = pair2.getFirst();
                     if (!placementData.shouldUpdateNeighbors()) {
-                        BlockState blockState3 = world.getBlockState(blockPos7);
-                        BlockState blockState4 = Block.postProcessState(blockState3, world, blockPos7);
+                        BlockState blockState3 = worldAccess.getBlockState(blockPos7);
+                        BlockState blockState4 = Block.postProcessState(blockState3, worldAccess, blockPos7);
                         if (blockState3 != blockState4) {
-                            world.setBlockState(blockPos7, blockState4, i & -2 | 16);
+                            worldAccess.setBlockState(blockPos7, blockState4, i & -2 | 16);
                         }
 
-                        world.updateNeighbors(blockPos7, blockState4.getBlock());
+                        worldAccess.updateNeighbors(blockPos7, blockState4.getBlock());
                     }
 
                     if (pair2.getSecond() != null) {
-                        BlockEntity blockEntity3 = world.getBlockEntity(blockPos7);
+                        BlockEntity blockEntity3 = worldAccess.getBlockEntity(blockPos7);
                         if (blockEntity3 != null) {
                             blockEntity3.markDirty();
                         }
@@ -339,7 +340,13 @@ public class Structure {
 
             if (!placementData.shouldIgnoreEntities()) {
                 this.spawnEntities(
-                    world, pos, placementData.getMirror(), placementData.getRotation(), placementData.getPosition(), blockBox, placementData.method_27265()
+                    worldAccess,
+                    pos,
+                    placementData.getMirror(),
+                    placementData.getRotation(),
+                    placementData.getPosition(),
+                    blockBox,
+                    placementData.method_27265()
                 );
             }
 
@@ -392,7 +399,7 @@ public class Structure {
     }
 
     private void spawnEntities(
-        WorldAccess world, BlockPos pos, BlockMirror blockMirror, BlockRotation blockRotation, BlockPos pivot, @Nullable BlockBox area, boolean bl
+        class_5425 worldAccess, BlockPos pos, BlockMirror blockMirror, BlockRotation blockRotation, BlockPos pivot, @Nullable BlockBox area, boolean bl
     ) {
         for (Structure.StructureEntityInfo structureEntityInfo : this.entities) {
             BlockPos blockPos = transformAround(structureEntityInfo.blockPos, blockMirror, blockRotation, pivot).add(pos);
@@ -406,21 +413,25 @@ public class Structure {
                 listTag.add(DoubleTag.of(vec3d2.z));
                 compoundTag.put("Pos", listTag);
                 compoundTag.remove("UUID");
-                getEntity(world, compoundTag).ifPresent(entity -> {
-                    float f = entity.applyMirror(blockMirror);
-                    f += entity.yaw - entity.applyRotation(blockRotation);
-                    entity.refreshPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
-                    if (bl && entity instanceof MobEntity) {
-                        ((MobEntity)entity).initialize(world, world.getLocalDifficulty(new BlockPos(vec3d2)), SpawnReason.STRUCTURE, null, compoundTag);
-                    }
+                getEntity(worldAccess, compoundTag)
+                    .ifPresent(
+                        entity -> {
+                            float f = entity.applyMirror(blockMirror);
+                            f += entity.yaw - entity.applyRotation(blockRotation);
+                            entity.refreshPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
+                            if (bl && entity instanceof MobEntity) {
+                                ((MobEntity)entity)
+                                    .initialize(worldAccess, worldAccess.getLocalDifficulty(new BlockPos(vec3d2)), SpawnReason.STRUCTURE, null, compoundTag);
+                            }
 
-                    world.spawnEntity(entity);
-                });
+                            worldAccess.spawnEntity(entity);
+                        }
+                    );
             }
         }
     }
 
-    private static Optional<Entity> getEntity(WorldAccess worldAccess, CompoundTag compoundTag) {
+    private static Optional<Entity> getEntity(class_5425 worldAccess, CompoundTag compoundTag) {
         try {
             return EntityType.getEntityFromTag(compoundTag, worldAccess.getWorld());
         } catch (Exception exception) {

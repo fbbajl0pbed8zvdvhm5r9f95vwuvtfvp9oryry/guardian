@@ -68,11 +68,7 @@ public enum EnderDragonSpawnState {
                         Feature.END_SPIKE
                             .configure(endSpikeFeatureConfig)
                             .generate(
-                                world,
-                                world.getStructureAccessor(),
-                                world.getChunkManager().getChunkGenerator(),
-                                new Random(),
-                                new BlockPos(spike.getCenterX(), 45, spike.getCenterZ())
+                                world, world.getChunkManager().getChunkGenerator(), new Random(), new BlockPos(spike.getCenterX(), 45, spike.getCenterZ())
                             );
                     }
                 } else if (bl) {

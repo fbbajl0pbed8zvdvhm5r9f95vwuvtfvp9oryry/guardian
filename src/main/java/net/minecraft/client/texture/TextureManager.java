@@ -3,7 +3,6 @@ package net.minecraft.client.texture;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.realmsclient.RealmsMainScreen;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Map;
@@ -17,6 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.widget.AbstractButtonWidget;
+import net.minecraft.client.realms.RealmsMainScreen;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
@@ -63,14 +63,26 @@ public class TextureManager implements ResourceReloadListener, TextureTickListen
         AbstractTexture abstractTexture2 = this.textures.put(identifier, abstractTexture);
         if (abstractTexture2 != abstractTexture) {
             if (abstractTexture2 != null && abstractTexture2 != MissingSprite.getMissingSpriteTexture()) {
-                abstractTexture2.clearGlId();
                 this.tickListeners.remove(abstractTexture2);
+                this.method_30299(identifier, abstractTexture2);
             }
 
             if (abstractTexture instanceof TextureTickListener) {
                 this.tickListeners.add((TextureTickListener)abstractTexture);
             }
         }
+    }
+
+    private void method_30299(Identifier identifier, AbstractTexture abstractTexture) {
+        if (abstractTexture != MissingSprite.getMissingSpriteTexture()) {
+            try {
+                abstractTexture.close();
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to close texture {}", identifier, exception);
+            }
+        }
+
+        abstractTexture.clearGlId();
     }
 
     private AbstractTexture method_24303(Identifier identifier, AbstractTexture abstractTexture) {
@@ -86,9 +98,8 @@ public class TextureManager implements ResourceReloadListener, TextureTickListen
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Registering texture");
             CrashReportSection crashReportSection = crashReport.addElement("Resource location being registered");
-            AbstractTexture abstractTexture2 = abstractTexture;
             crashReportSection.add("Resource location", identifier);
-            crashReportSection.add("Texture object class", () -> abstractTexture2.getClass().getName());
+            crashReportSection.add("Texture object class", () -> abstractTexture.getClass().getName());
             throw new CrashException(crashReport);
         }
     }
@@ -142,7 +153,7 @@ public class TextureManager implements ResourceReloadListener, TextureTickListen
 
     @Override
     public void close() {
-        this.textures.values().forEach(AbstractTexture::clearGlId);
+        this.textures.forEach(this::method_30299);
         this.textures.clear();
         this.tickListeners.clear();
         this.dynamicIdCounters.clear();

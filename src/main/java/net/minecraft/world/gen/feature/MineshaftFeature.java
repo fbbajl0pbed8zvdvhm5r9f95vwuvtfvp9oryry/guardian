@@ -74,7 +74,7 @@ public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
         NORMAL("normal"),
         MESA("mesa");
 
-        public static final Codec<MineshaftFeature.Type> field_24839 = StringIdentifiable.method_28140(
+        public static final Codec<MineshaftFeature.Type> field_24839 = StringIdentifiable.createCodec(
             MineshaftFeature.Type::values, MineshaftFeature.Type::byName
         );
         private static final Map<String, MineshaftFeature.Type> nameMap = Arrays.stream(values())
