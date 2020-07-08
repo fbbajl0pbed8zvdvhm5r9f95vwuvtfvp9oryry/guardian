@@ -183,7 +183,7 @@ public class StructureManager {
                     Throwable var7 = null;
 
                     try {
-                        NbtIo.writeCompressed(compoundTag, outputStream);
+                        NbtIo.writeCompressed(compoundTag, (OutputStream)outputStream);
                     } catch (Throwable var18) {
                         var7 = var18;
                         throw var18;

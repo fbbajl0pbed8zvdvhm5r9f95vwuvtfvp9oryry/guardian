@@ -93,7 +93,10 @@ public abstract class AbstractPiglin extends Monster {
 
     protected void finishConversion(ServerLevel serverLevel) {
         ZombifiedPiglin zombifiedPiglin = (ZombifiedPiglin)this.convertTo(EntityType.ZOMBIFIED_PIGLIN);
-        zombifiedPiglin.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
+        if (zombifiedPiglin != null) {
+            zombifiedPiglin.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
+        }
+
     }
 
     public boolean isAdult() {

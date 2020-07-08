@@ -64,6 +64,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.data.worldgen.Features;
 import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -130,8 +131,6 @@ import net.minecraft.world.level.levelgen.PatrolSpawner;
 import net.minecraft.world.level.levelgen.PhantomSpawner;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.saveddata.SaveDataDirtyRunnable;
 import net.minecraft.world.level.storage.CommandStorage;
@@ -160,7 +159,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected final PlayerDataStorage playerDataStorage;
     private final Snooper snooper = new Snooper("server", this, Util.getMillis());
     private final List<Runnable> tickables = Lists.newArrayList();
-    private ContinuousProfiler continousProfiler;
+    private final ContinuousProfiler continousProfiler;
     private ProfilerFiller profiler;
     private final ServerConnectionListener connection;
     private final ChunkProgressListenerFactory progressListenerFactory;
@@ -453,7 +452,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
 
             if (bl) {
-                ConfiguredFeature<?, ?> configuredFeature = Feature.BONUS_CHEST.configured(FeatureConfiguration.NONE);
+                ConfiguredFeature<?, ?> configuredFeature = Features.BONUS_CHEST;
                 configuredFeature.place(serverLevel, chunkGenerator, serverLevel.random, new BlockPos(serverLevelData.getXSpawn(), serverLevelData.getYSpawn(), serverLevelData.getZSpawn()));
             }
 
@@ -1115,6 +1114,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public abstract boolean isDedicatedServer();
 
+    public abstract int getRateLimitPacketsPerSecond();
+
     public boolean usesAuthentication() {
         return this.onlineMode;
     }
@@ -1198,13 +1199,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isReady() {
         return this.isReady;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publishServer(GameType var1, boolean var2, int var3);
@@ -1213,13 +1214,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.tickCount;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isUnderSpawnProtection(ServerLevel serverLevel, BlockPos blockPos, Player player) {
@@ -1479,13 +1480,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
+    public ProfilerFiller getProfiler() {
+        return this.profiler;
+    }
+
     @Environment(EnvType.CLIENT)
     public FrameTimer getFrameTimer() {
         return this.frameTimer;
-    }
-
-    public ProfilerFiller getProfiler() {
-        return this.profiler;
     }
 
     public abstract boolean isSingleplayerOwner(GameProfile var1);
@@ -1719,6 +1720,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public WorldData getWorldData() {
         return this.worldData;
+    }
+
+    public RegistryAccess registryAccess() {
+        return this.registryHolder;
     }
 
     static {

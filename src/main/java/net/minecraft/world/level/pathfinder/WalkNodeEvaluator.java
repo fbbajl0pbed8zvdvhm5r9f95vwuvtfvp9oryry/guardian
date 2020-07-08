@@ -260,54 +260,40 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 }
 
                 if (blockPathTypes2 == BlockPathTypes.OPEN) {
-                    AABB aABB2 = new AABB((double)i - g + 0.5, (double)j + 0.001, (double)k - g + 0.5, (double)i + g + 0.5, (double)((float)j + this.mob.getBbHeight()), (double)k + g + 0.5);
-                    if (this.hasCollisions(aABB2)) {
-                        return null;
-                    }
-
-                    if (this.mob.getBbWidth() >= 1.0F) {
-                        BlockPathTypes blockPathTypes3 = this.getCachedBlockType(this.mob, i, j - 1, k);
-                        if (blockPathTypes3 == BlockPathTypes.BLOCKED) {
-                            node = this.getNode(i, j, k);
-                            node.type = BlockPathTypes.WALKABLE;
-                            node.costMalus = Math.max(node.costMalus, f);
-                            return node;
-                        }
-                    }
-
                     int n = 0;
                     int o = j;
 
                     while(blockPathTypes2 == BlockPathTypes.OPEN) {
                         --j;
-                        Node node3;
+                        Node node4;
                         if (j < 0) {
-                            node3 = this.getNode(i, o, k);
-                            node3.type = BlockPathTypes.BLOCKED;
-                            node3.costMalus = -1.0F;
-                            return node3;
+                            node4 = this.getNode(i, o, k);
+                            node4.type = BlockPathTypes.BLOCKED;
+                            node4.costMalus = -1.0F;
+                            return node4;
                         }
 
-                        node3 = this.getNode(i, j, k);
                         if (n++ >= this.mob.getMaxFallDistance()) {
-                            node3.type = BlockPathTypes.BLOCKED;
-                            node3.costMalus = -1.0F;
-                            return node3;
+                            node4 = this.getNode(i, j, k);
+                            node4.type = BlockPathTypes.BLOCKED;
+                            node4.costMalus = -1.0F;
+                            return node4;
                         }
 
                         blockPathTypes2 = this.getCachedBlockType(this.mob, i, j, k);
                         f = this.mob.getPathfindingMalus(blockPathTypes2);
                         if (blockPathTypes2 != BlockPathTypes.OPEN && f >= 0.0F) {
-                            node = node3;
-                            node3.type = blockPathTypes2;
-                            node3.costMalus = Math.max(node3.costMalus, f);
+                            node = this.getNode(i, j, k);
+                            node.type = blockPathTypes2;
+                            node.costMalus = Math.max(node.costMalus, f);
                             break;
                         }
 
                         if (f < 0.0F) {
-                            node3.type = BlockPathTypes.BLOCKED;
-                            node3.costMalus = -1.0F;
-                            return node3;
+                            node4 = this.getNode(i, j, k);
+                            node4.type = BlockPathTypes.BLOCKED;
+                            node4.costMalus = -1.0F;
+                            return node4;
                         }
                     }
                 }
@@ -354,7 +340,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 }
             }
 
-            if (blockPathTypes == BlockPathTypes.OPEN && mob.getPathfindingMalus(blockPathTypes2) == 0.0F) {
+            if (blockPathTypes == BlockPathTypes.OPEN && mob.getPathfindingMalus(blockPathTypes2) == 0.0F && l <= 1) {
                 return BlockPathTypes.OPEN;
             } else {
                 return blockPathTypes2;
@@ -515,17 +501,19 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (block.is((Tag)BlockTags.FENCES) || block.is((Tag)BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                return BlockPathTypes.FENCE;
-            } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                return BlockPathTypes.BLOCKED;
-            } else {
-                FluidState fluidState = blockGetter.getFluidState(blockPos);
-                if (fluidState.is(FluidTags.WATER)) {
-                    return BlockPathTypes.WATER;
+            } else if (!block.is((Tag)BlockTags.FENCES) && !block.is((Tag)BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
+                if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                    return BlockPathTypes.BLOCKED;
                 } else {
-                    return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
+                    FluidState fluidState = blockGetter.getFluidState(blockPos);
+                    if (fluidState.is(FluidTags.WATER)) {
+                        return BlockPathTypes.WATER;
+                    } else {
+                        return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
+                    }
                 }
+            } else {
+                return BlockPathTypes.FENCE;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

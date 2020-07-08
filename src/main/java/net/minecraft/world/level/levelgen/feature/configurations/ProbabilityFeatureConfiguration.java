@@ -7,7 +7,7 @@ import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
 
 public class ProbabilityFeatureConfiguration implements CarverConfiguration, FeatureConfiguration {
     public static final Codec<ProbabilityFeatureConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.FLOAT.fieldOf("probability").withDefault((Object)0.0F).forGetter((probabilityFeatureConfiguration) -> {
+        return instance.group(Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter((probabilityFeatureConfiguration) -> {
             return probabilityFeatureConfiguration.probability;
         })).apply(instance, (Function)(ProbabilityFeatureConfiguration::new));
     });

@@ -134,15 +134,15 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
     public static class EndSpike {
         public static final Codec<EndSpike> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.INT.fieldOf("centerX").withDefault((int)0).forGetter((endSpike) -> {
+            return instance.group(Codec.INT.fieldOf("centerX").orElse(0).forGetter((endSpike) -> {
                 return endSpike.centerX;
-            }), Codec.INT.fieldOf("centerZ").withDefault((int)0).forGetter((endSpike) -> {
+            }), Codec.INT.fieldOf("centerZ").orElse(0).forGetter((endSpike) -> {
                 return endSpike.centerZ;
-            }), Codec.INT.fieldOf("radius").withDefault((int)0).forGetter((endSpike) -> {
+            }), Codec.INT.fieldOf("radius").orElse(0).forGetter((endSpike) -> {
                 return endSpike.radius;
-            }), Codec.INT.fieldOf("height").withDefault((int)0).forGetter((endSpike) -> {
+            }), Codec.INT.fieldOf("height").orElse(0).forGetter((endSpike) -> {
                 return endSpike.height;
-            }), Codec.BOOL.fieldOf("guarded").withDefault((Object)false).forGetter((endSpike) -> {
+            }), Codec.BOOL.fieldOf("guarded").orElse(false).forGetter((endSpike) -> {
                 return endSpike.guarded;
             })).apply(instance, (Function5)(EndSpike::new));
         });

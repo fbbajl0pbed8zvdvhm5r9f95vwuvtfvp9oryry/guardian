@@ -207,12 +207,11 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         Vec3[] var9 = vec3s;
         int var10 = vec3s.length;
 
-        double g;
         for(int var11 = 0; var11 < var10; ++var11) {
             Vec3 vec3 = var9[var11];
             mutableBlockPos.set(this.getX() + vec3.x, d, this.getZ() + vec3.z);
 
-            for(g = d; g > e; --g) {
+            for(double f = d; f > e; --f) {
                 set.add(mutableBlockPos.immutable());
                 mutableBlockPos.move(Direction.DOWN);
             }
@@ -222,26 +221,28 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         while(true) {
             BlockPos blockPos;
+            double g;
             do {
-                if (!var17.hasNext()) {
-                    return new Vec3(this.getX(), this.getBoundingBox().maxY, this.getZ());
-                }
-
-                blockPos = (BlockPos)var17.next();
-            } while(this.level.getFluidState(blockPos).is(FluidTags.LAVA));
-
-            UnmodifiableIterator var19 = livingEntity.getDismountPoses().iterator();
-
-            while(var19.hasNext()) {
-                Pose pose = (Pose)var19.next();
-                g = this.level.getRelativeFloorHeight(blockPos);
-                if (DismountHelper.isFloorValid(g)) {
-                    AABB aABB = livingEntity.getLocalBoundsForPose(pose);
-                    Vec3 vec32 = Vec3.upFromBottomCenterOf(blockPos, g);
-                    if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec32))) {
-                        livingEntity.setPose(pose);
-                        return vec32;
+                do {
+                    if (!var17.hasNext()) {
+                        return new Vec3(this.getX(), this.getBoundingBox().maxY, this.getZ());
                     }
+
+                    blockPos = (BlockPos)var17.next();
+                } while(this.level.getFluidState(blockPos).is(FluidTags.LAVA));
+
+                g = this.level.getBlockFloorHeight(blockPos);
+            } while(!DismountHelper.isBlockFloorValid(g));
+
+            Vec3 vec32 = Vec3.upFromBottomCenterOf(blockPos, g);
+            UnmodifiableIterator var14 = livingEntity.getDismountPoses().iterator();
+
+            while(var14.hasNext()) {
+                Pose pose = (Pose)var14.next();
+                AABB aABB = livingEntity.getLocalBoundsForPose(pose);
+                if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec32))) {
+                    livingEntity.setPose(pose);
+                    return vec32;
                 }
             }
         }
@@ -407,49 +408,32 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        SpawnGroupData spawnGroupData2 = null;
-        StriderGroupData.Rider rider4;
-        if (spawnGroupData instanceof StriderGroupData) {
-            rider4 = ((StriderGroupData)spawnGroupData).rider;
-        } else if (!this.isBaby()) {
-            if (this.random.nextInt(30) == 0) {
-                rider4 = Strider.StriderGroupData.Rider.PIGLIN_RIDER;
-                spawnGroupData2 = new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(this.random), false);
-            } else if (this.random.nextInt(10) == 0) {
-                rider4 = Strider.StriderGroupData.Rider.BABY_RIDER;
-            } else {
-                rider4 = Strider.StriderGroupData.Rider.NO_RIDER;
-            }
-
-            spawnGroupData = new StriderGroupData(rider4);
-            ((AgableMob.AgableMobGroupData)spawnGroupData).setBabySpawnChance(rider4 == Strider.StriderGroupData.Rider.NO_RIDER ? 0.5F : 0.0F);
+        if (this.isBaby()) {
+            return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         } else {
-            rider4 = Strider.StriderGroupData.Rider.NO_RIDER;
-        }
-
-        Mob mob = null;
-        if (rider4 == Strider.StriderGroupData.Rider.BABY_RIDER) {
-            Strider strider = (Strider)EntityType.STRIDER.create(serverLevelAccessor.getLevel());
-            if (strider != null) {
-                mob = strider;
-                strider.setAge(-24000);
-            }
-        } else if (rider4 == Strider.StriderGroupData.Rider.PIGLIN_RIDER) {
-            ZombifiedPiglin zombifiedPiglin = (ZombifiedPiglin)EntityType.ZOMBIFIED_PIGLIN.create(serverLevelAccessor.getLevel());
-            if (zombifiedPiglin != null) {
-                mob = zombifiedPiglin;
+            Object spawnGroupData;
+            if (this.random.nextInt(30) == 0) {
+                Mob mob = (Mob)EntityType.ZOMBIFIED_PIGLIN.create(serverLevelAccessor.getLevel());
+                spawnGroupData = this.spawnJockey(serverLevelAccessor, difficultyInstance, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(this.random), false));
                 this.equipSaddle((SoundSource)null);
+            } else if (this.random.nextInt(10) == 0) {
+                AgableMob agableMob = (AgableMob)EntityType.STRIDER.create(serverLevelAccessor.getLevel());
+                agableMob.setAge(-24000);
+                spawnGroupData = this.spawnJockey(serverLevelAccessor, difficultyInstance, agableMob, (SpawnGroupData)null);
+            } else {
+                spawnGroupData = new AgableMob.AgableMobGroupData(0.5F);
             }
-        }
 
-        if (mob != null) {
-            ((Mob)mob).moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
-            ((Mob)mob).finalizeSpawn(serverLevelAccessor, difficultyInstance, MobSpawnType.JOCKEY, spawnGroupData2, (CompoundTag)null);
-            ((Mob)mob).startRiding(this, true);
-            serverLevelAccessor.addFreshEntity((Entity)mob);
+            return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
         }
+    }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+    private SpawnGroupData spawnJockey(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, Mob mob, @Nullable SpawnGroupData spawnGroupData) {
+        mob.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, 0.0F);
+        mob.finalizeSpawn(serverLevelAccessor, difficultyInstance, MobSpawnType.JOCKEY, spawnGroupData, (CompoundTag)null);
+        mob.startRiding(this, true);
+        serverLevelAccessor.addFreshEntity(mob);
+        return new AgableMob.AgableMobGroupData(0.0F);
     }
 
     static {
@@ -476,20 +460,6 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
         public boolean isStableDestination(BlockPos blockPos) {
             return this.level.getBlockState(blockPos).is(Blocks.LAVA) || super.isStableDestination(blockPos);
-        }
-    }
-
-    public static class StriderGroupData extends AgableMob.AgableMobGroupData {
-        public final Rider rider;
-
-        public StriderGroupData(Rider rider) {
-            this.rider = rider;
-        }
-
-        public static enum Rider {
-            NO_RIDER,
-            BABY_RIDER,
-            PIGLIN_RIDER;
         }
     }
 }

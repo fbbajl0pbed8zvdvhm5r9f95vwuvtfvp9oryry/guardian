@@ -3,10 +3,9 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.Codecs;
 
 public class NoiseSamplingSettings {
-    private static final Codec<Double> SCALE_RANGE = Codecs.doubleRange(0.001, 1000.0);
+    private static final Codec<Double> SCALE_RANGE = Codec.doubleRange(0.001, 1000.0);
     public static final Codec<NoiseSamplingSettings> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(SCALE_RANGE.fieldOf("xz_scale").forGetter(NoiseSamplingSettings::xzScale), SCALE_RANGE.fieldOf("y_scale").forGetter(NoiseSamplingSettings::yScale), SCALE_RANGE.fieldOf("xz_factor").forGetter(NoiseSamplingSettings::xzFactor), SCALE_RANGE.fieldOf("y_factor").forGetter(NoiseSamplingSettings::yFactor)).apply(instance, (Function4)(NoiseSamplingSettings::new));
     });

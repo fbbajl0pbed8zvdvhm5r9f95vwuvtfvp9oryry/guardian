@@ -31,7 +31,7 @@ public class LocateBiomeCommand {
     }
 
     private static int locateBiome(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) throws CommandSyntaxException {
-        Biome biome = (Biome)Registry.BIOME.getOptional(resourceLocation).orElseThrow(() -> {
+        Biome biome = (Biome)commandSourceStack.getServer().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getOptional(resourceLocation).orElseThrow(() -> {
             return ERROR_INVALID_BIOME.create(resourceLocation);
         });
         BlockPos blockPos = new BlockPos(commandSourceStack.getPosition());

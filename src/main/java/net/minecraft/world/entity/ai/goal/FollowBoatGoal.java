@@ -84,7 +84,7 @@ public class FollowBoatGoal extends Goal {
                 }
             } else if (this.currentGoal == BoatGoals.GO_IN_BOAT_DIRECTION) {
                 Direction direction = this.following.getMotionDirection();
-                BlockPos blockPos2 = this.following.blockPosition().relative(direction, 10);
+                BlockPos blockPos2 = this.following.blockPosition().relative((Direction)direction, 10);
                 this.mob.getNavigation().moveTo((double)blockPos2.getX(), (double)(blockPos2.getY() - 1), (double)blockPos2.getZ(), 1.0);
                 if (this.mob.distanceTo(this.following) > 12.0F) {
                     this.timeToRecalcPath = 0;

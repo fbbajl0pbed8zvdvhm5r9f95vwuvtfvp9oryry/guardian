@@ -544,28 +544,22 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.minecraft.gameMode.handleInventoryMouseClick(this.menu.containerId, i, j, clickType, this.minecraft.player);
     }
 
-    public boolean shouldCloseOnEsc() {
-        return false;
-    }
-
     public boolean keyPressed(int i, int j, int k) {
-        if (i != 256 && !this.minecraft.options.keyInventory.matches(i, j)) {
-            if (super.keyPressed(i, j, k)) {
-                return true;
-            } else {
-                this.checkHotbarKeyPressed(i, j);
-                if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-                    if (this.minecraft.options.keyPickItem.matches(i, j)) {
-                        this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
-                    } else if (this.minecraft.options.keyDrop.matches(i, j)) {
-                        this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
-                    }
-                }
-
-                return true;
-            }
+        if (super.keyPressed(i, j, k)) {
+            return true;
+        } else if (this.minecraft.options.keyInventory.matches(i, j)) {
+            this.onClose();
+            return true;
         } else {
-            this.minecraft.player.closeContainer();
+            this.checkHotbarKeyPressed(i, j);
+            if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+                if (this.minecraft.options.keyPickItem.matches(i, j)) {
+                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ClickType.CLONE);
+                } else if (this.minecraft.options.keyDrop.matches(i, j)) {
+                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, hasControlDown() ? 1 : 0, ClickType.THROW);
+                }
+            }
+
             return true;
         }
     }
@@ -608,6 +602,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     public T getMenu() {
         return this.menu;
+    }
+
+    public void onClose() {
+        this.minecraft.player.closeContainer();
+        super.onClose();
     }
 }
 

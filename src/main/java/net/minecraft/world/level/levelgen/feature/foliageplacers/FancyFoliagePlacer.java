@@ -1,23 +1,24 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.mojang.datafixers.util.Function5;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.UniformInt;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class FancyFoliagePlacer extends BlobFoliagePlacer {
     public static final Codec<FancyFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
-        return blobParts(instance).apply(instance, (Function5)(FancyFoliagePlacer::new));
+        return blobParts(instance).apply(instance, (Function3)(FancyFoliagePlacer::new));
     });
 
-    public FancyFoliagePlacer(int i, int j, int k, int l, int m) {
-        super(i, j, k, l, m, FoliagePlacerType.FANCY_FOLIAGE_PLACER);
+    public FancyFoliagePlacer(UniformInt uniformInt, UniformInt uniformInt2, int i) {
+        super(uniformInt, uniformInt2, i);
     }
 
     protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l, BoundingBox boundingBox) {

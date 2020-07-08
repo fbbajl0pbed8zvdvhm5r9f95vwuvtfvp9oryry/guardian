@@ -40,6 +40,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -101,7 +102,6 @@ import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.PortalForcer;
 import net.minecraft.world.level.ServerTickList;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.TickNextTickData;
@@ -126,6 +126,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.portal.PortalForcer;
 import net.minecraft.world.level.saveddata.maps.MapIndex;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -1139,6 +1140,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.noSave;
     }
 
+    public RegistryAccess registryAccess() {
+        return this.server.registryAccess();
+    }
+
     public DimensionDataStorage getDataStorage() {
         return this.getChunkSource().getDataStorage();
     }
@@ -1298,8 +1303,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var108) {
-                        var4.addSuppressed(var108);
+                    } catch (Throwable var109) {
+                        var4.addSuppressed(var109);
                     }
                 } else {
                     writer.close();
@@ -1323,8 +1328,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var110) {
-                        var125.addSuppressed(var110);
+                    } catch (Throwable var112) {
+                        var125.addSuppressed(var112);
                     }
                 } else {
                     writer2.close();
@@ -1347,8 +1352,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var111) {
-                        var128.addSuppressed(var111);
+                    } catch (Throwable var110) {
+                        var128.addSuppressed(var110);
                     }
                 } else {
                     writer3.close();
@@ -1371,8 +1376,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var131 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var112) {
-                        var131.addSuppressed(var112);
+                    } catch (Throwable var108) {
+                        var131.addSuppressed(var108);
                     }
                 } else {
                     writer4.close();
@@ -1395,8 +1400,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var109) {
-                        var8.addSuppressed(var109);
+                    } catch (Throwable var111) {
+                        var8.addSuppressed(var111);
                     }
                 } else {
                     writer5.close();

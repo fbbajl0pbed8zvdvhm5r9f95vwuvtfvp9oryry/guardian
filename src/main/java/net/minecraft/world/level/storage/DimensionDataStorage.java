@@ -2,10 +2,12 @@ package net.minecraft.world.level.storage;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DataFixer;
+import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.util.Iterator;
 import java.util.Map;
@@ -80,60 +82,81 @@ public class DimensionDataStorage {
 
     public CompoundTag readTagFromDisk(String string, int i) throws IOException {
         File file = this.getDataFile(string);
-        PushbackInputStream pushbackInputStream = new PushbackInputStream(new FileInputStream(file), 2);
+        FileInputStream fileInputStream = new FileInputStream(file);
         Throwable var5 = null;
 
-        CompoundTag var36;
+        Object var10;
         try {
-            CompoundTag compoundTag3;
-            if (this.isGzip(pushbackInputStream)) {
-                compoundTag3 = NbtIo.readCompressed(pushbackInputStream);
-            } else {
-                DataInputStream dataInputStream = new DataInputStream(pushbackInputStream);
-                Throwable var8 = null;
+            PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
+            Throwable var7 = null;
 
-                try {
-                    compoundTag3 = NbtIo.read(dataInputStream);
-                } catch (Throwable var31) {
-                    var8 = var31;
-                    throw var31;
-                } finally {
-                    if (dataInputStream != null) {
-                        if (var8 != null) {
-                            try {
+            try {
+                CompoundTag compoundTag3;
+                if (this.isGzip(pushbackInputStream)) {
+                    compoundTag3 = NbtIo.readCompressed((InputStream)pushbackInputStream);
+                } else {
+                    DataInputStream dataInputStream = new DataInputStream(pushbackInputStream);
+                    var10 = null;
+
+                    try {
+                        compoundTag3 = NbtIo.read((DataInput)dataInputStream);
+                    } catch (Throwable var54) {
+                        var10 = var54;
+                        throw var54;
+                    } finally {
+                        if (dataInputStream != null) {
+                            if (var10 != null) {
+                                try {
+                                    dataInputStream.close();
+                                } catch (Throwable var53) {
+                                    ((Throwable)var10).addSuppressed(var53);
+                                }
+                            } else {
                                 dataInputStream.close();
-                            } catch (Throwable var30) {
-                                var8.addSuppressed(var30);
                             }
-                        } else {
-                            dataInputStream.close();
                         }
+
                     }
-
                 }
-            }
 
-            int j = compoundTag3.contains("DataVersion", 99) ? compoundTag3.getInt("DataVersion") : 1343;
-            var36 = NbtUtils.update(this.fixerUpper, DataFixTypes.SAVED_DATA, compoundTag3, j, i);
-        } catch (Throwable var33) {
-            var5 = var33;
-            throw var33;
+                int j = compoundTag3.contains("DataVersion", 99) ? compoundTag3.getInt("DataVersion") : 1343;
+                var10 = NbtUtils.update(this.fixerUpper, DataFixTypes.SAVED_DATA, compoundTag3, j, i);
+            } catch (Throwable var56) {
+                var7 = var56;
+                throw var56;
+            } finally {
+                if (pushbackInputStream != null) {
+                    if (var7 != null) {
+                        try {
+                            pushbackInputStream.close();
+                        } catch (Throwable var52) {
+                            var7.addSuppressed(var52);
+                        }
+                    } else {
+                        pushbackInputStream.close();
+                    }
+                }
+
+            }
+        } catch (Throwable var58) {
+            var5 = var58;
+            throw var58;
         } finally {
-            if (pushbackInputStream != null) {
+            if (fileInputStream != null) {
                 if (var5 != null) {
                     try {
-                        pushbackInputStream.close();
-                    } catch (Throwable var29) {
-                        var5.addSuppressed(var29);
+                        fileInputStream.close();
+                    } catch (Throwable var51) {
+                        var5.addSuppressed(var51);
                     }
                 } else {
-                    pushbackInputStream.close();
+                    fileInputStream.close();
                 }
             }
 
         }
 
-        return var36;
+        return (CompoundTag)var10;
     }
 
     private boolean isGzip(PushbackInputStream pushbackInputStream) throws IOException {

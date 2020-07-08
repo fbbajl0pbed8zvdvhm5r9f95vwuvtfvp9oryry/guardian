@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Iterator;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -23,19 +24,21 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
     private final PoiType poiType;
     private final MemoryModuleType<GlobalPos> memoryToAcquire;
     private final boolean onlyIfAdult;
+    private final Optional<Byte> onPoiAcquisitionEvent;
     private long nextScheduledStart;
     private final Long2ObjectMap<JitteredLinearRetry> batchCache;
 
-    public AcquirePoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType, MemoryModuleType<GlobalPos> memoryModuleType2, boolean bl) {
+    public AcquirePoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType, MemoryModuleType<GlobalPos> memoryModuleType2, boolean bl, Optional<Byte> optional) {
         super(constructEntryConditionMap(memoryModuleType, memoryModuleType2));
         this.batchCache = new Long2ObjectOpenHashMap();
         this.poiType = poiType;
         this.memoryToAcquire = memoryModuleType2;
         this.onlyIfAdult = bl;
+        this.onPoiAcquisitionEvent = optional;
     }
 
-    public AcquirePoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType, boolean bl) {
-        this(poiType, memoryModuleType, memoryModuleType, bl);
+    public AcquirePoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType, boolean bl, Optional<Byte> optional) {
+        this(poiType, memoryModuleType, memoryModuleType, bl, optional);
     }
 
     private static ImmutableMap<MemoryModuleType<?>, MemoryStatus> constructEntryConditionMap(MemoryModuleType<GlobalPos> memoryModuleType, MemoryModuleType<GlobalPos> memoryModuleType2) {
@@ -85,6 +88,9 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
                     return blockPos2.equals(blockPos);
                 }, blockPos, 1);
                 pathfinderMob.getBrain().setMemory(this.memoryToAcquire, (Object)GlobalPos.of(serverLevel.dimension(), blockPos));
+                this.onPoiAcquisitionEvent.ifPresent((byte_) -> {
+                    serverLevel.broadcastEntityEvent(pathfinderMob, byte_);
+                });
                 this.batchCache.clear();
                 DebugPackets.sendPoiTicketCountPacket(serverLevel, blockPos);
             });

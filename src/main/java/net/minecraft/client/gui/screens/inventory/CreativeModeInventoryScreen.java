@@ -29,6 +29,7 @@ import net.minecraft.client.searchtree.MutableSearchTree;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -359,6 +360,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 searchTree2 = this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS);
                 this.updateVisibleTags(string);
             } else {
+                string = Language.getInstance().reorder(string, false);
                 searchTree2 = this.minecraft.getSearchTree(SearchRegistry.CREATIVE_NAMES);
             }
 

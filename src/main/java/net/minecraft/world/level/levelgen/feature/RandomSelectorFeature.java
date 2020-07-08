@@ -19,7 +19,7 @@ public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
         WeightedConfiguredFeature weightedConfiguredFeature;
         do {
             if (!var6.hasNext()) {
-                return randomFeatureConfiguration.defaultFeature.place(worldGenLevel, chunkGenerator, random, blockPos);
+                return ((ConfiguredFeature)randomFeatureConfiguration.defaultFeature.get()).place(worldGenLevel, chunkGenerator, random, blockPos);
             }
 
             weightedConfiguredFeature = (WeightedConfiguredFeature)var6.next();

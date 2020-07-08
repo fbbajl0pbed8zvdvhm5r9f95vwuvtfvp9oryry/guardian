@@ -57,7 +57,7 @@ public class SuggestionProviders {
             return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).getAvailableSoundEvents(), suggestionsBuilder);
         });
         AVAILABLE_BIOMES = register(new ResourceLocation("available_biomes"), (commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggestResource((Iterable)Registry.BIOME.keySet(), suggestionsBuilder);
+            return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet(), suggestionsBuilder);
         });
         SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon), suggestionsBuilder, EntityType::getKey, (entityType) -> {

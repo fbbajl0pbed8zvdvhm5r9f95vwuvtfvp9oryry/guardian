@@ -202,14 +202,10 @@ public class EditGameRulesScreen extends Screen {
                 button.setMessage(CommonComponents.optionStatus(booleanValue.get()));
             }) {
                 protected MutableComponent createNarrationMessage() {
-                    return BooleanRuleEntry.this.createFullMessage(component, booleanValue.get()).copy().append("\n").append(string);
+                    return CommonComponents.optionStatus(component, booleanValue.get()).append("\n").append(string);
                 }
             };
             this.children.add(this.checkbox);
-        }
-
-        private MutableComponent createFullMessage(Component component, boolean bl) {
-            return (new TextComponent("")).append(component).append(": ").append(CommonComponents.optionStatus(bl));
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {

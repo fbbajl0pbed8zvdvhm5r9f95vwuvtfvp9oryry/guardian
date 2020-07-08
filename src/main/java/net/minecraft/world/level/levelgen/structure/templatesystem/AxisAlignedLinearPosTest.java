@@ -10,15 +10,15 @@ import net.minecraft.util.Mth;
 
 public class AxisAlignedLinearPosTest extends PosRuleTest {
     public static final Codec<AxisAlignedLinearPosTest> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.FLOAT.fieldOf("min_chance").withDefault((Object)0.0F).forGetter((axisAlignedLinearPosTest) -> {
+        return instance.group(Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter((axisAlignedLinearPosTest) -> {
             return axisAlignedLinearPosTest.minChance;
-        }), Codec.FLOAT.fieldOf("max_chance").withDefault((Object)0.0F).forGetter((axisAlignedLinearPosTest) -> {
+        }), Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter((axisAlignedLinearPosTest) -> {
             return axisAlignedLinearPosTest.maxChance;
-        }), Codec.INT.fieldOf("min_dist").withDefault((int)0).forGetter((axisAlignedLinearPosTest) -> {
+        }), Codec.INT.fieldOf("min_dist").orElse(0).forGetter((axisAlignedLinearPosTest) -> {
             return axisAlignedLinearPosTest.minDist;
-        }), Codec.INT.fieldOf("max_dist").withDefault((int)0).forGetter((axisAlignedLinearPosTest) -> {
+        }), Codec.INT.fieldOf("max_dist").orElse(0).forGetter((axisAlignedLinearPosTest) -> {
             return axisAlignedLinearPosTest.maxDist;
-        }), Direction.Axis.CODEC.fieldOf("axis").withDefault((Object)Direction.Axis.Y).forGetter((axisAlignedLinearPosTest) -> {
+        }), Direction.Axis.CODEC.fieldOf("axis").orElse(Direction.Axis.Y).forGetter((axisAlignedLinearPosTest) -> {
             return axisAlignedLinearPosTest.axis;
         })).apply(instance, (Function5)(AxisAlignedLinearPosTest::new));
     });

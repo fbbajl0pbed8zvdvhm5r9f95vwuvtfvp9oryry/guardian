@@ -1,0 +1,170 @@
+package net.minecraft.world.level.portal;
+
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.Optional;
+import net.minecraft.BlockUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+public class PortalForcer {
+    private final ServerLevel level;
+
+    public PortalForcer(ServerLevel serverLevel) {
+        this.level = serverLevel;
+    }
+
+    public Optional<BlockUtil.FoundRectangle> findPortalAround(BlockPos blockPos, boolean bl) {
+        PoiManager poiManager = this.level.getPoiManager();
+        int i = bl ? 16 : 128;
+        poiManager.ensureLoadedAndValid(this.level, blockPos, i);
+        Optional<PoiRecord> optional = poiManager.getInSquare((poiType) -> {
+            return poiType == PoiType.NETHER_PORTAL;
+        }, blockPos, i, PoiManager.Occupancy.ANY).min(Comparator.comparingDouble((poiRecord) -> {
+            return poiRecord.getPos().distSqr(blockPos);
+        }).thenComparingInt((poiRecord) -> {
+            return poiRecord.getPos().getY();
+        }));
+        return optional.map((poiRecord) -> {
+            BlockPos blockPos = poiRecord.getPos();
+            this.level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);
+            BlockState blockState = this.level.getBlockState(blockPos);
+            return BlockUtil.getLargestRectangleAround(blockPos, (Direction.Axis)blockState.getValue(BlockStateProperties.HORIZONTAL_AXIS), 21, Direction.Axis.Y, 21, (blockPosx) -> {
+                return this.level.getBlockState(blockPosx) == blockState;
+            });
+        });
+    }
+
+    public Optional<BlockUtil.FoundRectangle> createPortal(BlockPos blockPos, Direction.Axis axis) {
+        Direction direction = Direction.get(Direction.AxisDirection.POSITIVE, axis);
+        double d = -1.0;
+        BlockPos blockPos2 = null;
+        double e = -1.0;
+        BlockPos blockPos3 = null;
+        WorldBorder worldBorder = this.level.getWorldBorder();
+        int i = this.level.getHeight() - 1;
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        Iterator var13 = BlockPos.spiralAround(blockPos, 16, Direction.EAST, Direction.SOUTH).iterator();
+
+        while(true) {
+            BlockPos.MutableBlockPos mutableBlockPos2;
+            int p;
+            do {
+                do {
+                    if (!var13.hasNext()) {
+                        if (d == -1.0 && e != -1.0) {
+                            blockPos2 = blockPos3;
+                            d = e;
+                        }
+
+                        int o;
+                        if (d == -1.0) {
+                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp(blockPos.getY(), 70, this.level.getHeight() - 10), blockPos.getZ())).immutable();
+                            Direction direction2 = direction.getClockWise();
+                            if (!worldBorder.isWithinBounds(blockPos2)) {
+                                return Optional.empty();
+                            }
+
+                            for(o = -1; o < 2; ++o) {
+                                for(p = 0; p < 2; ++p) {
+                                    for(int q = -1; q < 3; ++q) {
+                                        BlockState blockState = q < 0 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                                        mutableBlockPos.setWithOffset(blockPos2, p * direction.getStepX() + o * direction2.getStepX(), q, p * direction.getStepZ() + o * direction2.getStepZ());
+                                        this.level.setBlockAndUpdate(mutableBlockPos, blockState);
+                                    }
+                                }
+                            }
+                        }
+
+                        for(int r = -1; r < 3; ++r) {
+                            for(o = -1; o < 4; ++o) {
+                                if (r == -1 || r == 2 || o == -1 || o == 3) {
+                                    mutableBlockPos.setWithOffset(blockPos2, r * direction.getStepX(), o, r * direction.getStepZ());
+                                    this.level.setBlock(mutableBlockPos, Blocks.OBSIDIAN.defaultBlockState(), 3);
+                                }
+                            }
+                        }
+
+                        BlockState blockState2 = (BlockState)Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, axis);
+
+                        for(o = 0; o < 2; ++o) {
+                            for(p = 0; p < 3; ++p) {
+                                mutableBlockPos.setWithOffset(blockPos2, o * direction.getStepX(), p, o * direction.getStepZ());
+                                this.level.setBlock(mutableBlockPos, blockState2, 18);
+                            }
+                        }
+
+                        return Optional.of(new BlockUtil.FoundRectangle(blockPos2.immutable(), 2, 3));
+                    }
+
+                    mutableBlockPos2 = (BlockPos.MutableBlockPos)var13.next();
+                    p = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
+                    int k = true;
+                } while(!worldBorder.isWithinBounds((BlockPos)mutableBlockPos2));
+            } while(!worldBorder.isWithinBounds((BlockPos)mutableBlockPos2.move(direction, 1)));
+
+            mutableBlockPos2.move(direction.getOpposite(), 1);
+
+            for(int l = p; l >= 0; --l) {
+                mutableBlockPos2.setY(l);
+                if (this.level.isEmptyBlock(mutableBlockPos2)) {
+                    int m;
+                    for(m = l; l > 0 && this.level.isEmptyBlock(mutableBlockPos2.move(Direction.DOWN)); --l) {
+                    }
+
+                    if (l + 4 <= i) {
+                        int n = m - l;
+                        if (n <= 0 || n >= 3) {
+                            mutableBlockPos2.setY(l);
+                            if (this.canHostFrame(mutableBlockPos2, mutableBlockPos, direction, 0)) {
+                                double f = blockPos.distSqr(mutableBlockPos2);
+                                if (this.canHostFrame(mutableBlockPos2, mutableBlockPos, direction, -1) && this.canHostFrame(mutableBlockPos2, mutableBlockPos, direction, 1) && (d == -1.0 || d > f)) {
+                                    d = f;
+                                    blockPos2 = mutableBlockPos2.immutable();
+                                }
+
+                                if (d == -1.0 && (e == -1.0 || e > f)) {
+                                    e = f;
+                                    blockPos3 = mutableBlockPos2.immutable();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean canHostFrame(BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, Direction direction, int i) {
+        Direction direction2 = direction.getClockWise();
+
+        for(int j = -1; j < 3; ++j) {
+            for(int k = -1; k < 4; ++k) {
+                mutableBlockPos.setWithOffset(blockPos, direction.getStepX() * j + direction2.getStepX() * i, k, direction.getStepZ() * j + direction2.getStepZ() * i);
+                if (k < 0 && !this.level.getBlockState(mutableBlockPos).getMaterial().isSolid()) {
+                    return false;
+                }
+
+                if (k >= 0 && !this.level.isEmptyBlock(mutableBlockPos)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+}
+

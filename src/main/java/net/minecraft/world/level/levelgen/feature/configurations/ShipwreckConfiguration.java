@@ -11,7 +11,7 @@ public class ShipwreckConfiguration implements FeatureConfiguration {
     }
 
     static {
-        CODEC = Codec.BOOL.fieldOf("is_beached").withDefault((Object)false).xmap(ShipwreckConfiguration::new, (shipwreckConfiguration) -> {
+        CODEC = Codec.BOOL.fieldOf("is_beached").orElse(false).xmap(ShipwreckConfiguration::new, (shipwreckConfiguration) -> {
             return shipwreckConfiguration.isBeached;
         }).codec();
     }

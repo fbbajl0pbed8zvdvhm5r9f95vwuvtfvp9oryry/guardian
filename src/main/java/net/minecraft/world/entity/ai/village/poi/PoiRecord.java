@@ -19,7 +19,7 @@ public class PoiRecord {
                 return poiRecord.pos;
             }), Registry.POINT_OF_INTEREST_TYPE.fieldOf("type").forGetter((poiRecord) -> {
                 return poiRecord.poiType;
-            }), Codec.INT.fieldOf("free_tickets").withDefault((int)0).forGetter((poiRecord) -> {
+            }), Codec.INT.fieldOf("free_tickets").orElse(0).forGetter((poiRecord) -> {
                 return poiRecord.freeTickets;
             }), RecordCodecBuilder.point(runnable)).apply(instance, (Function4)(PoiRecord::new));
         });

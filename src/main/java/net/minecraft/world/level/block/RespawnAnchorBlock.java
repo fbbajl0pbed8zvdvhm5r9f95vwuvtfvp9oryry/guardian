@@ -23,7 +23,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.DefaultExplosionDamageCalculator;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
@@ -114,11 +113,7 @@ public class RespawnAnchorBlock extends Block {
         final boolean bl2 = bl || level.getFluidState(blockPos.above()).is(FluidTags.WATER);
         ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
             public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter blockGetter, BlockPos blockPosx, BlockState blockState, FluidState fluidState) {
-                return blockPosx.equals(blockPos) && bl2 ? Optional.of(Blocks.WATER.getExplosionResistance()) : DefaultExplosionDamageCalculator.INSTANCE.getBlockExplosionResistance(explosion, blockGetter, blockPosx, blockState, fluidState);
-            }
-
-            public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPosx, BlockState blockState, float f) {
-                return DefaultExplosionDamageCalculator.INSTANCE.shouldBlockExplode(explosion, blockGetter, blockPosx, blockState, f);
+                return blockPosx.equals(blockPos) && bl2 ? Optional.of(Blocks.WATER.getExplosionResistance()) : super.getBlockExplosionResistance(explosion, blockGetter, blockPosx, blockState, fluidState);
             }
         };
         level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), explosionDamageCalculator, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);

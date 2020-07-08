@@ -98,6 +98,8 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.INFINIBURN_OVERWORLD).add((Object[])(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK));
         this.tag(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
         this.tag(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add((Object)Blocks.BEDROCK);
+        this.tag(BlockTags.BASE_STONE_OVERWORLD).add((Object)Blocks.STONE).add((Object)Blocks.GRANITE).add((Object)Blocks.DIORITE).add((Object)Blocks.ANDESITE);
+        this.tag(BlockTags.BASE_STONE_NETHER).add((Object)Blocks.NETHERRACK).add((Object)Blocks.BASALT).add((Object)Blocks.BLACKSTONE);
     }
 
     protected Path getPath(ResourceLocation resourceLocation) {

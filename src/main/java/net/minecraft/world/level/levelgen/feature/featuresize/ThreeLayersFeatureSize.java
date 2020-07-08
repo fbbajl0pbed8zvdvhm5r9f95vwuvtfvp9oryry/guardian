@@ -7,15 +7,15 @@ import java.util.OptionalInt;
 
 public class ThreeLayersFeatureSize extends FeatureSize {
     public static final Codec<ThreeLayersFeatureSize> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("limit").withDefault((int)1).forGetter((threeLayersFeatureSize) -> {
+        return instance.group(Codec.intRange(0, 80).fieldOf("limit").orElse(1).forGetter((threeLayersFeatureSize) -> {
             return threeLayersFeatureSize.limit;
-        }), Codec.INT.fieldOf("upper_limit").withDefault((int)1).forGetter((threeLayersFeatureSize) -> {
+        }), Codec.intRange(0, 80).fieldOf("upper_limit").orElse(1).forGetter((threeLayersFeatureSize) -> {
             return threeLayersFeatureSize.upperLimit;
-        }), Codec.INT.fieldOf("lower_size").withDefault((int)0).forGetter((threeLayersFeatureSize) -> {
+        }), Codec.intRange(0, 16).fieldOf("lower_size").orElse(0).forGetter((threeLayersFeatureSize) -> {
             return threeLayersFeatureSize.lowerSize;
-        }), Codec.INT.fieldOf("middle_size").withDefault((int)1).forGetter((threeLayersFeatureSize) -> {
+        }), Codec.intRange(0, 16).fieldOf("middle_size").orElse(1).forGetter((threeLayersFeatureSize) -> {
             return threeLayersFeatureSize.middleSize;
-        }), Codec.INT.fieldOf("upper_size").withDefault((int)1).forGetter((threeLayersFeatureSize) -> {
+        }), Codec.intRange(0, 16).fieldOf("upper_size").orElse(1).forGetter((threeLayersFeatureSize) -> {
             return threeLayersFeatureSize.upperSize;
         }), minClippedHeightCodec()).apply(instance, (Function6)(ThreeLayersFeatureSize::new));
     });

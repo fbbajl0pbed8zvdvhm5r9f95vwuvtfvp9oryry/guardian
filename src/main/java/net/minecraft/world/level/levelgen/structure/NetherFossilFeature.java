@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.structure;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -27,7 +28,7 @@ public class NetherFossilFeature extends StructureFeature<NoneFeatureConfigurati
             super(structureFeature, i, j, boundingBox, k, l);
         }
 
-        public void generatePieces(ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration) {
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration) {
             ChunkPos chunkPos = new ChunkPos(i, j);
             int k = chunkPos.getMinBlockX() + this.random.nextInt(16);
             int l = chunkPos.getMinBlockZ() + this.random.nextInt(16);

@@ -25,7 +25,7 @@ public class BlockRotProcessor extends StructureProcessor {
     }
 
     static {
-        CODEC = Codec.FLOAT.fieldOf("integrity").withDefault((Object)1.0F).xmap(BlockRotProcessor::new, (blockRotProcessor) -> {
+        CODEC = Codec.FLOAT.fieldOf("integrity").orElse(1.0F).xmap(BlockRotProcessor::new, (blockRotProcessor) -> {
             return blockRotProcessor.integrity;
         }).codec();
     }

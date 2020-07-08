@@ -97,7 +97,7 @@ public class SnbtToNbt implements DataProvider {
                 String string2 = IOUtils.toString((Reader)bufferedReader);
                 CompoundTag compoundTag = this.applyFilters(string, TagParser.parseTag(string2));
                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                NbtIo.writeCompressed(compoundTag, byteArrayOutputStream);
+                NbtIo.writeCompressed(compoundTag, (OutputStream)byteArrayOutputStream);
                 byte[] bs = byteArrayOutputStream.toByteArray();
                 String string3 = SHA1.hashBytes(bs).toString();
                 String string5;

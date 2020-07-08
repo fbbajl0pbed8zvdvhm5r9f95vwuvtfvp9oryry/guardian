@@ -17,6 +17,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
@@ -38,6 +39,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -356,21 +358,114 @@ public class Util {
         return is[random.nextInt(is.length)];
     }
 
+    private static BooleanSupplier createRenamer(final Path path, final Path path2) {
+        return new BooleanSupplier() {
+            public boolean getAsBoolean() {
+                try {
+                    Files.move(path, path2);
+                    return true;
+                } catch (IOException var2) {
+                    Util.LOGGER.error((String)"Failed to rename", (Throwable)var2);
+                    return false;
+                }
+            }
+
+            public String toString() {
+                return "rename " + path + " to " + path2;
+            }
+        };
+    }
+
+    private static BooleanSupplier createDeleter(final Path path) {
+        return new BooleanSupplier() {
+            public boolean getAsBoolean() {
+                try {
+                    Files.deleteIfExists(path);
+                    return true;
+                } catch (IOException var2) {
+                    Util.LOGGER.warn((String)"Failed to delete", (Throwable)var2);
+                    return false;
+                }
+            }
+
+            public String toString() {
+                return "delete old " + path;
+            }
+        };
+    }
+
+    private static BooleanSupplier createFileDeletedCheck(final Path path) {
+        return new BooleanSupplier() {
+            public boolean getAsBoolean() {
+                return !Files.exists(path, new LinkOption[0]);
+            }
+
+            public String toString() {
+                return "verify that " + path + " is deleted";
+            }
+        };
+    }
+
+    private static BooleanSupplier createFileCreatedCheck(final Path path) {
+        return new BooleanSupplier() {
+            public boolean getAsBoolean() {
+                return Files.isRegularFile(path, new LinkOption[0]);
+            }
+
+            public String toString() {
+                return "verify that " + path + " is present";
+            }
+        };
+    }
+
+    private static boolean executeInSequence(BooleanSupplier... booleanSuppliers) {
+        BooleanSupplier[] var1 = booleanSuppliers;
+        int var2 = booleanSuppliers.length;
+
+        for(int var3 = 0; var3 < var2; ++var3) {
+            BooleanSupplier booleanSupplier = var1[var3];
+            if (!booleanSupplier.getAsBoolean()) {
+                LOGGER.warn((String)"Failed to execute {}", (Object)booleanSupplier);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean runWithRetries(int i, String string, BooleanSupplier... booleanSuppliers) {
+        for(int j = 0; j < i; ++j) {
+            if (executeInSequence(booleanSuppliers)) {
+                return true;
+            }
+
+            LOGGER.error((String)"Failed to {}, retrying {}/{}", (Object)string, j, i);
+        }
+
+        LOGGER.error((String)"Failed to {}, aborting, progress might be lost", (Object)string);
+        return false;
+    }
+
     public static void safeReplaceFile(File file, File file2, File file3) {
-        if (file3.exists()) {
-            file3.delete();
-        }
+        safeReplaceFile(file.toPath(), file2.toPath(), file3.toPath());
+    }
 
-        file.renameTo(file3);
-        if (file.exists()) {
-            file.delete();
-        }
+    public static void safeReplaceFile(Path path, Path path2, Path path3) {
+        int i = true;
+        if (!Files.exists(path, new LinkOption[0]) || runWithRetries(10, "create backup " + path3, createDeleter(path3), createRenamer(path, path3), createFileCreatedCheck(path3))) {
+            if (runWithRetries(10, "remove old " + path, createDeleter(path), createFileDeletedCheck(path))) {
+                if (!runWithRetries(10, "replace " + path + " with " + path2, createRenamer(path2, path), createFileCreatedCheck(path))) {
+                    runWithRetries(10, "restore " + path + " from " + path3, createRenamer(path3, path), createFileCreatedCheck(path));
+                }
 
-        file2.renameTo(file);
-        if (file2.exists()) {
-            file2.delete();
+            }
         }
+    }
 
+    public static Consumer<String> prefix(String string, Consumer<String> consumer) {
+        return (string2) -> {
+            consumer.accept(string + string2);
+        };
     }
 
     @Environment(EnvType.CLIENT)
@@ -393,12 +488,6 @@ public class Util {
         }
 
         return i;
-    }
-
-    public static Consumer<String> prefix(String string, Consumer<String> consumer) {
-        return (string2) -> {
-            consumer.accept(string + string2);
-        };
     }
 
     public static DataResult<int[]> fixedSize(IntStream intStream, int i) {
@@ -437,9 +526,9 @@ public class Util {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String sanitizeResourceName(String string) {
+    public static String sanitizeName(String string, CharPredicate charPredicate) {
         return (String)string.toLowerCase(Locale.ROOT).chars().mapToObj((i) -> {
-            return ResourceLocation.isAllowedInResourceLocation((char)i) ? Character.toString((char)i) : "_";
+            return charPredicate.test((char)i) ? Character.toString((char)i) : "_";
         }).collect(Collectors.joining());
     }
 

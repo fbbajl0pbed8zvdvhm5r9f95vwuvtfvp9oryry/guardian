@@ -23,7 +23,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.util.Codecs;
 import net.minecraft.world.level.block.state.properties.Property;
 
 public class StateDefinition<O, S extends StateHolder<O, S>> {
@@ -77,7 +76,7 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     }
 
     private static <S extends StateHolder<?, S>, T extends Comparable<T>> MapCodec<S> appendPropertyCodec(MapCodec<S> mapCodec, Supplier<S> supplier, String string, Property<T> property) {
-        return Codec.mapPair(mapCodec, Codecs.setPartial(property.valueCodec().fieldOf(string), () -> {
+        return Codec.mapPair(mapCodec, property.valueCodec().fieldOf(string).setPartial(() -> {
             return property.value((StateHolder)supplier.get());
         })).xmap((pair) -> {
             return (StateHolder)((StateHolder)pair.getFirst()).setValue(property, ((Property.Value)pair.getSecond()).value());

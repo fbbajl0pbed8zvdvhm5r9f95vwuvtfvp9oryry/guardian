@@ -17,7 +17,7 @@ public class OverworldBiomeSource extends BiomeSource {
             return overworldBiomeSource.seed;
         }), Codec.BOOL.optionalFieldOf("legacy_biome_init_layer", false, Lifecycle.stable()).forGetter((overworldBiomeSource) -> {
             return overworldBiomeSource.legacyBiomeInitLayer;
-        }), Codec.BOOL.fieldOf("large_biomes").withDefault((Object)false).stable().forGetter((overworldBiomeSource) -> {
+        }), Codec.BOOL.fieldOf("large_biomes").orElse(false).stable().forGetter((overworldBiomeSource) -> {
             return overworldBiomeSource.largeBiomes;
         })).apply(instance, (App)instance.stable(OverworldBiomeSource::new));
     });

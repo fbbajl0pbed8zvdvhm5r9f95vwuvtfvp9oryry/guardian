@@ -245,36 +245,36 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                if (UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                    UploadInfo uploadInfo = null;
-                    int i = 0;
+                if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    while(i < 20) {
-                        try {
-                            if (this.cancelled) {
-                                this.uploadCancelled();
-                                return;
-                            }
+                UploadInfo uploadInfo = null;
+                int i = 0;
 
-                            uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
-                            break;
-                        } catch (RetryCallException var20) {
-                            Thread.sleep((long)(var20.delaySeconds * 1000));
-                            ++i;
+                while(i < 20) {
+                    try {
+                        if (this.cancelled) {
+                            this.uploadCancelled();
+                            return;
                         }
-                    }
 
-                    if (uploadInfo == null) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
+                        uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
+                        break;
+                    } catch (RetryCallException var20) {
+                        Thread.sleep((long)(var20.delaySeconds * 1000));
+                        ++i;
                     }
+                }
 
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (uploadInfo.isWorldClosed()) {
                     if (this.cancelled) {
                         this.uploadCancelled();
                         return;

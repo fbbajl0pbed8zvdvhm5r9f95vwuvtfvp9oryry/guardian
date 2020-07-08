@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.BlockUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -81,17 +82,19 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.pattern.BlockPattern;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
@@ -178,9 +181,7 @@ public abstract class Entity implements Nameable, CommandSource {
     private int portalCooldown;
     protected boolean isInsidePortal;
     protected int portalTime;
-    protected BlockPos portalEntranceBlock;
-    protected Vec3 portalEntranceOffset;
-    protected Direction portalEntranceForwards;
+    protected BlockPos portalEntrancePos;
     private boolean invulnerable;
     protected UUID uuid;
     protected String stringUUID;
@@ -450,7 +451,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public int getPortalWaitTime() {
-        return 1;
+        return 0;
     }
 
     protected void lavaHurt() {
@@ -976,12 +977,9 @@ public abstract class Entity implements Nameable, CommandSource {
     protected boolean updateInWaterStateAndDoFluidPushing() {
         this.fluidHeight.clear();
         this.updateInWaterStateAndDoWaterCurrentPushing();
-        if (this.isInWater()) {
-            return true;
-        } else {
-            double d = this.level.dimensionType().ultraWarm() ? 0.007 : 0.0023333333333333335;
-            return this.updateFluidHeightAndDoFluidPushing(FluidTags.LAVA, d);
-        }
+        double d = this.level.dimensionType().ultraWarm() ? 0.007 : 0.0023333333333333335;
+        boolean bl = this.updateFluidHeightAndDoFluidPushing(FluidTags.LAVA, d);
+        return this.isInWater() || bl;
     }
 
     void updateInWaterStateAndDoWaterCurrentPushing() {
@@ -1740,15 +1738,8 @@ public abstract class Entity implements Nameable, CommandSource {
         if (this.isOnPortalCooldown()) {
             this.setPortalCooldown();
         } else {
-            if (!this.level.isClientSide && !blockPos.equals(this.portalEntranceBlock)) {
-                this.portalEntranceBlock = new BlockPos(blockPos);
-                NetherPortalBlock var10000 = (NetherPortalBlock)Blocks.NETHER_PORTAL;
-                BlockPattern.BlockPatternMatch blockPatternMatch = NetherPortalBlock.getPortalShape(this.level, this.portalEntranceBlock);
-                double d = blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? (double)blockPatternMatch.getFrontTopLeft().getZ() : (double)blockPatternMatch.getFrontTopLeft().getX();
-                double e = Mth.clamp(Math.abs(Mth.inverseLerp((blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? this.getZ() : this.getX()) - (double)(blockPatternMatch.getForwards().getClockWise().getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0), d, d - (double)blockPatternMatch.getWidth())), 0.0, 1.0);
-                double f = Mth.clamp(Mth.inverseLerp(this.getY() - 1.0, (double)blockPatternMatch.getFrontTopLeft().getY(), (double)(blockPatternMatch.getFrontTopLeft().getY() - blockPatternMatch.getHeight())), 0.0, 1.0);
-                this.portalEntranceOffset = new Vec3(e, f, 0.0);
-                this.portalEntranceForwards = blockPatternMatch.getForwards();
+            if (!this.level.isClientSide && !blockPos.equals(this.portalEntrancePos)) {
+                this.portalEntrancePos = blockPos.immutable();
             }
 
             this.isInsidePortal = true;
@@ -2112,9 +2103,7 @@ public abstract class Entity implements Nameable, CommandSource {
         compoundTag.remove("Dimension");
         this.load(compoundTag);
         this.portalCooldown = entity.portalCooldown;
-        this.portalEntranceBlock = entity.portalEntranceBlock;
-        this.portalEntranceOffset = entity.portalEntranceOffset;
-        this.portalEntranceForwards = entity.portalEntranceForwards;
+        this.portalEntrancePos = entity.portalEntrancePos;
     }
 
     @Nullable
@@ -2123,63 +2112,29 @@ public abstract class Entity implements Nameable, CommandSource {
             this.level.getProfiler().push("changeDimension");
             this.unRide();
             this.level.getProfiler().push("reposition");
-            Vec3 vec3 = this.getDeltaMovement();
-            float f = 0.0F;
-            BlockPos blockPos3;
-            if (this.level.dimension() == Level.END && serverLevel.dimension() == Level.OVERWORLD) {
-                blockPos3 = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, serverLevel.getSharedSpawnPos());
-            } else if (serverLevel.dimension() == Level.END) {
-                blockPos3 = ServerLevel.END_SPAWN_POINT;
+            PortalInfo portalInfo = this.findDimensionEntryPoint(serverLevel);
+            if (portalInfo == null) {
+                return null;
             } else {
-                double d = this.getX();
-                double e = this.getZ();
-                DimensionType dimensionType = this.level.dimensionType();
-                DimensionType dimensionType2 = serverLevel.dimensionType();
-                double g = 8.0;
-                if (!dimensionType.shrunk() && dimensionType2.shrunk()) {
-                    d /= 8.0;
-                    e /= 8.0;
-                } else if (dimensionType.shrunk() && !dimensionType2.shrunk()) {
-                    d *= 8.0;
-                    e *= 8.0;
+                this.level.getProfiler().popPush("reloading");
+                Entity entity = this.getType().create(serverLevel);
+                if (entity != null) {
+                    entity.restoreFrom(this);
+                    entity.moveTo(portalInfo.pos.x, portalInfo.pos.y, portalInfo.pos.z, portalInfo.yRot, entity.xRot);
+                    entity.setDeltaMovement(portalInfo.speed);
+                    serverLevel.addFromAnotherDimension(entity);
+                    if (serverLevel.dimension() == Level.END) {
+                        ServerLevel.makeObsidianPlatform(serverLevel);
+                    }
                 }
 
-                double h = Math.min(-2.9999872E7, serverLevel.getWorldBorder().getMinX() + 16.0);
-                double i = Math.min(-2.9999872E7, serverLevel.getWorldBorder().getMinZ() + 16.0);
-                double j = Math.min(2.9999872E7, serverLevel.getWorldBorder().getMaxX() - 16.0);
-                double k = Math.min(2.9999872E7, serverLevel.getWorldBorder().getMaxZ() - 16.0);
-                d = Mth.clamp(d, h, j);
-                e = Mth.clamp(e, i, k);
-                Vec3 vec32 = this.getPortalEntranceOffset();
-                blockPos3 = new BlockPos(d, this.getY(), e);
-                BlockPattern.PortalInfo portalInfo = serverLevel.getPortalForcer().findPortal(blockPos3, vec3, this.getPortalEntranceForwards(), vec32.x, vec32.y, this instanceof Player);
-                if (portalInfo == null) {
-                    return null;
-                }
-
-                blockPos3 = new BlockPos(portalInfo.pos);
-                vec3 = portalInfo.speed;
-                f = (float)portalInfo.angle;
+                this.removeAfterChangingDimensions();
+                this.level.getProfiler().pop();
+                ((ServerLevel)this.level).resetEmptyTime();
+                serverLevel.resetEmptyTime();
+                this.level.getProfiler().pop();
+                return entity;
             }
-
-            this.level.getProfiler().popPush("reloading");
-            Entity entity = this.getType().create(serverLevel);
-            if (entity != null) {
-                entity.restoreFrom(this);
-                entity.moveTo(blockPos3, entity.yRot + f, entity.xRot);
-                entity.setDeltaMovement(vec3);
-                serverLevel.addFromAnotherDimension(entity);
-                if (serverLevel.dimension() == Level.END) {
-                    ServerLevel.makeObsidianPlatform(serverLevel);
-                }
-            }
-
-            this.removeAfterChangingDimensions();
-            this.level.getProfiler().pop();
-            ((ServerLevel)this.level).resetEmptyTime();
-            serverLevel.resetEmptyTime();
-            this.level.getProfiler().pop();
-            return entity;
         } else {
             return null;
         }
@@ -2187,6 +2142,66 @@ public abstract class Entity implements Nameable, CommandSource {
 
     protected void removeAfterChangingDimensions() {
         this.removed = true;
+    }
+
+    @Nullable
+    protected PortalInfo findDimensionEntryPoint(ServerLevel serverLevel) {
+        boolean bl = this.level.dimension() == Level.END && serverLevel.dimension() == Level.OVERWORLD;
+        boolean bl2 = serverLevel.dimension() == Level.END;
+        if (!bl && !bl2) {
+            boolean bl3 = serverLevel.dimension() == Level.NETHER;
+            if (this.level.dimension() != Level.NETHER && !bl3) {
+                return null;
+            } else {
+                WorldBorder worldBorder = serverLevel.getWorldBorder();
+                double d = Math.max(-2.9999872E7, worldBorder.getMinX() + 16.0);
+                double e = Math.max(-2.9999872E7, worldBorder.getMinZ() + 16.0);
+                double f = Math.min(2.9999872E7, worldBorder.getMaxX() - 16.0);
+                double g = Math.min(2.9999872E7, worldBorder.getMaxZ() - 16.0);
+                double h = getTeleportationScale(this.level.dimensionType(), serverLevel.dimensionType());
+                BlockPos blockPos3 = new BlockPos(Mth.clamp(this.getX() * h, d, f), this.getY(), Mth.clamp(this.getZ() * h, e, g));
+                return (PortalInfo)this.getExitPortal(serverLevel, blockPos3, bl3).map((foundRectangle) -> {
+                    BlockState blockState = this.level.getBlockState(this.portalEntrancePos);
+                    Direction.Axis axis2;
+                    Vec3 vec32;
+                    if (blockState.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
+                        axis2 = (Direction.Axis)blockState.getValue(BlockStateProperties.HORIZONTAL_AXIS);
+                        BlockUtil.FoundRectangle foundRectangle2 = BlockUtil.getLargestRectangleAround(this.portalEntrancePos, axis2, 21, Direction.Axis.Y, 21, (blockPos) -> {
+                            return this.level.getBlockState(blockPos) == blockState;
+                        });
+                        vec32 = PortalShape.getRelativePosition(foundRectangle2, axis2, this.position(), this.getDimensions(this.getPose()));
+                    } else {
+                        axis2 = Direction.Axis.X;
+                        vec32 = new Vec3(0.5, 0.0, 0.0);
+                    }
+
+                    return PortalShape.createPortalInfo(serverLevel, foundRectangle, axis2, vec32, this.getDimensions(this.getPose()), this.getDeltaMovement(), this.yRot, this.xRot);
+                }).orElse((Object)null);
+            }
+        } else {
+            BlockPos blockPos2;
+            if (bl2) {
+                blockPos2 = ServerLevel.END_SPAWN_POINT;
+            } else {
+                blockPos2 = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, serverLevel.getSharedSpawnPos());
+            }
+
+            return new PortalInfo(new Vec3((double)blockPos2.getX() + 0.5, (double)blockPos2.getY(), (double)blockPos2.getZ() + 0.5), this.getDeltaMovement(), this.yRot, this.xRot);
+        }
+    }
+
+    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+        return serverLevel.getPortalForcer().findPortalAround(blockPos, bl);
+    }
+
+    private static double getTeleportationScale(DimensionType dimensionType, DimensionType dimensionType2) {
+        boolean bl = dimensionType.shrunk();
+        boolean bl2 = dimensionType2.shrunk();
+        if (!bl && bl2) {
+            return 0.125;
+        } else {
+            return bl && !bl2 ? 8.0 : 1.0;
+        }
     }
 
     public boolean canChangeDimensions() {
@@ -2203,14 +2218,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public int getMaxFallDistance() {
         return 3;
-    }
-
-    public Vec3 getPortalEntranceOffset() {
-        return this.portalEntranceOffset;
-    }
-
-    public Direction getPortalEntranceForwards() {
-        return this.portalEntranceForwards;
     }
 
     public boolean isIgnoringBlockTriggers() {
@@ -2237,14 +2244,14 @@ public abstract class Entity implements Nameable, CommandSource {
         });
     }
 
-    public void setUUID(UUID uUID) {
-        this.uuid = uUID;
-        this.stringUUID = this.uuid.toString();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean displayFireAnimation() {
         return this.isOnFire() && !this.isSpectator();
+    }
+
+    public void setUUID(UUID uUID) {
+        this.uuid = uUID;
+        this.stringUUID = this.uuid.toString();
     }
 
     public UUID getUUID() {
@@ -2263,6 +2270,12 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
+    public Component getDisplayName() {
+        return PlayerTeam.formatNameForTeam(this.getTeam(), this.getName()).withStyle((style) -> {
+            return style.withHoverEvent(this.createHoverEvent()).withInsertion(this.getStringUUID());
+        });
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewScale() {
         return viewScale;
@@ -2271,12 +2284,6 @@ public abstract class Entity implements Nameable, CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewScale(double d) {
         viewScale = d;
-    }
-
-    public Component getDisplayName() {
-        return PlayerTeam.formatNameForTeam(this.getTeam(), this.getName()).withStyle((style) -> {
-            return style.withHoverEvent(this.createHoverEvent()).withInsertion(this.getStringUUID());
-        });
     }
 
     public void setCustomName(@Nullable Component component) {
@@ -2327,16 +2334,16 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowName() {
-        return this.isCustomNameVisible();
-    }
-
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
         if (DATA_POSE.equals(entityDataAccessor)) {
             this.refreshDimensions();
         }
 
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowName() {
+        return this.isCustomNameVisible();
     }
 
     public void refreshDimensions() {
@@ -2379,17 +2386,17 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.bb;
     }
 
+    @Environment(EnvType.CLIENT)
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox();
+    }
+
     protected AABB getBoundingBoxForPose(Pose pose) {
         EntityDimensions entityDimensions = this.getDimensions(pose);
         float f = entityDimensions.width / 2.0F;
         Vec3 vec3 = new Vec3(this.getX() - (double)f, this.getY(), this.getZ() - (double)f);
         Vec3 vec32 = new Vec3(this.getX() + (double)f, this.getY() + (double)entityDimensions.height, this.getZ() + (double)f);
         return new AABB(vec3, vec32);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox();
     }
 
     public void setBoundingBox(AABB aABB) {
@@ -2400,22 +2407,22 @@ public abstract class Entity implements Nameable, CommandSource {
         return entityDimensions.height * 0.85F;
     }
 
+    public final float getEyeHeight() {
+        return this.eyeHeight;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getEyeHeight(Pose pose) {
         return this.getEyeHeight(pose, this.getDimensions(pose));
     }
 
-    public final float getEyeHeight() {
-        return this.eyeHeight;
+    @Environment(EnvType.CLIENT)
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, (double)this.getEyeHeight(), (double)(this.getBbWidth() * 0.4F));
     }
 
     public boolean setSlot(int i, ItemStack itemStack) {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getLeashOffset() {
-        return new Vec3(0.0, (double)this.getEyeHeight(), (double)(this.getBbWidth() * 0.4F));
     }
 
     public void sendMessage(Component component, UUID uUID) {
@@ -2579,15 +2586,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getRootVehicle() == entity.getRootVehicle();
     }
 
-    public boolean isControlledByLocalInstance() {
-        Entity entity = this.getControllingPassenger();
-        if (entity instanceof Player) {
-            return ((Player)entity).isLocalPlayer();
-        } else {
-            return !this.level.isClientSide;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasIndirectPassenger(Entity entity) {
         Iterator var2 = this.getPassengers().iterator();
@@ -2605,6 +2603,15 @@ public abstract class Entity implements Nameable, CommandSource {
         } while(!entity2.hasIndirectPassenger(entity));
 
         return true;
+    }
+
+    public boolean isControlledByLocalInstance() {
+        Entity entity = this.getControllingPassenger();
+        if (entity instanceof Player) {
+            return ((Player)entity).isLocalPlayer();
+        } else {
+            return !this.level.isClientSide;
+        }
     }
 
     protected static Vec3 getCollisionHorizontalEscapeVector(double d, double e, float f) {

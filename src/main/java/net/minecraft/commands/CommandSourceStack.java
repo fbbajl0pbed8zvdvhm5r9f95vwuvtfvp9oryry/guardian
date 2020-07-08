@@ -18,6 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -245,6 +246,10 @@ public class CommandSourceStack implements SharedSuggestionProvider {
 
     public Set<ResourceKey<Level>> levels() {
         return this.server.levelKeys();
+    }
+
+    public RegistryAccess registryAccess() {
+        return this.server.registryAccess();
     }
 }
 

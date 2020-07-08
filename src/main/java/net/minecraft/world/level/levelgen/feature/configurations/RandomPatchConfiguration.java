@@ -25,19 +25,19 @@ public class RandomPatchConfiguration implements FeatureConfiguration {
             return (List)randomPatchConfiguration.whitelist.stream().map(Block::defaultBlockState).collect(Collectors.toList());
         }), BlockState.CODEC.listOf().fieldOf("blacklist").forGetter((randomPatchConfiguration) -> {
             return ImmutableList.copyOf((Collection)randomPatchConfiguration.blacklist);
-        }), Codec.INT.fieldOf("tries").withDefault((int)128).forGetter((randomPatchConfiguration) -> {
+        }), Codec.INT.fieldOf("tries").orElse(128).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.tries;
-        }), Codec.INT.fieldOf("xspread").withDefault((int)7).forGetter((randomPatchConfiguration) -> {
+        }), Codec.INT.fieldOf("xspread").orElse(7).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.xspread;
-        }), Codec.INT.fieldOf("yspread").withDefault((int)3).forGetter((randomPatchConfiguration) -> {
+        }), Codec.INT.fieldOf("yspread").orElse(3).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.yspread;
-        }), Codec.INT.fieldOf("zspread").withDefault((int)7).forGetter((randomPatchConfiguration) -> {
+        }), Codec.INT.fieldOf("zspread").orElse(7).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.zspread;
-        }), Codec.BOOL.fieldOf("can_replace").withDefault((Object)false).forGetter((randomPatchConfiguration) -> {
+        }), Codec.BOOL.fieldOf("can_replace").orElse(false).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.canReplace;
-        }), Codec.BOOL.fieldOf("project").withDefault((Object)true).forGetter((randomPatchConfiguration) -> {
+        }), Codec.BOOL.fieldOf("project").orElse(true).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.project;
-        }), Codec.BOOL.fieldOf("need_water").withDefault((Object)false).forGetter((randomPatchConfiguration) -> {
+        }), Codec.BOOL.fieldOf("need_water").orElse(false).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.needWater;
         })).apply(instance, (Function11)(RandomPatchConfiguration::new));
     });

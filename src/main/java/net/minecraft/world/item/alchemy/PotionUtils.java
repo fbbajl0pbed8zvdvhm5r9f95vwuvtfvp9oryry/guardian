@@ -14,6 +14,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 
 public class PotionUtils {
+    private static final MutableComponent NO_EFFECT;
+
     public static List<MobEffectInstance> getMobEffects(ItemStack itemStack) {
         return getAllEffects(itemStack.getTag());
     }
@@ -160,7 +163,7 @@ public class PotionUtils {
         TranslatableComponent mutableComponent;
         MobEffect mobEffect;
         if (list2.isEmpty()) {
-            list.add((new TranslatableComponent("effect.none")).withStyle(ChatFormatting.GRAY));
+            list.add(NO_EFFECT);
         } else {
             for(var5 = list2.iterator(); var5.hasNext(); list.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()))) {
                 MobEffectInstance mobEffectInstance = (MobEffectInstance)var5.next();
@@ -179,11 +182,11 @@ public class PotionUtils {
                 }
 
                 if (mobEffectInstance.getAmplifier() > 0) {
-                    mutableComponent.append(" ").append((Component)(new TranslatableComponent("potion.potency." + mobEffectInstance.getAmplifier())));
+                    mutableComponent = new TranslatableComponent("potion.withAmplifier", new Object[]{mutableComponent, new TranslatableComponent("potion.potency." + mobEffectInstance.getAmplifier())});
                 }
 
                 if (mobEffectInstance.getDuration() > 20) {
-                    mutableComponent.append(" (").append(MobEffectUtil.formatDuration(mobEffectInstance, f)).append(")");
+                    mutableComponent = new TranslatableComponent("potion.withDuration", new Object[]{mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, f)});
                 }
             }
         }
@@ -213,6 +216,10 @@ public class PotionUtils {
             }
         }
 
+    }
+
+    static {
+        NO_EFFECT = (new TranslatableComponent("effect.none")).withStyle(ChatFormatting.GRAY);
     }
 }
 

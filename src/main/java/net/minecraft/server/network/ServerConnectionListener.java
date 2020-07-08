@@ -32,6 +32,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketDecoder;
 import net.minecraft.network.PacketEncoder;
+import net.minecraft.network.RateKickingConnection;
 import net.minecraft.network.Varint21FrameDecoder;
 import net.minecraft.network.Varint21LengthFieldPrepender;
 import net.minecraft.network.chat.Component;
@@ -79,14 +80,15 @@ public class ServerConnectionListener {
                 protected void initChannel(Channel channel) throws Exception {
                     try {
                         channel.config().setOption(ChannelOption.TCP_NODELAY, true);
-                    } catch (ChannelException var3) {
+                    } catch (ChannelException var4) {
                     }
 
                     channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30))).addLast((String)"legacy_query", (ChannelHandler)(new LegacyQueryHandler(ServerConnectionListener.this))).addLast((String)"splitter", (ChannelHandler)(new Varint21FrameDecoder())).addLast((String)"decoder", (ChannelHandler)(new PacketDecoder(PacketFlow.SERVERBOUND))).addLast((String)"prepender", (ChannelHandler)(new Varint21LengthFieldPrepender())).addLast((String)"encoder", (ChannelHandler)(new PacketEncoder(PacketFlow.CLIENTBOUND)));
-                    Connection connection = new Connection(PacketFlow.SERVERBOUND);
+                    int i = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
+                    Connection connection = i > 0 ? new RateKickingConnection(i) : new Connection(PacketFlow.SERVERBOUND);
                     ServerConnectionListener.this.connections.add(connection);
                     channel.pipeline().addLast((String)"packet_handler", (ChannelHandler)connection);
-                    connection.setListener(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
+                    ((Connection)connection).setListener(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, (Connection)connection));
                 }
             }).group((EventLoopGroup)lazyLoadedValue2.get()).localAddress(inetAddress, i)).bind().syncUninterruptibly());
         }

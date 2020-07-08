@@ -2,35 +2,32 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.datafixers.Products;
 import com.mojang.datafixers.kinds.App;
-import com.mojang.datafixers.util.Function5;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.UniformInt;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class BlobFoliagePlacer extends FoliagePlacer {
     public static final Codec<BlobFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
-        return blobParts(instance).apply(instance, (Function5)(BlobFoliagePlacer::new));
+        return blobParts(instance).apply(instance, (Function3)(BlobFoliagePlacer::new));
     });
     protected final int height;
 
-    protected static <P extends BlobFoliagePlacer> Products.P5<RecordCodecBuilder.Mu<P>, Integer, Integer, Integer, Integer, Integer> blobParts(RecordCodecBuilder.Instance<P> instance) {
-        return foliagePlacerParts(instance).and((App)Codec.INT.fieldOf("height").forGetter((blobFoliagePlacer) -> {
+    protected static <P extends BlobFoliagePlacer> Products.P3<RecordCodecBuilder.Mu<P>, UniformInt, UniformInt, Integer> blobParts(RecordCodecBuilder.Instance<P> instance) {
+        return foliagePlacerParts(instance).and((App)Codec.intRange(0, 16).fieldOf("height").forGetter((blobFoliagePlacer) -> {
             return blobFoliagePlacer.height;
         }));
     }
 
-    protected BlobFoliagePlacer(int i, int j, int k, int l, int m, FoliagePlacerType<?> foliagePlacerType) {
-        super(i, j, k, l);
-        this.height = m;
-    }
-
-    public BlobFoliagePlacer(int i, int j, int k, int l, int m) {
-        this(i, j, k, l, m, FoliagePlacerType.BLOB_FOLIAGE_PLACER);
+    public BlobFoliagePlacer(UniformInt uniformInt, UniformInt uniformInt2, int i) {
+        super(uniformInt, uniformInt2);
+        this.height = i;
     }
 
     protected FoliagePlacerType<?> type() {

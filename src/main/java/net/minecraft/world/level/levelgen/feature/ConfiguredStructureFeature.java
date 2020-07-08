@@ -1,7 +1,11 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import java.util.function.Supplier;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -13,7 +17,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
 public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F extends StructureFeature<FC>> {
-    public static final Codec<ConfiguredStructureFeature<?, ?>> CODEC;
+    public static final MapCodec<ConfiguredStructureFeature<?, ?>> DIRECT_CODEC;
+    public static final Codec<Supplier<ConfiguredStructureFeature<?, ?>>> CODEC;
     public final F feature;
     public final FC config;
 
@@ -22,14 +27,15 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
         this.config = featureConfiguration;
     }
 
-    public StructureStart<?> generate(ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, Biome biome, int i, StructureFeatureConfiguration structureFeatureConfiguration) {
-        return this.feature.generate(chunkGenerator, biomeSource, structureManager, l, chunkPos, biome, i, new WorldgenRandom(), structureFeatureConfiguration, this.config);
+    public StructureStart<?> generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, Biome biome, int i, StructureFeatureConfiguration structureFeatureConfiguration) {
+        return this.feature.generate(registryAccess, chunkGenerator, biomeSource, structureManager, l, chunkPos, biome, i, new WorldgenRandom(), structureFeatureConfiguration, this.config);
     }
 
     static {
-        CODEC = Registry.STRUCTURE_FEATURE.dispatch("name", (configuredStructureFeature) -> {
+        DIRECT_CODEC = Registry.STRUCTURE_FEATURE.dispatchMap("name", (configuredStructureFeature) -> {
             return configuredStructureFeature.feature;
         }, StructureFeature::configuredStructureCodec);
+        CODEC = RegistryFileCodec.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);
     }
 }
 

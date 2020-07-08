@@ -12,8 +12,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -107,7 +107,7 @@ public class PistonBaseBlock extends DirectionalBlock {
                 level.blockEvent(blockPos, this, 0, direction.get3DDataValue());
             }
         } else if (!bl && (Boolean)blockState.getValue(EXTENDED)) {
-            BlockPos blockPos2 = blockPos.relative(direction, 2);
+            BlockPos blockPos2 = blockPos.relative((Direction)direction, 2);
             BlockState blockState2 = level.getBlockState(blockPos2);
             int i = 1;
             if (blockState2.is(Blocks.MOVING_PISTON) && blockState2.getValue(FACING) == direction) {

@@ -309,6 +309,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return true;
     }
 
+    public int getRateLimitPacketsPerSecond() {
+        return this.getProperties().rateLimitPacketsPerSecond;
+    }
+
     public boolean isEpollEnabled() {
         return this.getProperties().useNativeTransport;
     }

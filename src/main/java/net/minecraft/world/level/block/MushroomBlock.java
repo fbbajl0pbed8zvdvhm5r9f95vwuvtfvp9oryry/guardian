@@ -3,16 +3,15 @@ package net.minecraft.world.level.block;
 import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.data.worldgen.Features;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.biome.BiomeDefaultFeatures;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -78,14 +77,14 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
         serverLevel.removeBlock(blockPos, false);
         ConfiguredFeature configuredFeature3;
         if (this == Blocks.BROWN_MUSHROOM) {
-            configuredFeature3 = Feature.HUGE_BROWN_MUSHROOM.configured(BiomeDefaultFeatures.HUGE_BROWN_MUSHROOM_CONFIG);
+            configuredFeature3 = Features.HUGE_BROWN_MUSHROOM;
         } else {
             if (this != Blocks.RED_MUSHROOM) {
                 serverLevel.setBlock(blockPos, blockState, 3);
                 return false;
             }
 
-            configuredFeature3 = Feature.HUGE_RED_MUSHROOM.configured(BiomeDefaultFeatures.HUGE_RED_MUSHROOM_CONFIG);
+            configuredFeature3 = Features.HUGE_RED_MUSHROOM;
         }
 
         if (configuredFeature3.place(serverLevel, serverLevel.getChunkSource().getGenerator(), random, blockPos)) {

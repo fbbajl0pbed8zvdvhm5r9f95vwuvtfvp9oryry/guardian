@@ -126,15 +126,15 @@ public abstract class WorldPreset {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld(worldGenSettings.dimensions(), new FlatLevelSource(flatLevelGeneratorSettings))));
             }, chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault());
         }, Optional.of(SINGLE_BIOME_SURFACE), (createWorldScreen, worldGenSettings) -> {
-            return new CreateBuffetWorldScreen(createWorldScreen, (biome) -> {
+            return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(worldGenSettings, SINGLE_BIOME_SURFACE, biome));
             }, parseBuffetSettings(worldGenSettings));
         }, Optional.of(SINGLE_BIOME_CAVES), (createWorldScreen, worldGenSettings) -> {
-            return new CreateBuffetWorldScreen(createWorldScreen, (biome) -> {
+            return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(worldGenSettings, SINGLE_BIOME_CAVES, biome));
             }, parseBuffetSettings(worldGenSettings));
         }, Optional.of(SINGLE_BIOME_FLOATING_ISLANDS), (createWorldScreen, worldGenSettings) -> {
-            return new CreateBuffetWorldScreen(createWorldScreen, (biome) -> {
+            return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(worldGenSettings, SINGLE_BIOME_FLOATING_ISLANDS, biome));
             }, parseBuffetSettings(worldGenSettings));
         });

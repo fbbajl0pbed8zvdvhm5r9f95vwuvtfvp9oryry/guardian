@@ -14,7 +14,7 @@ public class RandomBooleanSelectorFeature extends Feature<RandomBooleanFeatureCo
 
     public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, RandomBooleanFeatureConfiguration randomBooleanFeatureConfiguration) {
         boolean bl = random.nextBoolean();
-        return bl ? randomBooleanFeatureConfiguration.featureTrue.place(worldGenLevel, chunkGenerator, random, blockPos) : randomBooleanFeatureConfiguration.featureFalse.place(worldGenLevel, chunkGenerator, random, blockPos);
+        return bl ? ((ConfiguredFeature)randomBooleanFeatureConfiguration.featureTrue.get()).place(worldGenLevel, chunkGenerator, random, blockPos) : ((ConfiguredFeature)randomBooleanFeatureConfiguration.featureFalse.get()).place(worldGenLevel, chunkGenerator, random, blockPos);
     }
 }
 

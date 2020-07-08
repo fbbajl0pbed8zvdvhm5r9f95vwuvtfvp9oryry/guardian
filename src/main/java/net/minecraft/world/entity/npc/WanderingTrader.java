@@ -58,7 +58,7 @@ public class WanderingTrader extends AbstractVillager {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new UseItemGoal(this, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.INVISIBILITY), SoundEvents.WANDERING_TRADER_DISAPPEARED, (wanderingTrader) -> {
-            return !this.level.isDay() && !wanderingTrader.isInvisible();
+            return this.level.isNight() && !wanderingTrader.isInvisible();
         }));
         this.goalSelector.addGoal(0, new UseItemGoal(this, new ItemStack(Items.MILK_BUCKET), SoundEvents.WANDERING_TRADER_REAPPEARED, (wanderingTrader) -> {
             return this.level.isDay() && wanderingTrader.isInvisible();

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage;
 
 import com.google.common.collect.Lists;
+import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
@@ -64,9 +65,9 @@ public class McRegionUpgrader {
             biomeSource2 = new OverworldBiomeSource(l, false, false);
         }
 
-        convertRegions(new File(file, "region"), list, (BiomeSource)biomeSource2, 0, i, progressListener);
-        convertRegions(new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
-        convertRegions(new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
+        convertRegions(registryHolder, new File(file, "region"), list, (BiomeSource)biomeSource2, 0, i, progressListener);
+        convertRegions(registryHolder, new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
+        convertRegions(registryHolder, new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
         makeMcrLevelDatBackup(levelStorageAccess);
         levelStorageAccess.saveDataTag(registryHolder, worldData);
         return true;
@@ -85,12 +86,12 @@ public class McRegionUpgrader {
         }
     }
 
-    private static void convertRegions(File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
-        Iterator var6 = iterable.iterator();
+    private static void convertRegions(RegistryAccess.RegistryHolder registryHolder, File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
+        Iterator var7 = iterable.iterator();
 
-        while(var6.hasNext()) {
-            File file2 = (File)var6.next();
-            convertRegion(file, file2, biomeSource, i, j, progressListener);
+        while(var7.hasNext()) {
+            File file2 = (File)var7.next();
+            convertRegion(registryHolder, file, file2, biomeSource, i, j, progressListener);
             ++i;
             int k = (int)Math.round(100.0 * (double)i / (double)j);
             progressListener.progressStagePercentage(k);
@@ -98,16 +99,16 @@ public class McRegionUpgrader {
 
     }
 
-    private static void convertRegion(File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
+    private static void convertRegion(RegistryAccess.RegistryHolder registryHolder, File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
         String string = file2.getName();
 
         try {
             RegionFile regionFile = new RegionFile(file2, file, true);
-            Throwable var8 = null;
+            Throwable var9 = null;
 
             try {
                 RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"), file, true);
-                Throwable var10 = null;
+                Throwable var11 = null;
 
                 try {
                     for(int k = 0; k < 32; ++k) {
@@ -118,7 +119,7 @@ public class McRegionUpgrader {
                                 CompoundTag compoundTag3;
                                 try {
                                     DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos);
-                                    Throwable var16 = null;
+                                    Throwable var17 = null;
 
                                     try {
                                         if (dataInputStream == null) {
@@ -126,17 +127,17 @@ public class McRegionUpgrader {
                                             continue;
                                         }
 
-                                        compoundTag3 = NbtIo.read(dataInputStream);
-                                    } catch (Throwable var104) {
-                                        var16 = var104;
-                                        throw var104;
+                                        compoundTag3 = NbtIo.read((DataInput)dataInputStream);
+                                    } catch (Throwable var105) {
+                                        var17 = var105;
+                                        throw var105;
                                     } finally {
                                         if (dataInputStream != null) {
-                                            if (var16 != null) {
+                                            if (var17 != null) {
                                                 try {
                                                     dataInputStream.close();
-                                                } catch (Throwable var101) {
-                                                    var16.addSuppressed(var101);
+                                                } catch (Throwable var102) {
+                                                    var17.addSuppressed(var102);
                                                 }
                                             } else {
                                                 dataInputStream.close();
@@ -144,8 +145,8 @@ public class McRegionUpgrader {
                                         }
 
                                     }
-                                } catch (IOException var106) {
-                                    LOGGER.warn((String)"Failed to read data for chunk {}", (Object)chunkPos, (Object)var106);
+                                } catch (IOException var107) {
+                                    LOGGER.warn((String)"Failed to read data for chunk {}", (Object)chunkPos, (Object)var107);
                                     continue;
                                 }
 
@@ -154,22 +155,22 @@ public class McRegionUpgrader {
                                 CompoundTag compoundTag5 = new CompoundTag();
                                 CompoundTag compoundTag6 = new CompoundTag();
                                 compoundTag5.put("Level", compoundTag6);
-                                OldChunkStorage.convertToAnvilFormat(oldLevelChunk, compoundTag6, biomeSource);
+                                OldChunkStorage.convertToAnvilFormat(registryHolder, oldLevelChunk, compoundTag6, biomeSource);
                                 DataOutputStream dataOutputStream = regionFile2.getChunkDataOutputStream(chunkPos);
-                                Throwable var20 = null;
+                                Throwable var21 = null;
 
                                 try {
                                     NbtIo.write(compoundTag5, (DataOutput)dataOutputStream);
-                                } catch (Throwable var102) {
-                                    var20 = var102;
-                                    throw var102;
+                                } catch (Throwable var103) {
+                                    var21 = var103;
+                                    throw var103;
                                 } finally {
                                     if (dataOutputStream != null) {
-                                        if (var20 != null) {
+                                        if (var21 != null) {
                                             try {
                                                 dataOutputStream.close();
-                                            } catch (Throwable var100) {
-                                                var20.addSuppressed(var100);
+                                            } catch (Throwable var101) {
+                                                var21.addSuppressed(var101);
                                             }
                                         } else {
                                             dataOutputStream.close();
@@ -186,16 +187,16 @@ public class McRegionUpgrader {
                             progressListener.progressStagePercentage(n);
                         }
                     }
-                } catch (Throwable var107) {
-                    var10 = var107;
-                    throw var107;
+                } catch (Throwable var108) {
+                    var11 = var108;
+                    throw var108;
                 } finally {
                     if (regionFile2 != null) {
-                        if (var10 != null) {
+                        if (var11 != null) {
                             try {
                                 regionFile2.close();
-                            } catch (Throwable var99) {
-                                var10.addSuppressed(var99);
+                            } catch (Throwable var100) {
+                                var11.addSuppressed(var100);
                             }
                         } else {
                             regionFile2.close();
@@ -203,16 +204,16 @@ public class McRegionUpgrader {
                     }
 
                 }
-            } catch (Throwable var109) {
-                var8 = var109;
-                throw var109;
+            } catch (Throwable var110) {
+                var9 = var110;
+                throw var110;
             } finally {
                 if (regionFile != null) {
-                    if (var8 != null) {
+                    if (var9 != null) {
                         try {
                             regionFile.close();
-                        } catch (Throwable var98) {
-                            var8.addSuppressed(var98);
+                        } catch (Throwable var99) {
+                            var9.addSuppressed(var99);
                         }
                     } else {
                         regionFile.close();
@@ -220,8 +221,8 @@ public class McRegionUpgrader {
                 }
 
             }
-        } catch (IOException var111) {
-            LOGGER.error((String)"Failed to upgrade region file {}", (Object)file2, (Object)var111);
+        } catch (IOException var112) {
+            LOGGER.error((String)"Failed to upgrade region file {}", (Object)file2, (Object)var112);
         }
 
     }

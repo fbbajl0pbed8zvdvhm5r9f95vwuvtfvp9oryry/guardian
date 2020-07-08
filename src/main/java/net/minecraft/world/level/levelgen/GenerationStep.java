@@ -36,39 +36,17 @@ public class GenerationStep {
         }
     }
 
-    public static enum Decoration implements StringRepresentable {
-        RAW_GENERATION("raw_generation"),
-        LAKES("lakes"),
-        LOCAL_MODIFICATIONS("local_modifications"),
-        UNDERGROUND_STRUCTURES("underground_structures"),
-        SURFACE_STRUCTURES("surface_structures"),
-        STRONGHOLDS("strongholds"),
-        UNDERGROUND_ORES("underground_ores"),
-        UNDERGROUND_DECORATION("underground_decoration"),
-        VEGETAL_DECORATION("vegetal_decoration"),
-        TOP_LAYER_MODIFICATION("top_layer_modification");
-
-        public static final Codec<Decoration> CODEC = StringRepresentable.fromEnum(Decoration::values, Decoration::byName);
-        private static final Map<String, Decoration> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Decoration::getName, (decoration) -> {
-            return decoration;
-        }));
-        private final String name;
-
-        private Decoration(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static Decoration byName(String string) {
-            return (Decoration)BY_NAME.get(string);
-        }
-
-        public String getSerializedName() {
-            return this.name;
-        }
+    public static enum Decoration {
+        RAW_GENERATION,
+        LAKES,
+        LOCAL_MODIFICATIONS,
+        UNDERGROUND_STRUCTURES,
+        SURFACE_STRUCTURES,
+        STRONGHOLDS,
+        UNDERGROUND_ORES,
+        UNDERGROUND_DECORATION,
+        VEGETAL_DECORATION,
+        TOP_LAYER_MODIFICATION;
     }
 }
 

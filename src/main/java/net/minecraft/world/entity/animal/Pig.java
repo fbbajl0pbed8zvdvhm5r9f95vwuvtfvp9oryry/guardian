@@ -194,8 +194,8 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
                 for(int var11 = 0; var11 < var10; ++var11) {
                     int[] js = var9[var11];
                     mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-                    double d = this.level.getRelativeFloorHeight(mutableBlockPos);
-                    if (DismountHelper.isFloorValid(d)) {
+                    double d = this.level.getBlockFloorHeight(mutableBlockPos);
+                    if (DismountHelper.isBlockFloorValid(d)) {
                         Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
                         if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec3))) {
                             livingEntity.setPose(pose);

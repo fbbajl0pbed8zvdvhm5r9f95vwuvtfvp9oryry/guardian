@@ -103,6 +103,10 @@ public class IntegratedServer extends MinecraftServer {
         return false;
     }
 
+    public int getRateLimitPacketsPerSecond() {
+        return 0;
+    }
+
     public boolean isEpollEnabled() {
         return false;
     }

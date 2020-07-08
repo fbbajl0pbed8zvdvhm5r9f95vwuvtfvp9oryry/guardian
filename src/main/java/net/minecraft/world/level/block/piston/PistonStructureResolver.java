@@ -30,7 +30,7 @@ public class PistonStructureResolver {
             this.startPos = blockPos.relative(direction);
         } else {
             this.pushDirection = direction.getOpposite();
-            this.startPos = blockPos.relative(direction, 2);
+            this.startPos = blockPos.relative((Direction)direction, 2);
         }
 
     }

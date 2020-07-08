@@ -3,11 +3,10 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.Codecs;
 
 public class StrongholdConfiguration {
     public static final Codec<StrongholdConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codecs.intRange(0, 1023).fieldOf("distance").forGetter(StrongholdConfiguration::distance), Codecs.intRange(0, 1023).fieldOf("spread").forGetter(StrongholdConfiguration::spread), Codecs.intRange(1, 4095).fieldOf("count").forGetter(StrongholdConfiguration::count)).apply(instance, (Function3)(StrongholdConfiguration::new));
+        return instance.group(Codec.intRange(0, 1023).fieldOf("distance").forGetter(StrongholdConfiguration::distance), Codec.intRange(0, 1023).fieldOf("spread").forGetter(StrongholdConfiguration::spread), Codec.intRange(1, 4095).fieldOf("count").forGetter(StrongholdConfiguration::count)).apply(instance, (Function3)(StrongholdConfiguration::new));
     });
     private final int distance;
     private final int spread;

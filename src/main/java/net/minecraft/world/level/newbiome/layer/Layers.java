@@ -1,7 +1,7 @@
 package net.minecraft.world.level.newbiome.layer;
 
 import java.util.function.LongFunction;
-import net.minecraft.core.Registry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.newbiome.area.Area;
@@ -98,8 +98,8 @@ public class Layers {
         if (i == j) {
             return true;
         } else {
-            Biome biome = (Biome)Registry.BIOME.byId(i);
-            Biome biome2 = (Biome)Registry.BIOME.byId(j);
+            Biome biome = (Biome)BuiltinRegistries.BIOME.byId(i);
+            Biome biome2 = (Biome)BuiltinRegistries.BIOME.byId(j);
             if (biome != null && biome2 != null) {
                 if (biome != Biomes.WOODED_BADLANDS_PLATEAU && biome != Biomes.BADLANDS_PLATEAU) {
                     if (biome.getBiomeCategory() != Biome.BiomeCategory.NONE && biome2.getBiomeCategory() != Biome.BiomeCategory.NONE && biome.getBiomeCategory() == biome2.getBiomeCategory()) {
@@ -125,16 +125,16 @@ public class Layers {
     }
 
     static {
-        WARM_OCEAN = Registry.BIOME.getId(Biomes.WARM_OCEAN);
-        LUKEWARM_OCEAN = Registry.BIOME.getId(Biomes.LUKEWARM_OCEAN);
-        OCEAN = Registry.BIOME.getId(Biomes.OCEAN);
-        COLD_OCEAN = Registry.BIOME.getId(Biomes.COLD_OCEAN);
-        FROZEN_OCEAN = Registry.BIOME.getId(Biomes.FROZEN_OCEAN);
-        DEEP_WARM_OCEAN = Registry.BIOME.getId(Biomes.DEEP_WARM_OCEAN);
-        DEEP_LUKEWARM_OCEAN = Registry.BIOME.getId(Biomes.DEEP_LUKEWARM_OCEAN);
-        DEEP_OCEAN = Registry.BIOME.getId(Biomes.DEEP_OCEAN);
-        DEEP_COLD_OCEAN = Registry.BIOME.getId(Biomes.DEEP_COLD_OCEAN);
-        DEEP_FROZEN_OCEAN = Registry.BIOME.getId(Biomes.DEEP_FROZEN_OCEAN);
+        WARM_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.WARM_OCEAN);
+        LUKEWARM_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.LUKEWARM_OCEAN);
+        OCEAN = BuiltinRegistries.BIOME.getId(Biomes.OCEAN);
+        COLD_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.COLD_OCEAN);
+        FROZEN_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.FROZEN_OCEAN);
+        DEEP_WARM_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.DEEP_WARM_OCEAN);
+        DEEP_LUKEWARM_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.DEEP_LUKEWARM_OCEAN);
+        DEEP_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.DEEP_OCEAN);
+        DEEP_COLD_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.DEEP_COLD_OCEAN);
+        DEEP_FROZEN_OCEAN = BuiltinRegistries.BIOME.getId(Biomes.DEEP_FROZEN_OCEAN);
     }
 }
 

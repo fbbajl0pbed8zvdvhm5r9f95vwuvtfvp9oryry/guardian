@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -22,13 +21,9 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
     public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, HugeFungusConfiguration hugeFungusConfiguration) {
         Block block = hugeFungusConfiguration.validBaseState.getBlock();
         BlockPos blockPos2 = null;
-        if (hugeFungusConfiguration.planted) {
-            Block block2 = worldGenLevel.getBlockState(blockPos.below()).getBlock();
-            if (block2 == block) {
-                blockPos2 = blockPos;
-            }
-        } else {
-            blockPos2 = findOnNyliumPosition(worldGenLevel, blockPos, block);
+        Block block2 = worldGenLevel.getBlockState(blockPos.below()).getBlock();
+        if (block2 == block) {
+            blockPos2 = blockPos;
         }
 
         if (blockPos2 == null) {
@@ -41,15 +36,15 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
 
             if (!hugeFungusConfiguration.planted) {
                 int j = chunkGenerator.getGenDepth();
-                if (((BlockPos)blockPos2).getY() + i + 1 >= j) {
+                if (blockPos2.getY() + i + 1 >= j) {
                     return false;
                 }
             }
 
             boolean bl = !hugeFungusConfiguration.planted && random.nextFloat() < 0.06F;
             worldGenLevel.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 4);
-            this.placeStem(worldGenLevel, random, hugeFungusConfiguration, (BlockPos)blockPos2, i, bl);
-            this.placeHat(worldGenLevel, random, hugeFungusConfiguration, (BlockPos)blockPos2, i, bl);
+            this.placeStem(worldGenLevel, random, hugeFungusConfiguration, blockPos2, i, bl);
+            this.placeHat(worldGenLevel, random, hugeFungusConfiguration, blockPos2, i, bl);
             return true;
         }
     }
@@ -57,7 +52,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
     private static boolean isReplaceable(LevelAccessor levelAccessor, BlockPos blockPos, boolean bl) {
         return levelAccessor.isStateAtPosition(blockPos, (blockState) -> {
             Material material = blockState.getMaterial();
-            return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.LAVA) || material == Material.REPLACEABLE_PLANT || bl && material == Material.PLANT;
+            return blockState.getMaterial().isReplaceable() || bl && material == Material.PLANT;
         });
     }
 
@@ -162,21 +157,6 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
             }
         }
 
-    }
-
-    @Nullable
-    private static BlockPos.MutableBlockPos findOnNyliumPosition(LevelAccessor levelAccessor, BlockPos blockPos, Block block) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-
-        for(int i = blockPos.getY(); i >= 1; --i) {
-            mutableBlockPos.setY(i);
-            Block block2 = levelAccessor.getBlockState(mutableBlockPos.below()).getBlock();
-            if (block2 == block) {
-                return mutableBlockPos;
-            }
-        }
-
-        return null;
     }
 
     private static void tryPlaceWeepingVines(BlockPos blockPos, LevelAccessor levelAccessor, Random random) {

@@ -45,11 +45,11 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         this.replaceableBlocks = ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRASS_BLOCK, Blocks.TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA, Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.MYCELIUM, Blocks.SNOW, Blocks.PACKED_ICE);
         this.liquids = ImmutableSet.of(Fluids.WATER);
         this.genHeight = i;
-        this.configuredCodec = codec.fieldOf("config").xmap((carverConfiguration) -> {
-            return new ConfiguredWorldCarver(this, carverConfiguration);
-        }, (configuredWorldCarver) -> {
-            return configuredWorldCarver.config;
-        }).codec();
+        this.configuredCodec = codec.fieldOf("config").xmap(this::configured, ConfiguredWorldCarver::config).codec();
+    }
+
+    public ConfiguredWorldCarver<C> configured(C carverConfiguration) {
+        return new ConfiguredWorldCarver(this, carverConfiguration);
     }
 
     public Codec<ConfiguredWorldCarver<C>> configuredCodec() {

@@ -7,11 +7,11 @@ import java.util.OptionalInt;
 
 public class TwoLayersFeatureSize extends FeatureSize {
     public static final Codec<TwoLayersFeatureSize> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("limit").withDefault((int)1).forGetter((twoLayersFeatureSize) -> {
+        return instance.group(Codec.intRange(0, 81).fieldOf("limit").orElse(1).forGetter((twoLayersFeatureSize) -> {
             return twoLayersFeatureSize.limit;
-        }), Codec.INT.fieldOf("lower_size").withDefault((int)0).forGetter((twoLayersFeatureSize) -> {
+        }), Codec.intRange(0, 16).fieldOf("lower_size").orElse(0).forGetter((twoLayersFeatureSize) -> {
             return twoLayersFeatureSize.lowerSize;
-        }), Codec.INT.fieldOf("upper_size").withDefault((int)1).forGetter((twoLayersFeatureSize) -> {
+        }), Codec.intRange(0, 16).fieldOf("upper_size").orElse(1).forGetter((twoLayersFeatureSize) -> {
             return twoLayersFeatureSize.upperSize;
         }), minClippedHeightCodec()).apply(instance, (Function4)(TwoLayersFeatureSize::new));
     });

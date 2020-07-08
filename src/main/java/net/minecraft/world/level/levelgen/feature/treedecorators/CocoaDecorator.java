@@ -15,7 +15,9 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class CocoaDecorator extends TreeDecorator {
-    public static final Codec<CocoaDecorator> CODEC;
+    public static final Codec<CocoaDecorator> CODEC = Codec.floatRange(0.0F, 1.0F).fieldOf("probability").xmap(CocoaDecorator::new, (cocoaDecorator) -> {
+        return cocoaDecorator.probability;
+    }).codec();
     private final float probability;
 
     public CocoaDecorator(float f) {
@@ -48,12 +50,6 @@ public class CocoaDecorator extends TreeDecorator {
 
             });
         }
-    }
-
-    static {
-        CODEC = Codec.FLOAT.fieldOf("probability").xmap(CocoaDecorator::new, (cocoaDecorator) -> {
-            return cocoaDecorator.probability;
-        }).codec();
     }
 }
 

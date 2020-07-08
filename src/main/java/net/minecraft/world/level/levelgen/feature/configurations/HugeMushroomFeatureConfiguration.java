@@ -11,7 +11,7 @@ public class HugeMushroomFeatureConfiguration implements FeatureConfiguration {
             return hugeMushroomFeatureConfiguration.capProvider;
         }), BlockStateProvider.CODEC.fieldOf("stem_provider").forGetter((hugeMushroomFeatureConfiguration) -> {
             return hugeMushroomFeatureConfiguration.stemProvider;
-        }), Codec.INT.fieldOf("foliage_radius").withDefault((int)2).forGetter((hugeMushroomFeatureConfiguration) -> {
+        }), Codec.INT.fieldOf("foliage_radius").orElse(2).forGetter((hugeMushroomFeatureConfiguration) -> {
             return hugeMushroomFeatureConfiguration.foliageRadius;
         })).apply(instance, (Function3)(HugeMushroomFeatureConfiguration::new));
     });

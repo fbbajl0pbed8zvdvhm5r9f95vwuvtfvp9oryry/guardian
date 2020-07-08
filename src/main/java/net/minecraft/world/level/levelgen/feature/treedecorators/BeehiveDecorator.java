@@ -19,7 +19,9 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class BeehiveDecorator extends TreeDecorator {
-    public static final Codec<BeehiveDecorator> CODEC;
+    public static final Codec<BeehiveDecorator> CODEC = Codec.floatRange(0.0F, 1.0F).fieldOf("probability").xmap(BeehiveDecorator::new, (beehiveDecorator) -> {
+        return beehiveDecorator.probability;
+    }).codec();
     private final float probability;
 
     public BeehiveDecorator(float f) {
@@ -57,12 +59,6 @@ public class BeehiveDecorator extends TreeDecorator {
                 }
             }
         }
-    }
-
-    static {
-        CODEC = Codec.FLOAT.fieldOf("probability").xmap(BeehiveDecorator::new, (beehiveDecorator) -> {
-            return beehiveDecorator.probability;
-        }).codec();
     }
 }
 

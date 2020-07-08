@@ -16,11 +16,11 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.LongFunction;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -30,7 +30,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return instance.group(Codec.LONG.fieldOf("seed").forGetter((multiNoiseBiomeSource) -> {
             return multiNoiseBiomeSource.seed;
         }), RecordCodecBuilder.create((instancex) -> {
-            return instancex.group(Biome.ClimateParameters.CODEC.fieldOf("parameters").forGetter(Pair::getFirst), Registry.BIOME.fieldOf("biome").forGetter(Pair::getSecond)).apply(instancex, (BiFunction)(Pair::of));
+            return instancex.group(Biome.ClimateParameters.CODEC.fieldOf("parameters").forGetter(Pair::getFirst), Biome.CODEC.fieldOf("biome").forGetter(Pair::getSecond)).apply(instancex, (BiFunction)(Pair::of));
         }).listOf().fieldOf("biomes").forGetter((multiNoiseBiomeSource) -> {
             return multiNoiseBiomeSource.parameters;
         })).apply(instance, (BiFunction)(MultiNoiseBiomeSource::new));
@@ -40,17 +40,17 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     private final NormalNoise humidityNoise;
     private final NormalNoise altitudeNoise;
     private final NormalNoise weirdnessNoise;
-    private final List<Pair<Biome.ClimateParameters, Biome>> parameters;
+    private final List<Pair<Biome.ClimateParameters, Supplier<Biome>>> parameters;
     private final boolean useY;
     private final long seed;
     private final Optional<Preset> preset;
 
-    private MultiNoiseBiomeSource(long l, List<Pair<Biome.ClimateParameters, Biome>> list) {
+    private MultiNoiseBiomeSource(long l, List<Pair<Biome.ClimateParameters, Supplier<Biome>>> list) {
         this(l, list, Optional.empty());
     }
 
-    public MultiNoiseBiomeSource(long l, List<Pair<Biome.ClimateParameters, Biome>> list, Optional<Preset> optional) {
-        super((List)list.stream().map(Pair::getSecond).collect(Collectors.toList()));
+    public MultiNoiseBiomeSource(long l, List<Pair<Biome.ClimateParameters, Supplier<Biome>>> list, Optional<Preset> optional) {
+        super((List)list.stream().map(Pair::getSecond).map(Supplier::get).collect(Collectors.toList()));
         this.seed = l;
         this.preset = optional;
         IntStream intStream = IntStream.rangeClosed(-7, -6);
@@ -66,12 +66,17 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     private static MultiNoiseBiomeSource defaultNether(long l) {
-        ImmutableList<Biome> immutableList = ImmutableList.of(Biomes.NETHER_WASTES, Biomes.SOUL_SAND_VALLEY, Biomes.CRIMSON_FOREST, Biomes.WARPED_FOREST, Biomes.BASALT_DELTAS);
-        return new MultiNoiseBiomeSource(l, (List)immutableList.stream().flatMap((biome) -> {
-            return biome.optimalParameters().map((climateParameters) -> {
-                return Pair.of(climateParameters, biome);
-            });
-        }).collect(ImmutableList.toImmutableList()), Optional.of(MultiNoiseBiomeSource.Preset.NETHER));
+        return new MultiNoiseBiomeSource(l, ImmutableList.of(Pair.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> {
+            return Biomes.NETHER_WASTES;
+        }), Pair.of(new Biome.ClimateParameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F), () -> {
+            return Biomes.SOUL_SAND_VALLEY;
+        }), Pair.of(new Biome.ClimateParameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F), () -> {
+            return Biomes.CRIMSON_FOREST;
+        }), Pair.of(new Biome.ClimateParameters(0.0F, 0.5F, 0.0F, 0.0F, 0.375F), () -> {
+            return Biomes.WARPED_FOREST;
+        }), Pair.of(new Biome.ClimateParameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.175F), () -> {
+            return Biomes.BASALT_DELTAS;
+        })), Optional.of(MultiNoiseBiomeSource.Preset.NETHER));
     }
 
     protected Codec<? extends BiomeSource> codec() {
@@ -88,7 +93,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         Biome.ClimateParameters climateParameters = new Biome.ClimateParameters((float)this.temperatureNoise.getValue((double)i, (double)l, (double)k), (float)this.humidityNoise.getValue((double)i, (double)l, (double)k), (float)this.altitudeNoise.getValue((double)i, (double)l, (double)k), (float)this.weirdnessNoise.getValue((double)i, (double)l, (double)k), 0.0F);
         return (Biome)this.parameters.stream().min(Comparator.comparing((pair) -> {
             return ((Biome.ClimateParameters)pair.getFirst()).fitness(climateParameters);
-        })).map(Pair::getSecond).orElse(Biomes.THE_VOID);
+        })).map(Pair::getSecond).map(Supplier::get).orElse(Biomes.THE_VOID);
     }
 
     public boolean stable(long l) {

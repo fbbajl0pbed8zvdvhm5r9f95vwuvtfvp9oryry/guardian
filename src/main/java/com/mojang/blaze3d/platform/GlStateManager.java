@@ -932,6 +932,11 @@ public class GlStateManager {
         return GL11.glGenTextures();
     }
 
+    public static void _genTextures(int[] is) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        GL11.glGenTextures(is);
+    }
+
     public static void _deleteTexture(int i) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         GL11.glDeleteTextures(i);
@@ -945,6 +950,27 @@ public class GlStateManager {
             }
         }
 
+    }
+
+    public static void _deleteTextures(int[] is) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        TextureState[] var1 = TEXTURES;
+        int var2 = var1.length;
+
+        for(int var3 = 0; var3 < var2; ++var3) {
+            TextureState textureState = var1[var3];
+            int[] var5 = is;
+            int var6 = is.length;
+
+            for(int var7 = 0; var7 < var6; ++var7) {
+                int i = var5[var7];
+                if (textureState.binding == i) {
+                    textureState.binding = -1;
+                }
+            }
+        }
+
+        GL11.glDeleteTextures(is);
     }
 
     public static void _bindTexture(int i) {

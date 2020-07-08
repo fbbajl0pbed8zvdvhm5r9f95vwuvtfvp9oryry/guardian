@@ -26,9 +26,9 @@ public class TreeConfiguration implements FeatureConfiguration {
             return treeConfiguration.minimumSize;
         }), TreeDecorator.CODEC.listOf().fieldOf("decorators").forGetter((treeConfiguration) -> {
             return treeConfiguration.decorators;
-        }), Codec.INT.fieldOf("max_water_depth").withDefault((int)0).forGetter((treeConfiguration) -> {
+        }), Codec.INT.fieldOf("max_water_depth").orElse(0).forGetter((treeConfiguration) -> {
             return treeConfiguration.maxWaterDepth;
-        }), Codec.BOOL.fieldOf("ignore_vines").withDefault((Object)false).forGetter((treeConfiguration) -> {
+        }), Codec.BOOL.fieldOf("ignore_vines").orElse(false).forGetter((treeConfiguration) -> {
             return treeConfiguration.ignoreVines;
         }), Heightmap.Types.CODEC.fieldOf("heightmap").forGetter((treeConfiguration) -> {
             return treeConfiguration.heightmap;

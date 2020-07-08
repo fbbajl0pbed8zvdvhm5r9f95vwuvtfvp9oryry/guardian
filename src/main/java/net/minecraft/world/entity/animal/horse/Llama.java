@@ -482,6 +482,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         public final int variant;
 
         private LlamaGroupData(int i) {
+            super(true);
             this.variant = i;
         }
     }

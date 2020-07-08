@@ -11,9 +11,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class GravityProcessor extends StructureProcessor {
     public static final Codec<GravityProcessor> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Heightmap.Types.CODEC.fieldOf("heightmap").withDefault((Object)Heightmap.Types.WORLD_SURFACE_WG).forGetter((gravityProcessor) -> {
+        return instance.group(Heightmap.Types.CODEC.fieldOf("heightmap").orElse(Heightmap.Types.WORLD_SURFACE_WG).forGetter((gravityProcessor) -> {
             return gravityProcessor.heightmap;
-        }), Codec.INT.fieldOf("offset").withDefault((int)0).forGetter((gravityProcessor) -> {
+        }), Codec.INT.fieldOf("offset").orElse(0).forGetter((gravityProcessor) -> {
             return gravityProcessor.offset;
         })).apply(instance, (BiFunction)(GravityProcessor::new));
     });

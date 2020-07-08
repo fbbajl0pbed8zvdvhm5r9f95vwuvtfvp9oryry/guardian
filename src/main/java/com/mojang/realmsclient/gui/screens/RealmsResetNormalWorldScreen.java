@@ -83,8 +83,7 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     }
 
     private Component generateStructuresTitle() {
-        String string = this.generateStructures ? "mco.configure.world.on" : "mco.configure.world.off";
-        return (new TranslatableComponent("selectWorld.mapFeatures")).append(" ").append((Component)(new TranslatableComponent(string)));
+        return CommonComponents.optionStatus(new TranslatableComponent("selectWorld.mapFeatures"), this.generateStructures);
     }
 }
 

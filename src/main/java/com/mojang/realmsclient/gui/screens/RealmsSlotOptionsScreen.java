@@ -21,8 +21,9 @@ import net.minecraft.util.Mth;
 public class RealmsSlotOptionsScreen extends RealmsScreen {
     public static final Component[] DIFFICULTIES = new Component[]{new TranslatableComponent("options.difficulty.peaceful"), new TranslatableComponent("options.difficulty.easy"), new TranslatableComponent("options.difficulty.normal"), new TranslatableComponent("options.difficulty.hard")};
     public static final Component[] GAME_MODES = new Component[]{new TranslatableComponent("selectWorld.gameMode.survival"), new TranslatableComponent("selectWorld.gameMode.creative"), new TranslatableComponent("selectWorld.gameMode.adventure")};
-    private static final TranslatableComponent TEXT_ON = new TranslatableComponent("mco.configure.world.on");
-    private static final TranslatableComponent TEXT_OFF = new TranslatableComponent("mco.configure.world.off");
+    private static final Component TEXT_ON = new TranslatableComponent("mco.configure.world.on");
+    private static final Component TEXT_OFF = new TranslatableComponent("mco.configure.world.off");
+    private static final Component GAME_MODE_LABEL = new TranslatableComponent("selectWorld.gameMode");
     private EditBox nameEdit;
     protected final RealmsConfigureWorldScreen parent;
     private int column1X;
@@ -184,7 +185,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     }
 
     private Component gameModeTitle() {
-        return (new TranslatableComponent("selectWorld.gameMode")).append(": ").append(GAME_MODES[this.gameMode]);
+        return new TranslatableComponent("options.generic_value", new Object[]{GAME_MODE_LABEL, GAME_MODES[this.gameMode]});
     }
 
     private Component pvpTitle() {

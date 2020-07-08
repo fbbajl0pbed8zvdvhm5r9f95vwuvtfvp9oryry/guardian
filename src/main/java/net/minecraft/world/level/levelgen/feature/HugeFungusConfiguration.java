@@ -17,7 +17,7 @@ public class HugeFungusConfiguration implements FeatureConfiguration {
             return hugeFungusConfiguration.hatState;
         }), BlockState.CODEC.fieldOf("decor_state").forGetter((hugeFungusConfiguration) -> {
             return hugeFungusConfiguration.decorState;
-        }), Codec.BOOL.fieldOf("planted").withDefault((Object)false).forGetter((hugeFungusConfiguration) -> {
+        }), Codec.BOOL.fieldOf("planted").orElse(false).forGetter((hugeFungusConfiguration) -> {
             return hugeFungusConfiguration.planted;
         })).apply(instance, (Function5)(HugeFungusConfiguration::new));
     });

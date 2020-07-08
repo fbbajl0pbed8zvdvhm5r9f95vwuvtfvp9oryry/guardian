@@ -9,13 +9,13 @@ import net.minecraft.util.Mth;
 
 public class LinearPosTest extends PosRuleTest {
     public static final Codec<LinearPosTest> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.FLOAT.fieldOf("min_chance").withDefault((Object)0.0F).forGetter((linearPosTest) -> {
+        return instance.group(Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter((linearPosTest) -> {
             return linearPosTest.minChance;
-        }), Codec.FLOAT.fieldOf("max_chance").withDefault((Object)0.0F).forGetter((linearPosTest) -> {
+        }), Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter((linearPosTest) -> {
             return linearPosTest.maxChance;
-        }), Codec.INT.fieldOf("min_dist").withDefault((int)0).forGetter((linearPosTest) -> {
+        }), Codec.INT.fieldOf("min_dist").orElse(0).forGetter((linearPosTest) -> {
             return linearPosTest.minDist;
-        }), Codec.INT.fieldOf("max_dist").withDefault((int)0).forGetter((linearPosTest) -> {
+        }), Codec.INT.fieldOf("max_dist").orElse(0).forGetter((linearPosTest) -> {
             return linearPosTest.maxDist;
         })).apply(instance, (Function4)(LinearPosTest::new));
     });

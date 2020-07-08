@@ -21,7 +21,6 @@ import net.minecraft.Util;
 import net.minecraft.resources.RegistryDataPackCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Codecs;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -36,8 +35,12 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     protected Object[] randomCache;
     private int nextId;
 
-    public MappedRegistry(ResourceKey<Registry<T>> resourceKey, Lifecycle lifecycle) {
+    public MappedRegistry(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle) {
         super(resourceKey, lifecycle);
+    }
+
+    public static <T> MapCodec<Pair<ResourceKey<T>, T>> withName(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
+        return Codec.mapPair(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name"), mapCodec);
     }
 
     public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object) {
@@ -94,10 +97,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.storage.get(resourceLocation);
     }
 
-    public Optional<T> getOptional(@Nullable ResourceLocation resourceLocation) {
-        return Optional.ofNullable(this.storage.get(resourceLocation));
-    }
-
     public Set<ResourceLocation> keySet() {
         return Collections.unmodifiableSet(this.storage.keySet());
     }
@@ -136,8 +135,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.persistent.add(resourceKey);
     }
 
-    public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
-        return Codecs.withName(resourceKey, mapCodec).codec().listOf().xmap((list) -> {
+    public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
+        return withName(resourceKey, mapCodec).codec().listOf().xmap((list) -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
             Iterator var4 = list.iterator();
 
@@ -160,11 +159,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         });
     }
 
-    public static <T> Codec<MappedRegistry<T>> dataPackCodec(ResourceKey<Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
+    public static <T> Codec<MappedRegistry<T>> dataPackCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
         return RegistryDataPackCodec.create(resourceKey, lifecycle, mapCodec);
     }
 
-    public static <T> Codec<MappedRegistry<T>> directCodec(ResourceKey<Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
+    public static <T> Codec<MappedRegistry<T>> directCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
         return Codec.unboundedMap(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location), mapCodec.codec()).xmap((map) -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
             map.forEach((resourceKeyx, object) -> {

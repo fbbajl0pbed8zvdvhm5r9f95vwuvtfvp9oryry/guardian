@@ -14,11 +14,11 @@ public class SpringConfiguration implements FeatureConfiguration {
     public static final Codec<SpringConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(FluidState.CODEC.fieldOf("state").forGetter((springConfiguration) -> {
             return springConfiguration.state;
-        }), Codec.BOOL.fieldOf("requires_block_below").withDefault((Object)true).forGetter((springConfiguration) -> {
+        }), Codec.BOOL.fieldOf("requires_block_below").orElse(true).forGetter((springConfiguration) -> {
             return springConfiguration.requiresBlockBelow;
-        }), Codec.INT.fieldOf("rock_count").withDefault((int)4).forGetter((springConfiguration) -> {
+        }), Codec.INT.fieldOf("rock_count").orElse(4).forGetter((springConfiguration) -> {
             return springConfiguration.rockCount;
-        }), Codec.INT.fieldOf("hole_count").withDefault((int)1).forGetter((springConfiguration) -> {
+        }), Codec.INT.fieldOf("hole_count").orElse(1).forGetter((springConfiguration) -> {
             return springConfiguration.holeCount;
         }), Registry.BLOCK.listOf().fieldOf("valid_blocks").xmap(ImmutableSet::copyOf, ImmutableList::copyOf).forGetter((springConfiguration) -> {
             return springConfiguration.validBlocks;

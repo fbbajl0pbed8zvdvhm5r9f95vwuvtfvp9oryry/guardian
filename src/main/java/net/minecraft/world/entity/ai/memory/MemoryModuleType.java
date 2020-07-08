@@ -63,6 +63,8 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<UUID> ANGRY_AT;
     public static final MemoryModuleType<Boolean> UNIVERSAL_ANGER;
     public static final MemoryModuleType<Boolean> ADMIRING_ITEM;
+    public static final MemoryModuleType<Integer> TIME_TRYING_TO_REACH_ADMIRE_ITEM;
+    public static final MemoryModuleType<Boolean> DISABLE_WALK_TO_ADMIRE_ITEM;
     public static final MemoryModuleType<Boolean> ADMIRING_DISABLED;
     public static final MemoryModuleType<Boolean> HUNTED_RECENTLY;
     public static final MemoryModuleType<BlockPos> CELEBRATE_LOCATION;
@@ -143,6 +145,8 @@ public class MemoryModuleType<U> {
         ANGRY_AT = register("angry_at", SerializableUUID.CODEC);
         UNIVERSAL_ANGER = register("universal_anger", Codec.BOOL);
         ADMIRING_ITEM = register("admiring_item", Codec.BOOL);
+        TIME_TRYING_TO_REACH_ADMIRE_ITEM = register("time_trying_to_reach_admire_item");
+        DISABLE_WALK_TO_ADMIRE_ITEM = register("disable_walk_to_admire_item");
         ADMIRING_DISABLED = register("admiring_disabled", Codec.BOOL);
         HUNTED_RECENTLY = register("hunted_recently", Codec.BOOL);
         CELEBRATE_LOCATION = register("celebrate_location");

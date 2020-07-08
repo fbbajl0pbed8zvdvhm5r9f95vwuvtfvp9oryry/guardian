@@ -12,23 +12,28 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 
 @Environment(EnvType.CLIENT)
 public class CreateBuffetWorldScreen extends Screen {
     private final Screen parent;
     private final Consumer<Biome> applySettings;
+    private final WritableRegistry<Biome> biomes;
     private BiomeList list;
     private Biome biome;
     private Button doneButton;
 
-    public CreateBuffetWorldScreen(Screen screen, Consumer<Biome> consumer, Biome biome) {
+    public CreateBuffetWorldScreen(Screen screen, RegistryAccess registryAccess, Consumer<Biome> consumer, Biome biome) {
         super(new TranslatableComponent("createWorld.customize.buffet.title"));
         this.parent = screen;
         this.applySettings = consumer;
         this.biome = biome;
+        this.biomes = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
     }
 
     public void onClose() {
@@ -67,10 +72,10 @@ public class CreateBuffetWorldScreen extends Screen {
     class BiomeList extends ObjectSelectionList<Entry> {
         private BiomeList() {
             super(CreateBuffetWorldScreen.this.minecraft, CreateBuffetWorldScreen.this.width, CreateBuffetWorldScreen.this.height, 40, CreateBuffetWorldScreen.this.height - 37, 16);
-            Registry.BIOME.stream().sorted(Comparator.comparing((biome) -> {
-                return biome.getName().getString();
-            })).forEach((biome) -> {
-                this.addEntry(new Entry(biome));
+            CreateBuffetWorldScreen.this.biomes.entrySet().stream().sorted(Comparator.comparing((entry) -> {
+                return ((ResourceKey)entry.getKey()).location().toString();
+            })).forEach((entry) -> {
+                this.addEntry(new Entry((Biome)entry.getValue()));
             });
         }
 
@@ -82,7 +87,7 @@ public class CreateBuffetWorldScreen extends Screen {
             super.setSelected(entry);
             if (entry != null) {
                 CreateBuffetWorldScreen.this.biome = entry.biome;
-                NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{entry.biome.getName().getString()})).getString());
+                NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{CreateBuffetWorldScreen.this.biomes.getKey(entry.biome)})).getString());
             }
 
             CreateBuffetWorldScreen.this.updateButtonValidity();
@@ -97,7 +102,7 @@ public class CreateBuffetWorldScreen extends Screen {
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                BiomeList.this.drawString(poseStack, CreateBuffetWorldScreen.this.font, this.biome.getName().getString(), k + 5, j + 2, 16777215);
+                BiomeList.this.drawString(poseStack, CreateBuffetWorldScreen.this.font, CreateBuffetWorldScreen.this.biomes.getKey(this.biome).toString(), k + 5, j + 2, 16777215);
             }
 
             public boolean mouseClicked(double d, double e, int i) {

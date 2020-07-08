@@ -4,24 +4,25 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.util.Function15;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
-import java.util.function.Function;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,11 +30,12 @@ import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.IdMapper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -47,7 +49,6 @@ import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.StructureFeatureManager;
-import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,14 +58,12 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
-import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
-import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilder;
 import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilderConfiguration;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 import net.minecraft.world.level.material.FluidState;
@@ -74,7 +73,7 @@ import org.apache.logging.log4j.Logger;
 
 public class Biome {
     public static final Logger LOGGER = LogManager.getLogger();
-    public static final Codec<Biome> CODEC = RecordCodecBuilder.create((instance) -> {
+    public static final MapCodec<Biome> DIRECT_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         RecordCodecBuilder var10001 = Biome.Precipitation.CODEC.fieldOf("precipitation").forGetter((biome) -> {
             return biome.precipitation;
         });
@@ -109,20 +108,17 @@ public class Biome {
         RecordCodecBuilder var1 = Codec.simpleMap(var10010, var10011.promotePartial(Util.prefix("Carver: ", var10013::error)), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biome) -> {
             return biome.carvers;
         });
-        var10011 = GenerationStep.Decoration.CODEC;
-        Codec var10012 = ConfiguredFeature.CODEC.listOf();
-        Logger var10014 = LOGGER;
-        var10014.getClass();
-        RecordCodecBuilder var2 = Codec.simpleMap(var10011, var10012.promotePartial(Util.prefix("Feature: ", var10014::error)), StringRepresentable.keys(GenerationStep.Decoration.values())).fieldOf("features").forGetter((biome) -> {
+        var10011 = ConfiguredFeature.CODEC.listOf();
+        var10013 = LOGGER;
+        var10013.getClass();
+        RecordCodecBuilder var2 = var10011.promotePartial(Util.prefix("Feature: ", var10013::error)).listOf().fieldOf("features").forGetter((biome) -> {
             return biome.features;
         });
-        var10012 = ConfiguredStructureFeature.CODEC.listOf();
-        var10014 = LOGGER;
+        Codec var10012 = ConfiguredStructureFeature.CODEC.listOf();
+        Logger var10014 = LOGGER;
         var10014.getClass();
         RecordCodecBuilder var3 = var10012.promotePartial(Util.prefix("Structure start: ", var10014::error)).fieldOf("starts").forGetter((biome) -> {
-            return (List)biome.validFeatureStarts.values().stream().sorted(Comparator.comparing((configuredStructureFeature) -> {
-                return Registry.STRUCTURE_FEATURE.getKey(configuredStructureFeature.feature);
-            })).collect(Collectors.toList());
+            return biome.structureStarts;
         });
         Codec var4 = MobCategory.CODEC;
         Codec var5 = Biome.SpawnerData.CODEC.listOf();
@@ -130,36 +126,33 @@ public class Biome {
         var10016.getClass();
         return instance.group(var10001, var10002, var10003, var10004, var10005, var10006, var10007, var10008, var10009, var1, var2, var3, Codec.simpleMap(var4, var5.promotePartial(Util.prefix("Spawn data: ", var10016::error)), StringRepresentable.keys(MobCategory.values())).fieldOf("spawners").forGetter((biome) -> {
             return biome.spawners;
-        }), Biome.ClimateParameters.CODEC.listOf().fieldOf("climate_parameters").forGetter((biome) -> {
-            return biome.optimalParameters;
         }), Codec.STRING.optionalFieldOf("parent").forGetter((biome) -> {
             return Optional.ofNullable(biome.parent);
+        }), Codec.simpleMap(Registry.ENTITY_TYPE, Biome.MobSpawnCost.CODEC, Registry.ENTITY_TYPE).fieldOf("spawn_costs").forGetter((biome) -> {
+            return biome.mobSpawnCosts;
         })).apply(instance, (Function15)(Biome::new));
     });
-    public static final Set<Biome> EXPLORABLE_BIOMES = Sets.newHashSet();
-    public static final IdMapper<Biome> MUTATED_BIOMES = new IdMapper();
-    protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(1234L), ImmutableList.of(0));
-    public static final PerlinSimplexNoise BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(2345L), ImmutableList.of(0));
-    @Nullable
-    protected String descriptionId;
-    protected final float depth;
-    protected final float scale;
-    protected final float temperature;
-    protected final float downfall;
+    public static final Codec<Supplier<Biome>> CODEC;
+    public static final Set<Biome> EXPLORABLE_BIOMES;
+    protected static final PerlinSimplexNoise TEMPERATURE_NOISE;
+    public static final PerlinSimplexNoise BIOME_INFO_NOISE;
+    private final float depth;
+    private final float scale;
+    private final float temperature;
+    private final float downfall;
     private final int skyColor;
     @Nullable
     protected final String parent;
-    protected final ConfiguredSurfaceBuilder<?> surfaceBuilder;
-    protected final BiomeCategory biomeCategory;
-    protected final Precipitation precipitation;
-    protected final BiomeSpecialEffects specialEffects;
-    protected final Map<GenerationStep.Carving, List<ConfiguredWorldCarver<?>>> carvers;
-    protected final Map<GenerationStep.Decoration, List<ConfiguredFeature<?, ?>>> features;
-    protected final List<ConfiguredFeature<?, ?>> flowerFeatures = Lists.newArrayList();
-    private final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> validFeatureStarts;
+    private final Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder;
+    private final BiomeCategory biomeCategory;
+    private final Precipitation precipitation;
+    private final BiomeSpecialEffects specialEffects;
+    private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers;
+    private final List<List<Supplier<ConfiguredFeature<?, ?>>>> features;
+    private final List<ConfiguredFeature<?, ?>> flowerFeatures;
+    private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts;
     private final Map<MobCategory, List<SpawnerData>> spawners;
-    private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts = Maps.newHashMap();
-    private final List<ClimateParameters> optimalParameters;
+    private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
         return (Long2FloatLinkedOpenHashMap)Util.make(() -> {
             Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
@@ -170,15 +163,6 @@ public class Biome {
             return long2FloatLinkedOpenHashMap;
         });
     });
-
-    @Nullable
-    public static Biome getMutatedVariant(Biome biome) {
-        return (Biome)MUTATED_BIOMES.byId(Registry.BIOME.getId(biome));
-    }
-
-    public static <C extends CarverConfiguration> ConfiguredWorldCarver<C> makeCarver(WorldCarver<C> worldCarver, C carverConfiguration) {
-        return new ConfiguredWorldCarver(worldCarver, carverConfiguration);
-    }
 
     protected Biome(BiomeBuilder biomeBuilder) {
         if (biomeBuilder.surfaceBuilder != null && biomeBuilder.precipitation != null && biomeBuilder.biomeCategory != null && biomeBuilder.depth != null && biomeBuilder.scale != null && biomeBuilder.temperature != null && biomeBuilder.downfall != null && biomeBuilder.specialEffects != null) {
@@ -191,35 +175,27 @@ public class Biome {
             this.downfall = biomeBuilder.downfall;
             this.skyColor = this.calculateSkyColor();
             this.parent = biomeBuilder.parent;
-            this.optimalParameters = (List)(biomeBuilder.optimalParameters != null ? biomeBuilder.optimalParameters : ImmutableList.of());
             this.specialEffects = biomeBuilder.specialEffects;
             this.carvers = Maps.newHashMap();
-            this.validFeatureStarts = Maps.newHashMap();
-            this.features = Maps.newHashMap();
-            GenerationStep.Decoration[] var2 = GenerationStep.Decoration.values();
+            this.structureStarts = Lists.newArrayList();
+            this.features = Lists.newArrayList();
+            this.spawners = Maps.newHashMap();
+            MobCategory[] var2 = MobCategory.values();
             int var3 = var2.length;
 
-            int var4;
-            for(var4 = 0; var4 < var3; ++var4) {
-                GenerationStep.Decoration decoration = var2[var4];
-                this.features.put(decoration, Lists.newArrayList());
-            }
-
-            this.spawners = Maps.newHashMap();
-            MobCategory[] var6 = MobCategory.values();
-            var3 = var6.length;
-
-            for(var4 = 0; var4 < var3; ++var4) {
-                MobCategory mobCategory = var6[var4];
+            for(int var4 = 0; var4 < var3; ++var4) {
+                MobCategory mobCategory = var2[var4];
                 this.spawners.put(mobCategory, Lists.newArrayList());
             }
 
+            this.mobSpawnCosts = Maps.newHashMap();
+            this.flowerFeatures = Lists.newArrayList();
         } else {
             throw new IllegalStateException("You are missing parameters to build a proper biome for " + this.getClass().getSimpleName() + "\n" + biomeBuilder);
         }
     }
 
-    private Biome(Precipitation precipitation, BiomeCategory biomeCategory, float f, float g, float h, float i, BiomeSpecialEffects biomeSpecialEffects, int j, ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder, Map<GenerationStep.Carving, List<ConfiguredWorldCarver<?>>> map, Map<GenerationStep.Decoration, List<ConfiguredFeature<?, ?>>> map2, List<ConfiguredStructureFeature<?, ?>> list, Map<MobCategory, List<SpawnerData>> map3, List<ClimateParameters> list2, Optional<String> optional) {
+    private Biome(Precipitation precipitation, BiomeCategory biomeCategory, float f, float g, float h, float i, BiomeSpecialEffects biomeSpecialEffects, int j, Supplier<ConfiguredSurfaceBuilder<?>> supplier, Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map, List<List<Supplier<ConfiguredFeature<?, ?>>>> list, List<Supplier<ConfiguredStructureFeature<?, ?>>> list2, Map<MobCategory, List<SpawnerData>> map2, Optional<String> optional, Map<EntityType<?>, MobSpawnCost> map3) {
         this.precipitation = precipitation;
         this.biomeCategory = biomeCategory;
         this.depth = f;
@@ -228,20 +204,16 @@ public class Biome {
         this.downfall = i;
         this.specialEffects = biomeSpecialEffects;
         this.skyColor = j;
-        this.surfaceBuilder = configuredSurfaceBuilder;
+        this.surfaceBuilder = supplier;
         this.carvers = map;
-        this.features = map2;
-        this.validFeatureStarts = (Map)list.stream().collect(Collectors.toMap((configuredStructureFeature) -> {
-            return configuredStructureFeature.feature;
-        }, Function.identity()));
-        this.spawners = map3;
-        this.optimalParameters = list2;
+        this.features = list;
+        this.structureStarts = list2;
+        this.spawners = map2;
         this.parent = (String)optional.orElse((Object)null);
-        Stream var10000 = map2.values().stream().flatMap(Collection::stream).filter((configuredFeature) -> {
+        this.mobSpawnCosts = map3;
+        this.flowerFeatures = (List)list.stream().flatMap(Collection::stream).map(Supplier::get).filter((configuredFeature) -> {
             return configuredFeature.feature == Feature.DECORATED_FLOWER;
-        });
-        List var10001 = this.flowerFeatures;
-        var10000.forEach(var10001::add);
+        }).collect(Collectors.toList());
     }
 
     public boolean isMutated() {
@@ -260,7 +232,7 @@ public class Biome {
         return this.skyColor;
     }
 
-    protected void addSpawn(MobCategory mobCategory, SpawnerData spawnerData) {
+    public void addSpawn(MobCategory mobCategory, SpawnerData spawnerData) {
         ((List)this.spawners.get(mobCategory)).add(spawnerData);
     }
 
@@ -358,96 +330,121 @@ public class Biome {
     }
 
     public void addFeature(GenerationStep.Decoration decoration, ConfiguredFeature<?, ?> configuredFeature) {
-        if (configuredFeature.feature == Feature.DECORATED_FLOWER) {
-            this.flowerFeatures.add(configuredFeature);
+        this.addFeature(decoration.ordinal(), () -> {
+            return configuredFeature;
+        });
+    }
+
+    public void addFeature(int i, Supplier<ConfiguredFeature<?, ?>> supplier) {
+        if (((ConfiguredFeature)supplier.get()).feature == Feature.DECORATED_FLOWER) {
+            this.flowerFeatures.add(supplier.get());
         }
 
-        ((List)this.features.get(decoration)).add(configuredFeature);
+        while(this.features.size() <= i) {
+            this.features.add(Lists.newArrayList());
+        }
+
+        ((List)this.features.get(i)).add(supplier);
     }
 
     public <C extends CarverConfiguration> void addCarver(GenerationStep.Carving carving, ConfiguredWorldCarver<C> configuredWorldCarver) {
         ((List)this.carvers.computeIfAbsent(carving, (carvingx) -> {
             return Lists.newArrayList();
-        })).add(configuredWorldCarver);
-    }
-
-    public List<ConfiguredWorldCarver<?>> getCarvers(GenerationStep.Carving carving) {
-        return (List)this.carvers.computeIfAbsent(carving, (carvingx) -> {
-            return Lists.newArrayList();
+        })).add(() -> {
+            return configuredWorldCarver;
         });
     }
 
+    public List<Supplier<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving carving) {
+        return (List)this.carvers.getOrDefault(carving, ImmutableList.of());
+    }
+
     public void addStructureStart(ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
-        this.validFeatureStarts.put(configuredStructureFeature.feature, configuredStructureFeature);
+        this.structureStarts.add(() -> {
+            return configuredStructureFeature;
+        });
     }
 
     public boolean isValidStart(StructureFeature<?> structureFeature) {
-        return this.validFeatureStarts.containsKey(structureFeature);
+        return this.structureStarts.stream().anyMatch((supplier) -> {
+            return ((ConfiguredStructureFeature)supplier.get()).feature == structureFeature;
+        });
     }
 
-    public Iterable<ConfiguredStructureFeature<?, ?>> structures() {
-        return this.validFeatureStarts.values();
+    public Iterable<Supplier<ConfiguredStructureFeature<?, ?>>> structures() {
+        return this.structureStarts;
     }
 
     public ConfiguredStructureFeature<?, ?> withBiomeConfig(ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
-        return (ConfiguredStructureFeature)this.validFeatureStarts.getOrDefault(configuredStructureFeature.feature, configuredStructureFeature);
+        return (ConfiguredStructureFeature)DataFixUtils.orElse(this.structureStarts.stream().map(Supplier::get).filter((configuredStructureFeature2) -> {
+            return configuredStructureFeature2.feature == configuredStructureFeature.feature;
+        }).findAny(), configuredStructureFeature);
     }
 
     public List<ConfiguredFeature<?, ?>> getFlowerFeatures() {
         return this.flowerFeatures;
     }
 
-    public List<ConfiguredFeature<?, ?>> getFeaturesForStep(GenerationStep.Decoration decoration) {
-        return (List)this.features.get(decoration);
+    public List<List<Supplier<ConfiguredFeature<?, ?>>>> features() {
+        return this.features;
     }
 
-    public void generate(GenerationStep.Decoration decoration, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, WorldGenLevel worldGenLevel, long l, WorldgenRandom worldgenRandom, BlockPos blockPos) {
-        int i = 0;
-        Iterator var10;
-        if (structureFeatureManager.shouldGenerateFeatures()) {
-            var10 = Registry.STRUCTURE_FEATURE.iterator();
+    public void generate(StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, WorldGenRegion worldGenRegion, long l, WorldgenRandom worldgenRandom, BlockPos blockPos) {
+        for(int i = 0; i < this.features.size(); ++i) {
+            int j = 0;
+            Iterator var10;
+            if (structureFeatureManager.shouldGenerateFeatures()) {
+                var10 = Registry.STRUCTURE_FEATURE.iterator();
 
-            while(var10.hasNext()) {
-                StructureFeature<?> structureFeature = (StructureFeature)var10.next();
-                if (structureFeature.step() == decoration) {
-                    worldgenRandom.setFeatureSeed(l, i, decoration.ordinal());
-                    int j = blockPos.getX() >> 4;
-                    int k = blockPos.getZ() >> 4;
-                    int m = j << 4;
-                    int n = k << 4;
+                while(var10.hasNext()) {
+                    StructureFeature<?> structureFeature = (StructureFeature)var10.next();
+                    if (structureFeature.step().ordinal() == i) {
+                        worldgenRandom.setFeatureSeed(l, j, i);
+                        int k = blockPos.getX() >> 4;
+                        int m = blockPos.getZ() >> 4;
+                        int n = k << 4;
+                        int o = m << 4;
 
-                    try {
-                        structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature).forEach((structureStart) -> {
-                            structureStart.placeInChunk(worldGenLevel, structureFeatureManager, chunkGenerator, worldgenRandom, new BoundingBox(m, n, m + 15, n + 15), new ChunkPos(j, k));
-                        });
-                    } catch (Exception var19) {
-                        CrashReport crashReport = CrashReport.forThrowable(var19, "Feature placement");
-                        crashReport.addCategory("Feature").setDetail("Id", (Object)Registry.STRUCTURE_FEATURE.getKey(structureFeature)).setDetail("Description", () -> {
-                            return structureFeature.toString();
-                        });
-                        throw new ReportedException(crashReport);
+                        try {
+                            structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature).forEach((structureStart) -> {
+                                structureStart.placeInChunk(worldGenRegion, structureFeatureManager, chunkGenerator, worldgenRandom, new BoundingBox(n, o, n + 15, o + 15), new ChunkPos(k, m));
+                            });
+                        } catch (Exception var18) {
+                            CrashReport crashReport = CrashReport.forThrowable(var18, "Feature placement");
+                            crashReport.addCategory("Feature").setDetail("Id", (Object)Registry.STRUCTURE_FEATURE.getKey(structureFeature)).setDetail("Description", () -> {
+                                return structureFeature.toString();
+                            });
+                            throw new ReportedException(crashReport);
+                        }
+
+                        ++j;
                     }
+                }
+            }
 
-                    ++i;
+            for(var10 = ((List)this.features.get(i)).iterator(); var10.hasNext(); ++j) {
+                Supplier<ConfiguredFeature<?, ?>> supplier = (Supplier)var10.next();
+                ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)supplier.get();
+                worldgenRandom.setFeatureSeed(l, j, i);
+
+                try {
+                    configuredFeature.place(worldGenRegion, chunkGenerator, worldgenRandom, blockPos);
+                } catch (Exception var19) {
+                    CrashReport crashReport2 = CrashReport.forThrowable(var19, "Feature placement");
+                    crashReport2.addCategory("Feature").setDetail("Id", (Object)Registry.FEATURE.getKey(configuredFeature.feature)).setDetail("Config", (Object)configuredFeature.config).setDetail("Description", () -> {
+                        return configuredFeature.feature.toString();
+                    });
+                    throw new ReportedException(crashReport2);
                 }
             }
         }
 
-        for(var10 = ((List)this.features.get(decoration)).iterator(); var10.hasNext(); ++i) {
-            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var10.next();
-            worldgenRandom.setFeatureSeed(l, i, decoration.ordinal());
+    }
 
-            try {
-                configuredFeature.place(worldGenLevel, chunkGenerator, worldgenRandom, blockPos);
-            } catch (Exception var18) {
-                CrashReport crashReport2 = CrashReport.forThrowable(var18, "Feature placement");
-                crashReport2.addCategory("Feature").setDetail("Id", (Object)Registry.FEATURE.getKey(configuredFeature.feature)).setDetail("Config", (Object)configuredFeature.config).setDetail("Description", () -> {
-                    return configuredFeature.feature.toString();
-                });
-                throw new ReportedException(crashReport2);
-            }
-        }
-
+    public void buildSurfaceAt(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
+        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = (ConfiguredSurfaceBuilder)this.surfaceBuilder.get();
+        configuredSurfaceBuilder.initNoise(m);
+        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
     }
 
     @Environment(EnvType.CLIENT)
@@ -469,11 +466,6 @@ public class Biome {
         return FoliageColor.get(d, e);
     }
 
-    public void buildSurfaceAt(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
-        this.surfaceBuilder.initNoise(m);
-        this.surfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
-    }
-
     public BiomeTempCategory getTemperatureCategory() {
         if (this.biomeCategory == Biome.BiomeCategory.OCEAN) {
             return Biome.BiomeTempCategory.OCEAN;
@@ -490,19 +482,6 @@ public class Biome {
 
     public final float getDownfall() {
         return this.downfall;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Component getName() {
-        return new TranslatableComponent(this.getDescriptionId());
-    }
-
-    public String getDescriptionId() {
-        if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("biome", Registry.BIOME.getKey(this));
-        }
-
-        return this.descriptionId;
     }
 
     public final float getScale() {
@@ -556,16 +535,12 @@ public class Biome {
         return this.biomeCategory;
     }
 
-    public ConfiguredSurfaceBuilder<?> getSurfaceBuilder() {
+    public Supplier<ConfiguredSurfaceBuilder<?>> getSurfaceBuilder() {
         return this.surfaceBuilder;
     }
 
     public SurfaceBuilderConfiguration getSurfaceBuilderConfig() {
-        return this.surfaceBuilder.getSurfaceBuilderConfiguration();
-    }
-
-    public Stream<ClimateParameters> optimalParameters() {
-        return this.optimalParameters.stream();
+        return ((ConfiguredSurfaceBuilder)this.surfaceBuilder.get()).config();
     }
 
     @Nullable
@@ -573,17 +548,29 @@ public class Biome {
         return this.parent;
     }
 
+    public String toString() {
+        ResourceLocation resourceLocation = BuiltinRegistries.BIOME.getKey(this);
+        return resourceLocation == null ? super.toString() : resourceLocation.toString();
+    }
+
+    static {
+        CODEC = RegistryFileCodec.create(Registry.BIOME_REGISTRY, DIRECT_CODEC);
+        EXPLORABLE_BIOMES = Sets.newHashSet();
+        TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(1234L), ImmutableList.of(0));
+        BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(2345L), ImmutableList.of(0));
+    }
+
     public static class ClimateParameters {
         public static final Codec<ClimateParameters> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.FLOAT.fieldOf("temperature").forGetter((climateParameters) -> {
+            return instance.group(Codec.floatRange(-2.0F, 2.0F).fieldOf("temperature").forGetter((climateParameters) -> {
                 return climateParameters.temperature;
-            }), Codec.FLOAT.fieldOf("humidity").forGetter((climateParameters) -> {
+            }), Codec.floatRange(-2.0F, 2.0F).fieldOf("humidity").forGetter((climateParameters) -> {
                 return climateParameters.humidity;
-            }), Codec.FLOAT.fieldOf("altitude").forGetter((climateParameters) -> {
+            }), Codec.floatRange(-2.0F, 2.0F).fieldOf("altitude").forGetter((climateParameters) -> {
                 return climateParameters.altitude;
-            }), Codec.FLOAT.fieldOf("weirdness").forGetter((climateParameters) -> {
+            }), Codec.floatRange(-2.0F, 2.0F).fieldOf("weirdness").forGetter((climateParameters) -> {
                 return climateParameters.weirdness;
-            }), Codec.FLOAT.fieldOf("offset").forGetter((climateParameters) -> {
+            }), Codec.floatRange(0.0F, 1.0F).fieldOf("offset").forGetter((climateParameters) -> {
                 return climateParameters.offset;
             })).apply(instance, (Function5)(ClimateParameters::new));
         });
@@ -635,7 +622,7 @@ public class Biome {
 
     public static class BiomeBuilder {
         @Nullable
-        private ConfiguredSurfaceBuilder<?> surfaceBuilder;
+        private Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder;
         @Nullable
         private Precipitation precipitation;
         @Nullable
@@ -651,17 +638,16 @@ public class Biome {
         @Nullable
         private String parent;
         @Nullable
-        private List<ClimateParameters> optimalParameters;
-        @Nullable
         private BiomeSpecialEffects specialEffects;
 
-        public <SC extends SurfaceBuilderConfiguration> BiomeBuilder surfaceBuilder(SurfaceBuilder<SC> surfaceBuilder, SC surfaceBuilderConfiguration) {
-            this.surfaceBuilder = new ConfiguredSurfaceBuilder(surfaceBuilder, surfaceBuilderConfiguration);
-            return this;
+        public BiomeBuilder surfaceBuilder(ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder) {
+            return this.surfaceBuilder(() -> {
+                return configuredSurfaceBuilder;
+            });
         }
 
-        public BiomeBuilder surfaceBuilder(ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder) {
-            this.surfaceBuilder = configuredSurfaceBuilder;
+        public BiomeBuilder surfaceBuilder(Supplier<ConfiguredSurfaceBuilder<?>> supplier) {
+            this.surfaceBuilder = supplier;
             return this;
         }
 
@@ -697,11 +683,6 @@ public class Biome {
 
         public BiomeBuilder parent(@Nullable String string) {
             this.parent = string;
-            return this;
-        }
-
-        public BiomeBuilder optimalParameters(List<ClimateParameters> list) {
-            this.optimalParameters = list;
             return this;
         }
 
@@ -744,6 +725,9 @@ public class Biome {
     }
 
     public static class MobSpawnCost {
+        public static final Codec<MobSpawnCost> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(Codec.DOUBLE.fieldOf("energy_budget").forGetter(MobSpawnCost::getEnergyBudget), Codec.DOUBLE.fieldOf("charge").forGetter(MobSpawnCost::getCharge)).apply(instance, (BiFunction)(MobSpawnCost::new));
+        });
         private final double energyBudget;
         private final double charge;
 

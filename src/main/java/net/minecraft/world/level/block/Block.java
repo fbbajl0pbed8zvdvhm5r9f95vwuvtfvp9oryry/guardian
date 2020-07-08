@@ -31,11 +31,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BlockPlaceContext;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
@@ -63,15 +63,20 @@ public class Block extends BlockBehaviour implements ItemLike {
             return !Shapes.joinIsNotEmpty(Shapes.block(), voxelShape, BooleanOp.NOT_SAME);
         }
     });
-    private static final VoxelShape RIGID_SUPPORT_SHAPE;
-    private static final VoxelShape CENTER_SUPPORT_SHAPE;
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultBlockState;
     @Nullable
     private String descriptionId;
     @Nullable
     private Item item;
-    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<BlockStatePairKey>> OCCLUSION_CACHE;
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<BlockStatePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteLinkedOpenHashMap<BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<BlockStatePairKey>(2048, 0.25F) {
+            protected void rehash(int i) {
+            }
+        };
+        object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteLinkedOpenHashMap;
+    });
 
     public static int getId(@Nullable BlockState blockState) {
         if (blockState == null) {
@@ -194,21 +199,12 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public static boolean canSupportRigidBlock(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockState blockState = blockGetter.getBlockState(blockPos);
-        return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) && blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) || !Shapes.joinIsNotEmpty(blockState.getBlockSupportShape(blockGetter, blockPos).getFaceShape(Direction.UP), RIGID_SUPPORT_SHAPE, BooleanOp.ONLY_SECOND);
+        return blockGetter.getBlockState(blockPos).isFaceSturdy(blockGetter, blockPos, Direction.UP, SupportType.RIGID);
     }
 
     public static boolean canSupportCenter(LevelReader levelReader, BlockPos blockPos, Direction direction) {
         BlockState blockState = levelReader.getBlockState(blockPos);
-        if (direction == Direction.DOWN && blockState.is(BlockTags.UNSTABLE_BOTTOM_CENTER)) {
-            return false;
-        } else {
-            return !Shapes.joinIsNotEmpty(blockState.getBlockSupportShape(levelReader, blockPos).getFaceShape(direction), CENTER_SUPPORT_SHAPE, BooleanOp.ONLY_SECOND);
-        }
-    }
-
-    public static boolean isFaceSturdy(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return isFaceFull(blockState.getBlockSupportShape(blockGetter, blockPos), direction);
+        return direction == Direction.DOWN && blockState.is(BlockTags.UNSTABLE_BOTTOM_CENTER) ? false : blockState.isFaceSturdy(levelReader, blockPos, direction, SupportType.CENTER);
     }
 
     public static boolean isFaceFull(VoxelShape voxelShape, Direction direction) {
@@ -224,11 +220,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         return !isShapeFullBlock(blockState.getShape(blockGetter, blockPos)) && blockState.getFluidState().isEmpty();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    @Environment(EnvType.CLIENT)
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
     }
 
     public static List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity) {
@@ -322,17 +318,17 @@ public class Block extends BlockBehaviour implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public MutableComponent getName() {
+        return new TranslatableComponent(this.getDescriptionId());
+    }
+
     public String getDescriptionId() {
         if (this.descriptionId == null) {
             this.descriptionId = Util.makeDescriptionId("block", Registry.BLOCK.getKey(this));
         }
 
         return this.descriptionId;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public MutableComponent getName() {
-        return new TranslatableComponent(this.getDescriptionId());
     }
 
     public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
@@ -343,13 +339,13 @@ public class Block extends BlockBehaviour implements ItemLike {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        nonNullList.add(new ItemStack(this));
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
-    }
-
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        nonNullList.add(new ItemStack(this));
     }
 
     public float getFriction() {
@@ -414,25 +410,12 @@ public class Block extends BlockBehaviour implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    protected Block asBlock() {
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
     }
 
-    static {
-        RIGID_SUPPORT_SHAPE = Shapes.join(Shapes.block(), box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0), BooleanOp.ONLY_FIRST);
-        CENTER_SUPPORT_SHAPE = box(7.0, 0.0, 7.0, 9.0, 10.0, 9.0);
-        OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
-            Object2ByteLinkedOpenHashMap<BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<BlockStatePairKey>(2048, 0.25F) {
-                protected void rehash(int i) {
-                }
-            };
-            object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
-            return object2ByteLinkedOpenHashMap;
-        });
+    protected Block asBlock() {
+        return this;
     }
 
     public static final class BlockStatePairKey {

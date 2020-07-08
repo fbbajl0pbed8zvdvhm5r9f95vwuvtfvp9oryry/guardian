@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
@@ -19,60 +18,47 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
     private static final ImmutableList<Block> CANNOT_REPLACE;
     private static final Direction[] DIRECTIONS;
 
-    private static int calculateRadius(Random random, DeltaFeatureConfiguration deltaFeatureConfiguration) {
-        return deltaFeatureConfiguration.minimumRadius + random.nextInt(deltaFeatureConfiguration.maximumRadius - deltaFeatureConfiguration.minimumRadius + 1);
-    }
-
-    private static int calculateRimSize(Random random, DeltaFeatureConfiguration deltaFeatureConfiguration) {
-        return random.nextInt(deltaFeatureConfiguration.maximumRimSize + 1);
-    }
-
     public DeltaFeature(Codec<DeltaFeatureConfiguration> codec) {
         super(codec);
     }
 
     public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DeltaFeatureConfiguration deltaFeatureConfiguration) {
-        BlockPos blockPos2 = findDeltaLevel(worldGenLevel, blockPos.mutable().clamp(Direction.Axis.Y, 1, worldGenLevel.getMaxBuildHeight() - 1));
-        if (blockPos2 == null) {
-            return false;
-        } else {
-            boolean bl = false;
-            boolean bl2 = random.nextDouble() < 0.9;
-            int i = bl2 ? calculateRimSize(random, deltaFeatureConfiguration) : 0;
-            int j = bl2 ? calculateRimSize(random, deltaFeatureConfiguration) : 0;
-            boolean bl3 = bl2 && i != 0 && j != 0;
-            int k = calculateRadius(random, deltaFeatureConfiguration);
-            int l = calculateRadius(random, deltaFeatureConfiguration);
-            int m = Math.max(k, l);
-            Iterator var15 = BlockPos.withinManhattan(blockPos2, k, 0, l).iterator();
+        boolean bl = false;
+        boolean bl2 = random.nextDouble() < 0.9;
+        int i = bl2 ? deltaFeatureConfiguration.rimSize().sample(random) : 0;
+        int j = bl2 ? deltaFeatureConfiguration.rimSize().sample(random) : 0;
+        boolean bl3 = bl2 && i != 0 && j != 0;
+        int k = deltaFeatureConfiguration.size().sample(random);
+        int l = deltaFeatureConfiguration.size().sample(random);
+        int m = Math.max(k, l);
+        Iterator var14 = BlockPos.withinManhattan(blockPos, k, 0, l).iterator();
 
-            while(var15.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var15.next();
-                if (blockPos3.distManhattan(blockPos2) > m) {
-                    break;
-                }
-
-                if (isClear(worldGenLevel, blockPos3, deltaFeatureConfiguration)) {
-                    if (bl3) {
-                        bl = true;
-                        this.setBlock(worldGenLevel, blockPos3, deltaFeatureConfiguration.rim);
-                    }
-
-                    BlockPos blockPos4 = blockPos3.offset(i, 0, j);
-                    if (isClear(worldGenLevel, blockPos4, deltaFeatureConfiguration)) {
-                        bl = true;
-                        this.setBlock(worldGenLevel, blockPos4, deltaFeatureConfiguration.contents);
-                    }
-                }
+        while(var14.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var14.next();
+            if (blockPos2.distManhattan(blockPos) > m) {
+                break;
             }
 
-            return bl;
+            if (isClear(worldGenLevel, blockPos2, deltaFeatureConfiguration)) {
+                if (bl3) {
+                    bl = true;
+                    this.setBlock(worldGenLevel, blockPos2, deltaFeatureConfiguration.rim());
+                }
+
+                BlockPos blockPos3 = blockPos2.offset(i, 0, j);
+                if (isClear(worldGenLevel, blockPos3, deltaFeatureConfiguration)) {
+                    bl = true;
+                    this.setBlock(worldGenLevel, blockPos3, deltaFeatureConfiguration.contents());
+                }
+            }
         }
+
+        return bl;
     }
 
     private static boolean isClear(LevelAccessor levelAccessor, BlockPos blockPos, DeltaFeatureConfiguration deltaFeatureConfiguration) {
         BlockState blockState = levelAccessor.getBlockState(blockPos);
-        if (blockState.is(deltaFeatureConfiguration.contents.getBlock())) {
+        if (blockState.is(deltaFeatureConfiguration.contents().getBlock())) {
             return false;
         } else if (CANNOT_REPLACE.contains(blockState.getBlock())) {
             return false;
@@ -90,21 +76,6 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
 
             return true;
         }
-    }
-
-    @Nullable
-    private static BlockPos findDeltaLevel(LevelAccessor levelAccessor, BlockPos.MutableBlockPos mutableBlockPos) {
-        for(; mutableBlockPos.getY() > 1; mutableBlockPos.move(Direction.DOWN)) {
-            if (levelAccessor.getBlockState(mutableBlockPos).isAir()) {
-                BlockState blockState = levelAccessor.getBlockState(mutableBlockPos.move(Direction.DOWN));
-                mutableBlockPos.move(Direction.UP);
-                if (!blockState.is(Blocks.LAVA) && !blockState.is(Blocks.BEDROCK) && !blockState.isAir()) {
-                    return mutableBlockPos;
-                }
-            }
-        }
-
-        return null;
     }
 
     static {

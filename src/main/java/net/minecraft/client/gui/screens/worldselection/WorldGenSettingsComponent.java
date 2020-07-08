@@ -70,29 +70,22 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
     private RegistryAccess.RegistryHolder registryHolder;
     private WorldGenSettings settings;
     private Optional<WorldPreset> preset;
-    private String initSeed;
+    private OptionalLong seed;
 
-    public WorldGenSettingsComponent() {
-        this.registryHolder = RegistryAccess.builtin();
-        this.settings = WorldGenSettings.makeDefault();
-        this.preset = Optional.of(WorldPreset.NORMAL);
-        this.initSeed = "";
-    }
-
-    public WorldGenSettingsComponent(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings) {
+    public WorldGenSettingsComponent(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings, Optional<WorldPreset> optional, OptionalLong optionalLong) {
         this.registryHolder = registryHolder;
         this.settings = worldGenSettings;
-        this.preset = WorldPreset.of(worldGenSettings);
-        this.initSeed = Long.toString(worldGenSettings.seed());
+        this.preset = optional;
+        this.seed = optionalLong;
     }
 
     public void init(final CreateWorldScreen createWorldScreen, Minecraft minecraft, Font font) {
         this.font = font;
         this.width = createWorldScreen.width;
         this.seedEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, new TranslatableComponent("selectWorld.enterSeed"));
-        this.seedEdit.setValue(this.initSeed);
+        this.seedEdit.setValue(toString(this.seed));
         this.seedEdit.setResponder((string) -> {
-            this.initSeed = this.seedEdit.getValue();
+            this.seed = this.parseSeed();
         });
         createWorldScreen.addWidget(this.seedEdit);
         int i = this.width / 2 - 155;
@@ -102,7 +95,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             button.queueNarration(250);
         }) {
             public Component getMessage() {
-                return super.getMessage().copy().append(" ").append(CommonComponents.optionStatus(WorldGenSettingsComponent.this.settings.generateFeatures()));
+                return CommonComponents.optionStatus(super.getMessage(), WorldGenSettingsComponent.this.settings.generateFeatures());
             }
 
             protected MutableComponent createNarrationMessage() {
@@ -154,7 +147,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             button.queueNarration(250);
         }) {
             public Component getMessage() {
-                return super.getMessage().copy().append(" ").append(CommonComponents.optionStatus(WorldGenSettingsComponent.this.settings.generateBonusChest() && !createWorldScreen.hardCore));
+                return CommonComponents.optionStatus(super.getMessage(), WorldGenSettingsComponent.this.settings.generateBonusChest() && !createWorldScreen.hardCore);
             }
         });
         this.bonusItemsButton.visible = false;
@@ -220,6 +213,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                     minecraft.getToasts().addToast(SystemToast.multiline(minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component3, component4));
                 }
 
+                serverResources2.close();
                 Lifecycle lifecycle = dataResult3.lifecycle();
                 Logger var10001 = LOGGER;
                 var10001.getClass();
@@ -246,11 +240,11 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
     }
 
     private void importSettings(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings) {
-        this.registryHolder = registryHolder;
+        this.setRegistryHolder(registryHolder);
         this.settings = worldGenSettings;
         this.preset = WorldPreset.of(worldGenSettings);
-        this.initSeed = Long.toString(worldGenSettings.seed());
-        this.seedEdit.setValue(this.initSeed);
+        this.seed = OptionalLong.of(worldGenSettings.seed());
+        this.seedEdit.setValue(toString(this.seed));
         this.typeButton.active = this.preset.isPresent();
     }
 
@@ -274,6 +268,10 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         this.settings = worldGenSettings;
     }
 
+    private static String toString(OptionalLong optionalLong) {
+        return optionalLong.isPresent() ? Long.toString(optionalLong.getAsLong()) : "";
+    }
+
     private static OptionalLong parseLong(String string) {
         try {
             return OptionalLong.of(Long.parseLong(string));
@@ -283,6 +281,11 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
     }
 
     public WorldGenSettings makeSettings(boolean bl) {
+        OptionalLong optionalLong = this.parseSeed();
+        return this.settings.withSeed(bl, optionalLong);
+    }
+
+    private OptionalLong parseSeed() {
         String string = this.seedEdit.getValue();
         OptionalLong optionalLong4;
         if (StringUtils.isEmpty(string)) {
@@ -296,7 +299,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             }
         }
 
-        return this.settings.withSeed(bl, optionalLong4);
+        return optionalLong4;
     }
 
     public boolean isDebug() {
@@ -322,6 +325,10 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
 
     public RegistryAccess.RegistryHolder registryHolder() {
         return this.registryHolder;
+    }
+
+    protected void setRegistryHolder(RegistryAccess.RegistryHolder registryHolder) {
+        this.registryHolder = registryHolder;
     }
 }
 

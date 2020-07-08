@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class LayerConfiguration implements FeatureConfiguration {
     public static final Codec<LayerConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("height").forGetter((layerConfiguration) -> {
+        return instance.group(Codec.intRange(0, 255).fieldOf("height").forGetter((layerConfiguration) -> {
             return layerConfiguration.height;
         }), BlockState.CODEC.fieldOf("state").forGetter((layerConfiguration) -> {
             return layerConfiguration.state;

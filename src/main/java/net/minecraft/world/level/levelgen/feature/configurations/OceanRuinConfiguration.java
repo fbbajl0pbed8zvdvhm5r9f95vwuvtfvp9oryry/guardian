@@ -9,9 +9,9 @@ public class OceanRuinConfiguration implements FeatureConfiguration {
     public static final Codec<OceanRuinConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(OceanRuinFeature.Type.CODEC.fieldOf("biome_temp").forGetter((oceanRuinConfiguration) -> {
             return oceanRuinConfiguration.biomeTemp;
-        }), Codec.FLOAT.fieldOf("large_probability").forGetter((oceanRuinConfiguration) -> {
+        }), Codec.floatRange(0.0F, 1.0F).fieldOf("large_probability").forGetter((oceanRuinConfiguration) -> {
             return oceanRuinConfiguration.largeProbability;
-        }), Codec.FLOAT.fieldOf("cluster_probability").forGetter((oceanRuinConfiguration) -> {
+        }), Codec.floatRange(0.0F, 1.0F).fieldOf("cluster_probability").forGetter((oceanRuinConfiguration) -> {
             return oceanRuinConfiguration.clusterProbability;
         })).apply(instance, (Function3)(OceanRuinConfiguration::new));
     });

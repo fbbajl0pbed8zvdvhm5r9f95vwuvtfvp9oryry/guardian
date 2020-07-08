@@ -6,19 +6,25 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 
 public class FixedBiomeSource extends BiomeSource {
     public static final Codec<FixedBiomeSource> CODEC;
-    private final Biome biome;
+    private final Supplier<Biome> biome;
 
     public FixedBiomeSource(Biome biome) {
-        super(ImmutableList.of(biome));
-        this.biome = biome;
+        this(() -> {
+            return biome;
+        });
+    }
+
+    public FixedBiomeSource(Supplier<Biome> supplier) {
+        super(ImmutableList.of(supplier.get()));
+        this.biome = supplier;
     }
 
     protected Codec<? extends BiomeSource> codec() {
@@ -31,12 +37,12 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     public Biome getNoiseBiome(int i, int j, int k) {
-        return this.biome;
+        return (Biome)this.biome.get();
     }
 
     @Nullable
     public BlockPos findBiomeHorizontal(int i, int j, int k, int l, int m, List<Biome> list, Random random, boolean bl) {
-        if (list.contains(this.biome)) {
+        if (list.contains(this.biome.get())) {
             return bl ? new BlockPos(i, j, k) : new BlockPos(i - l + random.nextInt(l * 2 + 1), j, k - l + random.nextInt(l * 2 + 1));
         } else {
             return null;
@@ -44,11 +50,11 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     public Set<Biome> getBiomesWithin(int i, int j, int k, int l) {
-        return Sets.newHashSet((Object[])(this.biome));
+        return Sets.newHashSet((Object[])((Biome)this.biome.get()));
     }
 
     static {
-        CODEC = Registry.BIOME.fieldOf("biome").xmap(FixedBiomeSource::new, (fixedBiomeSource) -> {
+        CODEC = Biome.CODEC.fieldOf("biome").xmap(FixedBiomeSource::new, (fixedBiomeSource) -> {
             return fixedBiomeSource.biome;
         }).stable().codec();
     }

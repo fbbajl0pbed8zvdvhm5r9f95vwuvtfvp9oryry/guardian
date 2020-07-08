@@ -1,21 +1,25 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.Random;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.data.worldgen.Features;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Decoratable;
 import net.minecraft.world.level.levelgen.feature.configurations.DecoratedFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.placement.ConfiguredDecorator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Feature<FC>> {
-    public static final ConfiguredFeature<?, ?> NOPE;
-    public static final Codec<ConfiguredFeature<?, ?>> CODEC;
+public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Feature<FC>> implements Decoratable<ConfiguredFeature<?, ?>> {
+    public static final MapCodec<ConfiguredFeature<?, ?>> DIRECT_CODEC;
+    public static final Codec<Supplier<ConfiguredFeature<?, ?>>> CODEC;
     public static final Logger LOGGER;
     public final F feature;
     public final FC config;
@@ -25,12 +29,26 @@ public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Featur
         this.config = featureConfiguration;
     }
 
-    public ConfiguredFeature<?, ?> decorated(ConfiguredDecorator<?> configuredDecorator) {
-        Feature<DecoratedFeatureConfiguration> feature = this.feature instanceof AbstractFlowerFeature ? Feature.DECORATED_FLOWER : Feature.DECORATED;
-        return feature.configured(new DecoratedFeatureConfiguration(this, configuredDecorator));
+    private static ConfiguredFeature<?, ?> nope() {
+        return Features.NOPE;
     }
 
-    public WeightedConfiguredFeature<FC> weighted(float f) {
+    public F feature() {
+        return this.feature;
+    }
+
+    public FC config() {
+        return this.config;
+    }
+
+    public ConfiguredFeature<?, ?> decorated(ConfiguredDecorator<?> configuredDecorator) {
+        Feature<DecoratedFeatureConfiguration> feature = this.feature instanceof AbstractFlowerFeature ? Feature.DECORATED_FLOWER : Feature.DECORATED;
+        return feature.configured(new DecoratedFeatureConfiguration(() -> {
+            return this;
+        }, configuredDecorator));
+    }
+
+    public WeightedConfiguredFeature weighted(float f) {
         return new WeightedConfiguredFeature(this, f);
     }
 
@@ -39,10 +57,10 @@ public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Featur
     }
 
     static {
-        NOPE = new ConfiguredFeature(Feature.NO_OP, NoneFeatureConfiguration.NONE);
-        CODEC = Registry.FEATURE.dispatch("name", (configuredFeature) -> {
+        DIRECT_CODEC = Registry.FEATURE.dispatchMap("name", (configuredFeature) -> {
             return configuredFeature.feature;
-        }, Feature::configuredCodec).withDefault((Object)NOPE);
+        }, Feature::configuredCodec).orElseGet(ConfiguredFeature::nope);
+        CODEC = RegistryFileCodec.create(Registry.CONFIGURED_FEATURE_REGISTRY, DIRECT_CODEC);
         LOGGER = LogManager.getLogger();
     }
 }

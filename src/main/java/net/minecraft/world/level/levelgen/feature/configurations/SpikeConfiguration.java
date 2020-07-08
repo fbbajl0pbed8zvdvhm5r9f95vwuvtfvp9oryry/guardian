@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 
 public class SpikeConfiguration implements FeatureConfiguration {
     public static final Codec<SpikeConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.BOOL.fieldOf("crystal_invulnerable").withDefault((Object)false).forGetter((spikeConfiguration) -> {
+        return instance.group(Codec.BOOL.fieldOf("crystal_invulnerable").orElse(false).forGetter((spikeConfiguration) -> {
             return spikeConfiguration.crystalInvulnerable;
         }), SpikeFeature.EndSpike.CODEC.listOf().fieldOf("spikes").forGetter((spikeConfiguration) -> {
             return spikeConfiguration.spikes;

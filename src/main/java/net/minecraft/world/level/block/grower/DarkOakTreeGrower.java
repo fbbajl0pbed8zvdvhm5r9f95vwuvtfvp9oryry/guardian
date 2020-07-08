@@ -2,9 +2,8 @@ package net.minecraft.world.level.block.grower;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.world.level.biome.BiomeDefaultFeatures;
+import net.minecraft.data.worldgen.Features;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
@@ -15,7 +14,7 @@ public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
 
     @Nullable
     protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random) {
-        return Feature.TREE.configured(BiomeDefaultFeatures.DARK_OAK_TREE_CONFIG);
+        return Features.DARK_OAK;
     }
 }
 

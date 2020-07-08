@@ -25,6 +25,7 @@ import net.minecraft.advancements.critereon.TargetBlockTrigger;
 import net.minecraft.advancements.critereon.TradeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.core.Registry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EntityTypeTags;
@@ -83,7 +84,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
 
         for(int var4 = 0; var4 < var3; ++var4) {
             Biome biome = var2[var4];
-            builder.addCriterion(Registry.BIOME.getKey(biome).toString(), (CriterionTriggerInstance)LocationTrigger.TriggerInstance.located(LocationPredicate.inBiome(biome)));
+            builder.addCriterion(BuiltinRegistries.BIOME.getKey(biome).toString(), (CriterionTriggerInstance)LocationTrigger.TriggerInstance.located(LocationPredicate.inBiome(biome)));
         }
 
         return builder;

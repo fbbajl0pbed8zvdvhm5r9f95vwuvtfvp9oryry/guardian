@@ -2,20 +2,24 @@ package net.minecraft.world.level.levelgen.feature.structures;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrays;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Rotation;
@@ -28,7 +32,7 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureTemplatePool {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final Codec<StructureTemplatePool> CODEC = RecordCodecBuilder.create((instance) -> {
+    public static final MapCodec<StructureTemplatePool> DIRECT_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         RecordCodecBuilder var10001 = ResourceLocation.CODEC.fieldOf("name").forGetter(StructureTemplatePool::getName);
         RecordCodecBuilder var10002 = ResourceLocation.CODEC.fieldOf("fallback").forGetter(StructureTemplatePool::getFallback);
         Codec var10003 = Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.INT.fieldOf("weight")).codec().listOf();
@@ -36,35 +40,50 @@ public class StructureTemplatePool {
         var10005.getClass();
         return instance.group(var10001, var10002, var10003.promotePartial(Util.prefix("Pool element: ", var10005::error)).fieldOf("elements").forGetter((structureTemplatePool) -> {
             return structureTemplatePool.rawTemplates;
-        }), StructureTemplatePool.Projection.CODEC.fieldOf("projection").forGetter((structureTemplatePool) -> {
-            return structureTemplatePool.projection;
-        })).apply(instance, (Function4)(StructureTemplatePool::new));
+        })).apply(instance, (Function3)(StructureTemplatePool::new));
     });
-    public static final StructureTemplatePool EMPTY;
-    public static final StructureTemplatePool INVALID;
+    public static final Codec<Supplier<StructureTemplatePool>> CODEC;
     private final ResourceLocation name;
-    private final ImmutableList<Pair<StructurePoolElement, Integer>> rawTemplates;
+    private final List<Pair<StructurePoolElement, Integer>> rawTemplates;
     private final List<StructurePoolElement> templates;
     private final ResourceLocation fallback;
-    private final Projection projection;
     private int maxSize = Integer.MIN_VALUE;
 
-    public StructureTemplatePool(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, List<Pair<StructurePoolElement, Integer>> list, Projection projection) {
+    public StructureTemplatePool(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, List<Pair<StructurePoolElement, Integer>> list) {
         this.name = resourceLocation;
-        this.rawTemplates = ImmutableList.copyOf((Collection)list);
+        this.rawTemplates = list;
         this.templates = Lists.newArrayList();
-        Iterator var5 = list.iterator();
+        Iterator var4 = list.iterator();
 
-        while(var5.hasNext()) {
-            Pair<StructurePoolElement, Integer> pair = (Pair)var5.next();
+        while(var4.hasNext()) {
+            Pair<StructurePoolElement, Integer> pair = (Pair)var4.next();
+            StructurePoolElement structurePoolElement = (StructurePoolElement)pair.getFirst();
 
             for(int i = 0; i < (Integer)pair.getSecond(); ++i) {
-                this.templates.add(((StructurePoolElement)pair.getFirst()).setProjection(projection));
+                this.templates.add(structurePoolElement);
             }
         }
 
         this.fallback = resourceLocation2;
-        this.projection = projection;
+    }
+
+    public StructureTemplatePool(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, List<Pair<Function<Projection, ? extends StructurePoolElement>, Integer>> list, Projection projection) {
+        this.name = resourceLocation;
+        this.rawTemplates = Lists.newArrayList();
+        this.templates = Lists.newArrayList();
+        Iterator var5 = list.iterator();
+
+        while(var5.hasNext()) {
+            Pair<Function<Projection, ? extends StructurePoolElement>, Integer> pair = (Pair)var5.next();
+            StructurePoolElement structurePoolElement = (StructurePoolElement)((Function)pair.getFirst()).apply(projection);
+            this.rawTemplates.add(Pair.of(structurePoolElement, pair.getSecond()));
+
+            for(int i = 0; i < (Integer)pair.getSecond(); ++i) {
+                this.templates.add(structurePoolElement);
+            }
+        }
+
+        this.fallback = resourceLocation2;
     }
 
     public int getMaxSize(StructureManager structureManager) {
@@ -98,8 +117,7 @@ public class StructureTemplatePool {
     }
 
     static {
-        EMPTY = new StructureTemplatePool(new ResourceLocation("empty"), new ResourceLocation("empty"), ImmutableList.of(), StructureTemplatePool.Projection.RIGID);
-        INVALID = new StructureTemplatePool(new ResourceLocation("invalid"), new ResourceLocation("invalid"), ImmutableList.of(), StructureTemplatePool.Projection.RIGID);
+        CODEC = RegistryFileCodec.create(Registry.TEMPLATE_POOL_REGISTRY, DIRECT_CODEC);
     }
 
     public static enum Projection implements StringRepresentable {

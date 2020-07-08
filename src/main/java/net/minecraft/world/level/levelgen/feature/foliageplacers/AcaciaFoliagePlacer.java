@@ -1,22 +1,23 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.UniformInt;
 import net.minecraft.world.level.LevelSimulatedRW;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class AcaciaFoliagePlacer extends FoliagePlacer {
     public static final Codec<AcaciaFoliagePlacer> CODEC = RecordCodecBuilder.create((instance) -> {
-        return foliagePlacerParts(instance).apply(instance, (Function4)(AcaciaFoliagePlacer::new));
+        return foliagePlacerParts(instance).apply(instance, (BiFunction)(AcaciaFoliagePlacer::new));
     });
 
-    public AcaciaFoliagePlacer(int i, int j, int k, int l) {
-        super(i, j, k, l);
+    public AcaciaFoliagePlacer(UniformInt uniformInt, UniformInt uniformInt2) {
+        super(uniformInt, uniformInt2);
     }
 
     protected FoliagePlacerType<?> type() {

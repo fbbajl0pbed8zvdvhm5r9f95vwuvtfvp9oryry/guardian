@@ -2,6 +2,7 @@ package net.minecraft.world.level.chunk.storage;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
@@ -57,7 +58,7 @@ public final class RegionFileStorage implements AutoCloseable {
                 return var5;
             }
 
-            var5 = NbtIo.read(dataInputStream);
+            var5 = NbtIo.read((DataInput)dataInputStream);
         } catch (Throwable var15) {
             var4 = var15;
             throw var15;

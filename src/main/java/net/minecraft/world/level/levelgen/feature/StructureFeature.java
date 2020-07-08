@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
@@ -12,6 +13,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,13 +28,12 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.feature.configurations.BuriedTreasureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.MultiJigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OceanRuinConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RuinedPortalConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
@@ -49,7 +50,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     public static final BiMap<String, StructureFeature<?>> STRUCTURES_REGISTRY = HashBiMap.create();
     private static final Map<StructureFeature<?>, GenerationStep.Decoration> STEP = Maps.newHashMap();
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final StructureFeature<NoneFeatureConfiguration> PILLAGER_OUTPOST;
+    public static final StructureFeature<JigsawConfiguration> PILLAGER_OUTPOST;
     public static final StructureFeature<MineshaftConfiguration> MINESHAFT;
     public static final StructureFeature<NoneFeatureConfiguration> WOODLAND_MANSION;
     public static final StructureFeature<NoneFeatureConfiguration> JUNGLE_TEMPLE;
@@ -63,11 +64,12 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     public static final StructureFeature<OceanRuinConfiguration> OCEAN_RUIN;
     public static final StructureFeature<NoneFeatureConfiguration> NETHER_BRIDGE;
     public static final StructureFeature<NoneFeatureConfiguration> END_CITY;
-    public static final StructureFeature<BuriedTreasureConfiguration> BURIED_TREASURE;
+    public static final StructureFeature<ProbabilityFeatureConfiguration> BURIED_TREASURE;
     public static final StructureFeature<JigsawConfiguration> VILLAGE;
     public static final StructureFeature<NoneFeatureConfiguration> NETHER_FOSSIL;
-    public static final StructureFeature<MultiJigsawConfiguration> BASTION_REMNANT;
+    public static final StructureFeature<JigsawConfiguration> BASTION_REMNANT;
     public static final List<StructureFeature<?>> NOISE_AFFECTING_FEATURES;
+    private static final Map<String, String> RENAMES;
     private final Codec<ConfiguredStructureFeature<C, StructureFeature<C>>> configuredStructureCodec;
 
     private static <F extends StructureFeature<?>> F register(String string, F structureFeature, GenerationStep.Decoration decoration) {
@@ -113,23 +115,24 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
 
                     for(int m = 0; m < listTag.size(); ++m) {
                         CompoundTag compoundTag2 = listTag.getCompound(m);
-                        String string2 = compoundTag2.getString("id");
-                        StructurePieceType structurePieceType = (StructurePieceType)Registry.STRUCTURE_PIECE.get(new ResourceLocation(string2.toLowerCase(Locale.ROOT)));
+                        String string2 = compoundTag2.getString("id").toLowerCase(Locale.ROOT);
+                        String string3 = (String)RENAMES.getOrDefault(string2, string2);
+                        StructurePieceType structurePieceType = (StructurePieceType)Registry.STRUCTURE_PIECE.get(new ResourceLocation(string3));
                         if (structurePieceType == null) {
-                            LOGGER.error((String)"Unknown structure piece id: {}", (Object)string2);
+                            LOGGER.error((String)"Unknown structure piece id: {}", (Object)string3);
                         } else {
                             try {
                                 StructurePiece structurePiece = structurePieceType.load(structureManager, compoundTag2);
                                 structureStart.getPieces().add(structurePiece);
-                            } catch (Exception var17) {
-                                LOGGER.error((String)"Exception loading structure piece with id {}", (Object)string2, (Object)var17);
+                            } catch (Exception var18) {
+                                LOGGER.error((String)"Exception loading structure piece with id {}", (Object)string3, (Object)var18);
                             }
                         }
                     }
 
                     return structureStart;
-                } catch (Exception var18) {
-                    LOGGER.error((String)"Failed Start with id {}", (Object)string, (Object)var18);
+                } catch (Exception var19) {
+                    LOGGER.error((String)"Failed Start with id {}", (Object)string, (Object)var19);
                     return null;
                 }
             }
@@ -220,11 +223,11 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         return this.getStartFactory().create(this, i, j, boundingBox, k, l);
     }
 
-    public StructureStart<?> generate(ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, Biome biome, int i, WorldgenRandom worldgenRandom, StructureFeatureConfiguration structureFeatureConfiguration, C featureConfiguration) {
+    public StructureStart<?> generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, Biome biome, int i, WorldgenRandom worldgenRandom, StructureFeatureConfiguration structureFeatureConfiguration, C featureConfiguration) {
         ChunkPos chunkPos2 = this.getPotentialFeatureChunk(structureFeatureConfiguration, l, worldgenRandom, chunkPos.x, chunkPos.z);
         if (chunkPos.x == chunkPos2.x && chunkPos.z == chunkPos2.z && this.isFeatureChunk(chunkGenerator, biomeSource, l, worldgenRandom, chunkPos.x, chunkPos.z, biome, chunkPos2, featureConfiguration)) {
             StructureStart<C> structureStart = this.createStart(chunkPos.x, chunkPos.z, BoundingBox.getUnknownBox(), i, l);
-            structureStart.generatePieces(chunkGenerator, structureManager, chunkPos.x, chunkPos.z, biome, featureConfiguration);
+            structureStart.generatePieces(registryAccess, chunkGenerator, structureManager, chunkPos.x, chunkPos.z, biome, featureConfiguration);
             if (structureStart.isValid()) {
                 return structureStart;
             }
@@ -248,7 +251,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     }
 
     static {
-        PILLAGER_OUTPOST = register("Pillager_Outpost", new PillagerOutpostFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
+        PILLAGER_OUTPOST = register("Pillager_Outpost", new PillagerOutpostFeature(JigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         MINESHAFT = register("Mineshaft", new MineshaftFeature(MineshaftConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         WOODLAND_MANSION = register("Mansion", new WoodlandMansionFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         JUNGLE_TEMPLE = register("Jungle_Pyramid", new JunglePyramidFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
@@ -262,11 +265,12 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         OCEAN_RUIN = register("Ocean_Ruin", new OceanRuinFeature(OceanRuinConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         NETHER_BRIDGE = register("Fortress", new NetherFortressFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_DECORATION);
         END_CITY = register("EndCity", new EndCityFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
-        BURIED_TREASURE = register("Buried_Treasure", new BuriedTreasureFeature(BuriedTreasureConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        BURIED_TREASURE = register("Buried_Treasure", new BuriedTreasureFeature(ProbabilityFeatureConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         VILLAGE = register("Village", new VillageFeature(JigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         NETHER_FOSSIL = register("Nether_Fossil", new NetherFossilFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_DECORATION);
-        BASTION_REMNANT = register("Bastion_Remnant", new BastionFeature(MultiJigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
+        BASTION_REMNANT = register("Bastion_Remnant", new BastionFeature(JigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         NOISE_AFFECTING_FEATURES = ImmutableList.of(PILLAGER_OUTPOST, VILLAGE, NETHER_FOSSIL);
+        RENAMES = ImmutableMap.builder().put("nvi", "jigsaw").put("pcp", "jigsaw").put("bastionremnant", "jigsaw").put("runtime", "jigsaw").build();
     }
 
     public interface StructureStartFactory<C extends FeatureConfiguration> {

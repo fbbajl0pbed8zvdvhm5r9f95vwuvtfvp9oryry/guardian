@@ -9,32 +9,29 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
-    public static final BlockState AIR;
-    public static final BlockState DIRT;
-    public static final BlockState GRASS_BLOCK;
-    public static final BlockState PODZOL;
-    public static final BlockState GRAVEL;
-    public static final BlockState STONE;
-    public static final BlockState COARSE_DIRT;
-    public static final BlockState SAND;
-    public static final BlockState RED_SAND;
-    public static final BlockState WHITE_TERRACOTTA;
-    public static final BlockState MYCELIUM;
-    public static final BlockState SOUL_SAND;
-    public static final BlockState NETHERRACK;
-    public static final BlockState ENDSTONE;
-    public static final BlockState CRIMSON_NYLIUM;
-    public static final BlockState WARPED_NYLIUM;
-    public static final BlockState NETHER_WART_BLOCK;
-    public static final BlockState WARPED_WART_BLOCK;
-    public static final BlockState BLACKSTONE;
-    public static final BlockState BASALT;
-    public static final BlockState MAGMA;
-    public static final SurfaceBuilderBaseConfiguration CONFIG_EMPTY;
+    private static final BlockState DIRT;
+    private static final BlockState GRASS_BLOCK;
+    private static final BlockState PODZOL;
+    private static final BlockState GRAVEL;
+    private static final BlockState STONE;
+    private static final BlockState COARSE_DIRT;
+    private static final BlockState SAND;
+    private static final BlockState RED_SAND;
+    private static final BlockState WHITE_TERRACOTTA;
+    private static final BlockState MYCELIUM;
+    private static final BlockState SOUL_SAND;
+    private static final BlockState NETHERRACK;
+    private static final BlockState ENDSTONE;
+    private static final BlockState CRIMSON_NYLIUM;
+    private static final BlockState WARPED_NYLIUM;
+    private static final BlockState NETHER_WART_BLOCK;
+    private static final BlockState WARPED_WART_BLOCK;
+    private static final BlockState BLACKSTONE;
+    private static final BlockState BASALT;
+    private static final BlockState MAGMA;
     public static final SurfaceBuilderBaseConfiguration CONFIG_PODZOL;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GRAVEL;
     public static final SurfaceBuilderBaseConfiguration CONFIG_GRASS;
-    public static final SurfaceBuilderBaseConfiguration CONFIG_DIRT;
     public static final SurfaceBuilderBaseConfiguration CONFIG_STONE;
     public static final SurfaceBuilderBaseConfiguration CONFIG_COARSE_DIRT;
     public static final SurfaceBuilderBaseConfiguration CONFIG_DESERT;
@@ -70,15 +67,15 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     }
 
     public SurfaceBuilder(Codec<C> codec) {
-        this.configuredCodec = codec.fieldOf("config").xmap((surfaceBuilderConfiguration) -> {
-            return new ConfiguredSurfaceBuilder(this, surfaceBuilderConfiguration);
-        }, (configuredSurfaceBuilder) -> {
-            return configuredSurfaceBuilder.config;
-        }).codec();
+        this.configuredCodec = codec.fieldOf("config").xmap(this::configured, ConfiguredSurfaceBuilder::config).codec();
     }
 
     public Codec<ConfiguredSurfaceBuilder<C>> configuredCodec() {
         return this.configuredCodec;
+    }
+
+    public ConfiguredSurfaceBuilder<C> configured(C surfaceBuilderConfiguration) {
+        return new ConfiguredSurfaceBuilder(this, surfaceBuilderConfiguration);
     }
 
     public abstract void apply(Random var1, ChunkAccess var2, Biome var3, int var4, int var5, int var6, double var7, BlockState var9, BlockState var10, int var11, long var12, C var14);
@@ -87,7 +84,6 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
     }
 
     static {
-        AIR = Blocks.AIR.defaultBlockState();
         DIRT = Blocks.DIRT.defaultBlockState();
         GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultBlockState();
         PODZOL = Blocks.PODZOL.defaultBlockState();
@@ -108,11 +104,9 @@ public abstract class SurfaceBuilder<C extends SurfaceBuilderConfiguration> {
         BLACKSTONE = Blocks.BLACKSTONE.defaultBlockState();
         BASALT = Blocks.BASALT.defaultBlockState();
         MAGMA = Blocks.MAGMA_BLOCK.defaultBlockState();
-        CONFIG_EMPTY = new SurfaceBuilderBaseConfiguration(AIR, AIR, AIR);
         CONFIG_PODZOL = new SurfaceBuilderBaseConfiguration(PODZOL, DIRT, GRAVEL);
         CONFIG_GRAVEL = new SurfaceBuilderBaseConfiguration(GRAVEL, GRAVEL, GRAVEL);
         CONFIG_GRASS = new SurfaceBuilderBaseConfiguration(GRASS_BLOCK, DIRT, GRAVEL);
-        CONFIG_DIRT = new SurfaceBuilderBaseConfiguration(DIRT, DIRT, GRAVEL);
         CONFIG_STONE = new SurfaceBuilderBaseConfiguration(STONE, STONE, GRAVEL);
         CONFIG_COARSE_DIRT = new SurfaceBuilderBaseConfiguration(COARSE_DIRT, DIRT, GRAVEL);
         CONFIG_DESERT = new SurfaceBuilderBaseConfiguration(SAND, SAND, GRAVEL);

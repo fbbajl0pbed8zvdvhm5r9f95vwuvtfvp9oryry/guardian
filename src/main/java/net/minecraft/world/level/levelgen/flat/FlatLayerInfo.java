@@ -4,14 +4,13 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.BiFunction;
 import net.minecraft.core.Registry;
-import net.minecraft.util.Codecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class FlatLayerInfo {
     public static final Codec<FlatLayerInfo> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codecs.intRange(0, 256).fieldOf("height").forGetter(FlatLayerInfo::getHeight), Registry.BLOCK.fieldOf("block").withDefault((Object)Blocks.AIR).forGetter((flatLayerInfo) -> {
+        return instance.group(Codec.intRange(0, 256).fieldOf("height").forGetter(FlatLayerInfo::getHeight), Registry.BLOCK.fieldOf("block").orElse(Blocks.AIR).forGetter((flatLayerInfo) -> {
             return flatLayerInfo.getBlockState().getBlock();
         })).apply(instance, (BiFunction)(FlatLayerInfo::new));
     });
