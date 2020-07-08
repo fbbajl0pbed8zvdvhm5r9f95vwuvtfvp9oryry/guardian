@@ -12,6 +12,7 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
@@ -61,7 +62,13 @@ public class OceanRuinFeature extends StructureFeature<OceanRuinFeatureConfig> {
         }
 
         public void init(
-            ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, OceanRuinFeatureConfig oceanRuinFeatureConfig
+            DynamicRegistryManager dynamicRegistryManager,
+            ChunkGenerator chunkGenerator,
+            StructureManager structureManager,
+            int i,
+            int j,
+            Biome biome,
+            OceanRuinFeatureConfig oceanRuinFeatureConfig
         ) {
             int k = i * 16;
             int l = j * 16;

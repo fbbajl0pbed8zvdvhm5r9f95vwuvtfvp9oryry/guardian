@@ -29,7 +29,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.explosion.DefaultExplosionBehavior;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
 
@@ -126,12 +125,7 @@ public class RespawnAnchorBlock extends Block {
             public Optional<Float> getBlastResistance(Explosion explosion, BlockView worldx, BlockPos pos, BlockState blockState, FluidState fluidState) {
                 return pos.equals(explodedPos) && bl2
                     ? Optional.of(Blocks.WATER.getBlastResistance())
-                    : DefaultExplosionBehavior.INSTANCE.getBlastResistance(explosion, worldx, pos, blockState, fluidState);
-            }
-
-            @Override
-            public boolean canDestroyBlock(Explosion explosion, BlockView worldx, BlockPos pos, BlockState statex, float power) {
-                return DefaultExplosionBehavior.INSTANCE.canDestroyBlock(explosion, worldx, pos, statex, power);
+                    : super.getBlastResistance(explosion, worldx, pos, blockState, fluidState);
             }
         };
         world.createExplosion(

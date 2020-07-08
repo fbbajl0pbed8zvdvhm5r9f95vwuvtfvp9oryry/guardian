@@ -28,7 +28,7 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
         }
 
         if (sourceId == Long.MAX_VALUE) {
-            if (!this.lightStorage.method_15565(targetId)) {
+            if (!this.lightStorage.isTopmostBlock(targetId)) {
                 return 15;
             }
 
@@ -93,7 +93,7 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
 
     @Override
     protected void propagateLevel(long id, int level, boolean decrease) {
-        long l = ChunkSectionPos.fromGlobalPos(id);
+        long l = ChunkSectionPos.fromBlockPos(id);
         int i = BlockPos.unpackLongY(id);
         int j = ChunkSectionPos.getLocalCoord(i);
         int k = ChunkSectionPos.getSectionCoord(i);
@@ -103,7 +103,7 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
         } else {
             int n = 0;
 
-            while (!this.lightStorage.hasLight(ChunkSectionPos.offset(l, 0, -n - 1, 0)) && this.lightStorage.isAboveMinHeight(k - n - 1)) {
+            while (!this.lightStorage.hasSection(ChunkSectionPos.offset(l, 0, -n - 1, 0)) && this.lightStorage.isAboveMinHeight(k - n - 1)) {
                 n++;
             }
 
@@ -111,14 +111,14 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
         }
 
         long p = BlockPos.add(id, 0, -1 - m * 16, 0);
-        long q = ChunkSectionPos.fromGlobalPos(p);
-        if (l == q || this.lightStorage.hasLight(q)) {
+        long q = ChunkSectionPos.fromBlockPos(p);
+        if (l == q || this.lightStorage.hasSection(q)) {
             this.propagateLevel(id, p, level, decrease);
         }
 
         long r = BlockPos.offset(id, Direction.UP);
-        long s = ChunkSectionPos.fromGlobalPos(r);
-        if (l == s || this.lightStorage.hasLight(s)) {
+        long s = ChunkSectionPos.fromBlockPos(r);
+        if (l == s || this.lightStorage.hasSection(s)) {
             this.propagateLevel(id, r, level, decrease);
         }
 
@@ -127,13 +127,13 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
 
             do {
                 long u = BlockPos.add(id, direction.getOffsetX(), -t, direction.getOffsetZ());
-                long v = ChunkSectionPos.fromGlobalPos(u);
+                long v = ChunkSectionPos.fromBlockPos(u);
                 if (l == v) {
                     this.propagateLevel(id, u, level, decrease);
                     break;
                 }
 
-                if (this.lightStorage.hasLight(v)) {
+                if (this.lightStorage.hasSection(v)) {
                     this.propagateLevel(id, u, level, decrease);
                 }
             } while (++t <= m * 16);
@@ -154,22 +154,22 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
             }
         }
 
-        long l = ChunkSectionPos.fromGlobalPos(id);
-        ChunkNibbleArray chunkNibbleArray = this.lightStorage.getLightArray(l, true);
+        long l = ChunkSectionPos.fromBlockPos(id);
+        ChunkNibbleArray chunkNibbleArray = this.lightStorage.getLightSection(l, true);
 
         for (Direction direction : DIRECTIONS) {
             long m = BlockPos.offset(id, direction);
-            long n = ChunkSectionPos.fromGlobalPos(m);
+            long n = ChunkSectionPos.fromBlockPos(m);
             ChunkNibbleArray chunkNibbleArray2;
             if (l == n) {
                 chunkNibbleArray2 = chunkNibbleArray;
             } else {
-                chunkNibbleArray2 = this.lightStorage.getLightArray(n, true);
+                chunkNibbleArray2 = this.lightStorage.getLightSection(n, true);
             }
 
             if (chunkNibbleArray2 != null) {
                 if (m != excludedId) {
-                    int k = this.getPropagatedLevel(m, id, this.getCurrentLevelFromArray(chunkNibbleArray2, m));
+                    int k = this.getPropagatedLevel(m, id, this.getCurrentLevelFromSection(chunkNibbleArray2, m));
                     if (i > k) {
                         i = k;
                     }
@@ -180,19 +180,19 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
                 }
             } else if (direction != Direction.DOWN) {
                 for (m = BlockPos.removeChunkSectionLocalY(m);
-                    !this.lightStorage.hasLight(n) && !this.lightStorage.isAboveTopmostLightArray(n);
+                    !this.lightStorage.hasSection(n) && !this.lightStorage.isAtOrAboveTopmostSection(n);
                     m = BlockPos.add(m, 0, 16, 0)
                 ) {
                     n = ChunkSectionPos.offset(n, Direction.UP);
                 }
 
-                ChunkNibbleArray chunkNibbleArray4 = this.lightStorage.getLightArray(n, true);
+                ChunkNibbleArray chunkNibbleArray4 = this.lightStorage.getLightSection(n, true);
                 if (m != excludedId) {
                     int o;
                     if (chunkNibbleArray4 != null) {
-                        o = this.getPropagatedLevel(m, id, this.getCurrentLevelFromArray(chunkNibbleArray4, m));
+                        o = this.getPropagatedLevel(m, id, this.getCurrentLevelFromSection(chunkNibbleArray4, m));
                     } else {
-                        o = this.lightStorage.isLightEnabled(n) ? 0 : 15;
+                        o = this.lightStorage.isSectionEnabled(n) ? 0 : 15;
                     }
 
                     if (i > o) {
@@ -212,18 +212,18 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
     @Override
     protected void resetLevel(long id) {
         this.lightStorage.updateAll();
-        long l = ChunkSectionPos.fromGlobalPos(id);
-        if (this.lightStorage.hasLight(l)) {
+        long l = ChunkSectionPos.fromBlockPos(id);
+        if (this.lightStorage.hasSection(l)) {
             super.resetLevel(id);
         } else {
             for (id = BlockPos.removeChunkSectionLocalY(id);
-                !this.lightStorage.hasLight(l) && !this.lightStorage.isAboveTopmostLightArray(l);
+                !this.lightStorage.hasSection(l) && !this.lightStorage.isAtOrAboveTopmostSection(l);
                 id = BlockPos.add(id, 0, 16, 0)
             ) {
                 l = ChunkSectionPos.offset(l, Direction.UP);
             }
 
-            if (this.lightStorage.hasLight(l)) {
+            if (this.lightStorage.hasSection(l)) {
                 super.resetLevel(id);
             }
         }
@@ -231,8 +231,8 @@ public final class ChunkSkyLightProvider extends ChunkLightProvider<SkyLightStor
 
     @Environment(EnvType.CLIENT)
     @Override
-    public String method_22875(long l) {
-        return super.method_22875(l) + (this.lightStorage.isAboveTopmostLightArray(l) ? "*" : "");
+    public String displaySectionLevel(long sectionPos) {
+        return super.displaySectionLevel(sectionPos) + (this.lightStorage.isAtOrAboveTopmostSection(sectionPos) ? "*" : "");
     }
 }
 

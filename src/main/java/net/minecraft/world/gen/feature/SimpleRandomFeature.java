@@ -19,7 +19,7 @@ public class SimpleRandomFeature extends Feature<SimpleRandomFeatureConfig> {
         SimpleRandomFeatureConfig simpleRandomFeatureConfig
     ) {
         int i = random.nextInt(simpleRandomFeatureConfig.features.size());
-        ConfiguredFeature<?, ?> configuredFeature = simpleRandomFeatureConfig.features.get(i);
+        ConfiguredFeature<?, ?> configuredFeature = simpleRandomFeatureConfig.features.get(i).get();
         return configuredFeature.generate(serverWorldAccess, chunkGenerator, random, blockPos);
     }
 }

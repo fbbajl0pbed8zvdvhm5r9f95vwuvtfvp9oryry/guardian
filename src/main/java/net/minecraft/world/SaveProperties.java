@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.registry.RegistryTracker;
+import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.ServerWorldProperties;
@@ -54,7 +54,7 @@ public interface SaveProperties {
     @Environment(EnvType.CLIENT)
     LevelInfo getLevelInfo();
 
-    CompoundTag cloneWorldTag(RegistryTracker registryTracker, @Nullable CompoundTag compoundTag);
+    CompoundTag cloneWorldTag(DynamicRegistryManager dynamicRegistryManager, @Nullable CompoundTag compoundTag);
 
     boolean isHardcore();
 

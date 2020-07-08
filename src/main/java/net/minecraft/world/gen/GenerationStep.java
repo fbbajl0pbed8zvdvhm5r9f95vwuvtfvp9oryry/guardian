@@ -38,41 +38,17 @@ public class GenerationStep {
         }
     }
 
-    public enum Feature implements StringIdentifiable {
-        RAW_GENERATION("raw_generation"),
-        LAKES("lakes"),
-        LOCAL_MODIFICATIONS("local_modifications"),
-        UNDERGROUND_STRUCTURES("underground_structures"),
-        SURFACE_STRUCTURES("surface_structures"),
-        STRONGHOLDS("strongholds"),
-        UNDERGROUND_ORES("underground_ores"),
-        UNDERGROUND_DECORATION("underground_decoration"),
-        VEGETAL_DECORATION("vegetal_decoration"),
-        TOP_LAYER_MODIFICATION("top_layer_modification");
-
-        public static final Codec<GenerationStep.Feature> CODEC = StringIdentifiable.createCodec(
-            GenerationStep.Feature::values, GenerationStep.Feature::method_28547
-        );
-        private static final Map<String, GenerationStep.Feature> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(GenerationStep.Feature::getName, feature -> (GenerationStep.Feature)feature));
-        private final String name;
-
-        Feature(String name) {
-            this.name = name;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static GenerationStep.Feature method_28547(String string) {
-            return BY_NAME.get(string);
-        }
-
-        @Override
-        public String asString() {
-            return this.name;
-        }
+    public enum Feature {
+        RAW_GENERATION,
+        LAKES,
+        LOCAL_MODIFICATIONS,
+        UNDERGROUND_STRUCTURES,
+        SURFACE_STRUCTURES,
+        STRONGHOLDS,
+        UNDERGROUND_ORES,
+        UNDERGROUND_DECORATION,
+        VEGETAL_DECORATION,
+        TOP_LAYER_MODIFICATION;
     }
 }
 

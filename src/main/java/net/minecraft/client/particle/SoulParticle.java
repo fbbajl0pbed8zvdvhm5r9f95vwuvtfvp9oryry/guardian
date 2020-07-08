@@ -42,7 +42,6 @@ public class SoulParticle extends AbstractSlowingParticle {
         ) {
             SoulParticle soulParticle = new SoulParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
             soulParticle.setColorAlpha(1.0F);
-            soulParticle.setSprite(this.spriteProvider);
             return soulParticle;
         }
     }

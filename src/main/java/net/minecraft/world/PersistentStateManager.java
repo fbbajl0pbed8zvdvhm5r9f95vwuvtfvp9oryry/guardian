@@ -79,7 +79,10 @@ public class PersistentStateManager {
     public CompoundTag readTag(String id, int dataVersion) throws IOException {
         File file = this.getFile(id);
 
-        try (PushbackInputStream pushbackInputStream = new PushbackInputStream(new FileInputStream(file), 2)) {
+        try (
+            FileInputStream fileInputStream = new FileInputStream(file);
+            PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
+        ) {
             CompoundTag compoundTag;
             if (this.isCompressed(pushbackInputStream)) {
                 compoundTag = NbtIo.readCompressed(pushbackInputStream);

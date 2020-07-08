@@ -36,8 +36,8 @@ public class LightUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
         this.blockLightUpdates = Lists.newArrayList();
 
         for (int i = 0; i < 18; i++) {
-            ChunkNibbleArray chunkNibbleArray = lightingProvider.get(LightType.SKY).getLightArray(ChunkSectionPos.from(chunkPos, -1 + i));
-            ChunkNibbleArray chunkNibbleArray2 = lightingProvider.get(LightType.BLOCK).getLightArray(ChunkSectionPos.from(chunkPos, -1 + i));
+            ChunkNibbleArray chunkNibbleArray = lightingProvider.get(LightType.SKY).getLightSection(ChunkSectionPos.from(chunkPos, -1 + i));
+            ChunkNibbleArray chunkNibbleArray2 = lightingProvider.get(LightType.BLOCK).getLightSection(ChunkSectionPos.from(chunkPos, -1 + i));
             if (chunkNibbleArray != null) {
                 if (chunkNibbleArray.isUninitialized()) {
                     this.filledSkyLightMask |= 1 << i;
@@ -69,7 +69,7 @@ public class LightUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
 
         for (int i = 0; i < 18; i++) {
             if ((this.skyLightMask & 1 << i) != 0) {
-                ChunkNibbleArray chunkNibbleArray = lightProvider.get(LightType.SKY).getLightArray(ChunkSectionPos.from(pos, -1 + i));
+                ChunkNibbleArray chunkNibbleArray = lightProvider.get(LightType.SKY).getLightSection(ChunkSectionPos.from(pos, -1 + i));
                 if (chunkNibbleArray != null && !chunkNibbleArray.isUninitialized()) {
                     this.skyLightUpdates.add((byte[])chunkNibbleArray.asByteArray().clone());
                 } else {
@@ -81,7 +81,7 @@ public class LightUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
             }
 
             if ((this.blockLightMask & 1 << i) != 0) {
-                ChunkNibbleArray chunkNibbleArray2 = lightProvider.get(LightType.BLOCK).getLightArray(ChunkSectionPos.from(pos, -1 + i));
+                ChunkNibbleArray chunkNibbleArray2 = lightProvider.get(LightType.BLOCK).getLightSection(ChunkSectionPos.from(pos, -1 + i));
                 if (chunkNibbleArray2 != null && !chunkNibbleArray2.isUninitialized()) {
                     this.blockLightUpdates.add((byte[])chunkNibbleArray2.asByteArray().clone());
                 } else {

@@ -22,11 +22,9 @@ public class NetherForestVegetationFeature extends Feature<BlockPileFeatureConfi
     }
 
     public static boolean method_26264(WorldAccess worldAccess, Random random, BlockPos blockPos, BlockPileFeatureConfig blockPileFeatureConfig, int i, int j) {
-        for (Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
-            !block.isIn(BlockTags.NYLIUM) && blockPos.getY() > 0;
-            block = worldAccess.getBlockState(blockPos).getBlock()
-        ) {
-            blockPos = blockPos.down();
+        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
+        if (!block.isIn(BlockTags.NYLIUM)) {
+            return false;
         }
 
         int k = blockPos.getY();

@@ -21,10 +21,10 @@ public class OreFeature extends Feature<OreFeatureConfig> {
         float f = random.nextFloat() * (float) Math.PI;
         float g = oreFeatureConfig.size / 8.0F;
         int i = MathHelper.ceil((oreFeatureConfig.size / 16.0F * 2.0F + 1.0F) / 2.0F);
-        double d = blockPos.getX() + MathHelper.sin(f) * g;
-        double e = blockPos.getX() - MathHelper.sin(f) * g;
-        double h = blockPos.getZ() + MathHelper.cos(f) * g;
-        double j = blockPos.getZ() - MathHelper.cos(f) * g;
+        double d = blockPos.getX() + Math.sin(f) * g;
+        double e = blockPos.getX() - Math.sin(f) * g;
+        double h = blockPos.getZ() + Math.cos(f) * g;
+        double j = blockPos.getZ() - Math.cos(f) * g;
         int k = 2;
         double l = blockPos.getY() + random.nextInt(3) - 2;
         double m = blockPos.getY() + random.nextInt(3) - 2;
@@ -64,34 +64,35 @@ public class OreFeature extends Feature<OreFeatureConfig> {
         int j = 0;
         BitSet bitSet = new BitSet(size * i * size);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        double[] ds = new double[config.size * 4];
+        int k = config.size;
+        double[] ds = new double[k * 4];
 
-        for (int k = 0; k < config.size; k++) {
-            float f = (float)k / config.size;
+        for (int l = 0; l < k; l++) {
+            float f = (float)l / k;
             double d = MathHelper.lerp(f, startX, endX);
             double e = MathHelper.lerp(f, startY, endY);
             double g = MathHelper.lerp(f, startZ, endZ);
-            double h = random.nextDouble() * config.size / 16.0;
-            double l = ((MathHelper.sin((float) Math.PI * f) + 1.0F) * h + 1.0) / 2.0;
-            ds[k * 4 + 0] = d;
-            ds[k * 4 + 1] = e;
-            ds[k * 4 + 2] = g;
-            ds[k * 4 + 3] = l;
+            double h = random.nextDouble() * k / 16.0;
+            double m = ((MathHelper.sin((float) Math.PI * f) + 1.0F) * h + 1.0) / 2.0;
+            ds[l * 4 + 0] = d;
+            ds[l * 4 + 1] = e;
+            ds[l * 4 + 2] = g;
+            ds[l * 4 + 3] = m;
         }
 
-        for (int m = 0; m < config.size - 1; m++) {
-            if (!(ds[m * 4 + 3] <= 0.0)) {
-                for (int n = m + 1; n < config.size; n++) {
-                    if (!(ds[n * 4 + 3] <= 0.0)) {
-                        double o = ds[m * 4 + 0] - ds[n * 4 + 0];
-                        double p = ds[m * 4 + 1] - ds[n * 4 + 1];
-                        double q = ds[m * 4 + 2] - ds[n * 4 + 2];
-                        double r = ds[m * 4 + 3] - ds[n * 4 + 3];
-                        if (r * r > o * o + p * p + q * q) {
-                            if (r > 0.0) {
-                                ds[n * 4 + 3] = -1.0;
+        for (int n = 0; n < k - 1; n++) {
+            if (!(ds[n * 4 + 3] <= 0.0)) {
+                for (int o = n + 1; o < k; o++) {
+                    if (!(ds[o * 4 + 3] <= 0.0)) {
+                        double p = ds[n * 4 + 0] - ds[o * 4 + 0];
+                        double q = ds[n * 4 + 1] - ds[o * 4 + 1];
+                        double r = ds[n * 4 + 2] - ds[o * 4 + 2];
+                        double s = ds[n * 4 + 3] - ds[o * 4 + 3];
+                        if (s * s > p * p + q * q + r * r) {
+                            if (s > 0.0) {
+                                ds[o * 4 + 3] = -1.0;
                             } else {
-                                ds[m * 4 + 3] = -1.0;
+                                ds[n * 4 + 3] = -1.0;
                             }
                         }
                     }
@@ -99,33 +100,33 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             }
         }
 
-        for (int s = 0; s < config.size; s++) {
-            double t = ds[s * 4 + 3];
-            if (!(t < 0.0)) {
-                double u = ds[s * 4 + 0];
-                double v = ds[s * 4 + 1];
-                double w = ds[s * 4 + 2];
-                int ab = Math.max(MathHelper.floor(u - t), x);
-                int bb = Math.max(MathHelper.floor(v - t), y);
-                int cb = Math.max(MathHelper.floor(w - t), z);
-                int db = Math.max(MathHelper.floor(u + t), ab);
-                int eb = Math.max(MathHelper.floor(v + t), bb);
-                int fb = Math.max(MathHelper.floor(w + t), cb);
+        for (int t = 0; t < k; t++) {
+            double u = ds[t * 4 + 3];
+            if (!(u < 0.0)) {
+                double v = ds[t * 4 + 0];
+                double w = ds[t * 4 + 1];
+                double ab = ds[t * 4 + 2];
+                int bb = Math.max(MathHelper.floor(v - u), x);
+                int cb = Math.max(MathHelper.floor(w - u), y);
+                int db = Math.max(MathHelper.floor(ab - u), z);
+                int eb = Math.max(MathHelper.floor(v + u), bb);
+                int fb = Math.max(MathHelper.floor(w + u), cb);
+                int gb = Math.max(MathHelper.floor(ab + u), db);
 
-                for (int gb = ab; gb <= db; gb++) {
-                    double hb = (gb + 0.5 - u) / t;
-                    if (hb * hb < 1.0) {
-                        for (int ib = bb; ib <= eb; ib++) {
-                            double jb = (ib + 0.5 - v) / t;
-                            if (hb * hb + jb * jb < 1.0) {
-                                for (int kb = cb; kb <= fb; kb++) {
-                                    double lb = (kb + 0.5 - w) / t;
-                                    if (hb * hb + jb * jb + lb * lb < 1.0) {
-                                        int mb = gb - x + (ib - y) * size + (kb - z) * size * i;
-                                        if (!bitSet.get(mb)) {
-                                            bitSet.set(mb);
-                                            mutable.set(gb, ib, kb);
-                                            if (config.target.getCondition().test(world.getBlockState(mutable))) {
+                for (int hb = bb; hb <= eb; hb++) {
+                    double ib = (hb + 0.5 - v) / u;
+                    if (ib * ib < 1.0) {
+                        for (int jb = cb; jb <= fb; jb++) {
+                            double kb = (jb + 0.5 - w) / u;
+                            if (ib * ib + kb * kb < 1.0) {
+                                for (int lb = db; lb <= gb; lb++) {
+                                    double mb = (lb + 0.5 - ab) / u;
+                                    if (ib * ib + kb * kb + mb * mb < 1.0) {
+                                        int nb = hb - x + (jb - y) * size + (lb - z) * size * i;
+                                        if (!bitSet.get(nb)) {
+                                            bitSet.set(nb);
+                                            mutable.set(hb, jb, lb);
+                                            if (config.target.test(world.getBlockState(mutable), random)) {
                                                 world.setBlockState(mutable, config.state, 2);
                                                 j++;
                                             }

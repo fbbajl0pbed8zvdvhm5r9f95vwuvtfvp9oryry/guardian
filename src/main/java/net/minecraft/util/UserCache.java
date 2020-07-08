@@ -15,6 +15,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.ProfileLookupCallback;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -34,8 +35,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class UserCache {
+    private static final Logger field_25805 = LogManager.getLogger();
     private static boolean useRemote;
     private final Map<String, UserCache.Entry> byName = Maps.newConcurrentMap();
     private final Map<UUID, UserCache.Entry> byUuid = Maps.newConcurrentMap();
@@ -161,6 +165,10 @@ public class UserCache {
 
         try (Reader reader = Files.newReader(this.cacheFile, StandardCharsets.UTF_8)) {
             JsonArray jsonArray = this.gson.fromJson(reader, JsonArray.class);
+            if (jsonArray == null) {
+                return list;
+            }
+
             DateFormat dateFormat = method_30170();
             jsonArray.forEach(jsonElement -> {
                 UserCache.Entry entry = method_30167(jsonElement, dateFormat);
@@ -168,7 +176,9 @@ public class UserCache {
                     list.add(entry);
                 }
             });
-        } catch (IOException | JsonParseException var16) {
+        } catch (FileNotFoundException var19) {
+        } catch (IOException | JsonParseException exception) {
+            field_25805.warn("Failed to load profile cache {}", this.cacheFile, exception);
         }
 
         return list;

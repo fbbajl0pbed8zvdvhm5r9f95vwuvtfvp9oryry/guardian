@@ -594,7 +594,7 @@
         {pos: [3, 4, 5], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:spruce_planks", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/taiga/villagers", target: "minecraft:bottom"}},
         {pos: [2, 5, 4], state: "minecraft:purple_bed{part:head,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 5, 4], state: "minecraft:purple_bed{part:foot,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [4, 5, 4], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Items: [L;], Lock: "", LootTable: "minecraft:chests/village/village_taiga_house", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [4, 5, 4], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_taiga_house", LootTableSeed: 0L, id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

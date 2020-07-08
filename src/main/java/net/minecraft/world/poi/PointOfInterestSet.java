@@ -40,7 +40,7 @@ public class PointOfInterestSet {
                     )
                     .apply(instance, PointOfInterestSet::new)
             )
-            .withDefault(Util.method_29188("Failed to read POI section: ", LOGGER::error), () -> new PointOfInterestSet(runnable, false, ImmutableList.of()));
+            .orElseGet(Util.method_29188("Failed to read POI section: ", LOGGER::error), () -> new PointOfInterestSet(runnable, false, ImmutableList.of()));
     }
 
     public PointOfInterestSet(Runnable updateListener) {

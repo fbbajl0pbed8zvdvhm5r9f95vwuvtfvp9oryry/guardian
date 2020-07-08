@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.util.Monitor;
 import net.minecraft.client.util.VideoMode;
 import net.minecraft.client.util.Window;
-import net.minecraft.text.MutableText;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
@@ -45,10 +45,9 @@ public class FullScreenOption extends DoubleOption {
                 }
 
                 double d = doubleOption.get(gameOptions);
-                MutableText mutableText = doubleOption.getDisplayPrefix();
                 return d == -1.0
-                    ? mutableText.append(new TranslatableText("options.fullscreen.current"))
-                    : mutableText.append(monitor.getVideoMode((int)d).toString());
+                    ? doubleOption.method_30501(new TranslatableText("options.fullscreen.current"))
+                    : doubleOption.method_30501(new LiteralText(monitor.getVideoMode((int)d).toString()));
             }
         );
     }

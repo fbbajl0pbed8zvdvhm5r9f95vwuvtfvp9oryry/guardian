@@ -18,7 +18,7 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.dynamic.RegistryOps;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.registry.RegistryTracker;
+import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biomes;
@@ -52,8 +52,8 @@ public class AnvilLevelStorage {
 
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info("Total conversion count is {}", i);
-        RegistryTracker.Modifiable modifiable = RegistryTracker.create();
-        RegistryOps<Tag> registryOps = RegistryOps.of(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, modifiable);
+        DynamicRegistryManager.Impl impl = DynamicRegistryManager.create();
+        RegistryOps<Tag> registryOps = RegistryOps.of(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, impl);
         SaveProperties saveProperties = session.readLevelProperties(registryOps, DataPackSettings.SAFE_MODE);
         long l = saveProperties != null ? saveProperties.getGeneratorOptions().getSeed() : 0L;
         BiomeSource biomeSource;
@@ -63,11 +63,11 @@ public class AnvilLevelStorage {
             biomeSource = new VanillaLayeredBiomeSource(l, false, false);
         }
 
-        convertRegions(new File(file, "region"), list, biomeSource, 0, i, progressListener);
-        convertRegions(new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
-        convertRegions(new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
+        convertRegions(impl, new File(file, "region"), list, biomeSource, 0, i, progressListener);
+        convertRegions(impl, new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
+        convertRegions(impl, new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
         makeMcrLevelDatBackup(session);
-        session.method_27425(modifiable, saveProperties);
+        session.method_27425(impl, saveProperties);
         return true;
     }
 
@@ -83,25 +83,29 @@ public class AnvilLevelStorage {
         }
     }
 
-    private static void convertRegions(File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int currentCount, ProgressListener progressListener) {
+    private static void convertRegions(
+        DynamicRegistryManager.Impl impl, File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener
+    ) {
         for (File file2 : iterable) {
-            convertRegion(file, file2, biomeSource, i, currentCount, progressListener);
+            convertRegion(impl, file, file2, biomeSource, i, j, progressListener);
             i++;
-            int j = (int)Math.round(100.0 * i / currentCount);
-            progressListener.progressStagePercentage(j);
+            int k = (int)Math.round(100.0 * i / j);
+            progressListener.progressStagePercentage(k);
         }
     }
 
-    private static void convertRegion(File file, File baseFolder, BiomeSource biomeSource, int i, int progressStart, ProgressListener progressListener) {
-        String string = baseFolder.getName();
+    private static void convertRegion(
+        DynamicRegistryManager.Impl impl, File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener
+    ) {
+        String string = file2.getName();
 
         try (
-            RegionFile regionFile = new RegionFile(baseFolder, file, true);
+            RegionFile regionFile = new RegionFile(file2, file, true);
             RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"), file, true);
         ) {
-            for (int j = 0; j < 32; j++) {
-                for (int k = 0; k < 32; k++) {
-                    ChunkPos chunkPos = new ChunkPos(j, k);
+            for (int k = 0; k < 32; k++) {
+                for (int l = 0; l < 32; l++) {
+                    ChunkPos chunkPos = new ChunkPos(k, l);
                     if (regionFile.hasChunk(chunkPos) && !regionFile2.hasChunk(chunkPos)) {
                         CompoundTag compoundTag;
                         try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
@@ -121,7 +125,7 @@ public class AnvilLevelStorage {
                         CompoundTag compoundTag5 = new CompoundTag();
                         CompoundTag compoundTag6 = new CompoundTag();
                         compoundTag5.put("Level", compoundTag6);
-                        AlphaChunkIo.convertAlphaChunk(alphaChunk, compoundTag6, biomeSource);
+                        AlphaChunkIo.convertAlphaChunk(impl, alphaChunk, compoundTag6, biomeSource);
 
                         try (DataOutputStream dataOutputStream = regionFile2.getChunkOutputStream(chunkPos)) {
                             NbtIo.write(compoundTag5, dataOutputStream);
@@ -129,14 +133,14 @@ public class AnvilLevelStorage {
                     }
                 }
 
-                int l = (int)Math.round(100.0 * (i * 1024) / (progressStart * 1024));
-                int m = (int)Math.round(100.0 * ((j + 1) * 32 + i * 1024) / (progressStart * 1024));
-                if (m > l) {
-                    progressListener.progressStagePercentage(m);
+                int m = (int)Math.round(100.0 * (i * 1024) / (j * 1024));
+                int n = (int)Math.round(100.0 * ((k + 1) * 32 + i * 1024) / (j * 1024));
+                if (n > m) {
+                    progressListener.progressStagePercentage(n);
                 }
             }
         } catch (IOException iOException2) {
-            LOGGER.error("Failed to upgrade region file {}", baseFolder, iOException2);
+            LOGGER.error("Failed to upgrade region file {}", file2, iOException2);
         }
     }
 

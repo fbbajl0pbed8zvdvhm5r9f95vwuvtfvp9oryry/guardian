@@ -1,7 +1,6 @@
 package net.minecraft.world;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
@@ -44,8 +43,8 @@ public abstract class PersistentState {
             compoundTag.put("data", this.toTag(new CompoundTag()));
             compoundTag.putInt("DataVersion", SharedConstants.getGameVersion().getWorldVersion());
 
-            try (FileOutputStream fileOutputStream = new FileOutputStream(file)) {
-                NbtIo.writeCompressed(compoundTag, fileOutputStream);
+            try {
+                NbtIo.method_30614(compoundTag, file);
             } catch (IOException iOException) {
                 LOGGER.error("Could not save data {}", this, iOException);
             }

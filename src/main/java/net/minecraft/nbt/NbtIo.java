@@ -22,9 +22,21 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 
 public class NbtIo {
+    public static CompoundTag method_30613(File file) throws IOException {
+        try (InputStream inputStream = new FileInputStream(file)) {
+            return readCompressed(inputStream);
+        }
+    }
+
     public static CompoundTag readCompressed(InputStream stream) throws IOException {
         try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
             return read(dataInputStream, PositionTracker.DEFAULT);
+        }
+    }
+
+    public static void method_30614(CompoundTag compoundTag, File file) throws IOException {
+        try (OutputStream outputStream = new FileOutputStream(file)) {
+            writeCompressed(compoundTag, outputStream);
         }
     }
 
@@ -36,12 +48,11 @@ public class NbtIo {
 
     @Environment(EnvType.CLIENT)
     public static void write(CompoundTag tag, File file) throws IOException {
-        DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
-
-        try {
+        try (
+            FileOutputStream fileOutputStream = new FileOutputStream(file);
+            DataOutputStream dataOutputStream = new DataOutputStream(fileOutputStream);
+        ) {
             write(tag, dataOutputStream);
-        } finally {
-            dataOutputStream.close();
         }
     }
 
@@ -52,17 +63,16 @@ public class NbtIo {
             return null;
         }
 
-        DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
-
-        try {
+        try (
+            FileInputStream fileInputStream = new FileInputStream(file);
+            DataInputStream dataInputStream = new DataInputStream(fileInputStream);
+        ) {
             return read(dataInputStream, PositionTracker.DEFAULT);
-        } finally {
-            dataInputStream.close();
         }
     }
 
-    public static CompoundTag read(DataInputStream stream) throws IOException {
-        return read(stream, PositionTracker.DEFAULT);
+    public static CompoundTag read(DataInput dataInput) throws IOException {
+        return read(dataInput, PositionTracker.DEFAULT);
     }
 
     public static CompoundTag read(DataInput input, PositionTracker tracker) throws IOException {

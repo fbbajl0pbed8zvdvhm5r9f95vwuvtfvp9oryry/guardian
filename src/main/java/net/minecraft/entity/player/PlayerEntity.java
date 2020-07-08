@@ -1839,15 +1839,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.addTellClickEvent(mutableText);
     }
 
-    public Text getNameAndUuid() {
-        return new LiteralText("").append(this.getName()).append(" (").append(this.gameProfile.getId().toString()).append(")");
-    }
-
     private MutableText addTellClickEvent(MutableText component) {
         String string = this.getGameProfile().getName();
         return component.styled(
             style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " "))
-                .setHoverEvent(this.getHoverEvent())
+                .withHoverEvent(this.getHoverEvent())
                 .withInsertion(string)
         );
     }
@@ -1896,11 +1892,6 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public static UUID getOfflinePlayerUuid(String nickname) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nickname).getBytes(StandardCharsets.UTF_8));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
     }
 
     @Override
@@ -1957,9 +1948,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public void setFireTicks(int ticks) {
-        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
+    @Environment(EnvType.CLIENT)
+    public boolean isPartVisible(PlayerModelPart modelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1970,6 +1961,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean reducedDebugInfo) {
         this.reducedDebugInfo = reducedDebugInfo;
+    }
+
+    @Override
+    public void setFireTicks(int ticks) {
+        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Override

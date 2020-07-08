@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import java.util.Set;
+import net.minecraft.class_5428;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -15,8 +16,8 @@ public class LargeOakFoliagePlacer extends BlobFoliagePlacer {
         instance -> method_28838(instance).apply(instance, LargeOakFoliagePlacer::new)
     );
 
-    public LargeOakFoliagePlacer(int i, int j, int k, int l, int m) {
-        super(i, j, k, l, m, FoliagePlacerType.FANCY_FOLIAGE_PLACER);
+    public LargeOakFoliagePlacer(class_5428 lvt1, class_5428 lvt2, int i) {
+        super(lvt1, lvt2, i);
     }
 
     @Override

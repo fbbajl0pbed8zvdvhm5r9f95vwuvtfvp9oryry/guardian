@@ -265,7 +265,7 @@
         {pos: [4, 1, 2], state: "minecraft:orange_bed{part:head,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [5, 1, 6], state: "minecraft:orange_bed{part:head,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [5, 1, 7], state: "minecraft:orange_bed{part:foot,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [7, 1, 6], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [L;], Lock: "", LootTable: "minecraft:chests/village/village_savanna_house", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [7, 1, 6], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_savanna_house", LootTableSeed: 0L, id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [
