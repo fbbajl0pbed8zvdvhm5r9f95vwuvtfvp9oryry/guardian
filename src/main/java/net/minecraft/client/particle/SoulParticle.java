@@ -42,7 +42,6 @@ public class SoulParticle extends RisingParticle {
         ) {
             SoulParticle soulParticle = new SoulParticle(clientLevel, d, e, f, g, h, i, this.sprite);
             soulParticle.setAlpha(1.0F);
-            soulParticle.pickSprite(this.sprite);
             return soulParticle;
         }
     }

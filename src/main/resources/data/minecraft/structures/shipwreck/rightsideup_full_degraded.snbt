@@ -6870,7 +6870,7 @@
         },
         {
             nbt: {
-                Items: [L;],
+                Items: [],
                 Lock: "",
                 id: "minecraft:chest"
             },
@@ -6883,7 +6883,7 @@
         },
         {
             nbt: {
-                Items: [L;],
+                Items: [],
                 Lock: "",
                 id: "minecraft:chest"
             },
@@ -6954,7 +6954,7 @@
         },
         {
             nbt: {
-                Items: [L;],
+                Items: [],
                 Lock: "",
                 id: "minecraft:chest"
             },

@@ -389,7 +389,7 @@
         {pos: [7, 6, 10], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}"},
         {pos: [7, 6, 11], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:outer_left,facing:north}"},
         {pos: [0, 1, 6], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:smooth_stone_slab[type=bottom]", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [2, 2, 9], state: "minecraft:chest{waterlogged:false,facing:east,type:single}", nbt: {Items: [L;], LootTable: "minecraft:chests/village/village_weaponsmith", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [2, 2, 9], state: "minecraft:chest{waterlogged:false,facing:east,type:single}", nbt: {Items: [], LootTable: "minecraft:chests/village/village_weaponsmith", LootTableSeed: 0L, id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

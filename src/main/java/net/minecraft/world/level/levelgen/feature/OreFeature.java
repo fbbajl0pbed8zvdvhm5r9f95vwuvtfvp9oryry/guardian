@@ -20,10 +20,10 @@ public class OreFeature extends Feature<OreConfiguration> {
         float f = random.nextFloat() * (float) Math.PI;
         float g = oreConfiguration.size / 8.0F;
         int i = Mth.ceil((oreConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
-        double d = blockPos.getX() + Mth.sin(f) * g;
-        double e = blockPos.getX() - Mth.sin(f) * g;
-        double h = blockPos.getZ() + Mth.cos(f) * g;
-        double j = blockPos.getZ() - Mth.cos(f) * g;
+        double d = blockPos.getX() + Math.sin(f) * g;
+        double e = blockPos.getX() - Math.sin(f) * g;
+        double h = blockPos.getZ() + Math.cos(f) * g;
+        double j = blockPos.getZ() - Math.cos(f) * g;
         int k = 2;
         double l = blockPos.getY() + random.nextInt(3) - 2;
         double m = blockPos.getY() + random.nextInt(3) - 2;
@@ -63,34 +63,35 @@ public class OreFeature extends Feature<OreConfiguration> {
         int o = 0;
         BitSet bitSet = new BitSet(m * n * m);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        double[] ds = new double[oreConfiguration.size * 4];
+        int p = oreConfiguration.size;
+        double[] ds = new double[p * 4];
 
-        for (int p = 0; p < oreConfiguration.size; p++) {
-            float q = (float)p / oreConfiguration.size;
-            double r = Mth.lerp(q, d, e);
-            double s = Mth.lerp(q, h, i);
-            double t = Mth.lerp(q, f, g);
-            double u = random.nextDouble() * oreConfiguration.size / 16.0;
-            double v = ((Mth.sin((float) Math.PI * q) + 1.0F) * u + 1.0) / 2.0;
-            ds[p * 4 + 0] = r;
-            ds[p * 4 + 1] = s;
-            ds[p * 4 + 2] = t;
-            ds[p * 4 + 3] = v;
+        for (int q = 0; q < p; q++) {
+            float r = (float)q / p;
+            double s = Mth.lerp(r, d, e);
+            double t = Mth.lerp(r, h, i);
+            double u = Mth.lerp(r, f, g);
+            double v = random.nextDouble() * p / 16.0;
+            double w = ((Mth.sin((float) Math.PI * r) + 1.0F) * v + 1.0) / 2.0;
+            ds[q * 4 + 0] = s;
+            ds[q * 4 + 1] = t;
+            ds[q * 4 + 2] = u;
+            ds[q * 4 + 3] = w;
         }
 
-        for (int w = 0; w < oreConfiguration.size - 1; w++) {
-            if (!(ds[w * 4 + 3] <= 0.0)) {
-                for (int x = w + 1; x < oreConfiguration.size; x++) {
-                    if (!(ds[x * 4 + 3] <= 0.0)) {
-                        double y = ds[w * 4 + 0] - ds[x * 4 + 0];
-                        double z = ds[w * 4 + 1] - ds[x * 4 + 1];
-                        double ab = ds[w * 4 + 2] - ds[x * 4 + 2];
-                        double bb = ds[w * 4 + 3] - ds[x * 4 + 3];
-                        if (bb * bb > y * y + z * z + ab * ab) {
-                            if (bb > 0.0) {
-                                ds[x * 4 + 3] = -1.0;
+        for (int x = 0; x < p - 1; x++) {
+            if (!(ds[x * 4 + 3] <= 0.0)) {
+                for (int y = x + 1; y < p; y++) {
+                    if (!(ds[y * 4 + 3] <= 0.0)) {
+                        double z = ds[x * 4 + 0] - ds[y * 4 + 0];
+                        double ab = ds[x * 4 + 1] - ds[y * 4 + 1];
+                        double bb = ds[x * 4 + 2] - ds[y * 4 + 2];
+                        double cb = ds[x * 4 + 3] - ds[y * 4 + 3];
+                        if (cb * cb > z * z + ab * ab + bb * bb) {
+                            if (cb > 0.0) {
+                                ds[y * 4 + 3] = -1.0;
                             } else {
-                                ds[w * 4 + 3] = -1.0;
+                                ds[x * 4 + 3] = -1.0;
                             }
                         }
                     }
@@ -98,33 +99,33 @@ public class OreFeature extends Feature<OreConfiguration> {
             }
         }
 
-        for (int cb = 0; cb < oreConfiguration.size; cb++) {
-            double db = ds[cb * 4 + 3];
-            if (!(db < 0.0)) {
-                double eb = ds[cb * 4 + 0];
-                double fb = ds[cb * 4 + 1];
-                double gb = ds[cb * 4 + 2];
-                int hb = Math.max(Mth.floor(eb - db), j);
-                int ib = Math.max(Mth.floor(fb - db), k);
-                int jb = Math.max(Mth.floor(gb - db), l);
-                int kb = Math.max(Mth.floor(eb + db), hb);
-                int lb = Math.max(Mth.floor(fb + db), ib);
-                int mb = Math.max(Mth.floor(gb + db), jb);
+        for (int db = 0; db < p; db++) {
+            double eb = ds[db * 4 + 3];
+            if (!(eb < 0.0)) {
+                double fb = ds[db * 4 + 0];
+                double gb = ds[db * 4 + 1];
+                double hb = ds[db * 4 + 2];
+                int ib = Math.max(Mth.floor(fb - eb), j);
+                int jb = Math.max(Mth.floor(gb - eb), k);
+                int kb = Math.max(Mth.floor(hb - eb), l);
+                int lb = Math.max(Mth.floor(fb + eb), ib);
+                int mb = Math.max(Mth.floor(gb + eb), jb);
+                int nb = Math.max(Mth.floor(hb + eb), kb);
 
-                for (int nb = hb; nb <= kb; nb++) {
-                    double ob = (nb + 0.5 - eb) / db;
-                    if (ob * ob < 1.0) {
-                        for (int pb = ib; pb <= lb; pb++) {
-                            double qb = (pb + 0.5 - fb) / db;
-                            if (ob * ob + qb * qb < 1.0) {
-                                for (int rb = jb; rb <= mb; rb++) {
-                                    double sb = (rb + 0.5 - gb) / db;
-                                    if (ob * ob + qb * qb + sb * sb < 1.0) {
-                                        int tb = nb - j + (pb - k) * m + (rb - l) * m * n;
-                                        if (!bitSet.get(tb)) {
-                                            bitSet.set(tb);
-                                            mutableBlockPos.set(nb, pb, rb);
-                                            if (oreConfiguration.target.getPredicate().test(levelAccessor.getBlockState(mutableBlockPos))) {
+                for (int ob = ib; ob <= lb; ob++) {
+                    double pb = (ob + 0.5 - fb) / eb;
+                    if (pb * pb < 1.0) {
+                        for (int qb = jb; qb <= mb; qb++) {
+                            double rb = (qb + 0.5 - gb) / eb;
+                            if (pb * pb + rb * rb < 1.0) {
+                                for (int sb = kb; sb <= nb; sb++) {
+                                    double tb = (sb + 0.5 - hb) / eb;
+                                    if (pb * pb + rb * rb + tb * tb < 1.0) {
+                                        int ub = ob - j + (qb - k) * m + (sb - l) * m * n;
+                                        if (!bitSet.get(ub)) {
+                                            bitSet.set(ub);
+                                            mutableBlockPos.set(ob, qb, sb);
+                                            if (oreConfiguration.target.test(levelAccessor.getBlockState(mutableBlockPos), random)) {
                                                 levelAccessor.setBlock(mutableBlockPos, oreConfiguration.state, 2);
                                                 o++;
                                             }

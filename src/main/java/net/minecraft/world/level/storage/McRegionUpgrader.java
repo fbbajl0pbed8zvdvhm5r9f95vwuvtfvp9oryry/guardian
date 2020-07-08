@@ -62,9 +62,9 @@ public class McRegionUpgrader {
             biomeSource = new OverworldBiomeSource(l, false, false);
         }
 
-        convertRegions(new File(file, "region"), list, biomeSource, 0, i, progressListener);
-        convertRegions(new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
-        convertRegions(new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
+        convertRegions(registryHolder, new File(file, "region"), list, biomeSource, 0, i, progressListener);
+        convertRegions(registryHolder, new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
+        convertRegions(registryHolder, new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
         makeMcrLevelDatBackup(levelStorageAccess);
         levelStorageAccess.saveDataTag(registryHolder, worldData);
         return true;
@@ -82,16 +82,26 @@ public class McRegionUpgrader {
         }
     }
 
-    private static void convertRegions(File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
+    private static void convertRegions(
+        RegistryAccess.RegistryHolder registryHolder,
+        File file,
+        Iterable<File> iterable,
+        BiomeSource biomeSource,
+        int i,
+        int j,
+        ProgressListener progressListener
+    ) {
         for (File file2 : iterable) {
-            convertRegion(file, file2, biomeSource, i, j, progressListener);
+            convertRegion(registryHolder, file, file2, biomeSource, i, j, progressListener);
             i++;
             int k = (int)Math.round(100.0 * i / j);
             progressListener.progressStagePercentage(k);
         }
     }
 
-    private static void convertRegion(File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener) {
+    private static void convertRegion(
+        RegistryAccess.RegistryHolder registryHolder, File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener
+    ) {
         String string = file2.getName();
 
         try (
@@ -120,7 +130,7 @@ public class McRegionUpgrader {
                         CompoundTag compoundTag5 = new CompoundTag();
                         CompoundTag compoundTag6 = new CompoundTag();
                         compoundTag5.put("Level", compoundTag6);
-                        OldChunkStorage.convertToAnvilFormat(oldLevelChunk, compoundTag6, biomeSource);
+                        OldChunkStorage.convertToAnvilFormat(registryHolder, oldLevelChunk, compoundTag6, biomeSource);
 
                         try (DataOutputStream dataOutputStream = regionFile2.getChunkDataOutputStream(chunkPos)) {
                             NbtIo.write(compoundTag5, dataOutputStream);

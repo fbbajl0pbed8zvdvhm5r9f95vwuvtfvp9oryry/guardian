@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.phys.Vec3;
 
 public class BlockPattern {
     private final Predicate<BlockInWorld>[][][] pattern;
@@ -150,14 +149,6 @@ public class BlockPattern {
             return this.up;
         }
 
-        public int getWidth() {
-            return this.width;
-        }
-
-        public int getHeight() {
-            return this.height;
-        }
-
         public BlockInWorld getBlock(int i, int j, int k) {
             return this.cache.getUnchecked(BlockPattern.translateAndRotate(this.frontTopLeft, this.getForwards(), this.getUp(), i, j, k));
         }
@@ -165,58 +156,6 @@ public class BlockPattern {
         @Override
         public String toString() {
             return MoreObjects.toStringHelper(this).add("up", this.up).add("forwards", this.forwards).add("frontTopLeft", this.frontTopLeft).toString();
-        }
-
-        public BlockPattern.PortalInfo getPortalOutput(Direction direction, BlockPos blockPos, double d, Vec3 vec3, double e) {
-            Direction direction2 = this.getForwards();
-            Direction direction3 = direction2.getClockWise();
-            double f = this.getFrontTopLeft().getY() + 1 - d * this.getHeight();
-            double g;
-            double h;
-            if (direction3 == Direction.NORTH) {
-                g = blockPos.getX() + 0.5;
-                h = this.getFrontTopLeft().getZ() + 1 - (1.0 - e) * this.getWidth();
-            } else if (direction3 == Direction.SOUTH) {
-                g = blockPos.getX() + 0.5;
-                h = this.getFrontTopLeft().getZ() + (1.0 - e) * this.getWidth();
-            } else if (direction3 == Direction.WEST) {
-                g = this.getFrontTopLeft().getX() + 1 - (1.0 - e) * this.getWidth();
-                h = blockPos.getZ() + 0.5;
-            } else {
-                g = this.getFrontTopLeft().getX() + (1.0 - e) * this.getWidth();
-                h = blockPos.getZ() + 0.5;
-            }
-
-            double o;
-            double p;
-            if (direction2.getOpposite() == direction) {
-                o = vec3.x;
-                p = vec3.z;
-            } else if (direction2.getOpposite() == direction.getOpposite()) {
-                o = -vec3.x;
-                p = -vec3.z;
-            } else if (direction2.getOpposite() == direction.getClockWise()) {
-                o = -vec3.z;
-                p = vec3.x;
-            } else {
-                o = vec3.z;
-                p = -vec3.x;
-            }
-
-            int w = (direction2.get2DDataValue() - direction.getOpposite().get2DDataValue()) * 90;
-            return new BlockPattern.PortalInfo(new Vec3(g, f, h), new Vec3(o, vec3.y, p), w);
-        }
-    }
-
-    public static class PortalInfo {
-        public final Vec3 pos;
-        public final Vec3 speed;
-        public final int angle;
-
-        public PortalInfo(Vec3 vec3, Vec3 vec32, int i) {
-            this.pos = vec3;
-            this.speed = vec32;
-            this.angle = i;
         }
     }
 }

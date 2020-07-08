@@ -39,6 +39,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -357,20 +358,116 @@ public class Util {
         return is[random.nextInt(is.length)];
     }
 
+    private static BooleanSupplier createRenamer(final Path path, final Path path2) {
+        return new BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                try {
+                    Files.move(path, path2);
+                    return true;
+                } catch (IOException iOException) {
+                    Util.LOGGER.error("Failed to rename", iOException);
+                    return false;
+                }
+            }
+
+            @Override
+            public String toString() {
+                return "rename " + path + " to " + path2;
+            }
+        };
+    }
+
+    private static BooleanSupplier createDeleter(final Path path) {
+        return new BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                try {
+                    Files.deleteIfExists(path);
+                    return true;
+                } catch (IOException iOException) {
+                    Util.LOGGER.warn("Failed to delete", iOException);
+                    return false;
+                }
+            }
+
+            @Override
+            public String toString() {
+                return "delete old " + path;
+            }
+        };
+    }
+
+    private static BooleanSupplier createFileDeletedCheck(final Path path) {
+        return new BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                return !Files.exists(path);
+            }
+
+            @Override
+            public String toString() {
+                return "verify that " + path + " is deleted";
+            }
+        };
+    }
+
+    private static BooleanSupplier createFileCreatedCheck(final Path path) {
+        return new BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                return Files.isRegularFile(path);
+            }
+
+            @Override
+            public String toString() {
+                return "verify that " + path + " is present";
+            }
+        };
+    }
+
+    private static boolean executeInSequence(BooleanSupplier... booleanSuppliers) {
+        for (BooleanSupplier booleanSupplier : booleanSuppliers) {
+            if (!booleanSupplier.getAsBoolean()) {
+                LOGGER.warn("Failed to execute {}", booleanSupplier);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean runWithRetries(int i, String string, BooleanSupplier... booleanSuppliers) {
+        for (int j = 0; j < i; j++) {
+            if (executeInSequence(booleanSuppliers)) {
+                return true;
+            }
+
+            LOGGER.error("Failed to {}, retrying {}/{}", string, j, i);
+        }
+
+        LOGGER.error("Failed to {}, aborting, progress might be lost", string);
+        return false;
+    }
+
     public static void safeReplaceFile(File file, File file2, File file3) {
-        if (file3.exists()) {
-            file3.delete();
-        }
+        safeReplaceFile(file.toPath(), file2.toPath(), file3.toPath());
+    }
 
-        file.renameTo(file3);
-        if (file.exists()) {
-            file.delete();
+    public static void safeReplaceFile(Path path, Path path2, Path path3) {
+        int i = 10;
+        if (!Files.exists(path)
+            || runWithRetries(10, "create backup " + path3, createDeleter(path3), createRenamer(path, path3), createFileCreatedCheck(path3))) {
+            if (runWithRetries(10, "remove old " + path, createDeleter(path), createFileDeletedCheck(path))) {
+                if (!runWithRetries(10, "replace " + path + " with " + path2, createRenamer(path2, path), createFileCreatedCheck(path))) {
+                    runWithRetries(10, "restore " + path + " from " + path3, createRenamer(path3, path), createFileCreatedCheck(path));
+                }
+            }
         }
+    }
 
-        file2.renameTo(file);
-        if (file2.exists()) {
-            file2.delete();
-        }
+    public static Consumer<String> prefix(String string, Consumer<String> consumer) {
+        return string2 -> consumer.accept(string + string2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -392,10 +489,6 @@ public class Util {
         }
 
         return i;
-    }
-
-    public static Consumer<String> prefix(String string, Consumer<String> consumer) {
-        return string2 -> consumer.accept(string + string2);
     }
 
     public static DataResult<int[]> fixedSize(IntStream intStream, int i) {
@@ -435,10 +528,10 @@ public class Util {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String sanitizeResourceName(String string) {
+    public static String sanitizeName(String string, CharPredicate charPredicate) {
         return string.toLowerCase(Locale.ROOT)
             .chars()
-            .mapToObj(i -> ResourceLocation.isAllowedInResourceLocation((char)i) ? Character.toString((char)i) : "_")
+            .mapToObj(i -> charPredicate.test((char)i) ? Character.toString((char)i) : "_")
             .collect(Collectors.joining());
     }
 

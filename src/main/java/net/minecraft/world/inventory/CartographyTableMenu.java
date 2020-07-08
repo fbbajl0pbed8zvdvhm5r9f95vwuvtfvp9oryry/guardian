@@ -15,7 +15,6 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class CartographyTableMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
-    private boolean quickMoved;
     private long lastSoundTime;
     public final Container container = new SimpleContainer(2) {
         @Override
@@ -59,32 +58,9 @@ public class CartographyTableMenu extends AbstractContainerMenu {
             }
 
             @Override
-            public ItemStack remove(int i) {
-                ItemStack itemStack = super.remove(i);
-                ItemStack itemStack2 = containerLevelAccess.<ItemStack>evaluate((level, blockPos) -> {
-                    if (!CartographyTableMenu.this.quickMoved && CartographyTableMenu.this.container.getItem(1).getItem() == Items.GLASS_PANE) {
-                        ItemStack itemStack2x = MapItem.lockMap(level, CartographyTableMenu.this.container.getItem(0));
-                        if (itemStack2x != null) {
-                            itemStack2x.setCount(1);
-                            return itemStack2x;
-                        }
-                    }
-
-                    return itemStack;
-                }).orElse(itemStack);
-                CartographyTableMenu.this.container.removeItem(0, 1);
-                CartographyTableMenu.this.container.removeItem(1, 1);
-                return itemStack2;
-            }
-
-            @Override
-            protected void onQuickCraft(ItemStack itemStack, int ix) {
-                this.remove(ix);
-                super.onQuickCraft(itemStack, ix);
-            }
-
-            @Override
             public ItemStack onTake(Player player, ItemStack itemStack) {
+                CartographyTableMenu.this.slots.get(0).remove(1);
+                CartographyTableMenu.this.slots.get(1).remove(1);
                 itemStack.getItem().onCraftedBy(itemStack, player.level, player);
                 containerLevelAccess.execute((level, blockPos) -> {
                     long l = level.getGameTime();
@@ -141,6 +117,7 @@ public class CartographyTableMenu extends AbstractContainerMenu {
                 } else if (item == Items.GLASS_PANE && !mapItemSavedData.locked) {
                     itemStack4 = itemStack.copy();
                     itemStack4.setCount(1);
+                    itemStack4.getOrCreateTag().putBoolean("map_to_lock", true);
                     this.broadcastChanges();
                 } else {
                     if (item != Items.MAP) {
@@ -177,18 +154,6 @@ public class CartographyTableMenu extends AbstractContainerMenu {
             Item item = itemStack3.getItem();
             itemStack = itemStack3.copy();
             if (i == 2) {
-                if (this.container.getItem(1).getItem() == Items.GLASS_PANE) {
-                    itemStack3 = this.access.<ItemStack>evaluate((level, blockPos) -> {
-                        ItemStack itemStack2x = MapItem.lockMap(level, this.container.getItem(0));
-                        if (itemStack2x != null) {
-                            itemStack2x.setCount(1);
-                            return itemStack2x;
-                        } else {
-                            return itemStack2;
-                        }
-                    }).orElse(itemStack3);
-                }
-
                 item.onCraftedBy(itemStack3, player.level, player);
                 if (!this.moveItemStackTo(itemStack3, 3, 39, true)) {
                     return ItemStack.EMPTY;
@@ -224,9 +189,7 @@ public class CartographyTableMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
 
-            this.quickMoved = true;
             slot.onTake(player, itemStack3);
-            this.quickMoved = false;
             this.broadcastChanges();
         }
 
