@@ -347,8 +347,8 @@
         {pos: [7, 8, 6], state: "minecraft:acacia_stairs{half:bottom,waterlogged:false,shape:outer_left,facing:north}"},
         {pos: [10, 0, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/common/butcher_animals", target: "minecraft:bottom"}},
         {pos: [0, 1, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:acacia_stairs[facing=east]", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [6, 4, 5], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [L;], Lock: "", LootTable: "minecraft:chests/village/village_butcher", LootTableSeed: 0L, id: "minecraft:chest"}},
-        {pos: [8, 4, 3], state: "minecraft:smoker{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [L;], RecipesUsed: {}, id: "minecraft:smoker"}}
+        {pos: [6, 4, 5], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_butcher", LootTableSeed: 0L, id: "minecraft:chest"}},
+        {pos: [8, 4, 3], state: "minecraft:smoker{lit:false,facing:east}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:smoker"}}
     ],
     entities: [],
     palette: [

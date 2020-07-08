@@ -80,7 +80,10 @@ public class DimensionDataStorage {
     public CompoundTag readTagFromDisk(String string, int i) throws IOException {
         File file = this.getDataFile(string);
 
-        try (PushbackInputStream pushbackInputStream = new PushbackInputStream(new FileInputStream(file), 2)) {
+        try (
+            FileInputStream fileInputStream = new FileInputStream(file);
+            PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
+        ) {
             CompoundTag compoundTag;
             if (this.isGzip(pushbackInputStream)) {
                 compoundTag = NbtIo.readCompressed(pushbackInputStream);

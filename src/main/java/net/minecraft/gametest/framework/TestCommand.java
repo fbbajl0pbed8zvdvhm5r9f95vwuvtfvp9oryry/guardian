@@ -479,8 +479,11 @@ public class TestCommand {
             BufferedReader bufferedReader = Files.newBufferedReader(path);
             String string2 = IOUtils.toString(bufferedReader);
             Files.createDirectories(path2.getParent());
-            OutputStream outputStream = Files.newOutputStream(path2);
-            NbtIo.writeCompressed(TagParser.parseTag(string2), outputStream);
+
+            try (OutputStream outputStream = Files.newOutputStream(path2)) {
+                NbtIo.writeCompressed(TagParser.parseTag(string2), outputStream);
+            }
+
             say(commandSourceStack, "Imported to " + path2.toAbsolutePath());
             return 0;
         } catch (IOException | CommandSyntaxException exception) {

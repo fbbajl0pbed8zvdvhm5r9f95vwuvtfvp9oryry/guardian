@@ -1806,10 +1806,6 @@ public abstract class Player extends LivingEntity {
         return this.decorateDisplayNameComponent(mutableComponent);
     }
 
-    public Component getDisplayNameWithUuid() {
-        return new TextComponent("").append(this.getName()).append(" (").append(this.gameProfile.getId().toString()).append(")");
-    }
-
     private MutableComponent decorateDisplayNameComponent(MutableComponent mutableComponent) {
         String string = this.getGameProfile().getName();
         return mutableComponent.withStyle(
@@ -1863,11 +1859,6 @@ public abstract class Player extends LivingEntity {
 
     public static UUID createPlayerUUID(String string) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
     }
 
     @Override
@@ -1924,9 +1915,9 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Override
-    public void setRemainingFireTicks(int i) {
-        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1937,6 +1928,11 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
+    }
+
+    @Override
+    public void setRemainingFireTicks(int i) {
+        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     @Override

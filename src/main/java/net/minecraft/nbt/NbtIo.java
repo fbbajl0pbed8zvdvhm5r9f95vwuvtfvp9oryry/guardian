@@ -22,9 +22,21 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 
 public class NbtIo {
+    public static CompoundTag readCompressed(File file) throws IOException {
+        try (InputStream inputStream = new FileInputStream(file)) {
+            return readCompressed(inputStream);
+        }
+    }
+
     public static CompoundTag readCompressed(InputStream inputStream) throws IOException {
         try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)))) {
             return read(dataInputStream, NbtAccounter.UNLIMITED);
+        }
+    }
+
+    public static void writeCompressed(CompoundTag compoundTag, File file) throws IOException {
+        try (OutputStream outputStream = new FileOutputStream(file)) {
+            writeCompressed(compoundTag, outputStream);
         }
     }
 
@@ -36,12 +48,11 @@ public class NbtIo {
 
     @Environment(EnvType.CLIENT)
     public static void write(CompoundTag compoundTag, File file) throws IOException {
-        DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
-
-        try {
+        try (
+            FileOutputStream fileOutputStream = new FileOutputStream(file);
+            DataOutputStream dataOutputStream = new DataOutputStream(fileOutputStream);
+        ) {
             write(compoundTag, dataOutputStream);
-        } finally {
-            dataOutputStream.close();
         }
     }
 
@@ -52,17 +63,16 @@ public class NbtIo {
             return null;
         }
 
-        DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
-
-        try {
+        try (
+            FileInputStream fileInputStream = new FileInputStream(file);
+            DataInputStream dataInputStream = new DataInputStream(fileInputStream);
+        ) {
             return read(dataInputStream, NbtAccounter.UNLIMITED);
-        } finally {
-            dataInputStream.close();
         }
     }
 
-    public static CompoundTag read(DataInputStream dataInputStream) throws IOException {
-        return read(dataInputStream, NbtAccounter.UNLIMITED);
+    public static CompoundTag read(DataInput dataInput) throws IOException {
+        return read(dataInput, NbtAccounter.UNLIMITED);
     }
 
     public static CompoundTag read(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {

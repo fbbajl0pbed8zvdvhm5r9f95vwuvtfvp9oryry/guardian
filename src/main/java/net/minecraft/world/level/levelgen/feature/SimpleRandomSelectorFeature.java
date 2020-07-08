@@ -20,7 +20,7 @@ public class SimpleRandomSelectorFeature extends Feature<SimpleRandomFeatureConf
         SimpleRandomFeatureConfiguration simpleRandomFeatureConfiguration
     ) {
         int i = random.nextInt(simpleRandomFeatureConfiguration.features.size());
-        ConfiguredFeature<?, ?> configuredFeature = simpleRandomFeatureConfiguration.features.get(i);
+        ConfiguredFeature<?, ?> configuredFeature = simpleRandomFeatureConfiguration.features.get(i).get();
         return configuredFeature.place(worldGenLevel, chunkGenerator, random, blockPos);
     }
 }
