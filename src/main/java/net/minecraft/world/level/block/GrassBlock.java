@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.AbstractFlowerFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.DecoratedFeatureConfiguration;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableBlock {
     public GrassBlock(BlockBehaviour.Properties properties) {
@@ -57,8 +56,9 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
                         continue;
                     }
 
-                    ConfiguredFeature<?, ?> configuredFeature = ((DecoratedFeatureConfiguration)list.get(0).config).feature.get();
-                    blockState4 = ((AbstractFlowerFeature)configuredFeature.feature).getRandomFlower(random, blockPos3, configuredFeature.config);
+                    ConfiguredFeature<?, ?> configuredFeature = list.get(0);
+                    AbstractFlowerFeature abstractFlowerFeature = (AbstractFlowerFeature)configuredFeature.feature;
+                    blockState4 = abstractFlowerFeature.getRandomFlower(random, blockPos3, configuredFeature.config());
                 } else {
                     blockState4 = blockState2;
                 }
