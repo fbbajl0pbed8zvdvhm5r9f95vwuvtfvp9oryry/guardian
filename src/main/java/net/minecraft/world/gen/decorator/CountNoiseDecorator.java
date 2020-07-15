@@ -7,16 +7,16 @@ import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 
-public class CountNoiseDecorator extends Decorator<NoiseHeightmapDecoratorConfig> {
-    public CountNoiseDecorator(Codec<NoiseHeightmapDecoratorConfig> codec) {
+public class CountNoiseDecorator extends Decorator<CountNoiseDecoratorConfig> {
+    public CountNoiseDecorator(Codec<CountNoiseDecoratorConfig> codec) {
         super(codec);
     }
 
     public Stream<BlockPos> getPositions(
-        DecoratorContext decoratorContext, Random random, NoiseHeightmapDecoratorConfig noiseHeightmapDecoratorConfig, BlockPos blockPos
+        DecoratorContext decoratorContext, Random random, CountNoiseDecoratorConfig countNoiseDecoratorConfig, BlockPos blockPos
     ) {
         double d = Biome.FOLIAGE_NOISE.sample(blockPos.getX() / 200.0, blockPos.getZ() / 200.0, false);
-        int i = d < noiseHeightmapDecoratorConfig.noiseLevel ? noiseHeightmapDecoratorConfig.belowNoise : noiseHeightmapDecoratorConfig.aboveNoise;
+        int i = d < countNoiseDecoratorConfig.noiseLevel ? countNoiseDecoratorConfig.belowNoise : countNoiseDecoratorConfig.aboveNoise;
         return IntStream.range(0, i).mapToObj(ix -> blockPos);
     }
 }

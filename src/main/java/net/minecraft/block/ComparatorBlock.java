@@ -86,7 +86,7 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
 
     @Nullable
     private ItemFrameEntity getAttachedItemFrame(World world, Direction facing, BlockPos pos) {
-        List<ItemFrameEntity> list = world.getEntities(
+        List<ItemFrameEntity> list = world.getEntitiesByClass(
             ItemFrameEntity.class,
             new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1),
             itemFrameEntity -> itemFrameEntity != null && itemFrameEntity.getHorizontalFacing() == facing

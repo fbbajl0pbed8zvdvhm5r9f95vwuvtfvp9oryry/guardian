@@ -3,8 +3,8 @@ package net.minecraft.client.realms.gui.screen;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4379$class_5344;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
@@ -90,15 +90,37 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class BackupInfoList extends AlwaysSelectedEntryListWidget<class_4379$class_5344> {
+    class BackupInfoList extends AlwaysSelectedEntryListWidget<RealmsBackupInfoScreen.BackupInfoListEntry> {
         public BackupInfoList(MinecraftClient minecraftClient) {
             super(minecraftClient, RealmsBackupInfoScreen.this.width, RealmsBackupInfoScreen.this.height, 32, RealmsBackupInfoScreen.this.height - 64, 36);
             this.setRenderSelection(false);
             if (RealmsBackupInfoScreen.this.backup.changeList != null) {
                 RealmsBackupInfoScreen.this.backup
                     .changeList
-                    .forEach((string, string2) -> this.addEntry(new class_4379$class_5344(RealmsBackupInfoScreen.this, string, string2)));
+                    .forEach((key, value) -> this.addEntry(RealmsBackupInfoScreen.this.new BackupInfoListEntry(key, value)));
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class BackupInfoListEntry extends AlwaysSelectedEntryListWidget.Entry<RealmsBackupInfoScreen.BackupInfoListEntry> {
+        private final String key;
+        private final String value;
+
+        public BackupInfoListEntry(String key, String value) {
+            this.key = key;
+            this.value = value;
+        }
+
+        @Override
+        public void render(
+            MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+        ) {
+            TextRenderer textRenderer = RealmsBackupInfoScreen.this.client.textRenderer;
+            RealmsBackupInfoScreen.this.drawStringWithShadow(matrices, textRenderer, this.key, x, y, 10526880);
+            RealmsBackupInfoScreen.this.drawTextWithShadow(
+                matrices, textRenderer, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), x, y + 12, 16777215
+            );
         }
     }
 }

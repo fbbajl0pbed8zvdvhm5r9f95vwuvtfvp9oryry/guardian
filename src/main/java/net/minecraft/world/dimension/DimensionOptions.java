@@ -106,11 +106,11 @@ public final class DimensionOptions {
         if (entry2.getValue().getChunkGenerator() instanceof SurfaceChunkGenerator && entry3.getValue().getChunkGenerator() instanceof SurfaceChunkGenerator) {
             SurfaceChunkGenerator surfaceChunkGenerator = (SurfaceChunkGenerator)entry2.getValue().getChunkGenerator();
             SurfaceChunkGenerator surfaceChunkGenerator2 = (SurfaceChunkGenerator)entry3.getValue().getChunkGenerator();
-            if (!surfaceChunkGenerator.method_28548(seed, ChunkGeneratorType.Preset.NETHER)) {
+            if (!surfaceChunkGenerator.method_28548(seed, ChunkGeneratorType.field_26357)) {
                 return false;
             }
 
-            if (!surfaceChunkGenerator2.method_28548(seed, ChunkGeneratorType.Preset.END)) {
+            if (!surfaceChunkGenerator2.method_28548(seed, ChunkGeneratorType.field_26358)) {
                 return false;
             }
 

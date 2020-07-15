@@ -6,8 +6,14 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardWatchEventKinds;
+import java.nio.file.WatchEvent;
+import java.nio.file.WatchKey;
+import java.nio.file.WatchService;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -16,7 +22,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5375$class_5426;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -45,11 +50,11 @@ public class AbstractPackScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Text DROP_INFO = new TranslatableText("pack.dropInfo").formatted(Formatting.DARK_GRAY);
     private static final Text FOLDER_INFO = new TranslatableText("pack.folderInfo");
-    private static final Identifier field_25786 = new Identifier("textures/misc/unknown_pack.png");
+    private static final Identifier UNKNOWN_PACK = new Identifier("textures/misc/unknown_pack.png");
     private final ResourcePackOrganizer organizer;
     private final Screen parent;
     @Nullable
-    private class_5375$class_5426 field_25787;
+    private AbstractPackScreen.DirectoryWatcher directoryWatcher;
     private long field_25788;
     private PackListWidget availablePackList;
     private PackListWidget selectedPackList;
@@ -64,21 +69,21 @@ public class AbstractPackScreen extends Screen {
         this.parent = screen;
         this.organizer = new ResourcePackOrganizer(this::updatePackLists, this::method_30287, resourcePackManager, consumer);
         this.field_25474 = file;
-        this.field_25787 = class_5375$class_5426.method_30293(file);
+        this.directoryWatcher = AbstractPackScreen.DirectoryWatcher.create(file);
     }
 
     @Override
     public void onClose() {
         this.organizer.apply();
         this.client.openScreen(this.parent);
-        this.method_30291();
+        this.closeDirectoryWatcher();
     }
 
-    private void method_30291() {
-        if (this.field_25787 != null) {
+    private void closeDirectoryWatcher() {
+        if (this.directoryWatcher != null) {
             try {
-                this.field_25787.close();
-                this.field_25787 = null;
+                this.directoryWatcher.close();
+                this.directoryWatcher = null;
             } catch (Exception var2) {
             }
         }
@@ -104,24 +109,24 @@ public class AbstractPackScreen extends Screen {
         this.selectedPackList = new PackListWidget(this.client, 200, this.height, new TranslatableText("pack.selected.title"));
         this.selectedPackList.setLeftPos(this.width / 2 + 4);
         this.children.add(this.selectedPackList);
-        this.method_29680();
+        this.refresh();
     }
 
     @Override
     public void tick() {
-        if (this.field_25787 != null) {
+        if (this.directoryWatcher != null) {
             try {
-                if (this.field_25787.method_30292()) {
+                if (this.directoryWatcher.pollForChange()) {
                     this.field_25788 = 20L;
                 }
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to poll for directory {} changes, stopping", this.field_25474);
-                this.method_30291();
+                this.closeDirectoryWatcher();
             }
         }
 
         if (this.field_25788 > 0L && --this.field_25788 == 0L) {
-            this.method_29680();
+            this.refresh();
         }
     }
 
@@ -136,8 +141,8 @@ public class AbstractPackScreen extends Screen {
         packs.forEach(pack -> widget.children().add(new PackListWidget.ResourcePackEntry(this.client, widget, this, pack)));
     }
 
-    private void method_29680() {
-        this.organizer.method_29981();
+    private void refresh() {
+        this.organizer.refresh();
         this.updatePackLists();
         this.field_25788 = 0L;
         this.field_25789.clear();
@@ -159,7 +164,7 @@ public class AbstractPackScreen extends Screen {
             try (Stream<Path> stream = Files.walk(path2)) {
                 stream.forEach(path3 -> {
                     try {
-                        Util.method_29775(path2.getParent(), path, path3);
+                        Util.relativeCopy(path2.getParent(), path, path3);
                     } catch (IOException iOException) {
                         LOGGER.warn("Failed to copy datapack file  from {} to {}", path3, path, iOExceptionx);
                         mutableBoolean.setTrue();
@@ -181,7 +186,7 @@ public class AbstractPackScreen extends Screen {
         this.client.openScreen(new ConfirmScreen(bl -> {
             if (bl) {
                 method_29669(this.client, paths, this.field_25474.toPath());
-                this.method_29680();
+                this.refresh();
             }
 
             this.client.openScreen(this);
@@ -195,7 +200,8 @@ public class AbstractPackScreen extends Screen {
         ) {
             String string = resourcePackProfile.getName();
             Identifier identifier = new Identifier(
-                "minecraft", "pack/" + Util.method_30309(string, Identifier::method_29184) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+                "minecraft",
+                "pack/" + Util.replaceInvalidChars(string, Identifier::isPathCharacterValid) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
             );
             NativeImage nativeImage = NativeImage.read(inputStream);
             textureManager.registerTexture(identifier, new NativeImageBackedTexture(nativeImage));
@@ -205,12 +211,78 @@ public class AbstractPackScreen extends Screen {
             LOGGER.warn("Failed to load icon from pack {}", resourcePackProfile.getName(), exception);
         }
 
-        return field_25786;
+        return UNKNOWN_PACK;
     }
 
     private Identifier method_30287(ResourcePackProfile resourcePackProfile) {
         return this.field_25789
             .computeIfAbsent(resourcePackProfile.getName(), string -> this.method_30289(this.client.getTextureManager(), resourcePackProfile));
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DirectoryWatcher implements AutoCloseable {
+        private final WatchService watchService;
+        private final Path path;
+
+        public DirectoryWatcher(File file) throws IOException {
+            this.path = file.toPath();
+            this.watchService = this.path.getFileSystem().newWatchService();
+
+            try {
+                this.watchDirectory(this.path);
+
+                try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(this.path)) {
+                    for (Path path : directoryStream) {
+                        if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+                            this.watchDirectory(path);
+                        }
+                    }
+                }
+            } catch (Exception exception) {
+                this.watchService.close();
+                throw exception;
+            }
+        }
+
+        @Nullable
+        public static AbstractPackScreen.DirectoryWatcher create(File file) {
+            try {
+                return new AbstractPackScreen.DirectoryWatcher(file);
+            } catch (IOException iOException) {
+                AbstractPackScreen.LOGGER.warn("Failed to initialize pack directory {} monitoring", file, iOException);
+                return null;
+            }
+        }
+
+        private void watchDirectory(Path path) throws IOException {
+            path.register(this.watchService, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY);
+        }
+
+        public boolean pollForChange() throws IOException {
+            boolean bl = false;
+
+            WatchKey watchKey;
+            while ((watchKey = this.watchService.poll()) != null) {
+                for (WatchEvent<?> watchEvent : watchKey.pollEvents()) {
+                    bl = true;
+                    if (watchKey.watchable() == this.path && watchEvent.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
+                        Path path = this.path.resolve((Path)watchEvent.context());
+                        if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+                            this.watchDirectory(path);
+                        }
+                    }
+                }
+
+                watchKey.reset();
+            }
+
+            return bl;
+        }
+
+        @Override
+        public void close() throws IOException {
+            this.watchService.close();
+        }
     }
 }
 

@@ -10,6 +10,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.ChunkRandom;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.StructureConfig;
 
 public class PillagerOutpostFeature extends class_5434 {
     private static final List<Biome.SpawnEntry> MONSTER_SPAWNS = Lists.newArrayList(new Biome.SpawnEntry(EntityType.PILLAGER, 1, 1, 1));
@@ -42,10 +43,14 @@ public class PillagerOutpostFeature extends class_5434 {
             return false;
         }
 
+        StructureConfig structureConfig = chunkGenerator.getConfig().getForType(StructureFeature.VILLAGE);
+        if (structureConfig == null) {
+            return true;
+        }
+
         for (int n = i - 10; n <= i + 10; n++) {
             for (int o = j - 10; o <= j + 10; o++) {
-                ChunkPos chunkPos2 = StructureFeature.VILLAGE
-                    .getStartChunk(chunkGenerator.getConfig().getForType(StructureFeature.VILLAGE), l, chunkRandom, n, o);
+                ChunkPos chunkPos2 = StructureFeature.VILLAGE.getStartChunk(structureConfig, l, chunkRandom, n, o);
                 if (n == chunkPos2.x && o == chunkPos2.z) {
                     return false;
                 }

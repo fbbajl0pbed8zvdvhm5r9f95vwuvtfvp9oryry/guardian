@@ -9,7 +9,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4493$class_5343;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.client.util.Untracker;
 import net.minecraft.client.util.math.Vector3f;
@@ -56,7 +55,7 @@ public class GlStateManager {
     private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
     private static final GlStateManager.Color4 COLOR = new GlStateManager.Color4();
     private static GlStateManager.FBOMode fboMode;
-    private static class_4493$class_5343 field_25251;
+    private static GlStateManager.FBOBlitMode fboBlitMode;
 
     @Deprecated
     public static void pushLightingAttributes() {
@@ -234,11 +233,11 @@ public class GlStateManager {
     public static String initFramebufferSupport(GLCapabilities capabilities) {
         RenderSystem.assertThread(RenderSystem::isInInitPhase);
         if (capabilities.OpenGL30) {
-            field_25251 = class_4493$class_5343.field_25253;
+            fboBlitMode = GlStateManager.FBOBlitMode.BASE;
         } else if (capabilities.GL_EXT_framebuffer_blit) {
-            field_25251 = class_4493$class_5343.field_25254;
+            fboBlitMode = GlStateManager.FBOBlitMode.EXT;
         } else {
-            field_25251 = class_4493$class_5343.field_25255;
+            fboBlitMode = GlStateManager.FBOBlitMode.NONE;
         }
 
         if (capabilities.OpenGL30) {
@@ -470,13 +469,13 @@ public class GlStateManager {
 
     public static void blitFramebuffer(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        switch (field_25251) {
-            case field_25253:
+        switch (fboBlitMode) {
+            case BASE:
                 GL30.glBlitFramebuffer(i, j, k, l, m, n, o, p, q, r);
                 break;
-            case field_25254:
+            case EXT:
                 EXTFramebufferBlit.glBlitFramebufferEXT(i, j, k, l, m, n, o, p, q, r);
-            case field_25255:
+            case NONE:
         }
     }
 
@@ -1264,7 +1263,7 @@ public class GlStateManager {
     }
 
     public static boolean supportsGl30() {
-        return field_25251 != class_4493$class_5343.field_25255;
+        return fboBlitMode != GlStateManager.FBOBlitMode.NONE;
     }
 
     @Deprecated
@@ -1403,6 +1402,13 @@ public class GlStateManager {
         DstFactor(int i) {
             this.field_22528 = i;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum FBOBlitMode {
+        BASE,
+        EXT,
+        NONE;
     }
 
     @Environment(EnvType.CLIENT)

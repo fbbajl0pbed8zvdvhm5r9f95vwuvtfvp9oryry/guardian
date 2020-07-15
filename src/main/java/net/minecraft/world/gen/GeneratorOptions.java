@@ -92,7 +92,7 @@ public class GeneratorOptions {
     }
 
     public static SurfaceChunkGenerator createOverworldGenerator(long seed) {
-        return new SurfaceChunkGenerator(new VanillaLayeredBiomeSource(seed, false, false), seed, ChunkGeneratorType.Preset.OVERWORLD.getChunkGeneratorType());
+        return new SurfaceChunkGenerator(new VanillaLayeredBiomeSource(seed, false, false), seed, () -> ChunkGeneratorType.field_26355);
     }
 
     public long getSeed() {
@@ -214,10 +214,7 @@ public class GeneratorOptions {
                     bl,
                     false,
                     method_28608(
-                        simpleRegistry,
-                        new SurfaceChunkGenerator(
-                            new VanillaLayeredBiomeSource(l, false, false), l, ChunkGeneratorType.Preset.AMPLIFIED.getChunkGeneratorType()
-                        )
+                        simpleRegistry, new SurfaceChunkGenerator(new VanillaLayeredBiomeSource(l, false, false), l, () -> ChunkGeneratorType.field_26356)
                     )
                 );
             case "largebiomes":
@@ -226,8 +223,7 @@ public class GeneratorOptions {
                     bl,
                     false,
                     method_28608(
-                        simpleRegistry,
-                        new SurfaceChunkGenerator(new VanillaLayeredBiomeSource(l, false, true), l, ChunkGeneratorType.Preset.OVERWORLD.getChunkGeneratorType())
+                        simpleRegistry, new SurfaceChunkGenerator(new VanillaLayeredBiomeSource(l, false, true), l, () -> ChunkGeneratorType.field_26355)
                     )
                 );
             default:

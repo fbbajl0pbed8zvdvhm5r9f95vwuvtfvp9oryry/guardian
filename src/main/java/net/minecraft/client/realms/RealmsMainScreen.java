@@ -13,7 +13,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4325$class_5220;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.Element;
@@ -110,7 +109,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private List<KeyCombo> keyCombos;
     private int clicks;
     private ReentrantLock connectLock = new ReentrantLock();
-    private class_4325$class_5220 field_24198;
+    private RealmsMainScreen.HoverState hoverState;
     private ButtonWidget showPopupButton;
     private ButtonWidget pendingInvitesButton;
     private ButtonWidget newsButton;
@@ -690,7 +689,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        this.field_24198 = class_4325$class_5220.field_24199;
+        this.hoverState = RealmsMainScreen.HoverState.NONE;
         this.toolTip = null;
         this.renderBackground(matrices);
         this.realmSelectionList.render(matrices, mouseX, mouseY, delta);
@@ -982,7 +981,7 @@ public class RealmsMainScreen extends RealmsScreen {
         DrawableHelper.drawTexture(matrixStack, i, j, f, 0.0F, 28, 28, 56, 28);
         if (bl) {
             this.method_27452(new TranslatableText("mco.selectServer.leave"));
-            this.field_24198 = class_4325$class_5220.field_24201;
+            this.hoverState = RealmsMainScreen.HoverState.LEAVE;
         }
     }
 
@@ -998,7 +997,7 @@ public class RealmsMainScreen extends RealmsScreen {
         DrawableHelper.drawTexture(matrixStack, i, j, f, 0.0F, 28, 28, 56, 28);
         if (bl) {
             this.method_27452(new TranslatableText("mco.selectServer.configure"));
-            this.field_24198 = class_4325$class_5220.field_24202;
+            this.hoverState = RealmsMainScreen.HoverState.CONFIGURE;
         }
     }
 
@@ -1142,6 +1141,14 @@ public class RealmsMainScreen extends RealmsScreen {
     abstract class Entry extends AlwaysSelectedEntryListWidget.Entry<RealmsMainScreen.Entry> {
         private Entry() {
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum HoverState {
+        NONE,
+        EXPIRED,
+        LEAVE,
+        CONFIGURE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1311,13 +1318,13 @@ public class RealmsMainScreen extends RealmsScreen {
                         RealmsMainScreen.this.selectedServerId = realmsServer.id;
                     }
 
-                    if (RealmsMainScreen.this.field_24198 == class_4325$class_5220.field_24202) {
+                    if (RealmsMainScreen.this.hoverState == RealmsMainScreen.HoverState.CONFIGURE) {
                         RealmsMainScreen.this.selectedServerId = realmsServer.id;
                         RealmsMainScreen.this.configureClicked(realmsServer);
-                    } else if (RealmsMainScreen.this.field_24198 == class_4325$class_5220.field_24201) {
+                    } else if (RealmsMainScreen.this.hoverState == RealmsMainScreen.HoverState.LEAVE) {
                         RealmsMainScreen.this.selectedServerId = realmsServer.id;
                         RealmsMainScreen.this.leaveClicked(realmsServer);
-                    } else if (RealmsMainScreen.this.field_24198 == class_4325$class_5220.field_24200) {
+                    } else if (RealmsMainScreen.this.hoverState == RealmsMainScreen.HoverState.EXPIRED) {
                         RealmsMainScreen.this.onRenew();
                     }
                 }
@@ -1434,7 +1441,7 @@ public class RealmsMainScreen extends RealmsScreen {
                         && l > 32
                         && !RealmsMainScreen.this.shouldShowPopup()) {
                         bl = true;
-                        RealmsMainScreen.this.field_24198 = class_4325$class_5220.field_24200;
+                        RealmsMainScreen.this.hoverState = RealmsMainScreen.HoverState.EXPIRED;
                     }
 
                     int t = bl ? 2 : 1;

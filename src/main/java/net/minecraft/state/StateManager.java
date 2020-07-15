@@ -70,8 +70,8 @@ public class StateManager<O, S extends State<O, S>> {
     private static <S extends State<?, S>, T extends Comparable<T>> MapCodec<S> method_30040(
         MapCodec<S> mapCodec, Supplier<S> supplier, String string, Property<T> property
     ) {
-        return Codec.mapPair(mapCodec, property.method_30044().fieldOf(string).setPartial(() -> property.method_30041(supplier.get())))
-            .xmap(pair -> pair.getFirst().with(property, pair.getSecond().method_30045()), state -> Pair.of((S)state, property.method_30041(state)));
+        return Codec.mapPair(mapCodec, property.getValueCodec().fieldOf(string).setPartial(() -> property.createValue(supplier.get())))
+            .xmap(pair -> pair.getFirst().with(property, pair.getSecond().getValue()), state -> Pair.of((S)state, property.createValue(state)));
     }
 
     public ImmutableList<S> getStates() {

@@ -6,49 +6,46 @@ import com.mojang.serialization.DataResult;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.class_2769$class_4933;
 import net.minecraft.state.State;
 
 public abstract class Property<T extends Comparable<T>> {
-    private final Class<T> field_24742;
-    private final String field_24743;
-    private Integer field_24744;
-    private final Codec<T> field_24745 = Codec.STRING
+    private final Class<T> type;
+    private final String name;
+    private Integer hashCodeCache;
+    private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
-            stringx -> this.parse(stringx)
-                .map(DataResult::success)
-                .orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + stringx)),
+            value -> this.parse(value).map(DataResult::success).orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + value)),
             this::name
         );
-    private final Codec<class_2769$class_4933<T>> field_25670 = this.field_24745.xmap(this::method_30042, class_2769$class_4933::method_30045);
+    private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::createValue, Property.Value::getValue);
 
-    protected Property(String string, Class<T> class_) {
-        this.field_24742 = class_;
-        this.field_24743 = string;
+    protected Property(String name, Class<T> type) {
+        this.type = type;
+        this.name = name;
     }
 
-    public class_2769$class_4933<T> method_30042(T comparable) {
-        return new class_2769$class_4933<>(this, comparable);
+    public Property.Value<T> createValue(T value) {
+        return new Property.Value<>(this, value);
     }
 
-    public class_2769$class_4933<T> method_30041(State<?, ?> state) {
-        return new class_2769$class_4933<>(this, state.get(this));
+    public Property.Value<T> createValue(State<?, ?> state) {
+        return new Property.Value<>(this, state.get(this));
     }
 
-    public Stream<class_2769$class_4933<T>> method_30043() {
-        return this.getValues().stream().map(this::method_30042);
+    public Stream<Property.Value<T>> stream() {
+        return this.getValues().stream().map(this::createValue);
     }
 
-    public Codec<class_2769$class_4933<T>> method_30044() {
-        return this.field_25670;
+    public Codec<Property.Value<T>> getValueCodec() {
+        return this.valueCodec;
     }
 
     public String getName() {
-        return this.field_24743;
+        return this.name;
     }
 
     public Class<T> getType() {
-        return this.field_24742;
+        return this.type;
     }
 
     public abstract Collection<T> getValues();
@@ -59,7 +56,7 @@ public abstract class Property<T extends Comparable<T>> {
 
     @Override
     public String toString() {
-        return MoreObjects.toStringHelper(this).add("name", this.field_24743).add("clazz", this.field_24742).add("values", this.getValues()).toString();
+        return MoreObjects.toStringHelper(this).add("name", this.name).add("clazz", this.type).add("values", this.getValues()).toString();
     }
 
     @Override
@@ -73,20 +70,67 @@ public abstract class Property<T extends Comparable<T>> {
         }
 
         Property<?> property = (Property<?>)object;
-        return this.field_24742.equals(property.field_24742) && this.field_24743.equals(property.field_24743);
+        return this.type.equals(property.type) && this.name.equals(property.name);
     }
 
     @Override
     public final int hashCode() {
-        if (this.field_24744 == null) {
-            this.field_24744 = this.computeHashCode();
+        if (this.hashCodeCache == null) {
+            this.hashCodeCache = this.computeHashCode();
         }
 
-        return this.field_24744;
+        return this.hashCodeCache;
     }
 
     public int computeHashCode() {
-        return 31 * this.field_24742.hashCode() + this.field_24743.hashCode();
+        return 31 * this.type.hashCode() + this.name.hashCode();
+    }
+
+    public static final class Value<T extends Comparable<T>> {
+        private final Property<T> property;
+        private final T value;
+
+        private Value(Property<T> property, T value) {
+            if (!property.getValues().contains(value)) {
+                throw new IllegalArgumentException("Value " + value + " does not belong to property " + property);
+            }
+
+            this.property = property;
+            this.value = value;
+        }
+
+        public Property<T> getProperty() {
+            return this.property;
+        }
+
+        public T getValue() {
+            return this.value;
+        }
+
+        @Override
+        public String toString() {
+            return this.property.getName() + "=" + this.property.name(this.value);
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            }
+
+            if (!(object instanceof Property.Value)) {
+                return false;
+            }
+
+            Property.Value<?> value = (Property.Value<?>)object;
+            return this.property == value.property && this.value.equals(value.value);
+        }
+
+        @Override
+        public int hashCode() {
+            int i = this.property.hashCode();
+            return 31 * i + this.value.hashCode();
+        }
     }
 }
 

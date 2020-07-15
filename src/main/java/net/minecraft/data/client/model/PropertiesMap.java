@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
-import net.minecraft.class_2769$class_4933;
+import net.minecraft.state.property.Property;
 
 /**
  * Represents a set of property to value pairs, used as conditions for model
@@ -14,18 +14,18 @@ import net.minecraft.class_2769$class_4933;
  */
 public final class PropertiesMap {
     private static final PropertiesMap EMPTY = new PropertiesMap(ImmutableList.of());
-    private static final Comparator<class_2769$class_4933<?>> COMPARATOR = Comparator.comparing(lvt0 -> lvt0.method_25815().getName());
-    private final List<class_2769$class_4933<?>> propertyValues;
+    private static final Comparator<Property.Value<?>> COMPARATOR = Comparator.comparing(value -> value.getProperty().getName());
+    private final List<Property.Value<?>> propertyValues;
 
-    public PropertiesMap method_25819(class_2769$class_4933<?> lvt1) {
-        return new PropertiesMap(ImmutableList.<class_2769$class_4933<?>>builder().addAll(this.propertyValues).add(lvt1).build());
+    public PropertiesMap method_25819(Property.Value<?> value) {
+        return new PropertiesMap(ImmutableList.<Property.Value<?>>builder().addAll(this.propertyValues).add(value).build());
     }
 
     public PropertiesMap with(PropertiesMap propertiesMap) {
-        return new PropertiesMap(ImmutableList.<class_2769$class_4933<?>>builder().addAll(this.propertyValues).addAll(propertiesMap.propertyValues).build());
+        return new PropertiesMap(ImmutableList.<Property.Value<?>>builder().addAll(this.propertyValues).addAll(propertiesMap.propertyValues).build());
     }
 
-    private PropertiesMap(List<class_2769$class_4933<?>> list) {
+    private PropertiesMap(List<Property.Value<?>> list) {
         this.propertyValues = list;
     }
 
@@ -33,8 +33,8 @@ public final class PropertiesMap {
         return EMPTY;
     }
 
-    public static PropertiesMap method_25821(class_2769$class_4933<?>... lvt0) {
-        return new PropertiesMap(ImmutableList.copyOf(lvt0));
+    public static PropertiesMap method_25821(Property.Value<?>... values) {
+        return new PropertiesMap(ImmutableList.copyOf(values));
     }
 
     @Override
@@ -48,7 +48,7 @@ public final class PropertiesMap {
     }
 
     public String asString() {
-        return this.propertyValues.stream().sorted(COMPARATOR).map(class_2769$class_4933::toString).collect(Collectors.joining(","));
+        return this.propertyValues.stream().sorted(COMPARATOR).map(Property.Value::toString).collect(Collectors.joining(","));
     }
 
     @Override

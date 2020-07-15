@@ -202,7 +202,7 @@ public class Explosion {
         int u = MathHelper.floor(this.y + q + 1.0);
         int v = MathHelper.floor(this.z - q - 1.0);
         int w = MathHelper.floor(this.z + q + 1.0);
-        List<Entity> list = this.world.getEntities(this.entity, new Box(r, t, v, s, u, w));
+        List<Entity> list = this.world.getOtherEntities(this.entity, new Box(r, t, v, s, u, w));
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
 
         for (int x = 0; x < list.size(); x++) {

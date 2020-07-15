@@ -112,7 +112,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
             return true;
         }
 
-        List<ItemEntity> list = this.world.getEntities(ItemEntity.class, this.getBoundingBox().expand(0.25, 0.0, 0.25), EntityPredicates.VALID_ENTITY);
+        List<ItemEntity> list = this.world.getEntitiesByClass(ItemEntity.class, this.getBoundingBox().expand(0.25, 0.0, 0.25), EntityPredicates.VALID_ENTITY);
         if (!list.isEmpty()) {
             HopperBlockEntity.extract(this, list.get(0));
         }

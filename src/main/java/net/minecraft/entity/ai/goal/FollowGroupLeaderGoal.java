@@ -33,7 +33,7 @@ public class FollowGroupLeaderGoal extends Goal {
                 || !schoolingFishEntityx.hasLeader();
             List<SchoolingFishEntity> list = this.fish
                 .world
-                .getEntities((Class<? extends SchoolingFishEntity>)this.fish.getClass(), this.fish.getBoundingBox().expand(8.0, 8.0, 8.0), predicate);
+                .getEntitiesByClass((Class<? extends SchoolingFishEntity>)this.fish.getClass(), this.fish.getBoundingBox().expand(8.0, 8.0, 8.0), predicate);
             SchoolingFishEntity schoolingFishEntity = list.stream().filter(SchoolingFishEntity::canHaveMoreFishInGroup).findAny().orElse(this.fish);
             schoolingFishEntity.pullInOtherFish(list.stream().filter(schoolingFishEntityx -> !schoolingFishEntityx.hasLeader()));
             return this.fish.hasLeader();

@@ -3,8 +3,9 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.Collection;
 import java.util.Collections;
-import net.minecraft.command.arguments.BlockPosArgumentType;
-import net.minecraft.command.arguments.EntityArgumentType;
+import net.minecraft.command.argument.AngleArgumentType;
+import net.minecraft.command.argument.BlockPosArgumentType;
+import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -20,7 +21,8 @@ public class SpawnPointCommand {
                     commandContext -> execute(
                         commandContext.getSource(),
                         Collections.singleton(commandContext.getSource().getPlayer()),
-                        new BlockPos(commandContext.getSource().getPosition())
+                        new BlockPos(commandContext.getSource().getPosition()),
+                        0.0F
                     )
                 )
                 .then(
@@ -29,7 +31,8 @@ public class SpawnPointCommand {
                             commandContext -> execute(
                                 commandContext.getSource(),
                                 EntityArgumentType.getPlayers(commandContext, "targets"),
-                                new BlockPos(commandContext.getSource().getPosition())
+                                new BlockPos(commandContext.getSource().getPosition()),
+                                0.0F
                             )
                         )
                         .then(
@@ -38,31 +41,45 @@ public class SpawnPointCommand {
                                     commandContext -> execute(
                                         commandContext.getSource(),
                                         EntityArgumentType.getPlayers(commandContext, "targets"),
-                                        BlockPosArgumentType.getBlockPos(commandContext, "pos")
+                                        BlockPosArgumentType.getBlockPos(commandContext, "pos"),
+                                        0.0F
                                     )
+                                )
+                                .then(
+                                    CommandManager.argument("angle", AngleArgumentType.angle())
+                                        .executes(
+                                            commandContext -> execute(
+                                                commandContext.getSource(),
+                                                EntityArgumentType.getPlayers(commandContext, "targets"),
+                                                BlockPosArgumentType.getBlockPos(commandContext, "pos"),
+                                                AngleArgumentType.getAngle(commandContext, "angle")
+                                            )
+                                        )
                                 )
                         )
                 )
         );
     }
 
-    private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, BlockPos pos) {
+    private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, BlockPos pos, float angle) {
         RegistryKey<World> registryKey = source.getWorld().getRegistryKey();
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            serverPlayerEntity.setSpawnPoint(registryKey, pos, true, false);
+            serverPlayerEntity.setSpawnPoint(registryKey, pos, angle, true, false);
         }
 
         String string = registryKey.getValue().toString();
         if (targets.size() == 1) {
             source.sendFeedback(
                 new TranslatableText(
-                    "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), string, targets.iterator().next().getDisplayName()
+                    "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
-            source.sendFeedback(new TranslatableText("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), string, targets.size()), true);
+            source.sendFeedback(
+                new TranslatableText("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.size()), true
+            );
         }
 
         return targets.size();

@@ -470,7 +470,7 @@ public class ZombieEntity extends HostileEntity {
                 this.setBaby(true);
                 if (zombieData.field_25607) {
                     if (worldAccess.getRandom().nextFloat() < 0.05) {
-                        List<ChickenEntity> list = worldAccess.getEntities(
+                        List<ChickenEntity> list = worldAccess.getEntitiesByClass(
                             ChickenEntity.class, this.getBoundingBox().expand(5.0, 3.0, 5.0), EntityPredicates.NOT_MOUNTED
                         );
                         if (!list.isEmpty()) {

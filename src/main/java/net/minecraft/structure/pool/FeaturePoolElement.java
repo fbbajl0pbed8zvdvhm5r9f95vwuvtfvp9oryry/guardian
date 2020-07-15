@@ -91,7 +91,7 @@ public class FeaturePoolElement extends StructurePoolElement {
 
     @Override
     public String toString() {
-        return "Feature[" + Registry.FEATURE.getId(this.feature.get().method_30380()) + "]";
+        return "Feature[" + Registry.FEATURE.getId(this.feature.get().getFeature()) + "]";
     }
 }
 
