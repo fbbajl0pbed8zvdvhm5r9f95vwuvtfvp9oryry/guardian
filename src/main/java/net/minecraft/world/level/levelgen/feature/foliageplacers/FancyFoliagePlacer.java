@@ -21,6 +21,10 @@ public class FancyFoliagePlacer extends BlobFoliagePlacer {
         super(uniformInt, uniformInt2, i);
     }
 
+    protected FoliagePlacerType<?> type() {
+        return FoliagePlacerType.FANCY_FOLIAGE_PLACER;
+    }
+
     protected void createFoliage(LevelSimulatedRW levelSimulatedRW, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, Set<BlockPos> set, int l, BoundingBox boundingBox) {
         for(int m = l; m >= l - j; --m) {
             int n = k + (m != l && m != l - j ? 1 : 0);

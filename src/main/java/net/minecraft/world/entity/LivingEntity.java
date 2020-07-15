@@ -20,6 +20,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.BlockUtil;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -1117,7 +1118,7 @@ public abstract class LivingEntity extends Entity {
                 this.removeAllEffects();
                 this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
                 this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1));
-                this.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 800, 1));
+                this.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 800, 0));
                 this.level.broadcastEntityEvent(this, (byte)35);
             }
 
@@ -2633,7 +2634,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean isPushable() {
-        return this.isAlive() && !this.onClimbable();
+        return this.isAlive() && !this.isSpectator() && !this.onClimbable();
     }
 
     protected void markHurt() {
@@ -2650,6 +2651,11 @@ public abstract class LivingEntity extends Entity {
 
     public void setYBodyRot(float f) {
         this.yBodyRot = f;
+    }
+
+    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
+        Vec3 vec3 = super.getRelativePortalPosition(axis, foundRectangle);
+        return new Vec3(vec3.x, vec3.y, 0.0);
     }
 
     public float getAbsorptionAmount() {
@@ -2876,6 +2882,11 @@ public abstract class LivingEntity extends Entity {
         return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFallFlyingTicks() {
+        return this.fallFlyTicks;
+    }
+
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
         double g = this.getX();
         double h = this.getY();
@@ -2922,11 +2933,6 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFallFlyingTicks() {
-        return this.fallFlyTicks;
-    }
-
     public boolean isAffectedByPotions() {
         return true;
     }
@@ -2935,12 +2941,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
-    }
-
     public boolean canTakeItem(ItemStack itemStack) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
     }
 
     public Packet<?> getAddEntityPacket() {
@@ -3025,15 +3031,15 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPos();
     }
 
-    public boolean isInWall() {
-        return !this.isSleeping() && super.isInWall();
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getBedOrientation() {
         BlockPos blockPos = (BlockPos)this.getSleepingPos().orElse((Object)null);
         return blockPos != null ? BedBlock.getBedOrientation(this.level, blockPos) : null;
+    }
+
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
     }
 
     protected final float getEyeHeight(Pose pose, EntityDimensions entityDimensions) {

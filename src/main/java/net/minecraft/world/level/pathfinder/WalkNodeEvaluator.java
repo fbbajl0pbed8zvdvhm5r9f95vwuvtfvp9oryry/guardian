@@ -501,19 +501,17 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return BlockPathTypes.LEAVES;
-            } else if (!block.is((Tag)BlockTags.FENCES) && !block.is((Tag)BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
-                if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                    return BlockPathTypes.BLOCKED;
-                } else {
-                    FluidState fluidState = blockGetter.getFluidState(blockPos);
-                    if (fluidState.is(FluidTags.WATER)) {
-                        return BlockPathTypes.WATER;
-                    } else {
-                        return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
-                    }
-                }
-            } else {
+            } else if (block.is((Tag)BlockTags.FENCES) || block.is((Tag)BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
                 return BlockPathTypes.FENCE;
+            } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                return BlockPathTypes.BLOCKED;
+            } else {
+                FluidState fluidState = blockGetter.getFluidState(blockPos);
+                if (fluidState.is(FluidTags.WATER)) {
+                    return BlockPathTypes.WATER;
+                } else {
+                    return fluidState.is(FluidTags.LAVA) ? BlockPathTypes.LAVA : BlockPathTypes.OPEN;
+                }
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

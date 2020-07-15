@@ -441,6 +441,7 @@ public abstract class PlayerList {
         this.players.remove(serverPlayer);
         serverPlayer.getLevel().removePlayerImmediately(serverPlayer);
         BlockPos blockPos = serverPlayer.getRespawnPosition();
+        float f = serverPlayer.getRespawnAngle();
         boolean bl2 = serverPlayer.isRespawnForced();
         ServerLevel serverLevel = this.server.getLevel(serverPlayer.getRespawnDimension());
         Optional optional2;
@@ -463,10 +464,10 @@ public abstract class PlayerList {
         serverPlayer2.restoreFrom(serverPlayer, bl);
         serverPlayer2.setId(serverPlayer.getId());
         serverPlayer2.setMainArm(serverPlayer.getMainArm());
-        Iterator var10 = serverPlayer.getTags().iterator();
+        Iterator var11 = serverPlayer.getTags().iterator();
 
-        while(var10.hasNext()) {
-            String string = (String)var10.next();
+        while(var11.hasNext()) {
+            String string = (String)var11.next();
             serverPlayer2.addTag(string);
         }
 
@@ -474,8 +475,8 @@ public abstract class PlayerList {
         boolean bl3 = false;
         if (optional2.isPresent()) {
             Vec3 vec3 = (Vec3)optional2.get();
-            serverPlayer2.moveTo(vec3.x, vec3.y, vec3.z, 0.0F, 0.0F);
-            serverPlayer2.setRespawnPosition(serverLevel2.dimension(), blockPos, bl2, false);
+            serverPlayer2.moveTo(vec3.x, vec3.y, vec3.z, f, 0.0F);
+            serverPlayer2.setRespawnPosition(serverLevel2.dimension(), blockPos, f, bl2, false);
             bl3 = !bl && serverLevel2.getBlockState(blockPos).getBlock() instanceof RespawnAnchorBlock;
         } else if (blockPos != null) {
             serverPlayer2.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
@@ -488,7 +489,7 @@ public abstract class PlayerList {
         LevelData levelData = serverPlayer2.level.getLevelData();
         serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level.dimensionTypeKey(), serverPlayer2.level.dimension(), BiomeManager.obfuscateSeed(serverPlayer2.getLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer(), serverPlayer2.getLevel().isDebug(), serverPlayer2.getLevel().isFlat(), bl));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.yRot, serverPlayer2.xRot);
-        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos()));
+        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos(), serverLevel2.getSharedSpawnAngle()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverPlayer2.connection.send(new ClientboundSetExperiencePacket(serverPlayer2.experienceProgress, serverPlayer2.totalExperience, serverPlayer2.experienceLevel));
         this.sendLevelInfo(serverPlayer2, serverLevel2);
@@ -690,7 +691,7 @@ public abstract class PlayerList {
         WorldBorder worldBorder = this.server.overworld().getWorldBorder();
         serverPlayer.connection.send(new ClientboundSetBorderPacket(worldBorder, ClientboundSetBorderPacket.Type.INITIALIZE));
         serverPlayer.connection.send(new ClientboundSetTimePacket(serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)));
-        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos()));
+        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle()));
         if (serverLevel.isRaining()) {
             serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
             serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, serverLevel.getRainLevel(1.0F)));

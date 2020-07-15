@@ -100,27 +100,27 @@ public class HttpTexture extends SimpleTexture {
                         httpURLConnection.setDoInput(true);
                         httpURLConnection.setDoOutput(false);
                         httpURLConnection.connect();
-                        if (httpURLConnection.getResponseCode() / 100 == 2) {
-                            Object inputStream2;
-                            if (this.file != null) {
-                                FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), this.file);
-                                inputStream2 = new FileInputStream(this.file);
-                            } else {
-                                inputStream2 = httpURLConnection.getInputStream();
-                            }
-
-                            Minecraft.getInstance().execute(() -> {
-                                NativeImage nativeImage = this.load(inputStream2);
-                                if (nativeImage != null) {
-                                    this.loadCallback(nativeImage);
-                                }
-
-                            });
+                        if (httpURLConnection.getResponseCode() / 100 != 2) {
                             return;
                         }
+
+                        Object inputStream2;
+                        if (this.file != null) {
+                            FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), this.file);
+                            inputStream2 = new FileInputStream(this.file);
+                        } else {
+                            inputStream2 = httpURLConnection.getInputStream();
+                        }
+
+                        Minecraft.getInstance().execute(() -> {
+                            NativeImage nativeImage = this.load(inputStream2);
+                            if (nativeImage != null) {
+                                this.loadCallback(nativeImage);
+                            }
+
+                        });
                     } catch (Exception var6) {
                         LOGGER.error((String)"Couldn't download http texture", (Throwable)var6);
-                        return;
                     } finally {
                         if (httpURLConnection != null) {
                             httpURLConnection.disconnect();

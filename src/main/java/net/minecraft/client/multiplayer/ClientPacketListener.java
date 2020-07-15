@@ -919,7 +919,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleSetSpawn(ClientboundSetDefaultSpawnPositionPacket clientboundSetDefaultSpawnPositionPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSetDefaultSpawnPositionPacket, this, (BlockableEventLoop)this.minecraft);
-        this.minecraft.level.setDefaultSpawnPos(clientboundSetDefaultSpawnPositionPacket.getPos());
+        this.minecraft.level.setDefaultSpawnPos(clientboundSetDefaultSpawnPositionPacket.getPos(), clientboundSetDefaultSpawnPositionPacket.getAngle());
     }
 
     public void handleSetEntityPassengersPacket(ClientboundSetPassengersPacket clientboundSetPassengersPacket) {

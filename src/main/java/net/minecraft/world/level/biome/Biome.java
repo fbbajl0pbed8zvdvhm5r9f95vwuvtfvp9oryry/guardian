@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -164,7 +165,7 @@ public class Biome {
         });
     });
 
-    protected Biome(BiomeBuilder biomeBuilder) {
+    public Biome(BiomeBuilder biomeBuilder) {
         if (biomeBuilder.surfaceBuilder != null && biomeBuilder.precipitation != null && biomeBuilder.biomeCategory != null && biomeBuilder.depth != null && biomeBuilder.scale != null && biomeBuilder.temperature != null && biomeBuilder.downfall != null && biomeBuilder.specialEffects != null) {
             this.surfaceBuilder = biomeBuilder.surfaceBuilder;
             this.precipitation = biomeBuilder.precipitation;
@@ -173,13 +174,13 @@ public class Biome {
             this.scale = biomeBuilder.scale;
             this.temperature = biomeBuilder.temperature;
             this.downfall = biomeBuilder.downfall;
-            this.skyColor = this.calculateSkyColor();
+            this.skyColor = biomeBuilder.skyColor != null ? biomeBuilder.skyColor : this.calculateSkyColor();
             this.parent = biomeBuilder.parent;
             this.specialEffects = biomeBuilder.specialEffects;
-            this.carvers = Maps.newHashMap();
+            this.carvers = Maps.newLinkedHashMap();
             this.structureStarts = Lists.newArrayList();
             this.features = Lists.newArrayList();
-            this.spawners = Maps.newHashMap();
+            this.spawners = Maps.newLinkedHashMap();
             MobCategory[] var2 = MobCategory.values();
             int var3 = var2.length;
 
@@ -188,7 +189,7 @@ public class Biome {
                 this.spawners.put(mobCategory, Lists.newArrayList());
             }
 
-            this.mobSpawnCosts = Maps.newHashMap();
+            this.mobSpawnCosts = Maps.newLinkedHashMap();
             this.flowerFeatures = Lists.newArrayList();
         } else {
             throw new IllegalStateException("You are missing parameters to build a proper biome for " + this.getClass().getSimpleName() + "\n" + biomeBuilder);
@@ -211,8 +212,8 @@ public class Biome {
         this.spawners = map2;
         this.parent = (String)optional.orElse((Object)null);
         this.mobSpawnCosts = map3;
-        this.flowerFeatures = (List)list.stream().flatMap(Collection::stream).map(Supplier::get).filter((configuredFeature) -> {
-            return configuredFeature.feature == Feature.DECORATED_FLOWER;
+        this.flowerFeatures = (List)list.stream().flatMap(Collection::stream).map(Supplier::get).flatMap(ConfiguredFeature::getFeatures).filter((configuredFeature) -> {
+            return configuredFeature.feature == Feature.FLOWER;
         }).collect(Collectors.toList());
     }
 
@@ -236,7 +237,7 @@ public class Biome {
         ((List)this.spawners.get(mobCategory)).add(spawnerData);
     }
 
-    protected void addMobCharge(EntityType<?> entityType, double d, double e) {
+    public void addMobCharge(EntityType<?> entityType, double d, double e) {
         this.mobSpawnCosts.put(entityType, new MobSpawnCost(e, d));
     }
 
@@ -336,9 +337,11 @@ public class Biome {
     }
 
     public void addFeature(int i, Supplier<ConfiguredFeature<?, ?>> supplier) {
-        if (((ConfiguredFeature)supplier.get()).feature == Feature.DECORATED_FLOWER) {
-            this.flowerFeatures.add(supplier.get());
-        }
+        Stream var10000 = ((ConfiguredFeature)supplier.get()).getFeatures().filter((configuredFeature) -> {
+            return configuredFeature.feature == Feature.FLOWER;
+        });
+        List var10001 = this.flowerFeatures;
+        var10000.forEach(var10001::add);
 
         while(this.features.size() <= i) {
             this.features.add(Lists.newArrayList());
@@ -636,6 +639,8 @@ public class Biome {
         @Nullable
         private Float downfall;
         @Nullable
+        private Integer skyColor;
+        @Nullable
         private String parent;
         @Nullable
         private BiomeSpecialEffects specialEffects;
@@ -681,6 +686,11 @@ public class Biome {
             return this;
         }
 
+        public BiomeBuilder skyColor(int i) {
+            this.skyColor = i;
+            return this;
+        }
+
         public BiomeBuilder parent(@Nullable String string) {
             this.parent = string;
             return this;
@@ -692,7 +702,7 @@ public class Biome {
         }
 
         public String toString() {
-            return "BiomeBuilder{\nsurfaceBuilder=" + this.surfaceBuilder + ",\nprecipitation=" + this.precipitation + ",\nbiomeCategory=" + this.biomeCategory + ",\ndepth=" + this.depth + ",\nscale=" + this.scale + ",\ntemperature=" + this.temperature + ",\ndownfall=" + this.downfall + ",\nspecialEffects=" + this.specialEffects + ",\nparent='" + this.parent + '\'' + "\n" + '}';
+            return "BiomeBuilder{\nsurfaceBuilder=" + this.surfaceBuilder + ",\nprecipitation=" + this.precipitation + ",\nbiomeCategory=" + this.biomeCategory + ",\ndepth=" + this.depth + ",\nscale=" + this.scale + ",\ntemperature=" + this.temperature + ",\ndownfall=" + this.downfall + ",\nskyColor=" + this.skyColor + ",\nspecialEffects=" + this.specialEffects + ",\nparent='" + this.parent + '\'' + "\n" + '}';
         }
     }
 

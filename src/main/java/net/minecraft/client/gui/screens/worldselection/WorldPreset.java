@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.CreateBuffetWorldScreen;
@@ -31,7 +32,9 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 public abstract class WorldPreset {
     public static final WorldPreset NORMAL = new WorldPreset("default") {
         protected ChunkGenerator generator(long l) {
-            return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, NoiseGeneratorSettings.Preset.OVERWORLD.settings());
+            return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, () -> {
+                return NoiseGeneratorSettings.OVERWORLD;
+            });
         }
     };
     private static final WorldPreset FLAT = new WorldPreset("flat") {
@@ -41,17 +44,23 @@ public abstract class WorldPreset {
     };
     private static final WorldPreset LARGE_BIOMES = new WorldPreset("large_biomes") {
         protected ChunkGenerator generator(long l) {
-            return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, true), l, NoiseGeneratorSettings.Preset.OVERWORLD.settings());
+            return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, true), l, () -> {
+                return NoiseGeneratorSettings.OVERWORLD;
+            });
         }
     };
     public static final WorldPreset AMPLIFIED = new WorldPreset("amplified") {
         protected ChunkGenerator generator(long l) {
-            return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, NoiseGeneratorSettings.Preset.AMPLIFIED.settings());
+            return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, () -> {
+                return NoiseGeneratorSettings.AMPLIFIED;
+            });
         }
     };
     private static final WorldPreset SINGLE_BIOME_SURFACE = new WorldPreset("single_biome_surface") {
         protected ChunkGenerator generator(long l) {
-            return new NoiseBasedChunkGenerator(new FixedBiomeSource(Biomes.PLAINS), l, NoiseGeneratorSettings.Preset.OVERWORLD.settings());
+            return new NoiseBasedChunkGenerator(new FixedBiomeSource(Biomes.PLAINS), l, () -> {
+                return NoiseGeneratorSettings.OVERWORLD;
+            });
         }
     };
     private static final WorldPreset SINGLE_BIOME_CAVES = new WorldPreset("single_biome_caves") {
@@ -60,12 +69,16 @@ public abstract class WorldPreset {
         }
 
         protected ChunkGenerator generator(long l) {
-            return new NoiseBasedChunkGenerator(new FixedBiomeSource(Biomes.PLAINS), l, NoiseGeneratorSettings.Preset.CAVES.settings());
+            return new NoiseBasedChunkGenerator(new FixedBiomeSource(Biomes.PLAINS), l, () -> {
+                return NoiseGeneratorSettings.CAVES;
+            });
         }
     };
     private static final WorldPreset SINGLE_BIOME_FLOATING_ISLANDS = new WorldPreset("single_biome_floating_islands") {
         protected ChunkGenerator generator(long l) {
-            return new NoiseBasedChunkGenerator(new FixedBiomeSource(Biomes.PLAINS), l, NoiseGeneratorSettings.Preset.FLOATING_ISLANDS.settings());
+            return new NoiseBasedChunkGenerator(new FixedBiomeSource(Biomes.PLAINS), l, () -> {
+                return NoiseGeneratorSettings.FLOATING_ISLANDS;
+            });
         }
     };
     private static final WorldPreset DEBUG = new WorldPreset("debug_all_block_states") {
@@ -83,16 +96,22 @@ public abstract class WorldPreset {
 
     private static WorldGenSettings fromBuffetSettings(WorldGenSettings worldGenSettings, WorldPreset worldPreset, Biome biome) {
         BiomeSource biomeSource = new FixedBiomeSource(biome);
-        NoiseGeneratorSettings noiseGeneratorSettings3;
+        Supplier supplier3;
         if (worldPreset == SINGLE_BIOME_CAVES) {
-            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.CAVES.settings();
+            supplier3 = () -> {
+                return NoiseGeneratorSettings.CAVES;
+            };
         } else if (worldPreset == SINGLE_BIOME_FLOATING_ISLANDS) {
-            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.FLOATING_ISLANDS.settings();
+            supplier3 = () -> {
+                return NoiseGeneratorSettings.FLOATING_ISLANDS;
+            };
         } else {
-            noiseGeneratorSettings3 = NoiseGeneratorSettings.Preset.OVERWORLD.settings();
+            supplier3 = () -> {
+                return NoiseGeneratorSettings.OVERWORLD;
+            };
         }
 
-        return new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld(worldGenSettings.dimensions(), new NoiseBasedChunkGenerator(biomeSource, worldGenSettings.seed(), noiseGeneratorSettings3)));
+        return new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld(worldGenSettings.dimensions(), new NoiseBasedChunkGenerator(biomeSource, worldGenSettings.seed(), supplier3)));
     }
 
     private static Biome parseBuffetSettings(WorldGenSettings worldGenSettings) {

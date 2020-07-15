@@ -167,13 +167,14 @@ public class ServerPlayer extends Player implements ContainerListener {
     @Nullable
     private BlockPos respawnPosition;
     private boolean respawnForced;
+    private float respawnAngle;
     private int containerCounter;
     public boolean ignoreSlotUpdateHack;
     public int latency;
     public boolean wonGame;
 
     public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ServerPlayerGameMode serverPlayerGameMode) {
-        super(serverLevel, serverLevel.getSharedSpawnPos(), gameProfile);
+        super(serverLevel, serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle(), gameProfile);
         this.respawnDimension = Level.OVERWORLD;
         serverPlayerGameMode.player = this;
         this.gameMode = serverPlayerGameMode;
@@ -256,6 +257,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         if (compoundTag.contains("SpawnX", 99) && compoundTag.contains("SpawnY", 99) && compoundTag.contains("SpawnZ", 99)) {
             this.respawnPosition = new BlockPos(compoundTag.getInt("SpawnX"), compoundTag.getInt("SpawnY"), compoundTag.getInt("SpawnZ"));
             this.respawnForced = compoundTag.getBoolean("SpawnForced");
+            this.respawnAngle = compoundTag.getFloat("SpawnAngle");
             if (compoundTag.contains("SpawnDimension")) {
                 DataResult var10001 = Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("SpawnDimension"));
                 Logger var10002 = LOGGER;
@@ -297,6 +299,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             compoundTag.putInt("SpawnY", this.respawnPosition.getY());
             compoundTag.putInt("SpawnZ", this.respawnPosition.getZ());
             compoundTag.putBoolean("SpawnForced", this.respawnForced);
+            compoundTag.putFloat("SpawnAngle", this.respawnAngle);
             DataResult var10000 = ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, this.respawnDimension.location());
             Logger var10001 = LOGGER;
             var10001.getClass();
@@ -755,7 +758,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             } else if (this.bedBlocked(blockPos, direction)) {
                 return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
             } else {
-                this.setRespawnPosition(this.level.dimension(), blockPos, false, true);
+                this.setRespawnPosition(this.level.dimension(), blockPos, 0.0F, false, true);
                 if (this.level.isDay()) {
                     return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
                 } else {
@@ -1333,6 +1336,10 @@ public class ServerPlayer extends Player implements ContainerListener {
         return this.respawnPosition;
     }
 
+    public float getRespawnAngle() {
+        return this.respawnAngle;
+    }
+
     public ResourceKey<Level> getRespawnDimension() {
         return this.respawnDimension;
     }
@@ -1341,7 +1348,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         return this.respawnForced;
     }
 
-    public void setRespawnPosition(ResourceKey<Level> resourceKey, @Nullable BlockPos blockPos, boolean bl, boolean bl2) {
+    public void setRespawnPosition(ResourceKey<Level> resourceKey, @Nullable BlockPos blockPos, float f, boolean bl, boolean bl2) {
         if (blockPos != null) {
             boolean bl3 = blockPos.equals(this.respawnPosition) && resourceKey.equals(this.respawnDimension);
             if (bl2 && !bl3) {
@@ -1350,10 +1357,12 @@ public class ServerPlayer extends Player implements ContainerListener {
 
             this.respawnPosition = blockPos;
             this.respawnDimension = resourceKey;
+            this.respawnAngle = f;
             this.respawnForced = bl;
         } else {
             this.respawnPosition = null;
             this.respawnDimension = Level.OVERWORLD;
+            this.respawnAngle = 0.0F;
             this.respawnForced = false;
         }
 

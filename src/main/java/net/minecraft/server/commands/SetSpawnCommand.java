@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.AngleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
@@ -21,28 +22,30 @@ public class SetSpawnCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("spawnpoint").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).executes((commandContext) -> {
-            return setSpawn((CommandSourceStack)commandContext.getSource(), Collections.singleton(((CommandSourceStack)commandContext.getSource()).getPlayerOrException()), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
+            return setSpawn((CommandSourceStack)commandContext.getSource(), Collections.singleton(((CommandSourceStack)commandContext.getSource()).getPlayerOrException()), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()), 0.0F);
         })).then(((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.players()).executes((commandContext) -> {
-            return setSpawn((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
-        })).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
-            return setSpawn((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"));
-        }))));
+            return setSpawn((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()), 0.0F);
+        })).then(((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
+            return setSpawn((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"), 0.0F);
+        })).then(Commands.argument("angle", AngleArgument.angle()).executes((commandContext) -> {
+            return setSpawn((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"), AngleArgument.getAngle(commandContext, "angle"));
+        })))));
     }
 
-    private static int setSpawn(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, BlockPos blockPos) {
+    private static int setSpawn(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, BlockPos blockPos, float f) {
         ResourceKey<Level> resourceKey = commandSourceStack.getLevel().dimension();
-        Iterator var4 = collection.iterator();
+        Iterator var5 = collection.iterator();
 
-        while(var4.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
-            serverPlayer.setRespawnPosition(resourceKey, blockPos, true, false);
+        while(var5.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var5.next();
+            serverPlayer.setRespawnPosition(resourceKey, blockPos, f, true, false);
         }
 
         String string = resourceKey.location().toString();
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spawnpoint.success.single", new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ(), string, ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spawnpoint.success.single", new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, string, ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spawnpoint.success.multiple", new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ(), string, collection.size()}), true);
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spawnpoint.success.multiple", new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, string, collection.size()}), true);
         }
 
         return collection.size();

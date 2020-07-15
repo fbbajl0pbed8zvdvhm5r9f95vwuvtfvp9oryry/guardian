@@ -9,10 +9,13 @@ public interface WritableLevelData extends LevelData {
 
     void setZSpawn(int var1);
 
-    default void setSpawn(BlockPos blockPos) {
+    void setSpawnAngle(float var1);
+
+    default void setSpawn(BlockPos blockPos, float f) {
         this.setXSpawn(blockPos.getX());
         this.setYSpawn(blockPos.getY());
         this.setZSpawn(blockPos.getZ());
+        this.setSpawnAngle(f);
     }
 }
 

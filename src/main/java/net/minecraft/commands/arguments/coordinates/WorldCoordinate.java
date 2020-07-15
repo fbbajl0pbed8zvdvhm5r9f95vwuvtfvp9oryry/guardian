@@ -60,7 +60,7 @@ public class WorldCoordinate {
         }
     }
 
-    private static boolean isRelative(StringReader stringReader) {
+    public static boolean isRelative(StringReader stringReader) {
         boolean bl2;
         if (stringReader.peek() == '~') {
             bl2 = true;

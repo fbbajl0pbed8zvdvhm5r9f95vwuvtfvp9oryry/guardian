@@ -1163,12 +1163,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return ((MapIndex)this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex::new, "idcounts")).getFreeAuxValueForMap();
     }
 
-    public void setDefaultSpawnPos(BlockPos blockPos) {
+    public void setDefaultSpawnPos(BlockPos blockPos, float f) {
         ChunkPos chunkPos = new ChunkPos(new BlockPos(this.levelData.getXSpawn(), 0, this.levelData.getZSpawn()));
-        this.levelData.setSpawn(blockPos);
+        this.levelData.setSpawn(blockPos, f);
         this.getChunkSource().removeRegionTicket(TicketType.START, chunkPos, 11, Unit.INSTANCE);
         this.getChunkSource().addRegionTicket(TicketType.START, new ChunkPos(blockPos), 11, Unit.INSTANCE);
-        this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(blockPos));
+        this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(blockPos, f));
     }
 
     public BlockPos getSharedSpawnPos() {
@@ -1178,6 +1178,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         return blockPos;
+    }
+
+    public float getSharedSpawnAngle() {
+        return this.levelData.getSpawnAngle();
     }
 
     public LongSet getForcedChunks() {
@@ -1303,8 +1307,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var109) {
-                        var4.addSuppressed(var109);
+                    } catch (Throwable var112) {
+                        var4.addSuppressed(var112);
                     }
                 } else {
                     writer.close();
@@ -1328,8 +1332,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var112) {
-                        var125.addSuppressed(var112);
+                    } catch (Throwable var109) {
+                        var125.addSuppressed(var109);
                     }
                 } else {
                     writer2.close();
@@ -1352,8 +1356,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var110) {
-                        var128.addSuppressed(var110);
+                    } catch (Throwable var111) {
+                        var128.addSuppressed(var111);
                     }
                 } else {
                     writer3.close();
@@ -1376,8 +1380,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var131 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var108) {
-                        var131.addSuppressed(var108);
+                    } catch (Throwable var110) {
+                        var131.addSuppressed(var110);
                     }
                 } else {
                     writer4.close();
@@ -1400,8 +1404,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var111) {
-                        var8.addSuppressed(var111);
+                    } catch (Throwable var108) {
+                        var8.addSuppressed(var108);
                     }
                 } else {
                     writer5.close();

@@ -41,6 +41,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP;
     public static final Feature<TreeConfiguration> TREE;
     public static final AbstractFlowerFeature<RandomPatchConfiguration> FLOWER;
+    public static final AbstractFlowerFeature<RandomPatchConfiguration> NO_BONEMEAL_FLOWER;
     public static final Feature<RandomPatchConfiguration> RANDOM_PATCH;
     public static final Feature<BlockPileConfiguration> BLOCK_PILE;
     public static final Feature<SpringConfiguration> SPRING;
@@ -89,7 +90,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<SimpleRandomFeatureConfiguration> SIMPLE_RANDOM_SELECTOR;
     public static final Feature<RandomBooleanFeatureConfiguration> RANDOM_BOOLEAN_SELECTOR;
     public static final Feature<DecoratedFeatureConfiguration> DECORATED;
-    public static final Feature<DecoratedFeatureConfiguration> DECORATED_FLOWER;
     private final Codec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec;
 
     private static <C extends FeatureConfiguration, F extends Feature<C>> F register(String string, F feature) {
@@ -140,6 +140,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
         TREE = register("tree", new TreeFeature(TreeConfiguration.CODEC));
         FLOWER = (AbstractFlowerFeature)register("flower", new DefaultFlowerFeature(RandomPatchConfiguration.CODEC));
+        NO_BONEMEAL_FLOWER = (AbstractFlowerFeature)register("no_bonemeal_flower", new DefaultFlowerFeature(RandomPatchConfiguration.CODEC));
         RANDOM_PATCH = register("random_patch", new RandomPatchFeature(RandomPatchConfiguration.CODEC));
         BLOCK_PILE = register("block_pile", new BlockPileFeature(BlockPileConfiguration.CODEC));
         SPRING = register("spring_feature", new SpringFeature(SpringConfiguration.CODEC));
@@ -188,7 +189,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         SIMPLE_RANDOM_SELECTOR = register("simple_random_selector", new SimpleRandomSelectorFeature(SimpleRandomFeatureConfiguration.CODEC));
         RANDOM_BOOLEAN_SELECTOR = register("random_boolean_selector", new RandomBooleanSelectorFeature(RandomBooleanFeatureConfiguration.CODEC));
         DECORATED = register("decorated", new DecoratedFeature(DecoratedFeatureConfiguration.CODEC));
-        DECORATED_FLOWER = register("decorated_flower", new DecoratedFlowerFeature(DecoratedFeatureConfiguration.CODEC));
     }
 }
 

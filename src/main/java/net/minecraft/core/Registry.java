@@ -57,6 +57,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -160,6 +161,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE;
     public static final Registry<LootItemFunctionType> LOOT_FUNCTION_TYPE;
     public static final Registry<LootItemConditionType> LOOT_CONDITION_TYPE;
+    public static final ResourceKey<Registry<NoiseGeneratorSettings>> NOISE_GENERATOR_SETTINGS_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredSurfaceBuilder<?>>> CONFIGURED_SURFACE_BUILDER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE_REGISTRY;
@@ -458,6 +460,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         LOOT_CONDITION_TYPE = registerSimple(LOOT_ITEM_REGISTRY, () -> {
             return LootItemConditions.INVERTED;
         });
+        NOISE_GENERATOR_SETTINGS_REGISTRY = createRegistryKey("worldgen/noise_settings");
         CONFIGURED_SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/configured_surface_builder");
         CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
         CONFIGURED_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_feature");

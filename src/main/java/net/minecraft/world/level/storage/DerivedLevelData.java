@@ -31,6 +31,10 @@ public class DerivedLevelData implements ServerLevelData {
         return this.wrapped.getZSpawn();
     }
 
+    public float getSpawnAngle() {
+        return this.wrapped.getSpawnAngle();
+    }
+
     public long getGameTime() {
         return this.wrapped.getGameTime();
     }
@@ -79,13 +83,16 @@ public class DerivedLevelData implements ServerLevelData {
     public void setZSpawn(int i) {
     }
 
+    public void setSpawnAngle(float f) {
+    }
+
     public void setGameTime(long l) {
     }
 
     public void setDayTime(long l) {
     }
 
-    public void setSpawn(BlockPos blockPos) {
+    public void setSpawn(BlockPos blockPos, float f) {
     }
 
     public void setThundering(boolean bl) {
