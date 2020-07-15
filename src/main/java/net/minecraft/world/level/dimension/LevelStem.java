@@ -106,11 +106,11 @@ public final class LevelStem {
         if (entry2.getValue().generator() instanceof NoiseBasedChunkGenerator && entry3.getValue().generator() instanceof NoiseBasedChunkGenerator) {
             NoiseBasedChunkGenerator noiseBasedChunkGenerator = (NoiseBasedChunkGenerator)entry2.getValue().generator();
             NoiseBasedChunkGenerator noiseBasedChunkGenerator2 = (NoiseBasedChunkGenerator)entry3.getValue().generator();
-            if (!noiseBasedChunkGenerator.stable(l, NoiseGeneratorSettings.Preset.NETHER)) {
+            if (!noiseBasedChunkGenerator.stable(l, NoiseGeneratorSettings.NETHER)) {
                 return false;
             }
 
-            if (!noiseBasedChunkGenerator2.stable(l, NoiseGeneratorSettings.Preset.END)) {
+            if (!noiseBasedChunkGenerator2.stable(l, NoiseGeneratorSettings.END)) {
                 return false;
             }
 

@@ -214,6 +214,13 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
+    public boolean isColliding(BlockPos blockPos, BlockState blockState) {
+        VoxelShape voxelShape = blockState.getCollisionShape(this.level, blockPos, CollisionContext.of(this));
+        VoxelShape voxelShape2 = voxelShape.move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        return Shapes.joinIsNotEmpty(voxelShape2, Shapes.create(this.getBoundingBox()), BooleanOp.AND);
+    }
+
+    @Environment(EnvType.CLIENT)
     public int getTeamColor() {
         Team team = this.getTeam();
         return team != null && team.getColor().getColor() != null ? team.getColor().getColor() : 16777215;
@@ -930,7 +937,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
     private boolean isInRain() {
         BlockPos blockPos = this.blockPosition();
-        return this.level.isRainingAt(blockPos) || this.level.isRainingAt(blockPos.offset(0.0, this.dimensions.height, 0.0));
+        return this.level.isRainingAt(blockPos) || this.level.isRainingAt(new BlockPos(blockPos.getX(), this.getBoundingBox().maxY, blockPos.getZ()));
     }
 
     private boolean isInBubbleColumn() {
@@ -989,16 +996,15 @@ public abstract class Entity implements Nameable, CommandSource {
         this.wasEyeInWater = this.isEyeInFluid(FluidTags.WATER);
         this.fluidOnEyes = null;
         double d = this.getEyeY() - 0.11111111F;
-        Vec3 vec3 = new Vec3(this.getX(), d, this.getZ());
         Entity entity = this.getVehicle();
         if (entity instanceof Boat) {
             Boat boat = (Boat)entity;
-            if (!boat.isUnderWater() && boat.getBoundingBox().contains(vec3)) {
+            if (!boat.isUnderWater() && boat.getBoundingBox().maxY >= d && boat.getBoundingBox().minY <= d) {
                 return;
             }
         }
 
-        BlockPos blockPos = new BlockPos(vec3);
+        BlockPos blockPos = new BlockPos(this.getX(), d, this.getZ());
         FluidState fluidState = this.level.getFluidState(blockPos);
 
         for (Tag<Fluid> tag : FluidTags.getWrappers()) {
@@ -1112,16 +1118,20 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void absMoveTo(double d, double e, double f, float g, float h) {
-        double i = Mth.clamp(d, -3.0E7, 3.0E7);
-        double j = Mth.clamp(f, -3.0E7, 3.0E7);
-        this.xo = i;
-        this.yo = e;
-        this.zo = j;
-        this.setPos(i, e, j);
+        this.absMoveTo(d, e, f);
         this.yRot = g % 360.0F;
         this.xRot = Mth.clamp(h, -90.0F, 90.0F) % 360.0F;
         this.yRotO = this.yRot;
         this.xRotO = this.xRot;
+    }
+
+    public void absMoveTo(double d, double e, double f) {
+        double g = Mth.clamp(d, -3.0E7, 3.0E7);
+        double h = Mth.clamp(f, -3.0E7, 3.0E7);
+        this.xo = g;
+        this.yo = e;
+        this.zo = h;
+        this.setPos(g, e, h);
     }
 
     public void moveTo(Vec3 vec3) {
@@ -1294,17 +1304,6 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    public boolean saveAsPassenger(CompoundTag compoundTag) {
-        String string = this.getEncodeId();
-        if (!this.removed && string != null) {
-            compoundTag.putString("id", string);
-            this.saveWithoutId(compoundTag);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRender(double d, double e, double f) {
         double g = this.getX() - d;
@@ -1323,6 +1322,17 @@ public abstract class Entity implements Nameable, CommandSource {
 
         e *= 64.0 * viewScale;
         return d < e * e;
+    }
+
+    public boolean saveAsPassenger(CompoundTag compoundTag) {
+        String string = this.getEncodeId();
+        if (!this.removed && string != null) {
+            compoundTag.putString("id", string);
+            this.saveWithoutId(compoundTag);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean save(CompoundTag compoundTag) {
@@ -1585,12 +1595,12 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onPassengerTurned(Entity entity) {
-    }
-
     public double getMyRidingOffset() {
         return 0.0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void onPassengerTurned(Entity entity) {
     }
 
     public double getPassengersRidingOffset() {
@@ -1599,6 +1609,11 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean startRiding(Entity entity) {
         return this.startRiding(entity, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean showVehicleHealth() {
+        return this instanceof LivingEntity;
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
@@ -1620,11 +1635,6 @@ public abstract class Entity implements Nameable, CommandSource {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean showVehicleHealth() {
-        return this instanceof LivingEntity;
     }
 
     protected boolean canRide(Entity entity) {
@@ -1678,6 +1688,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPos(d, e, f);
@@ -1689,16 +1703,17 @@ public abstract class Entity implements Nameable, CommandSource {
         this.setYHeadRot(f);
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     public Vec3 getLookAngle() {
         return this.calculateViewVector(this.xRot, this.yRot);
     }
 
     public Vec2 getRotationVector() {
         return new Vec2(this.xRot, this.yRot);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3 getForward() {
+        return Vec3.directionFromRotation(this.getRotationVector());
     }
 
     public void handleInsidePortal(BlockPos blockPos) {
@@ -1711,11 +1726,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
             this.isInsidePortal = true;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getForward() {
-        return Vec3.directionFromRotation(this.getRotationVector());
     }
 
     protected void handleNetherPortal() {
@@ -1753,6 +1763,10 @@ public abstract class Entity implements Nameable, CommandSource {
         return 300;
     }
 
+    public Iterable<ItemStack> getHandSlots() {
+        return EMPTY_LIST;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpMotion(double d, double e, double f) {
         this.setDeltaMovement(d, e, f);
@@ -1768,10 +1782,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateHurt() {
-    }
-
-    public Iterable<ItemStack> getHandSlots() {
-        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmorSlots() {
@@ -1846,13 +1856,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getPose() == Pose.SWIMMING;
     }
 
-    public void setSwimming(boolean bl) {
-        this.setSharedFlag(4, bl);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isVisuallyCrawling() {
         return this.isVisuallySwimming() && !this.isInWater();
+    }
+
+    public void setSwimming(boolean bl) {
+        this.setSharedFlag(4, bl);
     }
 
     public boolean isGlowing() {
@@ -1870,11 +1880,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getSharedFlag(5);
     }
 
-    @Nullable
-    public Team getTeam() {
-        return this.level.getScoreboard().getPlayersTeam(this.getScoreboardName());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(Player player) {
         if (player.isSpectator()) {
@@ -1883,6 +1888,11 @@ public abstract class Entity implements Nameable, CommandSource {
 
         Team team = this.getTeam();
         return team != null && player != null && player.getTeam() == team && team.canSeeFriendlyInvisibles() ? false : this.isInvisible();
+    }
+
+    @Nullable
+    public Team getTeam() {
+        return this.level.getScoreboard().getPlayersTeam(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1959,7 +1969,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public void killed(ServerLevel serverLevel, LivingEntity livingEntity) {
     }
 
-    protected void checkInBlock(double d, double e, double f) {
+    protected void moveTowardsClosestSpace(double d, double e, double f) {
         BlockPos blockPos = new BlockPos(d, e, f);
         Vec3 vec3 = new Vec3(d - blockPos.getX(), e - blockPos.getY(), f - blockPos.getZ());
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -2142,7 +2152,7 @@ public abstract class Entity implements Nameable, CommandSource {
                             BlockUtil.FoundRectangle foundRectangle2 = BlockUtil.getLargestRectangleAround(
                                 this.portalEntrancePos, axis, 21, Direction.Axis.Y, 21, blockPos -> this.level.getBlockState(blockPos) == blockState
                             );
-                            vec3 = PortalShape.getRelativePosition(foundRectangle2, axis, this.position(), this.getDimensions(this.getPose()));
+                            vec3 = this.getRelativePortalPosition(axis, foundRectangle2);
                         } else {
                             axis = Direction.Axis.X;
                             vec3 = new Vec3(0.5, 0.0, 0.0);
@@ -2164,6 +2174,10 @@ public abstract class Entity implements Nameable, CommandSource {
 
             return new PortalInfo(new Vec3(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), this.getDeltaMovement(), this.yRot, this.xRot);
         }
+    }
+
+    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
+        return PortalShape.getRelativePosition(foundRectangle, axis, this.position(), this.getDimensions(this.getPose()));
     }
 
     protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel serverLevel, BlockPos blockPos, boolean bl) {

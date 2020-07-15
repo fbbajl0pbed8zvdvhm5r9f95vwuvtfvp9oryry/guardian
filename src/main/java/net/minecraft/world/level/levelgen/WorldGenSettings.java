@@ -86,7 +86,7 @@ public class WorldGenSettings {
     }
 
     public static NoiseBasedChunkGenerator makeDefaultOverworld(long l) {
-        return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, NoiseGeneratorSettings.Preset.OVERWORLD.settings());
+        return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, () -> NoiseGeneratorSettings.OVERWORLD);
     }
 
     public long seed() {
@@ -208,8 +208,7 @@ public class WorldGenSettings {
                     bl,
                     false,
                     withOverworld(
-                        mappedRegistry,
-                        new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, NoiseGeneratorSettings.Preset.AMPLIFIED.settings())
+                        mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, () -> NoiseGeneratorSettings.AMPLIFIED)
                     )
                 );
             case "largebiomes":
@@ -218,8 +217,7 @@ public class WorldGenSettings {
                     bl,
                     false,
                     withOverworld(
-                        mappedRegistry,
-                        new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, true), l, NoiseGeneratorSettings.Preset.OVERWORLD.settings())
+                        mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, true), l, () -> NoiseGeneratorSettings.OVERWORLD)
                     )
                 );
             default:
