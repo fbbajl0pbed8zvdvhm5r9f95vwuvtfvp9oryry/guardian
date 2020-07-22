@@ -133,8 +133,15 @@ public class EffectInstance implements Effect, AutoCloseable {
                 }
             }
         } catch (Exception exception4) {
+            String string5;
+            if (resource != null) {
+                string5 = " (" + resource.getSourceName() + ")";
+            } else {
+                string5 = "";
+            }
+
             ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(exception4);
-            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath());
+            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + string5);
             throw chainedJsonException4;
         } finally {
             IOUtils.closeQuietly(resource);
@@ -150,7 +157,7 @@ public class EffectInstance implements Effect, AutoCloseable {
             Resource resource = resourceManager.getResource(resourceLocation);
 
             try {
-                program = Program.compileShader(type, string, resource.getInputStream());
+                program = Program.compileShader(type, string, resource.getInputStream(), resource.getSourceName());
             } finally {
                 IOUtils.closeQuietly(resource);
             }

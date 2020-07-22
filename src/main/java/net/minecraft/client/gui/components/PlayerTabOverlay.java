@@ -18,9 +18,9 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
@@ -103,30 +103,30 @@ public class PlayerTabOverlay extends GuiComponent {
         int t = i / 2 - (s * o + (o - 1) * 5) / 2;
         int u = 10;
         int v = s * o + (o - 1) * 5;
-        List<FormattedText> list2 = null;
+        List<FormattedCharSequence> list2 = null;
         if (this.header != null) {
             list2 = this.minecraft.font.split(this.header, i - 50);
 
-            for (FormattedText formattedText : list2) {
-                v = Math.max(v, this.minecraft.font.width(formattedText));
+            for (FormattedCharSequence formattedCharSequence : list2) {
+                v = Math.max(v, this.minecraft.font.width(formattedCharSequence));
             }
         }
 
-        List<FormattedText> list3 = null;
+        List<FormattedCharSequence> list3 = null;
         if (this.footer != null) {
             list3 = this.minecraft.font.split(this.footer, i - 50);
 
-            for (FormattedText formattedText2 : list3) {
-                v = Math.max(v, this.minecraft.font.width(formattedText2));
+            for (FormattedCharSequence formattedCharSequence2 : list3) {
+                v = Math.max(v, this.minecraft.font.width(formattedCharSequence2));
             }
         }
 
         if (list2 != null) {
             fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
-            for (FormattedText formattedText3 : list2) {
-                int w = this.minecraft.font.width(formattedText3);
-                this.minecraft.font.drawShadow(poseStack, formattedText3, i / 2 - w / 2, u, -1);
+            for (FormattedCharSequence formattedCharSequence3 : list2) {
+                int w = this.minecraft.font.width(formattedCharSequence3);
+                this.minecraft.font.drawShadow(poseStack, formattedCharSequence3, i / 2 - w / 2, u, -1);
                 u += 9;
             }
 
@@ -186,9 +186,9 @@ public class PlayerTabOverlay extends GuiComponent {
             u += n * 9 + 1;
             fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
-            for (FormattedText formattedText4 : list3) {
-                int jb = this.minecraft.font.width(formattedText4);
-                this.minecraft.font.drawShadow(poseStack, formattedText4, i / 2 - jb / 2, u, -1);
+            for (FormattedCharSequence formattedCharSequence4 : list3) {
+                int jb = this.minecraft.font.width(formattedCharSequence4);
+                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, i / 2 - jb / 2, u, -1);
                 u += 9;
             }
         }

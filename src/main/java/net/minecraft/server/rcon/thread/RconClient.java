@@ -5,7 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
-import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.PktUtils;
 import org.apache.logging.log4j.LogManager;
@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
 public class RconClient extends GenericThread {
     private static final Logger LOGGER = LogManager.getLogger();
     private boolean authed;
-    private Socket client;
+    private final Socket client;
     private final byte[] buf = new byte[1460];
     private final String rconPassword;
     private final ServerInterface serverInterface;
@@ -88,8 +88,7 @@ public class RconClient extends GenericThread {
                 }
 
                 return;
-            } catch (SocketTimeoutException var17) {
-            } catch (IOException var18) {
+            } catch (IOException var16) {
             } catch (Exception exception2) {
                 LOGGER.error("Exception whilst parsing RCON input", exception2);
             }
@@ -103,7 +102,7 @@ public class RconClient extends GenericThread {
     private void send(int i, int j, String string) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(1248);
         DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream);
-        byte[] bs = string.getBytes("UTF-8");
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
         dataOutputStream.writeInt(Integer.reverseBytes(bs.length + 10));
         dataOutputStream.writeInt(Integer.reverseBytes(i));
         dataOutputStream.writeInt(Integer.reverseBytes(j));
@@ -136,14 +135,10 @@ public class RconClient extends GenericThread {
     }
 
     private void closeSocket() {
-        if (null != this.client) {
-            try {
-                this.client.close();
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to close socket", iOException);
-            }
-
-            this.client = null;
+        try {
+            this.client.close();
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to close socket", iOException);
         }
     }
 }

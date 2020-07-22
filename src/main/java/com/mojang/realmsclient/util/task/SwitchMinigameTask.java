@@ -6,7 +6,7 @@ import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.gui.screens.RealmsConfigureWorldScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class SwitchMinigameTask extends LongRunningTask {
@@ -23,8 +23,7 @@ public class SwitchMinigameTask extends LongRunningTask {
     @Override
     public void run() {
         RealmsClient realmsClient = RealmsClient.create();
-        String string = I18n.get("mco.minigame.world.starting.screen.title");
-        this.setTitle(string);
+        this.setTitle(new TranslatableComponent("mco.minigame.world.starting.screen.title"));
 
         for (int i = 0; i < 25; i++) {
             try {

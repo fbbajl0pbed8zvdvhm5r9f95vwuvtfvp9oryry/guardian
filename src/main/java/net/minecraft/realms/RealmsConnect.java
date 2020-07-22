@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
@@ -72,7 +73,7 @@ public class RealmsConnect {
                         RealmsConnect.LOGGER.error("Couldn't connect to world", unknownHostException);
                         DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(
                             RealmsConnect.this.onlineScreen,
-                            "connect.failed",
+                            CommonComponents.CONNECT_FAILED,
                             new TranslatableComponent("disconnect.genericReason", "Unknown host '" + string + "'")
                         );
                         minecraft.execute(() -> minecraft.setScreen(disconnectedRealmsScreen));
@@ -90,7 +91,7 @@ public class RealmsConnect {
                         }
 
                         DisconnectedRealmsScreen disconnectedRealmsScreen2 = new DisconnectedRealmsScreen(
-                            RealmsConnect.this.onlineScreen, "connect.failed", new TranslatableComponent("disconnect.genericReason", stringx)
+                            RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, new TranslatableComponent("disconnect.genericReason", stringx)
                         );
                         minecraft.execute(() -> minecraft.setScreen(disconnectedRealmsScreen2));
                     }

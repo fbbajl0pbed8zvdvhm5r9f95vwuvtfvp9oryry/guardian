@@ -94,8 +94,15 @@ public class PostChain implements AutoCloseable {
                 }
             }
         } catch (Exception exception3) {
+            String string;
+            if (resource != null) {
+                string = " (" + resource.getSourceName() + ")";
+            } else {
+                string = "";
+            }
+
             ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(exception3);
-            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath());
+            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath() + string);
             throw chainedJsonException3;
         } finally {
             IOUtils.closeQuietly(resource);
