@@ -5,7 +5,7 @@ import java.util.Random;
 import net.minecraft.util.math.BlockPos;
 
 public class AlwaysTruePosRuleTest extends PosRuleTest {
-    public static final Codec<AlwaysTruePosRuleTest> field_25006 = Codec.unit(() -> AlwaysTruePosRuleTest.INSTANCE);
+    public static final Codec<AlwaysTruePosRuleTest> CODEC = Codec.unit(() -> AlwaysTruePosRuleTest.INSTANCE);
     public static final AlwaysTruePosRuleTest INSTANCE = new AlwaysTruePosRuleTest();
 
     private AlwaysTruePosRuleTest() {

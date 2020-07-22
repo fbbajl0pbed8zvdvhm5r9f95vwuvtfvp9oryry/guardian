@@ -388,7 +388,7 @@
         {pos: [3, 4, 3], state: "minecraft:air"},
         {pos: [3, 4, 6], state: "minecraft:air"},
         {pos: [4, 4, 1], state: "minecraft:air"},
-        {pos: [4, 4, 3], state: "minecraft:lantern{hanging:true}"},
+        {pos: [4, 4, 3], state: "minecraft:lantern{waterlogged:false,hanging:true}"},
         {pos: [4, 4, 4], state: "minecraft:air"},
         {pos: [4, 4, 5], state: "minecraft:air"},
         {pos: [4, 4, 6], state: "minecraft:air"},
@@ -422,7 +422,7 @@
         "minecraft:polished_blackstone_brick_stairs{half:top,waterlogged:false,shape:straight,facing:west}",
         "minecraft:blackstone_wall{east:none,waterlogged:false,south:low,north:low,west:none,up:false}",
         "minecraft:blackstone_wall{east:none,waterlogged:false,south:none,north:low,west:none,up:true}",
-        "minecraft:lantern{hanging:true}",
+        "minecraft:lantern{waterlogged:false,hanging:true}",
         "minecraft:jigsaw{orientation:north_up}",
         "minecraft:jigsaw{orientation:south_up}",
         "minecraft:jigsaw{orientation:up_south}"

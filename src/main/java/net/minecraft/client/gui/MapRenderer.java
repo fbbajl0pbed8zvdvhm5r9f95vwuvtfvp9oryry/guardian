@@ -144,7 +144,9 @@ public class MapRenderer implements AutoCloseable {
                         matrixStack.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F - p * q / 2.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F + 4.0F, -0.025F);
                         matrixStack.scale(q, q, 1.0F);
                         matrixStack.translate(0.0, 0.0, -0.1F);
-                        textRenderer.draw(text, 0.0F, 0.0F, -1, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, Integer.MIN_VALUE, i);
+                        textRenderer.method_30882(
+                            text, 0.0F, 0.0F, -1, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, Integer.MIN_VALUE, i
+                        );
                         matrixStack.pop();
                     }
 

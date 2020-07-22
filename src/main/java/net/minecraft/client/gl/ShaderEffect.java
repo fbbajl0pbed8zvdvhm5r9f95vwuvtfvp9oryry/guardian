@@ -91,8 +91,15 @@ public class ShaderEffect implements AutoCloseable {
                 }
             }
         } catch (Exception exception3) {
+            String string;
+            if (resource != null) {
+                string = " (" + resource.getResourcePackName() + ")";
+            } else {
+                string = "";
+            }
+
             ShaderParseException shaderParseException3 = ShaderParseException.wrap(exception3);
-            shaderParseException3.addFaultyFile(location.getPath());
+            shaderParseException3.addFaultyFile(location.getPath() + string);
             throw shaderParseException3;
         } finally {
             IOUtils.closeQuietly(resource);

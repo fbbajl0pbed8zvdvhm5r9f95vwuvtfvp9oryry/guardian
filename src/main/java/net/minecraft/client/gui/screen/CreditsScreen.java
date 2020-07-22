@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5481;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
@@ -20,8 +21,7 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.Resource;
-import net.minecraft.text.StringRenderable;
-import net.minecraft.text.Style;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.apache.commons.io.IOUtils;
@@ -38,7 +38,7 @@ public class CreditsScreen extends Screen {
     private final boolean endCredits;
     private final Runnable finishAction;
     private float time;
-    private List<StringRenderable> credits;
+    private List<class_5481> credits;
     private IntSet field_24261;
     private int creditsHeight;
     private float speed = 0.5F;
@@ -98,14 +98,14 @@ public class CreditsScreen extends Screen {
                             string = string2 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string3;
                         }
 
-                        this.credits.addAll(this.client.textRenderer.getTextHandler().wrapLines(string, 274, Style.EMPTY));
-                        this.credits.add(StringRenderable.EMPTY);
+                        this.credits.addAll(this.client.textRenderer.wrapLines(new LiteralText(string), 274));
+                        this.credits.add(class_5481.field_26385);
                     }
 
                     inputStream.close();
 
                     for (int k = 0; k < 8; k++) {
-                        this.credits.add(StringRenderable.EMPTY);
+                        this.credits.add(class_5481.field_26385);
                     }
                 }
 
@@ -124,15 +124,15 @@ public class CreditsScreen extends Screen {
                         bl = false;
                     }
 
-                    for (StringRenderable stringRenderable : this.client.textRenderer.getTextHandler().wrapLines(string4, 274, Style.EMPTY)) {
+                    for (class_5481 lvt9 : this.client.textRenderer.wrapLines(new LiteralText(string4), 274)) {
                         if (bl) {
                             this.field_24261.add(this.credits.size());
                         }
 
-                        this.credits.add(stringRenderable);
+                        this.credits.add(lvt9);
                     }
 
-                    this.credits.add(StringRenderable.EMPTY);
+                    this.credits.add(class_5481.field_26385);
                 }
 
                 inputStream2.close();
@@ -207,12 +207,12 @@ public class CreditsScreen extends Screen {
             }
 
             if (l + f + 12.0F + 8.0F > 0.0F && l + f < this.height) {
-                StringRenderable stringRenderable = this.credits.get(m);
+                class_5481 lvt11 = this.credits.get(m);
                 if (this.field_24261.contains(m)) {
-                    this.textRenderer.drawWithShadow(matrices, stringRenderable, j + (274 - this.textRenderer.getWidth(stringRenderable)) / 2, l, 16777215);
+                    this.textRenderer.drawWithShadow(matrices, lvt11, j + (274 - this.textRenderer.method_30880(lvt11)) / 2, l, 16777215);
                 } else {
                     this.textRenderer.random.setSeed((long)((float)(m * 4238972211L) + this.time / 4.0F));
-                    this.textRenderer.drawWithShadow(matrices, stringRenderable, j, l, 16777215);
+                    this.textRenderer.drawWithShadow(matrices, lvt11, j, l, 16777215);
                 }
             }
 

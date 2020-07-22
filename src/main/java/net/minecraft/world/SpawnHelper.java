@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5425;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -170,7 +169,7 @@ public final class SpawnHelper {
                                     );
                                     j++;
                                     p++;
-                                    world.spawnEntity(mobEntity);
+                                    world.spawnEntityAndPassengers(mobEntity);
                                     runner.run(mobEntity, chunk);
                                     if (j >= mobEntity.getLimitPerChunk()) {
                                         return;
@@ -290,7 +289,7 @@ public final class SpawnHelper {
     ) {
         return spawnGroup == SpawnGroup.MONSTER
                 && serverWorld.getBlockState(blockPos.down()).getBlock() == Blocks.NETHER_BRICKS
-                && structureAccessor.method_28388(blockPos, false, StructureFeature.FORTRESS).hasChildren()
+                && structureAccessor.getStructureAt(blockPos, false, StructureFeature.FORTRESS).hasChildren()
             ? StructureFeature.FORTRESS.getMonsterSpawns()
             : chunkGenerator.getEntitySpawnList(biome != null ? biome : serverWorld.getBiome(blockPos), structureAccessor, spawnGroup, blockPos);
     }
@@ -346,7 +345,7 @@ public final class SpawnHelper {
         }
     }
 
-    public static void populateEntities(class_5425 worldAccess, Biome biome, int chunkX, int chunkZ, Random random) {
+    public static void populateEntities(ServerWorldAccess serverWorldAccess, Biome biome, int chunkX, int chunkZ, Random random) {
         List<Biome.SpawnEntry> list = biome.getEntitySpawnList(SpawnGroup.CREATURE);
         if (!list.isEmpty()) {
             int i = chunkX << 4;
@@ -365,21 +364,26 @@ public final class SpawnHelper {
                     boolean bl = false;
 
                     for (int q = 0; !bl && q < 4; q++) {
-                        BlockPos blockPos = getEntitySpawnPos(worldAccess, spawnEntry.type, l, m);
-                        if (spawnEntry.type.isSummonable() && canSpawn(SpawnRestriction.getLocation(spawnEntry.type), worldAccess, blockPos, spawnEntry.type)) {
+                        BlockPos blockPos = getEntitySpawnPos(serverWorldAccess, spawnEntry.type, l, m);
+                        if (spawnEntry.type.isSummonable()
+                            && canSpawn(SpawnRestriction.getLocation(spawnEntry.type), serverWorldAccess, blockPos, spawnEntry.type)) {
                             float f = spawnEntry.type.getWidth();
                             double d = MathHelper.clamp(l, (double)i + f, i + 16.0 - f);
                             double e = MathHelper.clamp(m, (double)j + f, j + 16.0 - f);
-                            if (!worldAccess.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
+                            if (!serverWorldAccess.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
                                 || !SpawnRestriction.canSpawn(
-                                    spawnEntry.type, worldAccess, SpawnReason.CHUNK_GENERATION, new BlockPos(d, blockPos.getY(), e), worldAccess.getRandom()
+                                    spawnEntry.type,
+                                    serverWorldAccess,
+                                    SpawnReason.CHUNK_GENERATION,
+                                    new BlockPos(d, blockPos.getY(), e),
+                                    serverWorldAccess.getRandom()
                                 )) {
                                 continue;
                             }
 
                             Entity entity;
                             try {
-                                entity = spawnEntry.type.create(worldAccess.getWorld());
+                                entity = spawnEntry.type.create(serverWorldAccess.toServerWorld());
                             } catch (Exception exception) {
                                 LOGGER.warn("Failed to create mob", exception);
                                 continue;
@@ -388,11 +392,15 @@ public final class SpawnHelper {
                             entity.refreshPositionAndAngles(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
                             if (entity instanceof MobEntity) {
                                 MobEntity mobEntity = (MobEntity)entity;
-                                if (mobEntity.canSpawn(worldAccess, SpawnReason.CHUNK_GENERATION) && mobEntity.canSpawn(worldAccess)) {
+                                if (mobEntity.canSpawn(serverWorldAccess, SpawnReason.CHUNK_GENERATION) && mobEntity.canSpawn(serverWorldAccess)) {
                                     entityData = mobEntity.initialize(
-                                        worldAccess, worldAccess.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData, null
+                                        serverWorldAccess,
+                                        serverWorldAccess.getLocalDifficulty(mobEntity.getBlockPos()),
+                                        SpawnReason.CHUNK_GENERATION,
+                                        entityData,
+                                        null
                                     );
-                                    worldAccess.spawnEntity(mobEntity);
+                                    serverWorldAccess.spawnEntityAndPassengers(mobEntity);
                                     bl = true;
                                 }
                             }

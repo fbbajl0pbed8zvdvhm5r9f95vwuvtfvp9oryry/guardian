@@ -1,10 +1,11 @@
 package net.minecraft.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.function.UnaryOperator;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5481;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +16,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
@@ -27,7 +27,7 @@ public class SignBlockEntity extends BlockEntity {
     private final Text[] text = new Text[]{LiteralText.EMPTY, LiteralText.EMPTY, LiteralText.EMPTY, LiteralText.EMPTY};
     private boolean editable = true;
     private PlayerEntity editor;
-    private final StringRenderable[] textBeingEdited = new StringRenderable[4];
+    private final class_5481[] textBeingEdited = new class_5481[4];
     private DyeColor textColor = DyeColor.BLACK;
 
     public SignBlockEntity() {
@@ -70,25 +70,30 @@ public class SignBlockEntity extends BlockEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public Text method_30843(int i) {
+        return this.text[i];
+    }
+
     public void setTextOnRow(int row, Text text) {
         this.text[row] = text;
         this.textBeingEdited[row] = null;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public StringRenderable getTextBeingEditedOnRow(int row, UnaryOperator<StringRenderable> unaryOperator) {
-        if (this.textBeingEdited[row] == null && this.text[row] != null) {
-            this.textBeingEdited[row] = unaryOperator.apply(this.text[row]);
-        }
-
-        return this.textBeingEdited[row];
-    }
-
-    @Nullable
     @Override
     public BlockEntityUpdateS2CPacket toUpdatePacket() {
         return new BlockEntityUpdateS2CPacket(this.pos, 9, this.toInitialChunkDataTag());
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public class_5481 getTextBeingEditedOnRow(int row, Function<Text, class_5481> function) {
+        if (this.textBeingEdited[row] == null && this.text[row] != null) {
+            this.textBeingEdited[row] = function.apply(this.text[row]);
+        }
+
+        return this.textBeingEdited[row];
     }
 
     @Override
@@ -105,16 +110,16 @@ public class SignBlockEntity extends BlockEntity {
         return this.editable;
     }
 
+    public void setEditor(PlayerEntity player) {
+        this.editor = player;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setEditable(boolean bl) {
         this.editable = bl;
         if (!bl) {
             this.editor = null;
         }
-    }
-
-    public void setEditor(PlayerEntity player) {
-        this.editor = player;
     }
 
     public PlayerEntity getEditor() {

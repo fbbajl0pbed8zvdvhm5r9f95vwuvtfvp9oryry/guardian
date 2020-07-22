@@ -4,7 +4,7 @@
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [0, 1, 0], state: "minecraft:air"},
         {pos: [1, 1, 0], state: "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
-        {pos: [0, 2, 0], state: "minecraft:lantern{hanging:true}"},
+        {pos: [0, 2, 0], state: "minecraft:lantern{waterlogged:false,hanging:true}"},
         {pos: [1, 2, 0], state: "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}"},
         {pos: [0, 3, 0], state: "minecraft:spruce_fence{east:true,waterlogged:false,south:false,north:false,west:false}"},
         {pos: [1, 3, 0], state: "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:true}"},
@@ -14,7 +14,7 @@
     palette: [
         "minecraft:air",
         "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:false}",
-        "minecraft:lantern{hanging:true}",
+        "minecraft:lantern{waterlogged:false,hanging:true}",
         "minecraft:spruce_fence{east:true,waterlogged:false,south:false,north:false,west:false}",
         "minecraft:spruce_fence{east:false,waterlogged:false,south:false,north:false,west:true}",
         "minecraft:jigsaw{orientation:down_south}"

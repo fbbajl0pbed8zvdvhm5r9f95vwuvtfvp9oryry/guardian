@@ -3,7 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class RandomBooleanFeature extends Feature<RandomBooleanFeatureConfig> {
@@ -12,7 +12,7 @@ public class RandomBooleanFeature extends Feature<RandomBooleanFeatureConfig> {
     }
 
     public boolean generate(
-        ServerWorldAccess serverWorldAccess,
+        StructureWorldAccess structureWorldAccess,
         ChunkGenerator chunkGenerator,
         Random random,
         BlockPos blockPos,
@@ -20,8 +20,8 @@ public class RandomBooleanFeature extends Feature<RandomBooleanFeatureConfig> {
     ) {
         boolean bl = random.nextBoolean();
         return bl
-            ? randomBooleanFeatureConfig.featureTrue.get().generate(serverWorldAccess, chunkGenerator, random, blockPos)
-            : randomBooleanFeatureConfig.featureFalse.get().generate(serverWorldAccess, chunkGenerator, random, blockPos);
+            ? randomBooleanFeatureConfig.featureTrue.get().generate(structureWorldAccess, chunkGenerator, random, blockPos)
+            : randomBooleanFeatureConfig.featureFalse.get().generate(structureWorldAccess, chunkGenerator, random, blockPos);
     }
 }
 

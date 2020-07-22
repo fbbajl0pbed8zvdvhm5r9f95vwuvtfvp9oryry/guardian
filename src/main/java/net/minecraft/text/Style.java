@@ -28,13 +28,13 @@ import net.minecraft.util.JsonHelper;
  */
 public class Style {
     /**
-     * The identifier for the default font of a style.
-     */
-    public static final Identifier DEFAULT_FONT_ID = new Identifier("minecraft", "default");
-    /**
      * An empty style.
      */
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null);
+    /**
+     * The identifier for the default font of a style.
+     */
+    public static final Identifier DEFAULT_FONT_ID = new Identifier("minecraft", "default");
     @Nullable
     private final TextColor color;
     @Nullable
@@ -222,6 +222,13 @@ public class Style {
         );
     }
 
+    @Environment(EnvType.CLIENT)
+    public Style method_30938(@Nullable Boolean boolean_) {
+        return new Style(
+            this.color, this.bold, this.italic, boolean_, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
     /**
      * Returns a new style with the click event provided and all other
      * attributes of this style.
@@ -255,19 +262,6 @@ public class Style {
     public Style withInsertion(@Nullable String insertion) {
         return new Style(
             this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, insertion, this.font
-        );
-    }
-
-    /**
-     * Returns a new style with the font provided and all other
-     * attributes of this style.
-     * 
-     * @param font the new font
-     */
-    @Environment(EnvType.CLIENT)
-    public Style withFont(@Nullable Identifier font) {
-        return new Style(
-            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, font
         );
     }
 
@@ -310,44 +304,16 @@ public class Style {
     }
 
     /**
-     * Returns a new style with the formattings provided and all other
+     * Returns a new style with the font provided and all other
      * attributes of this style.
      * 
-     * @param formattings an array of new formattings
+     * @param font the new font
      */
-    public Style withFormatting(Formatting... formattings) {
-        TextColor textColor = this.color;
-        Boolean boolean_ = this.bold;
-        Boolean boolean_2 = this.italic;
-        Boolean boolean_3 = this.strikethrough;
-        Boolean boolean_4 = this.underlined;
-        Boolean boolean_5 = this.obfuscated;
-
-        for (Formatting formatting : formattings) {
-            switch (formatting) {
-                case OBFUSCATED:
-                    boolean_5 = true;
-                    break;
-                case BOLD:
-                    boolean_ = true;
-                    break;
-                case STRIKETHROUGH:
-                    boolean_3 = true;
-                    break;
-                case UNDERLINE:
-                    boolean_4 = true;
-                    break;
-                case ITALIC:
-                    boolean_2 = true;
-                    break;
-                case RESET:
-                    return EMPTY;
-                default:
-                    textColor = TextColor.fromFormatting(formatting);
-            }
-        }
-
-        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+    @Environment(EnvType.CLIENT)
+    public Style withFont(@Nullable Identifier font) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, font
+        );
     }
 
     /**
@@ -393,6 +359,47 @@ public class Style {
                 boolean_4 = false;
                 boolean_2 = false;
                 textColor = TextColor.fromFormatting(formatting);
+        }
+
+        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+    }
+
+    /**
+     * Returns a new style with the formattings provided and all other
+     * attributes of this style.
+     * 
+     * @param formattings an array of new formattings
+     */
+    public Style withFormatting(Formatting... formattings) {
+        TextColor textColor = this.color;
+        Boolean boolean_ = this.bold;
+        Boolean boolean_2 = this.italic;
+        Boolean boolean_3 = this.strikethrough;
+        Boolean boolean_4 = this.underlined;
+        Boolean boolean_5 = this.obfuscated;
+
+        for (Formatting formatting : formattings) {
+            switch (formatting) {
+                case OBFUSCATED:
+                    boolean_5 = true;
+                    break;
+                case BOLD:
+                    boolean_ = true;
+                    break;
+                case STRIKETHROUGH:
+                    boolean_3 = true;
+                    break;
+                case UNDERLINE:
+                    boolean_4 = true;
+                    break;
+                case ITALIC:
+                    boolean_2 = true;
+                    break;
+                case RESET:
+                    return EMPTY;
+                default:
+                    textColor = TextColor.fromFormatting(formatting);
+            }
         }
 
         return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);

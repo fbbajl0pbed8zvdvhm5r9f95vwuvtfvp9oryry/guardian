@@ -41,7 +41,6 @@ import net.minecraft.client.gl.ShaderEffect;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.options.CloudRenderMode;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GraphicsMode;
 import net.minecraft.client.options.Option;
 import net.minecraft.client.options.ParticlesOption;
@@ -194,7 +193,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
 
     public WorldRenderer(MinecraftClient client, BufferBuilderStorage bufferBuilders) {
         this.client = client;
-        this.entityRenderDispatcher = client.getEntityRenderManager();
+        this.entityRenderDispatcher = client.getEntityRenderDispatcher();
         this.bufferBuilders = bufferBuilders;
         this.textureManager = client.getTextureManager();
 
@@ -492,10 +491,14 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.cloudsFramebuffer = framebuffer5;
         } catch (Exception exception) {
             String string = exception instanceof JsonSyntaxException ? "parse" : "load";
-            GameOptions gameOptions = MinecraftClient.getInstance().options;
-            gameOptions.graphicsMode = GraphicsMode.FANCY;
-            gameOptions.write();
-            throw new WorldRenderer.ShaderException("Failed to " + string + " shader: " + identifier, exception);
+            String string2 = "Failed to " + string + " shader: " + identifier;
+            WorldRenderer.ShaderException shaderException = new WorldRenderer.ShaderException(string2, exception);
+            CrashReport crashReport = this.client.addDetailsToCrashReport(new CrashReport(string2, shaderException));
+            this.client.options.graphicsMode = GraphicsMode.FANCY;
+            this.client.options.write();
+            LOGGER.fatal(string2, shaderException);
+            this.client.cleanUpAfterCrash();
+            MinecraftClient.printCrashReport(crashReport);
         }
     }
 
@@ -678,7 +681,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.world.reloadColor();
             if (this.chunkBuilder == null) {
                 this.chunkBuilder = new ChunkBuilder(
-                    this.world, this, Util.getServerWorkerExecutor(), this.client.is64Bit(), this.bufferBuilders.getBlockBufferBuilders()
+                    this.world, this, Util.getMainWorkerExecutor(), this.client.is64Bit(), this.bufferBuilders.getBlockBufferBuilders()
                 );
             } else {
                 this.chunkBuilder.setWorld(this.world);
@@ -1035,7 +1038,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 }
 
                 VertexConsumerProvider vertexConsumerProvider;
-                if (this.canDrawEntityOutlines() && this.client.method_27022(entity)) {
+                if (this.canDrawEntityOutlines() && this.client.hasOutline(entity)) {
                     bl3 = true;
                     OutlineVertexConsumerProvider outlineVertexConsumerProvider = this.bufferBuilders.getOutlineVertexConsumers();
                     vertexConsumerProvider = outlineVertexConsumerProvider;

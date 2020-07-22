@@ -18,7 +18,7 @@ import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
-import net.minecraft.world.gen.chunk.SurfaceChunkGenerator;
+import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
 
 public final class DimensionOptions {
     public static final MapCodec<DimensionOptions> CODEC = RecordCodecBuilder.mapCodec(
@@ -103,31 +103,31 @@ public final class DimensionOptions {
             return false;
         }
 
-        if (entry2.getValue().getChunkGenerator() instanceof SurfaceChunkGenerator && entry3.getValue().getChunkGenerator() instanceof SurfaceChunkGenerator) {
-            SurfaceChunkGenerator surfaceChunkGenerator = (SurfaceChunkGenerator)entry2.getValue().getChunkGenerator();
-            SurfaceChunkGenerator surfaceChunkGenerator2 = (SurfaceChunkGenerator)entry3.getValue().getChunkGenerator();
-            if (!surfaceChunkGenerator.method_28548(seed, ChunkGeneratorType.field_26357)) {
+        if (entry2.getValue().getChunkGenerator() instanceof NoiseChunkGenerator && entry3.getValue().getChunkGenerator() instanceof NoiseChunkGenerator) {
+            NoiseChunkGenerator noiseChunkGenerator = (NoiseChunkGenerator)entry2.getValue().getChunkGenerator();
+            NoiseChunkGenerator noiseChunkGenerator2 = (NoiseChunkGenerator)entry3.getValue().getChunkGenerator();
+            if (!noiseChunkGenerator.method_28548(seed, ChunkGeneratorType.field_26357)) {
                 return false;
             }
 
-            if (!surfaceChunkGenerator2.method_28548(seed, ChunkGeneratorType.field_26358)) {
+            if (!noiseChunkGenerator2.method_28548(seed, ChunkGeneratorType.field_26358)) {
                 return false;
             }
 
-            if (!(surfaceChunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource)) {
+            if (!(noiseChunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource)) {
                 return false;
             }
 
-            MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)surfaceChunkGenerator.getBiomeSource();
+            MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)noiseChunkGenerator.getBiomeSource();
             if (!multiNoiseBiomeSource.method_28462(seed)) {
                 return false;
             }
 
-            if (!(surfaceChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource)) {
+            if (!(noiseChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource)) {
                 return false;
             }
 
-            TheEndBiomeSource theEndBiomeSource = (TheEndBiomeSource)surfaceChunkGenerator2.getBiomeSource();
+            TheEndBiomeSource theEndBiomeSource = (TheEndBiomeSource)noiseChunkGenerator2.getBiomeSource();
             return theEndBiomeSource.method_28479(seed);
         } else {
             return false;

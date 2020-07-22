@@ -27,7 +27,7 @@ public class SubtitlesHud extends DrawableHelper implements SoundInstanceListene
         this.client = client;
     }
 
-    public void render(MatrixStack matrixStack) {
+    public void render(MatrixStack matrices) {
         if (!this.enabled && this.client.options.showSubtitles) {
             this.client.getSoundManager().registerListener(this);
             this.enabled = true;
@@ -85,17 +85,17 @@ public class SubtitlesHud extends DrawableHelper implements SoundInstanceListene
                     this.client.getWindow().getScaledWidth() - l * 1.0F - 2.0F, this.client.getWindow().getScaledHeight() - 30 - i * (m + 1) * 1.0F, 0.0F
                 );
                 RenderSystem.scalef(1.0F, 1.0F, 1.0F);
-                fill(matrixStack, -l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
+                fill(matrices, -l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
                 RenderSystem.enableBlend();
                 if (!bl) {
                     if (d > 0.0) {
-                        this.client.textRenderer.draw(matrixStack, ">", l - this.client.textRenderer.getWidth(">"), -n, q + -16777216);
+                        this.client.textRenderer.draw(matrices, ">", l - this.client.textRenderer.getWidth(">"), -n, q + -16777216);
                     } else if (d < 0.0) {
-                        this.client.textRenderer.draw(matrixStack, "<", -l, -n, q + -16777216);
+                        this.client.textRenderer.draw(matrices, "<", -l, -n, q + -16777216);
                     }
                 }
 
-                this.client.textRenderer.draw(matrixStack, text, -o / 2, -n, q + -16777216);
+                this.client.textRenderer.method_30883(matrices, text, -o / 2, -n, q + -16777216);
                 RenderSystem.popMatrix();
                 i++;
             }

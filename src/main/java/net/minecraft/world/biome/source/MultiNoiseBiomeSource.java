@@ -17,9 +17,9 @@ import java.util.function.Function;
 import java.util.function.LongFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4766$class_5487;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.world.biome.Biome;
@@ -27,19 +27,24 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.ChunkRandom;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
+    private static final class_4766$class_5487 field_26433 = new class_4766$class_5487(-7, ImmutableList.of(1.0, 1.0));
     public static final MapCodec<MultiNoiseBiomeSource> field_24718 = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.LONG.fieldOf("seed").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.seed),
                 RecordCodecBuilder.<Pair<Biome.MixedNoisePoint, Supplier<Biome>>>create(
                         instancex -> instancex.group(
                                 Biome.MixedNoisePoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
-                                Biome.field_24677.fieldOf("biome").forGetter(Pair::getSecond)
+                                Biome.REGISTRY_CODEC.fieldOf("biome").forGetter(Pair::getSecond)
                             )
                             .apply(instancex, Pair::of)
                     )
                     .listOf()
                     .fieldOf("biomes")
-                    .forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.biomePoints)
+                    .forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.biomePoints),
+                class_4766$class_5487.field_26438.fieldOf("temperature_noise").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.field_26434),
+                class_4766$class_5487.field_26438.fieldOf("humidity_noise").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.field_26435),
+                class_4766$class_5487.field_26438.fieldOf("altitude_noise").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.field_26436),
+                class_4766$class_5487.field_26438.fieldOf("weirdness_noise").forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.field_26437)
             )
             .apply(instance, MultiNoiseBiomeSource::new)
     );
@@ -53,6 +58,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 .orElseGet(() -> Either.right(multiNoiseBiomeSource))
         )
         .codec();
+    private final class_4766$class_5487 field_26434;
+    private final class_4766$class_5487 field_26435;
+    private final class_4766$class_5487 field_26436;
+    private final class_4766$class_5487 field_26437;
     private final DoublePerlinNoiseSampler temperatureNoise;
     private final DoublePerlinNoiseSampler humidityNoise;
     private final DoublePerlinNoiseSampler altitudeNoise;
@@ -62,22 +71,41 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     private final long seed;
     private final Optional<MultiNoiseBiomeSource.Preset> field_24721;
 
-    private MultiNoiseBiomeSource(long seed, List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> biomePoints) {
-        this(seed, biomePoints, Optional.empty());
+    public MultiNoiseBiomeSource(long seed, List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> list, Optional<MultiNoiseBiomeSource.Preset> optional) {
+        this(seed, list, field_26433, field_26433, field_26433, field_26433, optional);
     }
 
-    public MultiNoiseBiomeSource(long seed, List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> list, Optional<MultiNoiseBiomeSource.Preset> optional) {
+    public MultiNoiseBiomeSource(
+        long l,
+        List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> list,
+        class_4766$class_5487 lvt4,
+        class_4766$class_5487 lvt5,
+        class_4766$class_5487 lvt6,
+        class_4766$class_5487 lvt7
+    ) {
+        this(l, list, lvt4, lvt5, lvt6, lvt7, Optional.empty());
+    }
+
+    public MultiNoiseBiomeSource(
+        long l,
+        List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> list,
+        class_4766$class_5487 lvt4,
+        class_4766$class_5487 lvt5,
+        class_4766$class_5487 lvt6,
+        class_4766$class_5487 lvt7,
+        Optional<MultiNoiseBiomeSource.Preset> optional
+    ) {
         super(list.stream().map(Pair::getSecond).map(Supplier::get).collect(Collectors.toList()));
-        this.seed = seed;
+        this.seed = l;
         this.field_24721 = optional;
-        IntStream intStream = IntStream.rangeClosed(-7, -6);
-        IntStream intStream2 = IntStream.rangeClosed(-7, -6);
-        IntStream intStream3 = IntStream.rangeClosed(-7, -6);
-        IntStream intStream4 = IntStream.rangeClosed(-7, -6);
-        this.temperatureNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed), intStream);
-        this.humidityNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed + 1L), intStream2);
-        this.altitudeNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed + 2L), intStream3);
-        this.weirdnessNoise = new DoublePerlinNoiseSampler(new ChunkRandom(seed + 3L), intStream4);
+        this.field_26434 = lvt4;
+        this.field_26435 = lvt5;
+        this.field_26436 = lvt6;
+        this.field_26437 = lvt7;
+        this.temperatureNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l), lvt4.method_30832(), lvt4.method_30834());
+        this.humidityNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l + 1L), lvt5.method_30832(), lvt5.method_30834());
+        this.altitudeNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l + 2L), lvt6.method_30832(), lvt6.method_30834());
+        this.weirdnessNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l + 3L), lvt7.method_30832(), lvt7.method_30834());
         this.biomePoints = list;
         this.threeDimensionalSampling = false;
     }
@@ -104,7 +132,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     @Environment(EnvType.CLIENT)
     @Override
     public BiomeSource withSeed(long seed) {
-        return new MultiNoiseBiomeSource(seed, this.biomePoints, this.field_24721);
+        return new MultiNoiseBiomeSource(seed, this.biomePoints, this.field_26434, this.field_26435, this.field_26436, this.field_26437, this.field_24721);
     }
 
     @Override

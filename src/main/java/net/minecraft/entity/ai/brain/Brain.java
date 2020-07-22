@@ -69,7 +69,7 @@ public class Brain<E extends LivingEntity> {
                         return memoryModules.stream()
                             .flatMap(
                                 memoryModuleType -> Util.stream(
-                                    memoryModuleType.getFactory().map(codec -> Registry.MEMORY_MODULE_TYPE.getId((MemoryModuleType<?>)memoryModuleType))
+                                    memoryModuleType.getCodec().map(codec -> Registry.MEMORY_MODULE_TYPE.getId((MemoryModuleType<?>)memoryModuleType))
                                 )
                             )
                             .map(identifier -> dynamicOps.createString(identifier.toString()));
@@ -98,7 +98,7 @@ public class Brain<E extends LivingEntity> {
                     }
 
                     private <T, U> DataResult<Brain.MemoryEntry<U>> method_28320(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
-                        return memoryModuleType.getFactory()
+                        return memoryModuleType.getCodec()
                             .map(DataResult::success)
                             .orElseGet(() -> DataResult.error("No codec for memory: " + memoryModuleType))
                             .<Memory<U>>flatMap(codec -> codec.parse(dynamicOps, object))
@@ -463,7 +463,7 @@ public class Brain<E extends LivingEntity> {
 
         public <T> void serialize(DynamicOps<T> ops, RecordBuilder<T> builder) {
             this.type
-                .getFactory()
+                .getCodec()
                 .ifPresent(
                     codec -> this.data
                         .ifPresent(memory -> builder.add(Registry.MEMORY_MODULE_TYPE.encodeStart(ops, (T)this.type), codec.encodeStart(ops, (Memory<U>)memory)))

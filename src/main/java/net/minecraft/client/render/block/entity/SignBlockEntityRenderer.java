@@ -3,6 +3,7 @@ package net.minecraft.client.render.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5481;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -20,8 +21,6 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
-import net.minecraft.text.StringRenderable;
-import net.minecraft.text.Style;
 import net.minecraft.util.SignType;
 
 @Environment(EnvType.CLIENT)
@@ -69,13 +68,13 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer<SignBlockEntity
         int r = 20;
 
         for (int s = 0; s < 4; s++) {
-            StringRenderable stringRenderable = signBlockEntity.getTextBeingEditedOnRow(s, stringRenderablex -> {
-                List<StringRenderable> list = textRenderer.getTextHandler().wrapLines(stringRenderablex, 90, Style.EMPTY);
-                return list.isEmpty() ? StringRenderable.EMPTY : list.get(0);
+            class_5481 lvt22 = signBlockEntity.getTextBeingEditedOnRow(s, text -> {
+                List<class_5481> list = textRenderer.wrapLines(text, 90);
+                return list.isEmpty() ? class_5481.field_26385 : list.get(0);
             });
-            if (stringRenderable != null) {
-                float t = -textRenderer.getWidth(stringRenderable) / 2;
-                textRenderer.draw(stringRenderable, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
+            if (lvt22 != null) {
+                float t = -textRenderer.method_30880(lvt22) / 2;
+                textRenderer.draw(lvt22, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, i);
             }
         }
 

@@ -166,7 +166,7 @@ public class DebugRenderer {
     ) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         Camera camera = minecraftClient.gameRenderer.getCamera();
-        if (camera.isReady() && minecraftClient.getEntityRenderManager().gameOptions != null) {
+        if (camera.isReady() && minecraftClient.getEntityRenderDispatcher().gameOptions != null) {
             TextRenderer textRenderer = minecraftClient.textRenderer;
             double d = camera.getPos().x;
             double e = camera.getPos().y;

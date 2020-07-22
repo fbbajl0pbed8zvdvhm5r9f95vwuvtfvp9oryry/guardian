@@ -1,33 +1,30 @@
-package net.minecraft.client.realms;
+package net.minecraft.client.realms.task;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.realms.dto.WorldDownload;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.dto.Backup;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.exception.RetryCallException;
-import net.minecraft.client.realms.gui.LongRunningTask;
-import net.minecraft.client.realms.gui.screen.RealmsDownloadLatestWorldScreen;
+import net.minecraft.client.realms.gui.screen.RealmsConfigureWorldScreen;
 import net.minecraft.client.realms.gui.screen.RealmsGenericErrorScreen;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
-public class DownloadTask extends LongRunningTask {
+public class RestoreTask extends LongRunningTask {
+    private final Backup backup;
     private final long worldId;
-    private final int slot;
-    private final Screen lastScreen;
-    private final String downloadName;
+    private final RealmsConfigureWorldScreen lastScreen;
 
-    public DownloadTask(long worldId, int slot, String downloadName, Screen lastScreen) {
+    public RestoreTask(Backup backup, long worldId, RealmsConfigureWorldScreen lastScreen) {
+        this.backup = backup;
         this.worldId = worldId;
-        this.slot = slot;
         this.lastScreen = lastScreen;
-        this.downloadName = downloadName;
     }
 
     @Override
     public void run() {
-        this.setTitle(I18n.translate("mco.download.preparing"));
+        this.setTitle(new TranslatableText("mco.backup.restoring"));
         RealmsClient realmsClient = RealmsClient.createRealmsClient();
         int i = 0;
 
@@ -37,13 +34,13 @@ public class DownloadTask extends LongRunningTask {
                     return;
                 }
 
-                WorldDownload worldDownload = realmsClient.download(this.worldId, this.slot);
+                realmsClient.restoreWorld(this.worldId, this.backup.backupId);
                 pause(1);
                 if (this.aborted()) {
                     return;
                 }
 
-                setScreen(new RealmsDownloadLatestWorldScreen(this.lastScreen, worldDownload, this.downloadName, bl -> {}));
+                setScreen(this.lastScreen.getNewScreen());
                 return;
             } catch (RetryCallException retryCallException) {
                 if (this.aborted()) {
@@ -57,7 +54,7 @@ public class DownloadTask extends LongRunningTask {
                     return;
                 }
 
-                LOGGER.error("Couldn't download world data");
+                LOGGER.error("Couldn't restore backup", realmsServiceException);
                 setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
                 return;
             } catch (Exception exception) {
@@ -65,7 +62,7 @@ public class DownloadTask extends LongRunningTask {
                     return;
                 }
 
-                LOGGER.error("Couldn't download world data", exception);
+                LOGGER.error("Couldn't restore backup", exception);
                 this.error(exception.getLocalizedMessage());
                 return;
             }

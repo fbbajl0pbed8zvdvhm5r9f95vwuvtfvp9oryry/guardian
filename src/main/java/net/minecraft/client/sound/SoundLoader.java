@@ -36,7 +36,7 @@ public class SoundLoader {
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.getServerWorkerExecutor()));
+        }, Util.getMainWorkerExecutor()));
     }
 
     public CompletableFuture<AudioStream> loadStreamed(Identifier id, boolean repeatInstantly) {
@@ -48,7 +48,7 @@ public class SoundLoader {
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.getServerWorkerExecutor());
+        }, Util.getMainWorkerExecutor());
     }
 
     public void close() {

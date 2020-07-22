@@ -97,7 +97,7 @@
         {pos: [3, 1, 0], state: "minecraft:air"},
         {pos: [3, 1, 2], state: "minecraft:wheat{age:0}"},
         {pos: [3, 1, 3], state: "minecraft:air"},
-        {pos: [3, 1, 4], state: "minecraft:lantern{hanging:false}"},
+        {pos: [3, 1, 4], state: "minecraft:lantern{waterlogged:false,hanging:false}"},
         {pos: [3, 1, 5], state: "minecraft:air"},
         {pos: [3, 1, 6], state: "minecraft:wheat{age:0}"},
         {pos: [3, 1, 7], state: "minecraft:composter{level:0}"},
@@ -205,7 +205,7 @@
         "minecraft:air",
         "minecraft:wheat{age:0}",
         "minecraft:snow{layers:2}",
-        "minecraft:lantern{hanging:false}",
+        "minecraft:lantern{waterlogged:false,hanging:false}",
         "minecraft:composter{level:0}",
         "minecraft:jigsaw{orientation:west_up}"
     ]

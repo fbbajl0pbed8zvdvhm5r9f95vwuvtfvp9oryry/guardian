@@ -8,7 +8,7 @@ import net.minecraft.block.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.LightType;
-import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
@@ -20,9 +20,13 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
     }
 
     public boolean generate(
-        ServerWorldAccess serverWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, SingleStateFeatureConfig singleStateFeatureConfig
+        StructureWorldAccess structureWorldAccess,
+        ChunkGenerator chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        SingleStateFeatureConfig singleStateFeatureConfig
     ) {
-        while (blockPos.getY() > 5 && serverWorldAccess.isAir(blockPos)) {
+        while (blockPos.getY() > 5 && structureWorldAccess.isAir(blockPos)) {
             blockPos = blockPos.down();
         }
 
@@ -31,7 +35,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
         }
 
         blockPos = blockPos.down(4);
-        if (serverWorldAccess.method_30275(ChunkSectionPos.from(blockPos), StructureFeature.VILLAGE).findAny().isPresent()) {
+        if (structureWorldAccess.getStructures(ChunkSectionPos.from(blockPos), StructureFeature.VILLAGE).findAny().isPresent()) {
             return false;
         }
 
@@ -74,12 +78,12 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = serverWorldAccess.getBlockState(blockPos.add(s, u, t)).getMaterial();
+                        Material material = structureWorldAccess.getBlockState(blockPos.add(s, u, t)).getMaterial();
                         if (u >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && serverWorldAccess.getBlockState(blockPos.add(s, u, t)) != singleStateFeatureConfig.state) {
+                        if (u < 4 && !material.isSolid() && structureWorldAccess.getBlockState(blockPos.add(s, u, t)) != singleStateFeatureConfig.state) {
                             return false;
                         }
                     }
@@ -91,7 +95,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        serverWorldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : singleStateFeatureConfig.state, 2);
+                        structureWorldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : singleStateFeatureConfig.state, 2);
                     }
                 }
             }
@@ -102,13 +106,13 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (isSoil(serverWorldAccess.getBlockState(blockPos2).getBlock())
-                            && serverWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
-                            Biome biome = serverWorldAccess.getBiome(blockPos2);
+                        if (isSoil(structureWorldAccess.getBlockState(blockPos2).getBlock())
+                            && structureWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
+                            Biome biome = structureWorldAccess.getBiome(blockPos2);
                             if (biome.getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {
-                                serverWorldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
+                                structureWorldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
                             } else {
-                                serverWorldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), 2);
+                                structureWorldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), 2);
                             }
                         }
                     }
@@ -129,8 +133,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && serverWorldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
-                            serverWorldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), 2);
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && structureWorldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
+                            structureWorldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), 2);
                         }
                     }
                 }
@@ -142,8 +146,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (serverWorldAccess.getBiome(blockPos3).canSetIce(serverWorldAccess, blockPos3, false)) {
-                        serverWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
+                    if (structureWorldAccess.getBiome(blockPos3).canSetIce(structureWorldAccess, blockPos3, false)) {
+                        structureWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
                     }
                 }
             }

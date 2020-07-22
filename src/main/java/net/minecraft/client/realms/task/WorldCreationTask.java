@@ -1,11 +1,11 @@
-package net.minecraft.client.realms;
+package net.minecraft.client.realms.task;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.exception.RealmsServiceException;
-import net.minecraft.client.realms.gui.LongRunningTask;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class WorldCreationTask extends LongRunningTask {
@@ -23,8 +23,7 @@ public class WorldCreationTask extends LongRunningTask {
 
     @Override
     public void run() {
-        String string = I18n.translate("mco.create.world.wait");
-        this.setTitle(string);
+        this.setTitle(new TranslatableText("mco.create.world.wait"));
         RealmsClient realmsClient = RealmsClient.createRealmsClient();
 
         try {

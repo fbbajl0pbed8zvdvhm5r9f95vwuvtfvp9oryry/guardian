@@ -1,12 +1,12 @@
-package net.minecraft.client.realms;
+package net.minecraft.client.realms.task;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.dto.WorldTemplate;
 import net.minecraft.client.realms.exception.RetryCallException;
-import net.minecraft.client.realms.gui.LongRunningTask;
 import net.minecraft.client.realms.gui.screen.RealmsConfigureWorldScreen;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class SwitchMinigameTask extends LongRunningTask {
@@ -23,8 +23,7 @@ public class SwitchMinigameTask extends LongRunningTask {
     @Override
     public void run() {
         RealmsClient realmsClient = RealmsClient.createRealmsClient();
-        String string = I18n.translate("mco.minigame.world.starting.screen.title");
-        this.setTitle(string);
+        this.setTitle(new TranslatableText("mco.minigame.world.starting.screen.title"));
 
         for (int i = 0; i < 25; i++) {
             try {
