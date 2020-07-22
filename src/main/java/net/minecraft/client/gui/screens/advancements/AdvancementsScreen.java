@@ -15,7 +15,8 @@ import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +25,9 @@ import net.minecraft.resources.ResourceLocation;
 public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
     private static final ResourceLocation WINDOW_LOCATION = new ResourceLocation("textures/gui/advancements/window.png");
     private static final ResourceLocation TABS_LOCATION = new ResourceLocation("textures/gui/advancements/tabs.png");
+    private static final Component VERY_SAD_LABEL = new TranslatableComponent("advancements.sad_label");
+    private static final Component NO_ADVANCEMENTS_LABEL = new TranslatableComponent("advancements.empty");
+    private static final Component TITLE = new TranslatableComponent("gui.advancements");
     private final ClientAdvancements advancements;
     private final Map<Advancement, AdvancementTab> tabs = Maps.newLinkedHashMap();
     private AdvancementTab selectedTab;
@@ -111,18 +115,17 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         AdvancementTab advancementTab = this.selectedTab;
         if (advancementTab == null) {
             fill(poseStack, k + 9, l + 18, k + 9 + 234, l + 18 + 113, -16777216);
-            String string = I18n.get("advancements.empty");
-            int m = this.font.width(string);
-            Font var10000 = this.font;
-            float var10003 = (float)(k + 9 + 117 - m / 2);
+            int m = k + 9 + 117;
+            Font var10001 = this.font;
+            Component var10002 = NO_ADVANCEMENTS_LABEL;
             int var10004 = l + 18 + 56;
             this.font.getClass();
-            var10000.draw(poseStack, (String)string, var10003, (float)(var10004 - 9 / 2), -1);
-            var10000 = this.font;
-            var10003 = (float)(k + 9 + 117 - this.font.width(":(") / 2);
+            drawCenteredString(poseStack, var10001, var10002, m, var10004 - 9 / 2, -1);
+            var10001 = this.font;
+            var10002 = VERY_SAD_LABEL;
             var10004 = l + 18 + 113;
             this.font.getClass();
-            var10000.draw(poseStack, (String)":(", var10003, (float)(var10004 - 9), -1);
+            drawCenteredString(poseStack, var10001, var10002, m, var10004 - 9, -1);
         } else {
             RenderSystem.pushMatrix();
             RenderSystem.translatef((float)(k + 9), (float)(l + 18), 0.0F);
@@ -160,7 +163,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             RenderSystem.disableBlend();
         }
 
-        this.font.draw(poseStack, I18n.get("gui.advancements"), (float)(i + 8), (float)(j + 6), 4210752);
+        this.font.draw(poseStack, TITLE, (float)(i + 8), (float)(j + 6), 4210752);
     }
 
     private void renderTooltips(PoseStack poseStack, int i, int j, int k, int l) {

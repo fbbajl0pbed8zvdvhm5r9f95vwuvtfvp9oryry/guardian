@@ -120,7 +120,7 @@ public abstract class BaseSpawner {
                     if (level.noCollision(((EntityType)optional.get()).getAABB(g, h, k))) {
                         ServerLevel serverLevel = (ServerLevel)level;
                         if (SpawnPlacements.checkSpawnRules((EntityType)optional.get(), serverLevel, MobSpawnType.SPAWNER, new BlockPos(g, h, k), level.getRandom())) {
-                            label97: {
+                            label105: {
                                 Entity entity = EntityType.loadEntityRecursive(compoundTag, level, (entityx) -> {
                                     entityx.moveTo(g, h, k, entityx.yRot, entityx.xRot);
                                     return entityx;
@@ -140,7 +140,7 @@ public abstract class BaseSpawner {
                                 if (entity instanceof Mob) {
                                     Mob mob = (Mob)entity;
                                     if (!mob.checkSpawnRules(level, MobSpawnType.SPAWNER) || !mob.checkSpawnObstruction(level)) {
-                                        break label97;
+                                        break label105;
                                     }
 
                                     if (this.nextSpawnData.getTag().size() == 1 && this.nextSpawnData.getTag().contains("id", 8)) {
@@ -148,7 +148,11 @@ public abstract class BaseSpawner {
                                     }
                                 }
 
-                                this.addWithPassengers(entity);
+                                if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
+                                    this.delay();
+                                    return;
+                                }
+
                                 level.levelEvent(2004, blockPos, 0);
                                 if (entity instanceof Mob) {
                                     ((Mob)entity).spawnAnim();
@@ -161,18 +165,6 @@ public abstract class BaseSpawner {
 
                     ++i;
                 }
-            }
-
-        }
-    }
-
-    private void addWithPassengers(Entity entity) {
-        if (this.getLevel().addFreshEntity(entity)) {
-            Iterator var2 = entity.getPassengers().iterator();
-
-            while(var2.hasNext()) {
-                Entity entity2 = (Entity)var2.next();
-                this.addWithPassengers(entity2);
             }
 
         }

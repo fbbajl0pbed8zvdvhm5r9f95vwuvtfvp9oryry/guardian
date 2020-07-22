@@ -161,7 +161,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     public boolean canCutCorner(BlockPathTypes blockPathTypes) {
-        return blockPathTypes != BlockPathTypes.DANGER_FIRE && blockPathTypes != BlockPathTypes.DANGER_CACTUS && blockPathTypes != BlockPathTypes.DANGER_OTHER;
+        return blockPathTypes != BlockPathTypes.DANGER_FIRE && blockPathTypes != BlockPathTypes.DANGER_CACTUS && blockPathTypes != BlockPathTypes.DANGER_OTHER && blockPathTypes != BlockPathTypes.WALKABLE_DOOR;
     }
 
     protected BodyRotationControl createBodyControl() {
@@ -977,21 +977,30 @@ public abstract class Mob extends LivingEntity {
 
     protected void populateDefaultEquipmentEnchantments(DifficultyInstance difficultyInstance) {
         float f = difficultyInstance.getSpecialMultiplier();
-        if (!this.getMainHandItem().isEmpty() && this.random.nextFloat() < 0.25F * f) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, EnchantmentHelper.enchantItem(this.random, this.getMainHandItem(), (int)(5.0F + f * (float)this.random.nextInt(18)), false));
-        }
-
+        this.enchantSpawnedWeapon(f);
         EquipmentSlot[] var3 = EquipmentSlot.values();
         int var4 = var3.length;
 
         for(int var5 = 0; var5 < var4; ++var5) {
             EquipmentSlot equipmentSlot = var3[var5];
             if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
-                ItemStack itemStack = this.getItemBySlot(equipmentSlot);
-                if (!itemStack.isEmpty() && this.random.nextFloat() < 0.5F * f) {
-                    this.setItemSlot(equipmentSlot, EnchantmentHelper.enchantItem(this.random, itemStack, (int)(5.0F + f * (float)this.random.nextInt(18)), false));
-                }
+                this.enchantSpawnedArmor(f, equipmentSlot);
             }
+        }
+
+    }
+
+    protected void enchantSpawnedWeapon(float f) {
+        if (!this.getMainHandItem().isEmpty() && this.random.nextFloat() < 0.25F * f) {
+            this.setItemSlot(EquipmentSlot.MAINHAND, EnchantmentHelper.enchantItem(this.random, this.getMainHandItem(), (int)(5.0F + f * (float)this.random.nextInt(18)), false));
+        }
+
+    }
+
+    protected void enchantSpawnedArmor(float f, EquipmentSlot equipmentSlot) {
+        ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+        if (!itemStack.isEmpty() && this.random.nextFloat() < 0.5F * f) {
+            this.setItemSlot(equipmentSlot, EnchantmentHelper.enchantItem(this.random, itemStack, (int)(5.0F + f * (float)this.random.nextInt(18)), false));
         }
 
     }

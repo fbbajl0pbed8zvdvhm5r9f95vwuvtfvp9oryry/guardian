@@ -43,6 +43,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Codec.mapPair(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name"), mapCodec);
     }
 
+    public static <T> MapCodec<Pair<Pair<ResourceKey<T>, Integer>, T>> withNameAndId(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
+        return Codec.mapPair(Codec.mapPair(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name"), Codec.INT.fieldOf("id")), mapCodec);
+    }
+
     public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object) {
         this.map.addMapping(object, i);
         Validate.notNull(resourceKey);
@@ -50,6 +54,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.randomCache = null;
         if (this.keyStorage.containsKey(resourceKey)) {
             LOGGER.debug((String)"Adding duplicate key '{}' to registry", (Object)resourceKey);
+        }
+
+        if (this.storage.containsValue(object)) {
+            LOGGER.error("Adding duplicate value '{}' to registry", object);
         }
 
         this.storage.put(resourceKey.location(), object);
@@ -136,23 +144,23 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
-        return withName(resourceKey, mapCodec).codec().listOf().xmap((list) -> {
+        return withNameAndId(resourceKey, mapCodec).codec().listOf().xmap((list) -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
             Iterator var4 = list.iterator();
 
             while(var4.hasNext()) {
-                Pair<ResourceKey<T>, T> pair = (Pair)var4.next();
-                mappedRegistry.register((ResourceKey)pair.getFirst(), pair.getSecond());
+                Pair<Pair<ResourceKey<T>, Integer>, T> pair = (Pair)var4.next();
+                mappedRegistry.registerMapping((Integer)((Pair)pair.getFirst()).getSecond(), (ResourceKey)((Pair)pair.getFirst()).getFirst(), pair.getSecond());
             }
 
             return mappedRegistry;
         }, (mappedRegistry) -> {
-            ImmutableList.Builder<Pair<ResourceKey<T>, T>> builder = ImmutableList.builder();
+            ImmutableList.Builder<Pair<Pair<ResourceKey<T>, Integer>, T>> builder = ImmutableList.builder();
             Iterator var2 = mappedRegistry.map.iterator();
 
             while(var2.hasNext()) {
                 T object = var2.next();
-                builder.add((Object)Pair.of(mappedRegistry.getResourceKey(object).get(), object));
+                builder.add((Object)Pair.of(Pair.of(mappedRegistry.getResourceKey(object).get(), mappedRegistry.getId(object)), object));
             }
 
             return builder.build();

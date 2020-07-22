@@ -63,11 +63,11 @@ public class PostChain implements AutoCloseable {
         try {
             resource = this.resourceManager.getResource(resourceLocation);
             JsonObject jsonObject = GsonHelper.parse((Reader)(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)));
-            int j;
             Iterator var7;
             JsonElement jsonElement2;
             ChainedJsonException chainedJsonException2;
             JsonArray jsonArray2;
+            int j;
             if (GsonHelper.isArrayNode(jsonObject, "targets")) {
                 jsonArray2 = jsonObject.getAsJsonArray("targets");
                 j = 0;
@@ -102,8 +102,15 @@ public class PostChain implements AutoCloseable {
                 }
             }
         } catch (Exception var18) {
+            String string2;
+            if (resource != null) {
+                string2 = " (" + resource.getSourceName() + ")";
+            } else {
+                string2 = "";
+            }
+
             ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(var18);
-            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath());
+            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath() + string2);
             throw chainedJsonException3;
         } finally {
             IOUtils.closeQuietly((Closeable)resource);

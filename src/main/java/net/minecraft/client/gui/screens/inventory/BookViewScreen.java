@@ -20,8 +20,10 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,9 +44,9 @@ public class BookViewScreen extends Screen {
     public static final ResourceLocation BOOK_LOCATION = new ResourceLocation("textures/gui/book.png");
     private BookAccess bookAccess;
     private int currentPage;
-    private List<FormattedText> cachedPageComponents;
+    private List<FormattedCharSequence> cachedPageComponents;
     private int cachedPage;
-    private FormattedText pageMsg;
+    private Component pageMsg;
     private PageButton forwardButton;
     private PageButton backButton;
     private final boolean playTurnSound;
@@ -61,7 +63,7 @@ public class BookViewScreen extends Screen {
         super(NarratorChatListener.NO_TITLE);
         this.cachedPageComponents = Collections.emptyList();
         this.cachedPage = -1;
-        this.pageMsg = FormattedText.EMPTY;
+        this.pageMsg = TextComponent.EMPTY;
         this.bookAccess = bookAccess;
         this.playTurnSound = bl;
     }
@@ -163,22 +165,22 @@ public class BookViewScreen extends Screen {
         this.blit(poseStack, k, 2, 0, 0, 192, 192);
         if (this.cachedPage != this.currentPage) {
             FormattedText formattedText = this.bookAccess.getPage(this.currentPage);
-            this.cachedPageComponents = this.font.getSplitter().splitLines((FormattedText)formattedText, 114, Style.EMPTY);
+            this.cachedPageComponents = this.font.split(formattedText, 114);
             this.pageMsg = new TranslatableComponent("book.pageIndicator", new Object[]{this.currentPage + 1, Math.max(this.getNumPages(), 1)});
         }
 
         this.cachedPage = this.currentPage;
-        int m = this.font.width(this.pageMsg);
-        this.font.draw(poseStack, (FormattedText)this.pageMsg, (float)(k - m + 192 - 44), 18.0F, 0);
+        int m = this.font.width((FormattedText)this.pageMsg);
+        this.font.draw(poseStack, (Component)this.pageMsg, (float)(k - m + 192 - 44), 18.0F, 0);
         this.font.getClass();
         int n = Math.min(128 / 9, this.cachedPageComponents.size());
 
         for(int o = 0; o < n; ++o) {
-            FormattedText formattedText2 = (FormattedText)this.cachedPageComponents.get(o);
+            FormattedCharSequence formattedCharSequence = (FormattedCharSequence)this.cachedPageComponents.get(o);
             Font var10000 = this.font;
             float var10003 = (float)(k + 36);
             this.font.getClass();
-            var10000.draw(poseStack, (FormattedText)formattedText2, var10003, (float)(32 + o * 9), 0);
+            var10000.draw(poseStack, (FormattedCharSequence)formattedCharSequence, var10003, (float)(32 + o * 9), 0);
         }
 
         Style style = this.getClickedComponentStyleAt((double)i, (double)j);
@@ -225,7 +227,7 @@ public class BookViewScreen extends Screen {
 
     @Nullable
     public Style getClickedComponentStyleAt(double d, double e) {
-        if (this.cachedPageComponents == null) {
+        if (this.cachedPageComponents.isEmpty()) {
             return null;
         } else {
             int i = Mth.floor(d - (double)((this.width - 192) / 2) - 36.0);
@@ -239,8 +241,8 @@ public class BookViewScreen extends Screen {
                         this.minecraft.font.getClass();
                         int l = j / 9;
                         if (l >= 0 && l < this.cachedPageComponents.size()) {
-                            FormattedText formattedText = (FormattedText)this.cachedPageComponents.get(l);
-                            return this.minecraft.font.getSplitter().componentStyleAtWidth(formattedText, i);
+                            FormattedCharSequence formattedCharSequence = (FormattedCharSequence)this.cachedPageComponents.get(l);
+                            return this.minecraft.font.getSplitter().componentStyleAtWidth(formattedCharSequence, i);
                         }
 
                         return null;

@@ -90,7 +90,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                     }
                 }
 
-                this.minecraft.font.draw(poseStack, (FormattedText)component, (float)(-o / 2), (float)(-n), q + -16777216);
+                this.minecraft.font.draw(poseStack, component, (float)(-o / 2), (float)(-n), q + -16777216);
                 RenderSystem.popMatrix();
             }
 

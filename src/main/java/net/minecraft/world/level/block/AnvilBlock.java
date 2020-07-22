@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -39,7 +40,7 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape Z_TOP;
     private static final VoxelShape X_AXIS_AABB;
     private static final VoxelShape Z_AXIS_AABB;
-    private static final TranslatableComponent CONTAINER_TITLE;
+    private static final Component CONTAINER_TITLE;
 
     public AnvilBlock(BlockBehaviour.Properties properties) {
         super(properties);

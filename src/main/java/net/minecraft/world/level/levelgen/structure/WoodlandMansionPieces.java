@@ -1043,7 +1043,7 @@ public class WoodlandMansionPieces {
                 abstractIllager3.setPersistenceRequired();
                 abstractIllager3.moveTo(blockPos, 0.0F, 0.0F);
                 abstractIllager3.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(abstractIllager3.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
-                serverLevelAccessor.addFreshEntity(abstractIllager3);
+                serverLevelAccessor.addFreshEntityWithPassengers(abstractIllager3);
                 serverLevelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
             }
 

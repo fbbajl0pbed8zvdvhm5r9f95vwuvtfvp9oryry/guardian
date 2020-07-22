@@ -26,6 +26,8 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
     private static final Ordering<PlayerInfo> PROFILE_ORDER = Ordering.from((playerInfo, playerInfo2) -> {
         return ComparisonChain.start().compare((Comparable)playerInfo.getProfile().getId(), (Comparable)playerInfo2.getProfile().getId()).result();
     });
+    private static final Component TELEPORT_TEXT = new TranslatableComponent("spectatorMenu.teleport");
+    private static final Component TELEPORT_PROMPT = new TranslatableComponent("spectatorMenu.teleport.prompt");
     private final List<SpectatorMenuItem> items;
 
     public TeleportToPlayerMenuCategory() {
@@ -50,7 +52,7 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
     }
 
     public Component getPrompt() {
-        return new TranslatableComponent("spectatorMenu.teleport.prompt");
+        return TELEPORT_PROMPT;
     }
 
     public void selectItem(SpectatorMenu spectatorMenu) {
@@ -58,7 +60,7 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
     }
 
     public Component getName() {
-        return new TranslatableComponent("spectatorMenu.teleport");
+        return TELEPORT_TEXT;
     }
 
     public void renderIcon(PoseStack poseStack, float f, int i) {

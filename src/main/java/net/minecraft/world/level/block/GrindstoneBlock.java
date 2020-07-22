@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -89,7 +90,7 @@ public class GrindstoneBlock extends FaceAttachedHorizontalDirectionalBlock {
     public static final VoxelShape CEILING_EAST_WEST_RIGHT_LEG;
     public static final VoxelShape CEILING_EAST_WEST_ALL_LEGS;
     public static final VoxelShape CEILING_EAST_WEST_GRINDSTONE;
-    private static final TranslatableComponent CONTAINER_TITLE;
+    private static final Component CONTAINER_TITLE;
 
     protected GrindstoneBlock(BlockBehaviour.Properties properties) {
         super(properties);

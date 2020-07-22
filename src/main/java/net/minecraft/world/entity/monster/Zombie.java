@@ -283,9 +283,9 @@ public class Zombie extends Monster {
                     if (NaturalSpawner.isSpawnPositionOk(type, this.level, blockPos, entityType) && SpawnPlacements.checkSpawnRules(entityType, serverLevel, MobSpawnType.REINFORCEMENT, blockPos, this.level.random)) {
                         zombie.setPos((double)m, (double)n, (double)o);
                         if (!this.level.hasNearbyAlivePlayer((double)m, (double)n, (double)o, 7.0) && this.level.isUnobstructed(zombie) && this.level.noCollision(zombie) && !this.level.containsAnyLiquid(zombie.getBoundingBox())) {
-                            this.level.addFreshEntity(zombie);
                             zombie.setTarget(livingEntity);
                             zombie.finalizeSpawn(serverLevel, this.level.getCurrentDifficultyAt(zombie.blockPosition()), MobSpawnType.REINFORCEMENT, (SpawnGroupData)null, (CompoundTag)null);
+                            serverLevel.addFreshEntityWithPassengers(zombie);
                             this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).addPermanentModifier(new AttributeModifier("Zombie reinforcement caller charge", -0.05000000074505806, AttributeModifier.Operation.ADDITION));
                             zombie.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).addPermanentModifier(new AttributeModifier("Zombie reinforcement callee charge", -0.05000000074505806, AttributeModifier.Operation.ADDITION));
                             break;
@@ -394,7 +394,7 @@ public class Zombie extends Monster {
             }
 
             zombieVillager.setInvulnerable(this.isInvulnerable());
-            serverLevel.addFreshEntity(zombieVillager);
+            serverLevel.addFreshEntityWithPassengers(zombieVillager);
             if (!this.isSilent()) {
                 serverLevel.levelEvent((Player)null, 1026, this.blockPosition(), 0);
             }

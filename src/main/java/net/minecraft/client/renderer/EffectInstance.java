@@ -63,86 +63,95 @@ public class EffectInstance implements Effect, AutoCloseable {
         Resource resource = null;
 
         try {
-            resource = resourceManager.getResource(resourceLocation);
-            JsonObject jsonObject = GsonHelper.parse((Reader)(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)));
-            String string2 = GsonHelper.getAsString(jsonObject, "vertex");
-            String string3 = GsonHelper.getAsString(jsonObject, "fragment");
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", (JsonArray)null);
-            if (jsonArray != null) {
-                int i = 0;
+            String string3;
+            try {
+                resource = resourceManager.getResource(resourceLocation);
+                JsonObject jsonObject = GsonHelper.parse((Reader)(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)));
+                String string2 = GsonHelper.getAsString(jsonObject, "vertex");
+                string3 = GsonHelper.getAsString(jsonObject, "fragment");
+                JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", (JsonArray)null);
+                if (jsonArray != null) {
+                    int i = 0;
 
-                for(Iterator var10 = jsonArray.iterator(); var10.hasNext(); ++i) {
-                    JsonElement jsonElement = (JsonElement)var10.next();
+                    for(Iterator var10 = jsonArray.iterator(); var10.hasNext(); ++i) {
+                        JsonElement jsonElement = (JsonElement)var10.next();
 
-                    try {
-                        this.parseSamplerNode(jsonElement);
-                    } catch (Exception var24) {
-                        ChainedJsonException chainedJsonException = ChainedJsonException.forException(var24);
-                        chainedJsonException.prependJsonKey("samplers[" + i + "]");
-                        throw chainedJsonException;
+                        try {
+                            this.parseSamplerNode(jsonElement);
+                        } catch (Exception var24) {
+                            ChainedJsonException chainedJsonException = ChainedJsonException.forException(var24);
+                            chainedJsonException.prependJsonKey("samplers[" + i + "]");
+                            throw chainedJsonException;
+                        }
                     }
                 }
-            }
 
-            JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject, "attributes", (JsonArray)null);
-            Iterator var31;
-            if (jsonArray2 != null) {
-                int j = 0;
-                this.attributes = Lists.newArrayListWithCapacity(jsonArray2.size());
-                this.attributeNames = Lists.newArrayListWithCapacity(jsonArray2.size());
+                JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject, "attributes", (JsonArray)null);
+                Iterator var31;
+                if (jsonArray2 != null) {
+                    int j = 0;
+                    this.attributes = Lists.newArrayListWithCapacity(jsonArray2.size());
+                    this.attributeNames = Lists.newArrayListWithCapacity(jsonArray2.size());
 
-                for(var31 = jsonArray2.iterator(); var31.hasNext(); ++j) {
-                    JsonElement jsonElement2 = (JsonElement)var31.next();
+                    for(var31 = jsonArray2.iterator(); var31.hasNext(); ++j) {
+                        JsonElement jsonElement2 = (JsonElement)var31.next();
 
-                    try {
-                        this.attributeNames.add(GsonHelper.convertToString(jsonElement2, "attribute"));
-                    } catch (Exception var23) {
-                        ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(var23);
-                        chainedJsonException2.prependJsonKey("attributes[" + j + "]");
-                        throw chainedJsonException2;
+                        try {
+                            this.attributeNames.add(GsonHelper.convertToString(jsonElement2, "attribute"));
+                        } catch (Exception var23) {
+                            ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(var23);
+                            chainedJsonException2.prependJsonKey("attributes[" + j + "]");
+                            throw chainedJsonException2;
+                        }
+                    }
+                } else {
+                    this.attributes = null;
+                    this.attributeNames = null;
+                }
+
+                JsonArray jsonArray3 = GsonHelper.getAsJsonArray(jsonObject, "uniforms", (JsonArray)null);
+                if (jsonArray3 != null) {
+                    int k = 0;
+
+                    for(Iterator var33 = jsonArray3.iterator(); var33.hasNext(); ++k) {
+                        JsonElement jsonElement3 = (JsonElement)var33.next();
+
+                        try {
+                            this.parseUniformNode(jsonElement3);
+                        } catch (Exception var22) {
+                            ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(var22);
+                            chainedJsonException3.prependJsonKey("uniforms[" + k + "]");
+                            throw chainedJsonException3;
+                        }
                     }
                 }
-            } else {
-                this.attributes = null;
-                this.attributeNames = null;
-            }
 
-            JsonArray jsonArray3 = GsonHelper.getAsJsonArray(jsonObject, "uniforms", (JsonArray)null);
-            if (jsonArray3 != null) {
-                int k = 0;
+                this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", (JsonObject)null));
+                this.vertexProgram = getOrCreate(resourceManager, Program.Type.VERTEX, string2);
+                this.fragmentProgram = getOrCreate(resourceManager, Program.Type.FRAGMENT, string3);
+                this.programId = ProgramManager.createProgram();
+                ProgramManager.linkProgram(this);
+                this.updateLocations();
+                if (this.attributeNames != null) {
+                    var31 = this.attributeNames.iterator();
 
-                for(Iterator var33 = jsonArray3.iterator(); var33.hasNext(); ++k) {
-                    JsonElement jsonElement3 = (JsonElement)var33.next();
-
-                    try {
-                        this.parseUniformNode(jsonElement3);
-                    } catch (Exception var22) {
-                        ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(var22);
-                        chainedJsonException3.prependJsonKey("uniforms[" + k + "]");
-                        throw chainedJsonException3;
+                    while(var31.hasNext()) {
+                        String string4 = (String)var31.next();
+                        int l = Uniform.glGetAttribLocation(this.programId, string4);
+                        this.attributes.add(l);
                     }
                 }
-            }
-
-            this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", (JsonObject)null));
-            this.vertexProgram = getOrCreate(resourceManager, Program.Type.VERTEX, string2);
-            this.fragmentProgram = getOrCreate(resourceManager, Program.Type.FRAGMENT, string3);
-            this.programId = ProgramManager.createProgram();
-            ProgramManager.linkProgram(this);
-            this.updateLocations();
-            if (this.attributeNames != null) {
-                var31 = this.attributeNames.iterator();
-
-                while(var31.hasNext()) {
-                    String string4 = (String)var31.next();
-                    int l = Uniform.glGetAttribLocation(this.programId, string4);
-                    this.attributes.add(l);
+            } catch (Exception var25) {
+                if (resource != null) {
+                    string3 = " (" + resource.getSourceName() + ")";
+                } else {
+                    string3 = "";
                 }
+
+                ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(var25);
+                chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + string3);
+                throw chainedJsonException4;
             }
-        } catch (Exception var25) {
-            ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(var25);
-            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath());
-            throw chainedJsonException4;
         } finally {
             IOUtils.closeQuietly((Closeable)resource);
         }
@@ -157,7 +166,7 @@ public class EffectInstance implements Effect, AutoCloseable {
             Resource resource = resourceManager.getResource(resourceLocation);
 
             try {
-                program = Program.compileShader(type, string, resource.getInputStream());
+                program = Program.compileShader(type, string, resource.getInputStream(), resource.getSourceName());
             } finally {
                 IOUtils.closeQuietly((Closeable)resource);
             }

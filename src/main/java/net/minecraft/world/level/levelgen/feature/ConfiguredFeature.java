@@ -7,7 +7,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.data.worldgen.Features;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -28,10 +27,6 @@ public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Featur
     public ConfiguredFeature(F feature, FC featureConfiguration) {
         this.feature = feature;
         this.config = featureConfiguration;
-    }
-
-    private static ConfiguredFeature<?, ?> nope() {
-        return Features.NOPE;
     }
 
     public F feature() {
@@ -61,9 +56,9 @@ public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Featur
     }
 
     static {
-        DIRECT_CODEC = Registry.FEATURE.dispatchMap("name", (configuredFeature) -> {
+        DIRECT_CODEC = Registry.FEATURE.dispatchMap((configuredFeature) -> {
             return configuredFeature.feature;
-        }, Feature::configuredCodec).orElseGet(ConfiguredFeature::nope);
+        }, Feature::configuredCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_FEATURE_REGISTRY, DIRECT_CODEC);
         LOGGER = LogManager.getLogger();
     }

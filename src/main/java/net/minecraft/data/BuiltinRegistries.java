@@ -81,7 +81,7 @@ public class BuiltinRegistries {
             return Carvers.CAVE;
         });
         CONFIGURED_FEATURE = registerSimple(Registry.CONFIGURED_FEATURE_REGISTRY, () -> {
-            return Features.NOPE;
+            return Features.OAK;
         });
         CONFIGURED_STRUCTURE_FEATURE = registerSimple(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, () -> {
             return StructureFeatures.MINESHAFT;

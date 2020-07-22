@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -40,7 +41,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
     public static final DirectionProperty FACING;
     public static final BooleanProperty WATERLOGGED;
     protected static final VoxelShape SHAPE;
-    public static final TranslatableComponent CONTAINER_TITLE;
+    private static final Component CONTAINER_TITLE;
 
     protected EnderChestBlock(BlockBehaviour.Properties properties) {
         super(properties, () -> {

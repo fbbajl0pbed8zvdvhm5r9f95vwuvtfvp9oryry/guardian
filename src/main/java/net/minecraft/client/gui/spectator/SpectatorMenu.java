@@ -20,6 +20,9 @@ public class SpectatorMenu {
     private static final SpectatorMenuItem SCROLL_LEFT = new ScrollMenuItem(-1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_ENABLED = new ScrollMenuItem(1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_DISABLED = new ScrollMenuItem(1, false);
+    private static final Component CLOSE_MENU_TEXT = new TranslatableComponent("spectatorMenu.close");
+    private static final Component PREVIOUS_PAGE_TEXT = new TranslatableComponent("spectatorMenu.previous_page");
+    private static final Component NEXT_PAGE_TEXT = new TranslatableComponent("spectatorMenu.next_page");
     public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenuItem() {
         public void selectItem(SpectatorMenu spectatorMenu) {
         }
@@ -120,7 +123,7 @@ public class SpectatorMenu {
         }
 
         public Component getName() {
-            return this.direction < 0 ? new TranslatableComponent("spectatorMenu.previous_page") : new TranslatableComponent("spectatorMenu.next_page");
+            return this.direction < 0 ? SpectatorMenu.PREVIOUS_PAGE_TEXT : SpectatorMenu.NEXT_PAGE_TEXT;
         }
 
         public void renderIcon(PoseStack poseStack, float f, int i) {
@@ -148,7 +151,7 @@ public class SpectatorMenu {
         }
 
         public Component getName() {
-            return new TranslatableComponent("spectatorMenu.close");
+            return SpectatorMenu.CLOSE_MENU_TEXT;
         }
 
         public void renderIcon(PoseStack poseStack, float f, int i) {

@@ -166,7 +166,7 @@ public class SpawnEggItem extends Item {
                     return Optional.empty();
                 } else {
                     ((Mob)mob3).moveTo(vec3.x(), vec3.y(), vec3.z(), 0.0F, 0.0F);
-                    serverLevel.addFreshEntity((Entity)mob3);
+                    serverLevel.addFreshEntityWithPassengers((Entity)mob3);
                     if (itemStack.hasCustomHoverName()) {
                         ((Mob)mob3).setCustomName(itemStack.getHoverName());
                     }

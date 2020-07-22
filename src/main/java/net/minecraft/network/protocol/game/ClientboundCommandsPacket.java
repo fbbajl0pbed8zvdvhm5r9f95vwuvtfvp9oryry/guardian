@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
-import com.google.common.collect.Maps;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -9,11 +10,15 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMaps;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.io.IOException;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -35,81 +40,88 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
 
     public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
         Entry[] entrys = new Entry[friendlyByteBuf.readVarInt()];
-        Deque<Entry> deque = new ArrayDeque(entrys.length);
 
         for(int i = 0; i < entrys.length; ++i) {
-            entrys[i] = this.readNode(friendlyByteBuf);
-            deque.add(entrys[i]);
+            entrys[i] = readNode(friendlyByteBuf);
         }
+
+        resolveEntries(entrys);
+        this.root = (RootCommandNode)entrys[friendlyByteBuf.readVarInt()].node;
+    }
+
+    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+        Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap = enumerateNodes(this.root);
+        CommandNode<SharedSuggestionProvider>[] commandNodes = getNodesInIdOrder(object2IntMap);
+        friendlyByteBuf.writeVarInt(commandNodes.length);
+        CommandNode[] var4 = commandNodes;
+        int var5 = commandNodes.length;
+
+        for(int var6 = 0; var6 < var5; ++var6) {
+            CommandNode<SharedSuggestionProvider> commandNode = var4[var6];
+            writeNode(friendlyByteBuf, commandNode, object2IntMap);
+        }
+
+        friendlyByteBuf.writeVarInt(object2IntMap.get(this.root));
+    }
+
+    private static void resolveEntries(Entry[] entrys) {
+        List<Entry> list = Lists.newArrayList((Object[])entrys);
 
         boolean bl;
         do {
-            if (deque.isEmpty()) {
-                this.root = (RootCommandNode)entrys[friendlyByteBuf.readVarInt()].node;
+            if (list.isEmpty()) {
                 return;
             }
 
-            bl = false;
-            Iterator<Entry> iterator = deque.iterator();
-
-            while(iterator.hasNext()) {
-                Entry entry = (Entry)iterator.next();
-                if (entry.build(entrys)) {
-                    iterator.remove();
-                    bl = true;
-                }
-            }
+            bl = list.removeIf((entry) -> {
+                return entry.build(entrys);
+            });
         } while(bl);
 
         throw new IllegalStateException("Server sent an impossible command tree");
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        Map<CommandNode<SharedSuggestionProvider>, Integer> map = Maps.newHashMap();
-        Deque<CommandNode<SharedSuggestionProvider>> deque = new ArrayDeque();
-        deque.add(this.root);
+    private static Object2IntMap<CommandNode<SharedSuggestionProvider>> enumerateNodes(RootCommandNode<SharedSuggestionProvider> rootCommandNode) {
+        Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap = new Object2IntOpenHashMap();
+        Queue<CommandNode<SharedSuggestionProvider>> queue = Queues.newArrayDeque();
+        queue.add(rootCommandNode);
 
-        while(!deque.isEmpty()) {
-            CommandNode<SharedSuggestionProvider> commandNode = (CommandNode)deque.pollFirst();
-            if (!map.containsKey(commandNode)) {
-                int i = map.size();
-                map.put(commandNode, i);
-                deque.addAll(commandNode.getChildren());
+        CommandNode commandNode;
+        while((commandNode = (CommandNode)queue.poll()) != null) {
+            if (!object2IntMap.containsKey(commandNode)) {
+                int i = object2IntMap.size();
+                object2IntMap.put(commandNode, i);
+                queue.addAll(commandNode.getChildren());
                 if (commandNode.getRedirect() != null) {
-                    deque.add(commandNode.getRedirect());
+                    queue.add(commandNode.getRedirect());
                 }
             }
         }
 
-        CommandNode<SharedSuggestionProvider>[] commandNodes = (CommandNode[])(new CommandNode[map.size()]);
-
-        Map.Entry entry;
-        for(Iterator var10 = map.entrySet().iterator(); var10.hasNext(); commandNodes[(Integer)entry.getValue()] = (CommandNode)entry.getKey()) {
-            entry = (Map.Entry)var10.next();
-        }
-
-        friendlyByteBuf.writeVarInt(commandNodes.length);
-        CommandNode[] var11 = commandNodes;
-        int var12 = commandNodes.length;
-
-        for(int var7 = 0; var7 < var12; ++var7) {
-            CommandNode<SharedSuggestionProvider> commandNode2 = var11[var7];
-            this.writeNode(friendlyByteBuf, commandNode2, map);
-        }
-
-        friendlyByteBuf.writeVarInt((Integer)map.get(this.root));
+        return object2IntMap;
     }
 
-    private Entry readNode(FriendlyByteBuf friendlyByteBuf) {
+    private static CommandNode<SharedSuggestionProvider>[] getNodesInIdOrder(Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap) {
+        CommandNode<SharedSuggestionProvider>[] commandNodes = (CommandNode[])(new CommandNode[object2IntMap.size()]);
+
+        Object2IntMap.Entry entry;
+        for(ObjectIterator var2 = Object2IntMaps.fastIterable(object2IntMap).iterator(); var2.hasNext(); commandNodes[entry.getIntValue()] = (CommandNode)entry.getKey()) {
+            entry = (Object2IntMap.Entry)var2.next();
+        }
+
+        return commandNodes;
+    }
+
+    private static Entry readNode(FriendlyByteBuf friendlyByteBuf) {
         byte b = friendlyByteBuf.readByte();
         int[] is = friendlyByteBuf.readVarIntArray();
         int i = (b & 8) != 0 ? friendlyByteBuf.readVarInt() : 0;
-        ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = this.createBuilder(friendlyByteBuf, b);
+        ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = createBuilder(friendlyByteBuf, b);
         return new Entry(argumentBuilder, b, i, is);
     }
 
     @Nullable
-    private ArgumentBuilder<SharedSuggestionProvider, ?> createBuilder(FriendlyByteBuf friendlyByteBuf, byte b) {
+    private static ArgumentBuilder<SharedSuggestionProvider, ?> createBuilder(FriendlyByteBuf friendlyByteBuf, byte b) {
         int i = b & 3;
         if (i == 2) {
             String string = friendlyByteBuf.readUtf(32767);
@@ -129,7 +141,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         }
     }
 
-    private void writeNode(FriendlyByteBuf friendlyByteBuf, CommandNode<SharedSuggestionProvider> commandNode, Map<CommandNode<SharedSuggestionProvider>, Integer> map) {
+    private static void writeNode(FriendlyByteBuf friendlyByteBuf, CommandNode<SharedSuggestionProvider> commandNode, Map<CommandNode<SharedSuggestionProvider>, Integer> map) {
         byte b = 0;
         if (commandNode.getRedirect() != null) {
             b = (byte)(b | 8);
@@ -156,10 +168,10 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
 
         friendlyByteBuf.writeByte(b);
         friendlyByteBuf.writeVarInt(commandNode.getChildren().size());
-        Iterator var5 = commandNode.getChildren().iterator();
+        Iterator var4 = commandNode.getChildren().iterator();
 
-        while(var5.hasNext()) {
-            CommandNode<SharedSuggestionProvider> commandNode2 = (CommandNode)var5.next();
+        while(var4.hasNext()) {
+            CommandNode<SharedSuggestionProvider> commandNode2 = (CommandNode)var4.next();
             friendlyByteBuf.writeVarInt((Integer)map.get(commandNode2));
         }
 
@@ -195,6 +207,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         private final byte flags;
         private final int redirect;
         private final int[] children;
+        @Nullable
         private CommandNode<SharedSuggestionProvider> node;
 
         private Entry(@Nullable ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder, byte b, int i, int[] is) {

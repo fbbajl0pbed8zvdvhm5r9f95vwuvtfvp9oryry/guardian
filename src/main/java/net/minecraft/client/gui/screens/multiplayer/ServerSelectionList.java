@@ -31,13 +31,13 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -48,6 +48,13 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     private static final ThreadPoolExecutor THREAD_POOL;
     private static final ResourceLocation ICON_MISSING;
     private static final ResourceLocation ICON_OVERLAY_LOCATION;
+    private static final Component SCANNING_LABEL;
+    private static final Component CANT_RESOLVE_TEXT;
+    private static final Component CANT_CONNECT_TEXT;
+    private static final Component CLIENT_OUT_OF_DATE_TOOLTIP;
+    private static final Component SERVER_OUT_OF_DATE_TOOLTIP;
+    private static final Component NO_CONNECTION_TOOLTIP;
+    private static final Component PINGING_TOOLTIP;
     private final JoinMultiplayerScreen screen;
     private final List<OnlineServerEntry> onlineServers = Lists.newArrayList();
     private final Entry lanHeader = new LANHeader();
@@ -123,6 +130,13 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
         ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
         ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
+        SCANNING_LABEL = new TranslatableComponent("lanServer.scanning");
+        CANT_RESOLVE_TEXT = (new TranslatableComponent("multiplayer.status.cannot_resolve")).withStyle(ChatFormatting.DARK_RED);
+        CANT_CONNECT_TEXT = (new TranslatableComponent("multiplayer.status.cannot_connect")).withStyle(ChatFormatting.DARK_RED);
+        CLIENT_OUT_OF_DATE_TOOLTIP = new TranslatableComponent("multiplayer.status.client_out_of_date");
+        SERVER_OUT_OF_DATE_TOOLTIP = new TranslatableComponent("multiplayer.status.server_out_of_date");
+        NO_CONNECTION_TOOLTIP = new TranslatableComponent("multiplayer.status.no_connection");
+        PINGING_TOOLTIP = new TranslatableComponent("multiplayer.status.pinging");
     }
 
     @Environment(EnvType.CLIENT)
@@ -156,10 +170,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                         });
                     } catch (UnknownHostException var2) {
                         this.serverData.ping = -1L;
-                        this.serverData.motd = (new TranslatableComponent("multiplayer.status.cannot_resolve")).withStyle(ChatFormatting.DARK_RED);
+                        this.serverData.motd = ServerSelectionList.CANT_RESOLVE_TEXT;
                     } catch (Exception var3) {
                         this.serverData.ping = -1L;
-                        this.serverData.motd = (new TranslatableComponent("multiplayer.status.cannot_connect")).withStyle(ChatFormatting.DARK_RED);
+                        this.serverData.motd = ServerSelectionList.CANT_CONNECT_TEXT;
                     }
 
                 });
@@ -169,11 +183,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             boolean bl3 = this.serverData.protocol < SharedConstants.getCurrentVersion().getProtocolVersion();
             boolean bl4 = bl2 || bl3;
             this.minecraft.font.draw(poseStack, this.serverData.name, (float)(k + 32 + 3), (float)(j + 1), 16777215);
-            List<FormattedText> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
+            List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
 
             for(int p = 0; p < Math.min(list.size(), 2); ++p) {
                 Font var10000 = this.minecraft.font;
-                FormattedText var10002 = (FormattedText)list.get(p);
+                FormattedCharSequence var10002 = (FormattedCharSequence)list.get(p);
                 float var10003 = (float)(k + 32 + 3);
                 int var10004 = j + 12;
                 this.minecraft.font.getClass();
@@ -182,14 +196,14 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
             Component component = bl4 ? this.serverData.version.copy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
             int q = this.minecraft.font.width((FormattedText)component);
-            this.minecraft.font.draw(poseStack, (FormattedText)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
+            this.minecraft.font.draw(poseStack, (Component)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
             int r = 0;
             int y;
             List list5;
-            TranslatableComponent component5;
+            Object component5;
             if (bl4) {
                 y = 5;
-                component5 = new TranslatableComponent(bl2 ? "multiplayer.status.client_out_of_date" : "multiplayer.status.server_out_of_date");
+                component5 = bl2 ? ServerSelectionList.CLIENT_OUT_OF_DATE_TOOLTIP : ServerSelectionList.SERVER_OUT_OF_DATE_TOOLTIP;
                 list5 = this.serverData.playerList;
             } else if (this.serverData.pinged && this.serverData.ping != -2L) {
                 if (this.serverData.ping < 0L) {
@@ -207,7 +221,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 }
 
                 if (this.serverData.ping < 0L) {
-                    component5 = new TranslatableComponent("multiplayer.status.no_connection");
+                    component5 = ServerSelectionList.NO_CONNECTION_TOOLTIP;
                     list5 = Collections.emptyList();
                 } else {
                     component5 = new TranslatableComponent("multiplayer.status.ping", new Object[]{this.serverData.ping});
@@ -220,7 +234,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                     y = 8 - y;
                 }
 
-                component5 = new TranslatableComponent("multiplayer.status.pinging");
+                component5 = ServerSelectionList.PINGING_TOOLTIP;
                 list5 = Collections.emptyList();
             }
 
@@ -388,6 +402,8 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
     @Environment(EnvType.CLIENT)
     public static class NetworkServerEntry extends Entry {
+        private static final Component LAN_SERVER_HEADER = new TranslatableComponent("lanServer.title");
+        private static final Component HIDDEN_ADDRESS_TEXT = new TranslatableComponent("selectServer.hiddenAddress");
         private final JoinMultiplayerScreen screen;
         protected final Minecraft minecraft;
         protected final LanServer serverData;
@@ -400,10 +416,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.minecraft.font.draw(poseStack, I18n.get("lanServer.title"), (float)(k + 32 + 3), (float)(j + 1), 16777215);
+            this.minecraft.font.draw(poseStack, LAN_SERVER_HEADER, (float)(k + 32 + 3), (float)(j + 1), 16777215);
             this.minecraft.font.draw(poseStack, this.serverData.getMotd(), (float)(k + 32 + 3), (float)(j + 12), 8421504);
             if (this.minecraft.options.hideServerAddress) {
-                this.minecraft.font.draw(poseStack, I18n.get("selectServer.hiddenAddress"), (float)(k + 32 + 3), (float)(j + 12 + 11), 3158064);
+                this.minecraft.font.draw(poseStack, HIDDEN_ADDRESS_TEXT, (float)(k + 32 + 3), (float)(j + 12 + 11), 3158064);
             } else {
                 this.minecraft.font.draw(poseStack, this.serverData.getAddress(), (float)(k + 32 + 3), (float)(j + 12 + 11), 3158064);
             }
@@ -433,7 +449,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             int var10000 = j + m / 2;
             this.minecraft.font.getClass();
             int p = var10000 - 9 / 2;
-            this.minecraft.font.draw(poseStack, I18n.get("lanServer.scanning"), (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width(I18n.get("lanServer.scanning")) / 2), (float)p, 16777215);
+            this.minecraft.font.draw(poseStack, ServerSelectionList.SCANNING_LABEL, (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width((FormattedText)ServerSelectionList.SCANNING_LABEL) / 2), (float)p, 16777215);
             String string3;
             switch ((int)(Util.getMillis() / 300L % 4L)) {
                 case 0:

@@ -5,14 +5,19 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.FormattedCharSink;
+import net.minecraft.util.StringDecomposer;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 @Environment(EnvType.CLIENT)
 public class StringSplitter {
@@ -38,6 +43,15 @@ public class StringSplitter {
     public float stringWidth(FormattedText formattedText) {
         MutableFloat mutableFloat = new MutableFloat();
         StringDecomposer.iterateFormatted(formattedText, Style.EMPTY, (i, style, j) -> {
+            mutableFloat.add(this.widthProvider.getWidth(j, style));
+            return true;
+        });
+        return mutableFloat.floatValue();
+    }
+
+    public float stringWidth(FormattedCharSequence formattedCharSequence) {
+        MutableFloat mutableFloat = new MutableFloat();
+        formattedCharSequence.accept((i, style, j) -> {
             mutableFloat.add(this.widthProvider.getWidth(j, style));
             return true;
         });
@@ -75,6 +89,21 @@ public class StringSplitter {
         return (Style)formattedText.visit((style, string) -> {
             return StringDecomposer.iterateFormatted((String)string, style, widthLimitedCharSink) ? Optional.empty() : Optional.of(style);
         }, Style.EMPTY).orElse((Object)null);
+    }
+
+    @Nullable
+    public Style componentStyleAtWidth(FormattedCharSequence formattedCharSequence, int i) {
+        WidthLimitedCharSink widthLimitedCharSink = new WidthLimitedCharSink((float)i);
+        MutableObject<Style> mutableObject = new MutableObject();
+        formattedCharSequence.accept((ix, style, j) -> {
+            if (!widthLimitedCharSink.accept(ix, style, j)) {
+                mutableObject.setValue(style);
+                return false;
+            } else {
+                return true;
+            }
+        });
+        return (Style)mutableObject.getValue();
     }
 
     public FormattedText headByWidth(FormattedText formattedText, int i, Style style) {
@@ -174,20 +203,23 @@ public class StringSplitter {
     }
 
     public List<FormattedText> splitLines(FormattedText formattedText, int i, Style style) {
-        return this.splitLines(formattedText, i, style, (FormattedText)null);
+        List<FormattedText> list = Lists.newArrayList();
+        this.splitLines(formattedText, i, style, (formattedTextx, boolean_) -> {
+            list.add(formattedTextx);
+        });
+        return list;
     }
 
-    public List<FormattedText> splitLines(FormattedText formattedText, int i, Style style, @Nullable FormattedText formattedText2) {
-        List<FormattedText> list = Lists.newArrayList();
-        List<LineComponent> list2 = Lists.newArrayList();
+    public void splitLines(FormattedText formattedText, int i, Style style, BiConsumer<FormattedText, Boolean> biConsumer) {
+        List<LineComponent> list = Lists.newArrayList();
         formattedText.visit((stylex, string) -> {
             if (!string.isEmpty()) {
-                list2.add(new LineComponent(string, stylex));
+                list.add(new LineComponent(string, stylex));
             }
 
             return Optional.empty();
         }, style);
-        FlatComponents flatComponents = new FlatComponents(list2);
+        FlatComponents flatComponents = new FlatComponents(list);
         boolean bl = true;
         boolean bl2 = false;
         boolean bl3 = false;
@@ -196,10 +228,10 @@ public class StringSplitter {
             while(bl) {
                 bl = false;
                 LineBreakFinder lineBreakFinder = new LineBreakFinder((float)i);
-                Iterator var12 = flatComponents.parts.iterator();
+                Iterator var11 = flatComponents.parts.iterator();
 
-                while(var12.hasNext()) {
-                    LineComponent lineComponent = (LineComponent)var12.next();
+                while(var11.hasNext()) {
+                    LineComponent lineComponent = (LineComponent)var11.next();
                     boolean bl4 = StringDecomposer.iterateFormatted(lineComponent.contents, 0, lineComponent.style, style, lineBreakFinder);
                     if (!bl4) {
                         int j = lineBreakFinder.getSplitPosition();
@@ -208,8 +240,8 @@ public class StringSplitter {
                         boolean bl5 = c == '\n';
                         boolean bl6 = bl5 || c == ' ';
                         bl2 = bl5;
-                        FormattedText formattedText3 = flatComponents.splitAt(j, bl6 ? 1 : 0, style2);
-                        list.add(this.formattedLine(formattedText3, bl3, formattedText2));
+                        FormattedText formattedText2 = flatComponents.splitAt(j, bl6 ? 1 : 0, style2);
+                        biConsumer.accept(formattedText2, bl3);
                         bl3 = !bl5;
                         bl = true;
                         break;
@@ -219,19 +251,15 @@ public class StringSplitter {
                 }
             }
 
-            FormattedText formattedText4 = flatComponents.getRemainder();
-            if (formattedText4 != null) {
-                list.add(this.formattedLine(formattedText4, bl3, formattedText2));
+            FormattedText formattedText3 = flatComponents.getRemainder();
+            if (formattedText3 != null) {
+                biConsumer.accept(formattedText3, bl3);
             } else if (bl2) {
-                list.add(FormattedText.EMPTY);
+                biConsumer.accept(FormattedText.EMPTY, false);
             }
 
-            return list;
+            return;
         }
-    }
-
-    private FormattedText formattedLine(FormattedText formattedText, boolean bl, FormattedText formattedText2) {
-        return bl && formattedText2 != null ? FormattedText.composite(formattedText2, formattedText) : formattedText;
     }
 
     @Environment(EnvType.CLIENT)
@@ -332,7 +360,7 @@ public class StringSplitter {
     }
 
     @Environment(EnvType.CLIENT)
-    class LineBreakFinder implements StringDecomposer.Output {
+    class LineBreakFinder implements FormattedCharSink {
         private final float maxWidth;
         private int lineBreak = -1;
         private Style lineBreakStyle;
@@ -350,7 +378,7 @@ public class StringSplitter {
             this.maxWidth = Math.max(f, 1.0F);
         }
 
-        public boolean onChar(int i, Style style, int j) {
+        public boolean accept(int i, Style style, int j) {
             int k = i + this.offset;
             switch (j) {
                 case 10:
@@ -395,7 +423,7 @@ public class StringSplitter {
     }
 
     @Environment(EnvType.CLIENT)
-    class WidthLimitedCharSink implements StringDecomposer.Output {
+    class WidthLimitedCharSink implements FormattedCharSink {
         private float maxWidth;
         private int position;
 
@@ -403,7 +431,7 @@ public class StringSplitter {
             this.maxWidth = f;
         }
 
-        public boolean onChar(int i, Style style, int j) {
+        public boolean accept(int i, Style style, int j) {
             this.maxWidth -= StringSplitter.this.widthProvider.getWidth(j, style);
             if (this.maxWidth >= 0.0F) {
                 this.position = i + Character.charCount(j);

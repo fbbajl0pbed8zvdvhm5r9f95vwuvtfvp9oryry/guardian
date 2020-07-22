@@ -851,11 +851,42 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     private boolean isUUIDUsed(Entity entity) {
-        Entity entity2 = (Entity)this.entitiesByUuid.get(entity.getUUID());
+        UUID uUID = entity.getUUID();
+        Entity entity2 = this.findAddedOrPendingEntity(uUID);
         if (entity2 == null) {
             return false;
         } else {
-            LOGGER.warn((String)"Keeping entity {} that already exists with UUID {}", (Object)EntityType.getKey(entity2.getType()), (Object)entity.getUUID().toString());
+            LOGGER.warn((String)"Trying to add entity with duplicated UUID {}. Existing {}#{}, new: {}#{}", (Object)uUID, EntityType.getKey(entity2.getType()), entity2.getId(), EntityType.getKey(entity.getType()), entity.getId());
+            return true;
+        }
+    }
+
+    @Nullable
+    private Entity findAddedOrPendingEntity(UUID uUID) {
+        Entity entity = (Entity)this.entitiesByUuid.get(uUID);
+        if (entity != null) {
+            return entity;
+        } else {
+            if (this.tickingEntities) {
+                Iterator var3 = this.toAddAfterTick.iterator();
+
+                while(var3.hasNext()) {
+                    Entity entity2 = (Entity)var3.next();
+                    if (entity2.getUUID().equals(uUID)) {
+                        return entity2;
+                    }
+                }
+            }
+
+            return null;
+        }
+    }
+
+    public boolean tryAddFreshEntityWithPassengers(Entity entity) {
+        if (entity.getSelfAndPassengers().anyMatch(this::isUUIDUsed)) {
+            return false;
+        } else {
+            this.addFreshEntityWithPassengers(entity);
             return true;
         }
     }
@@ -1307,8 +1338,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var112) {
-                        var4.addSuppressed(var112);
+                    } catch (Throwable var109) {
+                        var4.addSuppressed(var109);
                     }
                 } else {
                     writer.close();
@@ -1332,8 +1363,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var109) {
-                        var125.addSuppressed(var109);
+                    } catch (Throwable var112) {
+                        var125.addSuppressed(var112);
                     }
                 } else {
                     writer2.close();
@@ -1356,8 +1387,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var111) {
-                        var128.addSuppressed(var111);
+                    } catch (Throwable var110) {
+                        var128.addSuppressed(var110);
                     }
                 } else {
                     writer3.close();
@@ -1380,8 +1411,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var131 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var110) {
-                        var131.addSuppressed(var110);
+                    } catch (Throwable var111) {
+                        var131.addSuppressed(var111);
                     }
                 } else {
                     writer4.close();
@@ -1485,7 +1516,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.structureFeatureManager().startsForFeature(sectionPos, structureFeature);
     }
 
-    public Level getLevel() {
+    public ServerLevel getLevel() {
         return this;
     }
 

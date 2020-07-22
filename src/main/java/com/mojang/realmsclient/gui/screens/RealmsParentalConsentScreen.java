@@ -1,14 +1,12 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -18,14 +16,17 @@ import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsParentalConsentScreen extends RealmsScreen {
+    private static final Component MESSAGE = new TranslatableComponent("mco.account.privacyinfo");
     private final Screen nextScreen;
+    private MultiLineLabel messageLines;
 
     public RealmsParentalConsentScreen(Screen screen) {
+        this.messageLines = MultiLineLabel.EMPTY;
         this.nextScreen = screen;
     }
 
     public void init() {
-        NarrationHelper.now(I18n.get("mco.account.privacyinfo"));
+        NarrationHelper.now(MESSAGE.getString());
         Component component = new TranslatableComponent("mco.account.update");
         Component component2 = CommonComponents.GUI_BACK;
         int i = Math.max(this.font.width((FormattedText)component), this.font.width((FormattedText)component2)) + 30;
@@ -40,18 +41,12 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
         this.addButton(new Button(this.width / 2 + 5, row(13), i, 20, component2, (button) -> {
             this.minecraft.setScreen(this.nextScreen);
         }));
+        this.messageLines = MultiLineLabel.create(this.font, MESSAGE, (int)Math.round((double)this.width * 0.9));
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        List<FormattedText> list = this.minecraft.font.split(new TranslatableComponent("mco.account.privacyinfo"), (int)Math.round((double)this.width * 0.9));
-        int k = 15;
-
-        for(Iterator var7 = list.iterator(); var7.hasNext(); k += 15) {
-            FormattedText formattedText = (FormattedText)var7.next();
-            this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
-        }
-
+        this.messageLines.renderCentered(poseStack, this.width / 2, 15, 15, 16777215);
         super.render(poseStack, i, j, f);
     }
 }

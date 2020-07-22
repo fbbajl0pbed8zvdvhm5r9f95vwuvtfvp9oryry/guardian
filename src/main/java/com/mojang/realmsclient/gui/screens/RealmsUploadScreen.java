@@ -48,6 +48,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ReentrantLock UPLOAD_LOCK = new ReentrantLock();
     private static final String[] DOTS = new String[]{"", ".", ". .", ". . ."};
+    private static final Component VERIFYING_TEXT = new TranslatableComponent("mco.upload.verifying");
     private final RealmsResetWorldScreen lastScreen;
     private final LevelSummary selectedLevel;
     private final long worldId;
@@ -81,9 +82,10 @@ public class RealmsUploadScreen extends RealmsScreen {
 
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.backButton = new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_BACK, (button) -> {
+        this.backButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_BACK, (button) -> {
             this.onBack();
-        });
+        }));
+        this.backButton.visible = false;
         this.cancelButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.onCancel();
         }));
@@ -134,11 +136,11 @@ public class RealmsUploadScreen extends RealmsScreen {
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
         if (!this.uploadFinished && this.uploadStatus.bytesWritten != 0L && this.uploadStatus.bytesWritten == this.uploadStatus.totalBytes) {
-            this.status = new TranslatableComponent("mco.upload.verifying");
+            this.status = VERIFYING_TEXT;
             this.cancelButton.active = false;
         }
 
-        this.drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
+        drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
         if (this.showDots) {
             this.drawDots(poseStack);
         }
@@ -150,7 +152,7 @@ public class RealmsUploadScreen extends RealmsScreen {
 
         if (this.errorMessage != null) {
             for(int k = 0; k < this.errorMessage.length; ++k) {
-                this.drawCenteredString(poseStack, this.font, this.errorMessage[k], this.width / 2, 110 + 12 * k, 16711680);
+                drawCenteredString(poseStack, this.font, this.errorMessage[k], this.width / 2, 110 + 12 * k, 16711680);
             }
         }
 
@@ -163,12 +165,8 @@ public class RealmsUploadScreen extends RealmsScreen {
     }
 
     private void drawProgressBar(PoseStack poseStack) {
-        double d = this.uploadStatus.bytesWritten.doubleValue() / this.uploadStatus.totalBytes.doubleValue() * 100.0;
-        if (d > 100.0) {
-            d = 100.0;
-        }
-
-        this.progress = String.format(Locale.ROOT, "%.1f", d);
+        double d = Math.min((double)this.uploadStatus.bytesWritten / (double)this.uploadStatus.totalBytes, 1.0);
+        this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableTexture();
         double e = (double)(this.width / 2 - 100);
@@ -177,16 +175,16 @@ public class RealmsUploadScreen extends RealmsScreen {
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(e - 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0 + 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0 + 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d + 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d + 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
         bufferBuilder.vertex(e - 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
         bufferBuilder.vertex(e, 95.0, 0.0).color(128, 128, 128, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0, 95.0, 0.0).color(128, 128, 128, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0, 80.0, 0.0).color(128, 128, 128, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d, 95.0, 0.0).color(128, 128, 128, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d, 80.0, 0.0).color(128, 128, 128, 255).endVertex();
         bufferBuilder.vertex(e, 80.0, 0.0).color(128, 128, 128, 255).endVertex();
         tesselator.end();
         RenderSystem.enableTexture();
-        this.drawCenteredString(poseStack, this.font, this.progress + " %", this.width / 2, 84, 16777215);
+        drawCenteredString(poseStack, this.font, this.progress + " %", this.width / 2, 84, 16777215);
     }
 
     private void drawUploadSpeed(PoseStack poseStack) {
@@ -245,41 +243,41 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                if (UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                    UploadInfo uploadInfo = null;
-                    int i = 0;
+                if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    while(i < 20) {
-                        try {
-                            if (this.cancelled) {
-                                this.uploadCancelled();
-                                return;
-                            }
+                UploadInfo uploadInfo = null;
 
-                            uploadInfo = realmsClient.upload(l, UploadTokenCache.get(l));
-                            break;
-                        } catch (RetryCallException var20) {
-                            Thread.sleep((long)(var20.delaySeconds * 1000));
-                            ++i;
+                for(int i = 0; i < 20; ++i) {
+                    try {
+                        if (this.cancelled) {
+                            this.uploadCancelled();
+                            return;
                         }
-                    }
 
-                    if (uploadInfo == null) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
+                        uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
+                        if (uploadInfo != null) {
+                            break;
+                        }
+                    } catch (RetryCallException var20) {
+                        Thread.sleep((long)(var20.delaySeconds * 1000));
                     }
+                }
 
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (!uploadInfo.isWorldClosed()) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
+                if (!this.cancelled) {
                     File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
                     file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
                     if (this.cancelled) {
@@ -334,7 +332,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.status = new TranslatableComponent("mco.upload.close.failure");
+                this.uploadCancelled();
             } catch (IOException var21) {
                 this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
                 return;
@@ -349,8 +347,8 @@ public class RealmsUploadScreen extends RealmsScreen {
                 if (UPLOAD_LOCK.isHeldByCurrentThread()) {
                     UPLOAD_LOCK.unlock();
                     this.showDots = false;
-                    this.children.clear();
-                    this.addButton(this.backButton);
+                    this.backButton.visible = true;
+                    this.cancelButton.visible = false;
                     if (file != null) {
                         LOGGER.debug("Deleting file " + file.getAbsolutePath());
                         file.delete();

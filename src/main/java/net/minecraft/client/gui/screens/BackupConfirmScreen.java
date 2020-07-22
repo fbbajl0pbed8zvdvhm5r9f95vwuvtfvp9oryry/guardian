@@ -1,17 +1,14 @@
 package net.minecraft.client.gui.screens;
 
-import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
@@ -21,11 +18,12 @@ public class BackupConfirmScreen extends Screen {
     protected final Listener listener;
     private final Component description;
     private final boolean promptForCacheErase;
-    private final List<FormattedText> lines = Lists.newArrayList();
+    private MultiLineLabel message;
     private Checkbox eraseCache;
 
     public BackupConfirmScreen(@Nullable Screen screen, Listener listener, Component component, Component component2, boolean bl) {
         super(component);
+        this.message = MultiLineLabel.EMPTY;
         this.lastScreen = screen;
         this.listener = listener;
         this.description = component2;
@@ -34,9 +32,8 @@ public class BackupConfirmScreen extends Screen {
 
     protected void init() {
         super.init();
-        this.lines.clear();
-        this.lines.addAll(this.font.split(this.description, this.width - 50));
-        int var10000 = this.lines.size() + 1;
+        this.message = MultiLineLabel.create(this.font, this.description, this.width - 50);
+        int var10000 = this.message.getLineCount() + 1;
         this.font.getClass();
         int i = var10000 * 9;
         this.addButton(new Button(this.width / 2 - 155, 100 + i, 150, 20, new TranslatableComponent("selectWorld.backupJoinConfirmButton"), (button) -> {
@@ -57,15 +54,8 @@ public class BackupConfirmScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 50, 16777215);
-        int k = 70;
-
-        for(Iterator var6 = this.lines.iterator(); var6.hasNext(); k += 9) {
-            FormattedText formattedText = (FormattedText)var6.next();
-            this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
-            this.font.getClass();
-        }
-
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 50, 16777215);
+        this.message.renderCentered(poseStack, this.width / 2, 70);
         super.render(poseStack, i, j, f);
     }
 

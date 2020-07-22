@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -35,10 +34,10 @@ public class TutorialToast implements Toast {
         toastComponent.blit(poseStack, 0, 0, 0, 96, this.width(), this.height());
         this.icon.render(poseStack, toastComponent, 6, 6);
         if (this.message == null) {
-            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.title, 30.0F, 12.0F, -11534256);
+            toastComponent.getMinecraft().font.draw(poseStack, this.title, 30.0F, 12.0F, -11534256);
         } else {
-            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.title, 30.0F, 7.0F, -11534256);
-            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.message, 30.0F, 18.0F, -16777216);
+            toastComponent.getMinecraft().font.draw(poseStack, this.title, 30.0F, 7.0F, -11534256);
+            toastComponent.getMinecraft().font.draw(poseStack, this.message, 30.0F, 18.0F, -16777216);
         }
 
         if (this.progressable) {

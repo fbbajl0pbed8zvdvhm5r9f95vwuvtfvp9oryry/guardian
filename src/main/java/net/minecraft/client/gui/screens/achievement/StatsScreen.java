@@ -14,10 +14,10 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsUpdateListener {
+    private static final Component PENDING_TEXT = new TranslatableComponent("multiplayer.downloadingStats");
     protected final Screen lastScreen;
     private GeneralStatisticsList statsList;
     private ItemStatisticsList itemStatsList;
@@ -96,16 +97,16 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     public void render(PoseStack poseStack, int i, int j, float f) {
         if (this.isLoading) {
             this.renderBackground(poseStack);
-            this.drawCenteredString(poseStack, this.font, I18n.get("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
-            Font var10002 = this.font;
-            String var10003 = LOADING_SYMBOLS[(int)(Util.getMillis() / 150L % (long)LOADING_SYMBOLS.length)];
-            int var10004 = this.width / 2;
-            int var10005 = this.height / 2;
+            drawCenteredString(poseStack, this.font, PENDING_TEXT, this.width / 2, this.height / 2, 16777215);
+            Font var10001 = this.font;
+            String var10002 = LOADING_SYMBOLS[(int)(Util.getMillis() / 150L % (long)LOADING_SYMBOLS.length)];
+            int var10003 = this.width / 2;
+            int var10004 = this.height / 2;
             this.font.getClass();
-            this.drawCenteredString(poseStack, var10002, var10003, var10004, var10005 + 9 * 2, 16777215);
+            drawCenteredString(poseStack, var10001, var10002, var10003, var10004 + 9 * 2, 16777215);
         } else {
             this.getActiveList().render(poseStack, i, j, f);
-            this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
             super.render(poseStack, i, j, f);
         }
 
@@ -193,40 +194,49 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         @Environment(EnvType.CLIENT)
         class MobRow extends ObjectSelectionList.Entry<MobRow> {
             private final EntityType<?> type;
+            private final Component mobName;
+            private final Component kills;
+            private final boolean hasKills;
+            private final Component killedBy;
+            private final boolean wasKilledBy;
 
             public MobRow(EntityType<?> entityType) {
                 this.type = entityType;
+                this.mobName = entityType.getDescription();
+                int i = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType));
+                if (i == 0) {
+                    this.kills = new TranslatableComponent("stat_type.minecraft.killed.none", new Object[]{this.mobName});
+                    this.hasKills = false;
+                } else {
+                    this.kills = new TranslatableComponent("stat_type.minecraft.killed", new Object[]{i, this.mobName});
+                    this.hasKills = true;
+                }
+
+                int j = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(entityType));
+                if (j == 0) {
+                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by.none", new Object[]{this.mobName});
+                    this.wasKilledBy = false;
+                } else {
+                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by", new Object[]{j, this.mobName});
+                    this.wasKilledBy = true;
+                }
+
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                String string = I18n.get(Util.makeDescriptionId("entity", EntityType.getKey(this.type)));
-                int p = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(this.type));
-                int q = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(this.type));
-                MobsStatisticsList.this.drawString(poseStack, StatsScreen.this.font, string, k + 2, j + 1, 16777215);
-                MobsStatisticsList var10000 = MobsStatisticsList.this;
-                Font var10002 = StatsScreen.this.font;
-                String var10003 = this.killsMessage(string, p);
-                int var10004 = k + 2 + 10;
-                int var10005 = j + 1;
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.mobName, k + 2, j + 1, 16777215);
+                Font var10001 = StatsScreen.this.font;
+                Component var10002 = this.kills;
+                int var10003 = k + 2 + 10;
+                int var10004 = j + 1;
                 StatsScreen.this.font.getClass();
-                var10000.drawString(poseStack, var10002, var10003, var10004, var10005 + 9, p == 0 ? 6316128 : 9474192);
-                var10000 = MobsStatisticsList.this;
-                var10002 = StatsScreen.this.font;
-                var10003 = this.killedByMessage(string, q);
-                var10004 = k + 2 + 10;
-                var10005 = j + 1;
+                GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9, this.hasKills ? 9474192 : 6316128);
+                var10001 = StatsScreen.this.font;
+                var10002 = this.killedBy;
+                var10003 = k + 2 + 10;
+                var10004 = j + 1;
                 StatsScreen.this.font.getClass();
-                var10000.drawString(poseStack, var10002, var10003, var10004, var10005 + 9 * 2, q == 0 ? 6316128 : 9474192);
-            }
-
-            private String killsMessage(String string, int i) {
-                String string2 = Stats.ENTITY_KILLED.getTranslationKey();
-                return i == 0 ? I18n.get(string2 + ".none", string) : I18n.get(string2, i, string);
-            }
-
-            private String killedByMessage(String string, int i) {
-                String string2 = Stats.ENTITY_KILLED_BY.getTranslationKey();
-                return i == 0 ? I18n.get(string2 + ".none", string) : I18n.get(string2, string, i);
+                GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9 * 2, this.wasKilledBy ? 9474192 : 6316128);
             }
         }
     }
@@ -385,7 +395,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                     for(int m = 0; m < this.iconOffsets.length; ++m) {
                         int n = StatsScreen.this.getColumnX(m);
                         if (l >= n - 18 && l <= n) {
-                            component = new TranslatableComponent(this.getColumn(m).getTranslationKey());
+                            component = this.getColumn(m).getDisplayName();
                             break;
                         }
                     }
@@ -404,7 +414,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
                 RenderSystem.pushMatrix();
                 RenderSystem.translatef(0.0F, 0.0F, 400.0F);
-                StatsScreen.this.font.drawShadow(poseStack, (FormattedText)component, (float)k, (float)l, -1);
+                StatsScreen.this.font.drawShadow(poseStack, (Component)component, (float)k, (float)l, -1);
                 RenderSystem.popMatrix();
             }
         }
@@ -456,7 +466,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             protected void renderStat(PoseStack poseStack, @Nullable Stat<?> stat, int i, int j, boolean bl) {
                 String string = stat == null ? "-" : stat.format(StatsScreen.this.stats.getValue(stat));
-                ItemStatisticsList.this.drawString(poseStack, StatsScreen.this.font, string, i - StatsScreen.this.font.width(string), j + 5, bl ? 16777215 : 9474192);
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, string, i - StatsScreen.this.font.width(string), j + 5, bl ? 16777215 : 9474192);
             }
         }
 
@@ -513,16 +523,17 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         @Environment(EnvType.CLIENT)
         class Entry extends ObjectSelectionList.Entry<Entry> {
             private final Stat<ResourceLocation> stat;
+            private final Component statDisplay;
 
             private Entry(Stat<ResourceLocation> stat) {
                 this.stat = stat;
+                this.statDisplay = new TranslatableComponent(StatsScreen.getTranslationKey(stat));
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                Component component = (new TranslatableComponent(StatsScreen.getTranslationKey(this.stat))).withStyle(ChatFormatting.GRAY);
-                GeneralStatisticsList.this.drawString(poseStack, StatsScreen.this.font, component.getString(), k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.statDisplay, k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
                 String string = this.stat.format(StatsScreen.this.stats.getValue(this.stat));
-                GeneralStatisticsList.this.drawString(poseStack, StatsScreen.this.font, string, k + 2 + 213 - StatsScreen.this.font.width(string), j + 1, i % 2 == 0 ? 16777215 : 9474192);
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, string, k + 2 + 213 - StatsScreen.this.font.width(string), j + 1, i % 2 == 0 ? 16777215 : 9474192);
             }
         }
     }

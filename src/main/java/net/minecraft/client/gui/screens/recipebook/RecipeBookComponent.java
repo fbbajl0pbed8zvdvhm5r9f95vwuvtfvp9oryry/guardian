@@ -25,9 +25,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.searchtree.SearchRegistry;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
@@ -45,6 +43,8 @@ import net.minecraft.world.item.crafting.Recipe;
 public class RecipeBookComponent extends GuiComponent implements Widget, GuiEventListener, RecipeShownListener, PlaceRecipe<Ingredient> {
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT;
+    private static final Component ONLY_CRAFTABLES_TOOLTIP;
+    private static final Component ALL_RECIPES_TOOLTIP;
     private int xOffset;
     private int width;
     private int height;
@@ -188,7 +188,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         });
         String string = this.searchBox.getValue();
         if (!string.isEmpty()) {
-            ObjectSet<RecipeCollection> objectSet = new ObjectLinkedOpenHashSet(this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS).search(Language.getInstance().reorder(string.toLowerCase(Locale.ROOT), false)));
+            ObjectSet<RecipeCollection> objectSet = new ObjectLinkedOpenHashSet(this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS).search(string.toLowerCase(Locale.ROOT)));
             list2.removeIf((recipeCollection) -> {
                 return !objectSet.contains(recipeCollection);
             });
@@ -256,7 +256,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
             int l = (this.height - 166) / 2;
             this.blit(poseStack, k, l, 1, 1, 147, 166);
             if (!this.searchBox.isFocused() && this.searchBox.getValue().isEmpty()) {
-                this.drawString(poseStack, this.minecraft.font, SEARCH_HINT, k + 25, l + 14, -1);
+                drawString(poseStack, this.minecraft.font, SEARCH_HINT, k + 25, l + 14, -1);
             } else {
                 this.searchBox.render(poseStack, i, j, f);
             }
@@ -280,7 +280,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
             if (this.filterButton.isHovered()) {
                 Component component = this.getFilterButtonTooltip();
                 if (this.minecraft.screen != null) {
-                    this.minecraft.screen.renderTooltip(poseStack, (FormattedText)component, k, l);
+                    this.minecraft.screen.renderTooltip(poseStack, component, k, l);
                 }
             }
 
@@ -288,8 +288,12 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         }
     }
 
-    protected Component getFilterButtonTooltip() {
-        return new TranslatableComponent(this.filterButton.isStateTriggered() ? "gui.recipebook.toggleRecipes.craftable" : "gui.recipebook.toggleRecipes.all");
+    private Component getFilterButtonTooltip() {
+        return this.filterButton.isStateTriggered() ? this.getRecipeFilterName() : ALL_RECIPES_TOOLTIP;
+    }
+
+    protected Component getRecipeFilterName() {
+        return ONLY_CRAFTABLES_TOOLTIP;
     }
 
     private void renderGhostRecipeTooltip(PoseStack poseStack, int i, int j, int k, int l) {
@@ -305,7 +309,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         }
 
         if (itemStack != null && this.minecraft.screen != null) {
-            this.minecraft.screen.renderTooltip(poseStack, this.minecraft.screen.getTooltipFromItem(itemStack), k, l);
+            this.minecraft.screen.renderComponentTooltip(poseStack, this.minecraft.screen.getTooltipFromItem(itemStack), k, l);
         }
 
     }
@@ -506,6 +510,8 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
     static {
         SEARCH_HINT = (new TranslatableComponent("gui.recipebook.search_hint")).withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY);
+        ONLY_CRAFTABLES_TOOLTIP = new TranslatableComponent("gui.recipebook.toggleRecipes.craftable");
+        ALL_RECIPES_TOOLTIP = new TranslatableComponent("gui.recipebook.toggleRecipes.all");
     }
 }
 

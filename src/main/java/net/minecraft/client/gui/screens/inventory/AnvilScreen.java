@@ -6,8 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     private static final ResourceLocation ANVIL_LOCATION = new ResourceLocation("textures/gui/container/anvil.png");
+    private static final Component TOO_EXPENSIVE_TEXT = new TranslatableComponent("container.repair.expensive");
     private EditBox name;
 
     public AnvilScreen(AnvilMenu anvilMenu, Inventory inventory, Component component) {
@@ -81,22 +82,24 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         int k = ((AnvilMenu)this.menu).getCost();
         if (k > 0) {
             int l = 8453920;
-            boolean bl = true;
-            String string = I18n.get("container.repair.cost", k);
+            Object component3;
             if (k >= 40 && !this.minecraft.player.abilities.instabuild) {
-                string = I18n.get("container.repair.expensive");
+                component3 = TOO_EXPENSIVE_TEXT;
                 l = 16736352;
             } else if (!((AnvilMenu)this.menu).getSlot(2).hasItem()) {
-                bl = false;
-            } else if (!((AnvilMenu)this.menu).getSlot(2).mayPickup(this.inventory.player)) {
-                l = 16736352;
+                component3 = null;
+            } else {
+                component3 = new TranslatableComponent("container.repair.cost", new Object[]{k});
+                if (!((AnvilMenu)this.menu).getSlot(2).mayPickup(this.inventory.player)) {
+                    l = 16736352;
+                }
             }
 
-            if (bl) {
-                int m = this.imageWidth - 8 - this.font.width(string) - 2;
+            if (component3 != null) {
+                int m = this.imageWidth - 8 - this.font.width((FormattedText)component3) - 2;
                 int n = true;
                 fill(poseStack, m - 2, 67, this.imageWidth - 8, 79, 1325400064);
-                this.font.drawShadow(poseStack, string, (float)m, 69.0F, l);
+                this.font.drawShadow(poseStack, (Component)component3, (float)m, 69.0F, l);
             }
         }
 

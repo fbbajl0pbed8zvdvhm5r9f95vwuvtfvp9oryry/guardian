@@ -1,6 +1,5 @@
 package net.minecraft.commands.arguments;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,20 +8,14 @@ import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentSerializer;
-import net.minecraft.network.FriendlyByteBuf;
 
 public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T> {
     static Ints intRange() {
         return new Ints();
     }
 
-    public abstract static class Serializer<T extends RangeArgument<?>> implements ArgumentSerializer<T> {
-        public void serializeToNetwork(T rangeArgument, FriendlyByteBuf friendlyByteBuf) {
-        }
-
-        public void serializeToJson(T rangeArgument, JsonObject jsonObject) {
-        }
+    static Floats floatRange() {
+        return new Floats();
     }
 
     public static class Floats implements RangeArgument<MinMaxBounds.Floats> {
@@ -34,12 +27,6 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
 
         public Collection<String> getExamples() {
             return EXAMPLES;
-        }
-
-        public static class Serializer extends Serializer<Floats> {
-            public Floats deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-                return new Floats();
-            }
         }
     }
 
@@ -56,12 +43,6 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
 
         public Collection<String> getExamples() {
             return EXAMPLES;
-        }
-
-        public static class Serializer extends Serializer<Ints> {
-            public Ints deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-                return new Ints();
-            }
         }
     }
 }

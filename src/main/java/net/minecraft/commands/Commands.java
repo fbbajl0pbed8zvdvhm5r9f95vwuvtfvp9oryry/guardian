@@ -13,11 +13,14 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.commands.synchronization.ArgumentTypes;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.network.chat.ClickEvent;
@@ -201,8 +204,8 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
+        byte var18;
         try {
-            byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
                 return var4;
@@ -256,10 +259,11 @@ public class Commands {
             }
 
             var18 = 0;
-            return var18;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
+
+        return var18;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {
@@ -339,6 +343,20 @@ public class Commands {
             return (CommandSyntaxException)parseResults.getExceptions().values().iterator().next();
         } else {
             return parseResults.getContext().getRange().isEmpty() ? CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader()) : CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(parseResults.getReader());
+        }
+    }
+
+    public static void validate() {
+        RootCommandNode<CommandSourceStack> rootCommandNode = (new Commands(Commands.CommandSelection.ALL)).getDispatcher().getRoot();
+        Set<ArgumentType<?>> set = ArgumentTypes.findUsedArgumentTypes(rootCommandNode);
+        Set<ArgumentType<?>> set2 = (Set)set.stream().filter((argumentType) -> {
+            return !ArgumentTypes.isTypeRegistered(argumentType);
+        }).collect(Collectors.toSet());
+        if (!set2.isEmpty()) {
+            LOGGER.warn("Missing type registration for following arguments:\n {}", set2.stream().map((argumentType) -> {
+                return "\t" + argumentType;
+            }).collect(Collectors.joining(",\n")));
+            throw new IllegalStateException("Unregistered argument types");
         }
     }
 

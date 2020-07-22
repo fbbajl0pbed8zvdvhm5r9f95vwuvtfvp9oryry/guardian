@@ -5,7 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
-import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.PktUtils;
 import org.apache.logging.log4j.LogManager;
@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
 public class RconClient extends GenericThread {
     private static final Logger LOGGER = LogManager.getLogger();
     private boolean authed;
-    private Socket client;
+    private final Socket client;
     private final byte[] buf = new byte[1460];
     private final String rconPassword;
     private final ServerInterface serverInterface;
@@ -36,63 +36,59 @@ public class RconClient extends GenericThread {
     public void run() {
         while(true) {
             try {
-                if (!this.running) {
-                    return;
-                }
+                if (this.running) {
+                    BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
+                    int i = bufferedInputStream.read(this.buf, 0, 1460);
+                    if (10 <= i) {
+                        int j = 0;
+                        int k = PktUtils.intFromByteArray(this.buf, 0, i);
+                        if (k != i - 4) {
+                            return;
+                        }
 
-                BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
-                int i = bufferedInputStream.read(this.buf, 0, 1460);
-                if (10 > i) {
-                    return;
-                }
+                        j += 4;
+                        int l = PktUtils.intFromByteArray(this.buf, j, i);
+                        j += 4;
+                        int m = PktUtils.intFromByteArray(this.buf, j);
+                        j += 4;
+                        switch (m) {
+                            case 2:
+                                if (this.authed) {
+                                    String string2 = PktUtils.stringFromByteArray(this.buf, j, i);
 
-                int j = 0;
-                int k = PktUtils.intFromByteArray(this.buf, 0, i);
-                if (k == i - 4) {
-                    j += 4;
-                    int l = PktUtils.intFromByteArray(this.buf, j, i);
-                    j += 4;
-                    int m = PktUtils.intFromByteArray(this.buf, j);
-                    j += 4;
-                    switch (m) {
-                        case 2:
-                            if (this.authed) {
-                                String string2 = PktUtils.stringFromByteArray(this.buf, j, i);
-
-                                try {
-                                    this.sendCmdResponse(l, this.serverInterface.runCommand(string2));
-                                } catch (Exception var16) {
-                                    this.sendCmdResponse(l, "Error executing: " + string2 + " (" + var16.getMessage() + ")");
+                                    try {
+                                        this.sendCmdResponse(l, this.serverInterface.runCommand(string2));
+                                    } catch (Exception var15) {
+                                        this.sendCmdResponse(l, "Error executing: " + string2 + " (" + var15.getMessage() + ")");
+                                    }
+                                    continue;
                                 }
-                                continue;
-                            }
 
-                            this.sendAuthFailure();
-                            continue;
-                        case 3:
-                            String string = PktUtils.stringFromByteArray(this.buf, j, i);
-                            int var10000 = j + string.length();
-                            if (!string.isEmpty() && string.equals(this.rconPassword)) {
-                                this.authed = true;
-                                this.send(l, 2, "");
+                                this.sendAuthFailure();
                                 continue;
-                            }
+                            case 3:
+                                String string = PktUtils.stringFromByteArray(this.buf, j, i);
+                                int var10000 = j + string.length();
+                                if (!string.isEmpty() && string.equals(this.rconPassword)) {
+                                    this.authed = true;
+                                    this.send(l, 2, "");
+                                    continue;
+                                }
 
-                            this.authed = false;
-                            this.sendAuthFailure();
-                            continue;
-                        default:
-                            this.sendCmdResponse(l, String.format("Unknown request %s", Integer.toHexString(m)));
-                            continue;
+                                this.authed = false;
+                                this.sendAuthFailure();
+                                continue;
+                            default:
+                                this.sendCmdResponse(l, String.format("Unknown request %s", Integer.toHexString(m)));
+                                continue;
+                        }
                     }
+
+                    return;
                 }
-            } catch (SocketTimeoutException var17) {
-                return;
-            } catch (IOException var18) {
-                return;
-            } catch (Exception var19) {
-                LOGGER.error((String)"Exception whilst parsing RCON input", (Throwable)var19);
-                return;
+            } catch (IOException var16) {
+            } catch (Exception var17) {
+                LOGGER.error((String)"Exception whilst parsing RCON input", (Throwable)var17);
             } finally {
                 this.closeSocket();
                 LOGGER.info((String)"Thread {} shutting down", (Object)this.name);
@@ -106,7 +102,7 @@ public class RconClient extends GenericThread {
     private void send(int i, int j, String string) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(1248);
         DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream);
-        byte[] bs = string.getBytes("UTF-8");
+        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
         dataOutputStream.writeInt(Integer.reverseBytes(bs.length + 10));
         dataOutputStream.writeInt(Integer.reverseBytes(i));
         dataOutputStream.writeInt(Integer.reverseBytes(j));
@@ -139,15 +135,12 @@ public class RconClient extends GenericThread {
     }
 
     private void closeSocket() {
-        if (null != this.client) {
-            try {
-                this.client.close();
-            } catch (IOException var2) {
-                LOGGER.warn((String)"Failed to close socket", (Throwable)var2);
-            }
-
-            this.client = null;
+        try {
+            this.client.close();
+        } catch (IOException var2) {
+            LOGGER.warn((String)"Failed to close socket", (Throwable)var2);
         }
+
     }
 }
 

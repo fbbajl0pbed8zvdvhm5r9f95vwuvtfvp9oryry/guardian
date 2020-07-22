@@ -82,7 +82,7 @@ public class FileUpload {
             return builder.build();
         } else {
             this.uploadStatus.totalBytes = this.file.length();
-            HttpPost httpPost = new HttpPost("http://" + this.uploadInfo.getUploadEndpoint() + ":" + this.uploadInfo.getPort() + "/upload" + "/" + this.worldId + "/" + this.slotId);
+            HttpPost httpPost = new HttpPost(this.uploadInfo.getUploadEndpoint().resolve("/upload/" + this.worldId + "/" + this.slotId));
             CloseableHttpClient closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
 
             try {
@@ -184,12 +184,13 @@ public class FileUpload {
 
             try {
                 byte[] bs = new byte[4096];
+                UploadStatus var10000;
                 int j;
                 if (this.length < 0L) {
                     while((j = inputStream.read(bs)) != -1) {
                         outputStream.write(bs, 0, j);
-                        UploadStatus var11 = this.uploadStatus;
-                        var11.bytesWritten = var11.bytesWritten + (long)j;
+                        var10000 = this.uploadStatus;
+                        var10000.bytesWritten += (long)j;
                     }
                 } else {
                     long l = this.length;
@@ -201,8 +202,8 @@ public class FileUpload {
                         }
 
                         outputStream.write(bs, 0, j);
-                        UploadStatus var7 = this.uploadStatus;
-                        var7.bytesWritten = var7.bytesWritten + (long)j;
+                        var10000 = this.uploadStatus;
+                        var10000.bytesWritten += (long)j;
                         l -= (long)j;
                         outputStream.flush();
                     }

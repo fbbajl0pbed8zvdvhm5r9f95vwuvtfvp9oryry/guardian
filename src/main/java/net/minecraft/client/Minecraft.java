@@ -2114,6 +2114,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         });
         crashReportCategory.setDetail("Type", (Object)"Client (map_client.txt)");
         if (options != null) {
+            if (instance != null) {
+                String string2 = instance.getGpuWarnlistManager().getAllWarnings();
+                if (string2 != null) {
+                    crashReportCategory.setDetail("GPU Warnings", (Object)string2);
+                }
+            }
+
+            crashReportCategory.setDetail("Graphics mode", (Object)options.graphicsMode);
             crashReportCategory.setDetail("Resource Packs", () -> {
                 StringBuilder stringBuilder = new StringBuilder();
                 Iterator var2 = options.resourcePacks.iterator();

@@ -1,5 +1,6 @@
 package net.minecraft.locale;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -11,12 +12,19 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.StringDecomposer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -68,12 +76,17 @@ public abstract class Language {
             }
 
             @Environment(EnvType.CLIENT)
-            public boolean requiresReordering() {
+            public boolean isDefaultRightToLeft() {
                 return false;
             }
 
-            public String reorder(String string, boolean bl) {
-                return string;
+            @Environment(EnvType.CLIENT)
+            public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
+                return (formattedCharSink) -> {
+                    return formattedText.visit((style, string) -> {
+                        return StringDecomposer.iterateFormatted(string, style, formattedCharSink) ? Optional.empty() : FormattedText.STOP_ITERATION;
+                    }, Style.EMPTY).isPresent();
+                };
             }
         };
     }
@@ -104,8 +117,17 @@ public abstract class Language {
     public abstract boolean has(String var1);
 
     @Environment(EnvType.CLIENT)
-    public abstract boolean requiresReordering();
+    public abstract boolean isDefaultRightToLeft();
 
-    public abstract String reorder(String var1, boolean var2);
+    @Environment(EnvType.CLIENT)
+    public abstract FormattedCharSequence getVisualOrder(FormattedText var1);
+
+    @Environment(EnvType.CLIENT)
+    public List<FormattedCharSequence> getVisualOrder(List<FormattedText> list) {
+        Stream var10000 = list.stream();
+        Language var10001 = getInstance();
+        var10001.getClass();
+        return (List)var10000.map(var10001::getVisualOrder).collect(ImmutableList.toImmutableList());
+    }
 }
 

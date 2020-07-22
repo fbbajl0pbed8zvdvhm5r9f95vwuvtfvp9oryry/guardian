@@ -16,8 +16,11 @@ import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class VillageSiege implements CustomSpawner {
+    private static final Logger LOGGER = LogManager.getLogger();
     private boolean hasSetupSiege;
     private State siegeState;
     private int zombiesToSpawn;
@@ -106,12 +109,12 @@ public class VillageSiege implements CustomSpawner {
                 zombie2 = new Zombie(serverLevel);
                 zombie2.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombie2.blockPosition()), MobSpawnType.EVENT, (SpawnGroupData)null, (CompoundTag)null);
             } catch (Exception var5) {
-                var5.printStackTrace();
+                LOGGER.warn((String)"Failed to create zombie for village siege at {}", (Object)vec3, (Object)var5);
                 return;
             }
 
             zombie2.moveTo(vec3.x, vec3.y, vec3.z, serverLevel.random.nextFloat() * 360.0F, 0.0F);
-            serverLevel.addFreshEntity(zombie2);
+            serverLevel.addFreshEntityWithPassengers(zombie2);
         }
     }
 

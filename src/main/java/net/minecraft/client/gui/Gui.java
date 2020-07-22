@@ -42,7 +42,6 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MobEffectTextureManager;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
@@ -83,6 +82,7 @@ public class Gui extends GuiComponent {
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
     private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
     private static final ResourceLocation PUMPKIN_BLUR_LOCATION = new ResourceLocation("textures/misc/pumpkinblur.png");
+    private static final Component DEMO_EXPIRED_TEXT = new TranslatableComponent("demo.demoExpired");
     private final Random random = new Random();
     private final Minecraft minecraft;
     private final ItemRenderer itemRenderer;
@@ -266,7 +266,7 @@ public class Gui extends GuiComponent {
                     u = r << 24 & -16777216;
                     v = font.width((FormattedText)this.overlayMessageString);
                     this.drawBackdrop(poseStack, font, -4, v, 16777215 | u);
-                    font.draw(poseStack, (FormattedText)this.overlayMessageString, (float)(-v / 2), -4.0F, t | u);
+                    font.draw(poseStack, this.overlayMessageString, (float)(-v / 2), -4.0F, t | u);
                     RenderSystem.disableBlend();
                     RenderSystem.popMatrix();
                 }
@@ -298,14 +298,14 @@ public class Gui extends GuiComponent {
                     t = r << 24 & -16777216;
                     u = font.width((FormattedText)this.title);
                     this.drawBackdrop(poseStack, font, -10, u, 16777215 | t);
-                    font.drawShadow(poseStack, (FormattedText)this.title, (float)(-u / 2), -10.0F, 16777215 | t);
+                    font.drawShadow(poseStack, this.title, (float)(-u / 2), -10.0F, 16777215 | t);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
                         v = font.width((FormattedText)this.subtitle);
                         this.drawBackdrop(poseStack, font, 5, v, 16777215 | t);
-                        font.drawShadow(poseStack, (FormattedText)this.subtitle, (float)(-v / 2), 5.0F, 16777215 | t);
+                        font.drawShadow(poseStack, this.subtitle, (float)(-v / 2), 5.0F, 16777215 | t);
                         RenderSystem.popMatrix();
                     }
 
@@ -620,7 +620,7 @@ public class Gui extends GuiComponent {
                 int var10003 = j + i + 2;
                 this.getFont().getClass();
                 fill(poseStack, var10001, var10002, var10003, k + 9 + 2, this.minecraft.options.getBackgroundColor(0));
-                this.getFont().drawShadow(poseStack, (FormattedText)mutableComponent, (float)j, (float)k, 16777215 + (l << 24));
+                this.getFont().drawShadow(poseStack, (Component)mutableComponent, (float)j, (float)k, 16777215 + (l << 24));
                 RenderSystem.disableBlend();
                 RenderSystem.popMatrix();
             }
@@ -631,15 +631,15 @@ public class Gui extends GuiComponent {
 
     public void renderDemoOverlay(PoseStack poseStack) {
         this.minecraft.getProfiler().push("demo");
-        String string2;
+        Object component2;
         if (this.minecraft.level.getGameTime() >= 120500L) {
-            string2 = I18n.get("demo.demoExpired");
+            component2 = DEMO_EXPIRED_TEXT;
         } else {
-            string2 = I18n.get("demo.remainingTime", StringUtil.formatTickDuration((int)(120500L - this.minecraft.level.getGameTime())));
+            component2 = new TranslatableComponent("demo.remainingTime", new Object[]{StringUtil.formatTickDuration((int)(120500L - this.minecraft.level.getGameTime()))});
         }
 
-        int i = this.getFont().width(string2);
-        this.getFont().drawShadow(poseStack, string2, (float)(this.screenWidth - i - 10), 5.0F, 16777215);
+        int i = this.getFont().width((FormattedText)component2);
+        this.getFont().drawShadow(poseStack, (Component)component2, (float)(this.screenWidth - i - 10), 5.0F, 16777215);
         this.minecraft.getProfiler().pop();
     }
 
@@ -694,7 +694,7 @@ public class Gui extends GuiComponent {
             int var10001 = o - 2;
             this.getFont().getClass();
             fill(poseStack, var10001, t, u, t + 9, q);
-            this.getFont().draw(poseStack, (FormattedText)component3, (float)o, (float)t, -1);
+            this.getFont().draw(poseStack, (Component)component3, (float)o, (float)t, -1);
             this.getFont().draw(poseStack, (String)string, (float)(u - this.getFont().width(string)), (float)t, -1);
             if (p == ((Collection)collection).size()) {
                 var10001 = o - 2;
@@ -704,7 +704,7 @@ public class Gui extends GuiComponent {
                 Font var31 = this.getFont();
                 float var10003 = (float)(o + j / 2 - i / 2);
                 this.getFont().getClass();
-                var31.draw(poseStack, (FormattedText)component, var10003, (float)(t - 9), -1);
+                var31.draw(poseStack, (Component)component, var10003, (float)(t - 9), -1);
             }
         }
 

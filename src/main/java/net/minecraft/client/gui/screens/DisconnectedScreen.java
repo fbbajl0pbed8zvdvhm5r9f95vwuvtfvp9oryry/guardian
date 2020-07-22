@@ -1,29 +1,26 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
-import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
     private final Component reason;
-    @Nullable
-    private List<FormattedText> lines;
+    private MultiLineLabel message;
     private final Screen parent;
     private int textHeight;
 
-    public DisconnectedScreen(Screen screen, String string, Component component) {
-        super(new TranslatableComponent(string));
+    public DisconnectedScreen(Screen screen, Component component, Component component2) {
+        super(component);
+        this.message = MultiLineLabel.EMPTY;
         this.parent = screen;
-        this.reason = component;
+        this.reason = component2;
     }
 
     public boolean shouldCloseOnEsc() {
@@ -31,8 +28,8 @@ public class DisconnectedScreen extends Screen {
     }
 
     protected void init() {
-        this.lines = this.font.split(this.reason, this.width - 50);
-        int var10001 = this.lines.size();
+        this.message = MultiLineLabel.create(this.font, this.reason, this.width - 50);
+        int var10001 = this.message.getLineCount();
         this.font.getClass();
         this.textHeight = var10001 * 9;
         int var10003 = this.width / 2 - 100;
@@ -45,21 +42,13 @@ public class DisconnectedScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        Font var10002 = this.font;
-        Component var10003 = this.title;
-        int var10004 = this.width / 2;
-        int var10005 = this.height / 2 - this.textHeight / 2;
+        Font var10001 = this.font;
+        Component var10002 = this.title;
+        int var10003 = this.width / 2;
+        int var10004 = this.height / 2 - this.textHeight / 2;
         this.font.getClass();
-        this.drawCenteredString(poseStack, var10002, var10003, var10004, var10005 - 9 * 2, 11184810);
-        int k = this.height / 2 - this.textHeight / 2;
-        if (this.lines != null) {
-            for(Iterator var6 = this.lines.iterator(); var6.hasNext(); k += 9) {
-                FormattedText formattedText = (FormattedText)var6.next();
-                this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, 16777215);
-                this.font.getClass();
-            }
-        }
-
+        drawCenteredString(poseStack, var10001, var10002, var10003, var10004 - 9 * 2, 11184810);
+        this.message.renderCentered(poseStack, this.width / 2, this.height / 2 - this.textHeight / 2);
         super.render(poseStack, i, j, f);
     }
 }

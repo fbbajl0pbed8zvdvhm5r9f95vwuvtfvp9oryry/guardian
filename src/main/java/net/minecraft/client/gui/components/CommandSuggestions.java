@@ -41,9 +41,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 
@@ -63,7 +63,7 @@ public class CommandSuggestions {
     private final int suggestionLineLimit;
     private final boolean anchorToBottom;
     private final int fillColor;
-    private final List<FormattedText> commandUsage = Lists.newArrayList();
+    private final List<FormattedCharSequence> commandUsage = Lists.newArrayList();
     private int commandUsagePosition;
     private int commandUsageWidth;
     private ParseResults<SharedSuggestionProvider> currentParse;
@@ -213,13 +213,13 @@ public class CommandSuggestions {
         }
     }
 
-    private static FormattedText getExceptionMessage(CommandSyntaxException commandSyntaxException) {
+    private static FormattedCharSequence getExceptionMessage(CommandSyntaxException commandSyntaxException) {
         Component component = ComponentUtils.fromMessage(commandSyntaxException.getRawMessage());
         String string = commandSyntaxException.getContext();
-        return (FormattedText)(string == null ? component : new TranslatableComponent("command.context.parse_error", new Object[]{component, commandSyntaxException.getCursor(), string}));
+        return string == null ? component.getVisualOrderText() : (new TranslatableComponent("command.context.parse_error", new Object[]{component, commandSyntaxException.getCursor(), string})).getVisualOrderText();
     }
 
-    public void updateUsageInfo() {
+    private void updateUsageInfo() {
         if (this.input.getCursorPosition() == this.input.getValue().length()) {
             if (((Suggestions)this.pendingSuggestions.join()).isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
                 int i = 0;
@@ -260,7 +260,7 @@ public class CommandSuggestions {
         CommandContextBuilder<SharedSuggestionProvider> commandContextBuilder = this.currentParse.getContext();
         SuggestionContext<SharedSuggestionProvider> suggestionContext = commandContextBuilder.findSuggestionContext(this.input.getCursorPosition());
         Map<CommandNode<SharedSuggestionProvider>, String> map = this.minecraft.player.connection.getCommands().getSmartUsage(suggestionContext.parent, this.minecraft.player.connection.getSuggestionsProvider());
-        List<FormattedText> list = Lists.newArrayList();
+        List<FormattedCharSequence> list = Lists.newArrayList();
         int i = 0;
         Style style = Style.EMPTY.withColor(chatFormatting);
         Iterator var8 = map.entrySet().iterator();
@@ -268,7 +268,7 @@ public class CommandSuggestions {
         while(var8.hasNext()) {
             Map.Entry<CommandNode<SharedSuggestionProvider>, String> entry = (Map.Entry)var8.next();
             if (!(entry.getKey() instanceof LiteralCommandNode)) {
-                list.add(FormattedText.of((String)entry.getValue(), style));
+                list.add(FormattedCharSequence.forward((String)entry.getValue(), style));
                 i = Math.max(i, this.font.width((String)entry.getValue()));
             }
         }
@@ -281,8 +281,8 @@ public class CommandSuggestions {
 
     }
 
-    private FormattedText formatChat(String string, int i) {
-        return this.currentParse != null ? formatText(this.currentParse, string, i) : FormattedText.of(string);
+    private FormattedCharSequence formatChat(String string, int i) {
+        return this.currentParse != null ? formatText(this.currentParse, string, i) : FormattedCharSequence.forward(string, Style.EMPTY);
     }
 
     @Nullable
@@ -290,8 +290,8 @@ public class CommandSuggestions {
         return string2.startsWith(string) ? string2.substring(string.length()) : null;
     }
 
-    private static FormattedText formatText(ParseResults<SharedSuggestionProvider> parseResults, String string, int i) {
-        List<FormattedText> list = Lists.newArrayList();
+    private static FormattedCharSequence formatText(ParseResults<SharedSuggestionProvider> parseResults, String string, int i) {
+        List<FormattedCharSequence> list = Lists.newArrayList();
         int j = 0;
         int k = -1;
         CommandContextBuilder<SharedSuggestionProvider> commandContextBuilder = parseResults.getContext().getLastChild();
@@ -311,8 +311,8 @@ public class CommandSuggestions {
 
             int m = Math.min(parsedArgument.getRange().getEnd() - i, string.length());
             if (m > 0) {
-                list.add(FormattedText.of(string.substring(j, l), LITERAL_STYLE));
-                list.add(FormattedText.of(string.substring(l, m), (Style)ARGUMENT_STYLES.get(k)));
+                list.add(FormattedCharSequence.forward(string.substring(j, l), LITERAL_STYLE));
+                list.add(FormattedCharSequence.forward(string.substring(l, m), (Style)ARGUMENT_STYLES.get(k)));
                 j = m;
             }
         }
@@ -321,14 +321,14 @@ public class CommandSuggestions {
             int n = Math.max(parseResults.getReader().getCursor() - i, 0);
             if (n < string.length()) {
                 int o = Math.min(n + parseResults.getReader().getRemainingLength(), string.length());
-                list.add(FormattedText.of(string.substring(j, n), LITERAL_STYLE));
-                list.add(FormattedText.of(string.substring(n, o), UNPARSED_STYLE));
+                list.add(FormattedCharSequence.forward(string.substring(j, n), LITERAL_STYLE));
+                list.add(FormattedCharSequence.forward(string.substring(n, o), UNPARSED_STYLE));
                 j = o;
             }
         }
 
-        list.add(FormattedText.of(string.substring(j), LITERAL_STYLE));
-        return FormattedText.composite((List)list);
+        list.add(FormattedCharSequence.forward(string.substring(j), LITERAL_STYLE));
+        return FormattedCharSequence.composite(list);
     }
 
     public void render(PoseStack poseStack, int i, int j) {
@@ -338,10 +338,10 @@ public class CommandSuggestions {
             int k = 0;
 
             for(Iterator var5 = this.commandUsage.iterator(); var5.hasNext(); ++k) {
-                FormattedText formattedText = (FormattedText)var5.next();
+                FormattedCharSequence formattedCharSequence = (FormattedCharSequence)var5.next();
                 int l = this.anchorToBottom ? this.screen.height - 14 - 13 - 12 * k : 72 + 12 * k;
                 GuiComponent.fill(poseStack, this.commandUsagePosition - 1, l, this.commandUsagePosition + this.commandUsageWidth + 1, l + 12, this.fillColor);
-                this.font.drawShadow(poseStack, (FormattedText)formattedText, (float)this.commandUsagePosition, (float)(l + 2), -1);
+                this.font.drawShadow(poseStack, (FormattedCharSequence)formattedCharSequence, (float)this.commandUsagePosition, (float)(l + 2), -1);
             }
         }
 
@@ -433,7 +433,7 @@ public class CommandSuggestions {
             if (bl5) {
                 Message message = ((Suggestion)this.suggestionList.get(this.current)).getTooltip();
                 if (message != null) {
-                    CommandSuggestions.this.screen.renderTooltip(poseStack, (FormattedText)ComponentUtils.fromMessage(message), i, j);
+                    CommandSuggestions.this.screen.renderTooltip(poseStack, ComponentUtils.fromMessage(message), i, j);
                 }
             }
 

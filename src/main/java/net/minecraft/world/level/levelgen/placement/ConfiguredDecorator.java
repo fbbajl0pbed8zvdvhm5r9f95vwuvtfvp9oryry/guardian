@@ -35,7 +35,7 @@ public class ConfiguredDecorator<DC extends DecoratorConfiguration> implements D
     }
 
     static {
-        CODEC = Registry.DECORATOR.dispatch("name", (configuredDecorator) -> {
+        CODEC = Registry.DECORATOR.dispatch("type", (configuredDecorator) -> {
             return configuredDecorator.decorator;
         }, FeatureDecorator::configuredCodec);
     }

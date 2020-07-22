@@ -38,6 +38,7 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,10 +48,10 @@ import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
-    private static final FormattedText EDIT_TITLE_LABEL = new TranslatableComponent("book.editTitle");
-    private static final FormattedText FINALIZE_WARNING_LABEL = new TranslatableComponent("book.finalizeWarning");
-    private static final FormattedText BLACK_CURSOR;
-    private static final FormattedText GRAY_CURSOR;
+    private static final Component EDIT_TITLE_LABEL = new TranslatableComponent("book.editTitle");
+    private static final Component FINALIZE_WARNING_LABEL = new TranslatableComponent("book.finalizeWarning");
+    private static final FormattedCharSequence BLACK_CURSOR;
+    private static final FormattedCharSequence GRAY_CURSOR;
     private final Player owner;
     private final ItemStack book;
     private boolean isModified;
@@ -80,13 +81,13 @@ public class BookEditScreen extends Screen {
     private final InteractionHand hand;
     @Nullable
     private DisplayCache displayCache;
-    private FormattedText pageMsg;
-    private final FormattedText ownerText;
+    private Component pageMsg;
+    private final Component ownerText;
 
     public BookEditScreen(Player player, ItemStack itemStack, InteractionHand interactionHand) {
         super(NarratorChatListener.NO_TITLE);
         this.displayCache = BookEditScreen.DisplayCache.EMPTY;
-        this.pageMsg = FormattedText.EMPTY;
+        this.pageMsg = TextComponent.EMPTY;
         this.owner = player;
         this.book = itemStack;
         this.hand = interactionHand;
@@ -397,24 +398,24 @@ public class BookEditScreen extends Screen {
         int o;
         if (this.isSigning) {
             boolean bl = this.frameTick / 6 % 2 == 0;
-            FormattedText formattedText = FormattedText.composite(FormattedText.of(this.title), bl ? BLACK_CURSOR : GRAY_CURSOR);
-            int m = this.font.width(EDIT_TITLE_LABEL);
-            this.font.draw(poseStack, (FormattedText)EDIT_TITLE_LABEL, (float)(k + 36 + (114 - m) / 2), 34.0F, 0);
-            n = this.font.width(formattedText);
-            this.font.draw(poseStack, (FormattedText)formattedText, (float)(k + 36 + (114 - n) / 2), 50.0F, 0);
-            o = this.font.width(this.ownerText);
-            this.font.draw(poseStack, (FormattedText)this.ownerText, (float)(k + 36 + (114 - o) / 2), 60.0F, 0);
+            FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(FormattedCharSequence.forward(this.title, Style.EMPTY), bl ? BLACK_CURSOR : GRAY_CURSOR);
+            int m = this.font.width((FormattedText)EDIT_TITLE_LABEL);
+            this.font.draw(poseStack, (Component)EDIT_TITLE_LABEL, (float)(k + 36 + (114 - m) / 2), 34.0F, 0);
+            n = this.font.width(formattedCharSequence);
+            this.font.draw(poseStack, (FormattedCharSequence)formattedCharSequence, (float)(k + 36 + (114 - n) / 2), 50.0F, 0);
+            o = this.font.width((FormattedText)this.ownerText);
+            this.font.draw(poseStack, (Component)this.ownerText, (float)(k + 36 + (114 - o) / 2), 60.0F, 0);
             this.font.drawWordWrap(FINALIZE_WARNING_LABEL, k + 36, 82, 114, 0);
         } else {
-            int p = this.font.width(this.pageMsg);
-            this.font.draw(poseStack, (FormattedText)this.pageMsg, (float)(k - p + 192 - 44), 18.0F, 0);
+            int p = this.font.width((FormattedText)this.pageMsg);
+            this.font.draw(poseStack, (Component)this.pageMsg, (float)(k - p + 192 - 44), 18.0F, 0);
             DisplayCache displayCache = this.getDisplayCache();
             LineInfo[] var15 = displayCache.lines;
             n = var15.length;
 
             for(o = 0; o < n; ++o) {
                 LineInfo lineInfo = var15[o];
-                this.font.draw(poseStack, (FormattedText)lineInfo.asComponent, (float)lineInfo.x, (float)lineInfo.y, -16777216);
+                this.font.draw(poseStack, lineInfo.asComponent, (float)lineInfo.x, (float)lineInfo.y, -16777216);
             }
 
             this.renderHighlight(displayCache.selection);
@@ -647,8 +648,8 @@ public class BookEditScreen extends Screen {
     }
 
     static {
-        BLACK_CURSOR = FormattedText.of("_", Style.EMPTY.withColor(ChatFormatting.BLACK));
-        GRAY_CURSOR = FormattedText.of("_", Style.EMPTY.withColor(ChatFormatting.GRAY));
+        BLACK_CURSOR = FormattedCharSequence.forward("_", Style.EMPTY.withColor(ChatFormatting.BLACK));
+        GRAY_CURSOR = FormattedCharSequence.forward("_", Style.EMPTY.withColor(ChatFormatting.GRAY));
     }
 
     @Environment(EnvType.CLIENT)

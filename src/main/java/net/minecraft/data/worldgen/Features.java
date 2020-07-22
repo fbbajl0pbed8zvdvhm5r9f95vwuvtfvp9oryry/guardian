@@ -84,7 +84,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class Features {
-    public static final ConfiguredFeature<?, ?> NOPE;
     public static final ConfiguredFeature<?, ?> END_SPIKE;
     public static final ConfiguredFeature<?, ?> END_GATEWAY;
     public static final ConfiguredFeature<?, ?> END_GATEWAY_DELAYED;
@@ -283,7 +282,6 @@ public class Features {
     }
 
     static {
-        NOPE = register("nope", Feature.NO_OP.configured(FeatureConfiguration.NONE));
         END_SPIKE = register("end_spike", Feature.END_SPIKE.configured(new SpikeConfiguration(false, ImmutableList.of(), (BlockPos)null)));
         END_GATEWAY = register("end_gateway", Feature.END_GATEWAY.configured(EndGatewayConfiguration.knownExit(ServerLevel.END_SPAWN_POINT, true)).decorated(FeatureDecorator.END_GATEWAY.configured(DecoratorConfiguration.NONE)));
         END_GATEWAY_DELAYED = register("end_gateway_delayed", Feature.END_GATEWAY.configured(EndGatewayConfiguration.delayedExitSearch()));

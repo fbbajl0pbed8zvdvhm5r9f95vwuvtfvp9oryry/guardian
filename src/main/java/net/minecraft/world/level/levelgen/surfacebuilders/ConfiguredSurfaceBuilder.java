@@ -34,7 +34,7 @@ public class ConfiguredSurfaceBuilder<SC extends SurfaceBuilderConfiguration> {
     }
 
     static {
-        DIRECT_CODEC = Registry.SURFACE_BUILDER.dispatchMap("name", (configuredSurfaceBuilder) -> {
+        DIRECT_CODEC = Registry.SURFACE_BUILDER.dispatchMap((configuredSurfaceBuilder) -> {
             return configuredSurfaceBuilder.surfaceBuilder;
         }, SurfaceBuilder::configuredCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_SURFACE_BUILDER_REGISTRY, DIRECT_CODEC);

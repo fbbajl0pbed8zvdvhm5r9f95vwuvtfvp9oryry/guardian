@@ -60,9 +60,9 @@ public class LevelLoadingScreen extends Screen {
         int m = this.height / 2;
         int n = true;
         renderChunks(poseStack, this.progressListener, k, m + 30, 2, 0);
-        Font var10002 = this.font;
+        Font var10001 = this.font;
         this.font.getClass();
-        this.drawCenteredString(poseStack, var10002, string, k, m - 9 / 2 - 30, 16777215);
+        drawCenteredString(poseStack, var10001, string, k, m - 9 / 2 - 30, 16777215);
     }
 
     public static void renderChunks(PoseStack poseStack, StoringChunkProgressListener storingChunkProgressListener, int i, int j, int k, int l) {

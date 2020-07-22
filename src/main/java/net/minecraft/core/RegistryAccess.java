@@ -94,7 +94,7 @@ public interface RegistryAccess {
 
         while(var3.hasNext()) {
             Map.Entry<ResourceKey<E>, E> entry = (Map.Entry)var3.next();
-            writableRegistry.register((ResourceKey)entry.getKey(), entry.getValue());
+            writableRegistry.registerMapping(registry.getId(entry.getValue()), (ResourceKey)entry.getKey(), entry.getValue());
         }
 
     }

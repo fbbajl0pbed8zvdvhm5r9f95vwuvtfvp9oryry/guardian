@@ -49,6 +49,34 @@ public interface Tag<T> {
         ResourceLocation getName();
     }
 
+    public static class OptionalTagEntry implements Entry {
+        private final ResourceLocation id;
+
+        public OptionalTagEntry(ResourceLocation resourceLocation) {
+            this.id = resourceLocation;
+        }
+
+        public <T> boolean build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2, Consumer<T> consumer) {
+            Tag<T> tag = (Tag)function.apply(this.id);
+            if (tag != null) {
+                tag.getValues().forEach(consumer);
+            }
+
+            return true;
+        }
+
+        public void serializeTo(JsonArray jsonArray) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("id", "#" + this.id);
+            jsonObject.addProperty("required", false);
+            jsonArray.add((JsonElement)jsonObject);
+        }
+
+        public String toString() {
+            return "#" + this.id + "?";
+        }
+    }
+
     public static class TagEntry implements Entry {
         private final ResourceLocation id;
 
@@ -72,6 +100,34 @@ public interface Tag<T> {
 
         public String toString() {
             return "#" + this.id;
+        }
+    }
+
+    public static class OptionalElementEntry implements Entry {
+        private final ResourceLocation id;
+
+        public OptionalElementEntry(ResourceLocation resourceLocation) {
+            this.id = resourceLocation;
+        }
+
+        public <T> boolean build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2, Consumer<T> consumer) {
+            T object = function2.apply(this.id);
+            if (object != null) {
+                consumer.accept(object);
+            }
+
+            return true;
+        }
+
+        public void serializeTo(JsonArray jsonArray) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("id", this.id.toString());
+            jsonObject.addProperty("required", false);
+            jsonArray.add((JsonElement)jsonObject);
+        }
+
+        public String toString() {
+            return this.id.toString() + "?";
         }
     }
 
@@ -167,12 +223,7 @@ public interface Tag<T> {
 
             while(var5.hasNext()) {
                 JsonElement jsonElement = (JsonElement)var5.next();
-                String string2 = GsonHelper.convertToString(jsonElement, "value");
-                if (string2.startsWith("#")) {
-                    list.add(new TagEntry(new ResourceLocation(string2.substring(1))));
-                } else {
-                    list.add(new ElementEntry(new ResourceLocation(string2)));
-                }
+                list.add(parseEntry(jsonElement));
             }
 
             if (GsonHelper.getAsBoolean(jsonObject, "replace", false)) {
@@ -183,6 +234,28 @@ public interface Tag<T> {
                 this.entries.add(new BuilderEntry(entry, string));
             });
             return this;
+        }
+
+        private static Entry parseEntry(JsonElement jsonElement) {
+            String string2;
+            boolean bl2;
+            if (jsonElement.isJsonObject()) {
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                string2 = GsonHelper.getAsString(jsonObject, "id");
+                bl2 = GsonHelper.getAsBoolean(jsonObject, "required", true);
+            } else {
+                string2 = GsonHelper.convertToString(jsonElement, "id");
+                bl2 = true;
+            }
+
+            ResourceLocation resourceLocation2;
+            if (string2.startsWith("#")) {
+                resourceLocation2 = new ResourceLocation(string2.substring(1));
+                return (Entry)(bl2 ? new TagEntry(resourceLocation2) : new OptionalTagEntry(resourceLocation2));
+            } else {
+                resourceLocation2 = new ResourceLocation(string2);
+                return (Entry)(bl2 ? new ElementEntry(resourceLocation2) : new OptionalElementEntry(resourceLocation2));
+            }
         }
 
         public JsonObject serializeToJson() {

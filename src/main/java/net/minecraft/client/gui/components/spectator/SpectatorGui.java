@@ -91,7 +91,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
             RenderSystem.popMatrix();
             if (k > 3 && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[i].getTranslatedKeyMessage();
-                this.minecraft.font.drawShadow(poseStack, (FormattedText)component, (float)(j + 19 - 2 - this.minecraft.font.width((FormattedText)component)), f + 6.0F + 3.0F, 16777215 + (k << 24));
+                this.minecraft.font.drawShadow(poseStack, component, (float)(j + 19 - 2 - this.minecraft.font.width((FormattedText)component)), f + 6.0F + 3.0F, 16777215 + (k << 24));
             }
         }
 
@@ -108,7 +108,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
                 RenderSystem.pushMatrix();
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
-                this.minecraft.font.drawShadow(poseStack, (FormattedText)component, (float)j, (float)k, 16777215 + (i << 24));
+                this.minecraft.font.drawShadow(poseStack, component, (float)j, (float)k, 16777215 + (i << 24));
                 RenderSystem.disableBlend();
                 RenderSystem.popMatrix();
             }

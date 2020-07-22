@@ -9,6 +9,7 @@ import net.minecraft.data.worldgen.StructureFeatures;
 import net.minecraft.data.worldgen.SurfaceBuilders;
 import net.minecraft.sounds.Musics;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.AmbientAdditionsSettings;
@@ -22,8 +23,14 @@ import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuild
 import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilderBaseConfiguration;
 
 public class VanillaBiomes {
+    private static int calculateSkyColor(float f) {
+        float g = f / 3.0F;
+        g = Mth.clamp(g, -1.0F, 1.0F);
+        return Mth.hsvToRgb(0.62222224F - g * 0.05F, 0.5F + g * 0.1F, 1.0F);
+    }
+
     public static Biome giantTreeTaiga(float f, float g, float h, boolean bl, @Nullable String string) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GIANT_TREE_TAIGA).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.TAIGA).depth(f).scale(g).temperature(h).downfall(0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GIANT_TREE_TAIGA).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.TAIGA).depth(f).scale(g).temperature(h).downfall(0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(h)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -57,7 +64,7 @@ public class VanillaBiomes {
     }
 
     public static Biome birchForestBiome(float f, float g, @Nullable String string, boolean bl) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.FOREST).depth(f).scale(g).temperature(0.6F).downfall(0.6F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.FOREST).depth(f).scale(g).temperature(0.6F).downfall(0.6F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.6F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -132,7 +139,7 @@ public class VanillaBiomes {
     }
 
     private static Biome baseJungleBiome(@Nullable String string, float f, float g, float h, boolean bl, boolean bl2, boolean bl3) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.JUNGLE).depth(f).scale(g).temperature(0.95F).downfall(h).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.JUNGLE).depth(f).scale(g).temperature(0.95F).downfall(h).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.95F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (!bl2 && !bl3) {
             biome.addStructureStart(StructureFeatures.JUNGLE_TEMPLE);
         }
@@ -171,7 +178,7 @@ public class VanillaBiomes {
     }
 
     public static Biome mountainBiome(float f, float g, ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> configuredSurfaceBuilder, boolean bl, @Nullable String string) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(configuredSurfaceBuilder).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.EXTREME_HILLS).depth(f).scale(g).temperature(0.2F).downfall(0.3F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(configuredSurfaceBuilder).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.EXTREME_HILLS).depth(f).scale(g).temperature(0.2F).downfall(0.3F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.2F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_MOUNTAIN);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -201,7 +208,7 @@ public class VanillaBiomes {
     }
 
     public static Biome desertBiome(@Nullable String string, float f, float g, boolean bl, boolean bl2, boolean bl3) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.DESERT).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.DESERT).depth(f).scale(g).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.DESERT).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.DESERT).depth(f).scale(g).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(2.0F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (bl) {
             biome.addStructureStart(StructureFeatures.VILLAGE_DESERT);
             biome.addStructureStart(StructureFeatures.PILLAGER_OUTPOST);
@@ -236,7 +243,7 @@ public class VanillaBiomes {
     }
 
     public static Biome plainsBiome(@Nullable String string, boolean bl) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.PLAINS).depth(0.125F).scale(0.05F).temperature(0.8F).downfall(0.4F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.PLAINS).depth(0.125F).scale(0.05F).temperature(0.8F).downfall(0.4F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.8F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (!bl) {
             biome.addStructureStart(StructureFeatures.VILLAGE_PLAINS);
             biome.addStructureStart(StructureFeatures.PILLAGER_OUTPOST);
@@ -274,7 +281,7 @@ public class VanillaBiomes {
     }
 
     public static Biome endBarrensBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.END).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.THEEND).depth(0.1F).scale(0.2F).temperature(0.5F).downfall(0.5F).skyColor(0).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(10518688).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.END).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.THEEND).depth(0.1F).scale(0.2F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(10518688).skyColor(0).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         BiomeDefaultFeatures.endSpawns(biome);
         return biome;
     }
@@ -305,7 +312,7 @@ public class VanillaBiomes {
     }
 
     public static Biome mushroomFieldsBiome(float f, float g) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.MYCELIUM).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.MUSHROOM).depth(f).scale(g).temperature(0.9F).downfall(1.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.MYCELIUM).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.MUSHROOM).depth(f).scale(g).temperature(0.9F).downfall(1.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.9F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -324,7 +331,7 @@ public class VanillaBiomes {
     }
 
     public static Biome savannaBiome(@Nullable String string, float f, float g, float h, boolean bl, boolean bl2) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(bl2 ? SurfaceBuilders.SHATTERED_SAVANNA : SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.SAVANNA).depth(f).scale(g).temperature(h).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(bl2 ? SurfaceBuilders.SHATTERED_SAVANNA : SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.SAVANNA).depth(f).scale(g).temperature(h).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(h)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (!bl && !bl2) {
             biome.addStructureStart(StructureFeatures.VILLAGE_SAVANNA);
             biome.addStructureStart(StructureFeatures.PILLAGER_OUTPOST);
@@ -370,7 +377,7 @@ public class VanillaBiomes {
     }
 
     private static Biome baseBadlandsBiome(@Nullable String string, ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> configuredSurfaceBuilder, float f, float g, boolean bl, boolean bl2) {
-        Biome biome = new BadlandsBiome((new Biome.BiomeBuilder()).surfaceBuilder(configuredSurfaceBuilder).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.MESA).depth(f).scale(g).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(configuredSurfaceBuilder).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.MESA).depth(f).scale(g).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(2.0F)).foliageColorOverride(10387789).grassColorOverride(9470285).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         BiomeDefaultFeatures.addDefaultOverworldLandMesaStructures(biome);
         biome.addStructureStart(bl ? StructureFeatures.RUINED_PORTAL_MOUNTAIN : StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -406,7 +413,7 @@ public class VanillaBiomes {
     }
 
     private static Biome baseOceanBiome(ConfiguredSurfaceBuilder<SurfaceBuilderBaseConfiguration> configuredSurfaceBuilder, int i, int j, boolean bl, boolean bl2, boolean bl3) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(configuredSurfaceBuilder).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.OCEAN).depth(bl ? -1.8F : -1.0F).scale(0.1F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(i).waterFogColor(j).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(configuredSurfaceBuilder).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.OCEAN).depth(bl ? -1.8F : -1.0F).scale(0.1F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(i).waterFogColor(j).fogColor(12638463).skyColor(calculateSkyColor(0.5F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         ConfiguredStructureFeature<?, ?> configuredStructureFeature = bl2 ? StructureFeatures.OCEAN_RUIN_WARM : StructureFeatures.OCEAN_RUIN_COLD;
         if (bl3) {
             if (bl) {
@@ -505,7 +512,8 @@ public class VanillaBiomes {
     }
 
     public static Biome frozenOceanBiome(boolean bl) {
-        Biome biome = new FrozenOceanBiome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.FROZEN_OCEAN).precipitation(bl ? Biome.Precipitation.RAIN : Biome.Precipitation.SNOW).biomeCategory(Biome.BiomeCategory.OCEAN).depth(bl ? -1.8F : -1.0F).scale(0.1F).temperature(bl ? 0.5F : 0.0F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(3750089).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        float f = bl ? 0.5F : 0.0F;
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.FROZEN_OCEAN).precipitation(bl ? Biome.Precipitation.RAIN : Biome.Precipitation.SNOW).biomeCategory(Biome.BiomeCategory.OCEAN).depth(bl ? -1.8F : -1.0F).scale(0.1F).temperature(f).temperatureAdjustment(Biome.TemperatureModifier.FROZEN).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(3750089).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(f)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.OCEAN_RUIN_COLD);
         if (bl) {
             biome.addStructureStart(StructureFeatures.OCEAN_MONUMENT);
@@ -537,7 +545,7 @@ public class VanillaBiomes {
     }
 
     private static Biome baseForestBiome(@Nullable String string, float f, float g, boolean bl) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.FOREST).depth(f).scale(g).temperature(0.7F).downfall(0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.FOREST).depth(f).scale(g).temperature(0.7F).downfall(0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.7F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -584,7 +592,8 @@ public class VanillaBiomes {
     }
 
     public static Biome taigaBiome(@Nullable String string, float f, float g, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(bl ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.TAIGA).depth(f).scale(g).temperature(bl ? -0.5F : 0.25F).downfall(bl ? 0.4F : 0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(bl ? 4020182 : 4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        float h = bl ? -0.5F : 0.25F;
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(bl ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.TAIGA).depth(f).scale(g).temperature(h).downfall(bl ? 0.4F : 0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(bl ? 4020182 : 4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(h)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (bl3) {
             biome.addStructureStart(StructureFeatures.VILLAGE_TAIGA);
             biome.addStructureStart(StructureFeatures.PILLAGER_OUTPOST);
@@ -625,7 +634,7 @@ public class VanillaBiomes {
     }
 
     public static Biome darkForestBiome(@Nullable String string, float f, float g, boolean bl) {
-        Biome biome = new DarkForestBiome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.FOREST).depth(f).scale(g).temperature(0.7F).downfall(0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.FOREST).depth(f).scale(g).temperature(0.7F).downfall(0.8F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.7F)).grassColorModifier(BiomeSpecialEffects.GrassColorModifier.DARK_FOREST).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         biome.addStructureStart(StructureFeatures.WOODLAND_MANSION);
         BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
@@ -649,7 +658,7 @@ public class VanillaBiomes {
     }
 
     public static Biome swampBiome(@Nullable String string, float f, float g, boolean bl) {
-        Biome biome = new SwampBiome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.SWAMP).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.SWAMP).depth(f).scale(g).temperature(0.8F).downfall(0.9F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(6388580).waterFogColor(2302743).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.SWAMP).precipitation(Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.SWAMP).depth(f).scale(g).temperature(0.8F).downfall(0.9F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(6388580).waterFogColor(2302743).fogColor(12638463).skyColor(calculateSkyColor(0.8F)).foliageColorOverride(6975545).grassColorModifier(BiomeSpecialEffects.GrassColorModifier.SWAMP).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (!bl) {
             biome.addStructureStart(StructureFeatures.SWAMP_HUT);
         }
@@ -684,7 +693,7 @@ public class VanillaBiomes {
     }
 
     public static Biome tundraBiome(@Nullable String string, float f, float g, boolean bl, boolean bl2) {
-        Biome biome = new TundraBiome((new Biome.BiomeBuilder()).surfaceBuilder(bl ? SurfaceBuilders.ICE_SPIKES : SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.SNOW).biomeCategory(Biome.BiomeCategory.ICY).depth(f).scale(g).temperature(0.0F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(bl ? SurfaceBuilders.ICE_SPIKES : SurfaceBuilders.GRASS).precipitation(Biome.Precipitation.SNOW).biomeCategory(Biome.BiomeCategory.ICY).depth(f).scale(g).temperature(0.0F).downfall(0.5F).creatureGenerationProbability(0.07F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.0F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent(string));
         if (!bl && !bl2) {
             biome.addStructureStart(StructureFeatures.VILLAGE_SNOWY);
             biome.addStructureStart(StructureFeatures.IGLOO);
@@ -719,7 +728,7 @@ public class VanillaBiomes {
     }
 
     public static Biome riverBiome(float f, float g, float h, int i, boolean bl) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(bl ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.RIVER).depth(f).scale(g).temperature(h).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(i).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.GRASS).precipitation(bl ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN).biomeCategory(Biome.BiomeCategory.RIVER).depth(f).scale(g).temperature(h).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(i).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(h)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.MINESHAFT);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_STANDARD);
         BiomeDefaultFeatures.addDefaultCarvers(biome);
@@ -747,7 +756,7 @@ public class VanillaBiomes {
     }
 
     public static Biome beachBiome(float f, float g, float h, float i, int j, boolean bl, boolean bl2) {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(bl2 ? SurfaceBuilders.STONE : SurfaceBuilders.DESERT).precipitation(bl ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN).biomeCategory(bl2 ? Biome.BiomeCategory.NONE : Biome.BiomeCategory.BEACH).depth(f).scale(g).temperature(h).downfall(i).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(j).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(bl2 ? SurfaceBuilders.STONE : SurfaceBuilders.DESERT).precipitation(bl ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN).biomeCategory(bl2 ? Biome.BiomeCategory.NONE : Biome.BiomeCategory.BEACH).depth(f).scale(g).temperature(h).downfall(i).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(j).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(h)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         if (bl2) {
             BiomeDefaultFeatures.addDefaultOverworldLandStructures(biome);
         } else {
@@ -778,13 +787,13 @@ public class VanillaBiomes {
     }
 
     public static Biome theVoidBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.NOPE).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NONE).depth(0.1F).scale(0.2F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.NOPE).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NONE).depth(0.1F).scale(0.2F).temperature(0.5F).downfall(0.5F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(12638463).skyColor(calculateSkyColor(0.5F)).ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build()).parent((String)null));
         biome.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Features.VOID_START_PLATFORM);
         return biome;
     }
 
     public static Biome netherWastesBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.NETHER).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(3344392).ambientLoopSound(SoundEvents.AMBIENT_NETHER_WASTES_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_NETHER_WASTES_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_NETHER_WASTES_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_NETHER_WASTES)).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.NETHER).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(3344392).skyColor(calculateSkyColor(2.0F)).ambientLoopSound(SoundEvents.AMBIENT_NETHER_WASTES_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_NETHER_WASTES_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_NETHER_WASTES_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_NETHER_WASTES)).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_NETHER);
         biome.addStructureStart(StructureFeatures.NETHER_BRIDGE);
         biome.addStructureStart(StructureFeatures.BASTION_REMNANT);
@@ -811,7 +820,7 @@ public class VanillaBiomes {
     }
 
     public static Biome soulSandValleyBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.SOUL_SAND_VALLEY).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(1787717).ambientParticle(new AmbientParticleSettings(ParticleTypes.ASH, 0.00625F)).ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SOUL_SAND_VALLEY)).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.SOUL_SAND_VALLEY).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(1787717).skyColor(calculateSkyColor(2.0F)).ambientParticle(new AmbientParticleSettings(ParticleTypes.ASH, 0.00625F)).ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SOUL_SAND_VALLEY)).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.NETHER_BRIDGE);
         biome.addStructureStart(StructureFeatures.NETHER_FOSSIL);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_NETHER);
@@ -843,7 +852,7 @@ public class VanillaBiomes {
     }
 
     public static Biome basaltDeltasBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.BASALT_DELTAS).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(4341314).fogColor(6840176).ambientParticle(new AmbientParticleSettings(ParticleTypes.WHITE_ASH, 0.118093334F)).ambientLoopSound(SoundEvents.AMBIENT_BASALT_DELTAS_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_BASALT_DELTAS_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_BASALT_DELTAS_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_BASALT_DELTAS)).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.BASALT_DELTAS).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(4341314).fogColor(6840176).skyColor(calculateSkyColor(2.0F)).ambientParticle(new AmbientParticleSettings(ParticleTypes.WHITE_ASH, 0.118093334F)).ambientLoopSound(SoundEvents.AMBIENT_BASALT_DELTAS_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_BASALT_DELTAS_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_BASALT_DELTAS_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_BASALT_DELTAS)).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_NETHER);
         biome.addCarver(GenerationStep.Carving.AIR, Carvers.NETHER_CAVE);
         biome.addStructureStart(StructureFeatures.NETHER_BRIDGE);
@@ -872,7 +881,7 @@ public class VanillaBiomes {
     }
 
     public static Biome crimsonForestBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.CRIMSON_FOREST).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(3343107).ambientParticle(new AmbientParticleSettings(ParticleTypes.CRIMSON_SPORE, 0.025F)).ambientLoopSound(SoundEvents.AMBIENT_CRIMSON_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_CRIMSON_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_CRIMSON_FOREST_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_CRIMSON_FOREST)).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.CRIMSON_FOREST).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(3343107).skyColor(calculateSkyColor(2.0F)).ambientParticle(new AmbientParticleSettings(ParticleTypes.CRIMSON_SPORE, 0.025F)).ambientLoopSound(SoundEvents.AMBIENT_CRIMSON_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_CRIMSON_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_CRIMSON_FOREST_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_CRIMSON_FOREST)).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_NETHER);
         biome.addCarver(GenerationStep.Carving.AIR, Carvers.NETHER_CAVE);
         biome.addStructureStart(StructureFeatures.NETHER_BRIDGE);
@@ -897,7 +906,7 @@ public class VanillaBiomes {
     }
 
     public static Biome warpedForestBiome() {
-        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.WARPED_FOREST).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(1705242).ambientParticle(new AmbientParticleSettings(ParticleTypes.WARPED_SPORE, 0.01428F)).ambientLoopSound(SoundEvents.AMBIENT_WARPED_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_WARPED_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_WARPED_FOREST)).build()).parent((String)null));
+        Biome biome = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(SurfaceBuilders.WARPED_FOREST).precipitation(Biome.Precipitation.NONE).biomeCategory(Biome.BiomeCategory.NETHER).depth(0.1F).scale(0.2F).temperature(2.0F).downfall(0.0F).specialEffects((new BiomeSpecialEffects.Builder()).waterColor(4159204).waterFogColor(329011).fogColor(1705242).skyColor(calculateSkyColor(2.0F)).ambientParticle(new AmbientParticleSettings(ParticleTypes.WARPED_SPORE, 0.01428F)).ambientLoopSound(SoundEvents.AMBIENT_WARPED_FOREST_LOOP).ambientMoodSound(new AmbientMoodSettings(SoundEvents.AMBIENT_WARPED_FOREST_MOOD, 6000, 8, 2.0)).ambientAdditionsSound(new AmbientAdditionsSettings(SoundEvents.AMBIENT_WARPED_FOREST_ADDITIONS, 0.0111)).backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_WARPED_FOREST)).build()).parent((String)null));
         biome.addStructureStart(StructureFeatures.NETHER_BRIDGE);
         biome.addStructureStart(StructureFeatures.BASTION_REMNANT);
         biome.addStructureStart(StructureFeatures.RUINED_PORTAL_NETHER);

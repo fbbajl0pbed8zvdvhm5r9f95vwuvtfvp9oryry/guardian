@@ -66,6 +66,10 @@ public abstract class AbstractPiglin extends Monster {
         compoundTag.putInt("TimeInOverworld", this.timeInOverworld);
     }
 
+    public double getMyRidingOffset() {
+        return this.isBaby() ? -0.05 : -0.45;
+    }
+
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.setImmuneToZombification(compoundTag.getBoolean("IsImmuneToZombification"));

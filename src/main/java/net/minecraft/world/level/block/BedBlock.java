@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,15 +17,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.apache.commons.lang3.ArrayUtils;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final EnumProperty<BedPart> PART;
@@ -208,69 +209,66 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos, int i) {
-        Direction direction = (Direction)levelReader.getBlockState(blockPos).getValue(FACING);
-        int j = blockPos.getX();
-        int k = blockPos.getY();
-        int l = blockPos.getZ();
+    private static boolean isBunkBed(BlockGetter blockGetter, BlockPos blockPos) {
+        return blockGetter.getBlockState(blockPos.below()).getBlock() instanceof BedBlock;
+    }
 
-        for(int m = 0; m <= 1; ++m) {
-            int n = j - direction.getStepX() * m - 1;
-            int o = l - direction.getStepZ() * m - 1;
-            int p = n + 2;
-            int q = o + 2;
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, float f) {
+        Direction direction = (Direction)collisionGetter.getBlockState(blockPos).getValue(FACING);
+        Direction direction2 = direction.getClockWise();
+        Direction direction3 = direction2.isFacingAngle(f) ? direction2.getOpposite() : direction2;
+        if (isBunkBed(collisionGetter, blockPos)) {
+            return findBunkBedStandUpPosition(entityType, collisionGetter, blockPos, direction, direction3);
+        } else {
+            int[][] is = bedStandUpOffsets(direction, direction3);
+            Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
+            return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
+        }
+    }
 
-            for(int r = n; r <= p; ++r) {
-                for(int s = o; s <= q; ++s) {
-                    BlockPos blockPos2 = new BlockPos(r, k, s);
-                    Optional<Vec3> optional = getStandingLocationAtOrBelow(entityType, levelReader, blockPos2);
-                    if (optional.isPresent()) {
-                        if (i <= 0) {
-                            return optional;
-                        }
-
-                        --i;
+    private static Optional<Vec3> findBunkBedStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, Direction direction, Direction direction2) {
+        int[][] is = bedSurroundStandUpOffsets(direction, direction2);
+        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
+        if (optional.isPresent()) {
+            return optional;
+        } else {
+            BlockPos blockPos2 = blockPos.below();
+            Optional<Vec3> optional2 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos2, is, true);
+            if (optional2.isPresent()) {
+                return optional2;
+            } else {
+                int[][] js = bedAboveStandUpOffsets(direction);
+                Optional<Vec3> optional3 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, js, true);
+                if (optional3.isPresent()) {
+                    return optional3;
+                } else {
+                    Optional<Vec3> optional4 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
+                    if (optional4.isPresent()) {
+                        return optional4;
+                    } else {
+                        Optional<Vec3> optional5 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos2, is, false);
+                        return optional5.isPresent() ? optional5 : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, js, false);
                     }
                 }
+            }
+        }
+    }
+
+    private static Optional<Vec3> findStandUpPositionAtOffset(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, int[][] is, boolean bl) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int[][] var6 = is;
+        int var7 = is.length;
+
+        for(int var8 = 0; var8 < var7; ++var8) {
+            int[] js = var6[var8];
+            mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
+            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
+            if (vec3 != null) {
+                return Optional.of(vec3);
             }
         }
 
         return Optional.empty();
-    }
-
-    public static Optional<Vec3> getStandingLocationAtOrBelow(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
-        VoxelShape voxelShape = levelReader.getBlockState(blockPos).getCollisionShape(levelReader, blockPos);
-        if (voxelShape.max(Direction.Axis.Y) > 0.4375) {
-            return Optional.empty();
-        } else {
-            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-
-            while(mutableBlockPos.getY() >= 0 && blockPos.getY() - mutableBlockPos.getY() <= 2 && levelReader.getBlockState(mutableBlockPos).getCollisionShape(levelReader, mutableBlockPos).isEmpty()) {
-                mutableBlockPos.move(Direction.DOWN);
-            }
-
-            VoxelShape voxelShape2 = levelReader.getBlockState(mutableBlockPos).getCollisionShape(levelReader, mutableBlockPos);
-            if (voxelShape2.isEmpty()) {
-                return Optional.empty();
-            } else {
-                double d = (double)mutableBlockPos.getY() + voxelShape2.max(Direction.Axis.Y) + 2.0E-7;
-                if ((double)blockPos.getY() - d > 2.0) {
-                    return Optional.empty();
-                } else {
-                    Vec3 vec3 = new Vec3((double)mutableBlockPos.getX() + 0.5, d, (double)mutableBlockPos.getZ() + 0.5);
-                    AABB aABB = entityType.getAABB(vec3.x, vec3.y, vec3.z);
-                    if (levelReader.noCollision(aABB)) {
-                        Stream var10000 = levelReader.getBlockStates(aABB.expandTowards(0.0, -0.20000000298023224, 0.0));
-                        entityType.getClass();
-                        if (var10000.noneMatch(entityType::isBlockDangerous)) {
-                            return Optional.of(vec3);
-                        }
-                    }
-
-                    return Optional.empty();
-                }
-            }
-        }
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {
@@ -313,6 +311,18 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative((Direction)blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
+    }
+
+    private static int[][] bedStandUpOffsets(Direction direction, Direction direction2) {
+        return (int[][])ArrayUtils.addAll((Object[])bedSurroundStandUpOffsets(direction, direction2), (Object[])bedAboveStandUpOffsets(direction));
+    }
+
+    private static int[][] bedSurroundStandUpOffsets(Direction direction, Direction direction2) {
+        return new int[][]{{direction2.getStepX(), direction2.getStepZ()}, {direction2.getStepX() - direction.getStepX(), direction2.getStepZ() - direction.getStepZ()}, {direction2.getStepX() - direction.getStepX() * 2, direction2.getStepZ() - direction.getStepZ() * 2}, {-direction.getStepX() * 2, -direction.getStepZ() * 2}, {-direction2.getStepX() - direction.getStepX() * 2, -direction2.getStepZ() - direction.getStepZ() * 2}, {-direction2.getStepX() - direction.getStepX(), -direction2.getStepZ() - direction.getStepZ()}, {-direction2.getStepX(), -direction2.getStepZ()}, {-direction2.getStepX() + direction.getStepX(), -direction2.getStepZ() + direction.getStepZ()}, {direction.getStepX(), direction.getStepZ()}, {direction2.getStepX() + direction.getStepX(), direction2.getStepZ() + direction.getStepZ()}};
+    }
+
+    private static int[][] bedAboveStandUpOffsets(Direction direction) {
+        return new int[][]{{0, 0}, {-direction.getStepX(), -direction.getStepZ()}};
     }
 
     static {

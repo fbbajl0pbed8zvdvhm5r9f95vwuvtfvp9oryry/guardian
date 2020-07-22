@@ -11,16 +11,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
     private final SystemToastIds id;
-    private FormattedText title;
-    private List<FormattedText> messageLines;
+    private Component title;
+    private List<FormattedCharSequence> messageLines;
     private long lastChanged;
     private boolean changed;
     private final int width;
@@ -31,22 +30,22 @@ public class SystemToast implements Toast {
 
     public static SystemToast multiline(Minecraft minecraft, SystemToastIds systemToastIds, Component component, Component component2) {
         Font font = minecraft.font;
-        List<FormattedText> list = font.getSplitter().splitLines((FormattedText)component2, 200, Style.EMPTY);
+        List<FormattedCharSequence> list = font.split(component2, 200);
         Stream var10001 = list.stream();
         font.getClass();
         int i = Math.max(200, var10001.mapToInt(font::width).max().orElse(200));
         return new SystemToast(systemToastIds, component, list, i + 30);
     }
 
-    private SystemToast(SystemToastIds systemToastIds, Component component, List<FormattedText> list, int i) {
+    private SystemToast(SystemToastIds systemToastIds, Component component, List<FormattedCharSequence> list, int i) {
         this.id = systemToastIds;
         this.title = component;
         this.messageLines = list;
         this.width = i;
     }
 
-    private static ImmutableList<FormattedText> nullToEmpty(@Nullable Component component) {
-        return component == null ? ImmutableList.of() : ImmutableList.of(component);
+    private static ImmutableList<FormattedCharSequence> nullToEmpty(@Nullable Component component) {
+        return component == null ? ImmutableList.of() : ImmutableList.of(component.getVisualOrderText());
     }
 
     public int width() {
@@ -80,12 +79,12 @@ public class SystemToast implements Toast {
         }
 
         if (this.messageLines == null) {
-            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.title, 18.0F, 12.0F, -256);
+            toastComponent.getMinecraft().font.draw(poseStack, (Component)this.title, 18.0F, 12.0F, -256);
         } else {
-            toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)this.title, 18.0F, 7.0F, -256);
+            toastComponent.getMinecraft().font.draw(poseStack, (Component)this.title, 18.0F, 7.0F, -256);
 
             for(p = 0; p < this.messageLines.size(); ++p) {
-                toastComponent.getMinecraft().font.draw(poseStack, (FormattedText)((FormattedText)this.messageLines.get(p)), 18.0F, (float)(18 + p * 12), -1);
+                toastComponent.getMinecraft().font.draw(poseStack, (FormattedCharSequence)((FormattedCharSequence)this.messageLines.get(p)), 18.0F, (float)(18 + p * 12), -1);
             }
         }
 

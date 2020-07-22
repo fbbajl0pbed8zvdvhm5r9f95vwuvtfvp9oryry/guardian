@@ -41,12 +41,13 @@ public class ArmorStandItem extends Item {
                 return true;
             }) && level.getEntities((Entity)null, aABB).isEmpty()) {
                 if (level instanceof ServerLevel) {
-                    ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create((ServerLevel)level, itemStack.getTag(), (Component)null, useOnContext.getPlayer(), blockPos, MobSpawnType.SPAWN_EGG, true, true);
+                    ServerLevel serverLevel = (ServerLevel)level;
+                    ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create(serverLevel, itemStack.getTag(), (Component)null, useOnContext.getPlayer(), blockPos, MobSpawnType.SPAWN_EGG, true, true);
                     if (armorStand == null) {
                         return InteractionResult.FAIL;
                     }
 
-                    level.addFreshEntity(armorStand);
+                    serverLevel.addFreshEntityWithPassengers(armorStand);
                     float f = (float)Mth.floor((Mth.wrapDegrees(useOnContext.getRotation() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
                     armorStand.moveTo(armorStand.getX(), armorStand.getY(), armorStand.getZ(), f, 0.0F);
                     this.randomizePose(armorStand, level.random);

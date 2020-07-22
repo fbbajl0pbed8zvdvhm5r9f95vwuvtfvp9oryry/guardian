@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.function.UnaryOperator;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,12 +11,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -28,14 +28,14 @@ public class SignBlockEntity extends BlockEntity {
     private final Component[] messages;
     private boolean isEditable;
     private Player playerWhoMayEdit;
-    private final FormattedText[] renderMessages;
+    private final FormattedCharSequence[] renderMessages;
     private DyeColor color;
 
     public SignBlockEntity() {
         super(BlockEntityType.SIGN);
         this.messages = new Component[]{TextComponent.EMPTY, TextComponent.EMPTY, TextComponent.EMPTY, TextComponent.EMPTY};
         this.isEditable = true;
-        this.renderMessages = new FormattedText[4];
+        this.renderMessages = new FormattedCharSequence[4];
         this.color = DyeColor.BLACK;
     }
 
@@ -74,24 +74,29 @@ public class SignBlockEntity extends BlockEntity {
 
     }
 
+    @Environment(EnvType.CLIENT)
+    public Component getMessage(int i) {
+        return this.messages[i];
+    }
+
     public void setMessage(int i, Component component) {
         this.messages[i] = component;
         this.renderMessages[i] = null;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public FormattedText getRenderMessage(int i, UnaryOperator<FormattedText> unaryOperator) {
-        if (this.renderMessages[i] == null && this.messages[i] != null) {
-            this.renderMessages[i] = (FormattedText)unaryOperator.apply(this.messages[i]);
-        }
-
-        return this.renderMessages[i];
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(this.worldPosition, 9, this.getUpdateTag());
     }
 
     @Nullable
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 9, this.getUpdateTag());
+    @Environment(EnvType.CLIENT)
+    public FormattedCharSequence getRenderMessage(int i, Function<Component, FormattedCharSequence> function) {
+        if (this.renderMessages[i] == null && this.messages[i] != null) {
+            this.renderMessages[i] = (FormattedCharSequence)function.apply(this.messages[i]);
+        }
+
+        return this.renderMessages[i];
     }
 
     public CompoundTag getUpdateTag() {
@@ -106,6 +111,10 @@ public class SignBlockEntity extends BlockEntity {
         return this.isEditable;
     }
 
+    public void setAllowedPlayerEditor(Player player) {
+        this.playerWhoMayEdit = player;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setEditable(boolean bl) {
         this.isEditable = bl;
@@ -113,10 +122,6 @@ public class SignBlockEntity extends BlockEntity {
             this.playerWhoMayEdit = null;
         }
 
-    }
-
-    public void setAllowedPlayerEditor(Player player) {
-        this.playerWhoMayEdit = player;
     }
 
     public Player getPlayerWhoMayEdit() {

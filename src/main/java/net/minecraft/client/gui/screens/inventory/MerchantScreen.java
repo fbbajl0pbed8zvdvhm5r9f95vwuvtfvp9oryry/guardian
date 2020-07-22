@@ -6,7 +6,6 @@ import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
@@ -25,6 +24,9 @@ import net.minecraft.world.item.trading.MerchantOffers;
 @Environment(EnvType.CLIENT)
 public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     private static final ResourceLocation VILLAGER_LOCATION = new ResourceLocation("textures/gui/container/villager2.png");
+    private static final Component TRADES_LABEL = new TranslatableComponent("merchant.trades");
+    private static final Component LEVEL_SEPARATOR = new TextComponent(" - ");
+    private static final Component DEPRECATED_TOOLTIP = new TranslatableComponent("merchant.deprecated");
     private int shopItem;
     private final TradeOfferButton[] tradeOfferButtons = new TradeOfferButton[7];
     private int scrollOff;
@@ -63,24 +65,18 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     protected void renderLabels(PoseStack poseStack, int i, int j) {
         int k = ((MerchantMenu)this.menu).getTraderLevel();
-        String string2;
-        int p;
         if (k > 0 && k <= 5 && ((MerchantMenu)this.menu).showProgressBar()) {
-            string2 = "- " + I18n.get("merchant.level." + k);
-            p = this.font.width((FormattedText)this.title);
-            int m = this.font.width(string2);
-            int n = p + m + 3;
-            int o = 49 + this.imageWidth / 2 - n / 2;
-            this.font.draw(poseStack, (FormattedText)this.title, (float)o, 6.0F, 4210752);
-            this.font.draw(poseStack, string2, (float)(o + p + 3), 6.0F, 4210752);
+            Component component = this.title.copy().append(LEVEL_SEPARATOR).append((Component)(new TranslatableComponent("merchant.level." + k)));
+            int l = this.font.width((FormattedText)component);
+            int m = 49 + this.imageWidth / 2 - l / 2;
+            this.font.draw(poseStack, (Component)component, (float)m, 6.0F, 4210752);
         } else {
-            this.font.draw(poseStack, (FormattedText)this.title, (float)(49 + this.imageWidth / 2 - this.font.width((FormattedText)this.title) / 2), 6.0F, 4210752);
+            this.font.draw(poseStack, this.title, (float)(49 + this.imageWidth / 2 - this.font.width((FormattedText)this.title) / 2), 6.0F, 4210752);
         }
 
-        this.font.draw(poseStack, (FormattedText)this.inventory.getDisplayName(), (float)this.inventoryLabelX, (float)this.inventoryLabelY, 4210752);
-        string2 = I18n.get("merchant.trades");
-        p = this.font.width(string2);
-        this.font.draw(poseStack, string2, (float)(5 - p / 2 + 48), 6.0F, 4210752);
+        this.font.draw(poseStack, this.inventory.getDisplayName(), (float)this.inventoryLabelX, (float)this.inventoryLabelY, 4210752);
+        int n = this.font.width((FormattedText)TRADES_LABEL);
+        this.font.draw(poseStack, TRADES_LABEL, (float)(5 - n / 2 + 48), 6.0F, 4210752);
     }
 
     protected void renderBg(PoseStack poseStack, float f, int i, int j) {
@@ -197,7 +193,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 }
 
                 if (merchantOffer.isOutOfStock() && this.isHovering(186, 35, 22, 21, (double)i, (double)j) && ((MerchantMenu)this.menu).canRestock()) {
-                    this.renderTooltip(poseStack, new TranslatableComponent("merchant.deprecated"), i, j);
+                    this.renderTooltip(poseStack, DEPRECATED_TOOLTIP, i, j);
                 }
 
                 TradeOfferButton[] var19 = this.tradeOfferButtons;

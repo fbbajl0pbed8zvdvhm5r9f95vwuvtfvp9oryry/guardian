@@ -44,7 +44,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Entity> RIDE_TARGET;
     public static final MemoryModuleType<Path> PATH;
     public static final MemoryModuleType<List<GlobalPos>> INTERACTABLE_DOORS;
-    public static final MemoryModuleType<Set<GlobalPos>> OPENED_DOORS;
+    public static final MemoryModuleType<Set<GlobalPos>> DOORS_TO_CLOSE;
     public static final MemoryModuleType<BlockPos> NEAREST_BED;
     public static final MemoryModuleType<DamageSource> HURT_BY;
     public static final MemoryModuleType<LivingEntity> HURT_BY_ENTITY;
@@ -126,7 +126,7 @@ public class MemoryModuleType<U> {
         RIDE_TARGET = register("ride_target");
         PATH = register("path");
         INTERACTABLE_DOORS = register("interactable_doors");
-        OPENED_DOORS = register("opened_doors");
+        DOORS_TO_CLOSE = register("doors_to_close");
         NEAREST_BED = register("nearest_bed");
         HURT_BY = register("hurt_by");
         HURT_BY_ENTITY = register("hurt_by_entity");

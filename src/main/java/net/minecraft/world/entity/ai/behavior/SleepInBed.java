@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Node;
 
 public class SleepInBed extends Behavior<LivingEntity> {
     private long nextOkStartTime;
@@ -58,9 +58,7 @@ public class SleepInBed extends Behavior<LivingEntity> {
 
     protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
         if (l > this.nextOkStartTime) {
-            livingEntity.getBrain().getMemory(MemoryModuleType.OPENED_DOORS).ifPresent((set) -> {
-                InteractWithDoor.closeAllOpenedDoors(serverLevel, ImmutableList.of(), 0, livingEntity, livingEntity.getBrain());
-            });
+            InteractWithDoor.closeDoorsThatIHaveOpenedOrPassedThrough(serverLevel, livingEntity, (Node)null, (Node)null);
             livingEntity.startSleeping(((GlobalPos)livingEntity.getBrain().getMemory(MemoryModuleType.HOME).get()).pos());
         }
 

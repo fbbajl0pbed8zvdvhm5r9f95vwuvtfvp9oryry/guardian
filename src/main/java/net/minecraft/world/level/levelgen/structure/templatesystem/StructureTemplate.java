@@ -451,14 +451,14 @@ public class StructureTemplate {
                     ((Mob)entity).finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(new BlockPos(vec32)), MobSpawnType.STRUCTURE, (SpawnGroupData)null, compoundTag);
                 }
 
-                serverLevelAccessor.addFreshEntity(entity);
+                serverLevelAccessor.addFreshEntityWithPassengers(entity);
             });
         }
     }
 
     private static Optional<Entity> createEntityIgnoreException(ServerLevelAccessor serverLevelAccessor, CompoundTag compoundTag) {
         try {
-            return EntityType.create(compoundTag, serverLevelAccessor.getLevel());
+            return EntityType.create((CompoundTag)compoundTag, (Level)serverLevelAccessor.getLevel());
         } catch (Exception var3) {
             return Optional.empty();
         }

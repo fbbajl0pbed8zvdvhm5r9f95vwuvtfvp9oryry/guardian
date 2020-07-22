@@ -12,7 +12,6 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -68,7 +67,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     }
 
     protected void renderLabels(PoseStack poseStack, int i, int j) {
-        this.font.draw(poseStack, (FormattedText)this.title, (float)this.titleLabelX, (float)this.titleLabelY, 4210752);
+        this.font.draw(poseStack, this.title, (float)this.titleLabelX, (float)this.titleLabelY, 4210752);
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

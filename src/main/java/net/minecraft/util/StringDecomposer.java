@@ -1,4 +1,4 @@
-package net.minecraft.client;
+package net.minecraft.util;
 
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -6,24 +6,23 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class StringDecomposer {
     private static final Optional<Object> STOP_ITERATION;
 
-    private static boolean feedChar(Style style, Output output, int i, char c) {
-        return Character.isSurrogate(c) ? output.onChar(i, style, 65533) : output.onChar(i, style, c);
+    private static boolean feedChar(Style style, FormattedCharSink formattedCharSink, int i, char c) {
+        return Character.isSurrogate(c) ? formattedCharSink.accept(i, style, 65533) : formattedCharSink.accept(i, style, c);
     }
 
-    public static boolean iterate(String string, Style style, Output output) {
+    public static boolean iterate(String string, Style style, FormattedCharSink formattedCharSink) {
         int i = string.length();
 
         for(int j = 0; j < i; ++j) {
             char c = string.charAt(j);
             if (Character.isHighSurrogate(c)) {
                 if (j + 1 >= i) {
-                    if (!output.onChar(j, style, 65533)) {
+                    if (!formattedCharSink.accept(j, style, 65533)) {
                         return false;
                     }
                     break;
@@ -31,15 +30,15 @@ public class StringDecomposer {
 
                 char d = string.charAt(j + 1);
                 if (Character.isLowSurrogate(d)) {
-                    if (!output.onChar(j, style, Character.toCodePoint(c, d))) {
+                    if (!formattedCharSink.accept(j, style, Character.toCodePoint(c, d))) {
                         return false;
                     }
 
                     ++j;
-                } else if (!output.onChar(j, style, 65533)) {
+                } else if (!formattedCharSink.accept(j, style, 65533)) {
                     return false;
                 }
-            } else if (!feedChar(style, output, j, c)) {
+            } else if (!feedChar(style, formattedCharSink, j, c)) {
                 return false;
             }
         }
@@ -47,14 +46,14 @@ public class StringDecomposer {
         return true;
     }
 
-    public static boolean iterateBackwards(String string, Style style, Output output) {
+    public static boolean iterateBackwards(String string, Style style, FormattedCharSink formattedCharSink) {
         int i = string.length();
 
         for(int j = i - 1; j >= 0; --j) {
             char c = string.charAt(j);
             if (Character.isLowSurrogate(c)) {
                 if (j - 1 < 0) {
-                    if (!output.onChar(0, style, 65533)) {
+                    if (!formattedCharSink.accept(0, style, 65533)) {
                         return false;
                     }
                     break;
@@ -63,13 +62,13 @@ public class StringDecomposer {
                 char d = string.charAt(j - 1);
                 if (Character.isHighSurrogate(d)) {
                     --j;
-                    if (!output.onChar(j, style, Character.toCodePoint(d, c))) {
+                    if (!formattedCharSink.accept(j, style, Character.toCodePoint(d, c))) {
                         return false;
                     }
-                } else if (!output.onChar(j, style, 65533)) {
+                } else if (!formattedCharSink.accept(j, style, 65533)) {
                     return false;
                 }
-            } else if (!feedChar(style, output, j, c)) {
+            } else if (!feedChar(style, formattedCharSink, j, c)) {
                 return false;
             }
         }
@@ -77,15 +76,15 @@ public class StringDecomposer {
         return true;
     }
 
-    public static boolean iterateFormatted(String string, Style style, Output output) {
-        return iterateFormatted(string, 0, style, output);
+    public static boolean iterateFormatted(String string, Style style, FormattedCharSink formattedCharSink) {
+        return iterateFormatted(string, 0, style, formattedCharSink);
     }
 
-    public static boolean iterateFormatted(String string, int i, Style style, Output output) {
-        return iterateFormatted(string, i, style, style, output);
+    public static boolean iterateFormatted(String string, int i, Style style, FormattedCharSink formattedCharSink) {
+        return iterateFormatted(string, i, style, style, formattedCharSink);
     }
 
-    public static boolean iterateFormatted(String string, int i, Style style, Style style2, Output output) {
+    public static boolean iterateFormatted(String string, int i, Style style, Style style2, FormattedCharSink formattedCharSink) {
         int j = string.length();
         Style style3 = style;
 
@@ -106,7 +105,7 @@ public class StringDecomposer {
                 ++k;
             } else if (Character.isHighSurrogate(c)) {
                 if (k + 1 >= j) {
-                    if (!output.onChar(k, style3, 65533)) {
+                    if (!formattedCharSink.accept(k, style3, 65533)) {
                         return false;
                     }
                     break;
@@ -114,15 +113,15 @@ public class StringDecomposer {
 
                 e = string.charAt(k + 1);
                 if (Character.isLowSurrogate(e)) {
-                    if (!output.onChar(k, style3, Character.toCodePoint(c, e))) {
+                    if (!formattedCharSink.accept(k, style3, Character.toCodePoint(c, e))) {
                         return false;
                     }
 
                     ++k;
-                } else if (!output.onChar(k, style3, 65533)) {
+                } else if (!formattedCharSink.accept(k, style3, 65533)) {
                     return false;
                 }
-            } else if (!feedChar(style3, output, k, c)) {
+            } else if (!feedChar(style3, formattedCharSink, k, c)) {
                 return false;
             }
         }
@@ -130,9 +129,9 @@ public class StringDecomposer {
         return true;
     }
 
-    public static boolean iterateFormatted(FormattedText formattedText, Style style, Output output) {
+    public static boolean iterateFormatted(FormattedText formattedText, Style style, FormattedCharSink formattedCharSink) {
         return !formattedText.visit((stylex, string) -> {
-            return iterateFormatted(string, 0, stylex, output) ? Optional.empty() : STOP_ITERATION;
+            return iterateFormatted(string, 0, stylex, formattedCharSink) ? Optional.empty() : STOP_ITERATION;
         }, style).isPresent();
     }
 
@@ -147,12 +146,6 @@ public class StringDecomposer {
 
     static {
         STOP_ITERATION = Optional.of(Unit.INSTANCE);
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface Output {
-        boolean onChar(int var1, Style var2, int var3);
     }
 }
 

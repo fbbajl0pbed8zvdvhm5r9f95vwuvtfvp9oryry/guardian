@@ -32,7 +32,7 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
     }
 
     static {
-        DIRECT_CODEC = Registry.STRUCTURE_FEATURE.dispatchMap("name", (configuredStructureFeature) -> {
+        DIRECT_CODEC = Registry.STRUCTURE_FEATURE.dispatchMap((configuredStructureFeature) -> {
             return configuredStructureFeature.feature;
         }, StructureFeature::configuredStructureCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);

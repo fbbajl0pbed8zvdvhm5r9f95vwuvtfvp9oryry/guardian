@@ -178,7 +178,7 @@ public class OceanRuinPieces {
                 drowned.setPersistenceRequired();
                 drowned.moveTo(blockPos, 0.0F, 0.0F);
                 drowned.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
-                serverLevelAccessor.addFreshEntity(drowned);
+                serverLevelAccessor.addFreshEntityWithPassengers(drowned);
                 if (blockPos.getY() > serverLevelAccessor.getSeaLevel()) {
                     serverLevelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
                 } else {

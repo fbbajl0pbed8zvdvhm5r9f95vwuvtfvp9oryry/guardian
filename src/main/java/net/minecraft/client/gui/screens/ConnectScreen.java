@@ -77,7 +77,7 @@ public class ConnectScreen extends Screen {
 
                     ConnectScreen.LOGGER.error((String)"Couldn't connect to server", (Throwable)var4);
                     ConnectScreen.this.minecraft.execute(() -> {
-                        ConnectScreen.this.minecraft.setScreen(new DisconnectedScreen(ConnectScreen.this.parent, "connect.failed", new TranslatableComponent("disconnect.genericReason", new Object[]{"Unknown host"})));
+                        ConnectScreen.this.minecraft.setScreen(new DisconnectedScreen(ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, new TranslatableComponent("disconnect.genericReason", new Object[]{"Unknown host"})));
                     });
                 } catch (Exception var5) {
                     if (ConnectScreen.this.aborted) {
@@ -87,7 +87,7 @@ public class ConnectScreen extends Screen {
                     ConnectScreen.LOGGER.error((String)"Couldn't connect to server", (Throwable)var5);
                     String stringx = inetAddress == null ? var5.toString() : var5.toString().replaceAll(inetAddress + ":" + i, "");
                     ConnectScreen.this.minecraft.execute(() -> {
-                        ConnectScreen.this.minecraft.setScreen(new DisconnectedScreen(ConnectScreen.this.parent, "connect.failed", new TranslatableComponent("disconnect.genericReason", new Object[]{stringx})));
+                        ConnectScreen.this.minecraft.setScreen(new DisconnectedScreen(ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, new TranslatableComponent("disconnect.genericReason", new Object[]{stringx})));
                     });
                 }
 
@@ -135,7 +135,7 @@ public class ConnectScreen extends Screen {
             NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.joining")).getString());
         }
 
-        this.drawCenteredString(poseStack, this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
+        drawCenteredString(poseStack, this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
         super.render(poseStack, i, j, f);
     }
 }

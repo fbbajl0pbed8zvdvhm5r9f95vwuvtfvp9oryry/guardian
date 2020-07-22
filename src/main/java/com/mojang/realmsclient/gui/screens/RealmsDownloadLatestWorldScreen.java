@@ -141,12 +141,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        if (this.extracting && !this.finished) {
-            this.status = new TranslatableComponent("mco.download.extracting");
-        }
-
-        this.drawCenteredString(poseStack, this.font, this.downloadTitle, this.width / 2, 20, 16777215);
-        this.drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
+        drawCenteredString(poseStack, this.font, this.downloadTitle, this.width / 2, 20, 16777215);
+        drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
         if (this.showDots) {
             this.drawDots(poseStack);
         }
@@ -157,7 +153,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         }
 
         if (this.errorMessage != null) {
-            this.drawCenteredString(poseStack, this.font, this.errorMessage, this.width / 2, 110, 16711680);
+            drawCenteredString(poseStack, this.font, this.errorMessage, this.width / 2, 110, 16711680);
         }
 
         super.render(poseStack, i, j, f);
@@ -173,8 +169,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     }
 
     private void drawProgressBar(PoseStack poseStack) {
-        double d = this.downloadStatus.bytesWritten.doubleValue() / this.downloadStatus.totalBytes.doubleValue() * 100.0;
-        this.progress = String.format(Locale.ROOT, "%.1f", d);
+        double d = Math.min((double)this.downloadStatus.bytesWritten / (double)this.downloadStatus.totalBytes, 1.0);
+        this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableTexture();
         Tesselator tesselator = Tesselator.getInstance();
@@ -183,16 +179,16 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         double e = (double)(this.width / 2 - 100);
         double f = 0.5;
         bufferBuilder.vertex(e - 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0 + 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0 + 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d + 0.5, 95.5, 0.0).color(217, 210, 210, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d + 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
         bufferBuilder.vertex(e - 0.5, 79.5, 0.0).color(217, 210, 210, 255).endVertex();
         bufferBuilder.vertex(e, 95.0, 0.0).color(128, 128, 128, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0, 95.0, 0.0).color(128, 128, 128, 255).endVertex();
-        bufferBuilder.vertex(e + 200.0 * d / 100.0, 80.0, 0.0).color(128, 128, 128, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d, 95.0, 0.0).color(128, 128, 128, 255).endVertex();
+        bufferBuilder.vertex(e + 200.0 * d, 80.0, 0.0).color(128, 128, 128, 255).endVertex();
         bufferBuilder.vertex(e, 80.0, 0.0).color(128, 128, 128, 255).endVertex();
         tesselator.end();
         RenderSystem.enableTexture();
-        this.drawCenteredString(poseStack, this.font, this.progress + " %", this.width / 2, 84, 16777215);
+        drawCenteredString(poseStack, this.font, this.progress + " %", this.width / 2, 84, 16777215);
     }
 
     private void drawDownloadSpeed(PoseStack poseStack) {
@@ -227,67 +223,68 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void downloadSave() {
         (new Thread(() -> {
             try {
-                try {
-                    if (!DOWNLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                        this.status = new TranslatableComponent("mco.download.failed");
+                if (!DOWNLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = new TranslatableComponent("mco.download.failed");
+                    return;
+                }
+
+                if (this.cancelled) {
+                    this.downloadCancelled();
+                    return;
+                }
+
+                this.status = new TranslatableComponent("mco.download.downloading", new Object[]{this.worldName});
+                FileDownload fileDownload = new FileDownload();
+                fileDownload.contentLength(this.worldDownload.downloadLink);
+                fileDownload.download(this.worldDownload, this.worldName, this.downloadStatus, this.minecraft.getLevelSource());
+
+                while(!fileDownload.isFinished()) {
+                    if (fileDownload.isError()) {
+                        fileDownload.cancel();
+                        this.errorMessage = new TranslatableComponent("mco.download.failed");
+                        this.cancelButton.setMessage(CommonComponents.GUI_DONE);
                         return;
                     }
 
+                    if (fileDownload.isExtracting()) {
+                        if (!this.extracting) {
+                            this.status = new TranslatableComponent("mco.download.extracting");
+                        }
+
+                        this.extracting = true;
+                    }
+
                     if (this.cancelled) {
+                        fileDownload.cancel();
                         this.downloadCancelled();
                         return;
                     }
 
-                    this.status = new TranslatableComponent("mco.download.downloading", new Object[]{this.worldName});
-                    FileDownload fileDownload = new FileDownload();
-                    fileDownload.contentLength(this.worldDownload.downloadLink);
-                    fileDownload.download(this.worldDownload, this.worldName, this.downloadStatus, this.minecraft.getLevelSource());
-
-                    while(!fileDownload.isFinished()) {
-                        if (fileDownload.isError()) {
-                            fileDownload.cancel();
-                            this.errorMessage = new TranslatableComponent("mco.download.failed");
-                            this.cancelButton.setMessage(CommonComponents.GUI_DONE);
-                            return;
-                        }
-
-                        if (fileDownload.isExtracting()) {
-                            this.extracting = true;
-                        }
-
-                        if (this.cancelled) {
-                            fileDownload.cancel();
-                            this.downloadCancelled();
-                            return;
-                        }
-
-                        try {
-                            Thread.sleep(500L);
-                        } catch (InterruptedException var8) {
-                            LOGGER.error("Failed to check Realms backup download status");
-                        }
+                    try {
+                        Thread.sleep(500L);
+                    } catch (InterruptedException var8) {
+                        LOGGER.error("Failed to check Realms backup download status");
                     }
-
-                    this.finished = true;
-                    this.status = new TranslatableComponent("mco.download.done");
-                    this.cancelButton.setMessage(CommonComponents.GUI_DONE);
-                    return;
-                } catch (InterruptedException var9) {
-                    LOGGER.error("Could not acquire upload lock");
-                } catch (Exception var10) {
-                    this.errorMessage = new TranslatableComponent("mco.download.failed");
-                    var10.printStackTrace();
                 }
 
+                this.finished = true;
+                this.status = new TranslatableComponent("mco.download.done");
+                this.cancelButton.setMessage(CommonComponents.GUI_DONE);
+            } catch (InterruptedException var9) {
+                LOGGER.error("Could not acquire upload lock");
+            } catch (Exception var10) {
+                this.errorMessage = new TranslatableComponent("mco.download.failed");
+                var10.printStackTrace();
             } finally {
                 if (!DOWNLOAD_LOCK.isHeldByCurrentThread()) {
                     return;
-                } else {
-                    DOWNLOAD_LOCK.unlock();
-                    this.showDots = false;
-                    this.finished = true;
                 }
+
+                DOWNLOAD_LOCK.unlock();
+                this.showDots = false;
+                this.finished = true;
             }
+
         })).start();
     }
 
@@ -297,8 +294,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     public class DownloadStatus {
-        public volatile Long bytesWritten = 0L;
-        public volatile Long totalBytes = 0L;
+        public volatile long bytesWritten;
+        public volatile long totalBytes;
     }
 }
 

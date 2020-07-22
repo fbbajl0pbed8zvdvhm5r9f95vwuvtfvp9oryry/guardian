@@ -16,11 +16,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -30,9 +32,9 @@ public class AdvancementWidget extends GuiComponent {
     private final AdvancementTab tab;
     private final Advancement advancement;
     private final DisplayInfo display;
-    private final FormattedText title;
+    private final FormattedCharSequence title;
     private final int width;
-    private final List<FormattedText> description;
+    private final List<FormattedCharSequence> description;
     private final Minecraft minecraft;
     private AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
@@ -45,18 +47,18 @@ public class AdvancementWidget extends GuiComponent {
         this.advancement = advancement;
         this.display = displayInfo;
         this.minecraft = minecraft;
-        this.title = minecraft.font.substrByWidth(displayInfo.getTitle(), 163);
+        this.title = Language.getInstance().getVisualOrder(minecraft.font.substrByWidth(displayInfo.getTitle(), 163));
         this.x = Mth.floor(displayInfo.getX() * 28.0F);
         this.y = Mth.floor(displayInfo.getY() * 27.0F);
         int i = advancement.getMaxCriteraRequired();
         int j = String.valueOf(i).length();
         int k = i > 1 ? minecraft.font.width("  ") + minecraft.font.width("0") * j * 2 + minecraft.font.width("/") : 0;
         int l = 29 + minecraft.font.width(this.title) + k;
-        this.description = this.findOptimalLines(ComponentUtils.mergeStyles(displayInfo.getDescription().copy(), Style.EMPTY.withColor(displayInfo.getFrame().getChatColor())), l);
+        this.description = Language.getInstance().getVisualOrder(this.findOptimalLines(ComponentUtils.mergeStyles(displayInfo.getDescription().copy(), Style.EMPTY.withColor(displayInfo.getFrame().getChatColor())), l));
 
-        FormattedText formattedText;
-        for(Iterator var9 = this.description.iterator(); var9.hasNext(); l = Math.max(l, minecraft.font.width(formattedText))) {
-            formattedText = (FormattedText)var9.next();
+        FormattedCharSequence formattedCharSequence;
+        for(Iterator var9 = this.description.iterator(); var9.hasNext(); l = Math.max(l, minecraft.font.width(formattedCharSequence))) {
+            formattedCharSequence = (FormattedCharSequence)var9.next();
         }
 
         this.width = l + 3 + 5;
@@ -231,12 +233,12 @@ public class AdvancementWidget extends GuiComponent {
         this.blit(poseStack, r + n, p, 200 - o, advancementWidgetType11.getIndex() * 26, o, 26);
         this.blit(poseStack, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType12.getIndex() * 26, 26, 26);
         if (bl) {
-            this.minecraft.font.drawShadow(poseStack, (FormattedText)this.title, (float)(r + 5), (float)(j + this.y + 9), -1);
+            this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)this.title, (float)(r + 5), (float)(j + this.y + 9), -1);
             if (string != null) {
                 this.minecraft.font.drawShadow(poseStack, (String)string, (float)(i + this.x - m), (float)(j + this.y + 9), -1);
             }
         } else {
-            this.minecraft.font.drawShadow(poseStack, (FormattedText)this.title, (float)(i + this.x + 32), (float)(j + this.y + 9), -1);
+            this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)this.title, (float)(i + this.x + 32), (float)(j + this.y + 9), -1);
             if (string != null) {
                 this.minecraft.font.drawShadow(poseStack, (String)string, (float)(i + this.x + this.width - m - 5), (float)(j + this.y + 9), -1);
             }
@@ -246,11 +248,11 @@ public class AdvancementWidget extends GuiComponent {
         int t;
         int var10004;
         Font var21;
-        FormattedText var22;
+        FormattedCharSequence var22;
         if (bl2) {
             for(t = 0; t < this.description.size(); ++t) {
                 var21 = this.minecraft.font;
-                var22 = (FormattedText)this.description.get(t);
+                var22 = (FormattedCharSequence)this.description.get(t);
                 var10003 = (float)(r + 5);
                 var10004 = p + 26 - s + 7;
                 this.minecraft.font.getClass();
@@ -259,7 +261,7 @@ public class AdvancementWidget extends GuiComponent {
         } else {
             for(t = 0; t < this.description.size(); ++t) {
                 var21 = this.minecraft.font;
-                var22 = (FormattedText)this.description.get(t);
+                var22 = (FormattedCharSequence)this.description.get(t);
                 var10003 = (float)(r + 5);
                 var10004 = j + this.y + 9 + 17;
                 this.minecraft.font.getClass();

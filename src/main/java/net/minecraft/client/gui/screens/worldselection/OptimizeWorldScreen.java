@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -112,27 +111,27 @@ public class OptimizeWorldScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        this.drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
         int k = this.width / 2 - 150;
         int l = this.width / 2 + 150;
         int m = this.height / 4 + 100;
         int n = m + 10;
-        Font var10002 = this.font;
-        Component var10003 = this.upgrader.getStatus();
-        int var10004 = this.width / 2;
+        Font var10001 = this.font;
+        Component var10002 = this.upgrader.getStatus();
+        int var10003 = this.width / 2;
         this.font.getClass();
-        this.drawCenteredString(poseStack, var10002, var10003, var10004, m - 9 - 2, 10526880);
+        drawCenteredString(poseStack, var10001, var10002, var10003, m - 9 - 2, 10526880);
         if (this.upgrader.getTotalChunks() > 0) {
             fill(poseStack, k - 1, m - 1, l + 1, n + 1, -16777216);
-            this.drawString(poseStack, this.font, I18n.get("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, 10526880);
-            var10002 = this.font;
-            String var14 = I18n.get("optimizeWorld.info.skipped", this.upgrader.getSkipped());
+            drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.converted", new Object[]{this.upgrader.getConverted()}), k, 40, 10526880);
+            var10001 = this.font;
+            TranslatableComponent var14 = new TranslatableComponent("optimizeWorld.info.skipped", new Object[]{this.upgrader.getSkipped()});
             this.font.getClass();
-            this.drawString(poseStack, var10002, var14, k, 40 + 9 + 3, 10526880);
-            var10002 = this.font;
-            var14 = I18n.get("optimizeWorld.info.total", this.upgrader.getTotalChunks());
+            drawString(poseStack, var10001, var14, k, 40 + 9 + 3, 10526880);
+            var10001 = this.font;
+            var14 = new TranslatableComponent("optimizeWorld.info.total", new Object[]{this.upgrader.getTotalChunks()});
             this.font.getClass();
-            this.drawString(poseStack, var10002, var14, k, 40 + (9 + 3) * 2, 10526880);
+            drawString(poseStack, var10001, var14, k, 40 + (9 + 3) * 2, 10526880);
             int o = 0;
 
             int p;
@@ -143,17 +142,17 @@ public class OptimizeWorldScreen extends Screen {
             }
 
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();
-            var10002 = this.font;
-            var14 = q + " / " + this.upgrader.getTotalChunks();
-            var10004 = this.width / 2;
+            var10001 = this.font;
+            String var15 = q + " / " + this.upgrader.getTotalChunks();
+            var10003 = this.width / 2;
             this.font.getClass();
-            this.drawCenteredString(poseStack, var10002, var14, var10004, m + 2 * 9 + 2, 10526880);
-            var10002 = this.font;
-            var14 = Mth.floor(this.upgrader.getProgress() * 100.0F) + "%";
-            var10004 = this.width / 2;
-            int var10005 = m + (n - m) / 2;
+            drawCenteredString(poseStack, var10001, var15, var10003, m + 2 * 9 + 2, 10526880);
+            var10001 = this.font;
+            var15 = Mth.floor(this.upgrader.getProgress() * 100.0F) + "%";
+            var10003 = this.width / 2;
+            int var10004 = m + (n - m) / 2;
             this.font.getClass();
-            this.drawCenteredString(poseStack, var10002, var14, var10004, var10005 - 9 / 2, 10526880);
+            drawCenteredString(poseStack, var10001, var15, var10003, var10004 - 9 / 2, 10526880);
         }
 
         super.render(poseStack, i, j, f);

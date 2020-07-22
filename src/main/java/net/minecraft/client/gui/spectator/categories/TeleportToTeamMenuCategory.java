@@ -25,6 +25,8 @@ import net.minecraft.world.scores.PlayerTeam;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, SpectatorMenuItem {
+    private static final Component TELEPORT_TEXT = new TranslatableComponent("spectatorMenu.team_teleport");
+    private static final Component TELEPORT_PROMPT = new TranslatableComponent("spectatorMenu.team_teleport.prompt");
     private final List<SpectatorMenuItem> items = Lists.newArrayList();
 
     public TeleportToTeamMenuCategory() {
@@ -43,7 +45,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
     }
 
     public Component getPrompt() {
-        return new TranslatableComponent("spectatorMenu.team_teleport.prompt");
+        return TELEPORT_PROMPT;
     }
 
     public void selectItem(SpectatorMenu spectatorMenu) {
@@ -51,7 +53,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
     }
 
     public Component getName() {
-        return new TranslatableComponent("spectatorMenu.team_teleport");
+        return TELEPORT_TEXT;
     }
 
     public void renderIcon(PoseStack poseStack, float f, int i) {

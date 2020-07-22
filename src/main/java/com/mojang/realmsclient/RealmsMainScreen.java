@@ -40,6 +40,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.TickableWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -79,6 +80,25 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final ResourceLocation CROSS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/cross_icon.png");
     private static final ResourceLocation TRIAL_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/trial_icon.png");
     private static final ResourceLocation BUTTON_LOCATION = new ResourceLocation("minecraft", "textures/gui/widgets.png");
+    private static final Component NO_PENDING_INVITES_TEXT = new TranslatableComponent("mco.invites.nopending");
+    private static final Component PENDING_INVITES_TEXT = new TranslatableComponent("mco.invites.pending");
+    private static final List<Component> TRIAL_MESSAGE_LINES = ImmutableList.of(new TranslatableComponent("mco.trial.message.line1"), new TranslatableComponent("mco.trial.message.line2"));
+    private static final Component SERVER_UNITIALIZED_TEXT = new TranslatableComponent("mco.selectServer.uninitialized");
+    private static final Component SUBSCRIPTION_EXPIRED_TEXT = new TranslatableComponent("mco.selectServer.expiredList");
+    private static final Component SUBSCRIPTION_RENEW_TEXT = new TranslatableComponent("mco.selectServer.expiredRenew");
+    private static final Component TRIAL_EXPIRED_TEXT = new TranslatableComponent("mco.selectServer.expiredTrial");
+    private static final Component SUBSCRIPTION_CREATE_TEXT = new TranslatableComponent("mco.selectServer.expiredSubscribe");
+    private static final Component SELECT_MINIGAME_PREFIX = (new TranslatableComponent("mco.selectServer.minigame")).append(" ");
+    private static final Component POPUP_TEXT = new TranslatableComponent("mco.selectServer.popup");
+    private static final Component SERVER_EXPIRED_TOOLTIP = new TranslatableComponent("mco.selectServer.expired");
+    private static final Component SERVER_EXPIRES_SOON_TOOLTIP = new TranslatableComponent("mco.selectServer.expires.soon");
+    private static final Component SERVER_EXPIRES_IN_DAY_TOOLTIP = new TranslatableComponent("mco.selectServer.expires.day");
+    private static final Component SERVER_OPEN_TOOLTIP = new TranslatableComponent("mco.selectServer.open");
+    private static final Component SERVER_CLOSED_TOOLTIP = new TranslatableComponent("mco.selectServer.closed");
+    private static final Component LEAVE_SERVER_TOOLTIP = new TranslatableComponent("mco.selectServer.leave");
+    private static final Component CONFIGURE_SERVER_TOOLTIP = new TranslatableComponent("mco.selectServer.configure");
+    private static final Component SERVER_INFO_TOOLTIP = new TranslatableComponent("mco.selectServer.info");
+    private static final Component NEWS_TOOLTIP = new TranslatableComponent("mco.news");
     private static List<ResourceLocation> teaserImages = ImmutableList.of();
     private static final RealmsDataFetcher REALMS_DATA_FETCHER = new RealmsDataFetcher();
     private static boolean overrideConfigure;
@@ -116,6 +136,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private List<KeyCombo> keyCombos;
     private int clicks;
     private ReentrantLock connectLock = new ReentrantLock();
+    private MultiLineLabel formattedPopup;
     private HoveredElement hoveredElement;
     private Button showPopupButton;
     private Button pendingInvitesButton;
@@ -125,6 +146,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private Button closeButton;
 
     public RealmsMainScreen(Screen screen) {
+        this.formattedPopup = MultiLineLabel.EMPTY;
         this.lastScreen = screen;
         this.inviteNarrationLimiter = RateLimiter.create(0.01666666753590107);
     }
@@ -213,6 +235,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
             this.addWidget(this.realmSelectionList);
             this.magicalSpecialHackyFocus(this.realmSelectionList);
+            this.formattedPopup = MultiLineLabel.create(this.font, POPUP_TEXT, 100);
         }
     }
 
@@ -771,8 +794,6 @@ public class RealmsMainScreen extends RealmsScreen {
     private void drawPopup(PoseStack poseStack, int i, int j) {
         int k = this.popupX0();
         int l = this.popupY0();
-        Component component = new TranslatableComponent("mco.selectServer.popup");
-        List<FormattedText> list = this.font.split(component, 100);
         if (!this.showingPopup) {
             this.carouselIndex = 0;
             this.carouselTick = 0;
@@ -785,7 +806,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 }
             }
 
-            NarrationHelper.now(component.getString());
+            NarrationHelper.now(POPUP_TEXT.getString());
         }
 
         if (this.hasFetchedServers) {
@@ -816,16 +837,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        int o = 0;
-        Iterator var11 = list.iterator();
-
-        while(var11.hasNext()) {
-            FormattedText formattedText = (FormattedText)var11.next();
-            ++o;
-            int p = l + 10 * o - 3;
-            this.font.draw(poseStack, formattedText, (float)(this.width / 2 + 52), (float)p, 5000268);
-        }
-
+        this.formattedPopup.renderLeftAlignedNoShadow(poseStack, this.width / 2 + 52, l + 7, 10, 5000268);
     }
 
     private int popupX0() {
@@ -870,11 +882,10 @@ public class RealmsMainScreen extends RealmsScreen {
         q = i + 12;
         boolean bl7 = bl2 && bl3;
         if (bl7) {
-            String string = m == 0 ? "mco.invites.nopending" : "mco.invites.pending";
-            String string2 = I18n.get(string);
-            int s = this.font.width(string2);
+            Component component = m == 0 ? NO_PENDING_INVITES_TEXT : PENDING_INVITES_TEXT;
+            int s = this.font.width((FormattedText)component);
             this.fillGradient(poseStack, q - 3, j - 3, q + s + 3, j + 8 + 3, -1073741824, -1073741824);
-            this.font.drawShadow(poseStack, (String)string2, (float)q, (float)j, -1);
+            this.font.drawShadow(poseStack, (Component)component, (float)q, (float)j, -1);
         }
 
     }
@@ -927,7 +938,7 @@ public class RealmsMainScreen extends RealmsScreen {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27 && l < this.height - 40 && l > 32 && !this.shouldShowPopup()) {
-            this.setTooltip(new TranslatableComponent("mco.selectServer.expired"));
+            this.setTooltip(SERVER_EXPIRED_TOOLTIP);
         }
 
     }
@@ -943,9 +954,9 @@ public class RealmsMainScreen extends RealmsScreen {
 
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27 && l < this.height - 40 && l > 32 && !this.shouldShowPopup()) {
             if (m <= 0) {
-                this.setTooltip(new TranslatableComponent("mco.selectServer.expires.soon"));
+                this.setTooltip(SERVER_EXPIRES_SOON_TOOLTIP);
             } else if (m == 1) {
-                this.setTooltip(new TranslatableComponent("mco.selectServer.expires.day"));
+                this.setTooltip(SERVER_EXPIRES_IN_DAY_TOOLTIP);
             } else {
                 this.setTooltip(new TranslatableComponent("mco.selectServer.expires.days", new Object[]{m}));
             }
@@ -958,7 +969,7 @@ public class RealmsMainScreen extends RealmsScreen {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27 && l < this.height - 40 && l > 32 && !this.shouldShowPopup()) {
-            this.setTooltip(new TranslatableComponent("mco.selectServer.open"));
+            this.setTooltip(SERVER_OPEN_TOOLTIP);
         }
 
     }
@@ -968,7 +979,7 @@ public class RealmsMainScreen extends RealmsScreen {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27 && l < this.height - 40 && l > 32 && !this.shouldShowPopup()) {
-            this.setTooltip(new TranslatableComponent("mco.selectServer.closed"));
+            this.setTooltip(SERVER_CLOSED_TOOLTIP);
         }
 
     }
@@ -984,7 +995,7 @@ public class RealmsMainScreen extends RealmsScreen {
         float f = bl ? 28.0F : 0.0F;
         GuiComponent.blit(poseStack, i, j, f, 0.0F, 28, 28, 56, 28);
         if (bl) {
-            this.setTooltip(new TranslatableComponent("mco.selectServer.leave"));
+            this.setTooltip(LEAVE_SERVER_TOOLTIP);
             this.hoveredElement = RealmsMainScreen.HoveredElement.LEAVE;
         }
 
@@ -1001,7 +1012,7 @@ public class RealmsMainScreen extends RealmsScreen {
         float f = bl ? 28.0F : 0.0F;
         GuiComponent.blit(poseStack, i, j, f, 0.0F, 28, 28, 56, 28);
         if (bl) {
-            this.setTooltip(new TranslatableComponent("mco.selectServer.configure"));
+            this.setTooltip(CONFIGURE_SERVER_TOOLTIP);
             this.hoveredElement = RealmsMainScreen.HoveredElement.CONFIGURE;
         }
 
@@ -1031,7 +1042,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 Component component2 = (Component)var14.next();
                 int p = o - (k == 0 ? 3 : 0) + k;
                 this.fillGradient(poseStack, n - 3, p, n + l + 3, o + 8 + 3 + k, -1073741824, -1073741824);
-                this.font.drawShadow(poseStack, (FormattedText)component2, (float)n, (float)(o + k), 16777215);
+                this.font.drawShadow(poseStack, component2, (float)n, (float)(o + k), 16777215);
             }
 
         }
@@ -1048,7 +1059,7 @@ public class RealmsMainScreen extends RealmsScreen {
         float f = bl ? 20.0F : 0.0F;
         GuiComponent.blit(poseStack, k, l, f, 0.0F, 20, 20, 40, 20);
         if (bl2) {
-            this.setTooltip(new TranslatableComponent("mco.selectServer.info"));
+            this.setTooltip(SERVER_INFO_TOOLTIP);
         }
 
     }
@@ -1070,7 +1081,7 @@ public class RealmsMainScreen extends RealmsScreen {
         float f = bl5 ? 20.0F : 0.0F;
         GuiComponent.blit(poseStack, k, l, f, 0.0F, 20, 20, 40, 20);
         if (bl4 && bl3) {
-            this.setTooltip(new TranslatableComponent("mco.news"));
+            this.setTooltip(NEWS_TOOLTIP);
         }
 
         if (bl && bl3) {
@@ -1236,7 +1247,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 GuiComponent.blit(poseStack, i + 10, j + 6, 0.0F, 0.0F, 40, 20, 40, 20);
                 float f = 0.5F + (1.0F + Mth.sin((float)RealmsMainScreen.this.animTick * 0.25F)) * 0.25F;
                 int m = -16777216 | (int)(127.0F * f) << 16 | (int)(255.0F * f) << 8 | (int)(127.0F * f);
-                RealmsMainScreen.this.drawCenteredString(poseStack, RealmsMainScreen.this.font, I18n.get("mco.selectServer.uninitialized"), i + 10 + 40 + 75, j + 12, m);
+                GuiComponent.drawCenteredString(poseStack, RealmsMainScreen.this.font, RealmsMainScreen.SERVER_UNITIALIZED_TEXT, i + 10 + 40 + 75, j + 12, m);
             } else {
                 int n = true;
                 int o = true;
@@ -1256,32 +1267,32 @@ public class RealmsMainScreen extends RealmsScreen {
                     RealmsMainScreen.this.drawConfigure(poseStack, i + 225, j + 2, k, l);
                 }
 
-                String string2;
                 if (!"0".equals(realmsServer.serverPing.nrOfPlayers)) {
-                    string2 = ChatFormatting.GRAY + "" + realmsServer.serverPing.nrOfPlayers;
-                    RealmsMainScreen.this.font.draw(poseStack, string2, (float)(i + 207 - RealmsMainScreen.this.font.width(string2)), (float)(j + 3), 8421504);
-                    if (k >= i + 207 - RealmsMainScreen.this.font.width(string2) && k <= i + 207 && l >= j + 1 && l <= j + 10 && l < RealmsMainScreen.this.height - 40 && l > 32 && !RealmsMainScreen.this.shouldShowPopup()) {
+                    String string = ChatFormatting.GRAY + "" + realmsServer.serverPing.nrOfPlayers;
+                    RealmsMainScreen.this.font.draw(poseStack, string, (float)(i + 207 - RealmsMainScreen.this.font.width(string)), (float)(j + 3), 8421504);
+                    if (k >= i + 207 - RealmsMainScreen.this.font.width(string) && k <= i + 207 && l >= j + 1 && l <= j + 10 && l < RealmsMainScreen.this.height - 40 && l > 32 && !RealmsMainScreen.this.shouldShowPopup()) {
                         RealmsMainScreen.this.setTooltip(new TextComponent(realmsServer.serverPing.playerList));
                     }
                 }
 
-                String string3;
-                int p;
                 if (RealmsMainScreen.this.isSelfOwnedServer(realmsServer) && realmsServer.expired) {
                     RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                     RenderSystem.enableBlend();
                     RealmsMainScreen.this.minecraft.getTextureManager().bind(RealmsMainScreen.BUTTON_LOCATION);
                     RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-                    string2 = I18n.get("mco.selectServer.expiredList");
-                    string3 = I18n.get("mco.selectServer.expiredRenew");
+                    Component component3;
+                    Component component4;
                     if (realmsServer.expiredTrial) {
-                        string2 = I18n.get("mco.selectServer.expiredTrial");
-                        string3 = I18n.get("mco.selectServer.expiredSubscribe");
+                        component3 = RealmsMainScreen.TRIAL_EXPIRED_TEXT;
+                        component4 = RealmsMainScreen.SUBSCRIPTION_CREATE_TEXT;
+                    } else {
+                        component3 = RealmsMainScreen.SUBSCRIPTION_EXPIRED_TEXT;
+                        component4 = RealmsMainScreen.SUBSCRIPTION_RENEW_TEXT;
                     }
 
-                    p = RealmsMainScreen.this.font.width(string3) + 17;
+                    int p = RealmsMainScreen.this.font.width((FormattedText)component4) + 17;
                     int q = true;
-                    int r = i + RealmsMainScreen.this.font.width(string2) + 8;
+                    int r = i + RealmsMainScreen.this.font.width((FormattedText)component3) + 8;
                     int s = j + 13;
                     boolean bl = false;
                     if (k >= r && k < r + p && l > s && l <= s + 16 & l < RealmsMainScreen.this.height - 40 && l > 32 && !RealmsMainScreen.this.shouldShowPopup()) {
@@ -1297,15 +1308,14 @@ public class RealmsMainScreen extends RealmsScreen {
                     RenderSystem.disableBlend();
                     int u = j + 11 + 5;
                     int v = bl ? 16777120 : 16777215;
-                    RealmsMainScreen.this.font.draw(poseStack, string2, (float)(i + 2), (float)(u + 1), 15553363);
-                    RealmsMainScreen.this.drawCenteredString(poseStack, RealmsMainScreen.this.font, string3, r + p / 2, u + 1, v);
+                    RealmsMainScreen.this.font.draw(poseStack, component3, (float)(i + 2), (float)(u + 1), 15553363);
+                    GuiComponent.drawCenteredString(poseStack, RealmsMainScreen.this.font, component4, r + p / 2, u + 1, v);
                 } else {
                     if (realmsServer.worldType == RealmsServer.WorldType.MINIGAME) {
                         int w = 13413468;
-                        string3 = I18n.get("mco.selectServer.minigame") + " ";
-                        p = RealmsMainScreen.this.font.width(string3);
-                        RealmsMainScreen.this.font.draw(poseStack, string3, (float)(i + 2), (float)(j + 12), 13413468);
-                        RealmsMainScreen.this.font.draw(poseStack, realmsServer.getMinigameName(), (float)(i + 2 + p), (float)(j + 12), 7105644);
+                        int x = RealmsMainScreen.this.font.width((FormattedText)RealmsMainScreen.SELECT_MINIGAME_PREFIX);
+                        RealmsMainScreen.this.font.draw(poseStack, RealmsMainScreen.SELECT_MINIGAME_PREFIX, (float)(i + 2), (float)(j + 12), 13413468);
+                        RealmsMainScreen.this.font.draw(poseStack, realmsServer.getMinigameName(), (float)(i + 2 + x), (float)(j + 12), 7105644);
                     } else {
                         RealmsMainScreen.this.font.draw(poseStack, realmsServer.getDescription(), (float)(i + 2), (float)(j + 12), 7105644);
                     }
@@ -1343,7 +1353,6 @@ public class RealmsMainScreen extends RealmsScreen {
         private void renderTrialItem(PoseStack poseStack, int i, int j, int k, int l, int m) {
             int n = k + 8;
             int o = 0;
-            String string = I18n.get("mco.trial.message.line1") + "\\n" + I18n.get("mco.trial.message.line2");
             boolean bl = false;
             if (j <= l && l <= (int)RealmsMainScreen.this.realmSelectionList.getScrollAmount() && k <= m && m <= k + 32) {
                 bl = true;
@@ -1354,13 +1363,9 @@ public class RealmsMainScreen extends RealmsScreen {
                 p = 6077788;
             }
 
-            String[] var12 = string.split("\\\\n");
-            int var13 = var12.length;
-
-            for(int var14 = 0; var14 < var13; ++var14) {
-                String string2 = var12[var14];
-                RealmsMainScreen.this.drawCenteredString(poseStack, RealmsMainScreen.this.font, string2, RealmsMainScreen.this.width / 2, n + o, p);
-                o += 10;
+            for(Iterator var11 = RealmsMainScreen.TRIAL_MESSAGE_LINES.iterator(); var11.hasNext(); o += 10) {
+                Component component = (Component)var11.next();
+                GuiComponent.drawCenteredString(poseStack, RealmsMainScreen.this.font, component, RealmsMainScreen.this.width / 2, n + o, p);
             }
 
         }

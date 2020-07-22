@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
-import java.util.Iterator;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.UnmodifiableIterator;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -8,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,13 +22,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -39,6 +42,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class RespawnAnchorBlock extends Block {
     public static final IntegerProperty CHARGE;
+    private static final ImmutableList<Vec3i> RESPAWN_HORIZONTAL_OFFSETS;
+    private static final ImmutableList<Vec3i> RESPAWN_OFFSETS;
 
     public RespawnAnchorBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -159,20 +164,27 @@ public class RespawnAnchorBlock extends Block {
         return getScaledChargeLevel(blockState, 15);
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
-        Iterator var3 = BlockPos.betweenClosed(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1)).iterator();
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos) {
+        Optional<Vec3> optional = findStandUpPosition(entityType, collisionGetter, blockPos, true);
+        return optional.isPresent() ? optional : findStandUpPosition(entityType, collisionGetter, blockPos, false);
+    }
 
-        Optional optional;
+    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, boolean bl) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        UnmodifiableIterator var5 = RESPAWN_OFFSETS.iterator();
+
+        Vec3 vec3;
         do {
-            if (!var3.hasNext()) {
+            if (!var5.hasNext()) {
                 return Optional.empty();
             }
 
-            BlockPos blockPos2 = (BlockPos)var3.next();
-            optional = BedBlock.getStandingLocationAtOrBelow(entityType, levelReader, blockPos2);
-        } while(!optional.isPresent());
+            Vec3i vec3i = (Vec3i)var5.next();
+            mutableBlockPos.set(blockPos).move(vec3i);
+            vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
+        } while(vec3 == null);
 
-        return optional;
+        return Optional.of(vec3);
     }
 
     public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
@@ -181,6 +193,8 @@ public class RespawnAnchorBlock extends Block {
 
     static {
         CHARGE = BlockStateProperties.RESPAWN_ANCHOR_CHARGES;
+        RESPAWN_HORIZONTAL_OFFSETS = ImmutableList.of(new Vec3i(0, 0, -1), new Vec3i(-1, 0, 0), new Vec3i(0, 0, 1), new Vec3i(1, 0, 0), new Vec3i(-1, 0, -1), new Vec3i(1, 0, -1), new Vec3i(-1, 0, 1), new Vec3i(1, 0, 1));
+        RESPAWN_OFFSETS = (new ImmutableList.Builder()).addAll((Iterable)RESPAWN_HORIZONTAL_OFFSETS).addAll(RESPAWN_HORIZONTAL_OFFSETS.stream().map(Vec3i::below).iterator()).addAll(RESPAWN_HORIZONTAL_OFFSETS.stream().map(Vec3i::above).iterator()).add((Object)(new Vec3i(0, 1, 0))).build();
     }
 }
 

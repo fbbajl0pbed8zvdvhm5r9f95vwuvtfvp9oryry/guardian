@@ -169,7 +169,7 @@ public final class NaturalSpawner {
                                     spawnGroupData = mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, spawnGroupData, (CompoundTag)null);
                                     ++j;
                                     ++p;
-                                    serverLevel.addFreshEntity(mob);
+                                    serverLevel.addFreshEntityWithPassengers(mob);
                                     afterSpawnCallback.run(mob, chunkAccess);
                                     if (j >= mob.getMaxSpawnClusterSize()) {
                                         return;
@@ -353,7 +353,7 @@ public final class NaturalSpawner {
                                 Mob mob = (Mob)entity2;
                                 if (mob.checkSpawnRules(serverLevelAccessor, MobSpawnType.CHUNK_GENERATION) && mob.checkSpawnObstruction(serverLevelAccessor)) {
                                     spawnGroupData = mob.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawnGroupData, (CompoundTag)null);
-                                    serverLevelAccessor.addFreshEntity(mob);
+                                    serverLevelAccessor.addFreshEntityWithPassengers(mob);
                                     bl = true;
                                 }
                             }

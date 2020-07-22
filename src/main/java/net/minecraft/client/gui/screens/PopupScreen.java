@@ -3,13 +3,13 @@ package net.minecraft.client.gui.screens;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 
@@ -17,12 +17,13 @@ import net.minecraft.network.chat.FormattedText;
 public class PopupScreen extends Screen {
     private final FormattedText message;
     private final ImmutableList<ButtonOption> buttonOptions;
-    private List<FormattedText> messageLines;
+    private MultiLineLabel messageLines;
     private int contentTop;
     private int buttonWidth;
 
     protected PopupScreen(Component component, List<FormattedText> list, ImmutableList<ButtonOption> immutableList) {
         super(component);
+        this.messageLines = MultiLineLabel.EMPTY;
         this.message = FormattedText.composite(list);
         this.buttonOptions = immutableList;
     }
@@ -41,8 +42,8 @@ public class PopupScreen extends Screen {
 
         int k = 5 + this.buttonWidth + 5;
         int l = k * this.buttonOptions.size();
-        this.messageLines = this.font.split(this.message, l);
-        int var10000 = this.messageLines.size();
+        this.messageLines = MultiLineLabel.create(this.font, this.message, l);
+        int var10000 = this.messageLines.getLineCount();
         this.font.getClass();
         int m = var10000 * 9;
         this.contentTop = (int)((double)j / 2.0 - (double)m / 2.0);
@@ -60,20 +61,13 @@ public class PopupScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderDirtBackground(0);
-        Font var10002 = this.font;
-        Component var10003 = this.title;
-        int var10004 = this.width / 2;
-        int var10005 = this.contentTop;
+        Font var10001 = this.font;
+        Component var10002 = this.title;
+        int var10003 = this.width / 2;
+        int var10004 = this.contentTop;
         this.font.getClass();
-        this.drawCenteredString(poseStack, var10002, var10003, var10004, var10005 - 9 * 2, -1);
-        int k = this.contentTop;
-
-        for(Iterator var6 = this.messageLines.iterator(); var6.hasNext(); k += 9) {
-            FormattedText formattedText = (FormattedText)var6.next();
-            this.drawCenteredString(poseStack, this.font, formattedText, this.width / 2, k, -1);
-            this.font.getClass();
-        }
-
+        drawCenteredString(poseStack, var10001, var10002, var10003, var10004 - 9 * 2, -1);
+        this.messageLines.renderCentered(poseStack, this.width / 2, this.contentTop);
         super.render(poseStack, i, j, f);
     }
 

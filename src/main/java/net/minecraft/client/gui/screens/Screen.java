@@ -37,9 +37,9 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.apache.logging.log4j.LogManager;
@@ -115,25 +115,29 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
     }
 
     protected void renderTooltip(PoseStack poseStack, ItemStack itemStack, int i, int j) {
-        this.renderTooltip(poseStack, this.getTooltipFromItem(itemStack), i, j);
+        this.renderComponentTooltip(poseStack, this.getTooltipFromItem(itemStack), i, j);
     }
 
     public List<Component> getTooltipFromItem(ItemStack itemStack) {
         return itemStack.getTooltipLines(this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
     }
 
-    public void renderTooltip(PoseStack poseStack, FormattedText formattedText, int i, int j) {
-        this.renderTooltip(poseStack, Arrays.asList(formattedText), i, j);
+    public void renderTooltip(PoseStack poseStack, Component component, int i, int j) {
+        this.renderTooltip(poseStack, Arrays.asList(component.getVisualOrderText()), i, j);
     }
 
-    public void renderTooltip(PoseStack poseStack, List<? extends FormattedText> list, int i, int j) {
+    public void renderComponentTooltip(PoseStack poseStack, List<Component> list, int i, int j) {
+        this.renderTooltip(poseStack, Lists.transform(list, Component::getVisualOrderText), i, j);
+    }
+
+    public void renderTooltip(PoseStack poseStack, List<? extends FormattedCharSequence> list, int i, int j) {
         if (!list.isEmpty()) {
             int k = 0;
             Iterator var6 = list.iterator();
 
             while(var6.hasNext()) {
-                FormattedText formattedText = (FormattedText)var6.next();
-                int l = this.font.width(formattedText);
+                FormattedCharSequence formattedCharSequence = (FormattedCharSequence)var6.next();
+                int l = this.font.width(formattedCharSequence);
                 if (l > k) {
                     k = l;
                 }
@@ -186,9 +190,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
             poseStack.translate(0.0, 0.0, 400.0);
 
             for(int u = 0; u < list.size(); ++u) {
-                FormattedText formattedText2 = (FormattedText)list.get(u);
-                if (formattedText2 != null) {
-                    this.font.drawInBatch((FormattedText)formattedText2, (float)m, (float)n, -1, true, matrix4f, bufferSource, false, 0, 15728880);
+                FormattedCharSequence formattedCharSequence2 = (FormattedCharSequence)list.get(u);
+                if (formattedCharSequence2 != null) {
+                    this.font.drawInBatch((FormattedCharSequence)formattedCharSequence2, (float)m, (float)n, -1, true, matrix4f, bufferSource, false, 0, 15728880);
                 }
 
                 if (u == 0) {
@@ -213,7 +217,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
                 HoverEvent.EntityTooltipInfo entityTooltipInfo = (HoverEvent.EntityTooltipInfo)hoverEvent.getValue(HoverEvent.Action.SHOW_ENTITY);
                 if (entityTooltipInfo != null) {
                     if (this.minecraft.options.advancedItemTooltips) {
-                        this.renderTooltip(poseStack, entityTooltipInfo.getTooltipLines(), i, j);
+                        this.renderComponentTooltip(poseStack, entityTooltipInfo.getTooltipLines(), i, j);
                     }
                 } else {
                     Component component = (Component)hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);

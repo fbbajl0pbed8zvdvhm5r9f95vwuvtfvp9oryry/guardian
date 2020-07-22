@@ -302,6 +302,13 @@ public enum Direction implements StringRepresentable {
         return this.normal;
     }
 
+    public boolean isFacingAngle(float f) {
+        float g = f * 0.017453292F;
+        float h = -Mth.sin(g);
+        float i = Mth.cos(g);
+        return (float)this.normal.getX() * h + (float)this.normal.getZ() * i > 0.0F;
+    }
+
     public static enum Plane implements Iterable<Direction>, Predicate<Direction> {
         HORIZONTAL(new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}, new Axis[]{Direction.Axis.X, Direction.Axis.Z}),
         VERTICAL(new Direction[]{Direction.UP, Direction.DOWN}, new Axis[]{Direction.Axis.Y});

@@ -91,9 +91,9 @@ public abstract class EntityRenderer<T extends Entity> {
             int k = (int)(g * 255.0F) << 24;
             Font font = this.getFont();
             float h = (float)(-font.width((FormattedText)component) / 2);
-            font.drawInBatch((FormattedText)component, h, (float)j, 553648127, false, matrix4f, multiBufferSource, bl, k, i);
+            font.drawInBatch(component, h, (float)j, 553648127, false, matrix4f, multiBufferSource, bl, k, i);
             if (bl) {
-                font.drawInBatch((FormattedText)component, h, (float)j, -1, false, matrix4f, multiBufferSource, false, 0, i);
+                font.drawInBatch((Component)component, h, (float)j, -1, false, matrix4f, multiBufferSource, false, 0, i);
             }
 
             poseStack.popPose();
