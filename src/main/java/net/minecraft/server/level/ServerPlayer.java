@@ -790,7 +790,7 @@ public class ServerPlayer extends Player implements ContainerListener {
             return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
         }
 
-        this.setRespawnPosition(this.level.dimension(), blockPos, 0.0F, false, true);
+        this.setRespawnPosition(this.level.dimension(), blockPos, this.yRot, false, true);
         if (this.level.isDay()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         }

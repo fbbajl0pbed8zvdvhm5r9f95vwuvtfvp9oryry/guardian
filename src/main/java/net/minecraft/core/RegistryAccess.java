@@ -94,7 +94,7 @@ public interface RegistryAccess {
             .orElseThrow(() -> new IllegalStateException("Missing registry: " + registry.key()));
 
         for (Entry<ResourceKey<E>, E> entry : registry.entrySet()) {
-            writableRegistry.register(entry.getKey(), entry.getValue());
+            writableRegistry.registerMapping(registry.getId(entry.getValue()), entry.getKey(), entry.getValue());
         }
     }
 

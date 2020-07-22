@@ -178,7 +178,7 @@ public final class NaturalSpawner {
                                     );
                                     j++;
                                     p++;
-                                    serverLevel.addFreshEntity(mob);
+                                    serverLevel.addFreshEntityWithPassengers(mob);
                                     afterSpawnCallback.run(mob, chunkAccess);
                                     if (j >= mob.getMaxSpawnClusterSize()) {
                                         return;
@@ -418,7 +418,7 @@ public final class NaturalSpawner {
                                         spawnGroupData,
                                         null
                                     );
-                                    serverLevelAccessor.addFreshEntity(mob);
+                                    serverLevelAccessor.addFreshEntityWithPassengers(mob);
                                     bl = true;
                                 }
                             }

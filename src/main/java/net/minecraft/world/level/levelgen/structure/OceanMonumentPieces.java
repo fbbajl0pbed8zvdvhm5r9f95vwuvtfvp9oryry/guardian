@@ -1577,7 +1577,7 @@ public class OceanMonumentPieces {
                 elderGuardian.finalizeSpawn(
                     worldGenLevel, worldGenLevel.getCurrentDifficultyAt(elderGuardian.blockPosition()), MobSpawnType.STRUCTURE, null, null
                 );
-                worldGenLevel.addFreshEntity(elderGuardian);
+                worldGenLevel.addFreshEntityWithPassengers(elderGuardian);
                 return true;
             } else {
                 return false;

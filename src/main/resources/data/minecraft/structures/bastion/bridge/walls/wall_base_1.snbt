@@ -5586,7 +5586,7 @@
         {pos: [9, 9, 12], state: "minecraft:air"},
         {pos: [9, 9, 13], state: "minecraft:air"},
         {pos: [10, 9, 11], state: "minecraft:air"},
-        {pos: [10, 9, 12], state: "minecraft:lantern{hanging:true}"},
+        {pos: [10, 9, 12], state: "minecraft:lantern{waterlogged:false,hanging:true}"},
         {pos: [15, 9, 0], state: "minecraft:air"},
         {pos: [15, 9, 1], state: "minecraft:air"},
         {pos: [0, 10, 0], state: "minecraft:air"},
@@ -6004,7 +6004,7 @@
         {pos: [0, 20, 13], state: "minecraft:air"},
         {pos: [0, 20, 14], state: "minecraft:air"},
         {pos: [0, 20, 15], state: "minecraft:air"},
-        {pos: [11, 20, 2], state: "minecraft:lantern{hanging:true}"},
+        {pos: [11, 20, 2], state: "minecraft:lantern{waterlogged:false,hanging:true}"},
         {pos: [11, 20, 3], state: "minecraft:air"},
         {pos: [11, 20, 4], state: "minecraft:air"},
         {pos: [11, 20, 5], state: "minecraft:air"},
@@ -6152,7 +6152,7 @@
         "minecraft:polished_blackstone_bricks",
         "minecraft:cracked_polished_blackstone_bricks",
         "minecraft:air",
-        "minecraft:lantern{hanging:true}",
+        "minecraft:lantern{waterlogged:false,hanging:true}",
         "minecraft:jigsaw{orientation:north_up}",
         "minecraft:jigsaw{orientation:up_west}"
     ]

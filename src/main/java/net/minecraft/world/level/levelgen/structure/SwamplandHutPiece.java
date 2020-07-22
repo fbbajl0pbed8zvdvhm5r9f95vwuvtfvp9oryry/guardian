@@ -119,7 +119,7 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
                 witch.setPersistenceRequired();
                 witch.moveTo(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
                 witch.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(new BlockPos(k, l, m)), MobSpawnType.STRUCTURE, null, null);
-                worldGenLevel.addFreshEntity(witch);
+                worldGenLevel.addFreshEntityWithPassengers(witch);
             }
         }
 
@@ -138,7 +138,7 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
                 cat.setPersistenceRequired();
                 cat.moveTo(i + 0.5, j, k + 0.5, 0.0F, 0.0F);
                 cat.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(new BlockPos(i, j, k)), MobSpawnType.STRUCTURE, null, null);
-                serverLevelAccessor.addFreshEntity(cat);
+                serverLevelAccessor.addFreshEntityWithPassengers(cat);
             }
         }
     }

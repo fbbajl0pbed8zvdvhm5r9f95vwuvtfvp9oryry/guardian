@@ -19,8 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 public class Style {
-    public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null);
+    public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
     @Nullable
     private final TextColor color;
     @Nullable
@@ -154,6 +154,13 @@ public class Style {
         );
     }
 
+    @Environment(EnvType.CLIENT)
+    public Style withUnderlined(@Nullable Boolean boolean_) {
+        return new Style(
+            this.color, this.bold, this.italic, boolean_, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
     public Style withClickEvent(@Nullable ClickEvent clickEvent) {
         return new Style(
             this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, clickEvent, this.hoverEvent, this.insertion, this.font
@@ -169,22 +176,6 @@ public class Style {
     public Style withInsertion(@Nullable String string) {
         return new Style(
             this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, string, this.font
-        );
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Style withFont(@Nullable ResourceLocation resourceLocation) {
-        return new Style(
-            this.color,
-            this.bold,
-            this.italic,
-            this.underlined,
-            this.strikethrough,
-            this.obfuscated,
-            this.clickEvent,
-            this.hoverEvent,
-            this.insertion,
-            resourceLocation
         );
     }
 
@@ -214,6 +205,60 @@ public class Style {
             case RESET:
                 return EMPTY;
             default:
+                textColor = TextColor.fromLegacyFormat(chatFormatting);
+        }
+
+        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Style withFont(@Nullable ResourceLocation resourceLocation) {
+        return new Style(
+            this.color,
+            this.bold,
+            this.italic,
+            this.underlined,
+            this.strikethrough,
+            this.obfuscated,
+            this.clickEvent,
+            this.hoverEvent,
+            this.insertion,
+            resourceLocation
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Style applyLegacyFormat(ChatFormatting chatFormatting) {
+        TextColor textColor = this.color;
+        Boolean boolean_ = this.bold;
+        Boolean boolean_2 = this.italic;
+        Boolean boolean_3 = this.strikethrough;
+        Boolean boolean_4 = this.underlined;
+        Boolean boolean_5 = this.obfuscated;
+        switch (chatFormatting) {
+            case OBFUSCATED:
+                boolean_5 = true;
+                break;
+            case BOLD:
+                boolean_ = true;
+                break;
+            case STRIKETHROUGH:
+                boolean_3 = true;
+                break;
+            case UNDERLINE:
+                boolean_4 = true;
+                break;
+            case ITALIC:
+                boolean_2 = true;
+                break;
+            case RESET:
+                return EMPTY;
+            default:
+                boolean_5 = false;
+                boolean_ = false;
+                boolean_3 = false;
+                boolean_4 = false;
+                boolean_2 = false;
                 textColor = TextColor.fromLegacyFormat(chatFormatting);
         }
 
@@ -250,44 +295,6 @@ public class Style {
                 default:
                     textColor = TextColor.fromLegacyFormat(chatFormatting);
             }
-        }
-
-        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Style applyLegacyFormat(ChatFormatting chatFormatting) {
-        TextColor textColor = this.color;
-        Boolean boolean_ = this.bold;
-        Boolean boolean_2 = this.italic;
-        Boolean boolean_3 = this.strikethrough;
-        Boolean boolean_4 = this.underlined;
-        Boolean boolean_5 = this.obfuscated;
-        switch (chatFormatting) {
-            case OBFUSCATED:
-                boolean_5 = true;
-                break;
-            case BOLD:
-                boolean_ = true;
-                break;
-            case STRIKETHROUGH:
-                boolean_3 = true;
-                break;
-            case UNDERLINE:
-                boolean_4 = true;
-                break;
-            case ITALIC:
-                boolean_2 = true;
-                break;
-            case RESET:
-                return EMPTY;
-            default:
-                boolean_5 = false;
-                boolean_ = false;
-                boolean_3 = false;
-                boolean_4 = false;
-                boolean_2 = false;
-                textColor = TextColor.fromLegacyFormat(chatFormatting);
         }
 
         return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);

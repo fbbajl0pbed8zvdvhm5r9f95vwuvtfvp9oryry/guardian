@@ -451,7 +451,7 @@ public class StructureTemplate {
                                     );
                             }
 
-                            serverLevelAccessor.addFreshEntity(entity);
+                            serverLevelAccessor.addFreshEntityWithPassengers(entity);
                         }
                     );
             }

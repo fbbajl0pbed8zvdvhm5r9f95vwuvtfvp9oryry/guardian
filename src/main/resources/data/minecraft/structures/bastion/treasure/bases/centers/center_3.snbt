@@ -67,7 +67,7 @@
         {pos: [2, 2, 7], state: "minecraft:polished_blackstone_bricks"},
         {pos: [3, 2, 1], state: "minecraft:polished_blackstone_bricks"},
         {pos: [3, 2, 2], state: "minecraft:polished_blackstone_bricks"},
-        {pos: [3, 2, 5], state: "minecraft:polished_blackstone_bricks"},
+        {pos: [3, 2, 5], state: "minecraft:gilded_blackstone"},
         {pos: [3, 2, 6], state: "minecraft:polished_blackstone_bricks"},
         {pos: [3, 2, 7], state: "minecraft:polished_blackstone_bricks"},
         {pos: [4, 2, 5], state: "minecraft:polished_blackstone_bricks"},
@@ -100,6 +100,7 @@
     palette: [
         "minecraft:blackstone",
         "minecraft:polished_blackstone_bricks",
+        "minecraft:gilded_blackstone",
         "minecraft:gold_block",
         "minecraft:jigsaw{orientation:up_north}",
         "minecraft:jigsaw{orientation:east_up}",

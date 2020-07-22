@@ -12,8 +12,9 @@ import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public abstract class GuiComponent {
@@ -110,20 +111,21 @@ public abstract class GuiComponent {
         bufferBuilder.vertex(matrix4f, k, l, m).color(r, s, t, q).endVertex();
     }
 
-    public void drawCenteredString(PoseStack poseStack, Font font, String string, int i, int j, int k) {
+    public static void drawCenteredString(PoseStack poseStack, Font font, String string, int i, int j, int k) {
         font.drawShadow(poseStack, string, i - font.width(string) / 2, j, k);
     }
 
-    public void drawCenteredString(PoseStack poseStack, Font font, FormattedText formattedText, int i, int j, int k) {
-        font.drawShadow(poseStack, formattedText, i - font.width(formattedText) / 2, j, k);
+    public static void drawCenteredString(PoseStack poseStack, Font font, Component component, int i, int j, int k) {
+        FormattedCharSequence formattedCharSequence = component.getVisualOrderText();
+        font.drawShadow(poseStack, formattedCharSequence, i - font.width(formattedCharSequence) / 2, j, k);
     }
 
-    public void drawString(PoseStack poseStack, Font font, String string, int i, int j, int k) {
+    public static void drawString(PoseStack poseStack, Font font, String string, int i, int j, int k) {
         font.drawShadow(poseStack, string, i, j, k);
     }
 
-    public void drawString(PoseStack poseStack, Font font, FormattedText formattedText, int i, int j, int k) {
-        font.drawShadow(poseStack, formattedText, i, j, k);
+    public static void drawString(PoseStack poseStack, Font font, Component component, int i, int j, int k) {
+        font.drawShadow(poseStack, component, i, j, k);
     }
 
     public void blitOutlineBlack(int i, int j, BiConsumer<Integer, Integer> biConsumer) {
