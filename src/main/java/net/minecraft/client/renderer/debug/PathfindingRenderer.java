@@ -83,11 +83,11 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 0.5F
             );
 
-            for (int i = 0; i < path.getSize(); i++) {
-                Node node = path.get(i);
+            for (int i = 0; i < path.getNodeCount(); i++) {
+                Node node = path.getNode(i);
                 if (distanceToCamera(node.asBlockPos(), d, e, g) <= 80.0F) {
-                    float h = i == path.getIndex() ? 1.0F : 0.0F;
-                    float j = i == path.getIndex() ? 0.0F : 1.0F;
+                    float h = i == path.getNextNodeIndex() ? 1.0F : 0.0F;
+                    float j = i == path.getNextNodeIndex() ? 0.0F : 1.0F;
                     DebugRenderer.renderFilledBox(
                         new AABB(node.x + 0.5F - f, node.y + 0.01F * i, node.z + 0.5F - f, node.x + 0.5F + f, node.y + 0.25F + 0.01F * i, node.z + 0.5F + f)
                             .move(-d, -e, -g),
@@ -143,8 +143,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl2) {
-            for (int k = 0; k < path.getSize(); k++) {
-                Node node4 = path.get(k);
+            for (int k = 0; k < path.getNodeCount(); k++) {
+                Node node4 = path.getNode(k);
                 if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
                     DebugRenderer.renderFloatingText(String.format("%s", node4.type), node4.x + 0.5, node4.y + 0.75, node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
                     DebugRenderer.renderFloatingText(
@@ -160,10 +160,10 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
-        for (int i = 0; i < path.getSize(); i++) {
-            Node node = path.get(i);
+        for (int i = 0; i < path.getNodeCount(); i++) {
+            Node node = path.getNode(i);
             if (!(distanceToCamera(node.asBlockPos(), d, e, f) > 80.0F)) {
-                float g = (float)i / path.getSize() * 0.33F;
+                float g = (float)i / path.getNodeCount() * 0.33F;
                 int j = i == 0 ? 0 : Mth.hsvToRgb(g, 0.9F, 0.9F);
                 int k = j >> 16 & 0xFF;
                 int l = j >> 8 & 0xFF;

@@ -1,6 +1,5 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -85,12 +84,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     public boolean hasResource(ResourceLocation resourceLocation) {
         ResourceManager resourceManager = this.namespacedPacks.get(resourceLocation.getNamespace());
         return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
-    }
-
-    @Override
-    public Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate) {
-        ResourceManager resourceManager = this.namespacedPacks.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.listResources(resourceLocation.getPath(), predicate) : ImmutableSet.of();
     }
 
     @Override

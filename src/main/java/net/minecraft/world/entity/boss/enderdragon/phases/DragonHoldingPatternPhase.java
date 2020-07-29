@@ -101,7 +101,7 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
 
             this.currentPath = this.dragon.findPath(j, k, null);
             if (this.currentPath != null) {
-                this.currentPath.next();
+                this.currentPath.advance();
             }
         }
 
@@ -115,8 +115,8 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
 
     private void navigateToNextPathNode() {
         if (this.currentPath != null && !this.currentPath.isDone()) {
-            Vec3i vec3i = this.currentPath.currentPos();
-            this.currentPath.next();
+            Vec3i vec3i = this.currentPath.getNextNodePos();
+            this.currentPath.advance();
             double d = vec3i.getX();
             double e = vec3i.getZ();
 
