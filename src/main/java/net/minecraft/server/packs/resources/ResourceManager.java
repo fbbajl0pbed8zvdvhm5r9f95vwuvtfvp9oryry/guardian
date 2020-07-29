@@ -25,8 +25,6 @@ public interface ResourceManager {
     @Environment(EnvType.CLIENT)
     boolean hasResource(ResourceLocation resourceLocation);
 
-    Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate);
-
     Collection<ResourceLocation> listResources(String string, Predicate<String> predicate);
 
     @Environment(EnvType.CLIENT)
@@ -55,11 +53,6 @@ public interface ResourceManager {
         @Override
         public boolean hasResource(ResourceLocation resourceLocation) {
             return false;
-        }
-
-        @Override
-        public Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate) {
-            return ImmutableSet.of();
         }
 
         @Override

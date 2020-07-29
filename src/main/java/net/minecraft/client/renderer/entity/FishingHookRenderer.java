@@ -63,7 +63,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             double u;
             double v;
             float w;
-            if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.thirdPersonView <= 0)
+            if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson())
                 && player == Minecraft.getInstance().player) {
                 double s = this.entityRenderDispatcher.options.fov;
                 s /= 100.0;

@@ -11,7 +11,6 @@ import java.io.PrintStream;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -126,11 +125,6 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     @Override
-    public Collection<ResourceLocation> listResources(ResourceLocation resourceLocation, Predicate<String> predicate) {
-        return Objects.equals(resourceLocation.getNamespace(), this.namespace) ? this.listResources(resourceLocation.getPath(), predicate) : ImmutableSet.of();
-    }
-
-    @Override
     public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
         List<ResourceLocation> list = Lists.newArrayList();
 
@@ -142,14 +136,14 @@ public class FallbackResourceManager implements ResourceManager {
         return list;
     }
 
-    static ResourceLocation getMetadataLocation(ResourceLocation resourceLocation) {
-        return new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath() + ".mcmeta");
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Stream<PackResources> listPacks() {
         return this.fallbacks.stream();
+    }
+
+    static ResourceLocation getMetadataLocation(ResourceLocation resourceLocation) {
+        return new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath() + ".mcmeta");
     }
 
     static class LeakedResourceWarningInputStream extends FilterInputStream {

@@ -128,7 +128,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        Node node = path.last();
+        Node node = path.getEndNode();
         if (node == null) {
             return false;
         }
