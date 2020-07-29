@@ -1138,13 +1138,12 @@ public abstract class Mob extends LivingEntity {
     }
 
     @Nullable
-    protected <T extends Mob> T convertTo(EntityType<T> entityType) {
+    public <T extends Mob> T convertTo(EntityType<T> entityType, boolean bl) {
         if (this.removed) {
             return null;
         } else {
             T mob = (Mob)entityType.create(this.level);
             mob.copyPosition(this);
-            mob.setCanPickUpLoot(this.canPickUpLoot());
             mob.setBaby(this.isBaby());
             mob.setNoAi(this.isNoAi());
             if (this.hasCustomName()) {
@@ -1157,20 +1156,29 @@ public abstract class Mob extends LivingEntity {
             }
 
             mob.setInvulnerable(this.isInvulnerable());
-            EquipmentSlot[] var3 = EquipmentSlot.values();
-            int var4 = var3.length;
+            if (bl) {
+                mob.setCanPickUpLoot(this.canPickUpLoot());
+                EquipmentSlot[] var4 = EquipmentSlot.values();
+                int var5 = var4.length;
 
-            for(int var5 = 0; var5 < var4; ++var5) {
-                EquipmentSlot equipmentSlot = var3[var5];
-                ItemStack itemStack = this.getItemBySlot(equipmentSlot);
-                if (!itemStack.isEmpty()) {
-                    mob.setItemSlot(equipmentSlot, itemStack.copy());
-                    mob.setDropChance(equipmentSlot, this.getEquipmentDropChance(equipmentSlot));
-                    itemStack.setCount(0);
+                for(int var6 = 0; var6 < var5; ++var6) {
+                    EquipmentSlot equipmentSlot = var4[var6];
+                    ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+                    if (!itemStack.isEmpty()) {
+                        mob.setItemSlot(equipmentSlot, itemStack.copy());
+                        mob.setDropChance(equipmentSlot, this.getEquipmentDropChance(equipmentSlot));
+                        itemStack.setCount(0);
+                    }
                 }
             }
 
             this.level.addFreshEntity(mob);
+            if (this.isPassenger()) {
+                Entity entity = this.getVehicle();
+                this.stopRiding();
+                mob.startRiding(entity, true);
+            }
+
             this.remove();
             return mob;
         }

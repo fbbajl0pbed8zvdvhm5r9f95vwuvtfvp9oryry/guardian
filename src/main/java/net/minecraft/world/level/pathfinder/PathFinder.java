@@ -100,9 +100,9 @@ public class PathFinder {
 
         Optional<Path> optional = !set3.isEmpty() ? set3.stream().map((targetx) -> {
             return this.reconstructPath(targetx.getBestNode(), (BlockPos)map.get(targetx), true);
-        }).min(Comparator.comparingInt(Path::getSize)) : set.stream().map((targetx) -> {
+        }).min(Comparator.comparingInt(Path::getNodeCount)) : set.stream().map((targetx) -> {
             return this.reconstructPath(targetx.getBestNode(), (BlockPos)map.get(targetx), false);
-        }).min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getSize));
+        }).min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         if (!optional.isPresent()) {
             return null;
         } else {

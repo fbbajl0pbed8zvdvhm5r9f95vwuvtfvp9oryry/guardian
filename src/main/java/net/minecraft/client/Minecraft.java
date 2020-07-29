@@ -1501,15 +1501,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private void handleKeybinds() {
         for(; this.options.keyTogglePerspective.consumeClick(); this.levelRenderer.needsUpdate()) {
-            ++this.options.thirdPersonView;
-            if (this.options.thirdPersonView > 2) {
-                this.options.thirdPersonView = 0;
-            }
-
-            if (this.options.thirdPersonView == 0) {
-                this.gameRenderer.checkEntityPostEffect(this.getCameraEntity());
-            } else if (this.options.thirdPersonView == 1) {
-                this.gameRenderer.checkEntityPostEffect((Entity)null);
+            CameraType cameraType = this.options.getCameraType();
+            this.options.setCameraType(this.options.getCameraType().cycle());
+            if (cameraType.isFirstPerson() != this.options.getCameraType().isFirstPerson()) {
+                this.gameRenderer.checkEntityPostEffect(this.options.getCameraType().isFirstPerson() ? this.getCameraEntity() : null);
             }
         }
 
@@ -1572,7 +1567,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.gameMode.releaseUsingItem(this.player);
             }
 
-            label113:
+            label111:
             while(true) {
                 if (!this.options.keyAttack.consumeClick()) {
                     while(this.options.keyUse.consumeClick()) {
@@ -1582,7 +1577,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                         if (this.options.keyPickItem.consumeClick()) {
                             continue;
                         }
-                        break label113;
+                        break label111;
                     }
                 }
             }

@@ -1965,6 +1965,38 @@ public abstract class Player extends LivingEntity {
         return this.abilities.flying || super.shouldRemoveSoulSpeed(blockState);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3 getRopeHoldPosition(float f) {
+        double d = 0.22 * (this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0);
+        float g = Mth.lerp(f * 0.5F, this.xRot, this.xRotO) * 0.017453292F;
+        float h = Mth.lerp(f, this.yBodyRotO, this.yBodyRot) * 0.017453292F;
+        double e;
+        if (!this.isFallFlying() && !this.isAutoSpinAttack()) {
+            if (this.isVisuallySwimming()) {
+                return this.getPosition(f).add((new Vec3(d, 0.2, -0.15)).xRot(-g).yRot(-h));
+            } else {
+                double n = this.getBoundingBox().getYsize() - 1.0;
+                e = this.isCrouching() ? -0.2 : 0.07;
+                return this.getPosition(f).add((new Vec3(d, n, e)).yRot(-h));
+            }
+        } else {
+            Vec3 vec3 = this.getViewVector(f);
+            Vec3 vec32 = this.getDeltaMovement();
+            e = Entity.getHorizontalDistanceSqr(vec32);
+            double i = Entity.getHorizontalDistanceSqr(vec3);
+            float m;
+            if (e > 0.0 && i > 0.0) {
+                double j = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(e * i);
+                double k = vec32.x * vec3.z - vec32.z * vec3.x;
+                m = (float)(Math.signum(k) * Math.acos(j));
+            } else {
+                m = 0.0F;
+            }
+
+            return this.getPosition(f).add((new Vec3(d, -0.11, 0.85)).zRot(-m).xRot(-g).yRot(-h));
+        }
+    }
+
     static {
         POSES = ImmutableMap.builder().put(Pose.STANDING, STANDING_DIMENSIONS).put(Pose.SLEEPING, SLEEPING_DIMENSIONS).put(Pose.FALL_FLYING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SWIMMING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.CROUCHING, EntityDimensions.scalable(0.6F, 1.5F)).put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
         DATA_PLAYER_ABSORPTION_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT);

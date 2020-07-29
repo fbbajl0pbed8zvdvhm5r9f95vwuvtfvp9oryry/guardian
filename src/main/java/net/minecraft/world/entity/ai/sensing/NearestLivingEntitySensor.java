@@ -9,13 +9,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.phys.AABB;
 
 public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
-    private static final TargetingConditions TARGETING = (new TargetingConditions()).range(16.0).allowSameTeam().allowNonAttackable();
-
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        List<LivingEntity> list = serverLevel.getEntitiesOfClass(LivingEntity.class, livingEntity.getBoundingBox().inflate(16.0, 16.0, 16.0), (livingEntity2) -> {
+        AABB aABB = livingEntity.getBoundingBox().inflate(16.0, 16.0, 16.0);
+        List<LivingEntity> list = serverLevel.getEntitiesOfClass(LivingEntity.class, aABB, (livingEntity2) -> {
             return livingEntity2 != livingEntity && livingEntity2.isAlive();
         });
         livingEntity.getClass();
@@ -23,7 +22,7 @@ public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
         Brain<?> brain = livingEntity.getBrain();
         brain.setMemory(MemoryModuleType.LIVING_ENTITIES, (Object)list);
         brain.setMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES, list.stream().filter((livingEntity2) -> {
-            return TARGETING.test(livingEntity, livingEntity2);
+            return isEntityTargetable(livingEntity, livingEntity2);
         }).collect(Collectors.toList()));
     }
 

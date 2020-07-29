@@ -105,7 +105,6 @@ public class WorldGenSettings {
     public static MappedRegistry<LevelStem> withOverworld(MappedRegistry<LevelStem> mappedRegistry, Supplier<DimensionType> supplier, ChunkGenerator chunkGenerator) {
         MappedRegistry<LevelStem> mappedRegistry2 = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
         mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(supplier, chunkGenerator));
-        mappedRegistry2.setPersistent(LevelStem.OVERWORLD);
         Iterator var4 = mappedRegistry.entrySet().iterator();
 
         while(var4.hasNext()) {
@@ -113,9 +112,6 @@ public class WorldGenSettings {
             ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
                 mappedRegistry2.register(resourceKey, entry.getValue());
-                if (mappedRegistry.persistent(resourceKey)) {
-                    mappedRegistry2.setPersistent(resourceKey);
-                }
             }
         }
 
@@ -221,29 +217,26 @@ public class WorldGenSettings {
     @Environment(EnvType.CLIENT)
     public WorldGenSettings withSeed(boolean bl, OptionalLong optionalLong) {
         long l = optionalLong.orElse(this.seed);
-        MappedRegistry mappedRegistry;
+        MappedRegistry mappedRegistry2;
         if (optionalLong.isPresent()) {
-            mappedRegistry = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+            mappedRegistry2 = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
             long m = optionalLong.getAsLong();
             Iterator var9 = this.dimensions.entrySet().iterator();
 
             while(var9.hasNext()) {
                 Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var9.next();
                 ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
-                mappedRegistry.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)));
-                if (this.dimensions.persistent(resourceKey)) {
-                    mappedRegistry.setPersistent(resourceKey);
-                }
+                mappedRegistry2.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)));
             }
         } else {
-            mappedRegistry = this.dimensions;
+            mappedRegistry2 = this.dimensions;
         }
 
         WorldGenSettings worldGenSettings2;
         if (this.isDebug()) {
-            worldGenSettings2 = new WorldGenSettings(l, false, false, mappedRegistry);
+            worldGenSettings2 = new WorldGenSettings(l, false, false, mappedRegistry2);
         } else {
-            worldGenSettings2 = new WorldGenSettings(l, this.generateFeatures(), this.generateBonusChest() && !bl, mappedRegistry);
+            worldGenSettings2 = new WorldGenSettings(l, this.generateFeatures(), this.generateBonusChest() && !bl, mappedRegistry2);
         }
 
         return worldGenSettings2;

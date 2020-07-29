@@ -54,6 +54,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final Ingredient FOOD_ITEMS;
@@ -439,6 +440,11 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     public void performRangedAttack(LivingEntity livingEntity, float f) {
         this.spit(livingEntity);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, 0.75 * (double)this.getEyeHeight(), (double)this.getBbWidth() * 0.5);
     }
 
     static {

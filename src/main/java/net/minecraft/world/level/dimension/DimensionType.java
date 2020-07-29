@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.io.File;
 import java.util.Optional;
@@ -35,7 +34,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
 public class DimensionType {
-    public static final MapCodec<DimensionType> DIRECT_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+    public static final Codec<DimensionType> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Codec.LONG.optionalFieldOf("fixed_time").xmap((optional) -> {
             return (OptionalLong)optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
         }, (optionalLong) -> {
@@ -169,8 +168,6 @@ public class DimensionType {
         mappedRegistry.register(LevelStem.END, new LevelStem(() -> {
             return DEFAULT_END;
         }, defaultEndGenerator(l)));
-        mappedRegistry.setPersistent(LevelStem.NETHER);
-        mappedRegistry.setPersistent(LevelStem.END);
         return mappedRegistry;
     }
 

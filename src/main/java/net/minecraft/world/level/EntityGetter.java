@@ -3,7 +3,6 @@ package net.minecraft.world.level;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -72,17 +71,25 @@ public interface EntityGetter {
         } else {
             AABB aABB2 = aABB.inflate(1.0E-7);
             return this.getEntities(entity, aABB2, predicate.and((entity2) -> {
-                return entity == null || !entity.isPassengerOfSameVehicle(entity2);
-            })).stream().flatMap((entity2) -> {
-                if (entity != null) {
-                    AABB aABB2x = entity.getCollideAgainstBox(entity2);
-                    if (aABB2x != null && aABB2x.intersects(aABB2)) {
-                        return Stream.of(entity2.getCollideBox(), aABB2x);
+                boolean var10000;
+                label25: {
+                    if (entity2.getBoundingBox().intersects(aABB2)) {
+                        if (entity == null) {
+                            if (entity2.canBeCollidedWith()) {
+                                break label25;
+                            }
+                        } else if (entity.canCollideWith(entity2)) {
+                            break label25;
+                        }
                     }
+
+                    var10000 = false;
+                    return var10000;
                 }
 
-                return Stream.of(entity2.getCollideBox());
-            }).filter(Objects::nonNull).map(Shapes::create);
+                var10000 = true;
+                return var10000;
+            })).stream().map(Entity::getBoundingBox).map(Shapes::create);
         }
     }
 

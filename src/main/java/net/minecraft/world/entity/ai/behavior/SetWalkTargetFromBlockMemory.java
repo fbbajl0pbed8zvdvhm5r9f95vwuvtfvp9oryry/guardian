@@ -39,24 +39,26 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
     protected void start(ServerLevel serverLevel, Villager villager, long l) {
         Brain<?> brain = villager.getBrain();
         brain.getMemory(this.memoryType).ifPresent((globalPos) -> {
-            if (this.tiredOfTryingToFindTarget(serverLevel, villager)) {
+            if (!this.wrongDimension(serverLevel, globalPos) && !this.tiredOfTryingToFindTarget(serverLevel, villager)) {
+                if (this.tooFar(villager, globalPos)) {
+                    Vec3 vec3 = null;
+                    int i = 0;
+
+                    for(int j = true; i < 1000 && (vec3 == null || this.tooFar(villager, GlobalPos.of(serverLevel.dimension(), new BlockPos(vec3)))); ++i) {
+                        vec3 = RandomPos.getPosTowards(villager, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()));
+                    }
+
+                    if (i == 1000) {
+                        this.dropPOI(villager, l);
+                        return;
+                    }
+
+                    brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(vec3, this.speedModifier, this.closeEnoughDist)));
+                } else if (!this.closeEnough(serverLevel, villager, globalPos)) {
+                    brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(globalPos.pos(), this.speedModifier, this.closeEnoughDist)));
+                }
+            } else {
                 this.dropPOI(villager, l);
-            } else if (this.tooFar(serverLevel, villager, globalPos)) {
-                Vec3 vec3 = null;
-                int i = 0;
-
-                for(int j = true; i < 1000 && (vec3 == null || this.tooFar(serverLevel, villager, GlobalPos.of(serverLevel.dimension(), new BlockPos(vec3)))); ++i) {
-                    vec3 = RandomPos.getPosTowards(villager, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()));
-                }
-
-                if (i == 1000) {
-                    this.dropPOI(villager, l);
-                    return;
-                }
-
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(vec3, this.speedModifier, this.closeEnoughDist)));
-            } else if (!this.closeEnough(serverLevel, villager, globalPos)) {
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(globalPos.pos(), this.speedModifier, this.closeEnoughDist)));
             }
 
         });
@@ -71,8 +73,12 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
         }
     }
 
-    private boolean tooFar(ServerLevel serverLevel, Villager villager, GlobalPos globalPos) {
-        return globalPos.dimension() != serverLevel.dimension() || globalPos.pos().distManhattan(villager.blockPosition()) > this.tooFarDistance;
+    private boolean tooFar(Villager villager, GlobalPos globalPos) {
+        return globalPos.pos().distManhattan(villager.blockPosition()) > this.tooFarDistance;
+    }
+
+    private boolean wrongDimension(ServerLevel serverLevel, GlobalPos globalPos) {
+        return globalPos.dimension() != serverLevel.dimension();
     }
 
     private boolean closeEnough(ServerLevel serverLevel, Villager villager, GlobalPos globalPos) {

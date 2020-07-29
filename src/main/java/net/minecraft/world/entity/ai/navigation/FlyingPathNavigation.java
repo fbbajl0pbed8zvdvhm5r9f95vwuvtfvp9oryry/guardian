@@ -44,16 +44,16 @@ public class FlyingPathNavigation extends PathNavigation {
             Vec3 vec32;
             if (this.canUpdatePath()) {
                 this.followThePath();
-            } else if (this.path != null && this.path.getIndex() < this.path.getSize()) {
-                vec32 = this.path.getPos(this.mob, this.path.getIndex());
+            } else if (this.path != null && !this.path.isDone()) {
+                vec32 = this.path.getNextEntityPos(this.mob);
                 if (Mth.floor(this.mob.getX()) == Mth.floor(vec32.x) && Mth.floor(this.mob.getY()) == Mth.floor(vec32.y) && Mth.floor(this.mob.getZ()) == Mth.floor(vec32.z)) {
-                    this.path.setIndex(this.path.getIndex() + 1);
+                    this.path.advance();
                 }
             }
 
             DebugPackets.sendPathFindingPacket(this.level, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
-                vec32 = this.path.currentPos(this.mob);
+                vec32 = this.path.getNextEntityPos(this.mob);
                 this.mob.getMoveControl().setWantedPosition(vec32.x, vec32.y, vec32.z, this.speedModifier);
             }
         }

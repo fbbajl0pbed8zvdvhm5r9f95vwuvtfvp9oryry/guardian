@@ -921,11 +921,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
     }
 
-    @Nullable
-    public AABB getCollideBox() {
-        return null;
-    }
-
     public boolean fireImmune() {
         return this.getType().fireImmune();
     }
@@ -1306,6 +1301,14 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.level.clip(new ClipContext(vec3, vec33, ClipContext.Block.OUTLINE, bl ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, this));
     }
 
+    @Environment(EnvType.CLIENT)
+    public final Vec3 getPosition(float f) {
+        double d = Mth.lerp((double)f, this.xo, this.getX());
+        double e = Mth.lerp((double)f, this.yo, this.getY());
+        double g = Mth.lerp((double)f, this.zo, this.getZ());
+        return new Vec3(d, e, g);
+    }
+
     public boolean isPickable() {
         return false;
     }
@@ -1319,6 +1322,17 @@ public abstract class Entity implements Nameable, CommandSource {
             CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger((ServerPlayer)entity, this, damageSource);
         }
 
+    }
+
+    public boolean saveAsPassenger(CompoundTag compoundTag) {
+        String string = this.getEncodeId();
+        if (!this.removed && string != null) {
+            compoundTag.putString("id", string);
+            this.saveWithoutId(compoundTag);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1339,17 +1353,6 @@ public abstract class Entity implements Nameable, CommandSource {
 
         e *= 64.0 * viewScale;
         return d < e * e;
-    }
-
-    public boolean saveAsPassenger(CompoundTag compoundTag) {
-        String string = this.getEncodeId();
-        if (!this.removed && string != null) {
-            compoundTag.putString("id", string);
-            this.saveWithoutId(compoundTag);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean save(CompoundTag compoundTag) {
@@ -1601,9 +1604,12 @@ public abstract class Entity implements Nameable, CommandSource {
         return InteractionResult.PASS;
     }
 
-    @Nullable
-    public AABB getCollideAgainstBox(Entity entity) {
-        return null;
+    public boolean canCollideWith(Entity entity) {
+        return entity.canBeCollidedWith() && !this.isPassengerOfSameVehicle(entity);
+    }
+
+    public boolean canBeCollidedWith() {
+        return false;
     }
 
     public void rideTick() {
@@ -2859,6 +2865,11 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public void checkDespawn() {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3 getRopeHoldPosition(float f) {
+        return this.getPosition(f).add(0.0, (double)this.eyeHeight * 0.7, 0.0);
     }
 
     static {

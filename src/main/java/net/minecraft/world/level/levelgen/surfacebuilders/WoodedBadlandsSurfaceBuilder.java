@@ -21,7 +21,10 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         int n = i & 15;
         int o = j & 15;
         BlockState blockState3 = WHITE_TERRACOTTA;
-        BlockState blockState4 = biome.getSurfaceBuilderConfig().getUnderMaterial();
+        SurfaceBuilderConfiguration surfaceBuilderConfiguration = biome.getGenerationSettings().getSurfaceBuilderConfig();
+        BlockState blockState4 = surfaceBuilderConfiguration.getUnderMaterial();
+        BlockState blockState5 = surfaceBuilderConfiguration.getTopMaterial();
+        BlockState blockState6 = blockState4;
         int p = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
         int q = -1;
@@ -32,18 +35,18 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         for(int s = k; s >= 0; --s) {
             if (r < 15) {
                 mutableBlockPos.set(n, s, o);
-                BlockState blockState5 = chunkAccess.getBlockState(mutableBlockPos);
-                if (blockState5.isAir()) {
+                BlockState blockState7 = chunkAccess.getBlockState(mutableBlockPos);
+                if (blockState7.isAir()) {
                     q = -1;
-                } else if (blockState5.is(blockState.getBlock())) {
+                } else if (blockState7.is(blockState.getBlock())) {
                     if (q == -1) {
                         bl2 = false;
                         if (p <= 0) {
                             blockState3 = Blocks.AIR.defaultBlockState();
-                            blockState4 = blockState;
+                            blockState6 = blockState;
                         } else if (s >= l - 4 && s <= l + 1) {
                             blockState3 = WHITE_TERRACOTTA;
-                            blockState4 = biome.getSurfaceBuilderConfig().getUnderMaterial();
+                            blockState6 = blockState4;
                         }
 
                         if (s < l && (blockState3 == null || blockState3.isAir())) {
@@ -59,25 +62,25 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                                     chunkAccess.setBlockState(mutableBlockPos, Blocks.GRASS_BLOCK.defaultBlockState(), false);
                                 }
                             } else if (s > l + 3 + p) {
-                                BlockState blockState8;
+                                BlockState blockState10;
                                 if (s >= 64 && s <= 127) {
                                     if (bl) {
-                                        blockState8 = TERRACOTTA;
+                                        blockState10 = TERRACOTTA;
                                     } else {
-                                        blockState8 = this.getBand(i, s, j);
+                                        blockState10 = this.getBand(i, s, j);
                                     }
                                 } else {
-                                    blockState8 = ORANGE_TERRACOTTA;
+                                    blockState10 = ORANGE_TERRACOTTA;
                                 }
 
-                                chunkAccess.setBlockState(mutableBlockPos, blockState8, false);
+                                chunkAccess.setBlockState(mutableBlockPos, blockState10, false);
                             } else {
-                                chunkAccess.setBlockState(mutableBlockPos, biome.getSurfaceBuilderConfig().getTopMaterial(), false);
+                                chunkAccess.setBlockState(mutableBlockPos, blockState5, false);
                                 bl2 = true;
                             }
                         } else {
-                            chunkAccess.setBlockState(mutableBlockPos, blockState4, false);
-                            if (blockState4 == WHITE_TERRACOTTA) {
+                            chunkAccess.setBlockState(mutableBlockPos, blockState6, false);
+                            if (blockState6 == WHITE_TERRACOTTA) {
                                 chunkAccess.setBlockState(mutableBlockPos, ORANGE_TERRACOTTA, false);
                             }
                         }

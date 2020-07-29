@@ -140,13 +140,15 @@ public class Options {
     private final File optionsFile;
     public Difficulty difficulty;
     public boolean hideGui;
-    public int thirdPersonView;
+    private CameraType cameraType;
     public boolean renderDebug;
     public boolean renderDebugCharts;
     public boolean renderFpsChart;
     public String lastMpIp;
     public boolean smoothCamera;
     public double fov;
+    public float screenEffectScale;
+    public float fovEffectScale;
     public double gamma;
     public int guiScale;
     public ParticleStatus particles;
@@ -224,8 +226,11 @@ public class Options {
         this.keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
         this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keyShift, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapOffhand, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
         this.difficulty = Difficulty.NORMAL;
+        this.cameraType = CameraType.FIRST_PERSON;
         this.lastMpIp = "";
         this.fov = 70.0;
+        this.screenEffectScale = 1.0F;
+        this.fovEffectScale = 1.0F;
         this.particles = ParticleStatus.ALL;
         this.narratorStatus = NarratorStatus.OFF;
         this.languageCode = "en_us";
@@ -396,6 +401,14 @@ public class Options {
 
                     if ("fov".equals(string)) {
                         this.fov = (double)(readFloat(string2) * 40.0F + 70.0F);
+                    }
+
+                    if ("screenEffectScale".equals(string)) {
+                        this.screenEffectScale = readFloat(string2);
+                    }
+
+                    if ("fovEffectScale".equals(string)) {
+                        this.fovEffectScale = readFloat(string2);
                     }
 
                     if ("gamma".equals(string)) {
@@ -680,6 +693,8 @@ public class Options {
                 printWriter.println("toggleSprint:" + this.toggleSprint);
                 printWriter.println("mouseSensitivity:" + this.sensitivity);
                 printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
+                printWriter.println("screenEffectScale:" + this.screenEffectScale);
+                printWriter.println("fovEffectScale:" + this.fovEffectScale);
                 printWriter.println("gamma:" + this.gamma);
                 printWriter.println("renderDistance:" + this.renderDistance);
                 printWriter.println("entityDistanceScaling:" + this.entityDistanceScaling);
@@ -868,6 +883,14 @@ public class Options {
             packRepository.setSelected(set);
             return;
         }
+    }
+
+    public CameraType getCameraType() {
+        return this.cameraType;
+    }
+
+    public void setCameraType(CameraType cameraType) {
+        this.cameraType = cameraType;
     }
 }
 

@@ -1,18 +1,25 @@
 package net.minecraft.core;
 
+import com.google.common.base.Predicate;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Sets;
-import com.mojang.datafixers.util.Pair;
+import com.google.common.collect.Iterators;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -21,38 +28,50 @@ import net.minecraft.Util;
 import net.minecraft.resources.RegistryDataPackCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class MappedRegistry<T> extends WritableRegistry<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
-    protected final CrudeIncrementalIntIdentityHashBiMap<T> map = new CrudeIncrementalIntIdentityHashBiMap(256);
-    protected final BiMap<ResourceLocation, T> storage = HashBiMap.create();
-    private final BiMap<ResourceKey<T>, T> keyStorage = HashBiMap.create();
-    private final Set<ResourceKey<T>> persistent = Sets.newIdentityHashSet();
+    private final ObjectList<T> byId = new ObjectArrayList(256);
+    private final Object2IntMap<T> toId = new Object2IntOpenCustomHashMap(Util.identityStrategy());
+    private final BiMap<ResourceLocation, T> storage;
+    private final BiMap<ResourceKey<T>, T> keyStorage;
     protected Object[] randomCache;
     private int nextId;
 
     public MappedRegistry(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle) {
         super(resourceKey, lifecycle);
+        this.toId.defaultReturnValue(-1);
+        this.storage = HashBiMap.create();
+        this.keyStorage = HashBiMap.create();
     }
 
-    public static <T> MapCodec<Pair<ResourceKey<T>, T>> withName(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
-        return Codec.mapPair(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name"), mapCodec);
-    }
-
-    public static <T> MapCodec<Pair<Pair<ResourceKey<T>, Integer>, T>> withNameAndId(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
-        return Codec.mapPair(Codec.mapPair(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name"), Codec.INT.fieldOf("id")), mapCodec);
+    public static <T> MapCodec<RegistryEntry<T>> withNameAndId(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
+        return RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name").forGetter((registryEntry) -> {
+                return registryEntry.key;
+            }), Codec.INT.fieldOf("id").forGetter((registryEntry) -> {
+                return registryEntry.id;
+            }), mapCodec.forGetter((registryEntry) -> {
+                return registryEntry.value;
+            })).apply(instance, (Function3)(RegistryEntry::new));
+        });
     }
 
     public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object) {
-        this.map.addMapping(object, i);
+        return this.registerMapping(i, resourceKey, object, true);
+    }
+
+    private <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object, boolean bl) {
         Validate.notNull(resourceKey);
         Validate.notNull(object);
+        this.byId.size(Math.max(this.byId.size(), i + 1));
+        this.byId.set(i, object);
+        this.toId.put(object, i);
         this.randomCache = null;
-        if (this.keyStorage.containsKey(resourceKey)) {
+        if (bl && this.keyStorage.containsKey(resourceKey)) {
             LOGGER.debug((String)"Adding duplicate key '{}' to registry", (Object)resourceKey);
         }
 
@@ -73,6 +92,21 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.registerMapping(this.nextId, resourceKey, object);
     }
 
+    public <V extends T> V registerOrOverride(ResourceKey<T> resourceKey, V object) {
+        Validate.notNull(resourceKey);
+        Validate.notNull(object);
+        T object2 = this.keyStorage.get(resourceKey);
+        int j;
+        if (object2 == null) {
+            j = this.nextId;
+        } else {
+            j = this.toId.getInt(object2);
+            this.toId.removeInt(object2);
+        }
+
+        return this.registerMapping(j, resourceKey, object, false);
+    }
+
     @Nullable
     public ResourceLocation getKey(T object) {
         return (ResourceLocation)this.storage.inverse().get(object);
@@ -83,7 +117,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     public int getId(@Nullable T object) {
-        return this.map.getId(object);
+        return this.toId.getInt(object);
     }
 
     @Nullable
@@ -93,11 +127,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
     @Nullable
     public T byId(int i) {
-        return this.map.byId(i);
+        return i >= 0 && i < this.byId.size() ? this.byId.get(i) : null;
     }
 
     public Iterator<T> iterator() {
-        return this.map.iterator();
+        return Iterators.filter(this.byId.iterator(), (Predicate)(Objects::nonNull));
     }
 
     @Nullable
@@ -131,61 +165,54 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.storage.containsKey(resourceLocation);
     }
 
-    public boolean containsId(int i) {
-        return this.map.contains(i);
-    }
-
-    public boolean persistent(ResourceKey<T> resourceKey) {
-        return this.persistent.contains(resourceKey);
-    }
-
-    public void setPersistent(ResourceKey<T> resourceKey) {
-        this.persistent.add(resourceKey);
-    }
-
-    public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
-        return withNameAndId(resourceKey, mapCodec).codec().listOf().xmap((list) -> {
+    public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Codec<T> codec) {
+        return withNameAndId(resourceKey, codec.fieldOf("element")).codec().listOf().xmap((list) -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
             Iterator var4 = list.iterator();
 
             while(var4.hasNext()) {
-                Pair<Pair<ResourceKey<T>, Integer>, T> pair = (Pair)var4.next();
-                mappedRegistry.registerMapping((Integer)((Pair)pair.getFirst()).getSecond(), (ResourceKey)((Pair)pair.getFirst()).getFirst(), pair.getSecond());
+                RegistryEntry<T> registryEntry = (RegistryEntry)var4.next();
+                mappedRegistry.registerMapping(registryEntry.id, registryEntry.key, registryEntry.value);
             }
 
             return mappedRegistry;
         }, (mappedRegistry) -> {
-            ImmutableList.Builder<Pair<Pair<ResourceKey<T>, Integer>, T>> builder = ImmutableList.builder();
-            Iterator var2 = mappedRegistry.map.iterator();
+            ImmutableList.Builder<RegistryEntry<T>> builder = ImmutableList.builder();
+            Iterator var2 = mappedRegistry.iterator();
 
             while(var2.hasNext()) {
                 T object = var2.next();
-                builder.add((Object)Pair.of(Pair.of(mappedRegistry.getResourceKey(object).get(), mappedRegistry.getId(object)), object));
+                builder.add((Object)(new RegistryEntry((ResourceKey)mappedRegistry.getResourceKey(object).get(), mappedRegistry.getId(object), object)));
             }
 
             return builder.build();
         });
     }
 
-    public static <T> Codec<MappedRegistry<T>> dataPackCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
-        return RegistryDataPackCodec.create(resourceKey, lifecycle, mapCodec);
+    public static <T> Codec<MappedRegistry<T>> dataPackCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Codec<T> codec) {
+        return RegistryDataPackCodec.create(resourceKey, lifecycle, codec);
     }
 
-    public static <T> Codec<MappedRegistry<T>> directCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, MapCodec<T> mapCodec) {
-        return Codec.unboundedMap(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location), mapCodec.codec()).xmap((map) -> {
+    public static <T> Codec<MappedRegistry<T>> directCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Codec<T> codec) {
+        return Codec.unboundedMap(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location), codec).xmap((map) -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
-            map.forEach((resourceKeyx, object) -> {
-                mappedRegistry.registerMapping(mappedRegistry.nextId, resourceKeyx, object);
-                mappedRegistry.setPersistent(resourceKeyx);
-            });
+            map.forEach(mappedRegistry::register);
             return mappedRegistry;
         }, (mappedRegistry) -> {
-            ImmutableMap.Builder<ResourceKey<T>, T> builder = ImmutableMap.builder();
-            mappedRegistry.keyStorage.entrySet().stream().filter((entry) -> {
-                return mappedRegistry.persistent((ResourceKey)entry.getKey());
-            }).forEach(builder::put);
-            return builder.build();
+            return ImmutableMap.copyOf((Map)mappedRegistry.keyStorage);
         });
+    }
+
+    public static class RegistryEntry<T> {
+        public final ResourceKey<T> key;
+        public final int id;
+        public final T value;
+
+        public RegistryEntry(ResourceKey<T> resourceKey, int i, T object) {
+            this.key = resourceKey;
+            this.id = i;
+            this.value = object;
+        }
     }
 }
 

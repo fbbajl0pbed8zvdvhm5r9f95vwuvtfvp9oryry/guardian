@@ -12,26 +12,23 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 
 public class PlayerSensor extends Sensor<LivingEntity> {
-    private static final TargetingConditions TARGETING = (new TargetingConditions()).range(16.0).allowSameTeam().allowNonAttackable();
-
     public Set<MemoryModuleType<?>> requires() {
         return ImmutableSet.of(MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER);
     }
 
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
         Stream var10000 = serverLevel.players().stream().filter(EntitySelector.NO_SPECTATORS).filter((serverPlayer) -> {
-            return livingEntity.distanceToSqr(serverPlayer) < 256.0;
+            return livingEntity.closerThan(serverPlayer, 16.0);
         });
         livingEntity.getClass();
         List<Player> list = (List)var10000.sorted(Comparator.comparingDouble(livingEntity::distanceToSqr)).collect(Collectors.toList());
         Brain<?> brain = livingEntity.getBrain();
         brain.setMemory(MemoryModuleType.NEAREST_PLAYERS, (Object)list);
         List<Player> list2 = (List)list.stream().filter((player) -> {
-            return TARGETING.test(livingEntity, player);
+            return isEntityTargetable(livingEntity, player);
         }).collect(Collectors.toList());
         brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER, (Object)(list2.isEmpty() ? null : (Player)list2.get(0)));
         Optional<Player> optional = list2.stream().filter(EntitySelector.ATTACK_ALLOWED).findFirst();

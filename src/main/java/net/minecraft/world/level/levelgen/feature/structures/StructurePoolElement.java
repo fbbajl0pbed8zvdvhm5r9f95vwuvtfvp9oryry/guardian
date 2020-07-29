@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen.feature.structures;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -11,6 +10,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -20,7 +20,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public abstract class StructurePoolElement {
@@ -73,28 +73,32 @@ public abstract class StructurePoolElement {
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
         return (projection) -> {
-            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), ImmutableList::of, projection);
+            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
+                return ProcessorLists.EMPTY;
+            }, projection);
         };
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, ImmutableList<StructureProcessor> immutableList) {
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, StructureProcessorList structureProcessorList) {
         return (projection) -> {
             return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
-                return immutableList;
+                return structureProcessorList;
             }, projection);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
         return (projection) -> {
-            return new SinglePoolElement(Either.left(new ResourceLocation(string)), ImmutableList::of, projection);
+            return new SinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
+                return ProcessorLists.EMPTY;
+            }, projection);
         };
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, ImmutableList<StructureProcessor> immutableList) {
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, StructureProcessorList structureProcessorList) {
         return (projection) -> {
             return new SinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
-                return immutableList;
+                return structureProcessorList;
             }, projection);
         };
     }

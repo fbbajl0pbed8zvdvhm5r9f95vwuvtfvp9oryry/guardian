@@ -19,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.data.worldgen.Features;
 import net.minecraft.data.worldgen.StructureFeatures;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -146,32 +147,33 @@ public class FlatLevelGeneratorSettings {
 
     public Biome getBiomeFromSettings() {
         Biome biome = this.getBiome();
-        Biome biome2 = new Biome((new Biome.BiomeBuilder()).surfaceBuilder(biome.getSurfaceBuilder()).precipitation(biome.getPrecipitation()).biomeCategory(biome.getBiomeCategory()).depth(biome.getDepth()).scale(biome.getScale()).temperature(biome.getBaseTemperature()).downfall(biome.getDownfall()).specialEffects(biome.getSpecialEffects()).parent(biome.getParent()));
+        BiomeGenerationSettings biomeGenerationSettings = biome.getGenerationSettings();
+        BiomeGenerationSettings.Builder builder = (new BiomeGenerationSettings.Builder()).surfaceBuilder(biomeGenerationSettings.getSurfaceBuilder());
         if (this.addLakes) {
-            biome2.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_WATER);
-            biome2.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_LAVA);
+            builder.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_WATER);
+            builder.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_LAVA);
         }
 
-        Iterator var3 = this.structureSettings.structureConfig().entrySet().iterator();
+        Iterator var4 = this.structureSettings.structureConfig().entrySet().iterator();
 
-        while(var3.hasNext()) {
-            Map.Entry<StructureFeature<?>, StructureFeatureConfiguration> entry = (Map.Entry)var3.next();
-            biome2.addStructureStart(biome.withBiomeConfig((ConfiguredStructureFeature)STRUCTURE_FEATURES.get(entry.getKey())));
+        while(var4.hasNext()) {
+            Map.Entry<StructureFeature<?>, StructureFeatureConfiguration> entry = (Map.Entry)var4.next();
+            builder.addStructureStart(biomeGenerationSettings.withBiomeConfig((ConfiguredStructureFeature)STRUCTURE_FEATURES.get(entry.getKey())));
         }
 
         boolean bl = (!this.voidGen || biome == Biomes.THE_VOID) && this.decoration;
         int i;
         if (bl) {
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list = biome.features();
+            List<List<Supplier<ConfiguredFeature<?, ?>>>> list = biomeGenerationSettings.features();
 
             for(i = 0; i < list.size(); ++i) {
                 if (i != GenerationStep.Decoration.UNDERGROUND_STRUCTURES.ordinal() && i != GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal()) {
                     List<Supplier<ConfiguredFeature<?, ?>>> list2 = (List)list.get(i);
-                    Iterator var7 = list2.iterator();
+                    Iterator var8 = list2.iterator();
 
-                    while(var7.hasNext()) {
-                        Supplier<ConfiguredFeature<?, ?>> supplier = (Supplier)var7.next();
-                        biome2.addFeature(i, supplier);
+                    while(var8.hasNext()) {
+                        Supplier<ConfiguredFeature<?, ?>> supplier = (Supplier)var8.next();
+                        builder.addFeature(i, supplier);
                     }
                 }
             }
@@ -183,11 +185,11 @@ public class FlatLevelGeneratorSettings {
             BlockState blockState = blockStates[i];
             if (blockState != null && !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
                 this.layers[i] = null;
-                biome2.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(i, blockState)));
+                builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(i, blockState)));
             }
         }
 
-        return biome2;
+        return (new Biome.BiomeBuilder()).precipitation(biome.getPrecipitation()).biomeCategory(biome.getBiomeCategory()).depth(biome.getDepth()).scale(biome.getScale()).temperature(biome.getBaseTemperature()).downfall(biome.getDownfall()).specialEffects(biome.getSpecialEffects()).generationSettings(builder.build()).mobSpawnSettings(biome.getMobSettings()).parent(biome.getParent()).build();
     }
 
     public StructureSettings structureSettings() {

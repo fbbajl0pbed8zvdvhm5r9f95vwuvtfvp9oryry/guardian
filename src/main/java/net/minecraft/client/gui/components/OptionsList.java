@@ -43,6 +43,25 @@ public class OptionsList extends ContainerObjectSelectionList<Entry> {
         return super.getScrollbarPosition() + 32;
     }
 
+    @Nullable
+    public AbstractWidget findOption(Option option) {
+        Iterator var2 = this.children().iterator();
+
+        while(var2.hasNext()) {
+            Entry entry = (Entry)var2.next();
+            Iterator var4 = entry.children.iterator();
+
+            while(var4.hasNext()) {
+                AbstractWidget abstractWidget = (AbstractWidget)var4.next();
+                if (abstractWidget instanceof OptionButton && ((OptionButton)abstractWidget).getOption() == option) {
+                    return abstractWidget;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public Optional<AbstractWidget> getMouseOver(double d, double e) {
         Iterator var5 = this.children().iterator();
 

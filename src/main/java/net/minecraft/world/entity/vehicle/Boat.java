@@ -113,14 +113,16 @@ public class Boat extends Entity {
         this.entityData.define(DATA_ID_BUBBLE_TIME, 0);
     }
 
-    @Nullable
-    public AABB getCollideAgainstBox(Entity entity) {
-        return entity.isPushable() ? entity.getBoundingBox() : null;
+    public boolean canCollideWith(Entity entity) {
+        return canVehicleCollide(this, entity);
     }
 
-    @Nullable
-    public AABB getCollideBox() {
-        return this.getBoundingBox();
+    public static boolean canVehicleCollide(Entity entity, Entity entity2) {
+        return (entity2.canBeCollidedWith() || entity2.isPushable()) && !entity.isPassengerOfSameVehicle(entity2);
+    }
+
+    public boolean canBeCollidedWith() {
+        return true;
     }
 
     public boolean isPushable() {

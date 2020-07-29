@@ -1,9 +1,12 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,30 +35,27 @@ public class FireBlock extends BaseFireBlock {
     public static final BooleanProperty WEST;
     public static final BooleanProperty UP;
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION;
+    private static final VoxelShape UP_AABB;
+    private static final VoxelShape WEST_AABB;
+    private static final VoxelShape EAST_AABB;
+    private static final VoxelShape NORTH_AABB;
+    private static final VoxelShape SOUTH_AABB;
+    private final Map<BlockState, VoxelShape> shapesCache;
     private final Object2IntMap<Block> flameOdds = new Object2IntOpenHashMap();
     private final Object2IntMap<Block> burnOdds = new Object2IntOpenHashMap();
 
     public FireBlock(BlockBehaviour.Properties properties) {
         super(properties, 1.0F);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0)).setValue(NORTH, false)).setValue(EAST, false)).setValue(SOUTH, false)).setValue(WEST, false)).setValue(UP, false));
+        this.shapesCache = ImmutableMap.copyOf((Map)this.stateDefinition.getPossibleStates().stream().filter((blockState) -> {
+            return (Integer)blockState.getValue(AGE) == 0;
+        }).collect(Collectors.toMap(Function.identity(), FireBlock::calculateShape)));
     }
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return this.canSurvive(blockState, levelAccessor, blockPos) ? this.getStateWithAge(levelAccessor, blockPos, (Integer)blockState.getValue(AGE)) : Blocks.AIR.defaultBlockState();
-    }
-
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    private static VoxelShape calculateShape(BlockState blockState) {
         VoxelShape voxelShape = Shapes.empty();
         if ((Boolean)blockState.getValue(UP)) {
             voxelShape = UP_AABB;
-        }
-
-        if ((Boolean)blockState.getValue(WEST)) {
-            voxelShape = Shapes.or(voxelShape, WEST_AABB);
-        }
-
-        if ((Boolean)blockState.getValue(EAST)) {
-            voxelShape = Shapes.or(voxelShape, EAST_AABB);
         }
 
         if ((Boolean)blockState.getValue(NORTH)) {
@@ -66,7 +66,23 @@ public class FireBlock extends BaseFireBlock {
             voxelShape = Shapes.or(voxelShape, SOUTH_AABB);
         }
 
-        return voxelShape == Shapes.empty() ? DOWN_AABB : voxelShape;
+        if ((Boolean)blockState.getValue(EAST)) {
+            voxelShape = Shapes.or(voxelShape, EAST_AABB);
+        }
+
+        if ((Boolean)blockState.getValue(WEST)) {
+            voxelShape = Shapes.or(voxelShape, WEST_AABB);
+        }
+
+        return voxelShape.isEmpty() ? DOWN_AABB : voxelShape;
+    }
+
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        return this.canSurvive(blockState, levelAccessor, blockPos) ? this.getStateWithAge(levelAccessor, blockPos, (Integer)blockState.getValue(AGE)) : Blocks.AIR.defaultBlockState();
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return (VoxelShape)this.shapesCache.get(blockState.setValue(AGE, 0));
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
@@ -409,6 +425,11 @@ public class FireBlock extends BaseFireBlock {
         PROPERTY_BY_DIRECTION = (Map)PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream().filter((entry) -> {
             return entry.getKey() != Direction.DOWN;
         }).collect(Util.toMap());
+        UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
+        WEST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
+        EAST_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+        NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
+        SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     }
 }
 

@@ -78,11 +78,11 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (distanceToCamera(blockPos, d, e, g) <= 80.0F) {
             DebugRenderer.renderFilledBox((new AABB((double)((float)blockPos.getX() + 0.25F), (double)((float)blockPos.getY() + 0.25F), (double)blockPos.getZ() + 0.25, (double)((float)blockPos.getX() + 0.75F), (double)((float)blockPos.getY() + 0.75F), (double)((float)blockPos.getZ() + 0.75F))).move(-d, -e, -g), 0.0F, 1.0F, 0.0F, 0.5F);
 
-            for(k = 0; k < path.getSize(); ++k) {
-                node4 = path.get(k);
+            for(k = 0; k < path.getNodeCount(); ++k) {
+                node4 = path.getNode(k);
                 if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
-                    float h = k == path.getIndex() ? 1.0F : 0.0F;
-                    float j = k == path.getIndex() ? 0.0F : 1.0F;
+                    float h = k == path.getNextNodeIndex() ? 1.0F : 0.0F;
+                    float j = k == path.getNextNodeIndex() ? 0.0F : 1.0F;
                     DebugRenderer.renderFilledBox((new AABB((double)((float)node4.x + 0.5F - f), (double)((float)node4.y + 0.01F * (float)k), (double)((float)node4.z + 0.5F - f), (double)((float)node4.x + 0.5F + f), (double)((float)node4.y + 0.25F + 0.01F * (float)k), (double)((float)node4.z + 0.5F + f))).move(-d, -e, -g), h, 0.0F, j, 0.5F);
                 }
             }
@@ -113,8 +113,8 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl2) {
-            for(k = 0; k < path.getSize(); ++k) {
-                node4 = path.get(k);
+            for(k = 0; k < path.getNodeCount(); ++k) {
+                node4 = path.getNode(k);
                 if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
                     DebugRenderer.renderFloatingText(String.format("%s", node4.type), (double)node4.x + 0.5, (double)node4.y + 0.75, (double)node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
                     DebugRenderer.renderFloatingText(String.format(Locale.ROOT, "%.2f", node4.costMalus), (double)node4.x + 0.5, (double)node4.y + 0.25, (double)node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
@@ -129,10 +129,10 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
 
-        for(int i = 0; i < path.getSize(); ++i) {
-            Node node = path.get(i);
+        for(int i = 0; i < path.getNodeCount(); ++i) {
+            Node node = path.getNode(i);
             if (!(distanceToCamera(node.asBlockPos(), d, e, f) > 80.0F)) {
-                float g = (float)i / (float)path.getSize() * 0.33F;
+                float g = (float)i / (float)path.getNodeCount() * 0.33F;
                 int j = i == 0 ? 0 : Mth.hsvToRgb(g, 0.9F, 0.9F);
                 int k = j >> 16 & 255;
                 int l = j >> 8 & 255;

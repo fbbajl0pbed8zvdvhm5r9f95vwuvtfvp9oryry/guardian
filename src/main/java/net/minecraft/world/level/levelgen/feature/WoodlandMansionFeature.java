@@ -45,7 +45,7 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
             }
 
             biome2 = (Biome)var12.next();
-        } while(biome2.isValidStart(this));
+        } while(biome2.getGenerationSettings().isValidStart(this));
 
         return false;
     }

@@ -57,6 +57,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
@@ -983,6 +984,18 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
 
             return this.wasUnderwater;
+        }
+    }
+
+    public Vec3 getRopeHoldPosition(float f) {
+        if (this.minecraft.options.getCameraType().isFirstPerson()) {
+            float g = Mth.lerp(f * 0.5F, this.yRot, this.yRotO) * 0.017453292F;
+            float h = Mth.lerp(f * 0.5F, this.xRot, this.xRotO) * 0.017453292F;
+            double d = this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0;
+            Vec3 vec3 = new Vec3(0.39 * d, -0.6, 0.3);
+            return vec3.xRot(-h).yRot(-g).add(this.getEyePosition(f));
+        } else {
+            return super.getRopeHoldPosition(f);
         }
     }
 }

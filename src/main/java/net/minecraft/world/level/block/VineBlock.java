@@ -1,8 +1,11 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.collect.ImmutableMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -27,40 +30,46 @@ public class VineBlock extends Block {
     public static final BooleanProperty SOUTH;
     public static final BooleanProperty WEST;
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION;
-    protected static final VoxelShape UP_AABB;
-    protected static final VoxelShape EAST_AABB;
-    protected static final VoxelShape WEST_AABB;
-    protected static final VoxelShape SOUTH_AABB;
-    protected static final VoxelShape NORTH_AABB;
+    private static final VoxelShape UP_AABB;
+    private static final VoxelShape WEST_AABB;
+    private static final VoxelShape EAST_AABB;
+    private static final VoxelShape NORTH_AABB;
+    private static final VoxelShape SOUTH_AABB;
+    private final Map<BlockState, VoxelShape> shapesCache;
 
     public VineBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(UP, false)).setValue(NORTH, false)).setValue(EAST, false)).setValue(SOUTH, false)).setValue(WEST, false));
+        this.shapesCache = ImmutableMap.copyOf((Map)this.stateDefinition.getPossibleStates().stream().collect(Collectors.toMap(Function.identity(), VineBlock::calculateShape)));
     }
 
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    private static VoxelShape calculateShape(BlockState blockState) {
         VoxelShape voxelShape = Shapes.empty();
         if ((Boolean)blockState.getValue(UP)) {
-            voxelShape = Shapes.or(voxelShape, UP_AABB);
+            voxelShape = UP_AABB;
         }
 
         if ((Boolean)blockState.getValue(NORTH)) {
+            voxelShape = Shapes.or(voxelShape, NORTH_AABB);
+        }
+
+        if ((Boolean)blockState.getValue(SOUTH)) {
             voxelShape = Shapes.or(voxelShape, SOUTH_AABB);
         }
 
         if ((Boolean)blockState.getValue(EAST)) {
-            voxelShape = Shapes.or(voxelShape, WEST_AABB);
-        }
-
-        if ((Boolean)blockState.getValue(SOUTH)) {
-            voxelShape = Shapes.or(voxelShape, NORTH_AABB);
-        }
-
-        if ((Boolean)blockState.getValue(WEST)) {
             voxelShape = Shapes.or(voxelShape, EAST_AABB);
         }
 
+        if ((Boolean)blockState.getValue(WEST)) {
+            voxelShape = Shapes.or(voxelShape, WEST_AABB);
+        }
+
         return voxelShape;
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return (VoxelShape)this.shapesCache.get(blockState);
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
@@ -348,10 +357,10 @@ public class VineBlock extends Block {
             return entry.getKey() != Direction.DOWN;
         }).collect(Util.toMap());
         UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
-        EAST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-        WEST_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-        SOUTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-        NORTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
+        WEST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
+        EAST_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+        NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
+        SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     }
 }
 

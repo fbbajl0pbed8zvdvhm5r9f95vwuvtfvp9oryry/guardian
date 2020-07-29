@@ -117,7 +117,7 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
     public boolean canGenerateStructure(StructureFeature<?> structureFeature) {
         return (Boolean)this.supportedStructures.computeIfAbsent(structureFeature, (structureFeaturex) -> {
             return this.possibleBiomes.stream().anyMatch((biome) -> {
-                return biome.isValidStart(structureFeaturex);
+                return biome.getGenerationSettings().isValidStart(structureFeaturex);
             });
         });
     }
@@ -128,7 +128,7 @@ public abstract class BiomeSource implements BiomeManager.NoiseBiomeSource {
 
             while(var1.hasNext()) {
                 Biome biome = (Biome)var1.next();
-                this.surfaceBlocks.add(biome.getSurfaceBuilderConfig().getTopMaterial());
+                this.surfaceBlocks.add(biome.getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial());
             }
         }
 
